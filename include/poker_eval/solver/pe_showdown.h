@@ -124,6 +124,10 @@ pe_solver_status_t pe_showdown_vector_mass(
  *
  * where 2^holes - 1 is the subset count (15, 31 or 63). Both bounds are
  * relative to the opponent mass scale, not to each combo's own mass.
+ * `test_pe_showdown` certifies the four-card bound through
+ * pe_showdown_vector_mass(), and `test_wide_sweep` certifies it at four, five
+ * and six cards through pe_showdown_wide_mass(), so no width rests on a
+ * tolerance nothing checks.
  *
  * Returns PE_SOLVER_ERR_INVALID_CONFIG when the widths disagree, when
  * `hole_cards` is outside 4..6, or when the subset tables for this many combos
