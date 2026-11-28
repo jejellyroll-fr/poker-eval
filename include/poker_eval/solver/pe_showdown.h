@@ -131,7 +131,11 @@ pe_solver_status_t pe_showdown_vector_mass(
  *
  * Returns PE_SOLVER_ERR_INVALID_CONFIG when the widths disagree, when
  * `hole_cards` is outside 4..6, or when the subset tables for this many combos
- * would not fit.
+ * would not fit. The tables have 2^20 slots each and are kept at or below a
+ * 0.5 load factor, so a range of `entries` hands holds only where
+ * entries * 2^holes <= 2^19; both the hero and the opponent range must fit.
+ * `test_wide_sweep` pins the boundary: 2^19 / 64 six-card opponents are
+ * priced, and one opponent more is refused.
  */
 pe_solver_status_t pe_showdown_wide_mass(
     const mask_t *hero_masks,
