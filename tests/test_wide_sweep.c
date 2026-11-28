@@ -139,6 +139,9 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
     size_t i;
     size_t j;
+    /* 2^holes - 1: the nonempty subsets the values are summed over, so the
+       value tolerance scales the opponent mass by that count. */
+    unsigned subsets = (1u << hole_cards) - 1u;
     double case_worst_rel = 0.0;
     double case_worst_rel_mass = 0.0;
 
@@ -195,53 +198,60 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     {
         double expected = 0.0;
         double scale = 0.0;
+        double mass_scale;
+        double value_scale;
+        double dm;
+        double dv;
 
         for (j = 0; j < opp_n; ++j)
+        {
             if ((hero_masks[i] & opp_masks[j]) == 0)
                 expected += opp_reach[j];
-        for (j = 0; j < opp_n; ++j)
             scale += opp_reach[j];
-        {
-            double dm = fabs(mass[i] - expected);
-            double dv = fabs(sweep.v[i] - pairwise.v[i]);
+        }
+        mass_scale = 1.0 + scale;
+        value_scale = 1.0 + scale * (double)subsets;
+        dm = fabs(mass[i] - expected);
+        dv = fabs(sweep.v[i] - pairwise.v[i]);
 
-            if (dm > g_worst_mass)
+        if (dm > g_worst_mass)
+        {
+            g_worst_mass = dm;
+            g_worst_mass_scale = dm / mass_scale;
+        }
+        if (dv > g_worst_value)
+        {
+            g_worst_value = dv;
+            g_worst_value_scale = dv / value_scale;
+        }
+        if (ladder == LADDER_THIN_MASS && i == 0u)
+            CHECK(fabs(expected - 1.0 / 7.0) <= 1e-12,
+                  "thin ladder: hero 0 mass %.17g is not one opponent's "
+                  "reach", expected);
+        if (expected > 0.0)
+        {
+            double relative = dm / expected;
+
+            if (relative > case_worst_rel)
             {
-                g_worst_mass = dm;
-                g_worst_mass_scale = dm / (1.0 + scale);
+                case_worst_rel = relative;
+                case_worst_rel_mass = expected;
             }
-            if (dv > g_worst_value)
+            if (relative > g_worst_rel)
             {
-                g_worst_value = dv;
-                g_worst_value_scale = dv / (1.0 + scale * 63.0);
+                g_worst_rel = relative;
+                g_worst_rel_mass = expected;
             }
-            if (ladder == LADDER_THIN_MASS && i == 0u)
-                CHECK(fabs(expected - 1.0 / 7.0) <= 1e-12,
-                      "thin ladder: hero 0 mass %.17g is not one opponent's "
-                      "reach", expected);
-            if (expected > 0.0)
+            if (g_min_mass == 0.0 || expected < g_min_mass)
             {
-                if (dm / expected > case_worst_rel)
-                {
-                    case_worst_rel = dm / expected;
-                    case_worst_rel_mass = expected;
-                }
-                if (dm / expected > g_worst_rel)
-                {
-                    g_worst_rel = dm / expected;
-                    g_worst_rel_mass = expected;
-                }
-                if (g_min_mass == 0.0 || expected < g_min_mass)
-                {
-                    g_min_mass = expected;
-                    g_min_mass_scale = 1.0 + scale;
-                }
+                g_min_mass = expected;
+                g_min_mass_scale = mass_scale;
             }
         }
-        CHECK(fabs(mass[i] - expected) <= 1e-9 * (1.0 + scale),
+        CHECK(dm <= 1e-9 * mass_scale,
               "%u holes, hero %zu: sweep mass %.17g, pairwise %.17g",
               hole_cards, i, mass[i], expected);
-        CHECK(fabs(sweep.v[i] - pairwise.v[i]) <= 1e-9 * (1.0 + scale * 63.0),
+        CHECK(dv <= 1e-9 * value_scale,
               "%u holes, hero %zu: sweep value %.17g, pairwise %.17g",
               hole_cards, i, sweep.v[i], pairwise.v[i]);
     }

@@ -336,9 +336,10 @@ same double. Where the weights are not representable the last bits move: on
 the unit ladders of `test_wide_sweep`, whose weights are thirds and sevenths,
 the worst sweep residue measured is **1.6e-14 absolute** on the compatible mass
 (5.4e-16 of the opponent mass on that case) and **5.7e-13 absolute** on the
-values (3.2e-16 of the mass scale times 63). An earlier reading of the same
-experiment called `5.4e-13` *relative*; it is the absolute figure, and the
-scale-relative one is six orders smaller.
+values: 3.2e-16 of the mass scale times `2^holes - 1`, the 63 subset sums of
+the six-card case that produced it. An earlier reading of the same experiment
+called `5.4e-13` *relative*; it is the absolute figure, and the scale-relative
+one is six orders smaller.
 
 `test_wide_sweep` prints those residues every time it passes, so they are read
 from a log instead of from a patched copy:
@@ -383,13 +384,14 @@ What a sparse path has to prove was left open. It is settled here.
    certified moves.
 2. The sweep is certified by an explicit tolerance rather than by a
    fingerprint: `|d mass| <= 1e-9 * (1 + sum of opponent reach)` and
-   `|d value| <= 1e-9 * (1 + 63 * sum of opponent reach)`, which is exactly the
-   comparison `test_wide_sweep` performs. The bound is relative to the opponent
-   mass scale, not to each combo's own mass, because inclusion-exclusion can
-   return a small difference of large sums; and it sits six orders above the
-   residues measured in the paragraph before. A combo whose compatible mass
-   is tiny next to that scale can therefore carry a large *relative* error and
-   still pass, since the bound covers the opponent mass, not each combo.
+   `|d value| <= 1e-9 * (1 + (2^holes - 1) * sum of opponent reach)`, which is
+   exactly the comparison `test_wide_sweep` performs. Both bounds are relative
+   to the opponent mass scale, not to each combo's own mass, because
+   inclusion-exclusion can return a small difference of large sums; and they
+   sit six orders above the residues measured in the paragraph before. A combo
+   whose compatible mass is tiny next to that scale can therefore carry a
+   large *relative* error and still pass, since the bound covers the opponent
+   mass, not each combo.
 3. Demanding bit-identity of the sweep would test the inputs rather than the
    code: the fingerprint matches exactly when the weights are dyadic and stops
    matching when they are thirds, with the same algorithm on both sides. A
@@ -631,10 +633,12 @@ Stated as rules, with the guarantee each one carries:
   phase C needs as its baseline — and design A lowered that baseline by ~40×,
   so the speedup a kernel would have to reach is ~40× higher than the same
   estimate made from the pre-design-A figures.
-- **Sparse blocker-aggregation designs** (issue #332) are not implemented or
-  measured. The cost model says what they would have to beat:
-  `density · n²` tuple visits per river at ~20–26 ns each, plus the `n`
-  evaluations per river that design A already removed from the walk.
+- **A sparse path by default.** The blocker-aggregation sweep of issue #332
+  exists and is measured in its own section, but it stays opt-in: no solver
+  sets `pe_omaha_river_set_sparse_blockers()`, so every figure in the sections
+  above is the deal walk's. What the sweep had to beat was `density · n²` tuple
+  visits per river at ~20–26 ns each, plus the `n` evaluations per river that
+  design A had already removed from the walk.
 - **No turn betting tree and no turn certificate**, as in phase A: these are
   showdown terminals, not two-street solves.
 - **Hi/Lo** and dead-card variants are not measured; `dead` only shortens the
