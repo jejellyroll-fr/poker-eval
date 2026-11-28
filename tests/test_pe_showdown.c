@@ -610,13 +610,12 @@ static double non_dyadic_weight(unsigned index)
     return weights[index % (sizeof(weights) / sizeof(weights[0]))];
 }
 
-/* The four-card sweep is the production entry point that also reports the
-   compatible mass, so its published tolerance is the one certified here:
-   |d mass| <= 1e-9 * (1 + opponent reach) and
-   |d value| <= 1e-9 * (1 + 15 * opponent reach). The five- and six-card
-   widths of the same bound are certified in test_wide_sweep.c, which drives
-   pe_showdown_wide_mass() through strength ladders this fixture does not
-   cover. */
+/* Certifies the four-card bound published in pe_showdown.h through
+   pe_showdown_vector_mass(), the production entry point that also reports the
+   compatible mass: |d mass| <= 1e-9 * (1 + opponent reach) and
+   |d value| <= 1e-9 * (1 + 15 * opponent reach). test_wide_sweep certifies
+   the same bounds at four, five and six cards through
+   pe_showdown_wide_mass(). */
 static void test_plo4_non_dyadic_residue(void)
 {
     enum { HERO_N = 40, OPP_N = 40, HOLE = 4 };
