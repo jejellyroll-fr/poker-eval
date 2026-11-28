@@ -384,14 +384,17 @@ What a sparse path has to prove was left open. It is settled here.
    certified moves.
 2. The sweep is certified by an explicit tolerance rather than by a
    fingerprint: `|d mass| <= 1e-9 * (1 + sum of opponent reach)` and
-   `|d value| <= 1e-9 * (1 + (2^holes - 1) * sum of opponent reach)`, which is
-   exactly the comparison `test_wide_sweep` performs. Both bounds are relative
-   to the opponent mass scale, not to each combo's own mass, because
-   inclusion-exclusion can return a small difference of large sums; and they
-   sit six orders above the residues measured in the paragraph before. A combo
-   whose compatible mass is tiny next to that scale can therefore carry a
-   large *relative* error and still pass, since the bound covers the opponent
-   mass, not each combo.
+   `|d value| <= 1e-9 * (1 + (2^holes - 1) * sum of opponent reach)`. The
+   coverage splits by width: `test_pe_showdown` checks both bounds on the
+   four-card path, through `pe_showdown_vector_mass()`, the entry point that
+   also reports the compatible mass; `test_wide_sweep` checks them at four,
+   five and six cards through `pe_showdown_wide_mass()`, which takes the width
+   as an argument. Both bounds are relative to the opponent mass scale, not to
+   each combo's own mass, because inclusion-exclusion can return a small
+   difference of large sums; and they sit six orders above the residues
+   measured in the paragraph before. A combo whose compatible mass is tiny
+   next to that scale can therefore carry a large *relative* error and still
+   pass, since the bound covers the opponent mass, not each combo.
 3. Demanding bit-identity of the sweep would test the inputs rather than the
    code: the fingerprint matches exactly when the weights are dyadic and stops
    matching when they are thirds, with the same algorithm on both sides. A
