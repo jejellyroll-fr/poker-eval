@@ -24,8 +24,8 @@ typedef enum {
     /* Four-card ranges through the blocker-aware sweep: opponent reach is
        accumulated per card subset and removed by inclusion-exclusion. */
     PE_SHOWDOWN_PATH_PLO4,
-    /* Five- and six-card ranges through the same sweep, over 31 and 63
-       nonempty subsets instead of 15. */
+    /* Five- and six-card ranges through the same sweep, over 2^holes - 1
+       nonempty subsets (31 at 5 cards, 63 at 6) instead of 15. */
     PE_SHOWDOWN_PATH_PLO_WIDE
 } pe_showdown_path_t;
 
@@ -63,8 +63,9 @@ typedef struct
  * The inclusion-exclusion sum subtracts positive terms from a larger one, so
  * a compatible mass that is mathematically zero can come back slightly
  * negative; the sweep reports zero when the residue stays within
- * 1e-9 * (1 + accumulated reach) of it. Results otherwise agree with the
- * pairwise oracle to floating-point rounding.
+ * 1e-9 * (1 + accumulated reach) of it. Values agree with the pairwise
+ * oracle to floating-point rounding, bounded by 1e-9 * (1 + 15 * sum of
+ * opponent reach) for this four-card sweep.
  */
 pe_solver_status_t pe_showdown_vector(const mask_t *hero_masks,
                                       const int64_t *hero_strength,
@@ -116,8 +117,13 @@ pe_solver_status_t pe_showdown_vector_mass(
  *
  * Exact in real arithmetic, not bit-identical to the pairwise sum: the
  * inclusion-exclusion subtracts positive terms from a larger one and the
- * summation order differs. The compatible mass carries the same 1e-9 residue
- * clamp as the four-card path.
+ * summation order differs. Certified against the pairwise oracle by tolerance:
+ *
+ *   |d mass|  <= 1e-9 * (1 + sum of opponent reach)
+ *   |d value| <= 1e-9 * (1 + (2^holes - 1) * sum of opponent reach)
+ *
+ * where 2^holes - 1 is the subset count (15, 31 or 63). Both bounds are
+ * relative to the opponent mass scale, not to each combo's own mass.
  *
  * Returns PE_SOLVER_ERR_INVALID_CONFIG when the widths disagree, when
  * `hole_cards` is outside 4..6, or when the subset tables for this many combos

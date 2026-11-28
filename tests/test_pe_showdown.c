@@ -597,10 +597,121 @@ static void test_plo4_threshold_and_fallbacks(void)
     pe_vec_free(&values);
 }
 
+static double plo4_thirds(unsigned index)
+{
+    switch (index % 7u)
+    {
+    case 0u:
+        return 0.0;
+    case 1u:
+        return 1.0 / 3.0;
+    case 2u:
+        return 2.0 / 3.0;
+    case 3u:
+        return 1.0 / 7.0;
+    case 4u:
+        return 3.0 / 7.0;
+    case 5u:
+        return 5.0 / 7.0;
+    default:
+        return 1.0;
+    }
+}
+
+static void test_plo4_non_dyadic_residue(void)
+{
+    enum { HERO_N = 40, OPP_N = 40 };
+    mask_t *hero_masks = (mask_t *)malloc(HERO_N * sizeof(*hero_masks));
+    mask_t *opp_masks = (mask_t *)malloc(OPP_N * sizeof(*opp_masks));
+    int64_t *hero_strength = (int64_t *)malloc(HERO_N * sizeof(*hero_strength));
+    int64_t *opp_strength = (int64_t *)malloc(OPP_N * sizeof(*opp_strength));
+    double *opp_reach = (double *)malloc(OPP_N * sizeof(*opp_reach));
+    double *mass = (double *)malloc(HERO_N * sizeof(*mass));
+    pe_value_vec_t sweep = {0};
+    pe_value_vec_t pairwise = {0};
+    pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
+    size_t i, j;
+    size_t mismatches = 0u;
+
+    CHECK(hero_masks && opp_masks && hero_strength && opp_strength && opp_reach && mass,
+          "PLO4 non-dyadic allocation failed");
+    if (!hero_masks || !opp_masks || !hero_strength || !opp_strength || !opp_reach || !mass)
+        goto cleanup;
+
+    fill_random_hands(hero_masks, HERO_N, 4, UINT64_C(0x51A0));
+    fill_random_hands(opp_masks, OPP_N, 4, UINT64_C(0xB0B0));
+    for (i = 0; i < HERO_N; ++i)
+        hero_strength[i] = (int64_t)((i * 37u) % 23u) - 5;
+    for (i = 0; i < OPP_N; ++i)
+    {
+        opp_strength[i] = (int64_t)((i * 53u) % 29u) - 6;
+        opp_reach[i] = plo4_thirds((unsigned)i);
+        if (opp_reach[i] == 0.0)
+            opp_reach[i] = 1.0 / 13.0;
+    }
+
+    double scale = 0.0;
+    for (j = 0; j < OPP_N; ++j)
+        scale += opp_reach[j];
+    double mass_scale = 1.0 + scale;
+    double value_scale = 1.0 + scale * 15.0;
+
+    CHECK(pe_vec_alloc(&sweep, HERO_N) == PE_SOLVER_OK,
+          "PLO4 non-dyadic sweep alloc failed");
+    CHECK(pe_vec_alloc(&pairwise, HERO_N) == PE_SOLVER_OK,
+          "PLO4 non-dyadic pairwise alloc failed");
+    if (sweep.v && pairwise.v)
+    {
+        CHECK(pe_showdown_vector_mass(hero_masks, hero_strength, HERO_N,
+                                      opp_masks, opp_strength, opp_reach,
+                                      OPP_N, MASK_EMPTY, 7.5, &sweep, mass,
+                                      &path) == PE_SOLVER_OK,
+              "PLO4 non-dyadic: sweep failed");
+        CHECK(path == PE_SHOWDOWN_PATH_PLO4,
+              "PLO4 non-dyadic: path %d is not the sweep", (int)path);
+        CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength, HERO_N,
+                                          opp_masks, opp_strength, opp_reach,
+                                          OPP_N, MASK_EMPTY, 7.5,
+                                          &pairwise) == PE_SOLVER_OK,
+              "PLO4 non-dyadic: pairwise failed");
+        for (i = 0; i < HERO_N; ++i)
+        {
+            double expected_mass = 0.0;
+            for (j = 0; j < OPP_N; ++j)
+                if ((hero_masks[i] & opp_masks[j]) == 0)
+                    expected_mass += opp_reach[j];
+            double dm = fabs(mass[i] - expected_mass);
+            double dv = fabs(sweep.v[i] - pairwise.v[i]);
+            if (dm > 1e-9 * mass_scale || dv > 1e-9 * value_scale)
+            {
+                if (mismatches < 3u)
+                    fprintf(stderr,
+                            "  combo %zu: dm %.3g (limit %.3g) dv %.3g (limit %.3g)\n",
+                            i, dm, 1e-9 * mass_scale, dv, 1e-9 * value_scale);
+                ++mismatches;
+            }
+        }
+        CHECK(mismatches == 0u,
+              "PLO4 non-dyadic: %zu combos exceed the sweep tolerance",
+              mismatches);
+    }
+    pe_vec_free(&sweep);
+    pe_vec_free(&pairwise);
+
+cleanup:
+    free(mass);
+    free(opp_reach);
+    free(opp_strength);
+    free(hero_strength);
+    free(opp_masks);
+    free(hero_masks);
+}
+
 int main(void)
 {
     test_multiple_ranges_and_boards();
     test_plo4_matches_pairwise();
+    test_plo4_non_dyadic_residue();
     test_plo4_threshold_and_fallbacks();
     test_wide_hand_fallback_and_invalid_inputs();
     test_three_player_showdown_and_fold();

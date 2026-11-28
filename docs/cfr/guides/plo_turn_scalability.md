@@ -398,8 +398,9 @@ What a sparse path has to prove was left open. It is settled here.
    criterion that holds only for exactly representable weights certifies
    nothing about the walk it is compared with.
 4. The sweep therefore stays opt-in, reachable only through
-   `pe_omaha_river_set_sparse_blockers()` and `--sparse-blockers`. Displacing
-   the walk would require publishing that tolerance in the API and naming the
+   `pe_omaha_river_set_sparse_blockers()` and `--sparse-blockers`. The
+   tolerance is now published in `pe_showdown.h` for `pe_showdown_vector`
+   and `pe_showdown_wide_mass`; displacing the walk would still require a
    caller that accepts it, which nothing does today.
 
 Two things this section owes the reader, both measured:
