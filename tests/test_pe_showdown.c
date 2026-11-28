@@ -597,114 +597,105 @@ static void test_plo4_threshold_and_fallbacks(void)
     pe_vec_free(&values);
 }
 
-static double plo4_thirds(unsigned index)
+/* Thirteenths, thirds and sevenths: weights whose partial sums are inexact,
+   so the re-associated inclusion-exclusion total is compared with the
+   published tolerance instead of being expected to match the pairwise oracle
+   bit for bit. */
+static double non_dyadic_weight(unsigned index)
 {
-    switch (index % 7u)
-    {
-    case 0u:
-        return 0.0;
-    case 1u:
-        return 1.0 / 3.0;
-    case 2u:
-        return 2.0 / 3.0;
-    case 3u:
-        return 1.0 / 7.0;
-    case 4u:
-        return 3.0 / 7.0;
-    case 5u:
-        return 5.0 / 7.0;
-    default:
-        return 1.0;
-    }
+    static const double weights[] = {1.0 / 13.0, 1.0 / 3.0, 2.0 / 3.0,
+                                     1.0 / 7.0,  3.0 / 7.0, 5.0 / 7.0,
+                                     1.0};
+
+    return weights[index % (sizeof(weights) / sizeof(weights[0]))];
 }
 
+/* The four-card sweep is the production entry point that also reports the
+   compatible mass, so its published tolerance is the one certified here:
+   |d mass| <= 1e-9 * (1 + opponent reach) and
+   |d value| <= 1e-9 * (1 + 15 * opponent reach). The five- and six-card
+   widths of the same bound are certified in test_wide_sweep.c, which drives
+   pe_showdown_wide_mass() through strength ladders this fixture does not
+   cover. */
 static void test_plo4_non_dyadic_residue(void)
 {
-    enum { HERO_N = 40, OPP_N = 40 };
-    mask_t *hero_masks = (mask_t *)malloc(HERO_N * sizeof(*hero_masks));
-    mask_t *opp_masks = (mask_t *)malloc(OPP_N * sizeof(*opp_masks));
-    int64_t *hero_strength = (int64_t *)malloc(HERO_N * sizeof(*hero_strength));
-    int64_t *opp_strength = (int64_t *)malloc(OPP_N * sizeof(*opp_strength));
-    double *opp_reach = (double *)malloc(OPP_N * sizeof(*opp_reach));
-    double *mass = (double *)malloc(HERO_N * sizeof(*mass));
+    enum { HERO_N = 40, OPP_N = 40, HOLE = 4 };
+    /* 2^holes - 1: the subsets the value sum walks, 15 at four cards. */
+    const unsigned subsets = (1u << HOLE) - 1u;
+    mask_t hero_masks[HERO_N];
+    mask_t opp_masks[OPP_N];
+    int64_t hero_strength[HERO_N];
+    int64_t opp_strength[OPP_N];
+    double opp_reach[OPP_N];
+    double mass[HERO_N];
     pe_value_vec_t sweep = {0};
     pe_value_vec_t pairwise = {0};
     pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
-    size_t i, j;
+    double reach_sum = 0.0;
+    double mass_limit;
+    double value_limit;
+    size_t i;
+    size_t j;
     size_t mismatches = 0u;
 
-    CHECK(hero_masks && opp_masks && hero_strength && opp_strength && opp_reach && mass,
-          "PLO4 non-dyadic allocation failed");
-    if (!hero_masks || !opp_masks || !hero_strength || !opp_strength || !opp_reach || !mass)
-        goto cleanup;
-
-    fill_random_hands(hero_masks, HERO_N, 4, UINT64_C(0x51A0));
-    fill_random_hands(opp_masks, OPP_N, 4, UINT64_C(0xB0B0));
+    fill_random_hands(hero_masks, HERO_N, HOLE, UINT64_C(0x51A0));
+    fill_random_hands(opp_masks, OPP_N, HOLE, UINT64_C(0xB0B0));
     for (i = 0; i < HERO_N; ++i)
         hero_strength[i] = (int64_t)((i * 37u) % 23u) - 5;
     for (i = 0; i < OPP_N; ++i)
     {
         opp_strength[i] = (int64_t)((i * 53u) % 29u) - 6;
-        opp_reach[i] = plo4_thirds((unsigned)i);
-        if (opp_reach[i] == 0.0)
-            opp_reach[i] = 1.0 / 13.0;
+        opp_reach[i] = non_dyadic_weight((unsigned)i);
+        reach_sum += opp_reach[i];
     }
-
-    double scale = 0.0;
-    for (j = 0; j < OPP_N; ++j)
-        scale += opp_reach[j];
-    double mass_scale = 1.0 + scale;
-    double value_scale = 1.0 + scale * 15.0;
+    mass_limit = 1e-9 * (1.0 + reach_sum);
+    value_limit = 1e-9 * (1.0 + reach_sum * (double)subsets);
 
     CHECK(pe_vec_alloc(&sweep, HERO_N) == PE_SOLVER_OK,
-          "PLO4 non-dyadic sweep alloc failed");
+          "non-dyadic sweep allocation failed");
     CHECK(pe_vec_alloc(&pairwise, HERO_N) == PE_SOLVER_OK,
-          "PLO4 non-dyadic pairwise alloc failed");
+          "non-dyadic pairwise allocation failed");
     if (sweep.v && pairwise.v)
     {
         CHECK(pe_showdown_vector_mass(hero_masks, hero_strength, HERO_N,
                                       opp_masks, opp_strength, opp_reach,
                                       OPP_N, MASK_EMPTY, 7.5, &sweep, mass,
                                       &path) == PE_SOLVER_OK,
-              "PLO4 non-dyadic: sweep failed");
+              "non-dyadic: sweep failed");
         CHECK(path == PE_SHOWDOWN_PATH_PLO4,
-              "PLO4 non-dyadic: path %d is not the sweep", (int)path);
+              "non-dyadic: path %d is not the sweep", (int)path);
         CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength, HERO_N,
                                           opp_masks, opp_strength, opp_reach,
                                           OPP_N, MASK_EMPTY, 7.5,
                                           &pairwise) == PE_SOLVER_OK,
-              "PLO4 non-dyadic: pairwise failed");
+              "non-dyadic: pairwise failed");
         for (i = 0; i < HERO_N; ++i)
         {
             double expected_mass = 0.0;
+            double dm;
+            double dv;
+
             for (j = 0; j < OPP_N; ++j)
                 if ((hero_masks[i] & opp_masks[j]) == 0)
                     expected_mass += opp_reach[j];
-            double dm = fabs(mass[i] - expected_mass);
-            double dv = fabs(sweep.v[i] - pairwise.v[i]);
-            if (dm > 1e-9 * mass_scale || dv > 1e-9 * value_scale)
+            dm = fabs(mass[i] - expected_mass);
+            dv = fabs(sweep.v[i] - pairwise.v[i]);
+            if (dm > mass_limit || dv > value_limit)
             {
                 if (mismatches < 3u)
                     fprintf(stderr,
-                            "  combo %zu: dm %.3g (limit %.3g) dv %.3g (limit %.3g)\n",
-                            i, dm, 1e-9 * mass_scale, dv, 1e-9 * value_scale);
+                            "  combo %zu: dm %.3g (limit %.3g) dv %.3g "
+                            "(limit %.3g)\n",
+                            i, dm, mass_limit, dv, value_limit);
                 ++mismatches;
             }
         }
         CHECK(mismatches == 0u,
-              "PLO4 non-dyadic: %zu combos exceed the sweep tolerance",
+              "non-dyadic: %zu combos exceed the sweep tolerance",
               mismatches);
     }
     pe_vec_free(&sweep);
     pe_vec_free(&pairwise);
-
-cleanup:
-    free(mass);
-    free(opp_reach);
-    free(opp_strength);
-    free(hero_strength);
-    free(opp_masks);
-    free(hero_masks);
 }
 
 int main(void)
