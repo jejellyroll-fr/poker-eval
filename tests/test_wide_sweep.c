@@ -24,9 +24,11 @@
  *
  * Two cases at five and six cards add the shapes only the four-card residue
  * test had: repeated opponent masks carrying different reaches, and hands
- * blocked by a non-empty dead card. The last case pins the static
- * sweep_table_fits() boundary through the public entry point, at the largest
- * range the subset table holds and one opponent past it.
+ * blocked by a non-empty dead card. Three more run at the 2,000-combo size the
+ * sparse gate uses, where the table fills to half its capacity and each hero
+ * sums the subsets over the whole opponent range. The last case pins the
+ * static sweep_table_fits() boundary through the public entry point, at the
+ * largest range the subset table holds and one opponent past it.
  */
 
 #include <poker_eval/core/modern_cardmask.h>
@@ -47,8 +49,12 @@ static double g_worst_value;
 static double g_worst_value_scale;
 static double g_worst_rel;
 static double g_worst_rel_mass;
-static double g_min_mass;
-static double g_min_mass_scale;
+/* The thin-mass ladder reports apart from the worst case overall: its combo is
+ * where the scale-relative bound is at its loosest, so its error and the error
+ * the bound would allow there are printed together. */
+static double g_thin_mass;
+static double g_thin_rel;
+static double g_thin_allowed;
 
 #define CHECK(cond, ...)                                                    \
     do                                                                      \
@@ -161,6 +167,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     unsigned subsets = (1u << hole_cards) - 1u;
     double case_worst_rel = 0.0;
     double case_worst_rel_mass = 0.0;
+    double case_worst_allowed = 0.0;
 
     for (i = 0; i < hero_n; ++i)
         hero_masks[i] = random_hand(0, hole_cards);
@@ -271,16 +278,12 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
             {
                 case_worst_rel = relative;
                 case_worst_rel_mass = expected;
+                case_worst_allowed = 1e-9 * mass_scale;
             }
             if (relative > g_worst_rel)
             {
                 g_worst_rel = relative;
                 g_worst_rel_mass = expected;
-            }
-            if (g_min_mass == 0.0 || expected < g_min_mass)
-            {
-                g_min_mass = expected;
-                g_min_mass_scale = mass_scale;
             }
         }
         CHECK(dm <= 1e-9 * mass_scale,
@@ -308,10 +311,18 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
      * thin combo sits at 9.7e-15 on both builds, so the ladder locks that
      * rather than leaving it a printed number. */
     if (ladder == LADDER_THIN_MASS)
+    {
         CHECK(case_worst_rel <= 1e-12,
               "%u holes thin ladder: per-combo relative error %.3g at mass "
               "%.17g exceeds 1e-12", hole_cards, case_worst_rel,
               case_worst_rel_mass);
+        if (case_worst_rel > g_thin_rel)
+        {
+            g_thin_rel = case_worst_rel;
+            g_thin_mass = case_worst_rel_mass;
+            g_thin_allowed = case_worst_allowed / case_worst_rel_mass;
+        }
+    }
 
     pe_vec_free(&sweep);
     pe_vec_free(&pairwise);
@@ -414,6 +425,12 @@ int main(void)
        those fixtures keep drawing the same sequence. */
     run_case(6u, 33, 38, LADDER_BLOCKED);
     run_case(5u, 34, 41, LADDER_BLOCKED);
+    /* The sizes the sparse gate runs at, where the accumulator has to be right:
+       the opponent table fills to about half its capacity and each hero sums
+       2^holes - 1 subsets over 2,000 opponent entries instead of 40. */
+    run_case(6u, 2000, 2000, LADDER_MIXED);
+    run_case(5u, 2000, 2000, LADDER_MIXED);
+    run_case(6u, 2000, 2000, LADDER_OPPONENTS_ABOVE);
     test_table_fit_boundary();
 
     if (g_failures != 0)
@@ -422,10 +439,10 @@ int main(void)
         return 1;
     }
     printf("test_wide_sweep: ok (mass %.3g abs / %.3g of scale, value %.3g abs"
-           " / %.3g of scale, per-combo relative %.3g at mass %.6g, thinnest"
-           " mass %.6g whose allowed relative error is %.3g)\n",
+           " / %.3g of scale, per-combo relative %.3g at mass %.6g, thin combo"
+           " %.3g at mass %.6g whose allowed relative error is %.3g)\n",
            g_worst_mass, g_worst_mass_scale, g_worst_value, g_worst_value_scale,
-           g_worst_rel, g_worst_rel_mass, g_min_mass,
-           1e-9 * g_min_mass_scale / g_min_mass);
+           g_worst_rel, g_worst_rel_mass, g_thin_rel, g_thin_mass,
+           g_thin_allowed);
     return 0;
 }

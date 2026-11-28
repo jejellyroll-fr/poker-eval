@@ -333,31 +333,34 @@ The `identical` in the last column is a property of the weights, not of the
 method. The benchmark draws dyadic weights, so every product and every sum in
 both paths is exactly representable and the re-associated total lands on the
 same double. Where the weights are not representable the last bits move: on
-the unit ladders of `test_wide_sweep`, whose weights are thirds and sevenths,
-the worst sweep residue measured is **1.6e-14 absolute** on the compatible mass
-(5.4e-16 of the opponent mass on that case) and **5.7e-13 absolute** on the
-values: 3.2e-16 of the mass scale times `2^holes - 1`, the 63 subset sums of
-the six-card case that produced it. An earlier reading of the same experiment
-called `5.4e-13` *relative*; it is the absolute figure, and the scale-relative
-one is six orders smaller.
+`test_wide_sweep`, whose weights are thirds and sevenths, the worst residue
+measured at the 2,000-combo size the gate uses is **9.1e-12 absolute** on the
+compatible mass (9.7e-15 of the opponent mass on that case) and **3.3e-10
+absolute** on the values: 1.1e-14 of the mass scale times `2^holes - 1`, the 63
+subset sums of the six-card case that produced it. The same fixtures at forty
+combos land at 1.6e-14 absolute and 5.4e-16 of scale, and an earlier reading of
+that smaller run called `5.4e-13` *relative*; it is the absolute figure there,
+and the scale-relative one is six orders smaller.
 
 `test_wide_sweep` prints those residues every time it passes, so they are read
 from a log instead of from a patched copy:
 
 ```text
-test_wide_sweep: ok (mass 1.6e-14 abs / 5.41e-16 of scale, value 5.68e-13 abs
-/ 3.16e-16 of scale, per-combo relative 9.71e-15 at mass 0.142857, thinnest
-mass 0.142857 whose allowed relative error is 1.31e-07)
+test_wide_sweep: ok (mass 9.09e-12 abs / 9.68e-15 of scale, value 3.27e-10 abs
+/ 1.13e-14 of scale, per-combo relative 1.8e-14 at mass 428.905, thin combo
+9.71e-15 at mass 0.142857 whose allowed relative error is 1.4e-07)
 ```
 
-Apple silicon with clang and Linux amd64 with gcc 13.3 print the five figures
-identically, printed precision included, so none of them is a property of one
-toolchain.
+Apple silicon with clang and Linux amd64 with gcc 13.3 print the forty-combo
+figures identically, printed precision included, so none of them is a property
+of one toolchain. The 2,000-combo figures are read from one run: what they
+report is a longer sum, and the specification is the bound the checks assert,
+not the printed digits.
 
-The last two belong to the thin-mass ladder (`LADDER_THIN_MASS`, two cases):
+The last three belong to the thin-mass ladder (`LADDER_THIN_MASS`, two cases):
 every opponent but one carries a card of hero 0, which leaves that combo a
-compatible mass of `1/7` against a range whose scale is about 18.7. Its
-measured relative error is 9.71e-15 and the tolerance allows it 1.31e-07, seven
+compatible mass of `1/7` against a range about twenty times that mass. Its
+measured relative error is 9.71e-15 and the tolerance allows it 1.4e-07, seven
 orders more. That is what the sentence above means in numbers: stated against
 the scale, the bound accepts on a thin combo a relative error it never actually
 sees.
@@ -365,7 +368,7 @@ sees.
 The ladder asserts both halves instead of trusting the print: hero 0's mass
 must be exactly one opponent's reach, and the case's worst per-combo relative
 error must stay at or below **1e-12** -- two orders above the 9.71e-15
-measured here and five below the 1.31e-07 the scale bound would allow. The
+measured here and five below the 1.4e-07 the scale bound would allow. The
 worst figure comes from the five-hole case, where two other heroes happen to
 hold hero 0's blocker card and are thinned the same way, which is also a check
 that the construction is doing what it says.
@@ -389,9 +392,10 @@ What a sparse path has to prove was left open. It is settled here.
    four-card path, through `pe_showdown_vector_mass()`, the entry point that
    also reports the compatible mass; `test_wide_sweep` checks them at four,
    five and six cards through `pe_showdown_wide_mass()`, which takes the width
-   as an argument. Both bounds are relative to the opponent mass scale, not to
+   as an argument, at the 2,000 combos the sparse gate runs as well as at the
+   forty-combo ladders. Both bounds are relative to the opponent mass scale, not to
    each combo's own mass, because inclusion-exclusion can return a small
-   difference of large sums; and they sit six orders above the residues
+   difference of large sums; and they sit five orders above the residues
    measured in the paragraph before. A combo whose compatible mass is tiny
    next to that scale can therefore carry a large *relative* error and still
    pass, since the bound covers the opponent mass, not each combo.
