@@ -307,7 +307,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
           "%u holes reported path %d", hole_cards, (int)path);
 
     /* A thin combo is where the scale-relative tolerance is at its loosest:
-     * 1e-9 of the range allows 1.3e-7 on a mass of 1/7. Measured, the worst
+     * 1e-9 of the range allows 1.4e-7 on a mass of 1/7. Measured, the worst
      * thin combo sits at 9.7e-15 on both builds, so the ladder locks that
      * rather than leaving it a printed number. */
     if (ladder == LADDER_THIN_MASS)

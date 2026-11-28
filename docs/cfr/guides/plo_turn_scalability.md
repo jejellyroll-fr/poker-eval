@@ -332,15 +332,16 @@ against the 0.6 s line and the 1.112-1.121 s walk.
 The `identical` in the last column is a property of the weights, not of the
 method. The benchmark draws dyadic weights, so every product and every sum in
 both paths is exactly representable and the re-associated total lands on the
-same double. Where the weights are not representable the last bits move: on
-`test_wide_sweep`, whose weights are thirds and sevenths, the worst residue
-measured at the 2,000-combo size the gate uses is **9.1e-12 absolute** on the
-compatible mass (9.7e-15 of the opponent mass on that case) and **3.3e-10
-absolute** on the values: 1.1e-14 of the mass scale times `2^holes - 1`, the 63
-subset sums of the six-card case that produced it. The same fixtures at forty
-combos land at 1.6e-14 absolute and 5.4e-16 of scale, and an earlier reading of
-that smaller run called `5.4e-13` *relative*; it is the absolute figure there,
-and the scale-relative one is six orders smaller.
+same double. Where the weights are not representable the last bits move, and
+the size at which they move is the size the gate runs. On `test_wide_sweep`,
+whose weights are thirds and sevenths, the worst residue at the 2,000-combo
+size is **9.1e-12 absolute** on the compatible mass (9.7e-15 of the opponent
+mass on that case) and **3.3e-10 absolute** on the values, 1.1e-14 of the mass
+scale times `2^holes - 1`: the subset sums of the five-card case that produced
+it. At forty combos the same fixtures land at 1.6e-14 absolute and 5.4e-16 of
+scale; an earlier reading of that smaller run called `5.4e-13` *relative*, but
+that is the absolute value residue, and the scale-relative one is six orders
+smaller.
 
 `test_wide_sweep` prints those residues every time it passes, so they are read
 from a log instead of from a patched copy:
@@ -393,8 +394,8 @@ What a sparse path has to prove was left open. It is settled here.
    also reports the compatible mass; `test_wide_sweep` checks them at four,
    five and six cards through `pe_showdown_wide_mass()`, which takes the width
    as an argument, at the 2,000 combos the sparse gate runs as well as at the
-   forty-combo ladders. Both bounds are relative to the opponent mass scale, not to
-   each combo's own mass, because inclusion-exclusion can return a small
+   forty-combo ladders. Both bounds are relative to the opponent mass scale,
+   not to each combo's own mass, because inclusion-exclusion can return a small
    difference of large sums; and they sit five orders above the residues
    measured in the paragraph before. A combo whose compatible mass is tiny
    next to that scale can therefore carry a large *relative* error and still
