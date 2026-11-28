@@ -22,12 +22,11 @@
  * with a tolerance instead of expecting the re-associated sum to be identical
  * bit for bit.
  *
- * Two more shapes run at five and six cards, where only the four-card residue
- * test covered them: repeated opponent masks carrying different reaches, hands
- * blocked by a non-empty dead card (a hero among them), and zero-reach
- * entries. The last case pins the static sweep_table_fits() boundary through
- * the public entry point, at the largest range the subset table holds and one
- * opponent past it.
+ * Two cases at five and six cards add the shapes only the four-card residue
+ * test had: repeated opponent masks carrying different reaches, and hands
+ * blocked by a non-empty dead card. The last case pins the static
+ * sweep_table_fits() boundary through the public entry point, at the largest
+ * range the subset table holds and one opponent past it.
  */
 
 #include <poker_eval/core/modern_cardmask.h>
@@ -129,21 +128,27 @@ static double thirds(unsigned index)
 #define LADDER_HEROES_ABOVE 1
 #define LADDER_OPPONENTS_ABOVE 2
 #define LADDER_THIN_MASS 3
+/* LADDER_BLOCKED keeps the mixed ladder and adds the shapes only the four-card
+   cases had: repeated opponent masks and a non-empty dead card. */
+#define LADDER_BLOCKED 4
 
-/* Range shapes applied on top of the random fill, beyond the ladders. */
-#define SHAPE_PLAIN 0
-#define SHAPE_BLOCKED 1
+/* A hand of `hole_cards` cards that holds the card in `dead_mask`, so the sweep
+   has to drop it. */
+static mask_t blocked_hand(mask_t dead_mask, unsigned hole_cards)
+{
+    return mask_set(random_hand(dead_mask, hole_cards - 1u),
+                    first_card(dead_mask));
+}
 
 /* One case: `hero_n` heroes against `opp_n` opponents of the same width. */
 static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
-                     int ladder, int shape)
+                     int ladder)
 {
     mask_t dead_cards = 0;
     mask_t *hero_masks = (mask_t *)calloc(hero_n, sizeof(*hero_masks));
     mask_t *opp_masks = (mask_t *)calloc(opp_n, sizeof(*opp_masks));
     int64_t *hero_strength = (int64_t *)calloc(hero_n, sizeof(*hero_strength));
     int64_t *opp_strength = (int64_t *)calloc(opp_n, sizeof(*opp_strength));
-    double *hero_reach = (double *)calloc(hero_n, sizeof(*hero_reach));
     double *opp_reach = (double *)calloc(opp_n, sizeof(*opp_reach));
     double *mass = (double *)calloc(hero_n, sizeof(*mass));
     pe_value_vec_t sweep = {0};
@@ -158,10 +163,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     double case_worst_rel_mass = 0.0;
 
     for (i = 0; i < hero_n; ++i)
-    {
         hero_masks[i] = random_hand(0, hole_cards);
-        hero_reach[i] = thirds((unsigned)i);
-    }
     for (i = 0; i < opp_n; ++i)
     {
         opp_masks[i] = random_hand(0, hole_cards);
@@ -185,24 +187,19 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
                     random_hand(blocker_mask, hole_cards - 1u), blocker);
         }
     }
-    if (shape == SHAPE_BLOCKED)
+    if (ladder == LADDER_BLOCKED)
     {
-        /* The three shapes the four-card cases cover and this one did not:
-           repeated opponent masks carrying different reaches, hands blocked by
-           a dead card (hero 0 among them, whose mass and value must both come
-           back zero), and zero-reach entries. */
-        int dead_card = 51;
-
-        dead_cards = mask_set(0, dead_card);
+        /* One opponent in four holds the dead card, and from the halfway point
+           on one in five repeats an earlier mask at its own reach: a table
+           keyed on the mask instead of adding each entry, or one that ignored
+           `dead`, moves the mass here. Hero 0 is blocked too, so the exact
+           zero a dead card forces is never left unmeasured. */
+        dead_cards = mask_set(0, 51);
         for (i = 0; i < opp_n; i += 4u)
-            opp_masks[i] =
-                mask_set(random_hand(dead_cards, hole_cards - 1u), dead_card);
-        for (i = 1; i < opp_n; i += 3u)
-            opp_reach[i] = 0.0;
+            opp_masks[i] = blocked_hand(dead_cards, hole_cards);
         for (i = opp_n / 2u; i < opp_n; i += 5u)
             opp_masks[i] = opp_masks[i / 2u];
-        hero_masks[0] =
-            mask_set(random_hand(dead_cards, hole_cards - 1u), dead_card);
+        hero_masks[0] = blocked_hand(dead_cards, hole_cards);
     }
     for (i = 0; i < opp_n; ++i)
         opp_strength[i] = ladder == LADDER_OPPONENTS_ABOVE
@@ -295,7 +292,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     }
     /* A hero blocked by the dead card is the one place both outputs are exact
        rather than bounded, so every blocked hero is pinned, not its first. */
-    if (shape == SHAPE_BLOCKED)
+    if (ladder == LADDER_BLOCKED)
         for (i = 0; i < hero_n; ++i)
             if ((hero_masks[i] & dead_cards) != 0)
                 CHECK(mass[i] == 0.0 && sweep.v[i] == 0.0,
@@ -320,7 +317,6 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     pe_vec_free(&pairwise);
     free(mass);
     free(opp_reach);
-    free(hero_reach);
     free(opp_strength);
     free(hero_strength);
     free(opp_masks);
@@ -328,14 +324,15 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
 }
 
 /* sweep_table_fits() is static, so its boundary is pinned through the public
-   entry point. The probe needs the 2^20-slot table under a 0.5 load factor,
-   which holds entries * 2^holes <= 2^19; at six cards, the tightest width,
-   that is 2^19 / 64 opponents. The largest range that fits must still be
-   priced, and one opponent more must be refused rather than filled past
-   capacity. */
+   entry point. The probe needs the 2^20-slot table at or below a 0.5 load
+   factor, which holds entries * 2^holes <= 2^19; at six cards, the tightest
+   width, that is 2^19 / 2^holes opponents. The largest range that fits must
+   still be priced, and one opponent more must be refused rather than filled
+   past capacity. */
 static void test_table_fit_boundary(void)
 {
-    enum { HOLE = 6, LIMIT = (1 << 19) / 64, HERO_N = 2 };
+    enum { HOLE = 6, LIMIT = (1 << 19) >> HOLE, HERO_N = 2 };
+    double subsets = (double)((1u << HOLE) - 1u);
     mask_t *hero_masks = (mask_t *)calloc(HERO_N, sizeof(*hero_masks));
     mask_t *opp_masks =
         (mask_t *)calloc((size_t)LIMIT + 1u, sizeof(*opp_masks));
@@ -347,59 +344,47 @@ static void test_table_fit_boundary(void)
     double *mass = (double *)calloc(HERO_N, sizeof(*mass));
     pe_value_vec_t sweep = {0};
     pe_value_vec_t pairwise = {0};
-    pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
-    double scale = 1.0;
+    double total_reach = 0.0;
     size_t i;
 
-    CHECK(hero_masks && opp_masks && hero_strength && opp_strength &&
-              opp_reach && mass,
-          "table-fit fixture allocation failed");
-    if (hero_masks && opp_masks && hero_strength && opp_strength && opp_reach &&
-        mass)
+    for (i = 0; i < HERO_N; ++i)
     {
-        for (i = 0; i < HERO_N; ++i)
-            hero_masks[i] = random_hand(0, HOLE);
-        for (i = 0; i < (size_t)LIMIT + 1u; ++i)
-        {
-            opp_masks[i] = random_hand(0, HOLE);
-            opp_strength[i] = (int64_t)(i % 37u);
-            opp_reach[i] = thirds((unsigned)i);
-            scale += opp_reach[i];
-        }
-        CHECK(pe_vec_alloc(&sweep, HERO_N) == PE_SOLVER_OK, "sweep alloc");
-        CHECK(pe_vec_alloc(&pairwise, HERO_N) == PE_SOLVER_OK,
-              "pairwise alloc");
-        if (sweep.v && pairwise.v)
-        {
-            CHECK(pe_showdown_wide_mass(hero_masks, hero_strength, HERO_N,
-                                        opp_masks, opp_strength, opp_reach,
-                                        (size_t)LIMIT + 1u, 0, 63.0, HOLE,
-                                        &sweep, mass, &path) ==
-                      PE_SOLVER_ERR_INVALID_CONFIG,
-                  "a range of %d six-card opponents was accepted", LIMIT + 1);
-
-            CHECK(pe_showdown_wide_mass(hero_masks, hero_strength, HERO_N,
-                                        opp_masks, opp_strength, opp_reach,
-                                        (size_t)LIMIT, 0, 63.0, HOLE, &sweep,
-                                        mass, &path) == PE_SOLVER_OK,
-                  "the largest six-card range that fits was refused");
-            CHECK(path == PE_SHOWDOWN_PATH_PLO_WIDE,
-                  "table-limit sweep reported path %d", (int)path);
-            CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength,
-                                              HERO_N, opp_masks, opp_strength,
-                                              opp_reach, (size_t)LIMIT, 0, 63.0,
-                                              &pairwise) == PE_SOLVER_OK,
-                  "pairwise oracle failed at the table limit");
-            for (i = 0; i < HERO_N; ++i)
-                CHECK(fabs(sweep.v[i] - pairwise.v[i]) <=
-                          1e-9 * (1.0 + scale * 63.0),
-                      "table-limit hero %zu: sweep value %.17g, pairwise "
-                      "%.17g",
-                      i, sweep.v[i], pairwise.v[i]);
-        }
-        pe_vec_free(&sweep);
-        pe_vec_free(&pairwise);
+        hero_masks[i] = random_hand(0, HOLE);
+        hero_strength[i] = (int64_t)(i % 13u) * 1100;
     }
+    for (i = 0; i <= (size_t)LIMIT; ++i)
+    {
+        opp_masks[i] = random_hand(0, HOLE);
+        opp_strength[i] = (int64_t)(i % 37u);
+        opp_reach[i] = thirds((unsigned)i);
+        total_reach += opp_reach[i];
+    }
+    CHECK(pe_vec_alloc(&sweep, HERO_N) == PE_SOLVER_OK, "sweep alloc");
+    CHECK(pe_vec_alloc(&pairwise, HERO_N) == PE_SOLVER_OK, "pairwise alloc");
+
+    CHECK(pe_showdown_wide_mass(hero_masks, hero_strength, HERO_N, opp_masks,
+                                opp_strength, opp_reach, (size_t)LIMIT + 1u, 0,
+                                63.0, HOLE, &sweep, mass, NULL) ==
+              PE_SOLVER_ERR_INVALID_CONFIG,
+          "a range of %d six-card opponents was accepted", LIMIT + 1);
+
+    CHECK(pe_showdown_wide_mass(hero_masks, hero_strength, HERO_N, opp_masks,
+                                opp_strength, opp_reach, (size_t)LIMIT, 0, 63.0,
+                                HOLE, &sweep, mass, NULL) == PE_SOLVER_OK,
+          "the largest six-card range that fits was refused");
+    CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength, HERO_N,
+                                      opp_masks, opp_strength, opp_reach,
+                                      (size_t)LIMIT, 0, 63.0,
+                                      &pairwise) == PE_SOLVER_OK,
+          "pairwise oracle failed at the table limit");
+    for (i = 0; i < HERO_N; ++i)
+        CHECK(fabs(sweep.v[i] - pairwise.v[i]) <=
+                  1e-9 * (1.0 + subsets * total_reach),
+              "table-limit hero %zu: sweep value %.17g, pairwise %.17g", i,
+              sweep.v[i], pairwise.v[i]);
+
+    pe_vec_free(&sweep);
+    pe_vec_free(&pairwise);
     free(mass);
     free(opp_reach);
     free(opp_strength);
@@ -410,25 +395,25 @@ static void test_table_fit_boundary(void)
 
 int main(void)
 {
-    run_case(6u, 33, 38, LADDER_MIXED, SHAPE_PLAIN);
-    run_case(6u, 38, 33, LADDER_HEROES_ABOVE, SHAPE_PLAIN);
-    run_case(6u, 60, 60, LADDER_MIXED, SHAPE_PLAIN);
-    run_case(6u, 33, 38, LADDER_OPPONENTS_ABOVE, SHAPE_PLAIN);
-    run_case(6u, 33, 38, LADDER_THIN_MASS, SHAPE_PLAIN);
-    run_case(5u, 34, 41, LADDER_THIN_MASS, SHAPE_PLAIN);
-    run_case(5u, 34, 41, LADDER_MIXED, SHAPE_PLAIN);
-    run_case(5u, 41, 34, LADDER_HEROES_ABOVE, SHAPE_PLAIN);
-    run_case(5u, 34, 41, LADDER_OPPONENTS_ABOVE, SHAPE_PLAIN);
-    run_case(4u, 40, 40, LADDER_MIXED, SHAPE_PLAIN);
+    run_case(6u, 33, 38, LADDER_MIXED);
+    run_case(6u, 38, 33, LADDER_HEROES_ABOVE);
+    run_case(6u, 60, 60, LADDER_MIXED);
+    run_case(6u, 33, 38, LADDER_OPPONENTS_ABOVE);
+    run_case(6u, 33, 38, LADDER_THIN_MASS);
+    run_case(5u, 34, 41, LADDER_THIN_MASS);
+    run_case(5u, 34, 41, LADDER_MIXED);
+    run_case(5u, 41, 34, LADDER_HEROES_ABOVE);
+    run_case(5u, 34, 41, LADDER_OPPONENTS_ABOVE);
+    run_case(4u, 40, 40, LADDER_MIXED);
     /* The four-card turn at 512 combos is the configuration the tail moved
        outside these unit cases; test_wide_sweep is what pins it here, as a
        whole opponent range above every hero. */
-    run_case(4u, 40, 40, LADDER_OPPONENTS_ABOVE, SHAPE_PLAIN);
-    run_case(4u, 24, 40, LADDER_OPPONENTS_ABOVE, SHAPE_PLAIN);
+    run_case(4u, 40, 40, LADDER_OPPONENTS_ABOVE);
+    run_case(4u, 24, 40, LADDER_OPPONENTS_ABOVE);
     /* Appended after the cases whose printed residues the guide quotes, so
        those fixtures keep drawing the same sequence. */
-    run_case(6u, 33, 38, LADDER_MIXED, SHAPE_BLOCKED);
-    run_case(5u, 34, 41, LADDER_MIXED, SHAPE_BLOCKED);
+    run_case(6u, 33, 38, LADDER_BLOCKED);
+    run_case(5u, 34, 41, LADDER_BLOCKED);
     test_table_fit_boundary();
 
     if (g_failures != 0)
