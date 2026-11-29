@@ -181,6 +181,11 @@ static int pack_effective_update(const pe_compute_config_t *config,
             return -1;
         average_delta *= (double)iteration;
         break;
+    case PE_AVG_QUADRATIC:
+        if (iteration == 0u)
+            return -1;
+        average_delta *= (double)iteration * (double)iteration;
+        break;
     case PE_AVG_POWER: {
         double weight;
         if (pe_dcfr_average_weight(iteration, next_gamma, &weight) != 0)

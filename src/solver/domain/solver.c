@@ -849,6 +849,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     uint64_t iteration;
     uint64_t completed_iterations;
     int target_reached = 0;
+    uint8_t update_pass;
+    uint8_t update_pass_count;
     const int target_enabled = pe_solver_any_target(solver);
     double run_start_seconds;
     double br_seconds_total = 0.0;
@@ -857,6 +859,9 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     if (solver->deps.vector_game == NULL ||
         (plan->traversal != PE_TRAVERSAL_FULL_VECTOR &&
          plan->traversal != PE_TRAVERSAL_FULL_SCALAR) ||
+        (plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
+         (solver->deps.vector_game->strategy != NULL ||
+          solver->deps.vector_game->player_count != 2u)) ||
         (solver->config.max_iterations == 0u && !target_enabled))
         return PE_SOLVER_ERR_NOT_IMPLEMENTED;
 
@@ -875,6 +880,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         pe_traversal_ctx_destroy(&traversal);
         return PE_SOLVER_ERR_EXECUTION;
     }
+    traversal.regret_mode = plan->regret;
 
     compute_ops = solver->deps.compute;
     if (compute_ops == NULL)
@@ -945,16 +951,38 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
           iteration < solver->config.max_iterations) && !target_reached &&
          pe_solver_wait_until_running(solver);)
     {
+        pe_telemetry_counters_t iteration_counters = {0};
+        update_pass_count = plan->regret == PE_REGRET_PREDICTIVE_PLUS
+            ? solver->deps.vector_game->player_count : 1u;
         ++iteration;
-        rc = ops->begin_iteration(&traversal, iteration);
-        if (rc == 0)
-            rc = ops->run_iteration(&traversal, &batch);
-        if (rc == 0)
-            rc = ops->end_iteration(&traversal, iteration);
-        if (rc == 0)
-            batch.iteration = iteration;
-        if (rc == 0 && compute_ops->apply_update_batch(compute_self, &batch) != 0)
-            rc = -1;
+        rc = 0;
+        for (update_pass = 0u; update_pass < update_pass_count; ++update_pass)
+        {
+            pe_telemetry_counters_t pass_counters;
+            traversal.update_player = plan->regret == PE_REGRET_PREDICTIVE_PLUS
+                ? (int)update_pass : -1;
+            rc = ops->begin_iteration(&traversal, iteration);
+            if (rc == 0)
+                rc = ops->run_iteration(&traversal, &batch);
+            if (rc == 0)
+                rc = ops->end_iteration(&traversal, iteration);
+            if (rc == 0)
+                batch.iteration = iteration;
+            if (rc == 0 && compute_ops->apply_update_batch(
+                    compute_self, &batch) != 0)
+                rc = -1;
+            if (rc != 0)
+                break;
+            pass_counters = traversal.counters;
+            iteration_counters.updates_emitted += pass_counters.updates_emitted;
+            iteration_counters.updates_after_reduce +=
+                (uint64_t)batch.count + (uint64_t)batch.soa.value_count;
+            iteration_counters.batch_peak_bytes =
+                iteration_counters.batch_peak_bytes > pass_counters.batch_peak_bytes
+                    ? iteration_counters.batch_peak_bytes : pass_counters.batch_peak_bytes;
+            iteration_counters.vec_allocs += pass_counters.vec_allocs;
+            iteration_counters.merge_comparisons += pass_counters.merge_comparisons;
+        }
         if (rc != 0)
         {
             pe_update_batch_destroy(&batch);
@@ -964,10 +992,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
             return PE_SOLVER_ERR_EXECUTION;
         }
         {
-            pe_telemetry_counters_t counters = traversal.counters;
-            counters.updates_after_reduce =
-                (uint64_t)batch.count +
-                (uint64_t)batch.soa.value_count;
+            pe_telemetry_counters_t counters = iteration_counters;
             pe_telemetry_emit_counters(
                 solver->deps.telemetry, PE_LOG_DEBUG, "compute", iteration,
                 &counters, "vector compute counters\n");

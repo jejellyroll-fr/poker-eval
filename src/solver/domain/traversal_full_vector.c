@@ -10,6 +10,7 @@
 
 #include <poker_eval/solver/pe_capabilities.h>
 #include <poker_eval/solver/pe_regret.h>
+#include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_traversal.h>
 
 #include "finite_double.h"
@@ -397,6 +398,7 @@ int pe_traversal_ctx_init(pe_traversal_ctx_t *ctx,
         return -1;
     memset(ctx, 0, sizeof(*ctx));
     ctx->game = game;
+    ctx->update_player = -1;
     ctx->arena = vector_arena_create();
     for (p = 0; p < game->player_count; ++p)
     {
@@ -604,8 +606,22 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     {
         double *regrets = ctx->storage->values(
             ctx->storage_self, infoset, PE_VALUES_REGRET, NULL);
-        if (regrets == NULL || pe_regret_match_vector(
-                regrets, strategies, actions, game->combo_count) != 0)
+        int policy_rc;
+        if (ctx->regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+        {
+            double *prediction = ctx->storage->values(
+                ctx->storage_self, infoset, PE_VALUES_PREDICTION, NULL);
+            double *previous = ctx->storage->values(
+                ctx->storage_self, infoset, PE_VALUES_CURRENT, NULL);
+            policy_rc = regrets && prediction && previous
+                ? pe_regret_predictive_plus_vector(
+                    regrets, prediction, previous, strategies, actions,
+                    game->combo_count) : -1;
+        }
+        else
+            policy_rc = regrets ? pe_regret_match_vector(
+                regrets, strategies, actions, game->combo_count) : -1;
+        if (policy_rc != 0)
         {
             free(strategies);
             free(child_values);
@@ -722,7 +738,8 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         }
     }
 
-    if (out_batch != NULL && ctx->storage != NULL)
+    if (out_batch != NULL && ctx->storage != NULL &&
+        (ctx->update_player < 0 || ctx->update_player == player))
     {
         pe_vec_t opponent = {NULL, 0u};
         double *opponent_reach;

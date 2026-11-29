@@ -247,6 +247,11 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
                     pe_averaging_name(PE_AVG_POWER),
                     pe_averaging_name(algo->averaging));
     }
+
+    if (algo->regret == PE_REGRET_PREDICTIVE_PLUS &&
+        algo->averaging != PE_AVG_QUADRATIC)
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "predictive regret matching+ requires quadratic averaging");
 }
 
 static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
@@ -582,6 +587,19 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
         pe_diag_add(out_diag, PE_VALID_ERROR,
                     "adaptive precision is supported only by the CPU storage reference path");
 
+    if (algo.regret == PE_REGRET_PREDICTIVE_PLUS) {
+        if (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
+            algo.policy != PE_POLICY_REGRET_MATCHING ||
+            algo.averaging != PE_AVG_QUADRATIC || algo.pruning != PE_PRUNE_NONE ||
+            cfg->execution.precision != PE_PREC_F64 ||
+            plan.stages.traversal != PE_COMPUTE_CPU_REF ||
+            plan.stages.update != PE_COMPUTE_CPU_REF)
+            pe_diag_add(out_diag, PE_VALID_ERROR,
+                        "PCFR+ requires alternating full-vector traversal, "
+                        "predictive regret matching, quadratic averaging, no pruning, "
+                        "F64 and the cpu_ref update adapter");
+    }
+
     /* Requirements come from the resolved stages, not the requested ones: a
        stage that resolved to cpu_ref does not need a GPU capability. */
     required = pe_traversal_caps(algo.traversal);
@@ -643,14 +661,13 @@ uint32_t pe_precision_bytes(pe_precision_mode_t precision)
 
 uint32_t pe_plan_value_arrays(const pe_execution_plan_t *plan)
 {
-    /* Regret and average are always kept. The current strategy is recomputed
-       per node by every traversal that exists today, and the locked array is
-       only allocated where something is locked — neither is counted until a
-       plan says it needs one. */
+    /* Regret and average are always kept. */
     uint32_t n = 2u;
 
     if (plan != NULL && plan->pruning == PE_PRUNE_RBP)
         n += 1u;   /* RBP keeps the current strategy to decide what to skip */
+    if (plan != NULL && plan->regret == PE_REGRET_PREDICTIVE_PLUS)
+        n += 2u;   /* previous policy plus previous instantaneous regret */
     return n;
 }
 

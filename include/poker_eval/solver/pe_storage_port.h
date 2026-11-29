@@ -71,10 +71,12 @@ typedef uint32_t pe_combo_count_t;
 typedef enum {
     PE_VALUES_REGRET = 0,
     PE_VALUES_AVERAGE,
-    /** Optional: the scalar lane recomputes it per node. */
+    /** Optional: current strategy scratch; PCFR+ persists the last policy. */
     PE_VALUES_CURRENT,
     /** Optional, and only when something is locked. */
     PE_VALUES_LOCKED,
+    /** Optional: previous instantaneous regret vector used by PCFR+. */
+    PE_VALUES_PREDICTION,
     PE_VALUES_COUNT
 } pe_value_array_t;
 
@@ -386,7 +388,8 @@ static inline int pe_storage_accepts_width(const pe_storage_ops_t *ops,
 
 /** Every value array, for an adapter with no restriction. */
 #define PE_VALUES_ALL ((uint8_t)((1u << PE_VALUES_REGRET) | (1u << PE_VALUES_AVERAGE) \
-                                 | (1u << PE_VALUES_CURRENT) | (1u << PE_VALUES_LOCKED)))
+                                 | (1u << PE_VALUES_CURRENT) | (1u << PE_VALUES_LOCKED) \
+                                 | (1u << PE_VALUES_PREDICTION)))
 
 /* ------------------------------------------------------------------ *
  * Adapter: RAM

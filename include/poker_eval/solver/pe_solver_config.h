@@ -61,6 +61,7 @@ typedef enum {
     PE_PRESET_ECFR,              /* experimental, preserves v2 behaviour      */
     PE_PRESET_EXTERNAL_ECFR,     /* lane B, exponential opponent sampling     */
     PE_PRESET_LCFR,              /* Linear CFR, CPU F64 reference lane        */
+    PE_PRESET_PCFR_PLUS,         /* Predictive RM+, CPU F64 reference lane    */
     PE_PRESET_COUNT
 } pe_algorithm_preset_t;
 
@@ -94,6 +95,7 @@ typedef enum {
     PE_REGRET_DCFR,          /* discounted, alpha/beta/gamma below            */
     PE_REGRET_LEGACY_EXP,    /* preserves the v2 ECFR behaviour as-is         */
     PE_REGRET_LINEAR,        /* LCFR: iteration-weighted regret increments   */
+    PE_REGRET_PREDICTIVE_PLUS, /* PCFR+: predictive RM+ with clipped regrets */
     PE_REGRET_COUNT
 } pe_regret_mode_t;
 
@@ -117,6 +119,7 @@ typedef enum {
     PE_AVG_POWER,            /* weight (t/(t+1))^gamma, DCFR's companion      */
     PE_AVG_DELAYED_LINEAR,   /* skip the first averaging_delay iterations     */
     PE_AVG_IMPORTANCE,       /* inverse sampling-probability correction       */
+    PE_AVG_QUADRATIC,        /* PCFR+: iteration-squared policy weights      */
     PE_AVG_COUNT
 } pe_averaging_mode_t;
 

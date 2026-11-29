@@ -38,3 +38,56 @@ int pe_regret_match_plus_vector(const double *regrets, double *strategy,
     return pe_regret_match_vector(regrets, strategy,
                                   action_count, combo_count);
 }
+
+int pe_regret_predictive_plus_vector(const double *regrets,
+                                     const double *prediction,
+                                     const double *previous_strategy,
+                                     double *strategy,
+                                     uint16_t action_count,
+                                     pe_combo_count_t combo_count)
+{
+    uint16_t action;
+    pe_combo_id_t combo;
+
+    if (!regrets || !prediction || !previous_strategy || !strategy ||
+        action_count == 0u || combo_count == 0u)
+        return -1;
+
+    for (combo = 0u; combo < combo_count; ++combo)
+    {
+        double inner_product = 0.0;
+        double positive_sum = 0.0;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double z = regrets[slot];
+            double m = prediction[slot];
+            double x = previous_strategy[slot];
+            if (!pe_finite_double(z) || !pe_finite_double(m) ||
+                !pe_finite_double(x) || x < 0.0)
+                return -1;
+            inner_product += m * x;
+        }
+        if (!pe_finite_double(inner_product))
+            return -1;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double theta = regrets[slot] + inner_product - prediction[slot];
+            if (!pe_finite_double(theta))
+                return -1;
+            strategy[slot] = theta > 0.0 ? theta : 0.0;
+            positive_sum += strategy[slot];
+        }
+        if (!pe_finite_double(positive_sum))
+            return -1;
+        if (positive_sum > 0.0)
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] /= positive_sum;
+        else
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] =
+                    1.0 / (double)action_count;
+    }
+    return 0;
+}
