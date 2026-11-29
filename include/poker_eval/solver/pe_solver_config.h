@@ -62,6 +62,8 @@ typedef enum {
     PE_PRESET_EXTERNAL_ECFR,     /* lane B, exponential opponent sampling     */
     PE_PRESET_LCFR,              /* Linear CFR, CPU F64 reference lane        */
     PE_PRESET_PCFR_PLUS,         /* Predictive RM+, CPU F64 reference lane    */
+    PE_PRESET_HS_PCFR_PLUS_15,   /* HS-PCFR+(15), horizon from configuration  */
+    PE_PRESET_HS_PCFR_PLUS_30,   /* HS-PCFR+(30), horizon from configuration  */
     PE_PRESET_COUNT
 } pe_algorithm_preset_t;
 
@@ -122,6 +124,14 @@ typedef enum {
     PE_AVG_QUADRATIC,        /* PCFR+: iteration-squared policy weights      */
     PE_AVG_COUNT
 } pe_averaging_mode_t;
+
+/** Training-free HS gamma schedules for HS-PCFR+. */
+typedef enum {
+    PE_PCFR_SCHEDULE_FIXED = 0,
+    PE_PCFR_SCHEDULE_HS15,
+    PE_PCFR_SCHEDULE_HS30,
+    PE_PCFR_SCHEDULE_COUNT
+} pe_pcfr_schedule_t;
 
 /* ------------------------------------------------------------------ *
  * Axis: pruning
@@ -232,6 +242,11 @@ typedef struct {
        scheduled gamma when averaging is PE_AVG_POWER. */
     pe_dcfr_schedule_t dcfr_schedule;
     uint64_t dcfr_schedule_horizon;
+
+    /* Issue #339: HS-PCFR+ changes only gamma in the recursive quadratic
+       averaging rule. The horizon is n in gamma(t)=G-5*min(t,n)/n. */
+    pe_pcfr_schedule_t pcfr_schedule;
+    uint64_t pcfr_schedule_horizon;
 } pe_algorithm_config_t;
 
 /* ------------------------------------------------------------------ *

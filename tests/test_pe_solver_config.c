@@ -212,7 +212,9 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_PRESET_CFR,    1);
     CHECK_EQ_INT(PE_PRESET_LCFR,   11);
     CHECK_EQ_INT(PE_PRESET_PCFR_PLUS, 12);
-    CHECK_EQ_INT(PE_PRESET_COUNT, 13);
+    CHECK_EQ_INT(PE_PRESET_HS_PCFR_PLUS_15, 13);
+    CHECK_EQ_INT(PE_PRESET_HS_PCFR_PLUS_30, 14);
+    CHECK_EQ_INT(PE_PRESET_COUNT, 15);
 }
 
 /* ------------------------------------------------------------------ *

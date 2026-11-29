@@ -91,3 +91,34 @@ int pe_regret_predictive_plus_vector(const double *regrets,
     }
     return 0;
 }
+
+int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
+                          uint64_t iteration, double *out_gamma)
+{
+    double start;
+    double progress;
+
+    if (!out_gamma || iteration == 0u)
+        return -1;
+    switch (schedule)
+    {
+    case PE_PCFR_SCHEDULE_FIXED:
+        *out_gamma = 2.0;
+        return 0;
+    case PE_PCFR_SCHEDULE_HS15:
+        start = 15.0;
+        break;
+    case PE_PCFR_SCHEDULE_HS30:
+        start = 30.0;
+        break;
+    case PE_PCFR_SCHEDULE_COUNT:
+    default:
+        return -1;
+    }
+    if (horizon == 0u)
+        return -1;
+    progress = (double)(iteration < horizon ? iteration : horizon) /
+               (double)horizon;
+    *out_gamma = start - 5.0 * progress;
+    return pe_finite_double(*out_gamma) ? 0 : -1;
+}

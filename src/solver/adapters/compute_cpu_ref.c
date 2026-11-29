@@ -55,6 +55,7 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
 {
     double regret = old_regret;
     double average_delta;
+    double new_average = old_average;
     pe_dcfr_params_t fixed;
     pe_dcfr_params_t params;
 
@@ -103,10 +104,18 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
         break;
     case PE_AVG_POWER: {
         double weight;
-        if (pe_dcfr_average_weight(batch->iteration, params.gamma,
-                                   &weight) != 0)
+        double gamma = params.gamma;
+        if (config->regret_mode == PE_REGRET_PREDICTIVE_PLUS &&
+            pe_pcfr_gamma_resolve(config->pcfr_schedule,
+                                  config->pcfr_schedule_horizon,
+                                  batch->iteration, &gamma) != 0)
             return -1;
-        average_delta *= weight;
+        if (pe_dcfr_average_weight(batch->iteration, gamma, &weight) != 0)
+            return -1;
+        if (config->regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+            new_average = old_average * weight + average_delta;
+        else
+            average_delta *= weight;
         break;
     }
     case PE_AVG_DELAYED_LINEAR:
@@ -123,10 +132,13 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
     default:
         break;
     }
-    if (!pe_finite_double(regret) || !pe_finite_double(old_average + average_delta))
+    if (config->averaging_mode != PE_AVG_POWER ||
+        config->regret_mode != PE_REGRET_PREDICTIVE_PLUS)
+        new_average = old_average + average_delta;
+    if (!pe_finite_double(regret) || !pe_finite_double(new_average))
         return -1;
     *out_regret = regret;
-    *out_average = old_average + average_delta;
+    *out_average = new_average;
     return 0;
 }
 

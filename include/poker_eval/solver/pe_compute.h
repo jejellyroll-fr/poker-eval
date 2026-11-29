@@ -47,6 +47,8 @@ typedef struct pe_compute_config_t
     uint64_t dcfr_schedule_horizon;
     int averaging_delay;
     double exponential_lambda;
+    pe_pcfr_schedule_t pcfr_schedule;
+    uint64_t pcfr_schedule_horizon;
 } pe_compute_config_t;
 
 /*

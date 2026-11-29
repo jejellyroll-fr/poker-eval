@@ -1,8 +1,11 @@
 #include <poker_eval/solver/pe_regret.h>
 #include <poker_eval/solver/pe_compute.h>
+#include <poker_eval/solver/pe_persist.h>
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 static int failures;
 
@@ -11,6 +14,22 @@ static int failures;
 
 int main(void)
 {
+    {
+        double gamma = 0.0;
+        CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_FIXED, 1000u, 1u,
+                                    &gamma) == 0 && gamma == 2.0,
+              "fixed PCFR+ gamma must remain 2");
+        CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_HS15, 1000u, 500u,
+                                    &gamma) == 0 && fabs(gamma - 12.5) < 1e-12,
+              "HS15 gamma schedule is incorrect");
+        CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_HS30, 1000u, 1500u,
+                                    &gamma) == 0 && fabs(gamma - 25.0) < 1e-12,
+              "HS30 gamma must stop at its horizon endpoint");
+        CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_HS30, 0u, 1u,
+                                    &gamma) != 0,
+              "HS-PCFR+ must reject a zero horizon");
+    }
+
     /* For combo 0: <m,x> = 0 and [z + <m,x> - m]+ = [0,2].
        Combo 1 has a tied positive update; both actions normalize equally. */
     const double regrets[] = {1.0, 1.0, 0.0, 1.0};
@@ -109,6 +128,60 @@ int main(void)
                           next_policy, 2u, 1u) == 0 &&
                       next_policy[0] == 0.0 && next_policy[1] == 1.0,
                       "next PCFR+ policy must use the stored predictor state");
+
+                {
+                    const pe_persist_ops_t *persist = pe_persist_checkpoint_ops();
+                    pe_persist_target_t target = {0};
+                    pe_persist_source_t source = {0};
+                    pe_solver_config_t solver_config = pe_solver_config_default();
+                    void *restored_storage = NULL;
+                    pe_infoset_id_t restored_id;
+                    uint64_t restored_iteration = 0u;
+                    char path[] = "/tmp/pe-pcfr-plus-XXXXXX";
+                    int fd = mkstemp(path);
+                    solver_config.algorithm.preset = PE_PRESET_PCFR_PLUS;
+                    CHECK(fd >= 0, "could not create PCFR+ checkpoint path");
+                    if (fd >= 0)
+                    {
+                        close(fd);
+                        target.path = path;
+                        target.game_hash = 11u;
+                        target.tree_hash = 22u;
+                        source.path = path;
+                        source.game_hash = 11u;
+                        source.tree_hash = 22u;
+                        CHECK(persist->save(NULL, &target, &solver_config,
+                                            storage_ops, storage, 2u) == 0,
+                              "could not save PCFR+ checkpoint");
+                        CHECK(storage_ops->create(&restored_storage, 1u) == 0,
+                              "could not create restored PCFR+ storage");
+                        if (restored_storage)
+                        {
+                            CHECK(persist->load(NULL, &source, &solver_config,
+                                                storage_ops, restored_storage,
+                                                &restored_iteration) == 0,
+                                  "could not load PCFR+ checkpoint");
+                            restored_id = storage_ops->resolve(
+                                restored_storage, 0xC339u, 2u, 1u,
+                                PE_STREET_UNKNOWN);
+                            stored_prediction = storage_ops->values_const(
+                                restored_storage, restored_id,
+                                PE_VALUES_PREDICTION, NULL);
+                            stored_policy = storage_ops->values_const(
+                                restored_storage, restored_id,
+                                PE_VALUES_CURRENT, NULL);
+                            CHECK(restored_iteration == 2u &&
+                                  stored_prediction &&
+                                  stored_prediction[0] == 1.0 &&
+                                  fabs(stored_prediction[1] + 1.0) < 1e-12 &&
+                                  stored_policy && stored_policy[0] == 0.5 &&
+                                  stored_policy[1] == 0.5,
+                                  "checkpoint must preserve PCFR+ prediction and policy state");
+                            storage_ops->destroy(restored_storage);
+                        }
+                        unlink(path);
+                    }
+                }
             }
         }
         pe_update_batch_destroy(&batch);
@@ -124,6 +197,72 @@ int main(void)
         double out[] = {0.0};
         CHECK(pe_regret_predictive_plus_vector(z, m, x, out, 1u, 1u) != 0,
               "predictive RM+ accepted a non-finite prediction");
+    }
+
+    {
+        const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+        const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+        pe_compute_config_t config = {0};
+        pe_update_batch_t batch = {0};
+        void *storage = NULL;
+        void *backend = NULL;
+        pe_infoset_id_t id;
+        double *delta;
+        double *average_delta;
+        double *average;
+        const double *stored_average;
+        double gamma = 0.0;
+        double weight;
+
+        config.cpu_threads = 1;
+        config.deterministic = 1;
+        config.regret_mode = PE_REGRET_PREDICTIVE_PLUS;
+        config.policy_mode = PE_POLICY_REGRET_MATCHING;
+        config.averaging_mode = PE_AVG_POWER;
+        config.pcfr_schedule = PE_PCFR_SCHEDULE_HS30;
+        config.pcfr_schedule_horizon = 1000u;
+        config.storage = storage_ops;
+        CHECK(storage_ops->create(&storage, 1u) == 0,
+              "could not create HS-PCFR+ storage");
+        if (storage)
+        {
+            id = storage_ops->resolve(storage, 0xC340u, 2u, 1u,
+                                      PE_STREET_UNKNOWN);
+            config.storage_self = storage;
+            average = storage_ops->values(storage, id, PE_VALUES_AVERAGE, NULL);
+            average[0] = 10.0;
+            average[1] = 20.0;
+            CHECK(ops->create(&backend, &config) == 0,
+                  "could not create HS-PCFR+ adapter");
+            CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                                  &delta, &average_delta) == 0,
+                  "could not create HS-PCFR+ update group");
+            if (batch.soa.group_count == 1u)
+            {
+                delta[0] = 0.0;
+                delta[1] = 0.0;
+                average_delta[0] = 1.0;
+                average_delta[1] = 2.0;
+                batch.iteration = 500u;
+                CHECK(pe_pcfr_gamma_resolve(config.pcfr_schedule,
+                                            config.pcfr_schedule_horizon,
+                                            batch.iteration, &gamma) == 0,
+                      "could not resolve HS30 gamma");
+                weight = pow(500.0 / 501.0, gamma);
+                CHECK(ops->apply_update_batch(backend, &batch) == 0,
+                      "HS-PCFR+ averaging update failed");
+                stored_average = storage_ops->values_const(
+                    storage, id, PE_VALUES_AVERAGE, NULL);
+                CHECK(fabs(stored_average[0] - (10.0 * weight + 1.0)) < 1e-12 &&
+                      fabs(stored_average[1] - (20.0 * weight + 2.0)) < 1e-12,
+                      "HS-PCFR+ must decay prior average by scheduled gamma");
+            }
+        }
+        pe_update_batch_destroy(&batch);
+        if (backend)
+            ops->destroy(backend);
+        if (storage)
+            storage_ops->destroy(storage);
     }
 
     if (failures != 0)

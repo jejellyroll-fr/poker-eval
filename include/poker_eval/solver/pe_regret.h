@@ -7,6 +7,7 @@
 
 #include <stdint.h>
 #include <poker_eval/solver/pe_storage_port.h>
+#include <poker_eval/solver/pe_solver_config.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -55,6 +56,10 @@ int pe_regret_predictive_plus_vector(const double *regrets,
                                      double *strategy,
                                      uint16_t action_count,
                                      pe_combo_count_t combo_count);
+
+/** Resolve the HS-PCFR+ averaging exponent for one iteration. */
+int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
+                          uint64_t iteration, double *out_gamma);
 
 #ifdef __cplusplus
 }

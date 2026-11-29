@@ -930,6 +930,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     compute_config.averaging_delay = solver->config.algorithm.averaging_delay;
     compute_config.exponential_lambda =
         solver->config.algorithm.exponential_lambda;
+    compute_config.pcfr_schedule = plan->pcfr_schedule;
+    compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -952,14 +954,15 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
          pe_solver_wait_until_running(solver);)
     {
         pe_telemetry_counters_t iteration_counters = {0};
-        update_pass_count = plan->regret == PE_REGRET_PREDICTIVE_PLUS
+        update_pass_count = plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
+                            plan->preset == PE_PRESET_PCFR_PLUS
             ? solver->deps.vector_game->player_count : 1u;
         ++iteration;
         rc = 0;
         for (update_pass = 0u; update_pass < update_pass_count; ++update_pass)
         {
             pe_telemetry_counters_t pass_counters;
-            traversal.update_player = plan->regret == PE_REGRET_PREDICTIVE_PLUS
+            traversal.update_player = plan->preset == PE_PRESET_PCFR_PLUS
                 ? (int)update_pass : -1;
             rc = ops->begin_iteration(&traversal, iteration);
             if (rc == 0)
@@ -1657,6 +1660,8 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
     compute_config.averaging_delay = solver->config.algorithm.averaging_delay;
     compute_config.exponential_lambda =
         solver->config.algorithm.exponential_lambda;
+    compute_config.pcfr_schedule = plan->pcfr_schedule;
+    compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&

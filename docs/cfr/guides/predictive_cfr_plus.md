@@ -1,4 +1,4 @@
-# Predictive CFR+
+# Predictive CFR+ and HS-PCFR+
 
 The opt-in `pcfr+` preset implements Predictive Regret Matching+ (PCFR+) on
 the portable F64 full-vector CPU reference lane. Its policy follows Farina,
@@ -26,7 +26,21 @@ caller-supplied strategy callbacks instead of silently using a different
 algorithm. Prediction and previous-policy arrays are part of the storage
 estimate and checkpointed as ordinary versioned solver state.
 
-This implementation covers PCFR+ only. HS-PCFR+, the independent small-game
-oracle comparison, and the matched PLO4 river benchmark campaign from issue
-#339 remain follow-up work; this guide makes no performance or convergence
-claim for this implementation.
+The `hs-pcfr+-15` and `hs-pcfr+-30` presets implement the 2026 paper's
+training-free gamma schedules over the configured horizon `n`:
+
+```text
+gamma_15(t) = 15 - 5 * min(t, n) / n
+gamma_30(t) = 30 - 5 * min(t, n) / n
+```
+
+HS-PCFR+ uses the paper's simultaneous-update convention and applies its
+scheduled discount recursively to the running average, then adds the current
+strategy contribution. The preset reports both schedule and horizon in the
+execution plan. The default horizon is 1000; HS presets reject a zero horizon.
+The base PCFR+ preset remains the distinct alternating-update algorithm with
+quadratic `t²` weights.
+
+The independent small-game oracle comparison and matched PLO4 river benchmark
+campaign from issue #339 remain follow-up work. No performance or convergence
+claim is made here.

@@ -248,10 +248,25 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
                     pe_averaging_name(algo->averaging));
     }
 
-    if (algo->regret == PE_REGRET_PREDICTIVE_PLUS &&
-        algo->averaging != PE_AVG_QUADRATIC)
-        pe_diag_add(diag, PE_VALID_ERROR,
-                    "predictive regret matching+ requires quadratic averaging");
+    if (algo->regret == PE_REGRET_PREDICTIVE_PLUS)
+    {
+        int hs_pcfr = algo->preset == PE_PRESET_HS_PCFR_PLUS_15 ||
+                      algo->preset == PE_PRESET_HS_PCFR_PLUS_30;
+        if (algo->pcfr_schedule < PE_PCFR_SCHEDULE_FIXED ||
+            algo->pcfr_schedule >= PE_PCFR_SCHEDULE_COUNT)
+            pe_diag_add(diag, PE_VALID_ERROR,
+                        "unknown PCFR+ schedule %d", (int)algo->pcfr_schedule);
+        else if (algo->pcfr_schedule != PE_PCFR_SCHEDULE_FIXED &&
+                 algo->pcfr_schedule_horizon == 0u)
+            pe_diag_add(diag, PE_VALID_ERROR,
+                        "PCFR+ schedule %s needs a positive horizon",
+                        pe_pcfr_schedule_name(algo->pcfr_schedule));
+        if ((hs_pcfr && algo->averaging != PE_AVG_POWER) ||
+            (!hs_pcfr && algo->averaging != PE_AVG_QUADRATIC))
+            pe_diag_add(diag, PE_VALID_ERROR,
+                        "predictive regret matching+ requires the averaging mode "
+                        "defined by its preset");
+    }
 }
 
 static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
@@ -551,6 +566,8 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     plan.policy = algo.policy;
     plan.averaging = algo.averaging;
     plan.pruning = algo.pruning;
+    plan.pcfr_schedule = algo.pcfr_schedule;
+    plan.pcfr_schedule_horizon = algo.pcfr_schedule_horizon;
     plan.precision = cfg->execution.precision;
     plan.precision_error_budget = cfg->execution.precision_error_budget;
     plan.storage_policy = cfg->execution.storage_policy;
@@ -588,15 +605,28 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
                     "adaptive precision is supported only by the CPU storage reference path");
 
     if (algo.regret == PE_REGRET_PREDICTIVE_PLUS) {
+        int base_pcfr = cfg->algorithm.preset == PE_PRESET_PCFR_PLUS;
+        int hs_pcfr = cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_15 ||
+                      cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_30;
+        int averaging_valid = base_pcfr
+            ? algo.averaging == PE_AVG_QUADRATIC
+            : (hs_pcfr && algo.averaging == PE_AVG_POWER);
+        int schedule_valid = hs_pcfr
+            ? ((cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_15 &&
+                algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS15) ||
+               (cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_30 &&
+                algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS30))
+            : (base_pcfr && algo.pcfr_schedule == PE_PCFR_SCHEDULE_FIXED);
         if (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
             algo.policy != PE_POLICY_REGRET_MATCHING ||
-            algo.averaging != PE_AVG_QUADRATIC || algo.pruning != PE_PRUNE_NONE ||
+            !averaging_valid || !schedule_valid ||
+            algo.pruning != PE_PRUNE_NONE ||
             cfg->execution.precision != PE_PREC_F64 ||
             plan.stages.traversal != PE_COMPUTE_CPU_REF ||
             plan.stages.update != PE_COMPUTE_CPU_REF)
             pe_diag_add(out_diag, PE_VALID_ERROR,
-                        "PCFR+ requires alternating full-vector traversal, "
-                        "predictive regret matching, quadratic averaging, no pruning, "
+                        "PCFR+ requires full-vector traversal, predictive regret "
+                        "matching, its preset averaging and schedule, no pruning, "
                         "F64 and the cpu_ref update adapter");
     }
 
@@ -859,6 +889,8 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  regret          %s\n"
                  "  policy          %s\n"
                  "  averaging       %s\n"
+                 "  PCFR+ schedule  %s\n"
+                 "  PCFR+ horizon   %llu\n"
                  "  pruning         %s\n"
                  "  precision       %s\n"
                  "  precision budget %.9g\n"
@@ -874,6 +906,8 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  pe_regret_name(plan->regret),
                  pe_policy_name(plan->policy),
                  pe_averaging_name(plan->averaging),
+                 pe_pcfr_schedule_name(plan->pcfr_schedule),
+                 (unsigned long long)plan->pcfr_schedule_horizon,
                  pe_pruning_name(plan->pruning),
                  pe_precision_name(plan->precision),
                  plan->precision_error_budget,

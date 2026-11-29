@@ -545,6 +545,35 @@ static void test_pcfr_plus_preset_is_explicit_and_capability_gated(void)
           "PCFR+ should reject an update adapter without validated semantics");
 }
 
+static void test_hs_pcfr_plus_presets_report_their_schedule(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+    char text[1024];
+
+    cfg.algorithm.preset = PE_PRESET_HS_PCFR_PLUS_15;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "HS-PCFR+(15) should resolve on the reference adapter");
+    CHECK(plan.regret == PE_REGRET_PREDICTIVE_PLUS &&
+              plan.averaging == PE_AVG_POWER &&
+              plan.pcfr_schedule == PE_PCFR_SCHEDULE_HS15 &&
+              plan.pcfr_schedule_horizon == 1000u,
+          "HS-PCFR+(15) did not retain its schedule and default horizon");
+    pe_plan_to_string(&plan, text, sizeof(text));
+    CHECK(strstr(text, "PCFR+ schedule  hs15") != NULL &&
+              strstr(text, "PCFR+ horizon   1000") != NULL,
+          "execution plan must report the HS schedule and horizon");
+
+    cfg.algorithm.preset = PE_PRESET_HS_PCFR_PLUS_30;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR &&
+              plan.pcfr_schedule == PE_PCFR_SCHEDULE_HS30,
+          "HS-PCFR+(30) should resolve with the HS30 schedule");
+    cfg.algorithm.pcfr_schedule_horizon = 0u;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "HS-PCFR+ must reject a zero schedule horizon");
+}
+
 static void test_diagnostics_overflow_is_counted(void)
 {
     pe_diagnostics_t diag;
@@ -610,6 +639,7 @@ int main(void)
     test_plan_text();
     test_lcfr_preset_is_explicit_and_capability_gated();
     test_pcfr_plus_preset_is_explicit_and_capability_gated();
+    test_hs_pcfr_plus_presets_report_their_schedule();
     test_diagnostics_overflow_is_counted();
     test_invalid_enum_values_are_refused();
 

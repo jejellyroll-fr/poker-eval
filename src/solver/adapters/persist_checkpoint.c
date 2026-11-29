@@ -229,6 +229,14 @@ static uint64_t hash_config(const pe_solver_config_t *config)
        must not resume under a different one (issue #284). */
     HASH_FIELD(config->algorithm.dcfr_schedule);
     HASH_FIELD(config->algorithm.dcfr_schedule_horizon);
+    if (config->algorithm.regret == PE_REGRET_PREDICTIVE_PLUS ||
+        config->algorithm.preset == PE_PRESET_PCFR_PLUS ||
+        config->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_15 ||
+        config->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_30)
+    {
+        HASH_FIELD(config->algorithm.pcfr_schedule);
+        HASH_FIELD(config->algorithm.pcfr_schedule_horizon);
+    }
     HASH_FIELD(config->algorithm.exponential_lambda);
     HASH_FIELD(config->algorithm.averaging_delay);
     HASH_FIELD(config->algorithm.outcome_epsilon);
