@@ -1149,6 +1149,14 @@ add_poker_test(test_omaha_river_hoisted)
 # table to half its capacity, the deepest probe any test builds under
 # instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+# Property-based differential fuzzing of the same entry point. Fixed seed,
+# bounded duration; runs in the sanitizer lane so a shape nobody thought of
+# still has to agree with the oracle under instrumentation.
+add_poker_test(test_wide_sweep_fuzz)
+set_tests_properties(test_wide_sweep_fuzz PROPERTIES
+    TIMEOUT 60
+    ARGS "--duration 5"
+    LABELS "solver;solver-v3;sweep;fuzz")
 add_poker_test(test_plo4_certification)
 add_poker_test(test_pe_holdem_round)
 add_poker_test(test_pe_variant)
