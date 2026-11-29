@@ -552,6 +552,20 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
                                                  cfg->execution.backend,
                                                  "terminal_eval", out_diag);
 
+    /* LCFR is currently a CPU F64 reference algorithm. Keep its complete
+       regret/averaging semantics explicit until other adapters implement and
+       validate the same iteration weighting. */
+    if (algo.regret == PE_REGRET_LINEAR) {
+        if (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
+            algo.policy != PE_POLICY_REGRET_MATCHING ||
+            algo.averaging != PE_AVG_LINEAR || algo.pruning != PE_PRUNE_NONE ||
+            cfg->execution.precision != PE_PREC_F64 ||
+            plan.stages.update != PE_COMPUTE_CPU_REF)
+            pe_diag_add(out_diag, PE_VALID_ERROR,
+                        "LCFR requires full-vector traversal, regret matching, "
+                        "linear averaging, no pruning, F64 and the cpu_ref update adapter");
+    }
+
     /* Requirements come from the resolved stages, not the requested ones: a
        stage that resolved to cpu_ref does not need a GPU capability. */
     required = pe_traversal_caps(algo.traversal);

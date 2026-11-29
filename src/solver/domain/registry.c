@@ -414,7 +414,11 @@ static const pe_algo_preset_entry_t k_preset_table[] = {
       PE_POLICY_EXPONENTIAL, PE_AVG_UNIFORM, 1 },
     { PE_PRESET_EXTERNAL_ECFR, "external-ecfr",
       PE_TRAVERSAL_EXTERNAL_SAMPLING, PE_REGRET_LEGACY_EXP,
-      PE_POLICY_EXPONENTIAL, PE_AVG_IMPORTANCE, 1 }
+      PE_POLICY_EXPONENTIAL, PE_AVG_IMPORTANCE, 1 },
+
+    { PE_PRESET_LCFR, "lcfr",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_LINEAR,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_LINEAR, 1 }
 };
 
 typedef char pe_preset_table_size_check[
@@ -528,13 +532,17 @@ pe_traversal_mode_t pe_traversal_from_name(const char *name)
 
 const char *pe_regret_name(pe_regret_mode_t mode)
 {
-    static const char *const names[] = { "vanilla", "plus", "dcfr", "legacy-exp" };
+    static const char *const names[] = {
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear"
+    };
     return PE_NAME_OF(mode, names);
 }
 
 pe_regret_mode_t pe_regret_from_name(const char *name)
 {
-    static const char *const names[] = { "vanilla", "plus", "dcfr", "legacy-exp" };
+    static const char *const names[] = {
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear"
+    };
     size_t length;
     size_t i;
 

@@ -77,7 +77,13 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
                                      &params) != 0)
             return -1;
     }
-    regret += update->delta;
+    if (config->regret_mode == PE_REGRET_LINEAR) {
+        if (batch->iteration == 0u)
+            return -1;
+        regret += update->delta * (double)batch->iteration;
+    } else {
+        regret += update->delta;
+    }
     if (config->regret_mode == PE_REGRET_PLUS && regret < 0.0)
         regret = 0.0;
 

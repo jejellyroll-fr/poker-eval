@@ -8,6 +8,7 @@ can jump directly to the topic you need.
 |-------|---------|--------|
 | CFR Tree Format | Reference for predefined-tree JSON (profiles, nodes, validation) | planned — use `mpf_tree.h` and `mpf_run_with_metrics --help` |
 | CFR Metrics | Runtime metrics API, snapshots, examples | planned — CLI/API exist, standalone guide absent |
+| Linear CFR reference lane | LCFR regret and strategy weighting, preset and supported CPU F64 lane (issue #350) | ✅ — see `linear_cfr.md` |
 | Multiplayer Convergence Metrics | NashConv, per-player BR gaps, units, guarantees, sampling metadata (issue #234) | ✅ — see `convergence_metrics.md` |
 | Memory Metrics | bytes per infoset, subsystem breakdown, precision trade-offs, explicit storage tiers, adapter separation (issue #235) | ✅ — see `memory_metrics.md` |
 | PLO5/PLO6 Range Syntax | rank patterns, the suit-shape grammar, what is refused, resource guard (issue #236) | ✅ — see `plo_range_syntax.md` |

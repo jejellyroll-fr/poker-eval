@@ -506,6 +506,25 @@ static void test_plan_text(void)
     CHECK(pe_plan_to_string(NULL, buf, sizeof(buf)) == 0, "a NULL plan renders nothing");
 }
 
+static void test_lcfr_preset_is_explicit_and_capability_gated(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+
+    cfg.algorithm.preset = PE_PRESET_LCFR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "LCFR preset should resolve on the reference adapter");
+    CHECK(plan.valid && plan.traversal == PE_TRAVERSAL_FULL_VECTOR &&
+              plan.regret == PE_REGRET_LINEAR &&
+              plan.averaging == PE_AVG_LINEAR,
+          "LCFR preset did not resolve to its explicit algorithm axes");
+
+    cfg.execution.stages.update = PE_COMPUTE_CPU_PAR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "LCFR should reject an update adapter without validated semantics");
+}
+
 static void test_diagnostics_overflow_is_counted(void)
 {
     pe_diagnostics_t diag;
@@ -569,6 +588,7 @@ int main(void)
     test_exploitability_stop_configuration();
     test_null_arguments();
     test_plan_text();
+    test_lcfr_preset_is_explicit_and_capability_gated();
     test_diagnostics_overflow_is_counted();
     test_invalid_enum_values_are_refused();
 
