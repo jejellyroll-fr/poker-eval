@@ -38,6 +38,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 static int g_failures;
 
@@ -137,6 +138,12 @@ static double thirds(unsigned index)
 /* LADDER_BLOCKED keeps the mixed ladder and adds the shapes only the four-card
    cases had: repeated opponent masks and a non-empty dead card. */
 #define LADDER_BLOCKED 4
+/* All strengths equal: one tie group holding the whole opponent range, the
+   worst case for the equal-strength table and its inclusion-exclusion. */
+#define LADDER_ALL_EQUAL 5
+/* Two large tie groups of about half the range each, so the equal table is
+   rebuilt and reset more than once at production scale. */
+#define LADDER_TWO_BIG_TIES 6
 
 /* A hand of `hole_cards` cards that holds the card in `dead_mask`, so the sweep
    has to drop it. */
@@ -209,13 +216,28 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
         hero_masks[0] = blocked_hand(dead_cards, hole_cards);
     }
     for (i = 0; i < opp_n; ++i)
-        opp_strength[i] = ladder == LADDER_OPPONENTS_ABOVE
-                              ? (int64_t)(i % 17u) * 1000 + 50000
-                              : (int64_t)(i % 17u) * 1000 + (int64_t)(i % 5u);
+    {
+        if (ladder == LADDER_ALL_EQUAL)
+            opp_strength[i] = 0;
+        else if (ladder == LADDER_TWO_BIG_TIES)
+            opp_strength[i] = (i < opp_n / 2u) ? 0 : 1000;
+        else
+            opp_strength[i] = ladder == LADDER_OPPONENTS_ABOVE
+                                  ? (int64_t)(i % 17u) * 1000 + 50000
+                                  : (int64_t)(i % 17u) * 1000 +
+                                        (int64_t)(i % 5u);
+    }
     for (i = 0; i < hero_n; ++i)
-        hero_strength[i] = ladder == LADDER_HEROES_ABOVE
-                               ? (int64_t)(i % 13u) * 1100 + 90000
-                               : (int64_t)(i % 13u) * 1100;
+    {
+        if (ladder == LADDER_ALL_EQUAL)
+            hero_strength[i] = 0;
+        else if (ladder == LADDER_TWO_BIG_TIES)
+            hero_strength[i] = (i < hero_n / 2u) ? 0 : 1000;
+        else
+            hero_strength[i] = ladder == LADDER_HEROES_ABOVE
+                                   ? (int64_t)(i % 13u) * 1100 + 90000
+                                   : (int64_t)(i % 13u) * 1100;
+    }
 
     CHECK(pe_vec_alloc(&sweep, hero_n) == PE_SOLVER_OK, "sweep alloc");
     CHECK(pe_vec_alloc(&pairwise, hero_n) == PE_SOLVER_OK, "pairwise alloc");
@@ -406,6 +428,8 @@ static void test_table_fit_boundary(void)
 
 int main(void)
 {
+    clock_t start = clock();
+
     run_case(6u, 33, 38, LADDER_MIXED);
     run_case(6u, 38, 33, LADDER_HEROES_ABOVE);
     run_case(6u, 60, 60, LADDER_MIXED);
@@ -431,6 +455,12 @@ int main(void)
     run_case(6u, 2000, 2000, LADDER_MIXED);
     run_case(5u, 2000, 2000, LADDER_MIXED);
     run_case(6u, 2000, 2000, LADDER_OPPONENTS_ABOVE);
+    /* Adversarial equality chains at production scale: one tie group holding
+       the whole opponent range, then two large groups rebuilt mid-sweep. */
+    run_case(6u, 2000, 2000, LADDER_ALL_EQUAL);
+    run_case(5u, 2000, 2000, LADDER_ALL_EQUAL);
+    run_case(6u, 2000, 2000, LADDER_TWO_BIG_TIES);
+    run_case(5u, 2000, 2000, LADDER_TWO_BIG_TIES);
     test_table_fit_boundary();
 
     if (g_failures != 0)
@@ -444,5 +474,7 @@ int main(void)
            g_worst_mass, g_worst_mass_scale, g_worst_value, g_worst_value_scale,
            g_worst_rel, g_worst_rel_mass, g_thin_rel, g_thin_mass,
            g_thin_allowed);
+    printf("test_wide_sweep: runtime %.3f s\n",
+           (double)(clock() - start) / (double)CLOCKS_PER_SEC);
     return 0;
 }
