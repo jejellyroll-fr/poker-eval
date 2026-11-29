@@ -127,6 +127,7 @@ struct pe_execution_plan_t {
     uint64_t pcfr_schedule_horizon;
     double pdcfr_alpha;
     double pdcfr_gamma;
+    uint64_t wop_warmup_iterations;
 };
 
 /* ------------------------------------------------------------------ *

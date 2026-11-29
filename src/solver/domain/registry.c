@@ -430,7 +430,10 @@ static const pe_algo_preset_entry_t k_preset_table[] = {
       PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 },
     { PE_PRESET_PDCFR_PLUS, "pdcfr+",
       PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS,
-      PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 }
+      PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 },
+    { PE_PRESET_WOP_CFR, "wop-cfr",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_WOP,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_QUADRATIC, 1 }
 };
 
 typedef char pe_preset_table_size_check[
@@ -552,7 +555,7 @@ const char *pe_regret_name(pe_regret_mode_t mode)
 {
     static const char *const names[] = {
         "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus",
-        "predictive-discounted-plus"
+        "predictive-discounted-plus", "wop"
     };
     return PE_NAME_OF(mode, names);
 }
@@ -561,7 +564,7 @@ pe_regret_mode_t pe_regret_from_name(const char *name)
 {
     static const char *const names[] = {
         "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus",
-        "predictive-discounted-plus"
+        "predictive-discounted-plus", "wop"
     };
     size_t length;
     size_t i;

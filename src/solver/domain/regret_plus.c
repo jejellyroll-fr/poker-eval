@@ -166,6 +166,79 @@ int pe_regret_predictive_discounted_plus_vector(
     return 0;
 }
 
+static double pe_wop_discount(double iteration, double exponent)
+{
+    double powered = pow(iteration, exponent);
+    return powered / (powered + 1.0);
+}
+
+int pe_wop_regret_update(double old_regret, double instantaneous_regret,
+                         uint64_t iteration, double *out_regret)
+{
+    double t;
+    double factor;
+    double updated;
+    if (!out_regret || iteration == 0u || !pe_finite_double(old_regret) ||
+        !pe_finite_double(instantaneous_regret))
+        return -1;
+    t = (double)iteration;
+    factor = pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
+    updated = factor * old_regret + instantaneous_regret;
+    if (!pe_finite_double(factor) || !pe_finite_double(updated))
+        return -1;
+    *out_regret = updated;
+    return 0;
+}
+
+int pe_wop_policy_vector(const double *regrets, const double *instantaneous,
+                         uint64_t iteration, double *strategy,
+                         uint16_t action_count, pe_combo_count_t combo_count)
+{
+    uint16_t action;
+    pe_combo_id_t combo;
+    double t;
+    double optimism;
+    if (!regrets || !instantaneous || !strategy || iteration == 0u ||
+        action_count == 0u || combo_count == 0u)
+        return -1;
+    t = (double)iteration;
+    optimism = 1.0 / (1.0 + (t - 1.0) / 100.0);
+    for (combo = 0u; combo < combo_count; ++combo)
+    {
+        double positive_sum = 0.0;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double old_regret = regrets[slot];
+            double instantaneous_regret = instantaneous[slot];
+            double factor;
+            double projected;
+            if (!pe_finite_double(old_regret) ||
+                !pe_finite_double(instantaneous_regret))
+                return -1;
+            factor = pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
+            projected = factor * old_regret + optimism * instantaneous_regret;
+            if (!pe_finite_double(projected))
+                return -1;
+            projected = projected > 0.0 ? pow(projected, 1.5) : 0.0;
+            if (!pe_finite_double(projected))
+                return -1;
+            strategy[slot] = projected;
+            positive_sum += projected;
+        }
+        if (!pe_finite_double(positive_sum))
+            return -1;
+        if (positive_sum > 0.0)
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] /= positive_sum;
+        else
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] =
+                    1.0 / (double)action_count;
+    }
+    return 0;
+}
+
 int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
                           uint64_t iteration, double *out_gamma)
 {
