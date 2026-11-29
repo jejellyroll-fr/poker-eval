@@ -47,6 +47,8 @@ pe_solver_config_t pe_solver_config_default(void)
     cfg.algorithm.dcfr_schedule_horizon = 1000u;
     cfg.algorithm.pcfr_schedule = PE_PCFR_SCHEDULE_FIXED;
     cfg.algorithm.pcfr_schedule_horizon = 1000u;
+    cfg.algorithm.pdcfr_alpha = 2.3;
+    cfg.algorithm.pdcfr_gamma = 5.0;
 
     /* Neutral temperature: exp(r/lambda) with lambda = 1. */
     cfg.algorithm.exponential_lambda = 1.0;

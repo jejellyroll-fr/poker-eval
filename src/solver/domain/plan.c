@@ -269,6 +269,18 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
                         "predictive regret matching+ requires the averaging mode "
                         "defined by its schedule");
     }
+
+    if (algo->regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS)
+    {
+        if (algo->preset != PE_PRESET_PDCFR_PLUS ||
+            algo->averaging != PE_AVG_POWER)
+            pe_diag_add(diag, PE_VALID_ERROR,
+                        "PDCFR+ requires its explicit preset and power averaging");
+        if (!isfinite(algo->pdcfr_alpha) || algo->pdcfr_alpha < 0.0 ||
+            !isfinite(algo->pdcfr_gamma) || algo->pdcfr_gamma < 0.0)
+            pe_diag_add(diag, PE_VALID_ERROR,
+                        "PDCFR+ alpha and gamma must be finite and non-negative");
+    }
 }
 
 static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
@@ -570,6 +582,8 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     plan.pruning = algo.pruning;
     plan.pcfr_schedule = algo.pcfr_schedule;
     plan.pcfr_schedule_horizon = algo.pcfr_schedule_horizon;
+    plan.pdcfr_alpha = algo.pdcfr_alpha;
+    plan.pdcfr_gamma = algo.pdcfr_gamma;
     plan.precision = cfg->execution.precision;
     plan.precision_error_budget = cfg->execution.precision_error_budget;
     plan.storage_policy = cfg->execution.storage_policy;
@@ -625,6 +639,18 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
                         "matching, its preset averaging and schedule, no pruning, "
                         "F64 and the cpu_ref update adapter");
     }
+
+    if (algo.regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS &&
+        (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
+         algo.policy != PE_POLICY_REGRET_MATCHING ||
+         algo.averaging != PE_AVG_POWER ||
+         algo.pruning != PE_PRUNE_NONE ||
+         cfg->execution.precision != PE_PREC_F64 ||
+         plan.stages.traversal != PE_COMPUTE_CPU_REF ||
+         plan.stages.update != PE_COMPUTE_CPU_REF))
+        pe_diag_add(out_diag, PE_VALID_ERROR,
+                    "PDCFR+ requires full-vector traversal, regret matching, "
+                    "power averaging, no pruning, F64 and cpu_ref adapters");
 
     /* Requirements come from the resolved stages, not the requested ones: a
        stage that resolved to cpu_ref does not need a GPU capability. */
@@ -692,7 +718,9 @@ uint32_t pe_plan_value_arrays(const pe_execution_plan_t *plan)
 
     if (plan != NULL && plan->pruning == PE_PRUNE_RBP)
         n += 1u;   /* RBP keeps the current strategy to decide what to skip */
-    if (plan != NULL && plan->regret == PE_REGRET_PREDICTIVE_PLUS)
+    if (plan != NULL &&
+        (plan->regret == PE_REGRET_PREDICTIVE_PLUS ||
+         plan->regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS))
         n += 2u;   /* previous policy plus previous instantaneous regret */
     return n;
 }
@@ -887,6 +915,8 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  averaging       %s\n"
                  "  PCFR+ schedule  %s\n"
                  "  PCFR+ horizon   %llu\n"
+                 "  PDCFR+ alpha    %.6g\n"
+                 "  PDCFR+ gamma    %.6g\n"
                  "  pruning         %s\n"
                  "  precision       %s\n"
                  "  precision budget %.9g\n"
@@ -904,6 +934,8 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  pe_averaging_name(plan->averaging),
                  pe_pcfr_schedule_name(plan->pcfr_schedule),
                  (unsigned long long)plan->pcfr_schedule_horizon,
+                 plan->pdcfr_alpha,
+                 plan->pdcfr_gamma,
                  pe_pruning_name(plan->pruning),
                  pe_precision_name(plan->precision),
                  plan->precision_error_budget,

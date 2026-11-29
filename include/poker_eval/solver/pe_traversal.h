@@ -120,6 +120,7 @@ struct pe_traversal_ctx_t
     void *arena;
     uint64_t iteration;
     int regret_mode;
+    double pdcfr_alpha;
     /* -1 updates every acting player; PCFR+ sets one player per pass. */
     int update_player;
     int initialized;

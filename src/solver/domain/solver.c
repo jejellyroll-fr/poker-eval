@@ -190,13 +190,14 @@ static int pe_solver_wait_until_running(pe_solver_t *solver)
     return running;
 }
 
-static int pe_solver_uses_alternating_pcfr_updates(
+static int pe_solver_uses_alternating_predictive_updates(
     const pe_execution_plan_t *plan)
 {
     return plan != NULL &&
-           plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
-           plan->averaging == PE_AVG_QUADRATIC &&
-           plan->pcfr_schedule == PE_PCFR_SCHEDULE_FIXED;
+           (plan->regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS ||
+            (plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
+             plan->averaging == PE_AVG_QUADRATIC &&
+             plan->pcfr_schedule == PE_PCFR_SCHEDULE_FIXED));
 }
 
 /* ------------------------------------------------------------------ *
@@ -868,7 +869,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     if (solver->deps.vector_game == NULL ||
         (plan->traversal != PE_TRAVERSAL_FULL_VECTOR &&
          plan->traversal != PE_TRAVERSAL_FULL_SCALAR) ||
-        (plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
+        ((plan->regret == PE_REGRET_PREDICTIVE_PLUS ||
+          plan->regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS) &&
          (solver->deps.vector_game->strategy != NULL ||
           solver->deps.vector_game->player_count != 2u)) ||
         (solver->config.max_iterations == 0u && !target_enabled))
@@ -890,6 +892,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         return PE_SOLVER_ERR_EXECUTION;
     }
     traversal.regret_mode = plan->regret;
+    traversal.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
 
     compute_ops = solver->deps.compute;
     if (compute_ops == NULL)
@@ -941,6 +944,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         solver->config.algorithm.exponential_lambda;
     compute_config.pcfr_schedule = plan->pcfr_schedule;
     compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
+    compute_config.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
+    compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -963,7 +968,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
          pe_solver_wait_until_running(solver);)
     {
         pe_telemetry_counters_t iteration_counters = {0};
-        update_pass_count = pe_solver_uses_alternating_pcfr_updates(plan)
+        update_pass_count = pe_solver_uses_alternating_predictive_updates(plan)
             ? solver->deps.vector_game->player_count : 1u;
         ++iteration;
         rc = 0;
@@ -971,7 +976,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         {
             pe_telemetry_counters_t pass_counters;
             traversal.update_player =
-                pe_solver_uses_alternating_pcfr_updates(plan)
+                pe_solver_uses_alternating_predictive_updates(plan)
                 ? (int)update_pass : -1;
             rc = ops->begin_iteration(&traversal, iteration);
             if (rc == 0)
@@ -1671,6 +1676,8 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
         solver->config.algorithm.exponential_lambda;
     compute_config.pcfr_schedule = plan->pcfr_schedule;
     compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
+    compute_config.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
+    compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&

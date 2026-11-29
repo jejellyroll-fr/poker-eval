@@ -125,6 +125,8 @@ struct pe_execution_plan_t {
     /* PCFR+ schedule selected for this run; shown in plan diagnostics. */
     pe_pcfr_schedule_t pcfr_schedule;
     uint64_t pcfr_schedule_horizon;
+    double pdcfr_alpha;
+    double pdcfr_gamma;
 };
 
 /* ------------------------------------------------------------------ *

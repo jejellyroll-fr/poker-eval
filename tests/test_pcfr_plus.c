@@ -77,9 +77,66 @@ static void test_wide_combo_predictive_update(void)
     storage_ops->destroy(storage);
 }
 
+static void test_pdcfr_plus_predictor_uses_loss_sign(void)
+{
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t config = {0};
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *delta;
+    double *average_delta;
+    const double *prediction;
+
+    config.cpu_threads = 1;
+    config.deterministic = 1;
+    config.regret_mode = PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS;
+    config.policy_mode = PE_POLICY_REGRET_MATCHING;
+    config.averaging_mode = PE_AVG_POWER;
+    config.pdcfr_alpha = 2.3;
+    config.pdcfr_gamma = 5.0;
+    config.storage = storage_ops;
+    CHECK(storage_ops->create(&storage, 1u) == 0,
+          "could not create PDCFR+ predictor storage");
+    if (!storage)
+        return;
+    config.storage_self = storage;
+    id = storage_ops->resolve(storage, 0xC343u, 2u, 1u,
+                              PE_STREET_UNKNOWN);
+    CHECK(ops->create(&backend, &config) == 0,
+          "could not create PDCFR+ predictor adapter");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                          &delta, &average_delta) == 0,
+          "could not create PDCFR+ predictor update group");
+    if (batch.soa.group_count == 1u)
+    {
+        /* A negative utility advantage means action 0 lost value; the
+           predictive RM expression consumes the corresponding loss. */
+        delta[0] = -1.0;
+        delta[1] = 0.0;
+        average_delta[0] = 0.0;
+        average_delta[1] = 0.0;
+        batch.iteration = 2u;
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "PDCFR+ predictor update failed");
+        prediction = storage_ops->values_const(
+            storage, id, PE_VALUES_PREDICTION, NULL);
+        CHECK(prediction && fabs(prediction[0] - 1.0) < 1e-12 &&
+                  fabs(prediction[1]) < 1e-12,
+              "PDCFR+ must store loss predictions opposite utility advantages");
+    }
+    pe_update_batch_destroy(&batch);
+    if (backend)
+        ops->destroy(backend);
+    storage_ops->destroy(storage);
+}
+
 int main(void)
 {
     test_wide_combo_predictive_update();
+    test_pdcfr_plus_predictor_uses_loss_sign();
     {
         double gamma = 0.0;
         CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_FIXED, 1000u, 1u,

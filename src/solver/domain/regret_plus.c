@@ -92,6 +92,80 @@ int pe_regret_predictive_plus_vector(const double *regrets,
     return 0;
 }
 
+int pe_pdcfr_discount_factor(double alpha, uint64_t iteration,
+                             double *out_factor)
+{
+    double powered;
+    if (!out_factor || !pe_finite_double(alpha) || alpha < 0.0)
+        return -1;
+    if (iteration == 0u)
+    {
+        *out_factor = 0.0;
+        return 0;
+    }
+    powered = pow((double)iteration, alpha);
+    if (!pe_finite_double(powered))
+    {
+        /* The limiting discount is one; avoid inf/inf for large t or alpha. */
+        *out_factor = 1.0;
+        return 0;
+    }
+    *out_factor = powered / (powered + 1.0);
+    return pe_finite_double(*out_factor) ? 0 : -1;
+}
+
+int pe_regret_predictive_discounted_plus_vector(
+    const double *regrets, const double *prediction,
+    const double *previous_strategy, double alpha, uint64_t iteration,
+    double *strategy, uint16_t action_count, pe_combo_count_t combo_count)
+{
+    uint16_t action;
+    pe_combo_id_t combo;
+    double discount;
+
+    if (!regrets || !prediction || !previous_strategy || !strategy ||
+        action_count == 0u || combo_count == 0u ||
+        pe_pdcfr_discount_factor(alpha, iteration, &discount) != 0)
+        return -1;
+    for (combo = 0u; combo < combo_count; ++combo)
+    {
+        double inner_product = 0.0;
+        double positive_sum = 0.0;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double m = prediction[slot];
+            double x = previous_strategy[slot];
+            if (!pe_finite_double(regrets[slot]) || !pe_finite_double(m) ||
+                !pe_finite_double(x) || x < 0.0)
+                return -1;
+            inner_product += m * x;
+        }
+        if (!pe_finite_double(inner_product))
+            return -1;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double theta = discount * regrets[slot] + inner_product -
+                           prediction[slot];
+            if (!pe_finite_double(theta))
+                return -1;
+            strategy[slot] = theta > 0.0 ? theta : 0.0;
+            positive_sum += strategy[slot];
+        }
+        if (!pe_finite_double(positive_sum))
+            return -1;
+        if (positive_sum > 0.0)
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] /= positive_sum;
+        else
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] =
+                    1.0 / (double)action_count;
+    }
+    return 0;
+}
+
 int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
                           uint64_t iteration, double *out_gamma)
 {
