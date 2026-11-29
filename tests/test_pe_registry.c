@@ -525,6 +525,26 @@ static void test_lcfr_preset_is_explicit_and_capability_gated(void)
           "LCFR should reject an update adapter without validated semantics");
 }
 
+static void test_pcfr_plus_preset_is_explicit_and_capability_gated(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+
+    cfg.algorithm.preset = PE_PRESET_PCFR_PLUS;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "PCFR+ preset should resolve on the reference adapter");
+    CHECK(plan.valid && plan.traversal == PE_TRAVERSAL_FULL_VECTOR &&
+              plan.regret == PE_REGRET_PREDICTIVE_PLUS &&
+              plan.averaging == PE_AVG_QUADRATIC &&
+              pe_plan_value_arrays(&plan) == 4u,
+          "PCFR+ must resolve predictive regret, quadratic averaging and its state arrays");
+
+    cfg.execution.stages.update = PE_COMPUTE_CPU_PAR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "PCFR+ should reject an update adapter without validated semantics");
+}
+
 static void test_diagnostics_overflow_is_counted(void)
 {
     pe_diagnostics_t diag;
@@ -589,6 +609,7 @@ int main(void)
     test_null_arguments();
     test_plan_text();
     test_lcfr_preset_is_explicit_and_capability_gated();
+    test_pcfr_plus_preset_is_explicit_and_capability_gated();
     test_diagnostics_overflow_is_counted();
     test_invalid_enum_values_are_refused();
 

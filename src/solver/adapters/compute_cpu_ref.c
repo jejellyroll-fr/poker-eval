@@ -4,6 +4,7 @@
 
 #include <poker_eval/solver/pe_compute.h>
 #include <poker_eval/solver/pe_regret_dcfr.h>
+#include <poker_eval/solver/pe_regret.h>
 #include <poker_eval/core/eval.h>
 #include <poker_eval/games/eval_omaha.h>
 
@@ -84,7 +85,8 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
     } else {
         regret += update->delta;
     }
-    if (config->regret_mode == PE_REGRET_PLUS && regret < 0.0)
+    if ((config->regret_mode == PE_REGRET_PLUS ||
+         config->regret_mode == PE_REGRET_PREDICTIVE_PLUS) && regret < 0.0)
         regret = 0.0;
 
     switch (config->averaging_mode) {
@@ -92,6 +94,12 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
         if (batch->iteration == 0u)
             return -1;
         average_delta *= (double)batch->iteration;
+        break;
+    case PE_AVG_QUADRATIC:
+        if (batch->iteration == 0u)
+            return -1;
+        average_delta *= (double)batch->iteration *
+                         (double)batch->iteration;
         break;
     case PE_AVG_POWER: {
         double weight;
@@ -136,8 +144,12 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
     size_t group_index;
     double *scratch_regrets = NULL;
     double *scratch_average = NULL;
+    double *scratch_prediction = NULL;
+    double *scratch_current = NULL;
     double **dest_regrets = NULL;
     double **dest_average = NULL;
+    double **dest_prediction = NULL;
+    double **dest_current = NULL;
     int status = -1;
 
     if (backend->config.storage == NULL || backend->config.storage_self == NULL)
@@ -146,6 +158,10 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         !pe_storage_serves(backend->config.storage, PE_VALUES_REGRET) ||
         !pe_storage_serves(backend->config.storage, PE_VALUES_AVERAGE))
         return -1;
+    if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS &&
+        (!pe_storage_serves(backend->config.storage, PE_VALUES_PREDICTION) ||
+         !pe_storage_serves(backend->config.storage, PE_VALUES_CURRENT)))
+        return -1;
     if (batch->soa.value_count > SIZE_MAX / sizeof(double) ||
         batch->soa.group_count > SIZE_MAX / sizeof(double *))
         return -1;
@@ -153,12 +169,29 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         batch->soa.value_count * sizeof(double));
     scratch_average = (double *)malloc(
         batch->soa.value_count * sizeof(double));
+    if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+    {
+        scratch_prediction = (double *)malloc(
+            batch->soa.value_count * sizeof(double));
+        scratch_current = (double *)malloc(
+            batch->soa.value_count * sizeof(double));
+    }
     dest_regrets = (double **)malloc(
         batch->soa.group_count * sizeof(double *));
     dest_average = (double **)malloc(
         batch->soa.group_count * sizeof(double *));
+    if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+    {
+        dest_prediction = (double **)malloc(
+            batch->soa.group_count * sizeof(double *));
+        dest_current = (double **)malloc(
+            batch->soa.group_count * sizeof(double *));
+    }
     if (scratch_regrets == NULL || scratch_average == NULL ||
-        dest_regrets == NULL || dest_average == NULL)
+        dest_regrets == NULL || dest_average == NULL ||
+        (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS &&
+         (scratch_prediction == NULL || scratch_current == NULL ||
+          dest_prediction == NULL || dest_current == NULL)))
         goto done;
 
     for (group_index = 0u; group_index < batch->soa.group_count; ++group_index)
@@ -170,6 +203,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         size_t average_length;
         double *regrets;
         double *average;
+        double *prediction = NULL;
+        double *current = NULL;
         size_t value_index;
 
         if (group->actions == 0u || group->combos == 0u ||
@@ -193,6 +228,23 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             regret_length < (size_t)actions * combos ||
             average_length < (size_t)actions * combos)
             goto done;
+        if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+        {
+            size_t prediction_length;
+            size_t current_length;
+            prediction = backend->config.storage->values(
+                backend->config.storage_self, group->infoset,
+                PE_VALUES_PREDICTION, &prediction_length);
+            current = backend->config.storage->values(
+                backend->config.storage_self, group->infoset,
+                PE_VALUES_CURRENT, &current_length);
+            if (!prediction || !current ||
+                prediction_length < (size_t)actions * combos ||
+                current_length < (size_t)actions * combos)
+                goto done;
+            dest_prediction[group_index] = prediction;
+            dest_current[group_index] = current;
+        }
         /* From here on the group works on its staging span, seeded with what
            storage holds today, so the kernels and the scalar path below need
            no change to become fail-before-write. */
@@ -205,10 +257,25 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             {
                 scratch_regrets[group->offset + value_index] = regrets[value_index];
                 scratch_average[group->offset + value_index] = average[value_index];
+                if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+                {
+                    scratch_prediction[group->offset + value_index] =
+                        prediction[value_index];
+                    scratch_current[group->offset + value_index] =
+                        current[value_index];
+                }
             }
         }
         regrets = scratch_regrets + group->offset;
         average = scratch_average + group->offset;
+        if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+        {
+            prediction = scratch_prediction + group->offset;
+            current = scratch_current + group->offset;
+            if (pe_regret_predictive_plus_vector(
+                    regrets, prediction, current, current, actions, combos) != 0)
+                goto done;
+        }
 
         {
             size_t values = (size_t)actions * (size_t)combos;
@@ -264,6 +331,13 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                 else
                     average_scale = (double)batch->iteration;
                 break;
+            case PE_AVG_QUADRATIC:
+                if (batch->iteration == 0u)
+                    fast_safe = 0;
+                else
+                    average_scale = (double)batch->iteration *
+                                    (double)batch->iteration;
+                break;
             case PE_AVG_POWER:
                 if (pe_dcfr_average_weight(
                         batch->iteration, fast_gamma,
@@ -301,7 +375,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                     goto done;
                 {
                     double summed_regret = old_regret + delta;
-                    if (backend->config.regret_mode == PE_REGRET_PLUS &&
+                    if ((backend->config.regret_mode == PE_REGRET_PLUS ||
+                         backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS) &&
                         pe_signbit_double(summed_regret) &&
                         !(summed_regret > 0.0) &&
                         !(summed_regret < 0.0))
@@ -353,6 +428,12 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                 goto done;
             regrets[slot] = new_regret;
             average[slot] = new_average;
+            if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+            {
+                if (!pe_finite_double(update.delta))
+                    goto done;
+                prediction[slot] = update.delta;
+            }
         }
     }
 
@@ -366,6 +447,13 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                 scratch_regrets[group->offset + value_index];
             dest_average[group_index][value_index] =
                 scratch_average[group->offset + value_index];
+            if (backend->config.regret_mode == PE_REGRET_PREDICTIVE_PLUS)
+            {
+                dest_prediction[group_index][value_index] =
+                    scratch_prediction[group->offset + value_index];
+                dest_current[group_index][value_index] =
+                    scratch_current[group->offset + value_index];
+            }
         }
     }
     status = 0;
@@ -373,8 +461,12 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
 done:
     free(scratch_regrets);
     free(scratch_average);
+    free(scratch_prediction);
+    free(scratch_current);
     free(dest_regrets);
     free(dest_average);
+    free(dest_prediction);
+    free(dest_current);
     return status;
 }
 

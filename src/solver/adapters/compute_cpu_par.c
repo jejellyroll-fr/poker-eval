@@ -135,6 +135,12 @@ static int cpu_par_update_values(const pe_compute_config_t *config,
             return -1;
         average_delta *= (double)batch->iteration;
         break;
+    case PE_AVG_QUADRATIC:
+        if (batch->iteration == 0u)
+            return -1;
+        average_delta *= (double)batch->iteration *
+                         (double)batch->iteration;
+        break;
     case PE_AVG_POWER: {
         double weight;
         if (pe_dcfr_average_weight(batch->iteration, params.gamma,
@@ -416,6 +422,13 @@ static int cpu_par_apply_update_batch(void *self,
                     fast_safe = 0;
                 else
                     average_scale = (double)batch->iteration;
+                break;
+            case PE_AVG_QUADRATIC:
+                if (batch->iteration == 0u)
+                    fast_safe = 0;
+                else
+                    average_scale = (double)batch->iteration *
+                                    (double)batch->iteration;
                 break;
             case PE_AVG_POWER:
                 if (pe_dcfr_average_weight(
