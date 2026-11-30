@@ -248,8 +248,11 @@ def validate_report_manifest(report: Any, manifest: Any) -> list[str]:
         if expected_policy is not None:
             if not isinstance(model, dict):
                 errors.append("manifest declares abstraction.policy_id but report has no abstraction_model")
-            elif model.get("policy_id") != expected_policy:
-                errors.append("report.abstraction_model.policy_id does not match manifest")
+            else:
+                if model.get("policy_id") != expected_policy:
+                    errors.append("report.abstraction_model.policy_id does not match manifest")
+                if model.get("provenance_available") is not True:
+                    errors.append("manifest-pinned abstraction policy requires available model provenance")
         if expected_fingerprint is not None:
             if not isinstance(model, dict) or model.get("fingerprint_fnv1a64") != expected_fingerprint:
                 errors.append("report.abstraction_model.fingerprint_fnv1a64 does not match manifest")
