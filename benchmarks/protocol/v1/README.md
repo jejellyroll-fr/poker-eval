@@ -57,8 +57,9 @@ python3 benchmarks/protocol/v1/run.py run-spec.json \
 Before each execution, the wrapper removes any prior report and declared raw
 outputs from the run directory. The report, raw outputs, and command logs must
 resolve to distinct paths, so reusing a run directory cannot reuse stale
-evidence or overwrite a hashed strategy artifact. The run precision must
-match the manifest, and timeout handling terminates the command's process
+evidence or overwrite a hashed strategy artifact. Outputs also cannot alias
+the command spec, game manifest, or action-tree artifact. The run precision
+must match the manifest, and timeout handling terminates the command's process
 group so worker descendants cannot write late outputs.
 
 The wrapper records process wall time and the operating system's child-process

@@ -146,6 +146,14 @@ def main() -> int:
                        solver_log, verifier_log)
         if len(set(run_outputs)) != len(run_outputs):
             raise ValueError("report, raw outputs, and command logs must use distinct paths")
+        tree_artifact = (manifest_path.parent /
+                         manifest["action_tree"]["artifact"]).resolve()
+        inputs = {spec_path, manifest_path, tree_artifact}
+        if inputs.intersection(run_outputs):
+            raise ValueError(
+                "report, raw outputs, and command logs must not overwrite the spec, "
+                "game manifest, or action-tree artifact"
+            )
         for path in run_outputs:
             path.parent.mkdir(parents=True, exist_ok=True)
         # A reused run directory must never let a successful no-op producer
