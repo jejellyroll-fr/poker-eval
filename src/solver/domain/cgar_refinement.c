@@ -458,6 +458,9 @@ int pe_cgar_refine_bucket(
                          &candidate, &any_conflict, &any_impact) != 0)
         goto cleanup;
 
+    /* Candidate grouping uses bucket/key order; mapping identity is always
+       hashed in global hand-key order, independent of refinement history. */
+    qsort(sorted_rows, hand_count, sizeof(*sorted_rows), key_row_compare);
     metadata.version = resolved.input_mapping_version;
     metadata.bucket_count = resolved.bucket_count;
     metadata.mapping_hash = mapping_hash(sorted_rows, temporary_ids, hand_count);
