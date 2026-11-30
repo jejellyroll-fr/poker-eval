@@ -72,6 +72,14 @@ verified report before admitting a legacy measurement to a ranked comparison.
 
 The comparator is intentionally a narrow gate, not a leaderboard or global
 Nash certificate. It compares two Track A resource records after declared
-quality targets match; it does not merge repeated-run distributions. Run
-repeats and retain every record to derive medians, spread, or confidence
-intervals without discarding raw evidence.
+quality targets match. Supply each report's game manifest so the validator can
+bind the report's game hash, track, and precision before comparison:
+
+```sh
+python3 benchmarks/protocol/v1/validate.py compare left.json right.json \
+  --left-manifest game-left.json --right-manifest game-right.json
+```
+
+It does not merge repeated-run distributions. Run repeats and retain every
+record to derive medians, spread, or confidence intervals without discarding
+raw evidence.

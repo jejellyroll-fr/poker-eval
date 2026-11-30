@@ -208,8 +208,35 @@ def validate_report(report: Any) -> list[str]:
     return errors
 
 
-def compare_reports(left: dict[str, Any], right: dict[str, Any]) -> tuple[bool, list[str]]:
-    errors = validate_report(left) + validate_report(right)
+def validate_report_for_manifest(
+    report: Any,
+    manifest: Any,
+    manifest_path: Path | None = None,
+) -> list[str]:
+    errors = validate_report(report) + validate_manifest(manifest, manifest_path)
+    if errors:
+        return errors
+    if report.get("game_sha256") != canonical_hash(manifest):
+        errors.append("report.game_sha256 does not match the supplied game manifest")
+    if report.get("track") != manifest.get("track"):
+        errors.append("report.track does not match the supplied game manifest")
+    if report.get("conditions", {}).get("precision") != manifest.get("precision"):
+        errors.append("report.conditions.precision does not match the supplied game manifest")
+    return errors
+
+
+def compare_reports(
+    left: dict[str, Any],
+    right: dict[str, Any],
+    left_manifest: dict[str, Any] | None = None,
+    right_manifest: dict[str, Any] | None = None,
+    left_manifest_path: Path | None = None,
+    right_manifest_path: Path | None = None,
+) -> tuple[bool, list[str]]:
+    if left_manifest is None or right_manifest is None:
+        return False, ["both game manifests are required for a Track A comparison"]
+    errors = validate_report_for_manifest(left, left_manifest, left_manifest_path)
+    errors.extend(validate_report_for_manifest(right, right_manifest, right_manifest_path))
     if errors:
         return False, errors
     for key in ("track", "game_sha256", "conditions"):
@@ -240,6 +267,8 @@ def main() -> int:
     compare = sub.add_parser("compare")
     compare.add_argument("left", type=Path)
     compare.add_argument("right", type=Path)
+    compare.add_argument("--left-manifest", type=Path, required=True)
+    compare.add_argument("--right-manifest", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "manifest":
@@ -249,20 +278,25 @@ def main() -> int:
                 print(json.dumps({"schema": "pe-benchmark-validation/v1", "valid": True, "game_sha256": canonical_hash(value)}, sort_keys=True))
         elif args.command == "report":
             report = load(args.path)
-            errors = validate_report(report)
             if args.manifest:
                 manifest = load(args.manifest)
-                errors.extend(validate_manifest(manifest, args.manifest.resolve()))
-                if not errors and report.get("game_sha256") != canonical_hash(manifest):
-                    errors.append("report.game_sha256 does not match the supplied game manifest")
+                errors = validate_report_for_manifest(report, manifest,
+                                                      args.manifest.resolve())
+            else:
+                errors = validate_report(report)
             if not errors:
                 print(json.dumps({"schema": "pe-benchmark-validation/v1", "valid": True}, sort_keys=True))
         else:
             left, right = load(args.left), load(args.right)
+            left_manifest = load(args.left_manifest)
+            right_manifest = load(args.right_manifest)
             if not isinstance(left, dict) or not isinstance(right, dict):
                 errors = ["both reports must be JSON objects"]
             else:
-                comparable, errors = compare_reports(left, right)
+                comparable, errors = compare_reports(left, right,
+                                                     left_manifest, right_manifest,
+                                                     args.left_manifest.resolve(),
+                                                     args.right_manifest.resolve())
                 if comparable:
                     print(json.dumps({"schema": "pe-benchmark-comparison/v1", "comparable": True, "left_wall_seconds": left["resources"]["wall_seconds"], "right_wall_seconds": right["resources"]["wall_seconds"], "left_peak_memory_bytes": left["resources"]["peak_memory_bytes"], "right_peak_memory_bytes": right["resources"]["peak_memory_bytes"]}, sort_keys=True))
         if errors:
