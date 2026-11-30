@@ -45,3 +45,29 @@ quadratic `t²` weights.
 The independent small-game oracle comparison and matched PLO4 river benchmark
 campaign from issue #339 remain follow-up work. No performance or convergence
 claim is made here.
+
+## PDCFR+
+
+The opt-in `pdcfr+` preset implements the weighted predictive update from Xu et
+al. (IJCAI 2024) in the same CPU F64 full-vector boundary. With clipped
+cumulative regret `R`, instantaneous regret `r`, predicted regret `v`, and
+iteration `t`, the regret and next-policy rules are:
+
+```text
+R_t       = max(0, R_(t-1) * (t-1)^alpha / ((t-1)^alpha + 1) + r_t)
+v_(t+1)  = <r_t, x_t> - r_t
+x_(t+1)  = normalize(max(0, R_t * t^alpha / (t^alpha + 1) + v_(t+1)))
+X_t       = X_(t-1) * ((t-1) / t)^gamma + x_t
+```
+
+The default exponents are `alpha=2.3` and `gamma=5`, matching the paper's
+PDCFR+ experiments. Both are configurable and shown in the execution plan.
+The solver uses alternating player updates as in the reported experiments.
+Previous instantaneous regret and policy are included in the memory estimate
+and checkpoint compatibility hash. PDCFR+ currently requires a two-player
+full-vector solve, no callback-supplied strategy or pruning, F64, and the
+`cpu_ref` traversal/update adapters; unsupported combinations fail planning.
+
+The independent Kuhn/Leduc trajectory oracle and certified PLO4 benchmark
+campaign requested in issue #340 are follow-up work; the implementation makes
+no PLO performance claim.

@@ -57,6 +57,18 @@ int pe_regret_predictive_plus_vector(const double *regrets,
                                      uint16_t action_count,
                                      pe_combo_count_t combo_count);
 
+/** PDCFR+ predictive policy using t^alpha/(t^alpha+1) on cumulative
+ * regrets before adding the predicted instantaneous regret. `iteration` may
+ * be zero for the initial uniform policy. */
+int pe_regret_predictive_discounted_plus_vector(
+    const double *regrets, const double *prediction,
+    const double *previous_strategy, double alpha, uint64_t iteration,
+    double *strategy, uint16_t action_count, pe_combo_count_t combo_count);
+
+/** Resolve t^alpha/(t^alpha+1), with the defined zero factor at t=0. */
+int pe_pdcfr_discount_factor(double alpha, uint64_t iteration,
+                             double *out_factor);
+
 /** Resolve the HS-PCFR+ averaging exponent for one iteration. */
 int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
                           uint64_t iteration, double *out_gamma);

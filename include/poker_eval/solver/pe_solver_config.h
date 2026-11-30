@@ -64,6 +64,7 @@ typedef enum {
     PE_PRESET_PCFR_PLUS,         /* Predictive RM+, CPU F64 reference lane    */
     PE_PRESET_HS_PCFR_PLUS_15,   /* HS-PCFR+(15), horizon from configuration  */
     PE_PRESET_HS_PCFR_PLUS_30,   /* HS-PCFR+(30), horizon from configuration  */
+    PE_PRESET_PDCFR_PLUS,        /* weighted predictive RM+, CPU F64 lane    */
     PE_PRESET_COUNT
 } pe_algorithm_preset_t;
 
@@ -98,6 +99,7 @@ typedef enum {
     PE_REGRET_LEGACY_EXP,    /* preserves the v2 ECFR behaviour as-is         */
     PE_REGRET_LINEAR,        /* LCFR: iteration-weighted regret increments   */
     PE_REGRET_PREDICTIVE_PLUS, /* PCFR+: predictive RM+ with clipped regrets */
+    PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS, /* PDCFR+: weighted predictive RM+ */
     PE_REGRET_COUNT
 } pe_regret_mode_t;
 
@@ -247,6 +249,12 @@ typedef struct {
        averaging rule. The horizon is n in gamma(t)=G-5*min(t,n)/n. */
     pe_pcfr_schedule_t pcfr_schedule;
     uint64_t pcfr_schedule_horizon;
+
+    /* Issue #340: PDCFR+ uses alpha to discount cumulative regrets and gamma
+       to recursively weight the average strategy. Defaults match the paper's
+       reported PDCFR+ experiments (2.3 and 5). */
+    double pdcfr_alpha;
+    double pdcfr_gamma;
 } pe_algorithm_config_t;
 
 /* ------------------------------------------------------------------ *

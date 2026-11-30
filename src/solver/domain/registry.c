@@ -427,6 +427,9 @@ static const pe_algo_preset_entry_t k_preset_table[] = {
       PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 },
     { PE_PRESET_HS_PCFR_PLUS_30, "hs-pcfr+-30",
       PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_PLUS,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 },
+    { PE_PRESET_PDCFR_PLUS, "pdcfr+",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS,
       PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 }
 };
 
@@ -548,7 +551,8 @@ pe_traversal_mode_t pe_traversal_from_name(const char *name)
 const char *pe_regret_name(pe_regret_mode_t mode)
 {
     static const char *const names[] = {
-        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus"
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus",
+        "predictive-discounted-plus"
     };
     return PE_NAME_OF(mode, names);
 }
@@ -556,7 +560,8 @@ const char *pe_regret_name(pe_regret_mode_t mode)
 pe_regret_mode_t pe_regret_from_name(const char *name)
 {
     static const char *const names[] = {
-        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus"
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus",
+        "predictive-discounted-plus"
     };
     size_t length;
     size_t i;

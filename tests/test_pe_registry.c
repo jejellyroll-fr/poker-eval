@@ -587,6 +587,35 @@ static void test_hs_pcfr_plus_presets_report_their_schedule(void)
           "HS-PCFR+ must reject a zero schedule horizon");
 }
 
+static void test_pdcfr_plus_preset_is_explicit_and_cpu_f64_only(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+    char text[1024];
+
+    cfg.algorithm.preset = PE_PRESET_PDCFR_PLUS;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "PDCFR+ should resolve on the CPU reference lane");
+    CHECK(plan.regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS &&
+              plan.averaging == PE_AVG_POWER &&
+              pe_plan_value_arrays(&plan) == 4u,
+          "PDCFR+ must resolve weighted predictive regret and its extra state");
+    pe_plan_to_string(&plan, text, sizeof(text));
+    CHECK(strstr(text, "PDCFR+ alpha    2.3") != NULL &&
+              strstr(text, "PDCFR+ gamma    5") != NULL,
+          "PDCFR+ plan must report its actual hyperparameters");
+
+    cfg.execution.precision = PE_PREC_F32;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "PDCFR+ must reject unsupported precision");
+    cfg = pe_solver_config_default();
+    cfg.algorithm.preset = PE_PRESET_PDCFR_PLUS;
+    cfg.algorithm.pdcfr_alpha = -0.1;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "PDCFR+ must reject a negative regret exponent");
+}
+
 static void test_diagnostics_overflow_is_counted(void)
 {
     pe_diagnostics_t diag;
@@ -653,6 +682,7 @@ int main(void)
     test_lcfr_preset_is_explicit_and_capability_gated();
     test_pcfr_plus_preset_is_explicit_and_capability_gated();
     test_hs_pcfr_plus_presets_report_their_schedule();
+    test_pdcfr_plus_preset_is_explicit_and_cpu_f64_only();
     test_diagnostics_overflow_is_counted();
     test_invalid_enum_values_are_refused();
 

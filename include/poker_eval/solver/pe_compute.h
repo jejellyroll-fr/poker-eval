@@ -49,6 +49,8 @@ typedef struct pe_compute_config_t
     double exponential_lambda;
     pe_pcfr_schedule_t pcfr_schedule;
     uint64_t pcfr_schedule_horizon;
+    double pdcfr_alpha;
+    double pdcfr_gamma;
 } pe_compute_config_t;
 
 /*

@@ -237,6 +237,12 @@ static uint64_t hash_config(const pe_solver_config_t *config)
         HASH_FIELD(config->algorithm.pcfr_schedule);
         HASH_FIELD(config->algorithm.pcfr_schedule_horizon);
     }
+    if (config->algorithm.regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS ||
+        config->algorithm.preset == PE_PRESET_PDCFR_PLUS)
+    {
+        HASH_FIELD(config->algorithm.pdcfr_alpha);
+        HASH_FIELD(config->algorithm.pdcfr_gamma);
+    }
     HASH_FIELD(config->algorithm.exponential_lambda);
     HASH_FIELD(config->algorithm.averaging_delay);
     HASH_FIELD(config->algorithm.outcome_epsilon);

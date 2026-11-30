@@ -618,6 +618,23 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                     regrets, prediction, previous, strategies, actions,
                     game->combo_count) : -1;
         }
+        else if (ctx->regret_mode == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS)
+        {
+            uint64_t policy_iteration =
+                ctx->iteration > 0u ? ctx->iteration - 1u : 0u;
+            if (ctx->update_player >= 0 && player < ctx->update_player)
+                policy_iteration = ctx->iteration;
+            policy_rc = regrets
+                ? pe_regret_predictive_discounted_plus_vector(
+                      regrets,
+                      ctx->storage->values(ctx->storage_self, infoset,
+                                           PE_VALUES_PREDICTION, NULL),
+                      ctx->storage->values(ctx->storage_self, infoset,
+                                           PE_VALUES_CURRENT, NULL),
+                      ctx->pdcfr_alpha, policy_iteration,
+                      strategies, actions, game->combo_count)
+                : -1;
+        }
         else
             policy_rc = regrets ? pe_regret_match_vector(
                 regrets, strategies, actions, game->combo_count) : -1;
