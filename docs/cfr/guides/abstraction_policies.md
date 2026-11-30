@@ -74,6 +74,14 @@ for any range combo is rejected. The result carries the evaluator's exact or
 not-certified verdict and convergence status; this does not claim coverage of
 other bet trees, streets, or game variants.
 
+The same result also includes `abstract_br_value`, `abstract_br_gap`,
+`abstract_nashconv`, and `abstract_exploitability`. These diagnostics use the
+same vector best-response engine with response actions tied across combos in
+the same model bucket at each information set. The original-game BR remains
+independent and per-combo. `abstract_br_converged` reports whether the
+restricted response fixed point converged. The difference from original-game
+exploitability is not a certified non-negative abstraction-error bound.
+
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.
 

@@ -19,9 +19,16 @@
 
 typedef struct
 {
+    uint64_t group_key;
+    pe_combo_id_t combo;
+} pe_br_group_item_t;
+
+typedef struct
+{
     uint64_t key;
     uint16_t action_count;
     pe_combo_id_t *selected;
+    uint64_t *response_groups;
     double *action_values;
     int used;
 } pe_br_info_t;
@@ -74,8 +81,10 @@ static int br_table_grow(pe_br_ctx_t *ctx)
 static void br_info_free(pe_br_info_t *entry)
 {
     free(entry->selected);
+    free(entry->response_groups);
     free(entry->action_values);
     entry->selected = NULL;
+    entry->response_groups = NULL;
     entry->action_values = NULL;
 }
 
@@ -121,10 +130,15 @@ static pe_br_info_t *br_find_info(pe_br_ctx_t *ctx, uint64_t key,
             memset(entry, 0, sizeof(*entry));
             entry->selected = (pe_combo_id_t *)calloc(
                 ctx->combo_count, sizeof(*entry->selected));
+            if (ctx->game->response_group)
+                entry->response_groups = (uint64_t *)calloc(
+                    ctx->combo_count, sizeof(*entry->response_groups));
             values_count = (size_t)action_count * ctx->combo_count;
             entry->action_values = (double *)calloc(
                 values_count, sizeof(*entry->action_values));
-            if (!entry->selected || !entry->action_values)
+            if (!entry->selected ||
+                (ctx->game->response_group && !entry->response_groups) ||
+                !entry->action_values)
             {
                 br_info_free(entry);
                 return NULL;
@@ -828,9 +842,15 @@ static int br_collect(pe_br_ctx_t *ctx, const void *state,
             {
                 pe_combo_id_t combo;
                 for (combo = 0u; combo < ctx->combo_count; ++combo)
+                {
+                    if (game->response_group)
+                        entry->response_groups[combo] = game->response_group(
+                            state, key, (uint8_t)player, combo,
+                            game->response_group_user);
                     entry->action_values[(size_t)action * ctx->combo_count +
                                          combo] +=
                         chance_reach * action_value.v[combo];
+                }
             }
             pe_vec_free(&action_value);
         }
@@ -857,6 +877,73 @@ static int br_collect(pe_br_ctx_t *ctx, const void *state,
         br_free_reach(child_reach, game->player_count);
         br_release_child(game, child);
     }
+    return 0;
+}
+
+static int br_group_item_compare(const void *left, const void *right)
+{
+    const pe_br_group_item_t *a = (const pe_br_group_item_t *)left;
+    const pe_br_group_item_t *b = (const pe_br_group_item_t *)right;
+
+    if (a->group_key < b->group_key)
+        return -1;
+    if (a->group_key > b->group_key)
+        return 1;
+    return a->combo < b->combo ? -1 : a->combo > b->combo;
+}
+
+static int br_select_grouped(pe_br_info_t *entry, pe_combo_count_t combo_count,
+                             double tie_tolerance, int *changed)
+{
+    pe_br_group_item_t *ordered;
+    pe_combo_id_t combo;
+    size_t begin;
+
+    ordered = (pe_br_group_item_t *)malloc(
+        (size_t)combo_count * sizeof(*ordered));
+    if (!ordered)
+        return -1;
+    for (combo = 0u; combo < combo_count; ++combo)
+    {
+        ordered[combo].group_key = entry->response_groups[combo];
+        ordered[combo].combo = combo;
+    }
+    qsort(ordered, combo_count, sizeof(*ordered), br_group_item_compare);
+    for (begin = 0u; begin < combo_count;)
+    {
+        size_t end = begin + 1u;
+        uint16_t best = 0u;
+        uint16_t action;
+        double best_value = 0.0;
+        while (end < combo_count &&
+               ordered[end].group_key == ordered[begin].group_key)
+            ++end;
+        for (size_t index = begin; index < end; ++index)
+            best_value += entry->action_values[ordered[index].combo];
+        for (action = 1u; action < entry->action_count; ++action)
+        {
+            double candidate = 0.0;
+            for (size_t index = begin; index < end; ++index)
+                candidate += entry->action_values[
+                    (size_t)action * combo_count + ordered[index].combo];
+            if (candidate > best_value + tie_tolerance)
+            {
+                best = action;
+                best_value = candidate;
+            }
+        }
+        for (size_t index = begin; index < end; ++index)
+        {
+            combo = ordered[index].combo;
+            if (best != entry->selected[combo])
+            {
+                entry->selected[combo] = best;
+                *changed = 1;
+            }
+        }
+        begin = end;
+    }
+    free(ordered);
     return 0;
 }
 
@@ -914,7 +1001,17 @@ pe_solver_status_t pe_best_response_vector(
             pe_br_info_t *entry = &ctx.table[i];
             if (!entry->used)
                 continue;
-            if (!game->combo_compatible)
+            if (game->response_group)
+            {
+                if (br_select_grouped(entry, ctx.combo_count,
+                                      config->tie_tolerance, &changed) != 0)
+                {
+                    br_free_reach(root_reach, game->player_count);
+                    br_table_free(&ctx);
+                    return PE_SOLVER_ERR_OUT_OF_MEMORY;
+                }
+            }
+            else if (!game->combo_compatible)
             {
                 uint16_t best = 0u;
                 uint16_t action;

@@ -79,6 +79,33 @@ static int abstraction_plo4_strategy(void *user,
     return 0;
 }
 
+static uint64_t abstraction_plo4_response_group(const void *state,
+                                                uint64_t infoset_key,
+                                                uint8_t player,
+                                                pe_combo_id_t combo,
+                                                void *user)
+{
+    abstraction_plo4_policy_t *policy = (abstraction_plo4_policy_t *)user;
+    const pe_omaha_range_t *range;
+    int bucket;
+
+    (void)state;
+    (void)infoset_key;
+    if (policy == NULL || player >= 2u)
+        return UINT64_MAX;
+    range = &policy->spec->ranges[player];
+    /* The cert lane pads unequal range widths with blocked, zero-prior
+       combos. Keep every such slot isolated from real response groups. */
+    if (combo >= range->count)
+        return UINT64_MAX - (uint64_t)combo;
+    bucket = policy->ops->bucket_of(policy->model, policy->ctx,
+                                    range->combos[combo].cards,
+                                    policy->spec->board, CFR_STREET_RIVER);
+    return bucket >= 0 && (uint32_t)bucket < policy->bucket_count
+               ? (uint64_t)(uint32_t)bucket
+               : UINT64_MAX - (uint64_t)combo;
+}
+
 pe_solver_status_t pe_abstraction_plo4_river_certify(
     const EvalContext *ctx,
     const pe_abstraction_model_t *model,
@@ -88,6 +115,7 @@ pe_solver_status_t pe_abstraction_plo4_river_certify(
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result)
 {
+    pe_plo4_cert_result_t restricted_result;
     pe_abstraction_model_info_t info;
     const pe_abstraction_ops_t *ops;
     const EvalConfig *eval_config;
@@ -136,5 +164,25 @@ pe_solver_status_t pe_abstraction_plo4_river_certify(
     lifted_spec = *spec;
     lifted_spec.strategy = abstraction_plo4_strategy;
     lifted_spec.strategy_user = &policy;
-    return pe_plo4_cert_evaluate(&lifted_spec, config, out_result);
+    {
+        pe_solver_status_t status =
+            pe_plo4_cert_evaluate(&lifted_spec, config, out_result);
+        if (status != PE_SOLVER_OK)
+            return status;
+        status = pe_plo4_cert_evaluate_grouped(
+            &lifted_spec, config, abstraction_plo4_response_group, &policy,
+            &restricted_result);
+        if (status != PE_SOLVER_OK)
+            return status;
+    }
+    out_result->abstract_br_value[0] = restricted_result.br_value[0];
+    out_result->abstract_br_value[1] = restricted_result.br_value[1];
+    out_result->abstract_br_gap[0] = restricted_result.br_gap[0];
+    out_result->abstract_br_gap[1] = restricted_result.br_gap[1];
+    out_result->abstract_nashconv = restricted_result.nashconv;
+    out_result->abstract_exploitability = restricted_result.exploitability;
+    out_result->abstract_br_converged = restricted_result.converged;
+    out_result->abstract_br_iterations[0] = restricted_result.br_iterations[0];
+    out_result->abstract_br_iterations[1] = restricted_result.br_iterations[1];
+    return PE_SOLVER_OK;
 }
