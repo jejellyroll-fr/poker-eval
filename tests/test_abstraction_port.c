@@ -1,6 +1,7 @@
 /* ABS-01: strength/texture abstraction port and .pe_sbk round-trip. */
 
 #include <poker_eval/solver/pe_abstraction.h>
+#include <poker_eval/engine/solvers/cfr/cfr_core.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,8 +69,10 @@ int main(void)
        path does, and require exact bucket identity after reload. */
     for (i = 0u; i < 10000u; ++i) {
         size_t index = i % (sizeof(hands) / sizeof(hands[0]));
-        int before = ops->bucket_of(model, ctx, hands[index], board2, 0);
-        int after = ops->bucket_of(loaded, ctx, hands[index], board2, 0);
+        int before = ops->bucket_of(model, ctx, hands[index], board2,
+                                    CFR_STREET_FLOP);
+        int after = ops->bucket_of(loaded, ctx, hands[index], board2,
+                                   CFR_STREET_FLOP);
         if (before < 0 || before != after) {
             fprintf(stderr, "bucket round-trip mismatch at %zu\n", i);
             ops->destroy(model);
@@ -78,7 +81,7 @@ int main(void)
             return 1;
         }
     }
-    if (ops->texture_of(model, board2, 0) !=
+    if (ops->texture_of(model, board2, CFR_STREET_FLOP) !=
         pe_board_texture_id(board2, PE_TEXTURE_FILTER_MEDIUM)) {
         fprintf(stderr, "texture adapter mismatch\n");
         ops->destroy(model);
