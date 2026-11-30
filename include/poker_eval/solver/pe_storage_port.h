@@ -78,6 +78,19 @@ typedef enum {
     PE_VALUES_COUNT
 } pe_value_array_t;
 
+/** Numeric storage representations offered to configured storage adapters. */
+typedef enum {
+    PE_PREC_F64 = 0,
+    PE_PREC_F32,
+    PE_PREC_MIXED,
+    PE_PREC_FIXED16,
+    PE_PREC_ADAPTIVE,
+    PE_PREC_COUNT
+} pe_precision_mode_t;
+
+#define PE_STORAGE_PRECISION_BIT(mode) \
+    ((uint32_t)1u << (uint32_t)(mode))
+
 /**
  * Index of slot (action, combo) inside a span.
  *
@@ -315,7 +328,44 @@ typedef struct pe_storage_ops_t
      * Returns 0 on success, -1 otherwise.
      */
     int (*drop_recomputable)(void *self, int min_street);
+
+    /** Optional configured factory. A NULL callback means creation through
+     * `create` supports only the adapter's historical default. */
+    int (*create_configured)(void **self, size_t expected_infosets,
+                             pe_precision_mode_t precision,
+                             double absolute_error_budget);
+
+    /** Bit set of precision modes accepted by create_configured(). */
+    uint32_t precision_modes;
 } pe_storage_ops_t;
+
+/** Whether an adapter advertises a precision mode. */
+static inline int pe_storage_supports_precision(const pe_storage_ops_t *ops,
+                                                pe_precision_mode_t precision)
+{
+    if (ops == NULL || (int)precision < 0 || precision >= PE_PREC_COUNT)
+        return 0;
+    return (ops->precision_modes & PE_STORAGE_PRECISION_BIT(precision)) != 0u;
+}
+
+/** Instantiate a storage adapter through the port. Older adapters retain only
+ * their standard F64 create path; they never receive silent precision changes. */
+static inline int pe_storage_create_configured(const pe_storage_ops_t *ops,
+                                               void **out_self,
+                                               size_t expected_infosets,
+                                               pe_precision_mode_t precision,
+                                               double absolute_error_budget)
+{
+    if (ops == NULL || out_self == NULL ||
+        !pe_storage_supports_precision(ops, precision))
+        return -1;
+    if (ops->create_configured != NULL)
+        return ops->create_configured(out_self, expected_infosets, precision,
+                                      absolute_error_budget);
+    if (precision == PE_PREC_F64 && ops->create != NULL)
+        return ops->create(out_self, expected_infosets);
+    return -1;
+}
 
 /** Whether an adapter serves a value array. */
 static inline int pe_storage_serves(const pe_storage_ops_t *ops, pe_value_array_t which)

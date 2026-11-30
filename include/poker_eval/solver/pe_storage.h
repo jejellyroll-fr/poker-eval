@@ -97,6 +97,16 @@ pe_storage_t *pe_storage_create(size_t expected_infosets);
 pe_storage_t *pe_storage_create_with_precision(size_t expected_infosets,
                                                pe_precision_mode_t precision);
 
+/** Create experimental per-infoset adaptive storage with an explicit absolute
+ * error budget per value block. The policy starts each block in F64 and may
+ * demote it to F32 or scaled int16 when its bound and action-order guard allow.
+ * Unsupported representations remain resident in F64. */
+pe_storage_t *pe_storage_create_adaptive(size_t expected_infosets,
+                                         double absolute_error_budget);
+pe_storage_t *pe_storage_create_adaptive_with_tier(
+    size_t expected_infosets, double absolute_error_budget,
+    pe_storage_policy_t tier);
+
 /** Create storage with an explicit numeric representation and storage tier.
  * The tier only bites under a compact representation: F64 has no derived
  * decoded layer, so any tier answers the historical behaviour exactly. */

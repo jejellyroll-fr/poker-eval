@@ -491,6 +491,11 @@ static int checkpoint_save_version(void *self,
         !storage || !storage_self || !storage->count || !storage->key_at ||
         !storage->shape || !storage->values_const)
         return -1;
+    /* The flat checkpoint records decoded values only. It cannot preserve
+       adaptive per-block tiers or their accumulated error certificates, so
+       refusing this mode is safer than resuming with a reset controller. */
+    if (config->execution.precision == PE_PREC_ADAPTIVE)
+        return -1;
     /* Version 2 is the pre-widening flat layout: the same records with a
        16-bit combo count and no sampler section. Version 1 and the packed
        legacy layout are not emitted here, and neither is version 3, which no
@@ -616,6 +621,10 @@ static int checkpoint_load(void *self, const pe_persist_source_t *source,
     if (!source || !source->path || !*source->path || !config ||
         !storage || !storage_self || !storage->resolve || !storage->shape ||
         !storage->values || !storage->set_flags)
+        return -1;
+    /* Adaptive controller state is not represented in checkpoint versions
+       currently accepted here. */
+    if (config->execution.precision == PE_PREC_ADAPTIVE)
         return -1;
     file = fopen(source->path, "rb");
     if (!file)

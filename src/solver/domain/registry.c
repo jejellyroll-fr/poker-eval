@@ -609,13 +609,15 @@ const char *pe_pruning_name(pe_pruning_mode_t mode)
 
 const char *pe_precision_name(pe_precision_mode_t mode)
 {
-    static const char *const names[] = { "f64", "f32", "mixed", "fixed16" };
+    static const char *const names[] =
+        { "f64", "f32", "mixed", "fixed16", "adaptive" };
     return PE_NAME_OF(mode, names);
 }
 
 pe_precision_mode_t pe_precision_from_name(const char *name)
 {
-    static const char *const names[] = { "f64", "f32", "mixed", "fixed16" };
+    static const char *const names[] =
+        { "f64", "f32", "mixed", "fixed16", "adaptive" };
     size_t length;
     size_t i;
 
