@@ -66,6 +66,11 @@
         "combination_coverage": "not_enumerated",
         "enum": "PE_PREC_FIXED16",
         "name": "fixed16"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_ADAPTIVE",
+        "name": "adaptive"
       }
     ],
     "storage_policy": [

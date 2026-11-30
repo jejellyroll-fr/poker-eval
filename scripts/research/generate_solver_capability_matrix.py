@@ -178,7 +178,7 @@ def generate(registry_path, metadata_path, root):
     dcfr_names, pcfr_names = _schedule_axes(root)
     execution_axes = {
         "precision": _axis_values(
-            root, "include/poker_eval/solver/pe_solver_config.h",
+            root, "include/poker_eval/solver/pe_storage_port.h",
             "pe_precision_mode_t", "PE_PREC_", "src/solver/domain/registry.c",
             "pe_precision_name"),
         "storage_policy": _axis_values(
