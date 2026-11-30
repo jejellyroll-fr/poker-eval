@@ -137,6 +137,7 @@ static int pair_precedes(const pe_cgar_hand_observation_t *hands,
 static int choose_candidate(pe_cgar_work_t *work,
                             const pe_cgar_refinement_config_t *config,
                             const pe_cgar_hand_observation_t *hands,
+                            const pe_cgar_key_row_t *sorted_rows,
                             size_t hand_count,
                             const double *witness_reaches,
                             size_t witness_count,
@@ -158,10 +159,11 @@ static int choose_candidate(pe_cgar_work_t *work,
         double bucket_cost;
         for (size_t i = 0u; i < hand_count; ++i)
         {
-            if (hands[i].bucket_id != bucket)
+            size_t row = sorted_rows[i].row;
+            if (hands[row].bucket_id != bucket)
                 continue;
-            members[member_count++] = i;
-            cost_sum += (long double)hands[i].estimated_split_cost;
+            members[member_count++] = row;
+            cost_sum += (long double)hands[row].estimated_split_cost;
         }
         if (member_count < 2u)
             continue;
@@ -436,7 +438,7 @@ int pe_cgar_refine_bucket(
     work.action_count = action_count;
     work.values = action_values;
     work.distance_evaluations = 0u;
-    if (choose_candidate(&work, &resolved, hands, hand_count,
+    if (choose_candidate(&work, &resolved, hands, sorted_rows, hand_count,
                          witness_reaches, witness_count, members,
                          &candidate, &any_conflict, &any_impact) != 0)
         goto cleanup;
