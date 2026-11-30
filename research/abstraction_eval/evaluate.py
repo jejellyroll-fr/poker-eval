@@ -104,11 +104,30 @@ def _load_strategy(path):
         if not isinstance(player, int) or player not in (0, 1) or not isinstance(info, str):
             raise ValueError("strategy rows require player 0/1 and information_state string")
         if isinstance(actions, list):
-            probabilities = {int(item["action"]): float(item["probability"])
-                             for item in actions}
+            probabilities = {}
+            for item in actions:
+                action = item.get("action")
+                probability = item.get("probability")
+                if (isinstance(action, bool) or not isinstance(action, int) or
+                        isinstance(probability, bool) or
+                        not isinstance(probability, (int, float))):
+                    raise ValueError(f"strategy row has invalid action probability at player {player}, infoset {info!r}")
+                if action in probabilities:
+                    raise ValueError(f"strategy row repeats action {action} at player {player}, infoset {info!r}")
+                probabilities[action] = float(probability)
         elif isinstance(actions, dict):
-            probabilities = {int(action): float(probability)
-                             for action, probability in actions.items()}
+            probabilities = {}
+            for action, probability in actions.items():
+                try:
+                    action_id = int(action)
+                except (TypeError, ValueError) as error:
+                    raise ValueError(f"strategy row has invalid action ID {action!r}") from error
+                if (isinstance(probability, bool) or
+                        not isinstance(probability, (int, float))):
+                    raise ValueError(f"strategy row has invalid probability for action {action!r}")
+                if action_id in probabilities:
+                    raise ValueError(f"strategy row repeats action {action_id} at player {player}, infoset {info!r}")
+                probabilities[action_id] = float(probability)
         else:
             raise ValueError("strategy row actions must be a list or action-probability object")
         if not probabilities or any(not math.isfinite(p) or p < 0.0
@@ -126,12 +145,16 @@ def _load_strategy(path):
 def _load_mapping(path, abstract_game, original_game, abstract_infos, original_infos):
     raw = Path(path).read_bytes()
     payload = json.loads(raw)
-    if payload.get("schema_version") != 1:
-        raise ValueError("mapping schema_version must be 1")
+    if payload.get("schema_version") != 2:
+        raise ValueError("mapping schema_version must be 2")
     if payload.get("abstract_game") != abstract_game.get_type().short_name:
         raise ValueError("mapping abstract_game does not match the loaded abstract game")
     if payload.get("original_game") != original_game.get_type().short_name:
         raise ValueError("mapping original_game does not match the loaded original game")
+    if payload.get("abstract_parameters") != abstract_game.get_parameters():
+        raise ValueError("mapping abstract_parameters do not match the loaded abstract game")
+    if payload.get("original_parameters") != original_game.get_parameters():
+        raise ValueError("mapping original_parameters do not match the loaded original game")
     rows = {}
     for item in payload.get("information_sets", []):
         player = item.get("player")
@@ -236,10 +259,12 @@ def _write_identity_mapping(game_name, output_path, max_nodes):
             ],
         })
     output = {
-        "schema_version": 1,
+        "schema_version": 2,
         "mapping_type": "identity_lossless_same_game",
         "abstract_game": game.get_type().short_name,
         "original_game": game.get_type().short_name,
+        "abstract_parameters": game.get_parameters(),
+        "original_parameters": game.get_parameters(),
         "information_sets": entries,
         "enumeration_nodes": nodes,
     }
@@ -318,6 +343,8 @@ def main():
         "scope": "finite two-player sequential zero-sum games with explicit complete information-set/action mapping",
         "abstract_game": abstract_game.get_type().short_name,
         "original_game": original_game.get_type().short_name,
+        "abstract_parameters": abstract_game.get_parameters(),
+        "original_parameters": original_game.get_parameters(),
         "fixture_provenance": {
             "abstract": abstract_fixture,
             "original": original_fixture,

@@ -6,9 +6,11 @@ NashConv improvements with OpenSpiel's best-response implementation. The
 original-game evaluator receives the lifted policy but never uses the source
 game's best response as its certificate.
 
-The mapping manifest explicitly maps every original information state to a
-source information state. Its `action_lift` rows map each legal original action
-to a source action and provide weights that sum to one for each source action.
+The version 2 mapping manifest binds both OpenSpiel game names and their full
+parameter dictionaries, then explicitly maps every original information state
+to a source information state. Its `action_lift` rows map each legal original
+action to a source action and provide weights that sum to one for each source
+action.
 This supports deterministic action translation and explicit splitting of an
 abstract action across original actions. Missing information states, missing
 actions, non-normalized policies, and incomplete support are errors; the runner
