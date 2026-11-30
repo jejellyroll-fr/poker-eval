@@ -42,7 +42,8 @@ int pe_mr_mccfr_choose_level(pe_mr_mccfr_t *estimator,
  * values must refer to the same coupled sample_id. base_values may come from
  * an independent fresh draw from the same target law. `observed_pair_cost`
  * updates the cost estimate for future level allocation. Outputs and state
- * remain unchanged on invalid input or stale ticket. */
+ * remain unchanged on invalid input or stale ticket. out_estimate_capacity
+ * must cover action_count values. */
 int pe_mr_mccfr_estimate_update(
     pe_mr_mccfr_t *estimator,
     const pe_mr_mccfr_ticket_t *ticket,
@@ -52,6 +53,7 @@ int pe_mr_mccfr_estimate_update(
     uint64_t lower_sample_id,
     uint64_t upper_sample_id,
     double observed_pair_cost,
+    size_t out_estimate_capacity,
     double *out_estimate);
 
 /* Copy the current residual-level probabilities and empirical second-moment

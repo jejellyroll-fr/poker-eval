@@ -215,6 +215,7 @@ int pe_mr_mccfr_estimate_update(
     uint64_t lower_sample_id,
     uint64_t upper_sample_id,
     double observed_pair_cost,
+    size_t out_estimate_capacity,
     double *out_estimate)
 {
     size_t level;
@@ -226,6 +227,7 @@ int pe_mr_mccfr_estimate_update(
 
     if (!estimator || !ticket || !base_values || !lower_level_values ||
         !upper_level_values || !out_estimate ||
+        out_estimate_capacity < estimator->action_count ||
         ticket->generation != estimator->generation ||
         ticket->residual_level == 0u ||
         (size_t)ticket->residual_level > estimator->level_count ||
@@ -285,8 +287,8 @@ int pe_mr_mccfr_estimate_update(
         next_mean_cost = (double)updated;
     }
 
-    memcpy(out_estimate, estimator->scratch_estimate,
-           estimator->action_count * sizeof(double));
+    for (size_t action = 0u; action < estimator->action_count; ++action)
+        out_estimate[action] = estimator->scratch_estimate[action];
     estimator->second_moments[level] = next_second_moment;
     estimator->mean_costs[level] = next_mean_cost;
     estimator->sample_counts[level] = next_count;
@@ -304,17 +306,17 @@ int pe_mr_mccfr_get_profile(const pe_mr_mccfr_t *estimator,
     if (!estimator || capacity < estimator->level_count)
         return -1;
     if (out_probabilities)
-        memcpy(out_probabilities, estimator->probabilities,
-               estimator->level_count * sizeof(double));
+        for (size_t level = 0u; level < estimator->level_count; ++level)
+            out_probabilities[level] = estimator->probabilities[level];
     if (out_second_moments)
-        memcpy(out_second_moments, estimator->second_moments,
-               estimator->level_count * sizeof(double));
+        for (size_t level = 0u; level < estimator->level_count; ++level)
+            out_second_moments[level] = estimator->second_moments[level];
     if (out_mean_costs)
-        memcpy(out_mean_costs, estimator->mean_costs,
-               estimator->level_count * sizeof(double));
+        for (size_t level = 0u; level < estimator->level_count; ++level)
+            out_mean_costs[level] = estimator->mean_costs[level];
     if (out_sample_counts)
-        memcpy(out_sample_counts, estimator->sample_counts,
-               estimator->level_count * sizeof(uint64_t));
+        for (size_t level = 0u; level < estimator->level_count; ++level)
+            out_sample_counts[level] = estimator->sample_counts[level];
     return 0;
 }
 
