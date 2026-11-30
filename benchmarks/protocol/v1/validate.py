@@ -194,7 +194,7 @@ def validate_report(report: Any) -> list[str]:
     if not isinstance(quality, dict):
         errors.append("quality must be an object")
     else:
-        for key in ("metric", "estimate", "method", "target"):
+        for key in ("metric", "direction", "estimate", "method", "target"):
             if key not in quality:
                 errors.append(f"quality.{key} is required")
         for key in ("estimate", "target", "lower", "upper"):
@@ -246,17 +246,20 @@ def compare_reports(
     for key in ("track", "game_sha256", "conditions"):
         if left.get(key) != right.get(key):
             errors.append(f"incomparable: {key} differs")
-    for key in ("metric", "target", "method"):
+    for key in ("metric", "direction", "target", "method"):
         if left["quality"].get(key) != right["quality"].get(key):
             errors.append(f"incomparable: quality.{key} differs")
     if left.get("track") != "A":
         errors.append("ranking is restricted to Track A pending a separately qualified Track B/C policy")
     if left.get("verification", {}).get("status") != "verified" or right.get("verification", {}).get("status") != "verified":
         errors.append("both runs require independent verification before comparison")
-    if left["quality"].get("estimate", math.inf) > left["quality"].get("target", -math.inf):
-        errors.append("left run did not reach the declared quality target")
-    if right["quality"].get("estimate", math.inf) > right["quality"].get("target", -math.inf):
-        errors.append("right run did not reach the declared quality target")
+    for label, report in (("left", left), ("right", right)):
+        quality = report["quality"]
+        estimate, target = quality["estimate"], quality["target"]
+        reached = (estimate <= target if quality["direction"] == "lower_is_better"
+                   else estimate >= target)
+        if not reached:
+            errors.append(f"{label} run did not reach the declared quality target")
     return not errors, errors
 
 

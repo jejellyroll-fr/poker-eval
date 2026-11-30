@@ -41,9 +41,10 @@ python3 benchmarks/protocol/v1/validate.py report run.json \
 
 - **A — equal game:** same finite game, legal action set, ranges, payoff units,
   precision, and no lossy abstraction. An exact oracle is required for the
-  fixture. The comparator only reports resource comparisons when game hashes,
-  run conditions, quality metric, target, and measurement method match, and
-  both runs reached that target.
+  fixture. A report declares whether its quality metric is lower-is-better or
+  higher-is-better. The comparator only reports resource comparisons when
+  game hashes, run conditions, quality metric, direction, target, and
+  measurement method match, and both runs reached that target.
 - **B — equal original-game quality:** a solver may choose an abstraction, but
   its strategy must include a hashed lift artifact and be evaluated on the same
   original game. The v1 comparator validates records but will not rank this
