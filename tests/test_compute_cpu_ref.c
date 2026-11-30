@@ -170,6 +170,53 @@ static void test_regret_and_average_modes(void)
     storage_ops->destroy(storage);
 }
 
+static void test_lcfr_weights_regret_and_average_by_iteration(void)
+{
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t cfg = {
+        .cpu_threads = 1,
+        .deterministic = 1,
+        .storage = storage_ops,
+        .regret_mode = PE_REGRET_LINEAR,
+        .averaging_mode = PE_AVG_LINEAR
+    };
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    const double *regrets;
+    const double *average;
+    size_t length;
+
+    CHECK(storage_ops->create(&storage, 1u) == 0 && storage,
+          "LCFR storage creation failed");
+    if (!storage)
+        return;
+    cfg.storage_self = storage;
+    id = storage_ops->resolve(storage, 0x1CF0u, 2u, 1u, PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID, "LCFR infoset resolution failed");
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "LCFR reference adapter creation failed");
+    if (backend) {
+        batch.iteration = 2u;
+        CHECK(pe_update_batch_push(&batch,
+                                   (pe_update_t){id, 0u, 0u, 1.5, 2.0}) == 0,
+              "LCFR update push failed");
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "LCFR update failed");
+        regrets = storage_ops->values(storage, id, PE_VALUES_REGRET, &length);
+        average = storage_ops->values_const(storage, id, PE_VALUES_AVERAGE,
+                                            &length);
+        CHECK(regrets && average && fabs(regrets[0] - 3.0) < 1e-12 &&
+                  fabs(average[0] - 4.0) < 1e-12,
+              "LCFR did not multiply regret and average contributions by t");
+        ops->destroy(backend);
+    }
+    pe_update_batch_destroy(&batch);
+    storage_ops->destroy(storage);
+}
+
 static void test_soa_update_reaches_storage(void)
 {
     const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
@@ -414,6 +461,7 @@ int main(void)
 {
     test_reference_contract();
     test_regret_and_average_modes();
+    test_lcfr_weights_regret_and_average_by_iteration();
     test_soa_update_reaches_storage();
     test_failed_batch_leaves_storage_untouched();
     test_exponential_policy();

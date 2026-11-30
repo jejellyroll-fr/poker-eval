@@ -169,7 +169,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_REGRET_PLUS,       1);
     CHECK_EQ_INT(PE_REGRET_DCFR,       2);
     CHECK_EQ_INT(PE_REGRET_LEGACY_EXP, 3);
-    CHECK_EQ_INT(PE_REGRET_COUNT,      4);
+    CHECK_EQ_INT(PE_REGRET_LINEAR,     4);
+    CHECK_EQ_INT(PE_REGRET_COUNT,      5);
 
     CHECK_EQ_INT(PE_POLICY_REGRET_MATCHING, 0);
     CHECK_EQ_INT(PE_POLICY_EXPONENTIAL,     1);
@@ -207,7 +208,8 @@ static void test_enum_values(void)
     /* CUSTOM is zero so a hand-written configuration needs no preset. */
     CHECK_EQ_INT(PE_PRESET_CUSTOM, 0);
     CHECK_EQ_INT(PE_PRESET_CFR,    1);
-    CHECK_EQ_INT(PE_PRESET_COUNT,  11);
+    CHECK_EQ_INT(PE_PRESET_LCFR,   11);
+    CHECK_EQ_INT(PE_PRESET_COUNT, 12);
 }
 
 /* ------------------------------------------------------------------ *
