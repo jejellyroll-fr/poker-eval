@@ -20,7 +20,8 @@ ties and ambiguous orderings stay at F64.
 Demotion uses a configurable hysteresis fraction of the block's fixed error
 budget. Promotion is monotone with respect to the tracked bound: moving to F64
 does not erase historical error. The plan/commit split lets a storage adapter
-avoid advancing the policy state when persistence fails.
+avoid advancing the policy state when persistence fails. Each plan carries its
+source block version, so repeated or stale commits are rejected.
 
 This tranche provides a domain policy primitive, not an integrated adaptive
 storage representation. It has not been attached to the storage port or solver

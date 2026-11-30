@@ -171,7 +171,8 @@ int pe_adaptive_precision_block_plan(
     if (!block || !values || !out_result || action_count == 0u ||
         combo_count == 0u || action_count > SIZE_MAX / combo_count ||
         !finite_nonnegative(block->accumulated_error_bound) ||
-        !(block->accumulated_error_bound >= 0.0))
+        !(block->accumulated_error_bound >= 0.0) ||
+        block->updates == UINT64_MAX)
         return -1;
     if (!config)
     {
@@ -238,6 +239,8 @@ int pe_adaptive_precision_block_plan(
     out_result->local_error_bound = selected_local;
     out_result->accumulated_error_bound = candidate_bound;
     out_result->action_ordering_robust = ordering_robust;
+    out_result->expected_precision = block->precision;
+    out_result->expected_updates = block->updates;
     return 0;
 }
 
@@ -251,8 +254,12 @@ int pe_adaptive_precision_block_commit(
     if (!block || !result ||
         !finite_nonnegative(result->local_error_bound) ||
         !finite_nonnegative(result->accumulated_error_bound) ||
+        result->expected_precision != block->precision ||
+        result->expected_updates != block->updates ||
         result->accumulated_error_bound > block->absolute_error_budget ||
-        result->accumulated_error_bound < block->accumulated_error_bound)
+        result->accumulated_error_bound < block->accumulated_error_bound ||
+        (result->selected_precision != PE_PREC_F64 &&
+         !result->action_ordering_robust))
         return -1;
     old_rank = precision_rank(block->precision);
     new_rank = precision_rank(result->selected_precision);

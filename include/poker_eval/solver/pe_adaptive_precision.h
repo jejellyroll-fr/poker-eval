@@ -39,6 +39,10 @@ typedef struct
     double local_error_bound;
     double accumulated_error_bound;
     int action_ordering_robust;
+    /* State version the plan was computed against; prevents stale/double
+       commits after a concurrent or repeated plan. */
+    pe_precision_mode_t expected_precision;
+    uint64_t expected_updates;
 } pe_adaptive_precision_result_t;
 
 pe_adaptive_precision_config_t pe_adaptive_precision_config_default(void);
