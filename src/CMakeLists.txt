@@ -78,6 +78,7 @@ add_library(poker_solver
     solver/domain/work_coordinator.c
     solver/domain/work_reducer.c
     solver/domain/work_executor.c
+    solver/domain/safe_boundary.c
     solver/domain/storage_v2.c
     solver/domain/range.c
     solver/domain/reach.c
