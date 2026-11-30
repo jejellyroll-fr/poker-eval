@@ -263,8 +263,9 @@ static int game_combo_compatible(const void *state, uint8_t player,
         adapter->base->user);
 }
 
-static int game_strategy(const void *state, uint64_t infoset_key,
-                         uint16_t action, pe_value_vec_t *out, void *user)
+static int game_strategy_impl(const void *state, uint64_t infoset_key,
+                              uint16_t action, pe_value_vec_t *out,
+                              void *user, int require_specified)
 {
     pe_monker_strategy_game_t *adapter = strategy_game(user);
     pe_combo_id_t combo;
@@ -279,11 +280,15 @@ static int game_strategy(const void *state, uint64_t infoset_key,
         int cards[4];
         double probs[PE_MONKER_VECTOR_MAX_ACTIONS];
         uint16_t action_count = 0u;
+        int specified = 0;
         if (adapter->decode_combo(state, combo, &node, cards,
                                   adapter->decode_user) != 0 ||
             pe_monker_strategy_probs(adapter->strategy, node, cards, probs,
                                      PE_MONKER_VECTOR_MAX_ACTIONS,
-                                     &action_count, NULL) != PE_MONKER_OK ||
+                                     &action_count,
+                                     require_specified
+                                         ? &specified : NULL) != PE_MONKER_OK ||
+            (require_specified && !specified) ||
             action >= action_count)
             return -1;
         out->v[combo] = probs[action];
@@ -291,12 +296,26 @@ static int game_strategy(const void *state, uint64_t infoset_key,
     return 0;
 }
 
-pe_monker_status_t pe_monker_strategy_vector_game_init(
+static int game_strategy(const void *state, uint64_t infoset_key,
+                         uint16_t action, pe_value_vec_t *out, void *user)
+{
+    return game_strategy_impl(state, infoset_key, action, out, user, 0);
+}
+
+static int game_strategy_strict(const void *state, uint64_t infoset_key,
+                                uint16_t action, pe_value_vec_t *out,
+                                void *user)
+{
+    return game_strategy_impl(state, infoset_key, action, out, user, 1);
+}
+
+static pe_monker_status_t strategy_vector_game_init(
     pe_monker_strategy_game_t *adapter,
     const pe_vector_game_t *base,
     const pe_monker_strategy_t *strategy,
     pe_monker_combo_decoder_fn decode_combo,
-    void *decode_user)
+    void *decode_user,
+    int require_specified)
 {
     uint32_t class_count;
 
@@ -320,7 +339,8 @@ pe_monker_status_t pe_monker_strategy_vector_game_init(
     adapter->decode_user = decode_user;
     adapter->game = *base;
     adapter->game.user = adapter;
-    adapter->game.strategy = game_strategy;
+    adapter->game.strategy = require_specified ? game_strategy_strict
+                                               : game_strategy;
     adapter->game.is_terminal = game_is_terminal;
     adapter->game.acting_player = game_acting_player;
     adapter->game.action_count = game_action_count;
@@ -338,4 +358,26 @@ pe_monker_status_t pe_monker_strategy_vector_game_init(
         adapter->game.apply_chance = game_apply_chance;
     }
     return PE_MONKER_OK;
+}
+
+pe_monker_status_t pe_monker_strategy_vector_game_init(
+    pe_monker_strategy_game_t *adapter,
+    const pe_vector_game_t *base,
+    const pe_monker_strategy_t *strategy,
+    pe_monker_combo_decoder_fn decode_combo,
+    void *decode_user)
+{
+    return strategy_vector_game_init(adapter, base, strategy, decode_combo,
+                                     decode_user, 0);
+}
+
+pe_monker_status_t pe_monker_strategy_vector_game_init_strict(
+    pe_monker_strategy_game_t *adapter,
+    const pe_vector_game_t *base,
+    const pe_monker_strategy_t *strategy,
+    pe_monker_combo_decoder_fn decode_combo,
+    void *decode_user)
+{
+    return strategy_vector_game_init(adapter, base, strategy, decode_combo,
+                                     decode_user, 1);
 }
