@@ -10,6 +10,7 @@
 typedef struct pe_cgar_key_row_t {
     uint64_t key;
     size_t row;
+    uint32_t bucket;
 } pe_cgar_key_row_t;
 
 typedef struct pe_cgar_candidate_t {
@@ -42,6 +43,15 @@ static int key_row_compare(const void *left_ptr, const void *right_ptr)
     if (left->key < right->key) return -1;
     if (left->key > right->key) return 1;
     return 0;
+}
+
+static int bucket_key_row_compare(const void *left_ptr, const void *right_ptr)
+{
+    const pe_cgar_key_row_t *left = (const pe_cgar_key_row_t *)left_ptr;
+    const pe_cgar_key_row_t *right = (const pe_cgar_key_row_t *)right_ptr;
+    if (left->bucket < right->bucket) return -1;
+    if (left->bucket > right->bucket) return 1;
+    return key_row_compare(left_ptr, right_ptr);
 }
 
 static uint64_t hash_u64(uint64_t hash, uint64_t value)
@@ -151,20 +161,23 @@ static int choose_candidate(pe_cgar_work_t *work,
     int any_impact = 0;
     memset(&best, 0, sizeof(best));
 
-    for (uint32_t bucket = 0u; bucket < config->bucket_count; ++bucket)
+    for (size_t group_begin = 0u; group_begin < hand_count;)
     {
         size_t member_count = 0u;
         long double cost_sum = 0.0L;
         size_t left_index;
         double bucket_cost;
-        for (size_t i = 0u; i < hand_count; ++i)
+        uint32_t bucket = sorted_rows[group_begin].bucket;
+        size_t group_end = group_begin;
+        while (group_end < hand_count &&
+               sorted_rows[group_end].bucket == bucket)
         {
-            size_t row = sorted_rows[i].row;
-            if (hands[row].bucket_id != bucket)
-                continue;
+            size_t row = sorted_rows[group_end].row;
             members[member_count++] = row;
             cost_sum += (long double)hands[row].estimated_split_cost;
+            ++group_end;
         }
+        group_begin = group_end;
         if (member_count < 2u)
             continue;
         bucket_cost = (double)(cost_sum / (long double)member_count);
@@ -420,6 +433,7 @@ int pe_cgar_refine_bucket(
             goto cleanup;
         sorted_rows[i].key = hands[i].hand_key;
         sorted_rows[i].row = i;
+        sorted_rows[i].bucket = hands[i].bucket_id;
         temporary_ids[i] = hands[i].bucket_id;
         for (size_t j = 0u; j < values_per_hand; ++j)
             if (!isfinite(action_values[i * values_per_hand + j]))
@@ -429,6 +443,7 @@ int pe_cgar_refine_bucket(
     for (size_t i = 1u; i < hand_count; ++i)
         if (sorted_rows[i - 1u].key == sorted_rows[i].key)
             goto cleanup;
+    qsort(sorted_rows, hand_count, sizeof(*sorted_rows), bucket_key_row_compare);
     for (size_t w = 0u; w < witness_count; ++w)
         if (!isfinite(witness_reaches[w]) || witness_reaches[w] < 0.0)
             goto cleanup;
