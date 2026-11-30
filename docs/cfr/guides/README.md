@@ -11,6 +11,7 @@ can jump directly to the topic you need.
 | Linear CFR reference lane | LCFR regret and strategy weighting, preset and supported CPU F64 lane (issue #350) | ✅ — see `linear_cfr.md` |
 | Multiplayer Convergence Metrics | NashConv, per-player BR gaps, units, guarantees, sampling metadata (issue #234) | ✅ — see `convergence_metrics.md` |
 | Memory Metrics | bytes per infoset, subsystem breakdown, precision trade-offs, explicit storage tiers, adapter separation (issue #235) | ✅ — see `memory_metrics.md` |
+| Adaptive Precision Policy | per-block fixed16/F32/F64 error bounds, action-order guard and two-phase policy commit (issue #355, experimental primitive) | prototype — see `adaptive_precision.md` |
 | PLO5/PLO6 Range Syntax | rank patterns, the suit-shape grammar, what is refused, resource guard (issue #236) | ✅ — see `plo_range_syntax.md` |
 | Conditional Card Removal | the posterior-range invariant for sampled deals, the exact oracle, what the suite rejects (issue #259) | ✅ — see `conditional_card_removal.md` |
 | Confidence-Guided Best Response | sampled BR decisions that stop once the best action is resolved: union-bound sequential intervals, re-estimated values, telemetry, benchmarks (issue #257), the default sampled measurement since issue #274 | ✅ — see `confidence_guided_best_response.md` |
