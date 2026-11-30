@@ -32,8 +32,15 @@ opt-in, and is not wired into the production CFR traversal. The explicit
 `pe_plo4_cert_evaluate_with_delta_sweep()` entry point can exercise it over the
 fixed PLO4 river certificate tree. That path always returns
 `not_certified` / `delta_approximation`; it is a tracing prototype, not a
-certificate. The remaining research work is to compare update sequences
-against the independent pairwise oracle, record real CFR+ / DCFR / HS30 reaches,
-measure the dense crossover and RSS, and validate the error budget over
+certificate.
+
+`test_pe_showdown_delta` is a direct O(H*O) pairwise oracle for 4-, 5-, and
+6-card hands. It compares every hero's gross share and compatible mass after
+creation, sparse signed updates, a dense rebuild, repeated updates, and a
+rejected negative reach. Each observed difference must fit the state-reported
+error bound; the fixtures include non-dyadic reaches, ties, dead cards, and
+blockers. This verifies small deterministic traces, not a general proof of the
+bound. The remaining research work is to record real CFR+ / DCFR / HS30
+reaches, measure the dense crossover and RSS, and stress the error budget with
 adversarial cancellation and thin-mass fixtures before describing the output
 as certified.
