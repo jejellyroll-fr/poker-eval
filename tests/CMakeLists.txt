@@ -903,6 +903,8 @@ add_poker_test(test_pe_work_unit)
 set_tests_properties(test_pe_work_unit PROPERTIES LABELS "solver;solver-v3;distributed")
 add_poker_test(test_pe_work_scheduler)
 set_tests_properties(test_pe_work_scheduler PROPERTIES LABELS "solver;solver-v3;distributed;dist03")
+add_poker_test(test_pe_cgar_refinement)
+set_tests_properties(test_pe_cgar_refinement PROPERTIES LABELS "solver;solver-v3;cgar")
 # Issue #258: uncertainty-aware work prioritisation. The suite brute-forces
 # the ordering against an independent oracle, so it stays cheap but it is not
 # a smoke test: 4,000 randomised batches, each compared against all n! orders.

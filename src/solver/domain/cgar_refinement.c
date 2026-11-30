@@ -489,13 +489,20 @@ int pe_cgar_refine_bucket(
         {
             /* The farthest-pair endpoint with the smaller key keeps the old
                bucket id; the other cluster receives the appended id. */
-            uint64_t left_key = hands[candidate.left_row].hand_key;
-            uint64_t right_key = hands[candidate.right_row].hand_key;
-            int keep_left = left_key < right_key;
+            size_t parent_seed = SIZE_MAX;
+            uint8_t parent_cluster;
+            for (size_t i = 0u; i < member_count; ++i)
+                if (members[i] == candidate.left_row)
+                {
+                    parent_seed = i;
+                    break;
+                }
+            if (parent_seed == SIZE_MAX)
+                goto cleanup;
+            parent_cluster = assignments[parent_seed];
             for (size_t i = 0u; i < member_count; ++i)
             {
-                int keep = keep_left ? assignments[i] == 0u
-                                     : assignments[i] == 1u;
+                int keep = assignments[i] == parent_cluster;
                 temporary_ids[members[i]] = keep
                     ? candidate.bucket : resolved.bucket_count;
             }
