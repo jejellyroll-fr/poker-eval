@@ -12,8 +12,12 @@ result can be checked without trusting prose from a submission.
   description.
 - `run-report.schema.json`: machine readable shape of a solver run and its
   independent verification record.
+- `command-run-spec.schema.json`: command contract for the reference execution
+  wrapper.
 - `validate.py`: standard-library validator for manifests and result records,
   plus a conservative Track A comparator.
+- `run.py`: solver-neutral subprocess runner that emits the versioned run
+  record after an independent verifier accepts the strategy.
 - `examples/kuhn-track-a.json`: exact, small, open reference fixture based on
   the repository's pinned Kuhn game definition.
 
@@ -37,6 +41,34 @@ python3 benchmarks/protocol/v1/validate.py report run.json \
   --manifest benchmarks/protocol/v1/examples/kuhn-track-a.json
 ```
 
+The runner accepts a `pe-benchmark-command/v1` file and invokes its `command`
+and `verifier_command` arrays with `shell=false`. Commands may interpolate
+`{game_manifest}`, `{solver_output}`, `{strategy_artifact}`, `{verifier_output}`
+and `{run_dir}`. The solver writes a JSON file with a `quality` object and a
+strategy artifact; the independent verifier writes a JSON file with
+`status: "verified"`. Example invocation:
+
+```sh
+python3 benchmarks/protocol/v1/run.py run-spec.json \
+  --run-dir build/benchmark/run-1 \
+  --output build/benchmark/run-1/benchmark.json
+```
+
+Before each execution, the wrapper removes any prior report and declared raw
+outputs from the run directory. The report, raw outputs, and command logs must
+resolve to distinct paths, so reusing a run directory cannot reuse stale
+evidence or overwrite a hashed strategy artifact. Outputs also cannot alias
+the command spec, game manifest, or action-tree artifact. The run precision
+must match the manifest, and timeout handling terminates the command's process
+group so worker descendants cannot write late outputs.
+
+The wrapper records process wall time and the operating system's child-process
+peak-RSS counter, then hashes the output strategy and verifier report. This
+counter is a process high-water mark, not whole-machine memory; record the
+hardware and OS in `conditions`. The command contract is an adapter port: each
+solver supplies its own command and exact verifier and keeps algorithm code
+outside `benchmarks/`.
+
 ## Tracks
 
 - **A — equal game:** same finite game, legal action set, ranges, payoff units,
@@ -57,7 +89,8 @@ Run reports use `pe-benchmark-run/v1`. A report must carry a solver name,
 version and commit; conditions (hardware, threads, precision, seed, cold/warm
 state); the measured quality value, method and target; wall time, peak memory
 and disk footprint; stop cause; verification state; and the hash of the
-strategy artifact. Missing metrics are validation failures rather than zeroes.
+strategy artifact. Quality reports must state whether larger or smaller values
+are better. Missing metrics are validation failures rather than zeroes.
 Keep raw strategy, verifier output, and original report artifacts alongside
 the JSON record; their hashes belong in the submission record.
 
