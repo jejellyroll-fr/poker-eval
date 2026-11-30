@@ -23,6 +23,7 @@ def main() -> int:
     script = repo_root / "research" / "sequence_form" / (
         "solve.py" if args.algorithm == "sequence-lp" else "egt.py"
     )
+    sys.path.insert(0, str(script.parent))
     raw_path = args.solver_output.with_suffix(".raw.json")
     command_args = [str(script), "--fixture", str(args.fixture), "--output", str(raw_path)]
     if args.algorithm == "egt":
