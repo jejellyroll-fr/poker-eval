@@ -10,6 +10,8 @@ result can be checked without trusting prose from a submission.
 
 - `game-manifest.schema.json`: machine readable shape of a versioned game
   description.
+- `run-report.schema.json`: machine readable shape of a solver run and its
+  independent verification record.
 - `validate.py`: standard-library validator for manifests and result records,
   plus a conservative Track A comparator.
 - `examples/kuhn-track-a.json`: exact, small, open reference fixture based on
@@ -27,6 +29,13 @@ whitespace, and non-finite numbers rejected. Every weighted range records
 positive weights; whether those weights are normalized is stated explicitly.
 The action-tree hash identifies the topology and action sizing independently
 of a solver's internal representation.
+
+Validate a run report against its game manifest as well as its schema:
+
+```sh
+python3 benchmarks/protocol/v1/validate.py report run.json \
+  --manifest benchmarks/protocol/v1/examples/kuhn-track-a.json
+```
 
 ## Tracks
 

@@ -11,6 +11,71 @@ from pathlib import Path
 import sys
 from typing import Any
 
+SCHEMA_DIR = Path(__file__).resolve().parent
+
+
+def validate_schema(value: Any, schema: dict[str, Any], path: str = "$", root: dict[str, Any] | None = None) -> list[str]:
+    """Small JSON Schema subset used by these checked-in draft-2020-12 schemas."""
+    root = schema if root is None else root
+    if "$ref" in schema:
+        target: Any = root
+        for part in schema["$ref"].removeprefix("#/").split("/"):
+            target = target[part]
+        return validate_schema(value, target, path, root)
+    errors: list[str] = []
+    expected = schema.get("type")
+    types = {
+        "object": lambda item: isinstance(item, dict),
+        "array": lambda item: isinstance(item, list),
+        "string": lambda item: isinstance(item, str),
+        "integer": lambda item: isinstance(item, int) and not isinstance(item, bool),
+        "number": finite_number,
+        "boolean": lambda item: isinstance(item, bool),
+        "null": lambda item: item is None,
+    }
+    if expected is not None:
+        allowed = expected if isinstance(expected, list) else [expected]
+        if not any(types[kind](value) for kind in allowed):
+            return [f"{path} must have JSON type {' or '.join(allowed)}"]
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path} must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path} must be one of {schema['enum']!r}")
+    if isinstance(value, dict):
+        for key in schema.get("required", []):
+            if key not in value:
+                errors.append(f"{path}.{key} is required")
+        properties = schema.get("properties", {})
+        for key, item in value.items():
+            if key in properties:
+                errors.extend(validate_schema(item, properties[key], f"{path}.{key}", root))
+            elif schema.get("additionalProperties") is False:
+                errors.append(f"{path}.{key} is not allowed")
+    if isinstance(value, list) and "items" in schema:
+        for index, item in enumerate(value):
+            errors.extend(validate_schema(item, schema["items"], f"{path}[{index}]", root))
+    if isinstance(value, str) and len(value) < schema.get("minLength", 0):
+        errors.append(f"{path} is shorter than minLength")
+    if isinstance(value, list) and len(value) < schema.get("minItems", 0):
+        errors.append(f"{path} has fewer than minItems")
+    if finite_number(value):
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{path} is below minimum")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errors.append(f"{path} must be greater than exclusiveMinimum")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"{path} is above maximum")
+    if isinstance(value, str) and "pattern" in schema:
+        import re
+        if re.fullmatch(schema["pattern"], value) is None:
+            errors.append(f"{path} does not match required pattern")
+    return errors
+
+
+def validate_document(value: Any, schema_name: str) -> list[str]:
+    schema = json.loads((SCHEMA_DIR / schema_name).read_text(encoding="utf-8"))
+    return validate_schema(value, schema)
+
 
 def canonical_hash(value: Any) -> str:
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"),
@@ -27,7 +92,7 @@ def finite_number(value: Any) -> bool:
 
 
 def validate_manifest(manifest: Any, manifest_path: Path | None = None) -> list[str]:
-    errors: list[str] = []
+    errors: list[str] = validate_document(manifest, "game-manifest.schema.json")
     if not isinstance(manifest, dict) or manifest.get("schema") != "pe-benchmark-game/v1":
         return ["schema must be pe-benchmark-game/v1"]
     required = ("game_id", "track", "rules", "players", "ranges", "state", "payoff", "action_tree", "precision", "abstraction", "normalization")
@@ -52,7 +117,8 @@ def validate_manifest(manifest: Any, manifest_path: Path | None = None) -> list[
                     errors.append(f"ranges[{player}] contains duplicate hand {item['hand']!r}")
                     break
                 seen_hands.add(item["hand"])
-            if manifest.get("normalization", {}).get("range_weights") == "sum_to_one" and all(
+            normalization = manifest.get("normalization")
+            if isinstance(normalization, dict) and normalization.get("range_weights") == "sum_to_one" and all(
                 isinstance(item, dict) and finite_number(item.get("weight")) for item in row
             ) and not math.isclose(sum(item["weight"] for item in row), 1.0, rel_tol=0.0, abs_tol=1e-9):
                 errors.append(f"ranges[{player}] weights must sum to one")
@@ -100,7 +166,7 @@ def valid_hash(value: Any) -> bool:
 
 
 def validate_report(report: Any) -> list[str]:
-    errors: list[str] = []
+    errors: list[str] = validate_document(report, "run-report.schema.json")
     if not isinstance(report, dict) or report.get("schema") != "pe-benchmark-run/v1":
         return ["schema must be pe-benchmark-run/v1"]
     for key in ("run_id", "track", "game_sha256", "solver", "conditions", "quality", "resources", "stop_cause", "verification"):
@@ -169,6 +235,8 @@ def main() -> int:
     for name in ("manifest", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("path", type=Path)
+        if name == "report":
+            cmd.add_argument("--manifest", type=Path)
     compare = sub.add_parser("compare")
     compare.add_argument("left", type=Path)
     compare.add_argument("right", type=Path)
@@ -180,7 +248,13 @@ def main() -> int:
             if not errors:
                 print(json.dumps({"schema": "pe-benchmark-validation/v1", "valid": True, "game_sha256": canonical_hash(value)}, sort_keys=True))
         elif args.command == "report":
-            errors = validate_report(load(args.path))
+            report = load(args.path)
+            errors = validate_report(report)
+            if args.manifest:
+                manifest = load(args.manifest)
+                errors.extend(validate_manifest(manifest, args.manifest.resolve()))
+                if not errors and report.get("game_sha256") != canonical_hash(manifest):
+                    errors.append("report.game_sha256 does not match the supplied game manifest")
             if not errors:
                 print(json.dumps({"schema": "pe-benchmark-validation/v1", "valid": True}, sort_keys=True))
         else:
