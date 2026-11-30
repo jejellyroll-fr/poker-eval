@@ -680,7 +680,7 @@ static void test_plo4_non_dyadic_residue(void)
                     expected_mass += opp_reach[j];
             dm = fabs(mass[i] - expected_mass);
             dv = fabs(sweep.v[i] - pairwise.v[i]);
-            if (dm > mass_limit || dv > value_limit)
+            if (!(dm <= mass_limit) || !(dv <= value_limit))
             {
                 if (mismatches < 3u)
                     fprintf(stderr,
