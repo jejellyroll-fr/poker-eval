@@ -61,8 +61,10 @@ pe_solver_status_t pe_showdown_delta_create(
     const pe_showdown_delta_config_t *config);
 
 /* Replace the opponent reach vector. Sparse signed differences are applied
- * when their density is below the configured threshold; otherwise the exact
- * wide sweep rebuilds the cached outputs. Failed updates leave state intact. */
+ * when their density is below the configured threshold; the update scans the
+ * incoming reach once, then visits only changed opponents for each hero hand.
+ * Otherwise the exact wide sweep rebuilds the cached outputs. Failed updates
+ * leave state intact. */
 pe_solver_status_t pe_showdown_delta_update(
     pe_showdown_delta_t *state,
     const double *new_opponent_reach);

@@ -73,8 +73,13 @@ static double default_incremental_fraction(size_t hero_count,
     double largest = heroes > opponents ? heroes : opponents;
     double subsets = (double)(((uint64_t)1u << hole_cards) - 1u);
     double rebuild_work = (heroes + opponents) * (subsets + log2(largest) + 1.0);
+    double incremental_budget = 0.5 * rebuild_work - opponents;
     double delta_work = heroes * opponents;
-    double fraction = 0.5 * rebuild_work / delta_work;
+    double fraction;
+
+    if (!(incremental_budget > 0.0))
+        return DBL_MIN;
+    fraction = incremental_budget / delta_work;
 
     if (!(fraction > 0.0))
         return DBL_MIN;
@@ -232,7 +237,8 @@ pe_solver_status_t pe_showdown_delta_create(
             0 ||
         add_array_bytes(&transient_bytes, hero_count,
                         4u * sizeof(double)) != 0 ||
-        add_array_bytes(&transient_bytes, opponent_count, sizeof(double)) != 0)
+        add_array_bytes(&transient_bytes, opponent_count,
+                        sizeof(double) + sizeof(size_t)) != 0)
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
 
     state = (pe_showdown_delta_t *)calloc(1u, sizeof(*state));
@@ -296,6 +302,7 @@ pe_solver_status_t pe_showdown_delta_update(
     double *next_share_error = NULL;
     double *next_mass_error = NULL;
     double *delta = NULL;
+    size_t *changed_indices = NULL;
     size_t changed_count = 0u;
     size_t index;
     size_t hero;
@@ -319,9 +326,12 @@ pe_solver_status_t pe_showdown_delta_update(
     next_share_error = (double *)malloc(state->hero_count * sizeof(double));
     next_mass_error = (double *)malloc(state->hero_count * sizeof(double));
     delta = (double *)malloc(state->opponent_count * sizeof(double));
+    if (!rebuild && changed_count != 0u)
+        changed_indices = (size_t *)malloc(changed_count * sizeof(size_t));
     if (!next_share || !next_mass || !next_share_error || !next_mass_error ||
-        !delta)
+        !delta || (!rebuild && changed_count != 0u && !changed_indices))
     {
+        free(changed_indices);
         free(delta);
         free(next_mass_error);
         free(next_share_error);
@@ -329,8 +339,13 @@ pe_solver_status_t pe_showdown_delta_update(
         free(next_share);
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
     }
+    changed_count = 0u;
     for (index = 0u; index < state->opponent_count; ++index)
+    {
         delta[index] = new_opponent_reach[index] - state->opponent_reach[index];
+        if (!rebuild && (delta[index] > 0.0 || delta[index] < 0.0))
+            changed_indices[changed_count++] = index;
+    }
 
     if (rebuild)
     {
@@ -338,6 +353,7 @@ pe_solver_status_t pe_showdown_delta_update(
             state, new_opponent_reach, next_share, next_mass);
         if (status != PE_SOLVER_OK)
         {
+            free(changed_indices);
             free(delta);
             free(next_mass_error);
             free(next_share_error);
@@ -364,8 +380,9 @@ pe_solver_status_t pe_showdown_delta_update(
         {
             if ((state->hero_masks[hero] & state->dead) != 0u)
                 continue;
-            for (index = 0u; index < state->opponent_count; ++index)
+            for (size_t changed = 0u; changed < changed_count; ++changed)
             {
+                index = changed_indices[changed];
                 double change = delta[index];
                 double old_reach = state->opponent_reach[index];
                 double new_reach = new_opponent_reach[index];
@@ -395,6 +412,7 @@ pe_solver_status_t pe_showdown_delta_update(
                     !isfinite(next_mass[hero] + mass_term) ||
                     !isfinite(next_share[hero] + share_term))
                 {
+                    free(changed_indices);
                     free(delta);
                     free(next_mass_error);
                     free(next_share_error);
@@ -434,6 +452,7 @@ pe_solver_status_t pe_showdown_delta_update(
     state->metrics.changed_fraction_last_update =
         (double)changed_count / (double)state->opponent_count;
     refresh_error_metrics(state);
+    free(changed_indices);
     free(delta);
     free(next_mass_error);
     free(next_share_error);

@@ -7,13 +7,16 @@ opponent reach vector, then replaces that vector through
 `pe_showdown_delta_update()`.
 
 The initial state and dense rebuilds call `pe_showdown_wide_mass()`. A sparse
-update applies each signed reach difference to every compatible hero hand's
-cached gross share and compatible mass. A configurable changed-combo fraction
-selects between that `O(hero_count × changed_opponents)` path and a full sweep.
-The default threshold estimates dense-sweep sorting and subset work against
-the direct pair walk, with a 0.5 safety factor. It is a cost-model heuristic,
-not a benchmark-derived crossover. The algorithm holds only per-range arrays
-and reports their resident and transient byte counts.
+update scans the incoming reach once to collect changed opponent indices, then
+applies each signed reach difference to every compatible hero hand's cached
+gross share and compatible mass. Its work is
+`O(opponent_count + hero_count × changed_opponents)`; it does not walk unchanged
+opponents for every hero. A configurable changed-combo fraction selects
+between that path and a full sweep. The default threshold estimates dense-sweep
+sorting and subset work against the reach scan plus sparse pair visits, with a
+0.5 safety factor. It is a cost-model heuristic, not a benchmark-derived
+crossover. The algorithm holds per-range arrays and a temporary changed-index
+list, and reports worst-case resident and transient byte counts.
 
 `pe_showdown_delta_snapshot()` returns gross shares and compatible masses in
 the same units as the sweep. Callers that need net utility can subtract their
