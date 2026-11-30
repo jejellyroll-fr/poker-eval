@@ -149,6 +149,7 @@ def main():
         "saddle_gap_lower_value": lower,
         "saddle_gap_upper_value": upper,
         "sequence_form_saddle_gap": saddle_gap,
+        "profile_game_value_player_0": float(x @ payoff @ y),
         "br_exploitability": br_exploitability,
         "reference_lp_value": reference["value_player_0"],
         "reference_duality_gap": reference["duality_gap"],
@@ -160,6 +161,15 @@ def main():
         ],
         "minimum_realization_mass": float(min(np.min(x), np.min(y))),
         "sequence_counts": [len(x), len(y)],
+        "information_set_counts": [len(infos0), len(infos1)],
+        "nodes_enumerated": oracle.nodes,
+        "terminal_histories": oracle.terminals,
+        "payoff_matrix_cells": int(payoff.size),
+        "resource_limits": {
+            "max_nodes": args.max_nodes,
+            "max_sequences_per_player": args.max_sequences,
+            "max_matrix_cells": args.max_matrix_cells,
+        },
         "elapsed_seconds": elapsed,
         "policy": [
             {"player": player, "information_state": info,
