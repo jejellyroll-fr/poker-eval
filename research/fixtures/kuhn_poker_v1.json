@@ -1,0 +1,15 @@
+{
+  "fixture_id": "kuhn_poker_v1",
+  "version": 1,
+  "game": {
+    "open_spiel_name": "kuhn_poker",
+    "source": "OpenSpiel v1.2 game implementation",
+    "source_license": "Apache-2.0",
+    "players": 2,
+    "dynamics": "sequential",
+    "utility": "zero_sum",
+    "information": "imperfect",
+    "chance": "ordered deal without replacement from the three-card Kuhn deck"
+  },
+  "purpose": "Shared small-game fixture identity for optional reference runners; game semantics are supplied by the pinned OpenSpiel implementation."
+}

@@ -18,10 +18,15 @@ tractable games; work and memory grow with the enumerated tree.
 ## Run
 
 ```sh
-research/fictitious_play/run.sh --game kuhn_poker --iterations 500
+research/fictitious_play/run.sh --iterations 500
 research/fictitious_play/run.sh --game leduc_poker --iterations 100 \
   --convention simultaneous --max-nodes 200000
 ```
+
+Without `--game`, the runner loads `kuhn_poker_v1`, the shared manifest also
+used by the sequence-form and Deep CFR references. Its ID and SHA-256 are
+recorded in the report. Other explicit OpenSpiel games remain supported and
+are reported without the Kuhn fixture provenance.
 
 The output is `/tmp/poker-eval-fictitious-play-results/report.json` by
 default. It includes the algorithm convention, strategy policy keyed by

@@ -51,7 +51,10 @@ backend resolution is reported as a fallback; it is not a license to silently
 substitute one algorithm for another. See the resolver in
 `src/solver/domain/plan.c` and rejection coverage in `tests/test_pe_registry.c`.
 
-This is the initial auditable inventory for #345, not full acceptance: it does
-not yet attach canonical fixtures to every algorithm or validate runtime
-hardware availability. The resolver matrix measures logical compatibility
-under `PE_CAP_ALL`; it is not a parity or quality certificate.
+This is the initial auditable inventory for #345, not full acceptance: the
+optional Deep CFR, fictitious-play, sequence-form LP, and Mirror-Prox runners
+share the provenance-pinned Kuhn manifest in `research/fixtures/`, while
+production methods still lack one-step differential trajectories and weighted
+NLHE/PLO fixtures. Runtime hardware availability remains outside this logical
+resolver matrix under `PE_CAP_ALL`; the matrix is not a parity or quality
+certificate.

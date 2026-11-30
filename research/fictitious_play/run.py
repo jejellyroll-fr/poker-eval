@@ -5,11 +5,16 @@ import argparse
 import json
 import math
 import os
+import sys
 import time
+from pathlib import Path
 
 import pyspiel
 from open_spiel.python import policy
 from open_spiel.python.algorithms import best_response, exploitability
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.common.fixture import load_game
 
 
 class Profile(policy.Policy):
@@ -123,7 +128,8 @@ def add_plan(cumulative, plan):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", default="kuhn_poker")
+    parser.add_argument("--game", help="OpenSpiel game name (defaults to the Kuhn fixture)")
+    parser.add_argument("--fixture", help="shared fixture manifest JSON")
     parser.add_argument("--iterations", type=int, default=500)
     parser.add_argument("--convention", choices=("alternating", "simultaneous"),
                         default="alternating")
@@ -133,7 +139,10 @@ def main():
     if args.iterations <= 0 or args.max_nodes <= 0:
         raise SystemExit("iterations and max-nodes must be positive")
 
-    game = pyspiel.load_game(args.game)
+    try:
+        game, fixture = load_game(args.game, args.fixture)
+    except (ValueError, RuntimeError) as error:
+        raise SystemExit(str(error)) from error
     game_type = game.get_type()
     if game.num_players() != 2 or game_type.dynamics != pyspiel.GameType.Dynamics.SEQUENTIAL:
         raise SystemExit("tabular fictitious play requires a sequential two-player game")
@@ -192,6 +201,7 @@ def main():
         "algorithm": "tabular_fictitious_play",
         "reference": "OpenSpiel v1.2 exact best response and exploitability",
         "game": game_type.short_name,
+        "fixture": fixture,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
         "iterations": args.iterations,
         "update_convention": args.convention,

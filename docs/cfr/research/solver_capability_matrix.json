@@ -136,6 +136,7 @@
   ],
   "oracle_status": {
     "analytical_fixtures": "present_provenance_review_required",
+    "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "missing",

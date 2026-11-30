@@ -7,13 +7,18 @@ import math
 import os
 import random
 import resource
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pyspiel
 import torch
 from open_spiel.python.algorithms import exploitability
 from open_spiel.python.pytorch import deep_cfr
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.common.fixture import load_game
 
 
 class _LegalActionNormalizedPolicy:
@@ -43,7 +48,8 @@ class _LegalActionNormalizedPolicy:
 
 def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", default="kuhn_poker")
+    parser.add_argument("--game", help="OpenSpiel game name (defaults to the Kuhn fixture)")
+    parser.add_argument("--fixture", help="shared fixture manifest JSON")
     parser.add_argument("--iterations", type=int, default=100)
     parser.add_argument("--traversals", type=int, default=10)
     parser.add_argument("--train-steps", type=int, default=1)
@@ -94,7 +100,10 @@ def main():
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
-    game = pyspiel.load_game(args.game)
+    try:
+        game, fixture = load_game(args.game, args.fixture)
+    except (ValueError, RuntimeError) as error:
+        raise SystemExit(str(error)) from error
     game_type = game.get_type()
     if game.num_players() != 2 or game_type.dynamics != pyspiel.GameType.Dynamics.SEQUENTIAL:
         raise SystemExit("Deep CFR reference accepts only sequential two-player games")
@@ -134,7 +143,8 @@ def main():
     report = {
         "algorithm": "deep_cfr",
         "reference": "OpenSpiel v1.2 (Apache-2.0)",
-        "game": args.game,
+        "game": game.short_name(),
+        "fixture": fixture,
         "game_scope": "two-player sequential zero-sum with information-state tensors",
         "seed": args.seed,
         "config": {

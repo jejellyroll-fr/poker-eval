@@ -12,8 +12,13 @@ information-state policy.
 With Docker available:
 
 ```sh
-research/deep_cfr/run.sh --game kuhn_poker --iterations 100 --traversals 10
+research/deep_cfr/run.sh --iterations 100 --traversals 10
 ```
+
+Without `--game`, the runner loads the shared `kuhn_poker_v1` manifest and
+records its SHA-256 in `report.json`. An explicit other game is reported
+without canonical-fixture provenance. If `--fixture` is supplied, its game
+must match any explicit `--game` value.
 
 The output directory defaults to `/tmp/poker-eval-deep-cfr-results` and can be
 changed with `DEEP_CFR_OUTPUT_DIR`. `report.json` records the seed, model and
