@@ -154,6 +154,7 @@ static void compare_fixture(unsigned hand_size)
                                         MAX_COMBINATIONS);
     size_t stride = 5u;
     size_t i;
+    int has_positive_mass = 0;
     int status;
 
     CHECK(mask_count >= OPPONENT_C_COUNT,
@@ -166,8 +167,25 @@ static void compare_fixture(unsigned hand_size)
     fill_range(hero, HERO_COUNT, masks, mask_count, 0u, stride, 1u);
     fill_range(opponent_b, OPPONENT_B_COUNT, masks, mask_count, 1u, stride, 3u);
     fill_range(opponent_c, OPPONENT_C_COUNT, masks, mask_count, 2u, stride, 5u);
+    hero[0].card_mask = 0u;
+    opponent_b[0].card_mask = 0u;
+    opponent_c[0].card_mask = 0u;
+    for (i = 0u; i < hand_size; ++i)
+    {
+        hero[0].card_mask |= UINT64_C(1) << i;
+        opponent_b[0].card_mask |= UINT64_C(1) << (hand_size + i);
+        opponent_c[0].card_mask |= UINT64_C(1) << (2u * hand_size + i);
+    }
+    hero[0].weight = 1.0 / 17.0;
+    opponent_b[0].weight = 3.0 / 17.0;
+    opponent_c[0].weight = 5.0 / 17.0;
     triple_oracle(&config, hero, HERO_COUNT, opponent_b, OPPONENT_B_COUNT,
                   opponent_c, OPPONENT_C_COUNT, expected);
+    for (i = 0u; i < HERO_COUNT; ++i)
+        if (expected[i] > 0.0)
+            has_positive_mass = 1;
+    CHECK(has_positive_mass,
+          "%u-card fixture must contain a positive legal triple", hand_size);
 
     for (i = 0u; i < HERO_COUNT; ++i)
         actual[i] = -1.0;

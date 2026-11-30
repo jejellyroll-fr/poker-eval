@@ -38,8 +38,9 @@ precision and no performance claim is implied.
 `test_pe_dsas` is an independent O(H*B*C) oracle: it enumerates every hero,
 opponent-B and opponent-C triple directly, and compares each hero's weighted
 mass for hand sizes 2 through 6. The fixtures include non-dyadic reaches,
-opponent-seat permutation, zero-weight heroes, and a case where the opponents
-collide and no legal triple exists. This validates compatible mass only.
+at least one legal positive-weight triple at every width, opponent-seat
+permutation, zero-weight heroes, and a case where the opponents collide and no
+legal triple exists. This validates compatible mass only.
 
 This module returns compatible mass only. It does not aggregate showdown
 ranks, wins, ties, fold masks, side pots, or terminal utility and is not wired
