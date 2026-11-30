@@ -19,7 +19,10 @@ def validate_schema(value: Any, schema: dict[str, Any], path: str = "$", root: d
     root = schema if root is None else root
     if "$ref" in schema:
         target: Any = root
-        for part in schema["$ref"].removeprefix("#/").split("/"):
+        reference = schema["$ref"]
+        if not reference.startswith("#/$defs/"):
+            raise ValueError(f"unsupported JSON Schema reference: {reference}")
+        for part in reference[2:].split("/"):
             target = target[part]
         return validate_schema(value, target, path, root)
     errors: list[str] = []

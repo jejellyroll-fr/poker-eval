@@ -117,6 +117,8 @@ def main() -> int:
                         help="destination pe-benchmark-run/v1 JSON")
     parser.add_argument("--run-dir", type=Path, required=True,
                         help="directory for raw outputs and command logs")
+    parser.add_argument("--cpu-model", help="exact host CPU model for provenance")
+    parser.add_argument("--source-commit", help="immutable source commit for solver metadata")
     args = parser.parse_args()
     try:
         spec_path = args.spec.resolve()
@@ -132,7 +134,12 @@ def main() -> int:
         if spec["conditions"]["precision"] != manifest["precision"]:
             raise ValueError("command precision does not match the game manifest")
         if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
-            raise ValueError("solver.commit must identify an immutable source revision")
+            if not args.source_commit:
+                raise ValueError("solver.commit must identify an immutable source revision")
+        if args.source_commit:
+            spec["solver"]["commit"] = args.source_commit
+        if args.cpu_model:
+            spec["conditions"]["hardware"]["cpu"] = args.cpu_model
 
         run_dir = args.run_dir.resolve()
         run_dir.mkdir(parents=True, exist_ok=True)

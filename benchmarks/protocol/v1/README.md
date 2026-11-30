@@ -69,6 +69,23 @@ hardware and OS in `conditions`. The command contract is an adapter port: each
 solver supplies its own command and exact verifier and keeps algorithm code
 outside `benchmarks/`.
 
+The checked-in Kuhn adapter compares the sequence-form LP oracle and EGT using
+the same finite game, precision, thread count, quality measure, verifier, and
+`0.05` exploitability target:
+
+```sh
+PE_BENCH_CPU_MODEL="<exact host CPU model>" \
+  benchmarks/protocol/v1/examples/kuhn-pair/run.sh
+```
+
+It builds the pinned OpenSpiel/SciPy image once, retains raw run artifacts under
+`/tmp/poker-eval-kuhn-benchmark` by default, and emits a comparison only when
+both independent policy replays pass and both algorithms reach the target.
+Set `PE_BENCH_OUTPUT_DIR` to retain results elsewhere. The pair is a small-game
+reference comparison; the LP implementation is also used by the EGT report to
+provide a reference value, so total end-to-end time must be interpreted as
+reported and not as pure iteration throughput.
+
 ## Tracks
 
 - **A — equal game:** same finite game, legal action set, ranges, payoff units,
