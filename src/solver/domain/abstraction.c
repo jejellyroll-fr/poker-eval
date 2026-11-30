@@ -51,6 +51,7 @@ struct pe_abstraction_model_t
     uint64_t preprocessing_nanoseconds;
     mask_t *identity_hands;
     size_t identity_hand_count;
+    size_t identity_hand_capacity;
     uint32_t *bucket_distribution;
     int provenance_available;
     int preprocessing_timing_available;
@@ -457,6 +458,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         model->identity_hands = (mask_t *)malloc(hand_count * sizeof(mask_t));
         if (model->identity_hands == NULL)
             goto fail;
+        model->identity_hand_capacity = hand_count;
         memcpy(model->identity_hands, hands, hand_count * sizeof(mask_t));
         for (index = 0u; index < hand_count; ++index)
         {
@@ -792,7 +794,6 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     uint64_t measured_hash = PE_FNV64_OFFSET;
     uint64_t index;
     unsigned char buffer[8192];
-    char *strength_path = NULL;
     FILE *strength_stream = NULL;
 
     stream = fopen(path, "rb");
@@ -846,6 +847,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     model->seed = seed;
     model->training_hand_count = training_count;
     model->identity_hand_count = identity_count;
+    model->identity_hand_capacity = identity_count;
     model->bucket_count = bucket_count;
     model->board = (mask_t)board;
     model->street_mask = (uint32_t)postflop_street_mask(model->board);
@@ -932,9 +934,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
         goto fail;
     if (payload_size != 0u)
     {
-        if (make_temp_path(path, "load.sbk", &strength_path) != 0)
-            goto fail;
-        strength_stream = fopen(strength_path, "wb");
+        strength_stream = tmpfile();
         if (strength_stream == NULL)
             goto fail;
         {
@@ -950,13 +950,16 @@ static pe_abstraction_model_t *load_versioned(const char *path)
                 remaining -= (uint64_t)chunk;
             }
         }
+        if (fflush(strength_stream) != 0 ||
+            fseek(strength_stream, 0L, SEEK_SET) != 0)
+            goto fail;
+        model->strength = pe_strength_table_load_stream(strength_stream);
         if (fclose(strength_stream) != 0)
         {
             strength_stream = NULL;
             goto fail;
         }
         strength_stream = NULL;
-        model->strength = pe_strength_table_load(strength_path);
         if (model->strength == NULL ||
             pe_strength_table_board(model->strength) != model->board ||
             pe_strength_table_count(model->strength) != (int)model->bucket_count)
@@ -982,9 +985,6 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     if (fgetc(stream) != EOF)
         goto fail;
     fclose(stream);
-    if (strength_path != NULL)
-        remove(strength_path);
-    free(strength_path);
     return model;
 
 fail:
@@ -992,9 +992,6 @@ fail:
         fclose(strength_stream);
     if (stream != NULL)
         fclose(stream);
-    if (strength_path != NULL)
-        remove(strength_path);
-    free(strength_path);
     if (model != NULL)
     {
         pe_strength_table_free(model->strength);
@@ -1105,7 +1102,7 @@ int pe_abstraction_model_info(const pe_abstraction_model_t *model,
     out_info->preprocessing_timing_available =
         model->preprocessing_timing_available;
     out_info->resident_model_bytes = sizeof(*model) +
-        (uint64_t)model->identity_hand_count * sizeof(mask_t) +
+        (uint64_t)model->identity_hand_capacity * sizeof(mask_t) +
         (uint64_t)model->bucket_count * sizeof(uint32_t);
     out_info->serialized_model_bytes = model->provenance_available
         ? PE_ABSTRACTION_FILE_HEADER_BYTES +

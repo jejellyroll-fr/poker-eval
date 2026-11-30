@@ -19,7 +19,6 @@ import subprocess
 import sys
 import time
 
-<<<<<<< HEAD
 from validate import (
     canonical_hash,
     load,
@@ -28,11 +27,6 @@ from validate import (
     validate_report_for_manifest,
     validate_report_manifest,
 )
-=======
-from validate import (canonical_hash, load, validate_document,
-                      validate_manifest, validate_report,
-                      validate_report_manifest)
->>>>>>> 247b4431 (Integrate abstraction provenance into benchmarks)
 
 try:
     import resource
@@ -252,16 +246,12 @@ def main() -> int:
                 "limitations": verifier.get("limitations", []),
             },
         }
-        errors = validate_report_for_manifest(report, manifest, manifest_path)
         if abstraction_model is not None:
             report["abstraction_model"] = abstraction_model
-            if abstraction_model.get("preprocessing_timing_available") is True:
-                report["resources"]["preprocess_seconds"] = (
-                    abstraction_model.get("preprocessing_nanoseconds", 0) / 1_000_000_000
-                )
         for field in ("solve_seconds", "preprocess_seconds", "br_seconds", "load_seconds"):
             if field in payload:
                 report["resources"][field] = payload[field]
+        errors = validate_report_for_manifest(report, manifest, manifest_path)
         errors.extend(validate_report_manifest(report, manifest))
         if errors:
             raise ValueError("invalid resulting run report: " + "; ".join(errors))

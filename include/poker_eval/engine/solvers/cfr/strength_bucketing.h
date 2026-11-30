@@ -36,6 +36,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #include <poker_eval/core/eval_context.h>
 #include <poker_eval/core/modern_cardmask.h>
@@ -239,6 +240,9 @@ int pe_strength_table_save(const pe_strength_table_t *table, const char *path);
  *         pe_strength_table_free().
  */
 pe_strength_table_t *pe_strength_table_load(const char *path);
+
+/** Load a .pe_sbk payload at the stream's current position without taking ownership. */
+pe_strength_table_t *pe_strength_table_load_stream(FILE *stream);
 
 #ifdef __cplusplus
 }
