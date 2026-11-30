@@ -18,6 +18,7 @@
  */
 
 #include <poker_eval/solver/pe_storage.h>
+#include <poker_eval/solver/pe_adaptive_precision.h>
 
 #include <math.h>
 #include <float.h>
@@ -61,6 +62,10 @@ struct pe_storage_t
     /* One byte per infoset per array: set when a solver pass dropped the
        span, consumed when the next access re-materialises it (ISS-235). */
     uint8_t *staging_evicted[PE_VALUES_COUNT];
+    pe_adaptive_precision_block_t *adaptive_blocks[PE_VALUES_COUNT];
+    float **adaptive_float_values[PE_VALUES_COUNT];
+    double **adaptive_double_values[PE_VALUES_COUNT];
+    double adaptive_error_budget;
     pe_precision_mode_t precision;
     pe_storage_policy_t tier;
     size_t fixed16_rescales;
@@ -115,6 +120,7 @@ pe_storage_t *pe_storage_create_with_precision(size_t expected_infosets,
     }
     s->tier = PE_STORAGE_FULL;
     s->precision = precision;
+    s->adaptive_error_budget = 1e-6;
     /* Size for the hint at the target load factor, so a caller who knows the
        count never rehashes. */
     slots = pe_round_up_pow2(expected_infosets * PE_STORAGE_MAX_LOAD_DEN
@@ -143,6 +149,31 @@ pe_storage_t *pe_storage_create_with_precision(size_t expected_infosets,
 pe_storage_t *pe_storage_create(size_t expected_infosets)
 {
     return pe_storage_create_with_precision(expected_infosets, PE_PREC_F64);
+}
+
+pe_storage_t *pe_storage_create_adaptive(size_t expected_infosets,
+                                         double absolute_error_budget)
+{
+    pe_storage_t *s;
+    if (!isfinite(absolute_error_budget) || !(absolute_error_budget > 0.0))
+        return NULL;
+    s = pe_storage_create_with_precision(expected_infosets, PE_PREC_ADAPTIVE);
+    if (s)
+        s->adaptive_error_budget = absolute_error_budget;
+    return s;
+}
+
+pe_storage_t *pe_storage_create_adaptive_with_tier(
+    size_t expected_infosets, double absolute_error_budget,
+    pe_storage_policy_t tier)
+{
+    pe_storage_t *s;
+    if (tier < PE_STORAGE_FULL || tier >= PE_STORAGE_POLICY_COUNT)
+        return NULL;
+    s = pe_storage_create_adaptive(expected_infosets, absolute_error_budget);
+    if (s)
+        s->tier = tier;
+    return s;
 }
 
 pe_storage_t *pe_storage_create_with_tier(size_t expected_infosets,
@@ -186,13 +217,14 @@ size_t pe_storage_fixed16_rescales(const pe_storage_t *s)
 /* The public storage port exposes double spans. F32 and Fixed16 use decoded
  * staging spans for that compatibility boundary; the resident arrays remain
  * compact, and every accessed infoset has its own stable span. */
-static void pe_low_precision_commit_one(pe_storage_t *s,
-                                        pe_value_array_t which,
-                                        pe_infoset_id_t id);
+static int pe_low_precision_commit_one(pe_storage_t *s,
+                                       pe_value_array_t which,
+                                       pe_infoset_id_t id);
 
 static void pe_low_precision_commit_all(pe_storage_t *s)
 {
-    if (!s || (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16))
+    if (!s || (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16 &&
+               s->precision != PE_PREC_ADAPTIVE))
         return;
     for (int i = 0; i < PE_VALUES_COUNT; ++i)
     {
@@ -200,7 +232,7 @@ static void pe_low_precision_commit_all(pe_storage_t *s)
             continue;
         for (pe_infoset_id_t id = 0u; (size_t)id < s->count; ++id)
             if (s->staging_dirty[i][id] != 0u)
-                pe_low_precision_commit_one(s, (pe_value_array_t)i, id);
+                (void)pe_low_precision_commit_one(s, (pe_value_array_t)i, id);
     }
 }
 
@@ -222,6 +254,19 @@ void pe_storage_destroy(pe_storage_t *s)
         free(s->float_values[i]);
         free(s->fixed_values[i]);
         free(s->fixed_scales[i]);
+        if (s->adaptive_float_values[i])
+        {
+            for (size_t id = 0u; id < s->count; ++id)
+                free(s->adaptive_float_values[i][id]);
+            free(s->adaptive_float_values[i]);
+        }
+        if (s->adaptive_double_values[i])
+        {
+            for (size_t id = 0u; id < s->count; ++id)
+                free(s->adaptive_double_values[i][id]);
+            free(s->adaptive_double_values[i]);
+        }
+        free(s->adaptive_blocks[i]);
         free(s->staging_dirty[i]);
         free(s->staging_evicted[i]);
     }
@@ -295,7 +340,8 @@ static int pe_rehash(pe_storage_t *s)
 static int pe_grow_meta(pe_storage_t *s)
 {
     size_t cap = s->meta_capacity * 2u;
-    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16)
+    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16 ||
+        s->precision == PE_PREC_ADAPTIVE)
     {
         for (int i = 0; i < PE_VALUES_COUNT; ++i)
         {
@@ -325,7 +371,8 @@ static int pe_grow_meta(pe_storage_t *s)
                 memset(grown + s->meta_capacity, 0, cap - s->meta_capacity);
                 s->staging_evicted[i] = grown;
             }
-            if (s->precision == PE_PREC_FIXED16 && s->fixed_scales[i])
+            if ((s->precision == PE_PREC_FIXED16 ||
+                 s->precision == PE_PREC_ADAPTIVE) && s->fixed_scales[i])
             {
                 float *grown = (float *)realloc(s->fixed_scales[i],
                                                 cap * sizeof(float));
@@ -334,6 +381,37 @@ static int pe_grow_meta(pe_storage_t *s)
                 for (size_t j = s->meta_capacity; j < cap; ++j)
                     grown[j] = 1.0f;
                 s->fixed_scales[i] = grown;
+            }
+            if (s->adaptive_blocks[i])
+            {
+                pe_adaptive_precision_block_t *grown =
+                    (pe_adaptive_precision_block_t *)realloc(
+                        s->adaptive_blocks[i], cap * sizeof(*grown));
+                if (!grown)
+                    return -1;
+                memset(grown + s->meta_capacity, 0,
+                       (cap - s->meta_capacity) * sizeof(*grown));
+                s->adaptive_blocks[i] = grown;
+            }
+            if (s->adaptive_float_values[i])
+            {
+                float **grown = (float **)realloc(s->adaptive_float_values[i],
+                                                   cap * sizeof(float *));
+                if (!grown)
+                    return -1;
+                memset(grown + s->meta_capacity, 0,
+                       (cap - s->meta_capacity) * sizeof(float *));
+                s->adaptive_float_values[i] = grown;
+            }
+            if (s->adaptive_double_values[i])
+            {
+                double **grown = (double **)realloc(s->adaptive_double_values[i],
+                                                     cap * sizeof(double *));
+                if (!grown)
+                    return -1;
+                memset(grown + s->meta_capacity, 0,
+                       (cap - s->meta_capacity) * sizeof(double *));
+                s->adaptive_double_values[i] = grown;
             }
         }
     }
@@ -362,7 +440,8 @@ static int pe_grow_values(pe_storage_t *s, uint64_t needed)
 
     for (i = 0; i < PE_VALUES_COUNT; ++i)
     {
-        if (s->precision == PE_PREC_FIXED16)
+        if (s->precision == PE_PREC_FIXED16 ||
+            s->precision == PE_PREC_ADAPTIVE)
         {
             int16_t *grown;
             if (!s->fixed_values[i])
@@ -443,7 +522,8 @@ static int pe_ensure_float_array(pe_storage_t *s, pe_value_array_t which)
 static int pe_ensure_fixed_array(pe_storage_t *s, pe_value_array_t which)
 {
     uint64_t cap;
-    if (!s || s->precision != PE_PREC_FIXED16 ||
+    if (!s || (s->precision != PE_PREC_FIXED16 &&
+               s->precision != PE_PREC_ADAPTIVE) ||
         (int)which < 0 || which >= PE_VALUES_COUNT)
         return -1;
     if (s->fixed_values[which])
@@ -462,6 +542,49 @@ static int pe_ensure_fixed_array(pe_storage_t *s, pe_value_array_t which)
     for (size_t i = 0; i < s->meta_capacity; ++i)
         s->fixed_scales[which][i] = 1.0f;
     s->value_capacity = cap;
+    return 0;
+}
+
+static int pe_ensure_adaptive_state(pe_storage_t *s, pe_infoset_id_t id,
+                                    pe_value_array_t which, size_t n)
+{
+    pe_adaptive_precision_block_t *block;
+    if (!s || s->precision != PE_PREC_ADAPTIVE ||
+        (int)which < 0 || which >= PE_VALUES_COUNT || (size_t)id >= s->count)
+        return -1;
+    if (!s->adaptive_blocks[which])
+    {
+        s->adaptive_blocks[which] = (pe_adaptive_precision_block_t *)
+            calloc(s->meta_capacity, sizeof(pe_adaptive_precision_block_t));
+        if (!s->adaptive_blocks[which])
+            return -1;
+    }
+    if (!s->adaptive_float_values[which])
+    {
+        s->adaptive_float_values[which] = (float **)calloc(
+            s->meta_capacity, sizeof(float *));
+        if (!s->adaptive_float_values[which])
+            return -1;
+    }
+    if (!s->adaptive_double_values[which])
+    {
+        s->adaptive_double_values[which] = (double **)calloc(
+            s->meta_capacity, sizeof(double *));
+        if (!s->adaptive_double_values[which])
+            return -1;
+    }
+    block = &s->adaptive_blocks[which][id];
+    if (!(block->absolute_error_budget > 0.0) &&
+        pe_adaptive_precision_block_init(block, s->adaptive_error_budget) != 0)
+        return -1;
+    if (block->precision == PE_PREC_F64 &&
+        !s->adaptive_double_values[which][id])
+    {
+        s->adaptive_double_values[which][id] =
+            (double *)calloc(n, sizeof(double));
+        if (!s->adaptive_double_values[which][id])
+            return -1;
+    }
     return 0;
 }
 
@@ -496,27 +619,138 @@ static int pe_ensure_staging(pe_storage_t *s, pe_infoset_id_t id,
     return 0;
 }
 
-static void pe_low_precision_commit_one(pe_storage_t *s,
-                                        pe_value_array_t which,
-                                        pe_infoset_id_t id)
+static int pe_low_precision_commit_one(pe_storage_t *s,
+                                       pe_value_array_t which,
+                                       pe_infoset_id_t id)
 {
     const pe_infoset_meta_t *meta;
     size_t n;
 
-    if (!s || (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16) ||
-        (int)which < 0 || which >= PE_VALUES_COUNT || (size_t)id >= s->count ||
-        !s->staging_spans[which] || !s->staging_spans[which][id] ||
+    if (!s || (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16 &&
+               s->precision != PE_PREC_ADAPTIVE) ||
+        (int)which < 0 || which >= PE_VALUES_COUNT || (size_t)id >= s->count)
+        return -1;
+    if (!s->staging_spans[which] || !s->staging_spans[which][id] ||
         !s->staging_dirty[which] ||
         s->staging_dirty[which][id] == 0u)
-        return;
+        return 0;
     meta = pe_storage_meta(s, id);
     if (!meta)
-        return;
+        return -1;
+    n = pe_storage_slab_size(meta);
+
+    if (s->precision == PE_PREC_ADAPTIVE)
+    {
+        pe_adaptive_precision_block_t *block;
+        pe_adaptive_precision_result_t result;
+        pe_adaptive_precision_config_t config =
+            pe_adaptive_precision_config_default();
+        pe_precision_mode_t prior_precision;
+        float *new_float = NULL;
+        double *new_double = NULL;
+        if (pe_ensure_fixed_array(s, which) != 0 ||
+            pe_ensure_adaptive_state(s, id, which, n) != 0)
+            return -1;
+        block = &s->adaptive_blocks[which][id];
+        prior_precision = block->precision;
+        if (pe_adaptive_precision_block_plan(
+                block, &config, s->staging_spans[which][id],
+                meta->action_count, meta->combo_count, &result) != 0)
+            return -1;
+
+        if (result.selected_precision == PE_PREC_F64)
+        {
+            double *target = s->adaptive_double_values[which][id];
+            if (!target)
+            {
+                new_double = (double *)malloc(n * sizeof(double));
+                if (!new_double)
+                    return -1;
+                target = new_double;
+            }
+            memcpy(target, s->staging_spans[which][id], n * sizeof(double));
+        }
+        else if (result.selected_precision == PE_PREC_F32)
+        {
+            float *target = s->adaptive_float_values[which][id];
+            if (!target)
+            {
+                new_float = (float *)malloc(n * sizeof(float));
+                if (!new_float)
+                    return -1;
+                target = new_float;
+            }
+            for (size_t i = 0u; i < n; ++i)
+                target[i] = (float)s->staging_spans[which][id][i];
+        }
+        else
+        {
+            double max_abs = 0.0;
+            double scale;
+            float stored_scale;
+            double prior_scale = s->fixed_scales[which][id];
+            for (size_t i = 0u; i < n; ++i)
+                if (fabs(s->staging_spans[which][id][i]) > max_abs)
+                    max_abs = fabs(s->staging_spans[which][id][i]);
+            scale = max_abs > 0.0 ? max_abs / 32767.0 : 1.0;
+            stored_scale = (float)scale;
+            if (!(stored_scale > 0.0f) || !isfinite(stored_scale))
+                return -1;
+            if (prior_scale <= 0.0 || max_abs > prior_scale * 32767.0 + 1e-12)
+                s->fixed16_rescales++;
+            s->fixed_scales[which][id] = stored_scale;
+            for (size_t i = 0u; i < n; ++i)
+            {
+                long q = lround(s->staging_spans[which][id][i] /
+                                (double)stored_scale);
+                if (q > 32767L || q < -32767L)
+                {
+                    free(new_float);
+                    free(new_double);
+                    return -1;
+                }
+                s->fixed_values[which][meta->value_offset + i] = (int16_t)q;
+            }
+        }
+
+        if (pe_adaptive_precision_block_commit(block, &result) != 0)
+        {
+            free(new_float);
+            free(new_double);
+            return -1;
+        }
+        if (new_float)
+            s->adaptive_float_values[which][id] = new_float;
+        if (new_double)
+            s->adaptive_double_values[which][id] = new_double;
+        if (prior_precision != block->precision)
+        {
+            if (prior_precision == PE_PREC_F64)
+            {
+                free(s->adaptive_double_values[which][id]);
+                s->adaptive_double_values[which][id] = NULL;
+            }
+            else if (prior_precision == PE_PREC_F32)
+            {
+                free(s->adaptive_float_values[which][id]);
+                s->adaptive_float_values[which][id] = NULL;
+            }
+        }
+        return 0;
+    }
+
+    if (!s->staging_spans[which] || !s->staging_spans[which][id] ||
+        !s->staging_dirty[which] ||
+        s->staging_dirty[which][id] == 0u)
+        return 0;
+    meta = pe_storage_meta(s, id);
+    if (!meta)
+        return -1;
     n = pe_storage_slab_size(meta);
     if (s->precision == PE_PREC_F32)
     {
         if (!s->float_values[which])
-            return;
+            return -1;
         for (size_t i = 0; i < n; ++i)
             s->float_values[which][meta->value_offset + i] =
                 (float)s->staging_spans[which][id][i];
@@ -527,7 +761,7 @@ static void pe_low_precision_commit_one(pe_storage_t *s,
         double prior;
         double scale;
         if (!s->fixed_values[which] || !s->fixed_scales[which])
-            return;
+            return -1;
         for (size_t i = 0; i < n; ++i)
         {
             double v = fabs(s->staging_spans[which][id][i]);
@@ -548,6 +782,7 @@ static void pe_low_precision_commit_one(pe_storage_t *s,
             s->fixed_values[which][meta->value_offset + i] = (int16_t)q;
         }
     }
+    return 0;
     /* Keep the span marked after committing it. The caller may still hold
        the decoded pointer and mutate it after a later accessor caused this
        span to be flushed; retaining the mark makes the next flush capture
@@ -574,7 +809,11 @@ static double *pe_low_precision_values(pe_storage_t *s, pe_infoset_id_t id,
         (void)clock_gettime(CLOCK_MONOTONIC, &decode_start);
     if (!meta || (s->precision == PE_PREC_FIXED16 &&
                   pe_ensure_fixed_array(s, which) != 0) ||
-        (s->precision == PE_PREC_F32 && pe_ensure_float_array(s, which) != 0))
+        (s->precision == PE_PREC_F32 && pe_ensure_float_array(s, which) != 0) ||
+        (s->precision == PE_PREC_ADAPTIVE &&
+         (pe_ensure_fixed_array(s, which) != 0 ||
+          pe_ensure_adaptive_state(s, id, which,
+                                   pe_storage_slab_size(meta)) != 0)))
         return NULL;
     n = pe_storage_slab_size(meta);
     /* Allocate an independent decoded span so another infoset cannot alias
@@ -588,10 +827,19 @@ static double *pe_low_precision_values(pe_storage_t *s, pe_infoset_id_t id,
        tier drop, the teardown) commits that same span first. Sweeping every
        allocated infoset here instead made FULL quadratic -- O(count) per
        access, with `count` growing all run. */
-    pe_low_precision_commit_one(s, which, id);
+    if (pe_low_precision_commit_one(s, which, id) != 0)
+        return NULL;
     for (size_t i = 0; i < n; ++i)
     {
-        if (s->precision == PE_PREC_F32)
+        if (s->precision == PE_PREC_ADAPTIVE &&
+            s->adaptive_blocks[which][id].precision == PE_PREC_F64)
+            s->staging_spans[which][id][i] =
+                s->adaptive_double_values[which][id][i];
+        else if (s->precision == PE_PREC_ADAPTIVE &&
+                 s->adaptive_blocks[which][id].precision == PE_PREC_F32)
+            s->staging_spans[which][id][i] =
+                (double)s->adaptive_float_values[which][id][i];
+        else if (s->precision == PE_PREC_F32)
             s->staging_spans[which][id][i] =
                 (double)s->float_values[which][meta->value_offset + i];
         else
@@ -751,7 +999,8 @@ void pe_storage_memory_report(const pe_storage_t *s,
 
     for (i = 0; i < PE_VALUES_COUNT; ++i)
     {
-        if (s->precision == PE_PREC_FIXED16)
+        if (s->precision == PE_PREC_FIXED16 ||
+            s->precision == PE_PREC_ADAPTIVE)
         {
             if (s->fixed_values[i])
             {
@@ -775,9 +1024,45 @@ void pe_storage_memory_report(const pe_storage_t *s,
             blocks++;
         }
 
-        if (s->precision == PE_PREC_FIXED16 || s->precision == PE_PREC_F32)
+        if (s->precision == PE_PREC_ADAPTIVE)
         {
-            if (s->precision == PE_PREC_FIXED16 && s->fixed_scales[i])
+            if (s->adaptive_blocks[i])
+            {
+                out->metadata_bytes += s->meta_capacity *
+                    sizeof(pe_adaptive_precision_block_t);
+                blocks++;
+            }
+            if (s->adaptive_float_values[i])
+            {
+                out->metadata_bytes += s->meta_capacity * sizeof(float *);
+                blocks++;
+                for (size_t id = 0u; id < s->count; ++id)
+                    if (s->adaptive_float_values[i][id])
+                    {
+                        value_bytes[i] +=
+                            pe_storage_slab_size(&s->meta[id]) * sizeof(float);
+                        blocks++;
+                    }
+            }
+            if (s->adaptive_double_values[i])
+            {
+                out->metadata_bytes += s->meta_capacity * sizeof(double *);
+                blocks++;
+                for (size_t id = 0u; id < s->count; ++id)
+                    if (s->adaptive_double_values[i][id])
+                    {
+                        value_bytes[i] +=
+                            pe_storage_slab_size(&s->meta[id]) * sizeof(double);
+                        blocks++;
+                    }
+            }
+        }
+
+        if (s->precision == PE_PREC_FIXED16 || s->precision == PE_PREC_F32 ||
+            s->precision == PE_PREC_ADAPTIVE)
+        {
+            if ((s->precision == PE_PREC_FIXED16 ||
+                 s->precision == PE_PREC_ADAPTIVE) && s->fixed_scales[i])
                 out->metadata_bytes += s->meta_capacity * sizeof(float);
             if (s->staging_spans[i])
             {
@@ -850,7 +1135,8 @@ double *pe_storage_values(pe_storage_t *s, pe_infoset_id_t id, pe_value_array_t 
     if (!s || (size_t)id >= s->count || (int)which < 0 || which >= PE_VALUES_COUNT)
         return NULL;
 
-    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16)
+    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16 ||
+        s->precision == PE_PREC_ADAPTIVE)
         return pe_low_precision_values(s, id, which);
 
     base = pe_ensure_array(s, which);
@@ -864,14 +1150,18 @@ const double *pe_storage_values_const(const pe_storage_t *s, pe_infoset_id_t id,
 {
     if (!s || (size_t)id >= s->count || (int)which < 0 || which >= PE_VALUES_COUNT)
         return NULL;
-    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16)
+    if (s->precision == PE_PREC_F32 || s->precision == PE_PREC_FIXED16 ||
+        s->precision == PE_PREC_ADAPTIVE)
     {
         /* A const lookup must not create compact storage for an array that
          * has never been accessed. Mutable access materializes the resident
          * representation and decoded span. */
         if ((s->precision == PE_PREC_F32 && !s->float_values[which]) ||
             (s->precision == PE_PREC_FIXED16 &&
-             (!s->fixed_values[which] || !s->fixed_scales[which])))
+             (!s->fixed_values[which] || !s->fixed_scales[which])) ||
+            (s->precision == PE_PREC_ADAPTIVE &&
+             (!s->adaptive_blocks[which] ||
+              !(s->adaptive_blocks[which][id].absolute_error_budget > 0.0))))
             return NULL;
         /* The port's const accessor may materialize a decoded read span; the
            representation remains logically const even though its cache is
@@ -903,7 +1193,8 @@ int pe_storage_drop_recomputable(pe_storage_t *s, int min_street)
      * storage by the F64 reduction buffer, 8 bytes per slot in
      * test_pe_estimate), so it holds no decoded spans — a tier answers
      * success and drops nothing, exactly like F64. */
-    if (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16)
+    if (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16 &&
+        s->precision != PE_PREC_ADAPTIVE)
         return 0; /* nothing to drop */
     for (i = 0; i < PE_VALUES_COUNT; ++i)
     {
@@ -925,7 +1216,8 @@ int pe_storage_drop_recomputable(pe_storage_t *s, int min_street)
                 /* Byte-exact flush into the resident compact arrays; the
                    span is dropped right after, so the retained-mark flush
                    behaviour below matters no further. */
-                pe_low_precision_commit_one(s, (pe_value_array_t)i, id);
+                if (pe_low_precision_commit_one(s, (pe_value_array_t)i, id) != 0)
+                    return -1;
                 s->staging_dirty[i][id] = 0u;
             }
             free(s->staging_spans[i][id]);

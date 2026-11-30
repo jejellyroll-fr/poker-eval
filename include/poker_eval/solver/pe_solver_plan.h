@@ -104,6 +104,7 @@ struct pe_execution_plan_t {
     /* No stage is PE_COMPUTE_AUTO here. */
     pe_stage_backends_t stages;
     pe_precision_mode_t precision;
+    double precision_error_budget;
 
     /* ISS-235 (phase 6): resolved storage tier. Explicit, never inferred;
      * recorded here so diagnostics report the mode that will actually run. */

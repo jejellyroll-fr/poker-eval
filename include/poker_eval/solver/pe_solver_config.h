@@ -134,13 +134,7 @@ typedef enum {
  * Axis: numeric precision
  * ------------------------------------------------------------------ */
 
-typedef enum {
-    PE_PREC_F64 = 0,         /* reference precision                           */
-    PE_PREC_F32,
-    PE_PREC_MIXED,           /* F32 accumulation, F64 reduction               */
-    PE_PREC_FIXED16,         /* 16-bit fixed point, per-infoset scale         */
-    PE_PREC_COUNT
-} pe_precision_mode_t;
+/* Precision types are part of the storage-port vocabulary. */
 
 /* ------------------------------------------------------------------ *
  * Axis: which backend runs which stage
@@ -247,6 +241,8 @@ typedef struct {
     pe_stage_backends_t stages;
 
     pe_precision_mode_t precision;
+    /* Per-block absolute storage-error budget for PE_PREC_ADAPTIVE. */
+    double precision_error_budget;
 
     /* ISS-235 (phase 6): explicit storage tier. The selected mode decides
      * which streets keep derived decoded state and which re-materialise it

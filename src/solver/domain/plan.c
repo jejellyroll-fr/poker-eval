@@ -18,6 +18,7 @@
  */
 
 #include <poker_eval/solver/pe_solver_plan.h>
+#include <poker_eval/solver/pe_adaptive_precision.h>
 #include <poker_eval/core/safe_format.h>
 
 #include "finite_double.h"
@@ -296,6 +297,14 @@ static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
                     "execution precision mode %d is out of range",
                     (int)cfg->execution.precision);
     }
+    else if (cfg->execution.precision == PE_PREC_ADAPTIVE &&
+             (!isfinite(cfg->execution.precision_error_budget) ||
+              !(cfg->execution.precision_error_budget > 0.0)))
+    {
+        valid = 0;
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "adaptive precision requires a finite positive error budget");
+    }
     if ((int)cfg->execution.storage_policy < 0 ||
         cfg->execution.storage_policy >= PE_STORAGE_POLICY_COUNT)
     {
@@ -538,6 +547,7 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     plan.averaging = algo.averaging;
     plan.pruning = algo.pruning;
     plan.precision = cfg->execution.precision;
+    plan.precision_error_budget = cfg->execution.precision_error_budget;
     plan.storage_policy = cfg->execution.storage_policy;
     plan.cpu_threads = cfg->execution.cpu_threads;
     plan.deterministic = cfg->execution.deterministic;
@@ -565,6 +575,12 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
                         "LCFR requires full-vector traversal, regret matching, "
                         "linear averaging, no pruning, F64 and the cpu_ref update adapter");
     }
+    if (plan.precision == PE_PREC_ADAPTIVE &&
+        (pe_compute_kind_is_gpu(plan.stages.traversal) ||
+         pe_compute_kind_is_gpu(plan.stages.update) ||
+         pe_compute_kind_is_gpu(plan.stages.terminal_eval)))
+        pe_diag_add(out_diag, PE_VALID_ERROR,
+                    "adaptive precision is supported only by the CPU storage reference path");
 
     /* Requirements come from the resolved stages, not the requested ones: a
        stage that resolved to cpu_ref does not need a GPU capability. */
@@ -608,6 +624,10 @@ uint32_t pe_precision_bytes(pe_precision_mode_t precision)
         return 4u;
     case PE_PREC_FIXED16:
         return 2u;
+    case PE_PREC_ADAPTIVE:
+        /* Fixed16 base plus a possible promoted F64 side block. The
+           per-infoset controller state is accounted separately below. */
+        return 10u;
     case PE_PREC_MIXED:
         /* Accumulates in F32 and reduces in F64. The reduction buffer is what
            sizes the storage, so this is 8 rather than 4: an estimate that
@@ -715,6 +735,15 @@ pe_valid_severity_t pe_plan_estimate(const pe_execution_plan_t *plan,
                    2u * sizeof(uint32_t), &term) != 0 ||
         pe_u64_add(storage_bytes, term, &storage_bytes) != 0)
         return pe_estimate_overflow(out_diag);
+    if (plan->precision == PE_PREC_ADAPTIVE)
+    {
+        uint64_t per_infoset = PE_VALUES_COUNT *
+            (sizeof(pe_adaptive_precision_block_t) + 3u * sizeof(void *) +
+             sizeof(float) + 2u * sizeof(uint8_t));
+        if (pe_u64_mul(problem->expected_infosets, per_infoset, &term) != 0 ||
+            pe_u64_add(storage_bytes, term, &storage_bytes) != 0)
+            return pe_estimate_overflow(out_diag);
+    }
     out->storage_bytes = storage_bytes;
 
     /* One scratch frame per recursion level, and one update batch. Small next
@@ -746,7 +775,8 @@ pe_valid_severity_t pe_plan_estimate(const pe_execution_plan_t *plan,
        in the same spirit as the key-map midpoint above; RECOMPUTE_DEEP
        survives nothing, deterministically. */
     span_peak = 0u;
-    if (plan->precision == PE_PREC_F32 || plan->precision == PE_PREC_FIXED16)
+    if (plan->precision == PE_PREC_F32 || plan->precision == PE_PREC_FIXED16 ||
+        plan->precision == PE_PREC_ADAPTIVE)
     {
         if (pe_u64_mul(slots, (uint64_t)sizeof(double), &span_peak) != 0 ||
             pe_u64_mul(span_peak, arrays, &span_peak) != 0)
@@ -814,6 +844,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  averaging       %s\n"
                  "  pruning         %s\n"
                  "  precision       %s\n"
+                 "  precision budget %.9g\n"
                  "  storage policy  %s\n"
                  "  stage/traversal %s\n"
                  "  stage/update    %s\n"
@@ -828,6 +859,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  pe_averaging_name(plan->averaging),
                  pe_pruning_name(plan->pruning),
                  pe_precision_name(plan->precision),
+                 plan->precision_error_budget,
                  pe_storage_policy_name(plan->storage_policy),
                  pe_compute_kind_name(plan->stages.traversal),
                  pe_compute_kind_name(plan->stages.update),

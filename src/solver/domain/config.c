@@ -67,6 +67,7 @@ pe_solver_config_t pe_solver_config_default(void)
     cfg.execution.stages.terminal_eval = PE_COMPUTE_CPU_REF;
 
     cfg.execution.precision = PE_PREC_F64;
+    cfg.execution.precision_error_budget = 1e-6;
 
     /* ISS-235 (phase 6): the reference path retains every resident layer
      * (every street, derived included); anything else is opted into. */

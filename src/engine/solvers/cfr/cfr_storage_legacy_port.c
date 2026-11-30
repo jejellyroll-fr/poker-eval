@@ -289,6 +289,16 @@ static int legacy_get_flags(const void *self, pe_infoset_id_t id, uint8_t *out)
     return 0;
 }
 
+static int legacy_create_configured(void **self, size_t expected_infosets,
+                                    pe_precision_mode_t precision,
+                                    double absolute_error_budget)
+{
+    (void)absolute_error_budget;
+    if (precision != PE_PREC_F64)
+        return -1;
+    return legacy_create(self, expected_infosets);
+}
+
 static const pe_storage_ops_t k_legacy_ops = {
     "legacy",
     1,                                                    /* scalar only */
@@ -312,7 +322,9 @@ static const pe_storage_ops_t k_legacy_ops = {
     /* Issue #235 (phase 6): the legacy storage holds no derived layer, so it
      * cannot honour a storage tier either; a tier is a documented no-op for
      * this adapter. */
-    NULL
+    NULL,
+    legacy_create_configured,
+    PE_STORAGE_PRECISION_BIT(PE_PREC_F64)
 };
 
 const pe_storage_ops_t *pe_storage_legacy_ops(void)

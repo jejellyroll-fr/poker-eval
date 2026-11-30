@@ -232,11 +232,27 @@ pe_solver_t *pe_solver_create(const pe_solver_config_t *cfg,
         /* ISS-235 (phase 6): the default-storage path honours the resolved
            storage tier. An injected port remains authoritative and is not
            second-guessed by the tier: honouring it is that port's job. */
-        solver->storage_self = pe_storage_ram_create_with_tier(
+        if (solver->config.execution.precision == PE_PREC_ADAPTIVE)
+            solver->storage_self = pe_storage_ram_create_adaptive_with_tier(
+                (size_t)solver->config.problem.expected_infosets,
+                solver->config.execution.precision_error_budget,
+                solver->config.execution.storage_policy);
+        else
+            solver->storage_self = pe_storage_ram_create_with_tier(
+                (size_t)solver->config.problem.expected_infosets,
+                solver->config.execution.precision,
+                solver->config.execution.storage_policy);
+        storage_rc = solver->storage_self != NULL ? 0 : -1;
+    }
+    else if (solver->config.execution.precision == PE_PREC_ADAPTIVE)
+    {
+        /* Adaptive precision carries an explicit error budget and cannot be
+           silently downgraded through the legacy create callback. */
+        storage_rc = pe_storage_create_configured(
+            solver->storage, &solver->storage_self,
             (size_t)solver->config.problem.expected_infosets,
             solver->config.execution.precision,
-            solver->config.execution.storage_policy);
-        storage_rc = solver->storage_self != NULL ? 0 : -1;
+            solver->config.execution.precision_error_budget);
     }
     else
         storage_rc = solver->storage->create(

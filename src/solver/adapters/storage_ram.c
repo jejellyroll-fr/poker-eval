@@ -36,6 +36,27 @@ static int ram_create(void **self, size_t expected_infosets)
     return 0;
 }
 
+static int ram_create_configured(void **self, size_t expected_infosets,
+                                pe_precision_mode_t precision,
+                                double absolute_error_budget)
+{
+    pe_storage_t *storage;
+    if (!self)
+        return -1;
+    if (precision == PE_PREC_ADAPTIVE)
+        storage = pe_storage_create_adaptive(expected_infosets,
+                                             absolute_error_budget);
+    else if (precision == PE_PREC_F64 || precision == PE_PREC_F32 ||
+             precision == PE_PREC_FIXED16)
+        storage = pe_storage_create_with_precision(expected_infosets, precision);
+    else
+        return -1;
+    if (!storage)
+        return -1;
+    *self = storage;
+    return 0;
+}
+
 pe_storage_t *pe_storage_ram_create_with_precision(
     size_t expected_infosets, pe_precision_mode_t precision)
 {
@@ -47,6 +68,14 @@ pe_storage_t *pe_storage_ram_create_with_tier(
     pe_storage_policy_t tier)
 {
     return pe_storage_create_with_tier(expected_infosets, precision, tier);
+}
+
+pe_storage_t *pe_storage_ram_create_adaptive_with_tier(
+    size_t expected_infosets, double absolute_error_budget,
+    pe_storage_policy_t tier)
+{
+    return pe_storage_create_adaptive_with_tier(expected_infosets,
+                                                absolute_error_budget, tier);
 }
 
 static void ram_destroy(void *self)
@@ -195,7 +224,12 @@ static const pe_storage_ops_t k_ram_ops = {
     ram_get_flags,
     ram_key_at,
     ram_memory_report,
-    ram_drop_recomputable
+    ram_drop_recomputable,
+    ram_create_configured,
+    PE_STORAGE_PRECISION_BIT(PE_PREC_F64) |
+        PE_STORAGE_PRECISION_BIT(PE_PREC_F32) |
+        PE_STORAGE_PRECISION_BIT(PE_PREC_FIXED16) |
+        PE_STORAGE_PRECISION_BIT(PE_PREC_ADAPTIVE)
 };
 
 const pe_storage_ops_t *pe_storage_ram_ops(void)

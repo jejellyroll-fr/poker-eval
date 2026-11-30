@@ -29,6 +29,7 @@ static int precision_rank(pe_precision_mode_t precision)
     case PE_PREC_FIXED16: return 0;
     case PE_PREC_F32: return 1;
     case PE_PREC_F64: return 2;
+    case PE_PREC_ADAPTIVE: return -1;
     case PE_PREC_MIXED:
     case PE_PREC_COUNT: return -1;
     default: return -1;
