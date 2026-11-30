@@ -26,7 +26,7 @@ def finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def validate_manifest(manifest: Any) -> list[str]:
+def validate_manifest(manifest: Any, manifest_path: Path | None = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(manifest, dict) or manifest.get("schema") != "pe-benchmark-game/v1":
         return ["schema must be pe-benchmark-game/v1"]
@@ -43,10 +43,19 @@ def validate_manifest(manifest: Any) -> list[str]:
         errors.append("each player range must contain at least one hand")
     else:
         for player, row in enumerate(ranges):
+            seen_hands: set[str] = set()
             for item in row:
                 if not isinstance(item, dict) or not isinstance(item.get("hand"), str) or not finite_number(item.get("weight")) or item["weight"] <= 0:
                     errors.append(f"ranges[{player}] entries require hand and positive finite weight")
                     break
+                if item["hand"] in seen_hands:
+                    errors.append(f"ranges[{player}] contains duplicate hand {item['hand']!r}")
+                    break
+                seen_hands.add(item["hand"])
+            if manifest.get("normalization", {}).get("range_weights") == "sum_to_one" and all(
+                isinstance(item, dict) and finite_number(item.get("weight")) for item in row
+            ) and not math.isclose(sum(item["weight"] for item in row), 1.0, rel_tol=0.0, abs_tol=1e-9):
+                errors.append(f"ranges[{player}] weights must sum to one")
     state = manifest.get("state")
     if isinstance(state, dict) and (not finite_number(state.get("pot")) or state["pot"] < 0):
         errors.append("state.pot must be a finite non-negative number")
@@ -56,6 +65,19 @@ def validate_manifest(manifest: Any) -> list[str]:
     action_tree = manifest.get("action_tree")
     if isinstance(action_tree, dict) and not valid_hash(action_tree.get("sha256")):
         errors.append("action_tree.sha256 must be a lowercase SHA-256 digest")
+    elif isinstance(action_tree, dict):
+        artifact = action_tree.get("artifact")
+        if not isinstance(artifact, str) or not artifact:
+            errors.append("action_tree.artifact must identify the hashed topology artifact")
+        elif manifest_path is not None:
+            artifact_path = (manifest_path.parent / artifact).resolve()
+            try:
+                artifact_hash = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+            except OSError as error:
+                errors.append(f"cannot read action_tree.artifact {artifact!r}: {error}")
+            else:
+                if artifact_hash != action_tree["sha256"]:
+                    errors.append("action_tree.sha256 does not match the artifact bytes")
     if manifest.get("track") == "A":
         if not isinstance(manifest.get("oracle"), dict) or manifest["oracle"].get("available") is not True:
             errors.append("Track A requires oracle.available=true")
@@ -154,7 +176,7 @@ def main() -> int:
     try:
         if args.command == "manifest":
             value = load(args.path)
-            errors = validate_manifest(value)
+            errors = validate_manifest(value, args.path.resolve())
             if not errors:
                 print(json.dumps({"schema": "pe-benchmark-validation/v1", "valid": True, "game_sha256": canonical_hash(value)}, sort_keys=True))
         elif args.command == "report":

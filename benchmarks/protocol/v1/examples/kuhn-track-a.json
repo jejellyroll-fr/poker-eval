@@ -28,7 +28,7 @@
   "action_tree": {
     "format": "repository fixture reference",
     "sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
-    "artifact": "research/fixtures/kuhn_poker_v1.json"
+    "artifact": "../../../../research/fixtures/kuhn_poker_v1.json"
   },
   "precision": "f64",
   "abstraction": {"kind": "none", "description": "Exact three-card Kuhn game"},
