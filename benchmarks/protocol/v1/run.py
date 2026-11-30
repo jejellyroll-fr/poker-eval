@@ -19,13 +19,20 @@ import subprocess
 import sys
 import time
 
+<<<<<<< HEAD
 from validate import (
     canonical_hash,
     load,
     validate_document,
     validate_manifest,
     validate_report_for_manifest,
+    validate_report_manifest,
 )
+=======
+from validate import (canonical_hash, load, validate_document,
+                      validate_manifest, validate_report,
+                      validate_report_manifest)
+>>>>>>> 247b4431 (Integrate abstraction provenance into benchmarks)
 
 try:
     import resource
@@ -192,6 +199,12 @@ def main() -> int:
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")
+        abstraction_model = payload.get("abstraction_model")
+        if abstraction_model is not None and not isinstance(abstraction_model, dict):
+            raise ValueError("solver output abstraction_model must be an object")
+        if abstraction_model is None and isinstance(payload.get("abstraction"), dict):
+            # Accept the C-facing name used by pe_abstraction_model_info().
+            abstraction_model = payload["abstraction"]
         report = {
             "schema": "pe-benchmark-run/v1",
             "run_id": spec["run_id"],
@@ -207,9 +220,6 @@ def main() -> int:
                 "verification_seconds": verification_seconds,
                 "peak_memory_bytes": solver_peak,
                 "disk_bytes": artifact_path.stat().st_size,
-                "solve_seconds": payload.get("solve_seconds", solver_process_seconds),
-                "preprocess_seconds": payload.get("preprocess_seconds", 0.0),
-                "br_seconds": payload.get("br_seconds", 0.0),
             },
             "stop_cause": spec["stop_cause"],
             "verification": {
@@ -220,6 +230,16 @@ def main() -> int:
             },
         }
         errors = validate_report_for_manifest(report, manifest, manifest_path)
+        if abstraction_model is not None:
+            report["abstraction_model"] = abstraction_model
+            if abstraction_model.get("preprocessing_timing_available") is True:
+                report["resources"]["preprocess_seconds"] = (
+                    abstraction_model.get("preprocessing_nanoseconds", 0) / 1_000_000_000
+                )
+        for field in ("solve_seconds", "preprocess_seconds", "br_seconds", "load_seconds"):
+            if field in payload:
+                report["resources"][field] = payload[field]
+        errors.extend(validate_report_manifest(report, manifest))
         if errors:
             raise ValueError("invalid resulting run report: " + "; ".join(errors))
         output_path.parent.mkdir(parents=True, exist_ok=True)

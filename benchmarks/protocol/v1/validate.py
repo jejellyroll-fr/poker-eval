@@ -103,6 +103,10 @@ def validate_manifest(manifest: Any, manifest_path: Path | None = None) -> list[
     track = manifest.get("track")
     if not isinstance(track, str) or track not in {"A", "B", "C"}:
         errors.append("track must be A, B, or C")
+    abstraction = manifest.get("abstraction")
+    if isinstance(abstraction, dict):
+        if "model_fingerprint_fnv1a64" in abstraction and not valid_fnv1a64(abstraction["model_fingerprint_fnv1a64"]):
+            errors.append("abstraction.model_fingerprint_fnv1a64 must be a lowercase 64-bit fingerprint")
     players, ranges = manifest.get("players"), manifest.get("ranges")
     if not isinstance(players, list) or len(players) < 2:
         errors.append("players must contain at least two positions")
@@ -169,6 +173,10 @@ def valid_hash(value: Any) -> bool:
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
+def valid_fnv1a64(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 16 and all(c in "0123456789abcdef" for c in value)
+
+
 def validate_report(report: Any) -> list[str]:
     errors: list[str] = validate_document(report, "run-report.schema.json")
     if not isinstance(report, dict) or report.get("schema") != "pe-benchmark-run/v1":
@@ -212,6 +220,39 @@ def validate_report(report: Any) -> list[str]:
         for key in ("wall_seconds", "solver_process_seconds", "verification_seconds", "peak_memory_bytes", "disk_bytes"):
             if key not in resources or not finite_number(resources[key]) or resources[key] < 0:
                 errors.append(f"resources.{key} must be finite and non-negative")
+    model = report.get("abstraction_model")
+    if isinstance(model, dict):
+        distribution = model.get("bucket_distribution")
+        if isinstance(distribution, list):
+            if len(distribution) != model.get("bucket_count"):
+                errors.append("abstraction_model.bucket_distribution length must equal bucket_count")
+            if sum(count for count in distribution if isinstance(count, int) and not isinstance(count, bool)) != model.get("training_hand_count"):
+                errors.append("abstraction_model.bucket_distribution must sum to training_hand_count")
+        if isinstance(model.get("cache_entries"), int) and isinstance(model.get("cache_capacity"), int) and model["cache_entries"] > model["cache_capacity"]:
+            errors.append("abstraction_model.cache_entries must not exceed cache_capacity")
+        if model.get("preprocessing_timing_available") is False and model.get("preprocessing_nanoseconds") != 0:
+            errors.append("abstraction_model.preprocessing_nanoseconds must be zero when timing is unavailable")
+    return errors
+
+
+def validate_report_manifest(report: Any, manifest: Any) -> list[str]:
+    """Check abstraction provenance against the game manifest when declared."""
+    errors: list[str] = []
+    if not isinstance(report, dict) or not isinstance(manifest, dict):
+        return errors
+    abstraction = manifest.get("abstraction")
+    model = report.get("abstraction_model")
+    if isinstance(abstraction, dict):
+        expected_policy = abstraction.get("policy_id")
+        expected_fingerprint = abstraction.get("model_fingerprint_fnv1a64")
+        if expected_policy is not None:
+            if not isinstance(model, dict):
+                errors.append("manifest declares abstraction.policy_id but report has no abstraction_model")
+            elif model.get("policy_id") != expected_policy:
+                errors.append("report.abstraction_model.policy_id does not match manifest")
+        if expected_fingerprint is not None:
+            if not isinstance(model, dict) or model.get("fingerprint_fnv1a64") != expected_fingerprint:
+                errors.append("report.abstraction_model.fingerprint_fnv1a64 does not match manifest")
     return errors
 
 
@@ -292,6 +333,7 @@ def main() -> int:
                 manifest = load(args.manifest)
                 errors = validate_report_for_manifest(report, manifest,
                                                       args.manifest.resolve())
+                errors.extend(validate_report_manifest(report, manifest))
             else:
                 errors = validate_report(report)
             if not errors:
