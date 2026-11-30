@@ -28,4 +28,6 @@ docker run --rm --platform linux/amd64 \
     -v "$output_dir:/output" \
     "$image_name" \
     python /workspace/benchmarks/protocol/v1/validate.py compare \
-        /output/sequence-lp/benchmark.json /output/egt/benchmark.json
+        /output/sequence-lp/benchmark.json /output/egt/benchmark.json \
+        --left-manifest /workspace/benchmarks/protocol/v1/examples/kuhn-track-a.json \
+        --right-manifest /workspace/benchmarks/protocol/v1/examples/kuhn-track-a.json
