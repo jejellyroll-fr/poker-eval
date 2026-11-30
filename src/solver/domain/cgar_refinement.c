@@ -511,7 +511,8 @@ int pe_cgar_refine_bucket(
         status = PE_CGAR_SPLIT_APPLIED;
     }
     report.distance_evaluations = work.distance_evaluations;
-    memcpy(out_bucket_ids, temporary_ids, hand_count * sizeof(*temporary_ids));
+    for (size_t i = 0u; i < hand_count; ++i)
+        out_bucket_ids[i] = temporary_ids[i];
     *out_metadata = metadata;
     if (out_report)
         *out_report = report;
