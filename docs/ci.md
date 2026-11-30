@@ -414,3 +414,43 @@ the label merges on the Intel legs alone.
 
 Adding or removing the label re-runs the workflow (`labeled`/`unlabeled`), so
 neither action needs a push.
+
+## Running the sanitizer lane on macOS
+
+The ASan + UBSan lane (`infra-sanitizers.yml`, `ASan + UBSan (full suite)`)
+runs on Linux, where `detect_leaks=1` is supported. To exercise it locally on
+macOS 27, the runtime of Apple clang 17 cannot be used: it spins in
+`__asan::InitializeShadowMemory` (profiled with `sample`, the whole CPU budget
+lands in `StaticSpinMutex::LockSlow`) and never reaches `main`, so even a
+trivial `int main(void){return 0;}` compiled with `-fsanitize=address` hangs.
+
+Use Homebrew llvm 22 and the 26.5 SDK instead, and turn tests on (the lane
+builds with `BUILD_TESTS=OFF` by default, so no test target exists otherwise):
+
+```sh
+cmake -S . -B build/asan-lane \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DENABLE_SANITIZERS=ON \
+  -DBUILD_TESTS=ON \
+  -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF \
+  -DENABLE_OPENMP=OFF -DENABLE_NATIVE_ARCH=OFF \
+  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm@22/bin/clang \
+  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm@22/bin/clang++ \
+  -DCMAKE_OSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+cmake --build build/asan-lane --target test_wide_sweep -j
+cd build/asan-lane
+ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \
+UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+  ./tests/test_wide_sweep
+```
+
+Leak detection stays off on macOS (`detect_leaks=1` aborts the runtime); it is
+covered on Linux. A working instrumentation is worth proving before trusting a
+clean run: compile a small use-after-free with the same flags and confirm that
+`AddressSanitizer: heap-use-after-free` is reported.
+
+`test_wide_sweep` is kept in the lane deliberately: its 2,000-combo cases fill
+the subset table to half its capacity, the deepest probe any test builds under
+instrumentation, and the file stays a few seconds instrumented. Its registration
+in `tests/CMakeLists.txt` says so, so a speed pass does not quarantine it with
+the slow cases.

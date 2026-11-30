@@ -517,7 +517,7 @@ function(add_poker_test name)
         # far more than the sweep itself and trips the 30 s default timeout.
         # They take --quiet here and keep printing when run without arguments,
         # which is what run.in does.
-        set(_test_command ${name})
+        set(_test_command ${name} ${ARGN})
         if("${name}" STREQUAL "enumtest5" OR "${name}" STREQUAL "enumtest7")
             list(APPEND _test_command --quiet)
         endif()
@@ -1149,7 +1149,17 @@ add_poker_test(test_pe_holdem_river_ranges)
 add_poker_test(test_plo4_river_oracle)
 add_poker_test(test_plo4_turn_oracle)
 add_poker_test(test_omaha_river_hoisted)
+# Kept in the sanitizer lane on purpose: its 2,000-combo cases fill the subset
+# table to half its capacity, the deepest probe any test builds under
+# instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+# Property-based differential fuzzing of the same entry point. Fixed seed,
+# bounded duration; runs in the sanitizer lane so a shape nobody thought of
+# still has to agree with the oracle under instrumentation.
+add_poker_test(test_wide_sweep_fuzz --duration 5)
+set_tests_properties(test_wide_sweep_fuzz PROPERTIES
+    TIMEOUT 60
+    LABELS "solver;solver-v3;sweep;fuzz")
 add_poker_test(test_plo4_certification)
 add_poker_test(test_pe_holdem_round)
 add_poker_test(test_pe_variant)
