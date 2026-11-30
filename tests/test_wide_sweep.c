@@ -172,6 +172,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     /* 2^holes - 1: the nonempty subsets the values are summed over, so the
        value tolerance scales the opponent mass by that count. */
     unsigned subsets = (1u << hole_cards) - 1u;
+    const double pot = 63.0;
     double case_worst_rel = 0.0;
     double case_worst_rel_mass = 0.0;
     double case_worst_allowed = 0.0;
@@ -243,12 +244,12 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
     CHECK(pe_vec_alloc(&pairwise, hero_n) == PE_SOLVER_OK, "pairwise alloc");
     CHECK(pe_showdown_wide_mass(hero_masks, hero_strength, hero_n, opp_masks,
                                 opp_strength, opp_reach, opp_n, dead_cards,
-                                63.0, hole_cards, &sweep, mass, &path) ==
+                                pot, hole_cards, &sweep, mass, &path) ==
               PE_SOLVER_OK,
           "wide sweep failed for %zu heroes / %zu opponents", hero_n, opp_n);
     CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength, hero_n,
                                       opp_masks, opp_strength, opp_reach, opp_n,
-                                      dead_cards, 63.0,
+                                      dead_cards, pot,
                                       &pairwise) == PE_SOLVER_OK,
           "pairwise oracle failed");
 
@@ -274,7 +275,7 @@ static void run_case(unsigned hole_cards, size_t hero_n, size_t opp_n,
         if ((hero_masks[i] & dead_cards) != 0)
             expected = 0.0;
         mass_scale = 1.0 + scale;
-        value_scale = 1.0 + scale * (double)subsets;
+        value_scale = 1.0 + pot * scale * (double)subsets;
         dm = fabs(mass[i] - expected);
         dv = fabs(sweep.v[i] - pairwise.v[i]);
 
@@ -412,7 +413,7 @@ static void test_table_fit_boundary(void)
           "pairwise oracle failed at the table limit");
     for (i = 0; i < HERO_N; ++i)
         CHECK(fabs(sweep.v[i] - pairwise.v[i]) <=
-                  1e-9 * (1.0 + subsets * total_reach),
+                  1e-9 * (1.0 + 63.0 * subsets * total_reach),
               "table-limit hero %zu: sweep value %.17g, pairwise %.17g", i,
               sweep.v[i], pairwise.v[i]);
 

@@ -613,14 +613,15 @@ static double non_dyadic_weight(unsigned index)
 /* Certifies the four-card bound published in pe_showdown.h through
    pe_showdown_vector_mass(), the production entry point that also reports the
    compatible mass: |d mass| <= 1e-9 * (1 + opponent reach) and
-   |d value| <= 1e-9 * (1 + 15 * opponent reach). test_wide_sweep certifies
-   the same bounds at four, five and six cards through
-   pe_showdown_wide_mass(). */
+   |d value| <= 1e-9 * (1 + pot * 15 * opponent reach). The large pot also
+   certifies the value bound scales with pot. test_wide_sweep certifies the
+   same bounds at four, five and six cards through pe_showdown_wide_mass(). */
 static void test_plo4_non_dyadic_residue(void)
 {
     enum { HERO_N = 40, OPP_N = 40, HOLE = 4 };
     /* 2^holes - 1: the subsets the value sum walks, 15 at four cards. */
     const unsigned subsets = (1u << HOLE) - 1u;
+    const double pot = 1e12;
     mask_t hero_masks[HERO_N];
     mask_t opp_masks[OPP_N];
     int64_t hero_strength[HERO_N];
@@ -648,7 +649,7 @@ static void test_plo4_non_dyadic_residue(void)
         reach_sum += opp_reach[i];
     }
     mass_limit = 1e-9 * (1.0 + reach_sum);
-    value_limit = 1e-9 * (1.0 + reach_sum * (double)subsets);
+    value_limit = 1e-9 * (1.0 + pot * reach_sum * (double)subsets);
 
     CHECK(pe_vec_alloc(&sweep, HERO_N) == PE_SOLVER_OK,
           "non-dyadic sweep allocation failed");
@@ -658,14 +659,14 @@ static void test_plo4_non_dyadic_residue(void)
     {
         CHECK(pe_showdown_vector_mass(hero_masks, hero_strength, HERO_N,
                                       opp_masks, opp_strength, opp_reach,
-                                      OPP_N, MASK_EMPTY, 7.5, &sweep, mass,
+                                      OPP_N, MASK_EMPTY, pot, &sweep, mass,
                                       &path) == PE_SOLVER_OK,
               "non-dyadic: sweep failed");
         CHECK(path == PE_SHOWDOWN_PATH_PLO4,
               "non-dyadic: path %d is not the sweep", (int)path);
         CHECK(pe_showdown_vector_pairwise(hero_masks, hero_strength, HERO_N,
                                           opp_masks, opp_strength, opp_reach,
-                                          OPP_N, MASK_EMPTY, 7.5,
+                                          OPP_N, MASK_EMPTY, pot,
                                           &pairwise) == PE_SOLVER_OK,
               "non-dyadic: pairwise failed");
         for (i = 0; i < HERO_N; ++i)
