@@ -29,6 +29,7 @@
 #define PE_ABSTRACTION_FILE_VERSION 3u
 #define PE_ABSTRACTION_FILE_MAGIC "PEABS001"
 #define PE_ABSTRACTION_MAX_FILE_BYTES (256u * 1024u * 1024u)
+#define PE_ABSTRACTION_MAX_PATH_BYTES 4096u
 #define PE_ABSTRACTION_FILE_HEADER_BYTES 92u
 #define PE_FNV64_OFFSET 0xcbf29ce484222325ULL
 #define PE_FNV64_PRIME 0x100000001b3ULL
@@ -123,9 +124,13 @@ static uint64_t fnv1a_u64(uint64_t hash, uint64_t value)
 
 static uint64_t fnv1a_double(uint64_t hash, double value)
 {
-    uint64_t bits;
-    memcpy(&bits, &value, sizeof(bits));
-    return fnv1a_u64(hash, bits);
+    union
+    {
+        double floating;
+        uint64_t bits;
+    } representation;
+    representation.floating = value;
+    return fnv1a_u64(hash, representation.bits);
 }
 
 static uint64_t model_fingerprint(const pe_abstraction_model_t *model)
@@ -459,9 +464,9 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         if (model->identity_hands == NULL)
             goto fail;
         model->identity_hand_capacity = hand_count;
-        memcpy(model->identity_hands, hands, hand_count * sizeof(mask_t));
         for (index = 0u; index < hand_count; ++index)
         {
+            model->identity_hands[index] = hands[index];
             if (mask_popcount(hands[index]) != card_count ||
                 !abstraction_cards_valid(ctx, hands[index], board))
                 goto fail;
@@ -617,18 +622,16 @@ static int read_u64(FILE *stream, uint64_t *out)
 
 static int make_temp_path(const char *path, const char *suffix, char **out)
 {
-    size_t needed;
     char *temp;
     int written;
     if (path == NULL || suffix == NULL || out == NULL)
         return -1;
-    needed = strlen(path) + strlen(suffix) + 32u;
-    temp = (char *)malloc(needed);
+    temp = (char *)malloc(PE_ABSTRACTION_MAX_PATH_BYTES);
     if (temp == NULL)
         return -1;
-    written = snprintf(temp, needed, "%s.%ld.%s", path,
+    written = snprintf(temp, PE_ABSTRACTION_MAX_PATH_BYTES, "%s.%ld.%s", path,
                        (long)pe_abstraction_getpid(), suffix);
-    if (written < 0 || (size_t)written >= needed)
+    if (written < 0 || (size_t)written >= PE_ABSTRACTION_MAX_PATH_BYTES)
     {
         free(temp);
         return -1;
@@ -1138,6 +1141,7 @@ int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
                                        size_t capacity,
                                        size_t *out_required)
 {
+    size_t index;
     if (model == NULL || out_required == NULL || model->bucket_distribution == NULL)
         return -1;
     *out_required = model->bucket_count;
@@ -1145,8 +1149,8 @@ int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
         return capacity == 0u ? 0 : -1;
     if (capacity < model->bucket_count)
         return -1;
-    memcpy(counts, model->bucket_distribution,
-           (size_t)model->bucket_count * sizeof(uint32_t));
+    for (index = 0u; index < model->bucket_count; ++index)
+        counts[index] = model->bucket_distribution[index];
     return 0;
 }
 
@@ -1203,7 +1207,9 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               int source_street,
                               int target_street,
                               uint32_t *out_source_buckets,
-                              uint32_t *out_target_buckets)
+                              size_t out_source_capacity,
+                              uint32_t *out_target_buckets,
+                              size_t out_target_capacity)
 {
     uint32_t *source_buckets = NULL;
     uint32_t *target_buckets = NULL;
@@ -1218,6 +1224,7 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
     if (source == NULL || target == NULL || ctx == NULL || hands == NULL ||
         hand_count == 0u || hand_count > SIZE_MAX / sizeof(uint32_t) ||
         out_source_buckets == NULL || out_target_buckets == NULL ||
+        out_source_capacity < hand_count || out_target_capacity < hand_count ||
         !source->provenance_available || !target->provenance_available ||
         source->deck_type != target->deck_type ||
         source->hole_cards != target->hole_cards ||
@@ -1272,8 +1279,11 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
         source_buckets[index] = (uint32_t)source_bucket;
         target_buckets[index] = (uint32_t)target_bucket;
     }
-    memcpy(out_source_buckets, source_buckets, output_bytes);
-    memcpy(out_target_buckets, target_buckets, output_bytes);
+    for (index = 0u; index < hand_count; ++index)
+    {
+        out_source_buckets[index] = source_buckets[index];
+        out_target_buckets[index] = target_buckets[index];
+    }
     status = 0;
 
 done:
@@ -1317,8 +1327,11 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                                  const uint8_t *source_row_present,
                                  size_t action_count,
                                  double *out_target_strategy,
+                                 size_t out_target_strategy_capacity,
                                  double *out_target_weight,
-                                 uint32_t *out_target_hand_count)
+                                 size_t out_target_weight_capacity,
+                                 uint32_t *out_target_hand_count,
+                                 size_t out_target_hand_count_capacity)
 {
     pe_abstraction_model_info_t source_info;
     pe_abstraction_model_info_t target_info;
@@ -1358,6 +1371,9 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
         abstraction_size_multiply((size_t)target_info.bucket_count,
                                   sizeof(uint32_t), &target_count_bytes) != 0 ||
         abstraction_size_multiply(hand_count, sizeof(uint32_t), &hand_bytes) != 0 ||
+        out_target_strategy_capacity < target_cells ||
+        out_target_weight_capacity < target_info.bucket_count ||
+        out_target_hand_count_capacity < target_info.bucket_count ||
         abstraction_output_ranges_overlap(
             out_target_strategy, target_strategy_bytes,
             out_target_weight, target_weight_bytes) ||
@@ -1382,7 +1398,7 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
         goto done;
     if (pe_abstraction_lift_hands(source, target, ctx, hands, hand_count,
                                   source_street, target_street, source_buckets,
-                                  target_buckets) != 0)
+                                  hand_count, target_buckets, hand_count) != 0)
         goto done;
 
     for (index = 0u; index < hand_count; ++index)
@@ -1444,10 +1460,13 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                 target_strategy[offset + action] /= target_weight[index];
         }
     }
-    memcpy(out_target_strategy, target_strategy,
-           target_strategy_bytes);
-    memcpy(out_target_weight, target_weight, target_weight_bytes);
-    memcpy(out_target_hand_count, target_hand_count, target_count_bytes);
+    for (index = 0u; index < target_cells; ++index)
+        out_target_strategy[index] = target_strategy[index];
+    for (index = 0u; index < target_info.bucket_count; ++index)
+    {
+        out_target_weight[index] = target_weight[index];
+        out_target_hand_count[index] = target_hand_count[index];
+    }
     status = 0;
 
 done:

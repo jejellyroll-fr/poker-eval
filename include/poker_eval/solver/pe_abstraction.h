@@ -120,7 +120,8 @@ int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
  * Exact-identity models also support cross-rule hand mapping because their
  * bucket assignment is rule-independent. Source board must be a strict subset
  * of target board. This does not map strategies or assert payoff equivalence.
- * Output buffers must be disjoint. Outputs are committed only on success.
+ * Output buffers must each hold hand_count elements and must be disjoint.
+ * Outputs are committed only on success.
  */
 int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               const pe_abstraction_model_t *target,
@@ -130,7 +131,9 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               int source_street,
                               int target_street,
                               uint32_t *out_source_buckets,
-                              uint32_t *out_target_buckets);
+                              size_t out_source_capacity,
+                              uint32_t *out_target_buckets,
+                              size_t out_target_capacity);
 
 /**
  * Lift a dense source-bucket strategy onto target buckets using per-hand
@@ -138,7 +141,9 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
  * the same ordered action set for every mapped hand. A non-NULL row-present
  * array has one byte per source bucket; a positive-weight hand mapped to a
  * missing row is rejected. Target buckets with no positive reach are returned
- * as zero rows with zero out_target_weight (no uniform fallback).
+ * as zero rows with zero out_target_weight (no uniform fallback). Output
+ * capacities are measured in elements and must cover the target bucket count
+ * (or target bucket count times action_count for the strategy).
  */
 int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                                  const pe_abstraction_model_t *target,
@@ -152,8 +157,11 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                                  const uint8_t *source_row_present,
                                  size_t action_count,
                                  double *out_target_strategy,
+                                 size_t out_target_strategy_capacity,
                                  double *out_target_weight,
-                                 uint32_t *out_target_hand_count);
+                                 size_t out_target_weight_capacity,
+                                 uint32_t *out_target_hand_count,
+                                 size_t out_target_hand_count_capacity);
 
 typedef struct
 {
