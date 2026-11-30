@@ -44,7 +44,9 @@ The matrix distinguishes resolver compatibility from oracle availability and
 algorithm status. It calls out missing differential, mutation, poker-range,
 paired-seed, and checkpoint-resume evidence. The sequence-form, Deep CFR,
 fictitious-play, and Mirror-Prox research runners are listed separately from
-production registry presets.
+production registry presets. The optional sequence-form EGT reference is also
+listed separately; its generic Euclidean prox is bounded to small games and
+does not implement the faster dilated-entropy treeplex prox.
 
 Invalid axis combinations must be rejected by the plan resolver. An AUTO
 backend resolution is reported as a fallback; it is not a license to silently
