@@ -29,6 +29,7 @@ can jump directly to the topic you need.
 | CFR Performance | Perf counters & instrumentation tips | planned |
 | CFR Data Pipeline | End-to-end walkthrough: build tree → run → monitor → export | planned — see `examples/4way_postflop/` |
 | Hand Abstraction via Clustering | k-means hand clustering (FEAT-04): features, `.pe_bkt`, solver wiring | ✅ |
+| Counterexample-Guided Abstraction Refinement | original-game witness conflict, impact/cost ranking, and deterministic two-medoid bucket split (issue #359) | experimental domain proposal; no abstraction-error certificate — see `cgar.md` |
 | Subgame Re-solving | CFR-D gadget re-solving from a blueprint (FEAT-05): value constraints, API, 2-player | ✅ |
 
 ## CLI helpers
