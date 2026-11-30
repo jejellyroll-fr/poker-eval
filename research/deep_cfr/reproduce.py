@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import os
 import random
 import resource
@@ -13,6 +14,31 @@ import pyspiel
 import torch
 from open_spiel.python.algorithms import exploitability
 from open_spiel.python.pytorch import deep_cfr
+
+
+class _LegalActionNormalizedPolicy:
+    """Expose Deep CFR probabilities as a legal behavior policy."""
+
+    def __init__(self, policy):
+        self._policy = policy
+
+    def action_probabilities(self, state, player_id=None):
+        player = state.current_player() if player_id is None else player_id
+        legal = state.legal_actions(player)
+        if not legal:
+            return {}
+        raw = self._policy.action_probabilities(state, player)
+        weights = [float(raw.get(action, 0.0)) for action in legal]
+        if any(not math.isfinite(weight) or weight < 0.0 for weight in weights):
+            raise ValueError("Deep CFR returned an invalid legal-action probability")
+        total = math.fsum(weights)
+        if total <= 0.0:
+            probability = 1.0 / len(legal)
+            return {action: probability for action in legal}
+        return {
+            action: weight / total
+            for action, weight in zip(legal, weights)
+        }
 
 
 def _parser():
@@ -92,12 +118,18 @@ def main():
     _, advantage_losses, policy_loss = solver.solve()
     train_seconds = time.perf_counter() - started
     br_started = time.perf_counter()
-    exploitability_value = float(exploitability.exploitability(game, solver))
+    normalized_policy = _LegalActionNormalizedPolicy(solver)
+    exploitability_value = float(
+        exploitability.exploitability(game, normalized_policy)
+    )
     br_seconds = time.perf_counter() - br_started
 
     os.makedirs(args.output, exist_ok=True)
     with open(os.path.join(args.output, "policy.json"), "w", encoding="utf-8") as stream:
-        json.dump(_export_tabular_policy(game, solver), stream, indent=2, sort_keys=True)
+        json.dump(
+            _export_tabular_policy(game, normalized_policy),
+            stream, indent=2, sort_keys=True
+        )
         stream.write("\n")
     report = {
         "algorithm": "deep_cfr",

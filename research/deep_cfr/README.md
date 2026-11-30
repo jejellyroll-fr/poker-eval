@@ -20,6 +20,8 @@ changed with `DEEP_CFR_OUTPUT_DIR`. `report.json` records the seed, model and
 traversal settings, training and exact best-response wall time, peak resident
 memory, replay-buffer occupancy, loss values, and exploitability. `policy.json`
 contains legal action probabilities keyed only by player and information state.
+The runner renormalizes the reference policy over each state's legal actions
+and uses that same normalized behavior policy for exploitability and export.
 
 `--iterations`, `--traversals`, `--train-steps`, `--memory-capacity`,
 `--hidden-size`, `--learning-rate`, and `--seed` are configurable. Training
