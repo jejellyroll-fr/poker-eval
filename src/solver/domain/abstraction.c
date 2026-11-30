@@ -26,6 +26,7 @@
 #define PE_ABSTRACTION_FILE_VERSION 2u
 #define PE_ABSTRACTION_FILE_MAGIC "PEABS001"
 #define PE_ABSTRACTION_MAX_FILE_BYTES (256u * 1024u * 1024u)
+#define PE_ABSTRACTION_FILE_HEADER_BYTES 80u
 #define PE_FNV64_OFFSET 0xcbf29ce484222325ULL
 #define PE_FNV64_PRIME 0x100000001b3ULL
 
@@ -254,7 +255,8 @@ static int abstraction_train(pe_abstraction_model_t **out,
 
     if (out == NULL || ctx == NULL || hands == NULL || hand_count == 0u ||
         hand_count > UINT32_MAX ||
-        hand_count > PE_ABSTRACTION_MAX_FILE_BYTES / sizeof(mask_t) ||
+        hand_count > (PE_ABSTRACTION_MAX_FILE_BYTES -
+                      PE_ABSTRACTION_FILE_HEADER_BYTES) / sizeof(mask_t) ||
         hand_count > SIZE_MAX / sizeof(mask_t))
         return -1;
     *out = NULL;
@@ -443,8 +445,8 @@ static int make_temp_path(const char *path, const char *suffix, char **out)
     return 0;
 }
 
-static int copy_file_bytes(FILE *source, FILE *destination, uint64_t *out_size,
-                           uint64_t *in_out_hash)
+static int copy_file_bytes(FILE *source, FILE *destination, uint64_t max_size,
+                           uint64_t *out_size, uint64_t *in_out_hash)
 {
     unsigned char buffer[8192];
     uint64_t size = 0u;
@@ -452,7 +454,7 @@ static int copy_file_bytes(FILE *source, FILE *destination, uint64_t *out_size,
     size_t count;
     while ((count = fread(buffer, 1u, sizeof(buffer), source)) != 0u)
     {
-        if (size > PE_ABSTRACTION_MAX_FILE_BYTES - count ||
+        if ((uint64_t)count > max_size - size ||
             fwrite(buffer, 1u, count, destination) != count)
             return -1;
         size += (uint64_t)count;
@@ -476,6 +478,7 @@ static int abstraction_save(const pe_abstraction_model_t *model,
     FILE *target = NULL;
     uint64_t strength_size = 0u;
     uint64_t artifact_hash = PE_FNV64_OFFSET;
+    uint64_t max_strength_size;
     uint32_t index;
     int status = -1;
 
@@ -486,6 +489,13 @@ static int abstraction_save(const pe_abstraction_model_t *model,
     if (!model->provenance_available)
         return model->strength != NULL
             ? pe_strength_table_save(model->strength, path) : -1;
+    if (model->identity_hand_count >
+        (PE_ABSTRACTION_MAX_FILE_BYTES - PE_ABSTRACTION_FILE_HEADER_BYTES) /
+            sizeof(uint64_t))
+        return -1;
+    max_strength_size = PE_ABSTRACTION_MAX_FILE_BYTES -
+        PE_ABSTRACTION_FILE_HEADER_BYTES -
+        (uint64_t)model->identity_hand_count * sizeof(uint64_t);
     if (make_temp_path(path, "strength.sbk", &strength_path) != 0 ||
         make_temp_path(path, "metadata.tmp", &temp_path) != 0)
         goto done;
@@ -528,8 +538,8 @@ static int abstraction_save(const pe_abstraction_model_t *model,
                 goto done;
             artifact_hash = fnv1a_u64(artifact_hash, hand);
         }
-        if (source != NULL && copy_file_bytes(source, target, &strength_size,
-                                              &artifact_hash) != 0)
+        if (source != NULL && copy_file_bytes(source, target, max_strength_size,
+                                              &strength_size, &artifact_hash) != 0)
             goto done;
         if (fseek(target, payload_offset, SEEK_SET) != 0 ||
             write_u64(target, strength_size) != 0 ||
@@ -594,11 +604,14 @@ static pe_abstraction_model_t *load_versioned(const char *path)
         read_u32(stream, &seed) != 0 ||
         read_u32(stream, &training_count) != 0 || training_count == 0u ||
         read_u32(stream, &identity_count) != 0 || identity_count > training_count ||
-        identity_count > PE_ABSTRACTION_MAX_FILE_BYTES / sizeof(uint64_t) ||
+        identity_count > (PE_ABSTRACTION_MAX_FILE_BYTES -
+                          PE_ABSTRACTION_FILE_HEADER_BYTES) / sizeof(uint64_t) ||
         read_u32(stream, &bucket_count) != 0 || bucket_count == 0u ||
         read_u64(stream, &board) != 0 || read_u64(stream, &fingerprint) != 0 ||
         read_u64(stream, &payload_size) != 0 ||
-        payload_size > PE_ABSTRACTION_MAX_FILE_BYTES ||
+        payload_size > PE_ABSTRACTION_MAX_FILE_BYTES -
+                           PE_ABSTRACTION_FILE_HEADER_BYTES -
+                           (uint64_t)identity_count * sizeof(uint64_t) ||
         read_u64(stream, &payload_hash) != 0)
         goto fail;
     model = (pe_abstraction_model_t *)calloc(1u, sizeof(*model));
