@@ -332,7 +332,7 @@ int pe_dsas_three_player_compatible_mass(
         long double total = 0.0L;
         long double absolute_total = 0.0L;
         long double correction = 0.0L;
-        if (hero_range[hero_index].weight == 0.0)
+        if (!(hero_range[hero_index].weight > 0.0))
         {
             temporary[hero_index] = 0.0;
             continue;
