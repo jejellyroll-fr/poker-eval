@@ -186,14 +186,21 @@ int pe_portfolio_experts_step(pe_portfolio_experts_t *portfolio,
 
     for (expert = 0u; expert < portfolio->expert_count; ++expert)
     {
-        double normalized_reward = 0.0;
+        long double normalized_reward = 0.0L;
+        long double row_sum = policy_row_sum(expert_policies, expert,
+                                             portfolio->action_count);
         if (portfolio->utility_range > 0.0)
-            normalized_reward = (portfolio->rewards[expert] -
-                                 portfolio->utility_min) /
-                                portfolio->utility_range;
+            for (action = 0u; action < portfolio->action_count; ++action)
+                normalized_reward +=
+                    ((long double)expert_policies[
+                         expert * portfolio->action_count + action] /
+                     row_sum) *
+                    (((long double)action_utilities[action] -
+                      (long double)portfolio->utility_min) /
+                     (long double)portfolio->utility_range);
         portfolio->next_log_weights[expert] =
             portfolio->log_weights[expert] +
-            portfolio->learning_rate * normalized_reward;
+            portfolio->learning_rate * (double)normalized_reward;
         if (!isfinite(portfolio->next_log_weights[expert]))
             return -1;
     }
