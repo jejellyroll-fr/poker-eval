@@ -292,6 +292,46 @@ int main(void)
     }
 
     {
+        static char vad_root;
+        pe_solver_config_t vad_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &vad_root;
+        game.user = &vad_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        vad_config.algorithm.preset = PE_PRESET_VAD_CFR;
+        vad_config.max_iterations = 1u;
+        vad_config.problem.expected_infosets = 1u;
+        vad_config.problem.expected_actions = 2u;
+        vad_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&vad_config, &deps);
+        CHECK(solver != NULL, "VAD-CFR solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "one-iteration VAD-CFR run failed");
+            CHECK(!pe_solver_average_valid(solver),
+                  "VAD-CFR average must remain invalid during its preset warm-up");
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_ERR_INVALID_STATE,
+                  "VAD-CFR must not expose a uniform fallback as a valid average");
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char target_root;
         pe_solver_config_t target_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

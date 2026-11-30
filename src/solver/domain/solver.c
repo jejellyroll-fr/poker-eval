@@ -2396,12 +2396,15 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
 
 int pe_solver_average_valid(const pe_solver_t *solver)
 {
+    pe_execution_plan_t plan;
     int valid;
     if (solver == NULL)
         return 0;
+    if (pe_solver_resolve_plan(solver, &plan, NULL) == PE_VALID_ERROR)
+        return 0;
     pthread_mutex_lock(pe_solver_lifecycle_lock(solver));
-    valid = solver->config.algorithm.regret == PE_REGRET_VAD
-        ? solver->iteration > solver->config.algorithm.vad_warmup_iterations
+    valid = plan.regret == PE_REGRET_VAD
+        ? solver->iteration > plan.vad_warmup_iterations
         : solver->iteration > 0u;
     pthread_mutex_unlock(pe_solver_lifecycle_lock(solver));
     return valid;
