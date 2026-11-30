@@ -20,7 +20,7 @@ From the repository root, with Docker available:
 research/ddcfr/run.sh
 ```
 
-This checks out the pinned source into a temporary directory, verifies the source and model, builds the isolated image, then writes CSV curves, a JSON cost report, and a JSON comparison against the author's checked-in curve and fixed DCFR under `/tmp/poker-eval-ddcfr-results`. Select games or iteration count (1 through 1,000, the coverage of the pinned comparison CSVs) with the runner's arguments:
+This checks out the pinned source into a temporary directory, verifies the source, model, published baselines and game data, builds the isolated image, then writes CSV curves, a JSON cost report, and a JSON comparison against the author's checked-in curve and fixed DCFR under `/tmp/poker-eval-ddcfr-results`. Select games or iteration count (1 through 1,000, the coverage of the pinned comparison CSVs) with the runner's arguments. Shortened runs keep the upstream 1,000-iteration policy horizon and stop at the requested iteration, so their policy inputs match the published curve prefix:
 
 ```sh
 research/ddcfr/run.sh --games KuhnPoker LeducPoker GoofSpiel3 --iterations 1000

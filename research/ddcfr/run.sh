@@ -21,10 +21,12 @@ if [ "$actual_revision" != "$reference_revision" ]; then
     echo "unexpected DDCFR revision: $actual_revision" >&2
     exit 1
 fi
-dirty_sources=$(git -C "$reference_dir" status --short -- ddcfr scripts models)
+dirty_sources=$(git -C "$reference_dir" status --short --untracked-files=all -- \
+    ddcfr scripts models results nfg)
 if [ -n "$dirty_sources" ] || \
-    ! git -C "$reference_dir" diff --quiet "$reference_revision" -- ddcfr scripts models; then
-    echo "pinned DDCFR source or model contains local changes" >&2
+    ! git -C "$reference_dir" diff --quiet "$reference_revision" -- \
+        ddcfr scripts models results nfg; then
+    echo "pinned DDCFR source, model, baseline, or game data contains local changes" >&2
     exit 1
 fi
 if command -v sha256sum >/dev/null 2>&1; then

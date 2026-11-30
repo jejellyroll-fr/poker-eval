@@ -13,6 +13,8 @@ import time
 
 EXPECTED_REFERENCE_REVISION = "0e4de9b3015640b3abceb431a9ff45cb18bbcd75"
 EXPECTED_MODEL_SHA256 = "bf365b6f0be9d249b026f12778faab1f2114c9d6d6702e9c4bbf983f1636f93f"
+REFERENCE_HORIZON = 1000
+TAU_VALUES = (1, 2, 5, 10, 20)
 GAMES = ("KuhnPoker", "LeducPoker", "GoofSpiel3", "SmallMatrix")
 
 
@@ -95,7 +97,7 @@ def main():
     parser.add_argument("--iterations", type=int, default=1000)
     parser.add_argument("--games", nargs="+", choices=GAMES, default=list(GAMES))
     args = parser.parse_args()
-    if args.iterations <= 0 or args.iterations > 1000:
+    if args.iterations <= 0 or args.iterations > REFERENCE_HORIZON:
         parser.error("--iterations must be between 1 and 1000 for the pinned comparisons")
 
     reference = args.reference.resolve()
@@ -139,25 +141,35 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
 
     for game_name in args.games:
-        config = configs[game_name](args.iterations)
+        # Keep the policy observation normalized against the author's 1,000-
+        # iteration horizon even when this run only reproduces a prefix.
+        config = configs[game_name](REFERENCE_HORIZON)
         game_dir = args.output / game_name
         game_dir.mkdir(parents=True, exist_ok=True)
         logger = Logger(writer_strings=["csv"], folder=game_dir)
         start = time.perf_counter()
-        env = make_cfr_env(config, args.iterations, logger=logger)
+        env = make_cfr_env(config, REFERENCE_HORIZON, logger=logger)
         observation = env.reset()
+        solver = env.unwrapped.solver
         inference_seconds = 0.0
         inference_calls = 0
-        while True:
+        while solver.num_iterations < args.iterations:
             inference_start = time.perf_counter()
             action = model(observation)
             inference_seconds += time.perf_counter() - inference_start
             inference_calls += 1
+            remaining = args.iterations - solver.num_iterations
+            selected_tau = int(action["tau"])
+            if TAU_VALUES[selected_tau] > remaining:
+                action = dict(action)
+                action["tau"] = max(
+                    index for index, tau in enumerate(TAU_VALUES)
+                    if tau <= remaining
+                )
             observation, _, done, _ = env.step(action)
-            if done:
+            if done or solver.num_iterations >= args.iterations:
                 break
         elapsed_seconds = time.perf_counter() - start
-        solver = env.solver
         logger.close()
         report = {
             "algorithm": "DDCFR learned ES policy",
@@ -165,6 +177,8 @@ def main():
             "model_sha256": model_hash,
             "game": game_name,
             "iterations": solver.num_iterations,
+            "requested_iterations": args.iterations,
+            "reference_horizon": REFERENCE_HORIZON,
             "exploitability": solver.conv_history[-1],
             "nodes_touched": solver.num_nodes_touched,
             "elapsed_seconds_including_initialization_and_exact_br": elapsed_seconds,
