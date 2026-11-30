@@ -26,13 +26,24 @@ worst-case collision behavior is not claimed away.
 Both insertion expansion and hero moment lookups have caller-supplied hard
 caps. The report returns insertion count, common moment count, actual hero
 lookups, and table bytes. Moment accumulation and inclusion-exclusion use
-`long double`, then convert to `double`; a non-finite or negative final mass
-fails closed and leaves outputs untouched. The formula is exact over real
-arithmetic; the implementation is finite precision and no tolerance or
-performance claim is implied.
+`long double`, then convert to `double`. For each hero, `sum_abs_terms` is the
+sum of the absolute products of its two disjoint opponent moments over common
+subset masks. The scale-aware roundoff threshold is not a payoff certificate;
+a negative residue no larger than
+`64 * LDBL_EPSILON * (1 + sum_abs_terms) * (1 + 2^k)` is clamped to zero;
+larger negative or non-finite masses fail closed and leave outputs untouched.
+The formula is exact over real arithmetic; the implementation is finite
+precision and no performance claim is implied.
+
+`test_pe_dsas` is an independent O(H*B*C) oracle: it enumerates every hero,
+opponent-B and opponent-C triple directly, and compares each hero's weighted
+mass for hand sizes 2 through 6. The fixtures include non-dyadic reaches,
+at least one legal positive-weight triple at every width, opponent-seat
+permutation, zero-weight heroes, and a case where the opponents collide and no
+legal triple exists. This validates compatible mass only.
 
 This module returns compatible mass only. It does not aggregate showdown
 ranks, wins, ties, fold masks, side pots, or terminal utility and is not wired
-into traversal. Exhaustive triple-oracle and metamorphic comparisons, tie and
-payoff accounting, measured crossover/memory behavior, and PLO4/5/6
+into traversal. Independent win/tie and payoff accounting, measured
+crossover/memory behavior, and PLO4/5/6
 benchmarks remain required before payoff integration or any speedup claim.
