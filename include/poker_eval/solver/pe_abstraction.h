@@ -45,9 +45,15 @@ typedef struct
     uint32_t schema_version;
     uint32_t street_mask;
     uint32_t deck_mask;
+    uint32_t rules_mask;
+    uint32_t hole_cards_mask;
     int implemented;
     int lossy;
+    int supports_multistreet_mapping;
+    int supports_cross_variant_mapping;
 } pe_abstraction_policy_descriptor_t;
+
+#define PE_ABSTRACTION_HOLE_CARDS_BIT(count) (1u << (count))
 
 /** Return a stable policy descriptor, or NULL for an unknown ID. */
 const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(

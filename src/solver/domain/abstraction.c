@@ -57,13 +57,26 @@ struct pe_abstraction_model_t
 
 static const pe_abstraction_policy_descriptor_t g_policies[] = {
     {PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE, "strength_ehs_ehs2_texture", 1u,
-     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 1},
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
+     1u << EVAL_RULES_HIGH,
+     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4),
+     1, 1, 1, 0},
     {PE_ABSTRACTION_POLICY_NONE, "none_identity", 1u,
-     PE_ABSTRACTION_STREET_POSTFLOP, UINT32_MAX, 1, 0},
+     PE_ABSTRACTION_STREET_POSTFLOP, UINT32_MAX, UINT32_MAX,
+     PE_ABSTRACTION_HOLE_CARDS_BIT(1) | PE_ABSTRACTION_HOLE_CARDS_BIT(2) |
+         PE_ABSTRACTION_HOLE_CARDS_BIT(3) | PE_ABSTRACTION_HOLE_CARDS_BIT(4) |
+         PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6),
+     1, 0, 1, 0},
     {PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2, "strength_ehs_ehs2", 1u,
-     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 1},
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
+     1u << EVAL_RULES_HIGH,
+     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4),
+     1, 1, 1, 0},
     {PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, "lossless_suit_canonicalization", 1u,
-     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 0}
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
+     1u << EVAL_RULES_HIGH,
+     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4),
+     1, 0, 1, 0}
 };
 
 const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
@@ -349,9 +362,12 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
     descriptor = pe_abstraction_policy_descriptor(policy_id);
     eval_config = eval_context_get_config(ctx);
     if (descriptor == NULL || !descriptor->implemented || eval_config == NULL ||
-        postflop_street_mask(board) == 0 || eval_config->deck_type >= 32 ||
+        postflop_street_mask(board) == 0 ||
+        (unsigned int)eval_config->deck_type >= 32u ||
         (descriptor->deck_mask & (1u << (unsigned int)eval_config->deck_type)) == 0u ||
+        (unsigned int)eval_config->rules >= 32u ||
         eval_config->rules >= EVAL_RULES_MAX ||
+        (descriptor->rules_mask & (1u << (unsigned int)eval_config->rules)) == 0u ||
         filter < PE_TEXTURE_FILTER_NONE || filter >= PE_TEXTURE_FILTER_COUNT)
         return -1;
 
@@ -362,7 +378,9 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
             eval_config->rules != EVAL_RULES_HIGH)
             return -1;
         normalize_strength_options(&options);
-        if (options.hole_cards != 2 && options.hole_cards != 4)
+        if (options.hole_cards < 0 || options.hole_cards >= 32 ||
+            (descriptor->hole_cards_mask &
+             PE_ABSTRACTION_HOLE_CARDS_BIT(options.hole_cards)) == 0u)
             return -1;
         if (policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 &&
             filter != PE_TEXTURE_FILTER_NONE)
@@ -393,7 +411,9 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
     {
         int card_count = mask_popcount(hands[0]);
-        if (hand_count > (size_t)INT_MAX || card_count < 1 || card_count > 6)
+        if (hand_count > (size_t)INT_MAX || card_count < 1 || card_count >= 32 ||
+            (descriptor->hole_cards_mask &
+             PE_ABSTRACTION_HOLE_CARDS_BIT(card_count)) == 0u)
             goto fail;
         model->identity_hands = (mask_t *)malloc(hand_count * sizeof(mask_t));
         if (model->identity_hands == NULL)
@@ -775,7 +795,11 @@ static pe_abstraction_model_t *load_versioned(const char *path)
         const pe_abstraction_policy_descriptor_t *descriptor =
             pe_abstraction_policy_descriptor(model->policy_id);
         if (descriptor == NULL || !descriptor->implemented ||
-            (descriptor->deck_mask & (1u << deck)) == 0u)
+            (descriptor->deck_mask & (1u << deck)) == 0u ||
+            (descriptor->rules_mask & (1u << rules)) == 0u ||
+            hole_cards >= 32u ||
+            (descriptor->hole_cards_mask &
+             PE_ABSTRACTION_HOLE_CARDS_BIT(hole_cards)) == 0u)
             goto fail;
     }
     model->texture_filter = (pe_texture_filter_level_t)filter;

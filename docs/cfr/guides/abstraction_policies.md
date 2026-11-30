@@ -13,7 +13,8 @@ guide does not introduce a second solver-facing abstraction interface.
 IDs and must not renumber existing ones. Query a descriptor with
 `pe_abstraction_policy_descriptor()` before selecting a policy. Descriptors
 declare the schema, supported streets and decks, whether the policy is
-implemented, and whether it is lossy.
+implemented, whether it is lossy, its rule and private-card-count masks, and
+whether same-variant multi-street and cross-variant mappings are supported.
 
 | Policy | Implemented | Behavior |
 | --- | --- | --- |
