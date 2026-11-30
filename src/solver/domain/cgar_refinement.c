@@ -23,7 +23,7 @@ typedef struct pe_cgar_candidate_t {
     double score;
     double cost;
     double max_impact;
-    double max_witness_reach;
+    double witness_reach;
     int low_reach;
 } pe_cgar_candidate_t;
 
@@ -156,7 +156,6 @@ static int choose_candidate(pe_cgar_work_t *work,
         long double cost_sum = 0.0L;
         size_t left_index;
         double bucket_cost;
-        double max_witness_reach = 0.0;
         for (size_t i = 0u; i < hand_count; ++i)
         {
             if (hands[i].bucket_id != bucket)
@@ -169,10 +168,6 @@ static int choose_candidate(pe_cgar_work_t *work,
         bucket_cost = (double)(cost_sum / (long double)member_count);
         if (!isfinite(bucket_cost) || !(bucket_cost > 0.0))
             return -1;
-        for (size_t w = 0u; w < witness_count; ++w)
-            if (witness_reaches[w] > max_witness_reach)
-                max_witness_reach = witness_reaches[w];
-
         for (left_index = 0u; left_index < member_count; ++left_index)
         {
             for (size_t right_index = left_index + 1u;
@@ -225,16 +220,16 @@ static int choose_candidate(pe_cgar_work_t *work,
                 best.score = score;
                 best.cost = bucket_cost;
                 best.max_impact = impact;
-                best.max_witness_reach = max_witness_reach;
+                best.witness_reach = witness_reaches[witness_index];
                 best.low_reach =
                     !(hands[left_row].reach_weight > 0.0) ||
                     !(hands[right_row].reach_weight > 0.0) ||
-                    !(max_witness_reach > 0.0) ||
+                    !(best.witness_reach > 0.0) ||
                     hands[left_row].reach_weight <
                         config->minimum_witness_reach ||
                     hands[right_row].reach_weight <
                         config->minimum_witness_reach ||
-                    max_witness_reach < config->minimum_witness_reach;
+                    best.witness_reach < config->minimum_witness_reach;
             }
         }
     }
@@ -507,7 +502,7 @@ int pe_cgar_refine_bucket(
         }
         report.witness_conflict_linf = candidate.distance;
         report.reach_weighted_conflict =
-            candidate.distance * candidate.max_witness_reach;
+            candidate.distance * candidate.witness_reach;
         if (!isfinite(report.reach_weighted_conflict))
             goto cleanup;
         report.estimated_split_cost = candidate.cost;
