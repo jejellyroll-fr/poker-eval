@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Execute solver and verifier commands and emit one protocol v1 run record.
+
+Commands are argument arrays (never shell strings). The runner measures the
+solver subprocess, hashes the game manifest and strategy artifact, and accepts
+quality only from the solver output JSON after an independent verifier exits
+successfully and writes a verified report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from validate import canonical_hash, load, validate_document, validate_manifest, validate_report
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module.
+    resource = None
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def peak_rss_bytes() -> int:
+    """Return maximum resident set size for children launched by this process."""
+    if resource is None or not (sys.platform == "darwin" or sys.platform.startswith("linux")):
+        raise RuntimeError("peak-RSS collection currently supports Linux and macOS")
+    value = int(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+    # macOS reports bytes; Linux reports KiB.
+    return value if sys.platform == "darwin" else value * 1024
+
+
+def expand_command(command: list[str], values: dict[str, str]) -> list[str]:
+    return [part.format_map(values) for part in command]
+
+
+def run_command(command: list[str], cwd: Path, log_path: Path, timeout: float) -> float:
+    started = time.perf_counter()
+    with log_path.open("wb") as log:
+        subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
+                       check=True, timeout=timeout, shell=False)
+    return time.perf_counter() - started
+
+
+def run_path(run_dir: Path, name: str) -> Path:
+    path = (run_dir / name).resolve()
+    try:
+        path.relative_to(run_dir)
+    except ValueError as error:
+        raise ValueError(f"run output path escapes --run-dir: {name!r}") from error
+    return path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", type=Path, help="pe-benchmark-command/v1 JSON")
+    parser.add_argument("--output", type=Path, required=True,
+                        help="destination pe-benchmark-run/v1 JSON")
+    parser.add_argument("--run-dir", type=Path, required=True,
+                        help="directory for raw outputs and command logs")
+    args = parser.parse_args()
+    try:
+        spec_path = args.spec.resolve()
+        spec = load(spec_path)
+        errors = validate_document(spec, "command-run-spec.schema.json")
+        if errors:
+            raise ValueError("invalid command spec: " + "; ".join(errors))
+        manifest_path = (spec_path.parent / spec["game_manifest"]).resolve()
+        manifest = load(manifest_path)
+        errors = validate_manifest(manifest, manifest_path)
+        if errors:
+            raise ValueError("invalid game manifest: " + "; ".join(errors))
+        if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
+            raise ValueError("solver.commit must identify an immutable source revision")
+
+        run_dir = args.run_dir.resolve()
+        run_dir.mkdir(parents=True, exist_ok=True)
+        output_path = args.output.resolve()
+        solver_output = run_path(run_dir, spec["solver_output"])
+        artifact_path = run_path(run_dir, spec["strategy_artifact"])
+        verifier_output = run_path(run_dir, spec["verifier_output"])
+        for path in (solver_output, artifact_path, verifier_output):
+            path.parent.mkdir(parents=True, exist_ok=True)
+        values = {
+            "game_manifest": str(manifest_path),
+            "solver_output": str(solver_output),
+            "strategy_artifact": str(artifact_path),
+            "verifier_output": str(verifier_output),
+            "run_dir": str(run_dir),
+        }
+        timeout = float(spec.get("timeout_seconds", 86400))
+        solver_command = expand_command(spec["command"], values)
+        wall_seconds = run_command(solver_command, spec_path.parent, run_dir / "solver.log", timeout)
+        solver_peak = peak_rss_bytes()
+        payload = load(solver_output)
+        if not isinstance(payload, dict) or not isinstance(payload.get("quality"), dict):
+            raise ValueError("solver output must contain a quality object")
+        if not artifact_path.is_file():
+            raise ValueError("solver did not write the declared strategy artifact")
+        verifier_command = expand_command(spec["verifier_command"], values)
+        run_command(verifier_command, spec_path.parent, run_dir / "verifier.log", timeout)
+        verifier = load(verifier_output)
+        if not isinstance(verifier, dict) or verifier.get("status") != "verified":
+            raise ValueError("independent verifier did not return status=verified")
+        report = {
+            "schema": "pe-benchmark-run/v1",
+            "run_id": spec["run_id"],
+            "track": manifest["track"],
+            "game_sha256": canonical_hash(manifest),
+            "strategy_artifact_sha256": sha256_file(artifact_path),
+            "solver": spec["solver"],
+            "conditions": spec["conditions"],
+            "quality": payload["quality"],
+            "resources": {
+                "wall_seconds": wall_seconds,
+                "peak_memory_bytes": solver_peak,
+                "disk_bytes": artifact_path.stat().st_size,
+                "solve_seconds": payload.get("solve_seconds", wall_seconds),
+                "preprocess_seconds": payload.get("preprocess_seconds", 0.0),
+                "br_seconds": payload.get("br_seconds", 0.0),
+            },
+            "stop_cause": spec["stop_cause"],
+            "verification": {
+                "status": "verified",
+                "verifier": verifier.get("verifier", "independent verifier"),
+                "report_sha256": sha256_file(verifier_output),
+                "limitations": verifier.get("limitations", []),
+            },
+        }
+        errors = validate_report(report)
+        if errors:
+            raise ValueError("invalid resulting run report: " + "; ".join(errors))
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
+                               encoding="utf-8")
+        print(json.dumps({"run_id": report["run_id"], "report": str(output_path),
+                          "game_sha256": report["game_sha256"],
+                          "wall_seconds": wall_seconds,
+                          "peak_memory_bytes": solver_peak}, sort_keys=True))
+        return 0
+    except (OSError, KeyError, ValueError, json.JSONDecodeError,
+            subprocess.SubprocessError, TypeError) as error:
+        print(f"benchmark run failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
