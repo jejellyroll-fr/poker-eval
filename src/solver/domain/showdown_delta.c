@@ -8,7 +8,6 @@
 #include <string.h>
 
 #define PE_SHOWDOWN_DELTA_SWEEP_EPSILON 1e-9
-#define PE_SHOWDOWN_DELTA_DEFAULT_FRACTION 0.01
 
 struct pe_showdown_delta_t
 {
@@ -63,6 +62,23 @@ static int add_array_bytes(size_t *total, size_t count, size_t element_size)
         return -1;
     *total += bytes;
     return 0;
+}
+
+static double default_incremental_fraction(size_t hero_count,
+                                           size_t opponent_count,
+                                           unsigned hole_cards)
+{
+    double heroes = (double)hero_count;
+    double opponents = (double)opponent_count;
+    double largest = heroes > opponents ? heroes : opponents;
+    double subsets = (double)(((uint64_t)1u << hole_cards) - 1u);
+    double rebuild_work = (heroes + opponents) * (subsets + log2(largest) + 1.0);
+    double delta_work = heroes * opponents;
+    double fraction = 0.5 * rebuild_work / delta_work;
+
+    if (!(fraction > 0.0))
+        return DBL_MIN;
+    return fraction < 1.0 ? fraction : 1.0;
 }
 
 static int validate_buffers(const mask_t *hero_masks,
@@ -162,7 +178,7 @@ static void refresh_error_metrics(pe_showdown_delta_t *state)
 pe_showdown_delta_config_t pe_showdown_delta_config_default(void)
 {
     pe_showdown_delta_config_t config;
-    config.max_incremental_fraction = PE_SHOWDOWN_DELTA_DEFAULT_FRACTION;
+    config.max_incremental_fraction = 0.0;
     return config;
 }
 
@@ -204,7 +220,8 @@ pe_solver_status_t pe_showdown_delta_create(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     fraction = config->max_incremental_fraction > 0.0
                    ? config->max_incremental_fraction
-                   : PE_SHOWDOWN_DELTA_DEFAULT_FRACTION;
+                   : default_incremental_fraction(hero_count, opponent_count,
+                                                  hole_cards);
     if (!(fraction > 0.0) || fraction > 1.0 || !isfinite(fraction))
         return PE_SOLVER_ERR_INVALID_CONFIG;
     if (add_array_bytes(&resident_bytes, hero_count,
@@ -227,6 +244,7 @@ pe_solver_status_t pe_showdown_delta_create(
     state->pot = pot;
     state->hole_cards = hole_cards;
     state->max_incremental_fraction = fraction;
+    state->metrics.incremental_fraction_threshold = fraction;
     state->hero_masks = (mask_t *)malloc(hero_count * sizeof(mask_t));
     state->hero_strength = (int64_t *)malloc(hero_count * sizeof(int64_t));
     state->opponent_masks = (mask_t *)malloc(opponent_count * sizeof(mask_t));
@@ -413,6 +431,8 @@ pe_solver_status_t pe_showdown_delta_update(
     state->metrics.changed_opponents_last_update = changed_count;
     state->metrics.compatible_pairs_last_update = compatible_pairs;
     state->metrics.rebuilt_last_update = rebuild;
+    state->metrics.changed_fraction_last_update =
+        (double)changed_count / (double)state->opponent_count;
     refresh_error_metrics(state);
     free(delta);
     free(next_mass_error);

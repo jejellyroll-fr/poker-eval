@@ -20,7 +20,8 @@ typedef struct pe_showdown_delta_t pe_showdown_delta_t;
 typedef struct
 {
     /* Rebuild instead of applying pairwise deltas above this changed-range
-       fraction. Zero selects the default 0.01; values must be in (0, 1]. */
+       fraction. Zero selects a size/hand-width cost estimate; values must be
+       in (0, 1]. */
     double max_incremental_fraction;
 } pe_showdown_delta_config_t;
 
@@ -31,6 +32,8 @@ typedef struct
     uint64_t changed_opponents_last_update;
     uint64_t compatible_pairs_last_update;
     int rebuilt_last_update;
+    double changed_fraction_last_update;
+    double incremental_fraction_threshold;
     size_t resident_bytes;
     size_t peak_transient_bytes;
     /* Per-output maximum absolute bounds, including the documented sweep
