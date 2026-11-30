@@ -11,8 +11,10 @@ An independent OpenSpiel exact best response reports exploitability of the
 converted profile.
 
 The runner is deliberately outside `src/solver`, with Python dependencies
-isolated in a pinned Docker image. The dense payoff matrix and tree enumeration
-have explicit limits. It rejects simultaneous, multiplayer, and non-zero-sum
+isolated in a pinned Docker image. Tree enumeration, sequence counts, payoff
+cells, and the aggregate dense flow/LP constraint matrices have explicit
+limits; the dense allocation estimate is checked before those arrays are
+created. It rejects simultaneous, multiplayer, and non-zero-sum
 games; it does not certify abstracted games or claim support for PLO ranges.
 OpenSpiel and its game tree are a research dependency, not a mandatory build
 dependency. The SciPy solver reports feasibility residuals and the two

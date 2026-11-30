@@ -18,11 +18,13 @@ from open_spiel.python.algorithms import exploitability
 class SequenceFormOracle:
     """Enumerate a finite perfect-recall tree and solve its sequence-form LPs."""
 
-    def __init__(self, game, max_nodes, max_sequences, max_matrix_cells):
+    def __init__(self, game, max_nodes, max_sequences, max_matrix_cells,
+                 max_dense_cells):
         self.game = game
         self.max_nodes = max_nodes
         self.max_sequences = max_sequences
         self.max_matrix_cells = max_matrix_cells
+        self.max_dense_cells = max_dense_cells
         self.nodes = 0
         self.terminals = 0
         self.infosets = [{}, {}]
@@ -114,6 +116,19 @@ class SequenceFormOracle:
             matrix[seq0, seq1] += payoff
         return matrix
 
+    def _check_dense_allocation_limit(self, n0, n1, rows0, rows1):
+        # Bound the dense flow matrices, payoff matrix, and all dense LP
+        # constraint matrices before any of them are allocated.
+        dense_cells = (
+            rows0 * n0 + rows1 * n1 + n0 * n1
+            + n1 * (n0 + rows1) + rows0 * (n0 + rows1)
+            + n0 * (rows0 + n1) + rows1 * (rows0 + n1)
+        )
+        if dense_cells > self.max_dense_cells:
+            raise ValueError(
+                "dense LP allocation limit exceeded: {} cells requested, "
+                "limit is {}".format(dense_cells, self.max_dense_cells))
+
     @staticmethod
     def _residual(matrix, x, rhs):
         return float(np.max(np.abs(matrix @ x - rhs)))
@@ -129,10 +144,13 @@ class SequenceFormOracle:
 
         root = self.game.new_initial_state()
         self._walk(root, (0, 0), 1.0)
+        n0, n1 = map(len, self.sequence_keys)
+        rows0 = 1 + len(self.infosets[0])
+        rows1 = 1 + len(self.infosets[1])
+        self._check_dense_allocation_limit(n0, n1, rows0, rows1)
         e0, b0, infos0 = self._flow_matrix(0)
         e1, b1, infos1 = self._flow_matrix(1)
         payoff = self._payoff_matrix()
-        n0, n1 = payoff.shape
 
         # max e1'u subject to E1'u - A'x <= 0, E0x=b0, x>=0, u free.
         # This is player 0's maximin: its sequence plan maximizes its own payoff.
@@ -238,12 +256,18 @@ def main():
     parser.add_argument("--max-nodes", type=int, default=200000)
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
+    parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument("--output", default="/output/report.json")
     args = parser.parse_args()
     game = pyspiel.load_game(args.game)
     started = time.perf_counter()
+    limits = (args.max_nodes, args.max_sequences, args.max_matrix_cells,
+              args.max_dense_cells)
+    if min(limits) <= 0:
+        parser.error("all resource limits must be positive")
     report = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
-                                args.max_matrix_cells).solve()
+                                args.max_matrix_cells,
+                                args.max_dense_cells).solve()
     report["elapsed_seconds"] = time.perf_counter() - started
     output_dir = os.path.dirname(args.output)
     if output_dir:
