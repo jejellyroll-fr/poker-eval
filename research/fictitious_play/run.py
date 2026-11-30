@@ -191,7 +191,7 @@ def main():
     report = {
         "algorithm": "tabular_fictitious_play",
         "reference": "OpenSpiel v1.2 exact best response and exploitability",
-        "game": game.short_name(),
+        "game": game_type.short_name,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
         "iterations": args.iterations,
         "update_convention": args.convention,
