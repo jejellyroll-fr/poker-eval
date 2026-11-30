@@ -96,6 +96,7 @@ add_library(poker_solver
     solver/domain/average.c
     solver/domain/pruning_rbp.c
     solver/domain/showdown_vector.c
+    solver/domain/showdown_delta.c
     solver/domain/traversal_chance_vector.c
     solver/domain/traversal_external.c
     solver/domain/external_best_response.c
