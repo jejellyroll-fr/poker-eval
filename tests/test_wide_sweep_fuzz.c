@@ -424,7 +424,7 @@ int main(int argc, char **argv)
                 }
             }
 
-            if (dm > 1e-9 * mass_scale + 1e-15)
+            if (!(dm <= 1e-9 * mass_scale + 1e-15))
             {
                 fprintf(stderr, "\niter %lu: hero %zu mass tolerance exceeded: "
                                 "dm=%.17g bound=%.17g\n",
@@ -434,7 +434,7 @@ int main(int argc, char **argv)
                           opp_masks, opp_strength, opp_reach);
                 return 1;
             }
-            if (dv > 1e-9 * value_scale + 1e-15)
+            if (!(dv <= 1e-9 * value_scale + 1e-15))
             {
                 fprintf(stderr,
                         "\niter %lu: hero %zu value tolerance exceeded: "
