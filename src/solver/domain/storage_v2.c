@@ -668,7 +668,8 @@ static int pe_low_precision_commit_one(pe_storage_t *s,
                     return -1;
                 target = new_double;
             }
-            memcpy(target, s->staging_spans[which][id], n * sizeof(double));
+            for (size_t i = 0u; i < n; ++i)
+                target[i] = s->staging_spans[which][id][i];
         }
         else if (result.selected_precision == PE_PREC_F32)
         {
