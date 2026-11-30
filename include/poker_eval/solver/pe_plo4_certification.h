@@ -61,6 +61,7 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_showdown.h>
+#include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_vector.h>
 
 #ifdef __cplusplus
@@ -89,7 +90,8 @@ typedef enum
     PE_PLO4_CERT_REASON_NOT_CONVERGED,
     PE_PLO4_CERT_REASON_INCOMPLETE,
     PE_PLO4_CERT_REASON_SAMPLED,
-    PE_PLO4_CERT_REASON_DELTA_APPROXIMATION
+    PE_PLO4_CERT_REASON_DELTA_APPROXIMATION,
+    PE_PLO4_CERT_REASON_RESTRICTED_RESPONSE
 } pe_plo4_cert_reason_t;
 
 typedef struct
@@ -175,6 +177,14 @@ typedef struct
     uint32_t br_iterations[2];
     int delta_sweep_used;
     pe_plo4_cert_delta_metrics_t delta_sweep[2];
+    /* Optional abstraction-constrained BR diagnostics. These fields are zero
+       for pe_plo4_cert_evaluate(); they are not original-game certificates. */
+    double abstract_br_value[2];
+    double abstract_br_gap[2];
+    double abstract_nashconv;
+    double abstract_exploitability;
+    int abstract_br_converged;
+    uint32_t abstract_br_iterations[2];
 } pe_plo4_cert_result_t;
 
 /*
@@ -260,6 +270,16 @@ pe_solver_status_t pe_plo4_cert_evaluate(
 pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/* Measure the same fixed strategy with a response restricted to combos that
+ * share `response_group` at each infoset. This is a diagnostic for the
+ * declared partition; it is never labelled as an original-game certificate. */
+pe_solver_status_t pe_plo4_cert_evaluate_grouped(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    pe_vector_response_group_fn response_group,
+    void *response_group_user,
     pe_plo4_cert_result_t *out_result);
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict);

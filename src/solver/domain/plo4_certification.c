@@ -668,6 +668,8 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
     int use_delta_sweep,
+    pe_vector_response_group_fn response_group,
+    void *response_group_user,
     pe_plo4_cert_result_t *out_result)
 {
     pe_best_response_vector_config_t defaults;
@@ -714,6 +716,9 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
         free_ctx(&ctx);
         return status;
     }
+
+    game.vector.response_group = response_group;
+    game.vector.response_group_user = response_group_user;
 
     status = pe_exploitability_vector(&game.vector, config, &measured);
     pe_betting_vector_game_destroy(&game);
@@ -780,7 +785,7 @@ pe_solver_status_t pe_plo4_cert_evaluate(
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result)
 {
-    return pe_plo4_cert_evaluate_impl(spec, config, 0, out_result);
+    return pe_plo4_cert_evaluate_impl(spec, config, 0, NULL, NULL, out_result);
 }
 
 pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
@@ -788,7 +793,26 @@ pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result)
 {
-    return pe_plo4_cert_evaluate_impl(spec, config, 1, out_result);
+    return pe_plo4_cert_evaluate_impl(spec, config, 1, NULL, NULL, out_result);
+}
+
+pe_solver_status_t pe_plo4_cert_evaluate_grouped(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    pe_vector_response_group_fn response_group,
+    void *response_group_user,
+    pe_plo4_cert_result_t *out_result)
+{
+    pe_solver_status_t status;
+
+    if (!response_group)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    status = pe_plo4_cert_evaluate_impl(spec, config, 0, response_group,
+                                        response_group_user, out_result);
+    if (status == PE_SOLVER_OK && out_result != NULL)
+        set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
+                    PE_PLO4_CERT_REASON_RESTRICTED_RESPONSE);
+    return status;
 }
 
 static void pe_plo4_cert_forward_checkpoint(
@@ -960,6 +984,8 @@ const char *pe_plo4_cert_reason_name(pe_plo4_cert_reason_t reason)
     case PE_PLO4_CERT_REASON_SAMPLED: return "sampled";
     case PE_PLO4_CERT_REASON_DELTA_APPROXIMATION:
         return "delta_approximation";
+    case PE_PLO4_CERT_REASON_RESTRICTED_RESPONSE:
+        return "restricted_response";
     case PE_PLO4_CERT_REASON_NONE:
     default: return "none";
     }

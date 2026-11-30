@@ -41,6 +41,16 @@ typedef int (*pe_vector_combo_compatible_fn)(const void *state,
                                              pe_combo_id_t opponent_combo,
                                              void *user);
 
+/* Optional perfect-recall response partition within an information set.
+ * Combos with the same key must share one best-response action. This supports
+ * measuring a restricted (e.g. bucket-level) response without changing the
+ * policy or terminal game. */
+typedef uint64_t (*pe_vector_response_group_fn)(const void *state,
+                                                uint64_t infoset_key,
+                                                uint8_t player,
+                                                pe_combo_id_t combo,
+                                                void *user);
+
 /*
  * The rules adapter used by the VEC-02 skeleton. States are borrowed and may
  * be static; apply_action returns another borrowed state. Later tickets will
@@ -105,6 +115,11 @@ typedef struct pe_vector_game_t
        unit reach; the callback is an evaluation contract, not a solver one. */
     int (*combo_prior)(uint8_t player, pe_combo_id_t combo,
                        double *out_weight, void *user);
+    /* Optional response grouping. Unset preserves the game's native BR
+       semantics; when set, the solver constrains each response infoset by the
+       returned per-combo group key. */
+    pe_vector_response_group_fn response_group;
+    void *response_group_user;
 } pe_vector_game_t;
 
 struct pe_traversal_ctx_t

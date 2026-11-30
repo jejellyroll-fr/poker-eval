@@ -679,6 +679,50 @@ int pe_strength_table_bucket_size(const pe_strength_table_t *table, int bucket)
     return (int)table->bucket_size[bucket];
 }
 
+int pe_strength_table_get_metrics(const pe_strength_table_t *table,
+                                  pe_strength_table_metrics_t *out_metrics)
+{
+    size_t bucket_bytes;
+    size_t cache_bytes;
+    if (table == NULL || out_metrics == NULL || table->k <= 0)
+        return -1;
+    bucket_bytes = (size_t)table->k *
+        (4u * sizeof(double) + sizeof(uint32_t));
+    cache_bytes = table->cache_cap * sizeof(pe_sbk_cache_entry_t);
+    out_metrics->cache_bytes = cache_bytes;
+    out_metrics->cache_entries = table->cache_used;
+    out_metrics->cache_capacity = table->cache_cap;
+    out_metrics->resident_bytes = sizeof(*table) + bucket_bytes + cache_bytes;
+    return 0;
+}
+
+int pe_strength_table_get_options(const pe_strength_table_t *table,
+                                  pe_strength_cluster_opts_t *out_options)
+{
+    if (table == NULL || out_options == NULL)
+        return -1;
+    out_options->n_buckets = table->k;
+    out_options->hole_cards = table->hole_cards;
+    out_options->max_samples = table->max_samples;
+    out_options->opp_samples = table->opp_samples;
+    out_options->seed = table->seed;
+    out_options->max_iterations = table->max_iterations;
+    return 0;
+}
+
+int pe_strength_table_bucket_centroid(const pe_strength_table_t *table,
+                                      int bucket,
+                                      double *out_ehs,
+                                      double *out_ehs2)
+{
+    if (table == NULL || out_ehs == NULL || out_ehs2 == NULL ||
+        bucket < 0 || bucket >= table->k)
+        return -1;
+    *out_ehs = table->ehs[bucket];
+    *out_ehs2 = table->ehs2[bucket];
+    return 0;
+}
+
 /* ------------------------------------------------------------------ *
  * Assignment
  * ------------------------------------------------------------------ */
@@ -752,7 +796,7 @@ int pe_strength_table_assign_cached(pe_strength_table_t *table,
         table->cache_cap = PE_SBK_CACHE_MIN_CAP;
         table->cache = (pe_sbk_cache_entry_t *)calloc(table->cache_cap, sizeof(pe_sbk_cache_entry_t));
     }
-    if (table->cache && table->cache_cap > 0)
+    if (table->cache && table->cache_cap > 0 && key != 0)
     {
         size_t mask = table->cache_cap - 1;
         size_t h = (size_t)(key & (uint64_t)mask);
@@ -761,6 +805,8 @@ int pe_strength_table_assign_cached(pe_strength_table_t *table,
             size_t idx = (h + probe) & mask;
             if (table->cache[idx].key == 0 || table->cache[idx].key == key)
             {
+                if (table->cache[idx].key == 0)
+                    ++table->cache_used;
                 table->cache[idx].key = key;
                 table->cache[idx].bucket = bucket;
                 break;
@@ -839,21 +885,17 @@ int pe_strength_table_save(const pe_strength_table_t *table, const char *path)
     return 0;
 }
 
-pe_strength_table_t *pe_strength_table_load(const char *path)
+pe_strength_table_t *pe_strength_table_load_stream(FILE *f)
 {
-    if (!path)
+    if (!f)
     {
         errno = EINVAL;
         return NULL;
     }
-    FILE *f = fopen(path, "rb");
-    if (!f)
-        return NULL;
 
     char magic[8];
     if (fread(magic, 1, 8, f) != 8 || memcmp(magic, PE_SBK_MAGIC, 8) != 0)
     {
-        fclose(f);
         errno = EINVAL;
         return NULL;
     }
@@ -870,17 +912,13 @@ pe_strength_table_t *pe_strength_table_load(const char *path)
         fread(&max_iterations, sizeof(max_iterations), 1, f) != 1 ||
         fread(&board, sizeof(board), 1, f) != 1)
     {
-        fclose(f);
         errno = EINVAL;
         return NULL;
     }
 
     pe_strength_table_t *t = (pe_strength_table_t *)calloc(1, sizeof(*t));
     if (!t)
-    {
-        fclose(f);
         return NULL;
-    }
     t->k = (int)k;
     t->hole_cards = (int)hole_cards;
     t->seed = seed;
@@ -896,7 +934,6 @@ pe_strength_table_t *pe_strength_table_load(const char *path)
     if (!t->ehs || !t->ehs2 || !t->bucket_ehs || !t->bucket_ehs2 || !t->bucket_size)
     {
         pe_strength_table_free(t);
-        fclose(f);
         return NULL;
     }
 
@@ -916,7 +953,6 @@ pe_strength_table_t *pe_strength_table_load(const char *path)
         if (fread(&bs, sizeof(bs), 1, f) != 1) { ok = 0; break; }
         t->bucket_size[c] = bs;
     }
-    fclose(f);
     if (!ok)
     {
         pe_strength_table_free(t);
@@ -924,4 +960,21 @@ pe_strength_table_t *pe_strength_table_load(const char *path)
         return NULL;
     }
     return t;
+}
+
+pe_strength_table_t *pe_strength_table_load(const char *path)
+{
+    FILE *stream;
+    pe_strength_table_t *table;
+    if (!path)
+    {
+        errno = EINVAL;
+        return NULL;
+    }
+    stream = fopen(path, "rb");
+    if (stream == NULL)
+        return NULL;
+    table = pe_strength_table_load_stream(stream);
+    fclose(stream);
+    return table;
 }

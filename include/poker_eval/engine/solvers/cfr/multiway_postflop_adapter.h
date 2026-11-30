@@ -207,7 +207,7 @@ typedef struct
        model is borrowed for the life of the game; when it is NULL and a
        postflop board is already available, mpf_build_game trains a model for
        the initial board and owns it from the root state. */
-    int strength_buckets_per_street; /* 0 = disabled */
+    int strength_buckets_per_street; /* 0 = no automatic strength model */
     int texture_filter_level;         /* pe_texture_filter_level_t */
     const pe_abstraction_model_t *abstraction_model;
 

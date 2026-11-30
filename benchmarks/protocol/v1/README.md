@@ -110,9 +110,22 @@ version and commit; conditions (hardware, threads, precision, seed, cold/warm
 state); the measured quality value, method and target; wall time, peak memory
 and disk footprint; stop cause; verification state; and the hash of the
 strategy artifact. Quality reports must state whether larger or smaller values
-are better. Missing metrics are validation failures rather than zeroes.
+are better. Missing required metrics are validation failures rather than zeroes.
 Keep raw strategy, verifier output, and original report artifacts alongside
 the JSON record; their hashes belong in the submission record.
+
+For abstraction runs, solver output may include an `abstraction_model` object.
+The runner carries its policy ID, schema version, deterministic 64-bit model
+fingerprint, seed, training-hand and bucket counts, bucket histogram, resident
+and serialized bytes, preprocessing nanoseconds, and assignment-cache metrics
+into the report. A manifest can pin `abstraction.policy_id` and
+`abstraction.model_fingerprint_fnv1a64`; report validation then rejects a
+different model. The FNV fingerprint is an identity/checksum field, not a
+cryptographic artifact hash. Preprocess, solve, load, and BR durations are
+omitted unless supplied by the solver (preprocessing can also be derived from
+available model timing metadata). The runner accepts the C model-info field
+names, formats its uint64 fingerprint as 16 lowercase hex digits, and can join
+the separate `abstraction_bucket_distribution` array into the report object.
 
 ## Legacy data and limits
 

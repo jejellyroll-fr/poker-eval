@@ -491,14 +491,15 @@ static int mpf_abstraction_key(const mpf_state_t *st, int player,
 {
     if (!st || !out_key || player < 0 || player >= st->num_players ||
         (st->strength_buckets_per_street <= 0 &&
-         st->texture_filter_level <= PE_TEXTURE_FILTER_NONE))
+         st->texture_filter_level <= PE_TEXTURE_FILTER_NONE &&
+         st->abstraction_model == NULL))
         return 0;
     if (st->board_revealed < 3 || st->board_revealed > 5)
         return 0;
 
     uint64_t texture = pe_board_texture_id(
         st->board_mask, (pe_texture_filter_level_t)st->texture_filter_level);
-    if (st->strength_buckets_per_street > 0 && st->abstraction_model &&
+    if (st->abstraction_model &&
         mask_popcount(st->hole[player]) == st->total_hole_cards)
     {
         const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -565,7 +566,8 @@ static uint64_t mpf_infoset_key(const mpf_state_t *st)
     uint64_t bh;
     uint64_t abstraction_key;
     if ((st->strength_buckets_per_street > 0 ||
-         st->texture_filter_level > PE_TEXTURE_FILTER_NONE) &&
+         st->texture_filter_level > PE_TEXTURE_FILTER_NONE ||
+         st->abstraction_model != NULL) &&
         mpf_abstraction_key(st, p, &abstraction_key))
         bh = abstraction_key;
     else
@@ -3011,18 +3013,41 @@ static void mpf_collect_abstraction_hands(const int *cards, int card_count,
     }
 }
 
+static int mpf_abstraction_model_compatible(const pe_abstraction_model_t *model,
+                                            const mpf_state_t *st)
+{
+    pe_abstraction_model_info_t info;
+    const EvalConfig *eval_config;
+    if (model == NULL || st == NULL ||
+        pe_abstraction_model_info(model, &info) != 0 ||
+        info.hole_cards != (uint32_t)st->total_hole_cards)
+        return 0;
+    if (st->board_revealed >= 3 && info.training_board != st->board_mask)
+        return 0;
+    eval_config = eval_context_get_config(st->ctx);
+    if (info.provenance_available &&
+        (eval_config == NULL || info.deck_type != eval_config->deck_type ||
+         info.rules != eval_config->rules))
+        return 0;
+    return 1;
+}
+
 /* Train the default MPF model only when a postflop board is already known.
  * Chance-node games may provide a pre-trained model through the config; a
  * future street can then use it without mutating the state during keying. */
 static int mpf_prepare_abstraction(const mpf_config_t *cfg, mpf_state_t *st)
 {
-    if (!cfg || !st || st->strength_buckets_per_street <= 0)
+    if (!cfg || !st)
         return 0;
     if (cfg->abstraction_model)
     {
+        if (!mpf_abstraction_model_compatible(cfg->abstraction_model, st))
+            return -1;
         st->abstraction_model = cfg->abstraction_model;
         return 0;
     }
+    if (st->strength_buckets_per_street <= 0)
+        return 0;
     if (st->board_revealed < 3 || st->board_revealed > 5 ||
         (st->total_hole_cards != 2 && st->total_hole_cards != 4))
         return 0;

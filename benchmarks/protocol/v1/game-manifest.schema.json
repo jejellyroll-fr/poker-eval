@@ -26,7 +26,7 @@
     "payoff": {"type": "object", "required": ["units", "rake", "zero_sum"], "properties": {"units": {"type": "string"}, "rake": {"type": "number", "minimum": 0}, "zero_sum": {"type": "boolean"}}},
     "action_tree": {"type": "object", "required": ["format", "sha256"], "properties": {"format": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}, "artifact": {"type": "string"}}},
     "precision": {"type": "string", "minLength": 1},
-    "abstraction": {"type": "object", "required": ["kind"], "properties": {"kind": {"enum": ["none", "lossless", "lossy"]}, "description": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}}},
+    "abstraction": {"type": "object", "required": ["kind"], "properties": {"kind": {"enum": ["none", "lossless", "lossy"]}, "description": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}, "policy_id": {"type": "integer", "minimum": 0}, "model_fingerprint_fnv1a64": {"type": "string", "pattern": "^[a-f0-9]{16}$"}}},
     "normalization": {"type": "object", "required": ["range_weights", "utility"], "properties": {"range_weights": {"enum": ["raw", "sum_to_one"]}, "utility": {"enum": ["chips", "big_blinds", "milli_big_blinds", "custom"]}}},
     "oracle": {"type": "object", "properties": {"available": {"type": "boolean"}, "method": {"type": "string"}, "value": {"type": "number"}}},
     "original_game_sha256": {"$ref": "#/$defs/sha256"},

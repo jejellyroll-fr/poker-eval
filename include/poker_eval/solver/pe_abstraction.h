@@ -17,6 +17,49 @@
 extern "C" {
 #endif
 
+/** Stable abstraction-policy IDs. Existing value 0 retains the original port. */
+typedef enum
+{
+    PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE = 0,
+    PE_ABSTRACTION_POLICY_NONE = 1,
+    PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 = 2,
+    PE_ABSTRACTION_POLICY_LOSSLESS_SUIT = 3,
+    PE_ABSTRACTION_POLICY_COUNT = 4
+} pe_abstraction_policy_id_t;
+
+enum
+{
+    PE_ABSTRACTION_STREET_FLOP = 1u << 0,
+    PE_ABSTRACTION_STREET_TURN = 1u << 1,
+    PE_ABSTRACTION_STREET_RIVER = 1u << 2,
+    PE_ABSTRACTION_STREET_POSTFLOP =
+        PE_ABSTRACTION_STREET_FLOP |
+        PE_ABSTRACTION_STREET_TURN |
+        PE_ABSTRACTION_STREET_RIVER
+};
+
+typedef struct
+{
+    pe_abstraction_policy_id_t id;
+    const char *name;
+    uint32_t schema_version;
+    uint32_t street_mask;
+    uint32_t deck_mask;
+    uint32_t rules_mask;
+    uint32_t hole_cards_mask;
+    int implemented;
+    int lossy;
+    int supports_multistreet_mapping;
+    /* Exact hand crosswalk across rules when deck/hole-card count match. */
+    int supports_cross_variant_mapping;
+} pe_abstraction_policy_descriptor_t;
+
+#define PE_ABSTRACTION_HOLE_CARDS_BIT(count) (1u << (count))
+
+/** Return a stable policy descriptor, or NULL for an unknown ID. */
+const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
+    pe_abstraction_policy_id_t id);
+
 typedef struct
 {
     pe_strength_cluster_opts_t strength;
@@ -24,6 +67,101 @@ typedef struct
 } pe_abstraction_config_t;
 
 typedef struct pe_abstraction_model_t pe_abstraction_model_t;
+
+/** Stable, read-only provenance for one trained or loaded model. */
+typedef struct
+{
+    uint32_t schema_version;
+    pe_abstraction_policy_id_t policy_id;
+    eval_deck_type_t deck_type;
+    eval_rules_t rules;
+    mask_t training_board;
+    uint32_t training_hand_count;
+    uint32_t bucket_count;
+    uint32_t street_mask;
+    uint32_t texture_filter;
+    uint64_t fingerprint_fnv1a64;
+    uint32_t seed;
+    uint64_t resident_model_bytes;
+    uint64_t serialized_model_bytes;
+    uint64_t preprocessing_nanoseconds;
+    uint64_t cache_bytes;
+    uint64_t cache_entries;
+    uint64_t cache_capacity;
+    int preprocessing_timing_available;
+    int lossy;
+    int provenance_available;
+    pe_strength_cluster_opts_t strength_options;
+    uint32_t hole_cards;
+} pe_abstraction_model_info_t;
+
+/** Read model provenance without transferring ownership. */
+int pe_abstraction_model_info(const pe_abstraction_model_t *model,
+                              pe_abstraction_model_info_t *out_info);
+
+/** Train a selected policy through the same domain adapter as the port. */
+int pe_abstraction_train_with_policy(pe_abstraction_model_t **out,
+                                     const EvalContext *ctx,
+                                     mask_t board,
+                                     const mask_t *hands,
+                                     size_t hand_count,
+                                     const pe_abstraction_config_t *config,
+                                     pe_abstraction_policy_id_t policy_id);
+
+/** Copy the per-bucket training distribution; pass NULL/0 to query its size. */
+int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
+                                       uint32_t *counts,
+                                       size_t capacity,
+                                       size_t *out_required);
+
+/**
+ * Build a per-hand bucket correspondence from an earlier board to a later
+ * board. Models must share deck and hole-card count; normally rules must match.
+ * Exact-identity models also support cross-rule hand mapping because their
+ * bucket assignment is rule-independent. Source board must be a strict subset
+ * of target board. This does not map strategies or assert payoff equivalence.
+ * Output buffers must each hold hand_count elements and must be disjoint.
+ * Outputs are committed only on success.
+ */
+int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
+                              const pe_abstraction_model_t *target,
+                              const EvalContext *ctx,
+                              const mask_t *hands,
+                              size_t hand_count,
+                              int source_street,
+                              int target_street,
+                              uint32_t *out_source_buckets,
+                              size_t out_source_capacity,
+                              uint32_t *out_target_buckets,
+                              size_t out_target_capacity);
+
+/**
+ * Lift a dense source-bucket strategy onto target buckets using per-hand
+ * reach weights. Strategies are row-major with one row per source bucket and
+ * the same ordered action set for every mapped hand. A non-NULL row-present
+ * array has one byte per source bucket; a positive-weight hand mapped to a
+ * missing row is rejected. Target buckets with no positive reach are returned
+ * as zero rows with zero out_target_weight (no uniform fallback). Output
+ * capacities are measured in elements and must cover the target bucket count
+ * (or target bucket count times action_count for the strategy).
+ */
+int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
+                                 const pe_abstraction_model_t *target,
+                                 const EvalContext *ctx,
+                                 const mask_t *hands,
+                                 const double *hand_weights,
+                                 size_t hand_count,
+                                 int source_street,
+                                 int target_street,
+                                 const double *source_strategy,
+                                 const uint8_t *source_row_present,
+                                 size_t action_count,
+                                 double *out_target_strategy,
+                                 size_t out_target_strategy_capacity,
+                                 double *out_target_weight,
+                                 size_t out_target_weight_capacity,
+                                 uint32_t *out_target_hand_count,
+                                 size_t out_target_hand_count_capacity);
 
 typedef struct
 {
