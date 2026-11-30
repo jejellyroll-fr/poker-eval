@@ -25,13 +25,28 @@ implemented, and whether it is lossy.
 Strength and lossless suit policies currently accept the standard deck with
 high-hand rules, two or four hole cards, and flop, turn, or river boards. The
 identity policy accepts valid card masks in a deck declared by the evaluation
-context. All
+context, including larger private hands when that context permits them. All
 policies are trained for one exact postflop board. Lookup rejects a different
-board, deck, rule set, hole-card count, or street. PLO5/PLO6, lowball, custom
-card/board/action abstraction, and cross-street lifting are not declared as
-supported by this adapter. Suit canonicalization is constrained to suit
+board, deck, rule set, hole-card count, or street. Strength abstraction for
+PLO5/PLO6, lowball abstraction, custom card/board/action abstraction, and
+cross-variant lifting are not declared as supported by this adapter. Suit canonicalization is constrained to suit
 permutations that preserve the exact training board, so it never merges hands
 across different board states.
+
+## Per-hand multi-street mapping
+
+`pe_abstraction_lift_hands()` pairs each supplied private hand's source bucket
+with its target bucket. The source board must be a strict subset of the target
+board, and both models must use the same deck, rules, and private-card count.
+The function rejects hands blocked by either board and writes both output
+arrays only after every hand maps successfully. Identity models also require
+each hand to appear in their trained universe.
+
+This is a deterministic per-hand crosswalk. A source bucket may map to several
+target buckets, so the API does not collapse that split into a single target
+bucket or claim strategy equivalence. Callers retain the exact hands and can
+aggregate or lift strategy values using their own range weights. Models for
+different variants remain incompatible and are rejected.
 
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.
@@ -82,6 +97,6 @@ inconsistent policy metadata. Existing raw
 deck/rules/training provenance is reported as unavailable.
 
 The current port does not estimate peak training memory, implement cross-
-variant lifting, or provide configurable card/board/action abstractions.
-Those lanes remain unsupported and are rejected or absent from the capability
-descriptors.
+variant lifting, aggregate strategy values across split buckets, or provide
+configurable card/board/action abstractions. Those lanes remain unsupported
+and are rejected or absent from the capability descriptors.

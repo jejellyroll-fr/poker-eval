@@ -1136,6 +1136,71 @@ static int abstraction_bucket_of(const pe_abstraction_model_t *model,
     return pe_strength_table_assign_cached(model->strength, ctx, hole, board);
 }
 
+int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
+                              const pe_abstraction_model_t *target,
+                              const EvalContext *ctx,
+                              const mask_t *hands,
+                              size_t hand_count,
+                              int source_street,
+                              int target_street,
+                              uint32_t *out_source_buckets,
+                              uint32_t *out_target_buckets)
+{
+    uint32_t *source_buckets = NULL;
+    uint32_t *target_buckets = NULL;
+    uintptr_t source_begin;
+    uintptr_t target_begin;
+    size_t output_bytes;
+    size_t index;
+    int status = -1;
+
+    if (source == NULL || target == NULL || ctx == NULL || hands == NULL ||
+        hand_count == 0u || hand_count > SIZE_MAX / sizeof(uint32_t) ||
+        out_source_buckets == NULL || out_target_buckets == NULL ||
+        !source->provenance_available || !target->provenance_available ||
+        source->deck_type != target->deck_type || source->rules != target->rules ||
+        source->hole_cards != target->hole_cards ||
+        source->street_mask == target->street_mask ||
+        (source->board & target->board) != source->board ||
+        mask_popcount(target->board) <= mask_popcount(source->board) ||
+        !street_matches_board(source_street, source->board) ||
+        !street_matches_board(target_street, target->board))
+        return -1;
+
+    output_bytes = hand_count * sizeof(uint32_t);
+    source_begin = (uintptr_t)out_source_buckets;
+    target_begin = (uintptr_t)out_target_buckets;
+    if (source_begin > UINTPTR_MAX - output_bytes ||
+        target_begin > UINTPTR_MAX - output_bytes ||
+        (source_begin < target_begin + output_bytes &&
+         target_begin < source_begin + output_bytes))
+        return -1;
+
+    source_buckets = (uint32_t *)malloc(output_bytes);
+    target_buckets = (uint32_t *)malloc(output_bytes);
+    if (source_buckets == NULL || target_buckets == NULL)
+        goto done;
+    for (index = 0u; index < hand_count; ++index)
+    {
+        int source_bucket = abstraction_bucket_of(source, ctx, hands[index],
+                                                  source->board, source_street);
+        int target_bucket = abstraction_bucket_of(target, ctx, hands[index],
+                                                  target->board, target_street);
+        if (source_bucket < 0 || target_bucket < 0)
+            goto done;
+        source_buckets[index] = (uint32_t)source_bucket;
+        target_buckets[index] = (uint32_t)target_bucket;
+    }
+    memcpy(out_source_buckets, source_buckets, output_bytes);
+    memcpy(out_target_buckets, target_buckets, output_bytes);
+    status = 0;
+
+done:
+    free(source_buckets);
+    free(target_buckets);
+    return status;
+}
+
 static uint64_t abstraction_texture_of(const pe_abstraction_model_t *model,
                                        mask_t board,
                                        int street)

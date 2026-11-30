@@ -106,6 +106,22 @@ int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
                                        size_t capacity,
                                        size_t *out_required);
 
+/**
+ * Build a per-hand bucket correspondence from an earlier board to a later
+ * board. Models must share deck, rules and hole-card count; source board must
+ * be a strict subset of target board. Output buffers must be disjoint. Outputs
+ * are committed only on success.
+ */
+int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
+                              const pe_abstraction_model_t *target,
+                              const EvalContext *ctx,
+                              const mask_t *hands,
+                              size_t hand_count,
+                              int source_street,
+                              int target_street,
+                              uint32_t *out_source_buckets,
+                              uint32_t *out_target_buckets);
+
 typedef struct
 {
     const char *name;
