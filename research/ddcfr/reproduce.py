@@ -14,7 +14,6 @@ import time
 EXPECTED_REFERENCE_REVISION = "0e4de9b3015640b3abceb431a9ff45cb18bbcd75"
 EXPECTED_MODEL_SHA256 = "bf365b6f0be9d249b026f12778faab1f2114c9d6d6702e9c4bbf983f1636f93f"
 REFERENCE_HORIZON = 1000
-TAU_VALUES = (1, 2, 5, 10, 20)
 GAMES = ("KuhnPoker", "LeducPoker", "GoofSpiel3", "SmallMatrix")
 
 
@@ -150,7 +149,8 @@ def main():
         start = time.perf_counter()
         env = make_cfr_env(config, REFERENCE_HORIZON, logger=logger)
         observation = env.reset()
-        solver = env.unwrapped.solver
+        base_env = env.unwrapped
+        solver = base_env.solver
         inference_seconds = 0.0
         inference_calls = 0
         while solver.num_iterations < args.iterations:
@@ -160,13 +160,17 @@ def main():
             inference_calls += 1
             remaining = args.iterations - solver.num_iterations
             selected_tau = int(action["tau"])
-            if TAU_VALUES[selected_tau] > remaining:
-                action = dict(action)
-                action["tau"] = max(
-                    index for index, tau in enumerate(TAU_VALUES)
-                    if tau <= remaining
-                )
-            observation, _, done, _ = env.step(action)
+            original_tau = base_env.tau_list[selected_tau]
+            if original_tau > remaining:
+                # Keep this policy decision's coefficients through the cutoff;
+                # only truncate its final duration to the requested prefix.
+                base_env.tau_list[selected_tau] = remaining
+                try:
+                    observation, _, done, _ = env.step(action)
+                finally:
+                    base_env.tau_list[selected_tau] = original_tau
+            else:
+                observation, _, done, _ = env.step(action)
             if done or solver.num_iterations >= args.iterations:
                 break
         elapsed_seconds = time.perf_counter() - start
