@@ -46,8 +46,10 @@ typedef struct pe_dsas_mass_report_t {
  *
  * over opponent hands b,c disjoint from h, each other, and unavailable_cards.
  * `out_joint_mass` has hero_count elements. A zero result is valid (no legal
- * triple). A negative status means invalid input, resource-cap refusal, or
- * a non-finite/negative numerical result; outputs remain untouched on error.
+ * triple); a small negative inclusion-exclusion residue within the
+ * scale-aware floating-point threshold is clamped to zero. A negative status
+ * means invalid input, resource-cap refusal, or a non-finite/materially
+ * negative numerical result; outputs remain untouched on error.
  *
  * Expected time is O(H * (M_B + M * 2^(k+1))), where H is hero_count, M_B is
  * the number of distinct subset masks in opponent B's table, M is the number

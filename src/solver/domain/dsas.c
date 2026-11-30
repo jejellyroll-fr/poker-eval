@@ -330,6 +330,7 @@ int pe_dsas_three_player_compatible_mass(
     {
         uint64_t hero = hero_range[hero_index].card_mask;
         long double total = 0.0L;
+        long double absolute_total = 0.0L;
         long double correction = 0.0L;
         if (hero_range[hero_index].weight == 0.0)
         {
@@ -357,6 +358,7 @@ int pe_dsas_three_player_compatible_mass(
                                 &moment_c_disjoint) != 0)
                 goto cleanup;
             term = moment_b_disjoint * moment_c_disjoint;
+            absolute_total += fabsl(term);
             if (popcount64(subset) & 1u)
                 term = -term;
             adjusted = term - correction;
@@ -365,6 +367,17 @@ int pe_dsas_three_player_compatible_mass(
             total = next;
             if (!isfinite(total))
                 goto cleanup;
+        }
+        if (!isfinite(absolute_total))
+            goto cleanup;
+        if (total < 0.0L)
+        {
+            long double residue_bound =
+                64.0L * LDBL_EPSILON * (1.0L + absolute_total) *
+                (1.0L + (long double)subsets_per_hand);
+            if (total < -residue_bound)
+                goto cleanup;
+            total = 0.0L;
         }
         total *= (long double)hero_range[hero_index].weight;
         if (!isfinite(total) || total < 0.0L || total > (long double)DBL_MAX)
