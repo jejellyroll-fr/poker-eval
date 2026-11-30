@@ -91,8 +91,18 @@ def main() -> int:
         solver_output = run_path(run_dir, spec["solver_output"])
         artifact_path = run_path(run_dir, spec["strategy_artifact"])
         verifier_output = run_path(run_dir, spec["verifier_output"])
-        for path in (solver_output, artifact_path, verifier_output):
+        solver_log = run_dir / "solver.log"
+        verifier_log = run_dir / "verifier.log"
+        run_outputs = (output_path, solver_output, artifact_path, verifier_output,
+                       solver_log, verifier_log)
+        if len(set(run_outputs)) != len(run_outputs):
+            raise ValueError("report, raw outputs, and command logs must use distinct paths")
+        for path in run_outputs:
             path.parent.mkdir(parents=True, exist_ok=True)
+        # A reused run directory must never let a successful no-op producer
+        # inherit evidence from an earlier execution.
+        for path in (output_path, solver_output, artifact_path, verifier_output):
+            path.unlink(missing_ok=True)
         values = {
             "game_manifest": str(manifest_path),
             "solver_output": str(solver_output),
@@ -102,7 +112,7 @@ def main() -> int:
         }
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
-        wall_seconds = run_command(solver_command, spec_path.parent, run_dir / "solver.log", timeout)
+        wall_seconds = run_command(solver_command, spec_path.parent, solver_log, timeout)
         solver_peak = peak_rss_bytes()
         payload = load(solver_output)
         if not isinstance(payload, dict) or not isinstance(payload.get("quality"), dict):
@@ -110,7 +120,7 @@ def main() -> int:
         if not artifact_path.is_file():
             raise ValueError("solver did not write the declared strategy artifact")
         verifier_command = expand_command(spec["verifier_command"], values)
-        run_command(verifier_command, spec_path.parent, run_dir / "verifier.log", timeout)
+        run_command(verifier_command, spec_path.parent, verifier_log, timeout)
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")

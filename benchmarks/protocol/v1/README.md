@@ -54,6 +54,11 @@ python3 benchmarks/protocol/v1/run.py run-spec.json \
   --output build/benchmark/run-1/benchmark.json
 ```
 
+Before each execution, the wrapper removes any prior report and declared raw
+outputs from the run directory. The report, raw outputs, and command logs must
+resolve to distinct paths, so reusing a run directory cannot reuse stale
+evidence or overwrite a hashed strategy artifact.
+
 The wrapper records process wall time and the operating system's child-process
 peak-RSS counter, then hashes the output strategy and verifier report. This
 counter is a process high-water mark, not whole-machine memory; record the
