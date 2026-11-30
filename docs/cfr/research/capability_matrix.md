@@ -7,6 +7,12 @@ for every preset and joins it with the validation status in
 expansion tests does **not** mean its convergence quality has been independently
 validated.
 
+Each preset row also names its execution lane and traversal mode. The execution
+axis inventory lists the actual precision, storage-policy, and compute-backend
+enum values from their public headers/name functions. Each value remains
+marked `not_enumerated` for combinations until the resolver cross-product is
+generated and recorded.
+
 The generator also captures the special HS-PCFR+ schedule assignment and the
 DCFR schedule enums/name mapping. HS-DCFR15/30 appear as custom-axis variants
 with their required nonzero horizon, rather than being confused with named

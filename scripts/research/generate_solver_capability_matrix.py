@@ -23,6 +23,13 @@ TRAVERSALS = {
     "EXTERNAL_SAMPLING": "external-sampling",
     "OUTCOME_SAMPLING": "outcome-sampling",
 }
+TRAVERSAL_LANES = {
+    "FULL_SCALAR": "reference-scalar",
+    "FULL_VECTOR": "full-vector",
+    "CHANCE_VECTOR": "chance-sampled-vector",
+    "EXTERNAL_SAMPLING": "external-sampling",
+    "OUTCOME_SAMPLING": "outcome-sampling",
+}
 
 
 def _enum_tokens(header_path, enum_type, prefix):
@@ -36,7 +43,7 @@ def _enum_tokens(header_path, enum_type, prefix):
         raise ValueError(f"could not find enum {enum_type} in {header_path}")
     body = re.sub(r"/\*.*?\*/|//[^\n]*", "", match.group("body"), flags=re.DOTALL)
     return [token for token in re.findall(r"\b" + re.escape(prefix) + r"([A-Z0-9_]+)", body)
-            if token != "COUNT"]
+            if not token.endswith("COUNT")]
 
 
 def _schedule_name_values(source_path, function_name):
@@ -75,6 +82,42 @@ def _schedule_axes(root):
     return dcfr_names, pcfr_names
 
 
+def _axis_values(root, header_path, enum_type, prefix, source_path, function_name):
+    values = _enum_tokens(root / header_path, enum_type, prefix)
+    source = (root / source_path).read_text(encoding="utf-8")
+    function = re.search(
+        r"const\s+char\s*\*\s*" + re.escape(function_name)
+        + r"\s*\([^)]*\)\s*\{(?P<body>.*?)\n\}",
+        source,
+        re.DOTALL,
+    )
+    if not function:
+        raise ValueError(f"could not find axis name function {function_name}")
+    body = function.group("body")
+    array = re.search(r"names\[\]\s*=\s*\{(?P<items>.*?)\}", body, re.DOTALL)
+    if array:
+        names = re.findall(r'"([^"]+)"', array.group("items"))
+        if len(names) != len(values):
+            raise ValueError(f"enum and name-array lengths differ for {enum_type}")
+        mapping = dict(zip((value.lower() for value in values), names))
+    else:
+        mapping = {}
+        for value, name in re.findall(
+            r"case\s+" + re.escape(prefix) + r"([A-Z0-9_]+)\s*:\s*"
+            r"(?:name\s*=\s*)?\"([^\"]+)\"",
+            body,
+        ):
+            if not value.endswith("COUNT"):
+                mapping[value.lower()] = name
+        if set(mapping) != {value.lower() for value in values}:
+            raise ValueError(f"enum and switch-name mapping differ for {enum_type}")
+    return [
+        {"enum": prefix + value, "name": mapping[value.lower()],
+         "combination_coverage": "not_enumerated"}
+        for value in values
+    ]
+
+
 def generate(registry_path, metadata_path, root):
     source = registry_path.read_text(encoding="utf-8")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -105,11 +148,14 @@ def generate(registry_path, metadata_path, root):
         traversal = row["traversal"]
         if traversal not in TRAVERSALS:
             raise ValueError(f"preset {name!r} uses unknown traversal {traversal!r}")
+        if traversal not in TRAVERSAL_LANES:
+            raise ValueError(f"preset {name!r} has no lane classification")
         rows.append({
             "name": name,
             "registry_enum": row["enum"],
             "status": row_metadata["implementation"],
             "experimental_in_registry": row["experimental"] == "1",
+            "lane": TRAVERSAL_LANES[traversal],
             "registered_algorithm_tuple": {
                 "traversal": TRAVERSALS[traversal],
                 "regret": row["regret"].lower().replace("_", "-"),
@@ -130,6 +176,20 @@ def generate(registry_path, metadata_path, root):
             f"preset metadata drift: missing={missing_metadata}, stale={stale_metadata}"
         )
     dcfr_names, pcfr_names = _schedule_axes(root)
+    execution_axes = {
+        "precision": _axis_values(
+            root, "include/poker_eval/solver/pe_solver_config.h",
+            "pe_precision_mode_t", "PE_PREC_", "src/solver/domain/registry.c",
+            "pe_precision_name"),
+        "storage_policy": _axis_values(
+            root, "include/poker_eval/solver/pe_storage_policy.h",
+            "pe_storage_policy_t", "PE_STORAGE_", "src/solver/domain/storage_policy.c",
+            "pe_storage_policy_name"),
+        "compute_backend": _axis_values(
+            root, "include/poker_eval/solver/pe_solver_config.h",
+            "pe_compute_kind_t", "PE_COMPUTE_", "src/solver/domain/registry.c",
+            "pe_compute_kind_name"),
+    }
     dcfr_variants = [
         {
             "name": f"hs-dcfr-{schedule[2:]}",
@@ -155,6 +215,7 @@ def generate(registry_path, metadata_path, root):
             "dcfr": [{"name": name, "enum": value} for name, value in dcfr_names.items()],
             "pcfr": [{"name": name, "enum": value} for name, value in pcfr_names.items()],
         },
+        "execution_axes": execution_axes,
         "non_preset_variants": dcfr_variants,
         "research_only_methods": metadata["research_only_methods"],
         "coverage_tests": metadata["coverage_tests"],
