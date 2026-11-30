@@ -356,11 +356,6 @@ int main(int argc, char **argv)
             opp_n, dead, pot, (unsigned)hole_cards, &sweep, mass, &path);
         if (st != PE_SOLVER_OK)
         {
-            if (st == PE_SOLVER_ERR_INVALID_CONFIG)
-            {
-                skipped++;
-                continue;
-            }
             fprintf(stderr, "\niter %lu: wide_mass returned %d\n",
                     iter, (int)st);
             dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
