@@ -278,15 +278,17 @@ pe_solver_status_t pe_showdown_delta_create(
         pe_showdown_delta_destroy(state);
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
     }
-    memcpy(state->hero_masks, hero_masks, hero_count * sizeof(mask_t));
-    memcpy(state->hero_strength, hero_strength,
-           hero_count * sizeof(int64_t));
-    memcpy(state->opponent_masks, opponent_masks,
-           opponent_count * sizeof(mask_t));
-    memcpy(state->opponent_strength, opponent_strength,
-           opponent_count * sizeof(int64_t));
-    memcpy(state->opponent_reach, opponent_reach,
-           opponent_count * sizeof(double));
+    for (size_t index = 0u; index < hero_count; ++index)
+    {
+        state->hero_masks[index] = hero_masks[index];
+        state->hero_strength[index] = hero_strength[index];
+    }
+    for (size_t index = 0u; index < opponent_count; ++index)
+    {
+        state->opponent_masks[index] = opponent_masks[index];
+        state->opponent_strength[index] = opponent_strength[index];
+        state->opponent_reach[index] = opponent_reach[index];
+    }
     status = rebuild_outputs(state, state->opponent_reach, state->share,
                              state->mass);
     if (status != PE_SOLVER_OK)
@@ -392,21 +394,25 @@ pe_solver_status_t pe_showdown_delta_update(
             free(next_share);
             return status;
         }
-        memcpy(state->share, next_share, state->hero_count * sizeof(double));
-        memcpy(state->mass, next_mass, state->hero_count * sizeof(double));
-        memcpy(state->opponent_reach, new_opponent_reach,
-               state->opponent_count * sizeof(double));
+        for (hero = 0u; hero < state->hero_count; ++hero)
+        {
+            state->share[hero] = next_share[hero];
+            state->mass[hero] = next_mass[hero];
+        }
+        for (index = 0u; index < state->opponent_count; ++index)
+            state->opponent_reach[index] = new_opponent_reach[index];
         reset_error_bounds(state, state->opponent_reach);
         ++state->metrics.rebuild_count;
     }
     else
     {
-        memcpy(next_share, state->share, state->hero_count * sizeof(double));
-        memcpy(next_mass, state->mass, state->hero_count * sizeof(double));
-        memcpy(next_share_error, state->share_error,
-               state->hero_count * sizeof(double));
-        memcpy(next_mass_error, state->mass_error,
-               state->hero_count * sizeof(double));
+        for (hero = 0u; hero < state->hero_count; ++hero)
+        {
+            next_share[hero] = state->share[hero];
+            next_mass[hero] = state->mass[hero];
+            next_share_error[hero] = state->share_error[hero];
+            next_mass_error[hero] = state->mass_error[hero];
+        }
         for (hero = 0u; hero < state->hero_count; ++hero)
         {
             if ((state->hero_masks[hero] & state->dead) != 0u)
@@ -467,14 +473,15 @@ pe_solver_status_t pe_showdown_delta_update(
                     upper_sum(next_share_error[hero], share_error);
             }
         }
-        memcpy(state->share, next_share, state->hero_count * sizeof(double));
-        memcpy(state->mass, next_mass, state->hero_count * sizeof(double));
-        memcpy(state->share_error, next_share_error,
-               state->hero_count * sizeof(double));
-        memcpy(state->mass_error, next_mass_error,
-               state->hero_count * sizeof(double));
-        memcpy(state->opponent_reach, new_opponent_reach,
-               state->opponent_count * sizeof(double));
+        for (hero = 0u; hero < state->hero_count; ++hero)
+        {
+            state->share[hero] = next_share[hero];
+            state->mass[hero] = next_mass[hero];
+            state->share_error[hero] = next_share_error[hero];
+            state->mass_error[hero] = next_mass_error[hero];
+        }
+        for (index = 0u; index < state->opponent_count; ++index)
+            state->opponent_reach[index] = new_opponent_reach[index];
     }
     ++state->metrics.update_count;
     state->metrics.changed_opponents_last_update = total_changed_count;
