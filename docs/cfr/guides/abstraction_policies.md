@@ -20,15 +20,17 @@ implemented, and whether it is lossy.
 | `STRENGTH_TEXTURE` | Yes | Existing EHS/EHS2 strength buckets plus the selected board texture filter. |
 | `NONE` | Yes | Exact identity buckets for the supplied, complete hand universe. Hands are sorted by mask; an unlisted hand is rejected. |
 | `STRENGTH_EHS_EHS2` | Yes | Existing EHS/EHS2 strength buckets, with no texture component. |
-| `LOSSLESS_SUIT` | No | Reserved ID. Training and loading reject it until a lossless mapping is implemented. |
+| `LOSSLESS_SUIT` | Yes | Exact suit-orbit buckets under permutations that leave the training board unchanged. It preserves the board context and is marked lossless. |
 
-Strength policies currently accept the standard deck with high-hand rules,
-two or four hole cards, and flop, turn, or river boards. The identity policy
-accepts valid card masks in a deck declared by the evaluation context. All
+Strength and lossless suit policies currently accept the standard deck with
+high-hand rules, two or four hole cards, and flop, turn, or river boards. The
+identity policy accepts valid card masks in a deck declared by the evaluation context. All
 policies are trained for one exact postflop board. Lookup rejects a different
 board, deck, rule set, hole-card count, or street. PLO5/PLO6, lowball, custom
 card/board/action abstraction, and cross-street lifting are not declared as
-supported by this adapter.
+supported by this adapter. Suit canonicalization is constrained to suit
+permutations that preserve the exact training board, so it never merges hands
+across different board states.
 
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.
@@ -37,12 +39,12 @@ not select or replace a solver abstraction policy.
 
 `pe_abstraction_model_info()` reports the schema version, stable policy ID,
 deck and rules, training board and hand count, bucket count, street mask,
-texture filter, policy lossiness, provenance availability, and a deterministic
+texture filter, training seed, policy lossiness, provenance availability, and a deterministic
 FNV-1a 64-bit model fingerprint. The fingerprint identifies the selected
 policy, training parameters, board/rules/deck, and training hand masks; it is
 not a cryptographic signature.
 
-New saves use the `PEABS001` versioned container. It records the policy and
+New saves use the version 2 `PEABS001` container. It records the policy and
 training context and checks the serialized engine payload plus identity map
 for accidental corruption before loading. Versioned loads reject unknown or
 unimplemented policy IDs and inconsistent policy metadata. Existing raw

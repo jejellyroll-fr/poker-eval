@@ -6,6 +6,7 @@
  */
 
 #include <poker_eval/solver/pe_abstraction.h>
+#include <poker_eval/engine/solvers/cfr/cfr_core.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -22,7 +23,7 @@
 #endif
 
 #define PE_ABSTRACTION_SCHEMA_VERSION 1u
-#define PE_ABSTRACTION_FILE_VERSION 1u
+#define PE_ABSTRACTION_FILE_VERSION 2u
 #define PE_ABSTRACTION_FILE_MAGIC "PEABS001"
 #define PE_ABSTRACTION_MAX_FILE_BYTES (256u * 1024u * 1024u)
 #define PE_FNV64_OFFSET 0xcbf29ce484222325ULL
@@ -40,6 +41,7 @@ struct pe_abstraction_model_t
     uint32_t training_hand_count;
     uint32_t bucket_count;
     uint32_t street_mask;
+    uint32_t seed;
     uint64_t fingerprint;
     mask_t *identity_hands;
     size_t identity_hand_count;
@@ -54,7 +56,7 @@ static const pe_abstraction_policy_descriptor_t g_policies[] = {
     {PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2, "strength_ehs_ehs2", 1u,
      PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 1},
     {PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, "lossless_suit_canonicalization", 1u,
-     PE_ABSTRACTION_STREET_POSTFLOP, UINT32_MAX, 0, 0}
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 0}
 };
 
 const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
@@ -121,6 +123,7 @@ static uint64_t model_fingerprint(const pe_abstraction_model_t *model,
     for (index = 0u; index < hand_count; ++index)
         hash = fnv1a_u64(hash, (uint64_t)hands[index]);
     hash = fnv1a_u32(hash, model->bucket_count);
+    hash = fnv1a_u32(hash, model->training_hand_count);
     return hash;
 }
 
@@ -129,6 +132,72 @@ static int compare_masks(const void *left, const void *right)
     mask_t a = *(const mask_t *)left;
     mask_t b = *(const mask_t *)right;
     return a < b ? -1 : (a > b ? 1 : 0);
+}
+
+static mask_t permute_suits(mask_t cards, const int permutation[4])
+{
+    mask_t result = 0u;
+    int card;
+    for (card = 0; card < 52; ++card)
+        if ((cards & ((mask_t)1u << card)) != 0u)
+            result |= (mask_t)1u << (card % 13 + 13 * permutation[card / 13]);
+    return result;
+}
+
+static int next_suit_permutation(int permutation[4])
+{
+    int pivot = 2;
+    int successor;
+    int left;
+    int right;
+    while (pivot >= 0 && permutation[pivot] >= permutation[pivot + 1])
+        --pivot;
+    if (pivot < 0)
+        return 0;
+    successor = 3;
+    while (permutation[successor] <= permutation[pivot])
+        --successor;
+    {
+        int temporary = permutation[pivot];
+        permutation[pivot] = permutation[successor];
+        permutation[successor] = temporary;
+    }
+    left = pivot + 1;
+    right = 3;
+    while (left < right)
+    {
+        int temporary = permutation[left];
+        permutation[left++] = permutation[right];
+        permutation[right--] = temporary;
+    }
+    return 1;
+}
+
+static mask_t canonicalize_suit_hand(mask_t board, mask_t hand)
+{
+    int permutation[4] = {0, 1, 2, 3};
+    mask_t canonical = hand;
+    do
+    {
+        if (permute_suits(board, permutation) == board)
+        {
+            mask_t candidate = permute_suits(hand, permutation);
+            if (candidate < canonical)
+                canonical = candidate;
+        }
+    } while (next_suit_permutation(permutation));
+    return canonical;
+}
+
+static size_t unique_sorted_masks(mask_t *masks, size_t count)
+{
+    size_t input;
+    size_t output = 0u;
+    qsort(masks, count, sizeof(mask_t), compare_masks);
+    for (input = 0u; input < count; ++input)
+        if (output == 0u || masks[input] != masks[output - 1u])
+            masks[output++] = masks[input];
+    return output;
 }
 
 static int postflop_street_mask(mask_t board)
@@ -231,8 +300,13 @@ static int abstraction_train(pe_abstraction_model_t **out,
     model->training_hand_count = (uint32_t)hand_count;
     model->street_mask = (uint32_t)postflop_street_mask(board);
     model->provenance_available = 1;
+    model->seed = options.seed;
+    if (policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+        model->seed = 0u;
 
-    if (policy_id == PE_ABSTRACTION_POLICY_NONE)
+    if (policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
     {
         int card_count = mask_popcount(hands[0]);
         if (hand_count > (size_t)INT_MAX || card_count < 1 || card_count > 6)
@@ -241,19 +315,27 @@ static int abstraction_train(pe_abstraction_model_t **out,
         if (model->identity_hands == NULL)
             goto fail;
         memcpy(model->identity_hands, hands, hand_count * sizeof(mask_t));
-        qsort(model->identity_hands, hand_count, sizeof(mask_t), compare_masks);
         for (index = 0u; index < hand_count; ++index)
         {
-            if (mask_popcount(model->identity_hands[index]) != card_count ||
-                !eval_context_validate_mask(ctx, model->identity_hands[index]) ||
-                (model->identity_hands[index] & board) != 0u ||
-                (index > 0u && model->identity_hands[index] ==
-                                    model->identity_hands[index - 1u]))
+            if (mask_popcount(hands[index]) != card_count ||
+                !eval_context_validate_mask(ctx, hands[index]) ||
+                (hands[index] & board) != 0u)
                 goto fail;
+            if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+                model->identity_hands[index] = canonicalize_suit_hand(board, hands[index]);
         }
+        if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
+            (eval_config->deck_type != EVAL_DECK_STANDARD ||
+             eval_config->rules != EVAL_RULES_HIGH ||
+             (card_count != 2 && card_count != 4)))
+            goto fail;
+        model->identity_hand_count = unique_sorted_masks(model->identity_hands,
+                                                         hand_count);
+        if (policy_id == PE_ABSTRACTION_POLICY_NONE &&
+            model->identity_hand_count != hand_count)
+            goto fail;
         model->hole_cards = card_count;
-        model->identity_hand_count = hand_count;
-        model->bucket_count = (uint32_t)hand_count;
+        model->bucket_count = (uint32_t)model->identity_hand_count;
     }
     else
     {
@@ -274,10 +356,17 @@ static int abstraction_train(pe_abstraction_model_t **out,
             goto fail;
     }
 
+    if (policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+        memset(&options, 0, sizeof(options));
     model->fingerprint = model_fingerprint(
         model, &options,
-        policy_id == PE_ABSTRACTION_POLICY_NONE ? model->identity_hands : hands,
-        hand_count);
+        (policy_id == PE_ABSTRACTION_POLICY_NONE ||
+         policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+            ? model->identity_hands : hands,
+        (policy_id == PE_ABSTRACTION_POLICY_NONE ||
+         policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+            ? model->identity_hand_count : hand_count);
     *out = model;
     return 0;
 
@@ -419,6 +508,7 @@ static int abstraction_save(const pe_abstraction_model_t *model,
         write_u32(target, (uint32_t)model->deck_type) != 0 ||
         write_u32(target, (uint32_t)model->rules) != 0 ||
         write_u32(target, (uint32_t)model->hole_cards) != 0 ||
+        write_u32(target, model->seed) != 0 ||
         write_u32(target, model->training_hand_count) != 0 ||
         write_u32(target, (uint32_t)model->identity_hand_count) != 0 ||
         write_u32(target, model->bucket_count) != 0 ||
@@ -481,7 +571,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     FILE *stream = NULL;
     pe_abstraction_model_t *model = NULL;
     char magic[8];
-    uint32_t version, policy_id, filter, deck, rules, hole_cards;
+    uint32_t version, policy_id, filter, deck, rules, hole_cards, seed;
     uint32_t training_count, identity_count, bucket_count;
     uint64_t board, fingerprint, payload_size, payload_hash;
     uint64_t measured_hash = PE_FNV64_OFFSET;
@@ -501,6 +591,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
         read_u32(stream, &deck) != 0 || deck >= EVAL_DECK_MAX ||
         read_u32(stream, &rules) != 0 || rules >= EVAL_RULES_MAX ||
         read_u32(stream, &hole_cards) != 0 || hole_cards == 0u || hole_cards > 6u ||
+        read_u32(stream, &seed) != 0 ||
         read_u32(stream, &training_count) != 0 || training_count == 0u ||
         read_u32(stream, &identity_count) != 0 || identity_count > training_count ||
         identity_count > PE_ABSTRACTION_MAX_FILE_BYTES / sizeof(uint64_t) ||
@@ -525,6 +616,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     model->deck_type = (eval_deck_type_t)deck;
     model->rules = (eval_rules_t)rules;
     model->hole_cards = (int)hole_cards;
+    model->seed = seed;
     model->training_hand_count = training_count;
     model->identity_hand_count = identity_count;
     model->bucket_count = bucket_count;
@@ -553,20 +645,35 @@ static pe_abstraction_model_t *load_versioned(const char *path)
     }
     if ((model->policy_id == PE_ABSTRACTION_POLICY_NONE &&
          (identity_count != training_count || payload_size != 0u || bucket_count != identity_count)) ||
+        (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
+         (identity_count == 0u || payload_size != 0u || bucket_count != identity_count)) ||
         (model->policy_id != PE_ABSTRACTION_POLICY_NONE &&
+         model->policy_id != PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
          (identity_count != 0u || payload_size == 0u)) ||
         ((model->policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 ||
-          model->policy_id == PE_ABSTRACTION_POLICY_NONE) &&
+          model->policy_id == PE_ABSTRACTION_POLICY_NONE ||
+          model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) &&
          model->texture_filter != PE_TEXTURE_FILTER_NONE))
         goto fail;
-    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE)
+    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
     {
-        int index_hole_cards = mask_popcount(model->identity_hands[0]);
-        if (index_hole_cards != (int)hole_cards)
+        int index_hole_cards;
+        if (identity_count == 0u)
+            goto fail;
+        index_hole_cards = mask_popcount(model->identity_hands[0]);
+        if (index_hole_cards != (int)hole_cards ||
+            (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
+             (model->deck_type != EVAL_DECK_STANDARD ||
+              model->rules != EVAL_RULES_HIGH ||
+              (hole_cards != 2u && hole_cards != 4u))))
             goto fail;
         for (index = 0u; index < identity_count; ++index)
             if (mask_popcount(model->identity_hands[index]) != index_hole_cards ||
-                (model->identity_hands[index] & model->board) != 0u)
+                (model->identity_hands[index] & model->board) != 0u ||
+                (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
+                 canonicalize_suit_hand(model->board, model->identity_hands[index]) !=
+                     model->identity_hands[index]))
                 goto fail;
     }
     else if (model->deck_type != EVAL_DECK_STANDARD ||
@@ -694,6 +801,7 @@ int pe_abstraction_model_info(const pe_abstraction_model_t *model,
     out_info->street_mask = model->street_mask;
     out_info->texture_filter = (uint32_t)model->texture_filter;
     out_info->fingerprint_fnv1a64 = model->fingerprint;
+    out_info->seed = model->seed;
     out_info->lossy = descriptor->lossy;
     out_info->provenance_available = model->provenance_available;
     return 0;
@@ -721,8 +829,11 @@ static int abstraction_bucket_of(const pe_abstraction_model_t *model,
         (model->provenance_available &&
          postflop_street_mask(board) != (int)model->street_mask))
         return -1;
-    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE)
+    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
     {
+        if (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+            hole = canonicalize_suit_hand(board, hole);
         high = model->identity_hand_count;
         while (low < high)
         {
@@ -746,6 +857,8 @@ static uint64_t abstraction_texture_of(const pe_abstraction_model_t *model,
                                        int street)
 {
     if (model == NULL || model->policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        model->policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 ||
+        model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT ||
         !street_matches_board(street, board))
         return 0u;
     return pe_board_texture_id(board, model->texture_filter);

@@ -76,6 +76,7 @@ typedef struct
     uint32_t street_mask;
     uint32_t texture_filter;
     uint64_t fingerprint_fnv1a64;
+    uint32_t seed;
     int lossy;
     int provenance_available;
 } pe_abstraction_model_info_t;

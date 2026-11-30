@@ -35,7 +35,7 @@ can jump directly to the topic you need.
 | Counterexample-Guided Abstraction Refinement | original-game witness conflict, impact/cost ranking, and deterministic two-medoid bucket split (issue #359) | experimental domain proposal; no abstraction-error certificate — see `cgar.md` |
 | Subgame Re-solving | CFR-D gadget re-solving from a blueprint (FEAT-05): value constraints, API, 2-player | ✅ |
 
-| Versioned Abstraction Policies | Stable policy IDs, declared capabilities, identity/no-abstraction and strength presets, model provenance, versioned artifacts and explicit unsupported lanes (issue #349) | ✅ — see `abstraction_policies.md` |
+| Versioned Abstraction Policies | Stable policy IDs, declared capabilities, identity, lossless suit and strength presets, model provenance, versioned artifacts and explicit unsupported lanes (issue #349) | ✅ — see `abstraction_policies.md` |
 
 ## CLI helpers
 
