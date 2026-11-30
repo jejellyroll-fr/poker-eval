@@ -134,9 +134,10 @@ class SequenceFormOracle:
         payoff = self._payoff_matrix()
         n0, n1 = payoff.shape
 
-        # min e1'u subject to A'x - E1'u <= 0, E0x=b0, x>=0, u free.
-        c0 = np.concatenate((np.zeros(n0), b1))
-        aub0 = np.hstack((payoff.T, -e1.T.toarray()))
+        # max e1'u subject to E1'u - A'x <= 0, E0x=b0, x>=0, u free.
+        # This is player 0's maximin: its sequence plan maximizes its own payoff.
+        c0 = np.concatenate((np.zeros(n0), -b1))
+        aub0 = np.hstack((-payoff.T, e1.T.toarray()))
         aeq0 = np.hstack((e0.toarray(), np.zeros((e0.shape[0], e1.shape[0]))))
         result0 = linprog(c0, A_ub=aub0, b_ub=np.zeros(n1), A_eq=aeq0, b_eq=b0,
                           bounds=[(0.0, None)] * n0 + [(None, None)] * e1.shape[0],
@@ -145,9 +146,10 @@ class SequenceFormOracle:
             raise RuntimeError("player-0 sequence-form LP failed: " + result0.message)
         x = result0.x[:n0]
 
-        # max e0'v subject to E0'v <= Ay, E1y=b1, y>=0.
-        c1 = np.concatenate((-b0, np.zeros(n1)))
-        aub1 = np.hstack((e0.T.toarray(), -payoff))
+        # min e0'v subject to Ay - E0'v <= 0, E1y=b1, y>=0.
+        # This is player 1's dual minimization of player 0's payoff.
+        c1 = np.concatenate((b0, np.zeros(n1)))
+        aub1 = np.hstack((-e0.T.toarray(), payoff))
         aeq1 = np.hstack((np.zeros((e1.shape[0], e0.shape[0])), e1.toarray()))
         result1 = linprog(c1, A_ub=aub1, b_ub=np.zeros(n0), A_eq=aeq1, b_eq=b1,
                           bounds=[(None, None)] * e0.shape[0] + [(0.0, None)] * n1,
@@ -164,7 +166,7 @@ class SequenceFormOracle:
         report = {
             "algorithm": "sequence_form_saddle_lp",
             "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS LP",
-            "game": self.game.short_name(),
+            "game": game_type.short_name,
             "scope": "finite two-player sequential zero-sum perfect-recall game",
             "value_player_0": value0,
             "value_player_1_lp": value1,
@@ -224,6 +226,12 @@ class _ProfilePolicy(policy.Policy):
         return self.strategies[player][info_state]
 
 
+def _json_default(value):
+    if isinstance(value, np.generic):
+        return value.item()
+    raise TypeError("unsupported JSON value: " + type(value).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", default="kuhn_poker")
@@ -241,10 +249,10 @@ def main():
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2, sort_keys=True)
+        json.dump(report, stream, indent=2, sort_keys=True, default=_json_default)
         stream.write("\n")
     print(json.dumps({key: value for key, value in report.items() if key != "policy"},
-                     sort_keys=True))
+                     sort_keys=True, default=_json_default))
 
 
 if __name__ == "__main__":
