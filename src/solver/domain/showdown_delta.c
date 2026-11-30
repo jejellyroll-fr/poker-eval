@@ -204,6 +204,7 @@ pe_solver_status_t pe_showdown_delta_create(
     pe_showdown_delta_config_t defaults;
     pe_showdown_delta_t *state;
     pe_solver_status_t status;
+    size_t wide_workspace_bytes;
     double fraction;
     size_t resident_bytes = sizeof(*state);
     size_t transient_bytes = 0u;
@@ -240,6 +241,14 @@ pe_solver_status_t pe_showdown_delta_create(
         add_array_bytes(&transient_bytes, opponent_count,
                         sizeof(double) + sizeof(size_t)) != 0)
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    status = pe_showdown_wide_workspace_bytes(hero_count, opponent_count,
+                                              hole_cards,
+                                              &wide_workspace_bytes);
+    if (status != PE_SOLVER_OK)
+        return status;
+    if (wide_workspace_bytes > SIZE_MAX - transient_bytes)
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    transient_bytes += wide_workspace_bytes;
 
     state = (pe_showdown_delta_t *)calloc(1u, sizeof(*state));
     if (!state)
@@ -304,6 +313,9 @@ pe_solver_status_t pe_showdown_delta_update(
     double *delta = NULL;
     size_t *changed_indices = NULL;
     size_t changed_count = 0u;
+    size_t total_changed_count;
+    size_t update_transient_bytes = 0u;
+    size_t wide_workspace_bytes = 0u;
     size_t index;
     size_t hero;
     uint64_t compatible_pairs = 0u;
@@ -319,8 +331,27 @@ pe_solver_status_t pe_showdown_delta_update(
             new_opponent_reach[index] < state->opponent_reach[index])
             ++changed_count;
     }
+    total_changed_count = changed_count;
     rebuild = (double)changed_count / (double)state->opponent_count >
               state->max_incremental_fraction;
+    if (add_array_bytes(&update_transient_bytes, state->hero_count,
+                        4u * sizeof(double)) != 0 ||
+        add_array_bytes(&update_transient_bytes, state->opponent_count,
+                        sizeof(double)) != 0 ||
+        (!rebuild && add_array_bytes(&update_transient_bytes, changed_count,
+                                     sizeof(size_t)) != 0))
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    if (rebuild)
+    {
+        pe_solver_status_t workspace_status = pe_showdown_wide_workspace_bytes(
+            state->hero_count, state->opponent_count, state->hole_cards,
+            &wide_workspace_bytes);
+        if (workspace_status != PE_SOLVER_OK)
+            return workspace_status;
+        if (wide_workspace_bytes > SIZE_MAX - update_transient_bytes)
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        update_transient_bytes += wide_workspace_bytes;
+    }
     next_share = (double *)malloc(state->hero_count * sizeof(double));
     next_mass = (double *)malloc(state->hero_count * sizeof(double));
     next_share_error = (double *)malloc(state->hero_count * sizeof(double));
@@ -446,11 +477,13 @@ pe_solver_status_t pe_showdown_delta_update(
                state->opponent_count * sizeof(double));
     }
     ++state->metrics.update_count;
-    state->metrics.changed_opponents_last_update = changed_count;
+    state->metrics.changed_opponents_last_update = total_changed_count;
     state->metrics.compatible_pairs_last_update = compatible_pairs;
     state->metrics.rebuilt_last_update = rebuild;
     state->metrics.changed_fraction_last_update =
-        (double)changed_count / (double)state->opponent_count;
+        (double)total_changed_count / (double)state->opponent_count;
+    if (update_transient_bytes > state->metrics.peak_transient_bytes)
+        state->metrics.peak_transient_bytes = update_transient_bytes;
     refresh_error_metrics(state);
     free(changed_indices);
     free(delta);

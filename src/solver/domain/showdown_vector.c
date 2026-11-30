@@ -402,6 +402,57 @@ static size_t sweep_table_hint(size_t entries, unsigned hole_cards)
                : hint;
 }
 
+static size_t sweep_table_capacity(size_t entries, unsigned hole_cards)
+{
+    size_t target = sweep_table_hint(entries, hole_cards) * 2u;
+    size_t capacity = 16u;
+
+    while (capacity < target && capacity < PE_SHOWDOWN_MAX_TABLE_CAPACITY)
+        capacity <<= 1u;
+    return capacity;
+}
+
+static int add_workspace_bytes(size_t *total, size_t count, size_t item_size)
+{
+    size_t bytes;
+
+    if (count != 0u && item_size > SIZE_MAX / count)
+        return -1;
+    bytes = count * item_size;
+    if (bytes > SIZE_MAX - *total)
+        return -1;
+    *total += bytes;
+    return 0;
+}
+
+pe_solver_status_t pe_showdown_wide_workspace_bytes(size_t hero_n,
+                                                    size_t opp_n,
+                                                    unsigned hole_cards,
+                                                    size_t *out_bytes)
+{
+    size_t bytes = 0u;
+    size_t table_capacity;
+
+    if (!out_bytes)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    *out_bytes = 0u;
+    if (hero_n == 0u || opp_n == 0u || hole_cards < 4u ||
+        hole_cards > PE_SHOWDOWN_MAX_HOLE_CARDS ||
+        !sweep_table_fits(hero_n, hole_cards) ||
+        !sweep_table_fits(opp_n, hole_cards))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+
+    table_capacity = sweep_table_capacity(opp_n, hole_cards);
+    if (add_workspace_bytes(&bytes, opp_n, sizeof(showdown_entry_t)) != 0 ||
+        add_workspace_bytes(&bytes, hero_n, sizeof(sweep_hero_t)) != 0 ||
+        add_workspace_bytes(&bytes, hero_n, 2u * sizeof(double)) != 0 ||
+        add_workspace_bytes(&bytes, 2u * table_capacity,
+                            sizeof(sweep_slot_t)) != 0)
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    *out_bytes = bytes;
+    return PE_SOLVER_OK;
+}
+
 /* `entries` holds the opponents sorted by strength.  `hole_cards` is the width
    every hand in the sweep shares; the masks are not asked for it here. */
 static pe_solver_status_t showdown_wide_sweep(const showdown_entry_t *entries,
