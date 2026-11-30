@@ -304,6 +304,44 @@ static int postflop_street_mask(mask_t board)
     }
 }
 
+/* eval_context_validate_mask() validates evaluator inputs and therefore
+ * requires at least five cards. An abstraction hand can be smaller: validate
+ * its actual cards by adding deck-valid padding cards only for that generic
+ * subset check. */
+static int abstraction_cards_valid(const EvalContext *ctx, mask_t hole,
+                                   mask_t board)
+{
+    mask_t cards;
+    int count;
+    int card;
+
+    if (ctx == NULL || (hole & board) != 0u)
+        return 0;
+    cards = hole | board;
+    count = mask_popcount(cards);
+    if (eval_context_validate_mask(ctx, cards))
+        return 1;
+    while (count < 5)
+    {
+        int padded = 0;
+        for (card = 0; card < (int)(sizeof(mask_t) * CHAR_BIT); ++card)
+        {
+            mask_t bit = (mask_t)1 << card;
+            if ((cards & bit) == 0u &&
+                eval_context_validate_mask(ctx, cards | bit))
+            {
+                cards |= bit;
+                ++count;
+                padded = 1;
+                break;
+            }
+        }
+        if (!padded)
+            return 0;
+    }
+    return 1;
+}
+
 static int street_matches_board(int street, mask_t board)
 {
     int expected = postflop_street_mask(board);
@@ -422,8 +460,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         for (index = 0u; index < hand_count; ++index)
         {
             if (mask_popcount(hands[index]) != card_count ||
-                !eval_context_validate_mask(ctx, hands[index] | board) ||
-                (hands[index] & board) != 0u)
+                !abstraction_cards_valid(ctx, hands[index], board))
                 goto fail;
             if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
                 model->identity_hands[index] = canonicalize_suit_hand(board, hands[index]);
@@ -461,8 +498,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         for (index = 0u; index < hand_count; ++index)
         {
             if (mask_popcount(hands[index]) != options.hole_cards ||
-                !eval_context_validate_mask(ctx, hands[index] | board) ||
-                (hands[index] & board) != 0u)
+                !abstraction_cards_valid(ctx, hands[index], board))
                 goto fail;
         }
         model->hole_cards = options.hole_cards;
@@ -1132,8 +1168,7 @@ static int abstraction_bucket_of(const pe_abstraction_model_t *model,
         (model->provenance_available &&
          (config->deck_type != model->deck_type || config->rules != model->rules)) ||
         (model->hole_cards > 0 && mask_popcount(hole) != model->hole_cards) ||
-        (hole & board) != 0u ||
-        !eval_context_validate_mask(ctx, hole | board) ||
+        !abstraction_cards_valid(ctx, hole, board) ||
         !street_matches_board(street, board) ||
         (model->provenance_available &&
          postflop_street_mask(board) != (int)model->street_mask))
