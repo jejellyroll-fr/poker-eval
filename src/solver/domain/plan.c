@@ -289,6 +289,11 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
             pe_diag_add(diag, PE_VALID_ERROR,
                         "WOP-CFR requires its explicit preset and quadratic averaging");
     }
+    if (algo->regret == PE_REGRET_VAD &&
+        (algo->preset != PE_PRESET_VAD_CFR ||
+         algo->averaging != PE_AVG_QUADRATIC))
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "VAD-CFR requires its explicit preset and quadratic averaging");
 }
 
 static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
@@ -593,6 +598,7 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     plan.pdcfr_alpha = algo.pdcfr_alpha;
     plan.pdcfr_gamma = algo.pdcfr_gamma;
     plan.wop_warmup_iterations = algo.wop_warmup_iterations;
+    plan.vad_warmup_iterations = algo.vad_warmup_iterations;
     plan.precision = cfg->execution.precision;
     plan.precision_error_budget = cfg->execution.precision_error_budget;
     plan.storage_policy = cfg->execution.storage_policy;
@@ -672,6 +678,17 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
         pe_diag_add(out_diag, PE_VALID_ERROR,
                     "WOP-CFR requires full-vector traversal, regret matching, "
                     "quadratic averaging, no pruning, F64 and cpu_ref adapters");
+    if (algo.regret == PE_REGRET_VAD &&
+        (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
+         algo.policy != PE_POLICY_REGRET_MATCHING ||
+         algo.averaging != PE_AVG_QUADRATIC ||
+         algo.pruning != PE_PRUNE_NONE ||
+         cfg->execution.precision != PE_PREC_F64 ||
+         plan.stages.traversal != PE_COMPUTE_CPU_REF ||
+         plan.stages.update != PE_COMPUTE_CPU_REF))
+        pe_diag_add(out_diag, PE_VALID_ERROR,
+                    "VAD-CFR requires full-vector traversal, regret matching, "
+                    "quadratic averaging, no pruning, F64 and cpu_ref adapters");
 
     /* Requirements come from the resolved stages, not the requested ones: a
        stage that resolved to cpu_ref does not need a GPU capability. */
@@ -745,6 +762,8 @@ uint32_t pe_plan_value_arrays(const pe_execution_plan_t *plan)
         n += 2u;   /* previous policy plus previous instantaneous regret */
     if (plan != NULL && plan->regret == PE_REGRET_WOP)
         n += 1u;   /* current policy needed by the next WOP traversal */
+    if (plan != NULL && plan->regret == PE_REGRET_VAD)
+        n += 2u;   /* current policy plus persisted solver-global EWMA state */
     return n;
 }
 
@@ -941,6 +960,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  PDCFR+ alpha    %.6g\n"
                  "  PDCFR+ gamma    %.6g\n"
                  "  WOP warm-up     %llu\n"
+                 "  VAD warm-up     %llu\n"
                  "  pruning         %s\n"
                  "  precision       %s\n"
                  "  precision budget %.9g\n"
@@ -961,6 +981,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  plan->pdcfr_alpha,
                  plan->pdcfr_gamma,
                  (unsigned long long)plan->wop_warmup_iterations,
+                 (unsigned long long)plan->vad_warmup_iterations,
                  pe_pruning_name(plan->pruning),
                  pe_precision_name(plan->precision),
                  plan->precision_error_budget,

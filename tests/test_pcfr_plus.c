@@ -1,4 +1,5 @@
 #include <poker_eval/solver/pe_regret.h>
+#include <poker_eval/solver/pe_regret_vad.h>
 #include <poker_eval/solver/pe_compute.h>
 #include <poker_eval/solver/pe_persist.h>
 
@@ -153,6 +154,10 @@ int main(void)
         const double wop_delta[] = {1.0, -1.0};
         double wop_proj0;
         double wop_proj1;
+        pe_vad_params_t vad_params;
+        double vad_regret;
+        double vad_policy[2];
+        double vad_weight;
         CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_FIXED, 1000u, 1u,
                                     &gamma) == 0 && gamma == 2.0,
               "fixed PCFR+ gamma must remain 2");
@@ -190,6 +195,28 @@ int main(void)
         wop_proj1 = pow(wop_proj1 > 0.0 ? wop_proj1 : 0.0, 1.5);
         CHECK(fabs(wop_policy[0] - wop_proj0 / (wop_proj0 + wop_proj1)) < 1e-12,
               "WOP-CFR must apply the decaying optimistic nonlinear projection");
+        CHECK(pe_vad_adaptive_params(0u, 1.0, 0.0, &vad_params) == 0 &&
+                  fabs(vad_params.ewma_magnitude - 1.0) < 1e-12 &&
+                  fabs(vad_params.normalized_volatility - 0.5) < 1e-12 &&
+                  fabs(vad_params.discount_positive - 0.5) < 1e-12 &&
+                  fabs(vad_params.discount_negative - 0.5) < 1e-12,
+              "VAD-CFR first-iteration adaptive parameters are incorrect");
+        CHECK(pe_vad_regret_update(0.0, 2.0, &vad_params, &vad_regret) == 0 &&
+                  fabs(vad_regret - 2.2) < 1e-12,
+              "VAD-CFR positive instantaneous regret boost is incorrect");
+        {
+            const double old_regrets[] = {0.0, 0.0};
+            const double deltas[] = {1.0, -1.0};
+            CHECK(pe_vad_policy_vector(old_regrets, deltas, 2u, 0u,
+                                       &vad_params, vad_policy) == 0 &&
+                      vad_policy[0] == 1.0 && vad_policy[1] == 0.0,
+                  "VAD-CFR optimistic nonlinear policy projection is incorrect");
+        }
+        CHECK(pe_vad_average_weight(0u, 1.0, &vad_weight) == 0 &&
+                  fabs(vad_weight - (0.5 * sqrt(1.5))) < 1e-12,
+              "VAD-CFR regret-informed average weight is incorrect");
+        CHECK(pe_vad_adaptive_params(1u, INFINITY, 1.0, &vad_params) != 0,
+              "VAD-CFR must reject non-finite instantaneous regret magnitudes");
     }
 
     /* For combo 0: <m,x> = 0 and [z + <m,x> - m]+ = [0,2].

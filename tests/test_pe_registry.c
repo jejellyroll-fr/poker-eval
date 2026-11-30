@@ -249,6 +249,21 @@ static void test_canonical_presets_resolve(void)
               plan.regret == PE_REGRET_DCFR &&
               plan.averaging == PE_AVG_POWER,
           "dcfr preset did not resolve to its canonical axes");
+
+    cfg = pe_solver_config_default();
+    cfg.algorithm.preset = PE_PRESET_VAD_CFR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "vad-cfr preset was refused");
+    CHECK(plan.traversal == PE_TRAVERSAL_FULL_VECTOR &&
+              plan.regret == PE_REGRET_VAD &&
+              plan.averaging == PE_AVG_QUADRATIC &&
+              plan.stages.update == PE_COMPUTE_CPU_REF &&
+              plan.vad_warmup_iterations == 500u &&
+              pe_plan_value_arrays(&plan) == 4u,
+          "vad-cfr preset did not resolve its experimental CPU F64 lane");
+    cfg.execution.stages.update = PE_COMPUTE_CPU_PAR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "vad-cfr must refuse a non-reference compute adapter");
 }
 
 /* ------------------------------------------------------------------ *
