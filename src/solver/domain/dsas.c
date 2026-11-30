@@ -374,8 +374,8 @@ int pe_dsas_three_player_compatible_mass(
             goto cleanup;
     }
 
-    if (hero_count != 0u)
-        memcpy(out_joint_mass, temporary, hero_count * sizeof(double));
+    for (i = 0u; i < hero_count; ++i)
+        out_joint_mass[i] = temporary[i];
     if (out_report)
     {
         *out_report = report;
