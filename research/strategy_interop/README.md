@@ -46,8 +46,11 @@ and evaluation time.
 ## Scope
 
 This tranche supports neutral OpenSpiel table exports and the committed public
-synthetic Kuhn fixture. The existing Monker reader/view remains the source of
-Monker data; a complete exact-game adapter from Monker trees/ranges into the
-independent original-game evaluator is still required before Monker files can
-receive this certificate. Protected exports and unsupported formats are not
-decoded. The tool adds no production dependency and lives under `research/`.
+synthetic Kuhn fixture. For the existing Monker reader, callers can use
+`pe_monker_strategy_vector_game_init_strict` to attach imported probabilities
+to a caller-supplied vector game and measure it with
+`pe_exploitability_vector`; the strict callback fails on any all-zero archived
+row instead of treating it as imported uniform play. The OpenSpiel CLI does
+not yet translate arbitrary Monker betting trees/ranges into that vector game.
+Protected exports and unsupported formats are not decoded. No production
+dependency is added.

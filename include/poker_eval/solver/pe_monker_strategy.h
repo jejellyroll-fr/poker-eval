@@ -12,11 +12,11 @@
  * because the format rounds each action to a byte independently and a hand's
  * bytes therefore sum to 256 or, once in three thousand times, to 257.
  *
- * What this does not do is measure anything. Turning an imported strategy into
- * an exploitability figure needs the game the tree describes, and a .tree
- * carries no board: format 33487 stores topology, pot-fraction sizings, dead
- * money and starting stacks, and the board is applied when the solve is
- * launched. A showdown terminal cannot be valued without it.
+ * The strategy view itself does not measure quality. Turning an imported
+ * strategy into an exploitability figure needs the game the tree describes,
+ * and a .tree carries no board: format 33487 stores topology, pot-fraction
+ * sizings, dead money and starting stacks, and the board is applied when the
+ * solve is launched. A showdown terminal cannot be valued without it.
  */
 
 #ifndef POKER_EVAL_PE_MONKER_STRATEGY_H
@@ -99,6 +99,24 @@ pe_monker_status_t pe_monker_strategy_probs(
  * valid while `adapter` and those inputs remain alive.
  */
 pe_monker_status_t pe_monker_strategy_vector_game_init(
+    pe_monker_strategy_game_t *adapter,
+    const pe_vector_game_t *base,
+    const pe_monker_strategy_t *strategy,
+    pe_monker_combo_decoder_fn decode_combo,
+    void *decode_user);
+
+/**
+ * Initialize the same borrowed vector-game view in fail-closed mode.
+ *
+ * Unlike the compatibility initializer above, this adapter returns a
+ * strategy callback error when any queried combo/node row was not specified
+ * in the archive. This is required for imported-strategy certification:
+ * `pe_monker_strategy_probs` still exposes its documented uniform fallback,
+ * but the certification path must not mistake that fallback for imported
+ * data. Use `pe_exploitability_vector` (or a best-response API) on the
+ * returned game to obtain the independent measurement.
+ */
+pe_monker_status_t pe_monker_strategy_vector_game_init_strict(
     pe_monker_strategy_game_t *adapter,
     const pe_vector_game_t *base,
     const pe_monker_strategy_t *strategy,
