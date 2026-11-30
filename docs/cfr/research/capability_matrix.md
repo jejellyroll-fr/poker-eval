@@ -62,3 +62,6 @@ resolver matrix under `PE_CAP_ALL`; the matrix is not a parity or quality
 certificate. The optional #346 evaluator requires a complete explicit
 information-set/action mapping and reports original-game NashConv beside the
 abstract game's value; the difference is a diagnostic, not a rigorous bound.
+The optional #347 strategy bundle importer adds exact game-tree and row-stream
+hashing for neutral OpenSpiel exports; Monker-to-original-game certification
+is still unsupported until that adapter is complete.
