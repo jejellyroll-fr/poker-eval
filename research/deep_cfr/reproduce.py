@@ -143,7 +143,7 @@ def main():
     report = {
         "algorithm": "deep_cfr",
         "reference": "OpenSpiel v1.2 (Apache-2.0)",
-        "game": game.short_name(),
+        "game": game_type.short_name,
         "fixture": fixture,
         "game_scope": "two-player sequential zero-sum with information-state tensors",
         "seed": args.seed,
