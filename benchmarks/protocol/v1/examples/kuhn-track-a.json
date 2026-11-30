@@ -1,0 +1,37 @@
+{
+  "schema": "pe-benchmark-game/v1",
+  "game_id": "kuhn_poker_v1",
+  "track": "A",
+  "rules": {
+    "variant": "Kuhn poker",
+    "deck": "three ordered ranks J,Q,K; one card per player; no board",
+    "hole_cards": 1,
+    "board_cards": 0,
+    "betting_structure": "two-player sequential fold/check/bet/call"
+  },
+  "players": [
+    {"position": "P0", "stack": 2},
+    {"position": "P1", "stack": 2}
+  ],
+  "ranges": [
+    [{"hand": "J", "weight": 1}, {"hand": "Q", "weight": 1}, {"hand": "K", "weight": 1}],
+    [{"hand": "J", "weight": 1}, {"hand": "Q", "weight": 1}, {"hand": "K", "weight": 1}]
+  ],
+  "state": {
+    "street": "preflop",
+    "board": [],
+    "pot": 0,
+    "next_to_act": 0,
+    "chance_model": "ordered deal without replacement"
+  },
+  "payoff": {"units": "custom Kuhn utility", "rake": 0, "zero_sum": true},
+  "action_tree": {
+    "format": "repository fixture reference",
+    "sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+    "artifact": "../../../../research/fixtures/kuhn_poker_v1.json"
+  },
+  "precision": "f64",
+  "abstraction": {"kind": "none", "description": "Exact three-card Kuhn game"},
+  "normalization": {"range_weights": "raw", "utility": "custom"},
+  "oracle": {"available": true, "method": "exact extensive-form Kuhn oracle"}
+}

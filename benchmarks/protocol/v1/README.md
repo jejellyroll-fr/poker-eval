@@ -1,0 +1,86 @@
+# Solver neutral benchmark protocol v1
+
+This protocol defines portable inputs and result records for comparing poker
+solvers. It does not move solver rules into the benchmark layer: game rules,
+chance, terminal values, and strategy evaluation remain owned by each solver
+adapter or independent verifier. The protocol records hashes and units so a
+result can be checked without trusting prose from a submission.
+
+## Files
+
+- `game-manifest.schema.json`: machine readable shape of a versioned game
+  description.
+- `run-report.schema.json`: machine readable shape of a solver run and its
+  independent verification record.
+- `validate.py`: standard-library validator for manifests and result records,
+  plus a conservative Track A comparator.
+- `examples/kuhn-track-a.json`: exact, small, open reference fixture based on
+  the repository's pinned Kuhn game definition.
+
+Validate the example and obtain its canonical SHA-256:
+
+```sh
+python3 benchmarks/protocol/v1/validate.py manifest \
+  benchmarks/protocol/v1/examples/kuhn-track-a.json
+```
+
+The canonical hash is SHA-256 over UTF-8 JSON with sorted keys, no insignificant
+whitespace, and non-finite numbers rejected. Every weighted range records
+positive weights; whether those weights are normalized is stated explicitly.
+The action-tree hash identifies the topology and action sizing independently
+of a solver's internal representation.
+
+Validate a run report against its game manifest as well as its schema:
+
+```sh
+python3 benchmarks/protocol/v1/validate.py report run.json \
+  --manifest benchmarks/protocol/v1/examples/kuhn-track-a.json
+```
+
+## Tracks
+
+- **A — equal game:** same finite game, legal action set, ranges, payoff units,
+  precision, and no lossy abstraction. An exact oracle is required for the
+  fixture. A report declares whether its quality metric is lower-is-better or
+  higher-is-better. The comparator only reports resource comparisons when
+  game hashes, run conditions, quality metric, direction, target, and
+  measurement method match, and both runs reached that target.
+- **B — equal original-game quality:** a solver may choose an abstraction, but
+  its strategy must include a hashed lift artifact and be evaluated on the same
+  original game. The v1 comparator validates records but will not rank this
+  track until a validated cross-solver lift and measurement policy is
+  implemented.
+- **C — qualified estimate:** larger games may report estimates and their
+  method/uncertainty. These records are explicitly not ranked against A or B.
+
+Run reports use `pe-benchmark-run/v1`. A report must carry a solver name,
+version and commit; conditions (hardware, threads, precision, seed, cold/warm
+state); the measured quality value, method and target; wall time, peak memory
+and disk footprint; stop cause; verification state; and the hash of the
+strategy artifact. Missing metrics are validation failures rather than zeroes.
+Keep raw strategy, verifier output, and original report artifacts alongside
+the JSON record; their hashes belong in the submission record.
+
+## Legacy data and limits
+
+`benchmarks/solver/cases.json`, its runner output, and `benchmarks/baseline/`
+remain the issue #231/#284 product-specific legacy corpus. Their existing
+reports retain provenance and are not silently converted into v1 submissions:
+they do not uniformly contain weighted concrete ranges, a canonical action
+tree, hardware identity, or strategy-artifact hashes. The v1 protocol does not
+claim to migrate that missing evidence. Add a manifest and independently
+verified report before admitting a legacy measurement to a ranked comparison.
+
+The comparator is intentionally a narrow gate, not a leaderboard or global
+Nash certificate. It compares two Track A resource records after declared
+quality targets match. Supply each report's game manifest so the validator can
+bind the report's game hash, track, and precision before comparison:
+
+```sh
+python3 benchmarks/protocol/v1/validate.py compare left.json right.json \
+  --left-manifest game-left.json --right-manifest game-right.json
+```
+
+It does not merge repeated-run distributions. Run repeats and retain every
+record to derive medians, spread, or confidence intervals without discarding
+raw evidence.
