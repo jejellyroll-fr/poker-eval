@@ -1,17 +1,172 @@
 /*
- * abstraction.c - Adapter for the existing strength/texture implementations
- * (ABS-01)
+ * abstraction.c - Port adapter for the existing strength and texture engines
+ *
+ * Policy identifiers and model provenance live at this existing port. The
+ * lower-level hand-strength and board-texture algorithms remain unchanged.
  */
 
 #include <poker_eval/solver/pe_abstraction.h>
 
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#if defined(_WIN32)
+#include <process.h>
+#define pe_abstraction_getpid _getpid
+#else
+#include <unistd.h>
+#define pe_abstraction_getpid getpid
+#endif
+
+#define PE_ABSTRACTION_SCHEMA_VERSION 1u
+#define PE_ABSTRACTION_FILE_VERSION 1u
+#define PE_ABSTRACTION_FILE_MAGIC "PEABS001"
+#define PE_ABSTRACTION_MAX_FILE_BYTES (256u * 1024u * 1024u)
+#define PE_FNV64_OFFSET 0xcbf29ce484222325ULL
+#define PE_FNV64_PRIME 0x100000001b3ULL
 
 struct pe_abstraction_model_t
 {
     pe_strength_table_t *strength;
+    pe_abstraction_policy_id_t policy_id;
     pe_texture_filter_level_t texture_filter;
+    eval_deck_type_t deck_type;
+    eval_rules_t rules;
+    mask_t board;
+    int hole_cards;
+    uint32_t training_hand_count;
+    uint32_t bucket_count;
+    uint32_t street_mask;
+    uint64_t fingerprint;
+    mask_t *identity_hands;
+    size_t identity_hand_count;
+    int provenance_available;
 };
+
+static const pe_abstraction_policy_descriptor_t g_policies[] = {
+    {PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE, "strength_ehs_ehs2_texture", 1u,
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 1},
+    {PE_ABSTRACTION_POLICY_NONE, "none_identity", 1u,
+     PE_ABSTRACTION_STREET_POSTFLOP, UINT32_MAX, 1, 0},
+    {PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2, "strength_ehs_ehs2", 1u,
+     PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD, 1, 1},
+    {PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, "lossless_suit_canonicalization", 1u,
+     PE_ABSTRACTION_STREET_POSTFLOP, UINT32_MAX, 0, 0}
+};
+
+const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
+    pe_abstraction_policy_id_t id)
+{
+    size_t index;
+    for (index = 0u; index < sizeof(g_policies) / sizeof(g_policies[0]); ++index)
+        if (g_policies[index].id == id)
+            return &g_policies[index];
+    return NULL;
+}
+
+static uint64_t fnv1a_bytes(uint64_t hash, const void *data, size_t size)
+{
+    const unsigned char *bytes = (const unsigned char *)data;
+    size_t index;
+    for (index = 0u; index < size; ++index)
+    {
+        hash ^= bytes[index];
+        hash *= PE_FNV64_PRIME;
+    }
+    return hash;
+}
+
+static uint64_t fnv1a_u32(uint64_t hash, uint32_t value)
+{
+    unsigned char bytes[4];
+    unsigned int index;
+    for (index = 0u; index < 4u; ++index)
+        bytes[index] = (unsigned char)((value >> (index * 8u)) & 0xffu);
+    return fnv1a_bytes(hash, bytes, sizeof(bytes));
+}
+
+static uint64_t fnv1a_u64(uint64_t hash, uint64_t value)
+{
+    unsigned char bytes[8];
+    unsigned int index;
+    for (index = 0u; index < 8u; ++index)
+        bytes[index] = (unsigned char)((value >> (index * 8u)) & 0xffu);
+    return fnv1a_bytes(hash, bytes, sizeof(bytes));
+}
+
+static uint64_t model_fingerprint(const pe_abstraction_model_t *model,
+                                  const pe_strength_cluster_opts_t *options,
+                                  const mask_t *hands,
+                                  size_t hand_count)
+{
+    static const char identity[] = "poker-eval-abstraction-model/v1";
+    uint64_t hash = fnv1a_bytes(PE_FNV64_OFFSET, identity, sizeof(identity) - 1u);
+    size_t index;
+
+    hash = fnv1a_u32(hash, (uint32_t)model->policy_id);
+    hash = fnv1a_u32(hash, (uint32_t)model->deck_type);
+    hash = fnv1a_u32(hash, (uint32_t)model->rules);
+    hash = fnv1a_u64(hash, (uint64_t)model->board);
+    hash = fnv1a_u32(hash, (uint32_t)model->hole_cards);
+    hash = fnv1a_u32(hash, (uint32_t)model->texture_filter);
+    hash = fnv1a_u32(hash, (uint32_t)options->n_buckets);
+    hash = fnv1a_u32(hash, (uint32_t)options->max_iterations);
+    hash = fnv1a_u32(hash, options->max_samples);
+    hash = fnv1a_u32(hash, options->opp_samples);
+    hash = fnv1a_u32(hash, options->seed);
+    hash = fnv1a_u64(hash, (uint64_t)hand_count);
+    for (index = 0u; index < hand_count; ++index)
+        hash = fnv1a_u64(hash, (uint64_t)hands[index]);
+    hash = fnv1a_u32(hash, model->bucket_count);
+    return hash;
+}
+
+static int compare_masks(const void *left, const void *right)
+{
+    mask_t a = *(const mask_t *)left;
+    mask_t b = *(const mask_t *)right;
+    return a < b ? -1 : (a > b ? 1 : 0);
+}
+
+static int postflop_street_mask(mask_t board)
+{
+    switch (mask_popcount(board))
+    {
+        case 3: return PE_ABSTRACTION_STREET_FLOP;
+        case 4: return PE_ABSTRACTION_STREET_TURN;
+        case 5: return PE_ABSTRACTION_STREET_RIVER;
+        default: return 0;
+    }
+}
+
+static int street_matches_board(int street, mask_t board)
+{
+    int expected = postflop_street_mask(board);
+    if (expected == PE_ABSTRACTION_STREET_FLOP)
+        return street == CFR_STREET_FLOP;
+    if (expected == PE_ABSTRACTION_STREET_TURN)
+        return street == CFR_STREET_TURN;
+    if (expected == PE_ABSTRACTION_STREET_RIVER)
+        return street == CFR_STREET_RIVER;
+    return 0;
+}
+
+static void normalize_strength_options(pe_strength_cluster_opts_t *options)
+{
+    if (options->n_buckets == 0)
+        options->n_buckets = PE_SBK_DEFAULT_BUCKETS;
+    if (options->hole_cards == 0)
+        options->hole_cards = 2;
+    if (options->max_samples == 0u)
+        options->max_samples = PE_SBK_DEFAULT_MAX_SAMPLES;
+    if (options->opp_samples == 0u)
+        options->opp_samples = PE_SBK_DEFAULT_OPP_SAMPLES;
+    if (options->max_iterations == 0)
+        options->max_iterations = PE_SBK_DEFAULT_ITERATIONS;
+}
 
 static int abstraction_train(pe_abstraction_model_t **out,
                              const EvalContext *ctx,
@@ -23,55 +178,489 @@ static int abstraction_train(pe_abstraction_model_t **out,
     pe_abstraction_model_t *model;
     pe_strength_cluster_opts_t options = {0};
     pe_texture_filter_level_t filter = PE_TEXTURE_FILTER_NONE;
+    pe_abstraction_policy_id_t policy_id = PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE;
+    const pe_abstraction_policy_descriptor_t *descriptor;
+    const EvalConfig *eval_config;
+    size_t index;
 
-    if (out == NULL || ctx == NULL || hands == NULL || hand_count == 0u)
+    if (out == NULL || ctx == NULL || hands == NULL || hand_count == 0u ||
+        hand_count > UINT32_MAX ||
+        hand_count > PE_ABSTRACTION_MAX_FILE_BYTES / sizeof(mask_t) ||
+        hand_count > SIZE_MAX / sizeof(mask_t))
         return -1;
     *out = NULL;
-    if (config != NULL) {
+    if (config != NULL)
+    {
         options = config->strength;
         filter = config->texture_filter;
+        policy_id = config->policy_id;
     }
-    if (filter < PE_TEXTURE_FILTER_NONE || filter >= PE_TEXTURE_FILTER_COUNT)
+    descriptor = pe_abstraction_policy_descriptor(policy_id);
+    eval_config = eval_context_get_config(ctx);
+    if (descriptor == NULL || !descriptor->implemented || eval_config == NULL ||
+        postflop_street_mask(board) == 0 || eval_config->deck_type >= 32 ||
+        (descriptor->deck_mask & (1u << (unsigned int)eval_config->deck_type)) == 0u ||
+        eval_config->rules >= EVAL_RULES_MAX ||
+        filter < PE_TEXTURE_FILTER_NONE || filter >= PE_TEXTURE_FILTER_COUNT)
+        return -1;
+
+    if (policy_id == PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE ||
+        policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2)
+    {
+        if (eval_config->deck_type != EVAL_DECK_STANDARD ||
+            eval_config->rules != EVAL_RULES_HIGH)
+            return -1;
+        normalize_strength_options(&options);
+        if (options.hole_cards != 2 && options.hole_cards != 4)
+            return -1;
+        if (policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 &&
+            filter != PE_TEXTURE_FILTER_NONE)
+            return -1;
+    }
+    else if (filter != PE_TEXTURE_FILTER_NONE)
         return -1;
 
     model = (pe_abstraction_model_t *)calloc(1u, sizeof(*model));
     if (model == NULL)
         return -1;
-    model->strength = pe_strength_table_train(ctx, board, hands, hand_count,
-                                              &options, NULL);
-    if (model->strength == NULL) {
-        free(model);
+    model->policy_id = policy_id;
+    model->texture_filter = filter;
+    model->deck_type = eval_config->deck_type;
+    model->rules = eval_config->rules;
+    model->board = board;
+    model->training_hand_count = (uint32_t)hand_count;
+    model->street_mask = (uint32_t)postflop_street_mask(board);
+    model->provenance_available = 1;
+
+    if (policy_id == PE_ABSTRACTION_POLICY_NONE)
+    {
+        int card_count = mask_popcount(hands[0]);
+        if (hand_count > (size_t)INT_MAX || card_count < 1 || card_count > 6)
+            goto fail;
+        model->identity_hands = (mask_t *)malloc(hand_count * sizeof(mask_t));
+        if (model->identity_hands == NULL)
+            goto fail;
+        memcpy(model->identity_hands, hands, hand_count * sizeof(mask_t));
+        qsort(model->identity_hands, hand_count, sizeof(mask_t), compare_masks);
+        for (index = 0u; index < hand_count; ++index)
+        {
+            if (mask_popcount(model->identity_hands[index]) != card_count ||
+                !eval_context_validate_mask(ctx, model->identity_hands[index]) ||
+                (model->identity_hands[index] & board) != 0u ||
+                (index > 0u && model->identity_hands[index] ==
+                                    model->identity_hands[index - 1u]))
+                goto fail;
+        }
+        model->hole_cards = card_count;
+        model->identity_hand_count = hand_count;
+        model->bucket_count = (uint32_t)hand_count;
+    }
+    else
+    {
+        for (index = 0u; index < hand_count; ++index)
+        {
+            if (mask_popcount(hands[index]) != options.hole_cards ||
+                !eval_context_validate_mask(ctx, hands[index]) ||
+                (hands[index] & board) != 0u)
+                goto fail;
+        }
+        model->hole_cards = options.hole_cards;
+        model->strength = pe_strength_table_train(ctx, board, hands, hand_count,
+                                                  &options, NULL);
+        if (model->strength == NULL)
+            goto fail;
+        model->bucket_count = (uint32_t)pe_strength_table_count(model->strength);
+        if (model->bucket_count == 0u)
+            goto fail;
+    }
+
+    model->fingerprint = model_fingerprint(
+        model, &options,
+        policy_id == PE_ABSTRACTION_POLICY_NONE ? model->identity_hands : hands,
+        hand_count);
+    *out = model;
+    return 0;
+
+fail:
+    pe_strength_table_free(model->strength);
+    free(model->identity_hands);
+    free(model);
+    return -1;
+}
+
+static int write_u32(FILE *stream, uint32_t value)
+{
+    unsigned char bytes[4];
+    unsigned int index;
+    for (index = 0u; index < 4u; ++index)
+        bytes[index] = (unsigned char)((value >> (8u * index)) & 0xffu);
+    return fwrite(bytes, 1u, sizeof(bytes), stream) == sizeof(bytes) ? 0 : -1;
+}
+
+static int write_u64(FILE *stream, uint64_t value)
+{
+    unsigned char bytes[8];
+    unsigned int index;
+    for (index = 0u; index < 8u; ++index)
+        bytes[index] = (unsigned char)((value >> (8u * index)) & 0xffu);
+    return fwrite(bytes, 1u, sizeof(bytes), stream) == sizeof(bytes) ? 0 : -1;
+}
+
+static int read_u32(FILE *stream, uint32_t *out)
+{
+    unsigned char bytes[4];
+    unsigned int index;
+    uint32_t value = 0u;
+    if (fread(bytes, 1u, sizeof(bytes), stream) != sizeof(bytes))
+        return -1;
+    for (index = 0u; index < 4u; ++index)
+        value |= (uint32_t)bytes[index] << (8u * index);
+    *out = value;
+    return 0;
+}
+
+static int read_u64(FILE *stream, uint64_t *out)
+{
+    unsigned char bytes[8];
+    unsigned int index;
+    uint64_t value = 0u;
+    if (fread(bytes, 1u, sizeof(bytes), stream) != sizeof(bytes))
+        return -1;
+    for (index = 0u; index < 8u; ++index)
+        value |= (uint64_t)bytes[index] << (8u * index);
+    *out = value;
+    return 0;
+}
+
+static int make_temp_path(const char *path, const char *suffix, char **out)
+{
+    size_t needed;
+    char *temp;
+    int written;
+    if (path == NULL || suffix == NULL || out == NULL)
+        return -1;
+    needed = strlen(path) + strlen(suffix) + 32u;
+    temp = (char *)malloc(needed);
+    if (temp == NULL)
+        return -1;
+    written = snprintf(temp, needed, "%s.%ld.%s", path,
+                       (long)pe_abstraction_getpid(), suffix);
+    if (written < 0 || (size_t)written >= needed)
+    {
+        free(temp);
         return -1;
     }
-    model->texture_filter = filter;
-    *out = model;
+    *out = temp;
+    return 0;
+}
+
+static int copy_file_bytes(FILE *source, FILE *destination, uint64_t *out_size,
+                           uint64_t *in_out_hash)
+{
+    unsigned char buffer[8192];
+    uint64_t size = 0u;
+    uint64_t hash = in_out_hash != NULL ? *in_out_hash : PE_FNV64_OFFSET;
+    size_t count;
+    while ((count = fread(buffer, 1u, sizeof(buffer), source)) != 0u)
+    {
+        if (size > PE_ABSTRACTION_MAX_FILE_BYTES - count ||
+            fwrite(buffer, 1u, count, destination) != count)
+            return -1;
+        size += (uint64_t)count;
+        hash = fnv1a_bytes(hash, buffer, count);
+    }
+    if (ferror(source))
+        return -1;
+    if (out_size != NULL)
+        *out_size = size;
+    if (in_out_hash != NULL)
+        *in_out_hash = hash;
     return 0;
 }
 
 static int abstraction_save(const pe_abstraction_model_t *model,
                             const char *path)
 {
-    if (model == NULL || model->strength == NULL || path == NULL)
+    char *strength_path = NULL;
+    char *temp_path = NULL;
+    FILE *source = NULL;
+    FILE *target = NULL;
+    uint64_t strength_size = 0u;
+    uint64_t artifact_hash = PE_FNV64_OFFSET;
+    uint32_t index;
+    int status = -1;
+
+    if (model == NULL || path == NULL ||
+        pe_abstraction_policy_descriptor(model->policy_id) == NULL ||
+        !pe_abstraction_policy_descriptor(model->policy_id)->implemented)
         return -1;
-    return pe_strength_table_save(model->strength, path);
+    if (!model->provenance_available)
+        return model->strength != NULL
+            ? pe_strength_table_save(model->strength, path) : -1;
+    if (make_temp_path(path, "strength.sbk", &strength_path) != 0 ||
+        make_temp_path(path, "metadata.tmp", &temp_path) != 0)
+        goto done;
+    if (model->strength != NULL &&
+        pe_strength_table_save(model->strength, strength_path) != 0)
+        goto done;
+    if (model->strength != NULL)
+    {
+        source = fopen(strength_path, "rb");
+        if (source == NULL)
+            goto done;
+    }
+    target = fopen(temp_path, "wb");
+    if (target == NULL)
+        goto done;
+    if (fwrite(PE_ABSTRACTION_FILE_MAGIC, 1u, 8u, target) != 8u ||
+        write_u32(target, PE_ABSTRACTION_FILE_VERSION) != 0 ||
+        write_u32(target, (uint32_t)model->policy_id) != 0 ||
+        write_u32(target, (uint32_t)model->texture_filter) != 0 ||
+        write_u32(target, (uint32_t)model->deck_type) != 0 ||
+        write_u32(target, (uint32_t)model->rules) != 0 ||
+        write_u32(target, (uint32_t)model->hole_cards) != 0 ||
+        write_u32(target, model->training_hand_count) != 0 ||
+        write_u32(target, (uint32_t)model->identity_hand_count) != 0 ||
+        write_u32(target, model->bucket_count) != 0 ||
+        write_u64(target, (uint64_t)model->board) != 0 ||
+        write_u64(target, model->fingerprint) != 0)
+        goto done;
+    /* Payload metadata follows its bytes; write a placeholder and backfill. */
+    {
+        long payload_offset = ftell(target);
+        if (payload_offset < 0 || write_u64(target, 0u) != 0 ||
+            write_u64(target, 0u) != 0)
+            goto done;
+        for (index = 0u; index < (uint32_t)model->identity_hand_count; ++index)
+        {
+            uint64_t hand = (uint64_t)model->identity_hands[index];
+            if (write_u64(target, hand) != 0)
+                goto done;
+            artifact_hash = fnv1a_u64(artifact_hash, hand);
+        }
+        if (source != NULL && copy_file_bytes(source, target, &strength_size,
+                                              &artifact_hash) != 0)
+            goto done;
+        if (fseek(target, payload_offset, SEEK_SET) != 0 ||
+            write_u64(target, strength_size) != 0 ||
+            write_u64(target, artifact_hash) != 0 ||
+            fseek(target, 0L, SEEK_END) != 0)
+            goto done;
+    }
+    if (fclose(target) != 0)
+    {
+        target = NULL;
+        goto done;
+    }
+    target = NULL;
+    if (source != NULL)
+    {
+        fclose(source);
+        source = NULL;
+    }
+    if (rename(temp_path, path) != 0)
+        goto done;
+    status = 0;
+
+done:
+    if (target != NULL)
+        fclose(target);
+    if (source != NULL)
+        fclose(source);
+    if (strength_path != NULL)
+        remove(strength_path);
+    if (temp_path != NULL)
+        remove(temp_path);
+    free(strength_path);
+    free(temp_path);
+    return status;
+}
+
+static pe_abstraction_model_t *load_versioned(const char *path)
+{
+    FILE *stream = NULL;
+    pe_abstraction_model_t *model = NULL;
+    char magic[8];
+    uint32_t version, policy_id, filter, deck, rules, hole_cards;
+    uint32_t training_count, identity_count, bucket_count;
+    uint64_t board, fingerprint, payload_size, payload_hash;
+    uint64_t measured_hash = PE_FNV64_OFFSET;
+    uint64_t index;
+    unsigned char buffer[8192];
+    char *strength_path = NULL;
+    FILE *strength_stream = NULL;
+
+    stream = fopen(path, "rb");
+    if (stream == NULL)
+        return NULL;
+    if (fread(magic, 1u, sizeof(magic), stream) != sizeof(magic) ||
+        memcmp(magic, PE_ABSTRACTION_FILE_MAGIC, sizeof(magic)) != 0 ||
+        read_u32(stream, &version) != 0 || version != PE_ABSTRACTION_FILE_VERSION ||
+        read_u32(stream, &policy_id) != 0 || policy_id >= PE_ABSTRACTION_POLICY_COUNT ||
+        read_u32(stream, &filter) != 0 || filter >= PE_TEXTURE_FILTER_COUNT ||
+        read_u32(stream, &deck) != 0 || deck >= EVAL_DECK_MAX ||
+        read_u32(stream, &rules) != 0 || rules >= EVAL_RULES_MAX ||
+        read_u32(stream, &hole_cards) != 0 || hole_cards == 0u || hole_cards > 6u ||
+        read_u32(stream, &training_count) != 0 || training_count == 0u ||
+        read_u32(stream, &identity_count) != 0 || identity_count > training_count ||
+        identity_count > PE_ABSTRACTION_MAX_FILE_BYTES / sizeof(uint64_t) ||
+        read_u32(stream, &bucket_count) != 0 || bucket_count == 0u ||
+        read_u64(stream, &board) != 0 || read_u64(stream, &fingerprint) != 0 ||
+        read_u64(stream, &payload_size) != 0 ||
+        payload_size > PE_ABSTRACTION_MAX_FILE_BYTES ||
+        read_u64(stream, &payload_hash) != 0)
+        goto fail;
+    model = (pe_abstraction_model_t *)calloc(1u, sizeof(*model));
+    if (model == NULL)
+        goto fail;
+    model->policy_id = (pe_abstraction_policy_id_t)policy_id;
+    {
+        const pe_abstraction_policy_descriptor_t *descriptor =
+            pe_abstraction_policy_descriptor(model->policy_id);
+        if (descriptor == NULL || !descriptor->implemented ||
+            (descriptor->deck_mask & (1u << deck)) == 0u)
+            goto fail;
+    }
+    model->texture_filter = (pe_texture_filter_level_t)filter;
+    model->deck_type = (eval_deck_type_t)deck;
+    model->rules = (eval_rules_t)rules;
+    model->hole_cards = (int)hole_cards;
+    model->training_hand_count = training_count;
+    model->identity_hand_count = identity_count;
+    model->bucket_count = bucket_count;
+    model->board = (mask_t)board;
+    model->street_mask = (uint32_t)postflop_street_mask(model->board);
+    model->fingerprint = fingerprint;
+    model->provenance_available = 1;
+    if (model->street_mask == 0u)
+        goto fail;
+    if (identity_count != 0u)
+    {
+        model->identity_hands = (mask_t *)malloc((size_t)identity_count * sizeof(mask_t));
+        if (model->identity_hands == NULL)
+            goto fail;
+        for (index = 0u; index < identity_count; ++index)
+        {
+            uint64_t hand;
+            if (read_u64(stream, &hand) != 0)
+                goto fail;
+            model->identity_hands[index] = (mask_t)hand;
+            measured_hash = fnv1a_u64(measured_hash, hand);
+            if (index > 0u && model->identity_hands[index] <=
+                                  model->identity_hands[index - 1u])
+                goto fail;
+        }
+    }
+    if ((model->policy_id == PE_ABSTRACTION_POLICY_NONE &&
+         (identity_count != training_count || payload_size != 0u || bucket_count != identity_count)) ||
+        (model->policy_id != PE_ABSTRACTION_POLICY_NONE &&
+         (identity_count != 0u || payload_size == 0u)) ||
+        ((model->policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 ||
+          model->policy_id == PE_ABSTRACTION_POLICY_NONE) &&
+         model->texture_filter != PE_TEXTURE_FILTER_NONE))
+        goto fail;
+    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE)
+    {
+        int index_hole_cards = mask_popcount(model->identity_hands[0]);
+        if (index_hole_cards != (int)hole_cards)
+            goto fail;
+        for (index = 0u; index < identity_count; ++index)
+            if (mask_popcount(model->identity_hands[index]) != index_hole_cards ||
+                (model->identity_hands[index] & model->board) != 0u)
+                goto fail;
+    }
+    else if (model->deck_type != EVAL_DECK_STANDARD ||
+             model->rules != EVAL_RULES_HIGH ||
+             (model->policy_id == PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE &&
+              hole_cards != 2u && hole_cards != 4u) ||
+             (model->policy_id == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 &&
+              hole_cards != 2u && hole_cards != 4u))
+        goto fail;
+    if (payload_size != 0u)
+    {
+        if (make_temp_path(path, "load.sbk", &strength_path) != 0)
+            goto fail;
+        strength_stream = fopen(strength_path, "wb");
+        if (strength_stream == NULL)
+            goto fail;
+        {
+            uint64_t remaining = payload_size;
+            while (remaining != 0u)
+            {
+                size_t chunk = remaining < sizeof(buffer)
+                    ? (size_t)remaining : sizeof(buffer);
+                if (fread(buffer, 1u, chunk, stream) != chunk ||
+                    fwrite(buffer, 1u, chunk, strength_stream) != chunk)
+                    goto fail;
+                measured_hash = fnv1a_bytes(measured_hash, buffer, chunk);
+                remaining -= (uint64_t)chunk;
+            }
+        }
+        if (fclose(strength_stream) != 0)
+        {
+            strength_stream = NULL;
+            goto fail;
+        }
+        strength_stream = NULL;
+        model->strength = pe_strength_table_load(strength_path);
+        if (model->strength == NULL ||
+            pe_strength_table_board(model->strength) != model->board ||
+            pe_strength_table_count(model->strength) != (int)model->bucket_count)
+            goto fail;
+    }
+    if (measured_hash != payload_hash)
+        goto fail;
+    if (fgetc(stream) != EOF)
+        goto fail;
+    fclose(stream);
+    if (strength_path != NULL)
+        remove(strength_path);
+    free(strength_path);
+    return model;
+
+fail:
+    if (strength_stream != NULL)
+        fclose(strength_stream);
+    if (stream != NULL)
+        fclose(stream);
+    if (strength_path != NULL)
+        remove(strength_path);
+    free(strength_path);
+    if (model != NULL)
+    {
+        pe_strength_table_free(model->strength);
+        free(model->identity_hands);
+        free(model);
+    }
+    errno = EINVAL;
+    return NULL;
 }
 
 static int abstraction_load(pe_abstraction_model_t **out, const char *path)
 {
     pe_abstraction_model_t *model;
-
     if (out == NULL || path == NULL)
         return -1;
     *out = NULL;
-    model = (pe_abstraction_model_t *)calloc(1u, sizeof(*model));
+    model = load_versioned(path);
     if (model == NULL)
-        return -1;
-    model->strength = pe_strength_table_load(path);
-    if (model->strength == NULL) {
-        free(model);
-        return -1;
+    {
+        /* Accept pre-v1 .pe_sbk files as legacy strength-only models. */
+        model = (pe_abstraction_model_t *)calloc(1u, sizeof(*model));
+        if (model == NULL)
+            return -1;
+        model->strength = pe_strength_table_load(path);
+        if (model->strength == NULL)
+        {
+            free(model);
+            return -1;
+        }
+        model->policy_id = PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE;
+        model->texture_filter = PE_TEXTURE_FILTER_NONE;
+        model->board = pe_strength_table_board(model->strength);
+        model->bucket_count = (uint32_t)pe_strength_table_count(model->strength);
+        model->provenance_available = 0;
     }
-    model->texture_filter = PE_TEXTURE_FILTER_NONE;
     *out = model;
     return 0;
 }
@@ -81,7 +670,33 @@ static void abstraction_destroy(pe_abstraction_model_t *model)
     if (model == NULL)
         return;
     pe_strength_table_free(model->strength);
+    free(model->identity_hands);
     free(model);
+}
+
+int pe_abstraction_model_info(const pe_abstraction_model_t *model,
+                              pe_abstraction_model_info_t *out_info)
+{
+    const pe_abstraction_policy_descriptor_t *descriptor;
+    if (model == NULL || out_info == NULL)
+        return -1;
+    descriptor = pe_abstraction_policy_descriptor(model->policy_id);
+    if (descriptor == NULL)
+        return -1;
+    memset(out_info, 0, sizeof(*out_info));
+    out_info->schema_version = PE_ABSTRACTION_SCHEMA_VERSION;
+    out_info->policy_id = model->policy_id;
+    out_info->deck_type = model->deck_type;
+    out_info->rules = model->rules;
+    out_info->training_board = model->board;
+    out_info->training_hand_count = model->training_hand_count;
+    out_info->bucket_count = model->bucket_count;
+    out_info->street_mask = model->street_mask;
+    out_info->texture_filter = (uint32_t)model->texture_filter;
+    out_info->fingerprint_fnv1a64 = model->fingerprint;
+    out_info->lossy = descriptor->lossy;
+    out_info->provenance_available = model->provenance_available;
+    return 0;
 }
 
 static int abstraction_bucket_of(const pe_abstraction_model_t *model,
@@ -90,8 +705,38 @@ static int abstraction_bucket_of(const pe_abstraction_model_t *model,
                                  mask_t board,
                                  int street)
 {
-    (void)street;
-    if (model == NULL || model->strength == NULL || ctx == NULL)
+    size_t low = 0u;
+    size_t high;
+    const EvalConfig *config;
+    if (model == NULL || ctx == NULL ||
+        (model->provenance_available && board != model->board))
+        return -1;
+    config = eval_context_get_config(ctx);
+    if (config == NULL ||
+        (model->provenance_available &&
+         (config->deck_type != model->deck_type || config->rules != model->rules)) ||
+        (model->hole_cards > 0 && mask_popcount(hole) != model->hole_cards) ||
+        (hole & board) != 0u || !eval_context_validate_mask(ctx, hole) ||
+        !street_matches_board(street, board) ||
+        (model->provenance_available &&
+         postflop_street_mask(board) != (int)model->street_mask))
+        return -1;
+    if (model->policy_id == PE_ABSTRACTION_POLICY_NONE)
+    {
+        high = model->identity_hand_count;
+        while (low < high)
+        {
+            size_t middle = low + (high - low) / 2u;
+            if (model->identity_hands[middle] == hole)
+                return (int)middle;
+            if (model->identity_hands[middle] < hole)
+                low = middle + 1u;
+            else
+                high = middle;
+        }
+        return -1;
+    }
+    if (model->strength == NULL)
         return -1;
     return pe_strength_table_assign_cached(model->strength, ctx, hole, board);
 }
@@ -100,8 +745,8 @@ static uint64_t abstraction_texture_of(const pe_abstraction_model_t *model,
                                        mask_t board,
                                        int street)
 {
-    (void)street;
-    if (model == NULL)
+    if (model == NULL || model->policy_id == PE_ABSTRACTION_POLICY_NONE ||
+        !street_matches_board(street, board))
         return 0u;
     return pe_board_texture_id(board, model->texture_filter);
 }

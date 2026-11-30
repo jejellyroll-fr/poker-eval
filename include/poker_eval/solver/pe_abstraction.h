@@ -17,13 +17,72 @@
 extern "C" {
 #endif
 
+/** Stable abstraction-policy IDs. Existing value 0 retains the original port. */
+typedef enum
+{
+    PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE = 0,
+    PE_ABSTRACTION_POLICY_NONE = 1,
+    PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 = 2,
+    PE_ABSTRACTION_POLICY_LOSSLESS_SUIT = 3,
+    PE_ABSTRACTION_POLICY_COUNT = 4
+} pe_abstraction_policy_id_t;
+
+enum
+{
+    PE_ABSTRACTION_STREET_FLOP = 1u << 0,
+    PE_ABSTRACTION_STREET_TURN = 1u << 1,
+    PE_ABSTRACTION_STREET_RIVER = 1u << 2,
+    PE_ABSTRACTION_STREET_POSTFLOP =
+        PE_ABSTRACTION_STREET_FLOP |
+        PE_ABSTRACTION_STREET_TURN |
+        PE_ABSTRACTION_STREET_RIVER
+};
+
+typedef struct
+{
+    pe_abstraction_policy_id_t id;
+    const char *name;
+    uint32_t schema_version;
+    uint32_t street_mask;
+    uint32_t deck_mask;
+    int implemented;
+    int lossy;
+} pe_abstraction_policy_descriptor_t;
+
+/** Return a stable policy descriptor, or NULL for an unknown ID. */
+const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
+    pe_abstraction_policy_id_t id);
+
 typedef struct
 {
     pe_strength_cluster_opts_t strength;
     pe_texture_filter_level_t texture_filter;
+    /* Appended for source compatibility; zero keeps the original preset. */
+    pe_abstraction_policy_id_t policy_id;
 } pe_abstraction_config_t;
 
 typedef struct pe_abstraction_model_t pe_abstraction_model_t;
+
+/** Stable, read-only provenance for one trained or loaded model. */
+typedef struct
+{
+    uint32_t schema_version;
+    pe_abstraction_policy_id_t policy_id;
+    eval_deck_type_t deck_type;
+    eval_rules_t rules;
+    mask_t training_board;
+    uint32_t training_hand_count;
+    uint32_t bucket_count;
+    uint32_t street_mask;
+    uint32_t texture_filter;
+    uint64_t fingerprint_fnv1a64;
+    int lossy;
+    int provenance_available;
+} pe_abstraction_model_info_t;
+
+/** Read model provenance without transferring ownership. */
+int pe_abstraction_model_info(const pe_abstraction_model_t *model,
+                              pe_abstraction_model_info_t *out_info);
 
 typedef struct
 {
