@@ -142,7 +142,9 @@ pe_solver_status_t pe_abstraction_plo4_river_certify(
                                   &strategy_row_count) != 0)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     eval_config = eval_context_get_config(ctx);
-    if (eval_config == NULL || eval_config->deck_type != info.deck_type ||
+    if (eval_config == NULL || eval_config->deck_type != EVAL_DECK_STANDARD ||
+        eval_config->rules != EVAL_RULES_HIGH ||
+        eval_config->deck_type != info.deck_type ||
         eval_config->rules != info.rules)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     ops = pe_abstraction_ops();
