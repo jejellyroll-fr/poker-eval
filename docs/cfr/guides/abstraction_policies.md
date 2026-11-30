@@ -64,6 +64,16 @@ uniform substitute. This API does not translate actions, prove tree
 equivalence, or certify an original-game best response; callers must establish
 those game-level conditions separately.
 
+For the supported fixed-size PLO4 river tree, the engine adapter
+`pe_abstraction_plo4_river_certify()` connects bucket rows directly to the
+existing `pe_plo4_cert_evaluate()` lane. It checks that model provenance
+matches the exact board and `EvalContext`, expands each concrete combo through
+the model's bucket lookup, then measures policy value and both independent
+original-game best responses on the declared weighted ranges. A missing row
+for any range combo is rejected. The result carries the evaluator's exact or
+not-certified verdict and convergence status; this does not claim coverage of
+other bet trees, streets, or game variants.
+
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.
 

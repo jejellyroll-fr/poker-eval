@@ -43,6 +43,7 @@ set(ENGINE_SOURCES
     solvers/cfr/stud_river_adapter.c
     solvers/cfr/stud8_river_adapter.c
     solvers/cfr/razz_river_adapter.c
+    solvers/cfr/abstraction_plo4_cert_adapter.c
     solvers/ismcts/ismcts_poker.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../solver/domain/abstraction.c
 )
