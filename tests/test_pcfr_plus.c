@@ -114,9 +114,9 @@ int main(void)
                 CHECK(stored_regret && stored_regret[0] == 1.0 &&
                       stored_regret[1] == 0.0,
                       "PCFR+ must accumulate and clip cumulative regret");
-                CHECK(stored_prediction && stored_prediction[0] == 1.0 &&
-                      fabs(stored_prediction[1] + 1.0) < 1e-12,
-                      "PCFR+ must persist the latest instantaneous regret");
+                CHECK(stored_prediction && fabs(stored_prediction[0] + 1.0) < 1e-12 &&
+                      fabs(stored_prediction[1] - 1.0) < 1e-12,
+                      "PCFR+ must persist the loss prediction for utility advantages");
                 CHECK(stored_policy && stored_policy[0] == 0.5 &&
                       stored_policy[1] == 0.5,
                       "PCFR+ must persist the policy used for the update");
@@ -126,8 +126,8 @@ int main(void)
                 CHECK(pe_regret_predictive_plus_vector(
                           stored_regret, stored_prediction, stored_policy,
                           next_policy, 2u, 1u) == 0 &&
-                      next_policy[0] == 0.0 && next_policy[1] == 1.0,
-                      "next PCFR+ policy must use the stored predictor state");
+                      next_policy[0] == 1.0 && next_policy[1] == 0.0,
+                      "next PCFR+ policy must favor the positively valued action");
 
                 {
                     const pe_persist_ops_t *persist = pe_persist_checkpoint_ops();
@@ -172,8 +172,8 @@ int main(void)
                                 PE_VALUES_CURRENT, NULL);
                             CHECK(restored_iteration == 2u &&
                                   stored_prediction &&
-                                  stored_prediction[0] == 1.0 &&
-                                  fabs(stored_prediction[1] + 1.0) < 1e-12 &&
+                                  fabs(stored_prediction[0] + 1.0) < 1e-12 &&
+                                  fabs(stored_prediction[1] - 1.0) < 1e-12 &&
                                   stored_policy && stored_policy[0] == 0.5 &&
                                   stored_policy[1] == 0.5,
                                   "checkpoint must preserve PCFR+ prediction and policy state");
@@ -256,6 +256,62 @@ int main(void)
                 CHECK(fabs(stored_average[0] - (10.0 * weight + 1.0)) < 1e-12 &&
                       fabs(stored_average[1] - (20.0 * weight + 2.0)) < 1e-12,
                       "HS-PCFR+ must decay prior average by scheduled gamma");
+            }
+        }
+        pe_update_batch_destroy(&batch);
+        if (backend)
+            ops->destroy(backend);
+        if (storage)
+            storage_ops->destroy(storage);
+    }
+
+    /* Quadratic averaging must use the weighted CPU/SIMD update path even
+       when the caller selects the underlying regret and averaging axes
+       directly instead of a named PCFR+ preset. */
+    {
+        const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+        const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+        pe_compute_config_t config = {0};
+        pe_update_batch_t batch = {0};
+        void *storage = NULL;
+        void *backend = NULL;
+        pe_infoset_id_t id;
+        double *delta;
+        double *average_delta;
+        const double *stored_average;
+
+        config.cpu_threads = 1;
+        config.deterministic = 1;
+        config.regret_mode = PE_REGRET_PLUS;
+        config.policy_mode = PE_POLICY_REGRET_MATCHING;
+        config.averaging_mode = PE_AVG_QUADRATIC;
+        config.storage = storage_ops;
+        CHECK(storage_ops->create(&storage, 1u) == 0,
+              "could not create quadratic-axis storage");
+        if (storage)
+        {
+            config.storage_self = storage;
+            id = storage_ops->resolve(storage, 0xC341u, 2u, 1u,
+                                      PE_STREET_UNKNOWN);
+            CHECK(ops->create(&backend, &config) == 0,
+                  "could not create quadratic-axis CPU reference adapter");
+            CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                                  &delta, &average_delta) == 0,
+                  "could not create quadratic-axis update group");
+            if (batch.soa.group_count == 1u)
+            {
+                delta[0] = 0.0;
+                delta[1] = 0.0;
+                average_delta[0] = 0.5;
+                average_delta[1] = 0.5;
+                batch.iteration = 2u;
+                CHECK(ops->apply_update_batch(backend, &batch) == 0,
+                      "quadratic-axis CPU update failed");
+                stored_average = storage_ops->values_const(
+                    storage, id, PE_VALUES_AVERAGE, NULL);
+                CHECK(stored_average && stored_average[0] == 2.0 &&
+                          stored_average[1] == 2.0,
+                      "quadratic averaging must be consistent on the SIMD path");
             }
         }
         pe_update_batch_destroy(&batch);

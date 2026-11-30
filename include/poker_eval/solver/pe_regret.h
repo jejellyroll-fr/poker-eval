@@ -45,7 +45,7 @@ int pe_regret_match_plus_vector(const double *regrets, double *strategy,
 
 /**
  * Predictive regret-matching+ policy from PCFR+ (Farina et al., 2021).
- * `prediction` is the previous instantaneous loss/regret vector and
+ * `prediction` is the previous instantaneous loss-prediction vector and
  * `previous_strategy` is the policy used to produce it. Each combo computes
  * [regret + <prediction, previous_strategy> - prediction]_+ and normalizes
  * the result, falling back to uniform when its positive mass is zero.

@@ -190,6 +190,15 @@ static int pe_solver_wait_until_running(pe_solver_t *solver)
     return running;
 }
 
+static int pe_solver_uses_alternating_pcfr_updates(
+    const pe_execution_plan_t *plan)
+{
+    return plan != NULL &&
+           plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
+           plan->averaging == PE_AVG_QUADRATIC &&
+           plan->pcfr_schedule == PE_PCFR_SCHEDULE_FIXED;
+}
+
 /* ------------------------------------------------------------------ *
  * Lifecycle
  * ------------------------------------------------------------------ */
@@ -954,15 +963,15 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
          pe_solver_wait_until_running(solver);)
     {
         pe_telemetry_counters_t iteration_counters = {0};
-        update_pass_count = plan->regret == PE_REGRET_PREDICTIVE_PLUS &&
-                            plan->preset == PE_PRESET_PCFR_PLUS
+        update_pass_count = pe_solver_uses_alternating_pcfr_updates(plan)
             ? solver->deps.vector_game->player_count : 1u;
         ++iteration;
         rc = 0;
         for (update_pass = 0u; update_pass < update_pass_count; ++update_pass)
         {
             pe_telemetry_counters_t pass_counters;
-            traversal.update_player = plan->preset == PE_PRESET_PCFR_PLUS
+            traversal.update_player =
+                pe_solver_uses_alternating_pcfr_updates(plan)
                 ? (int)update_pass : -1;
             rc = ops->begin_iteration(&traversal, iteration);
             if (rc == 0)

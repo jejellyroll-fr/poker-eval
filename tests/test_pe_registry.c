@@ -540,6 +540,19 @@ static void test_pcfr_plus_preset_is_explicit_and_capability_gated(void)
               pe_plan_value_arrays(&plan) == 4u,
           "PCFR+ must resolve predictive regret, quadratic averaging and its state arrays");
 
+    cfg.algorithm.preset = PE_PRESET_CUSTOM;
+    cfg.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+    cfg.algorithm.regret = PE_REGRET_PREDICTIVE_PLUS;
+    cfg.algorithm.policy = PE_POLICY_REGRET_MATCHING;
+    cfg.algorithm.averaging = PE_AVG_QUADRATIC;
+    cfg.algorithm.pcfr_schedule = PE_PCFR_SCHEDULE_FIXED;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR &&
+              plan.valid && plan.regret == PE_REGRET_PREDICTIVE_PLUS &&
+              plan.averaging == PE_AVG_QUADRATIC &&
+              plan.pcfr_schedule == PE_PCFR_SCHEDULE_FIXED,
+          "explicit custom axes equivalent to base PCFR+ must resolve");
+
+    cfg.algorithm.preset = PE_PRESET_PCFR_PLUS;
     cfg.execution.stages.update = PE_COMPUTE_CPU_PAR;
     CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
           "PCFR+ should reject an update adapter without validated semantics");

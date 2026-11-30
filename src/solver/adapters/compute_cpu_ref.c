@@ -302,6 +302,7 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             int weighted_update =
                 backend->config.regret_mode == PE_REGRET_DCFR ||
                 backend->config.averaging_mode == PE_AVG_LINEAR ||
+                backend->config.averaging_mode == PE_AVG_QUADRATIC ||
                 backend->config.averaging_mode == PE_AVG_POWER ||
                 backend->config.averaging_mode == PE_AVG_DELAYED_LINEAR;
             int fast_safe = weighted_mode;
@@ -444,7 +445,9 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             {
                 if (!pe_finite_double(update.delta))
                     goto done;
-                prediction[slot] = update.delta;
+                /* Predictive RM+ consumes a loss vector. Traversal deltas
+                   are utility advantages, so invert their sign here. */
+                prediction[slot] = -update.delta;
             }
         }
     }

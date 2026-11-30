@@ -250,8 +250,11 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
 
     if (algo->regret == PE_REGRET_PREDICTIVE_PLUS)
     {
-        int hs_pcfr = algo->preset == PE_PRESET_HS_PCFR_PLUS_15 ||
-                      algo->preset == PE_PRESET_HS_PCFR_PLUS_30;
+        int base_pcfr = algo->pcfr_schedule == PE_PCFR_SCHEDULE_FIXED &&
+                        algo->averaging == PE_AVG_QUADRATIC;
+        int hs_pcfr = (algo->pcfr_schedule == PE_PCFR_SCHEDULE_HS15 ||
+                       algo->pcfr_schedule == PE_PCFR_SCHEDULE_HS30) &&
+                      algo->averaging == PE_AVG_POWER;
         if (algo->pcfr_schedule < PE_PCFR_SCHEDULE_FIXED ||
             algo->pcfr_schedule >= PE_PCFR_SCHEDULE_COUNT)
             pe_diag_add(diag, PE_VALID_ERROR,
@@ -261,11 +264,10 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
             pe_diag_add(diag, PE_VALID_ERROR,
                         "PCFR+ schedule %s needs a positive horizon",
                         pe_pcfr_schedule_name(algo->pcfr_schedule));
-        if ((hs_pcfr && algo->averaging != PE_AVG_POWER) ||
-            (!hs_pcfr && algo->averaging != PE_AVG_QUADRATIC))
+        if (!base_pcfr && !hs_pcfr)
             pe_diag_add(diag, PE_VALID_ERROR,
                         "predictive regret matching+ requires the averaging mode "
-                        "defined by its preset");
+                        "defined by its schedule");
     }
 }
 
@@ -605,21 +607,15 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
                     "adaptive precision is supported only by the CPU storage reference path");
 
     if (algo.regret == PE_REGRET_PREDICTIVE_PLUS) {
-        int base_pcfr = cfg->algorithm.preset == PE_PRESET_PCFR_PLUS;
-        int hs_pcfr = cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_15 ||
-                      cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_30;
-        int averaging_valid = base_pcfr
-            ? algo.averaging == PE_AVG_QUADRATIC
-            : (hs_pcfr && algo.averaging == PE_AVG_POWER);
-        int schedule_valid = hs_pcfr
-            ? ((cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_15 &&
-                algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS15) ||
-               (cfg->algorithm.preset == PE_PRESET_HS_PCFR_PLUS_30 &&
-                algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS30))
-            : (base_pcfr && algo.pcfr_schedule == PE_PCFR_SCHEDULE_FIXED);
+        int base_pcfr = algo.averaging == PE_AVG_QUADRATIC &&
+                        algo.pcfr_schedule == PE_PCFR_SCHEDULE_FIXED;
+        int hs_pcfr = algo.averaging == PE_AVG_POWER &&
+                      (algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS15 ||
+                       algo.pcfr_schedule == PE_PCFR_SCHEDULE_HS30);
+        int averaging_valid = base_pcfr || hs_pcfr;
         if (algo.traversal != PE_TRAVERSAL_FULL_VECTOR ||
             algo.policy != PE_POLICY_REGRET_MATCHING ||
-            !averaging_valid || !schedule_valid ||
+            !averaging_valid ||
             algo.pruning != PE_PRUNE_NONE ||
             cfg->execution.precision != PE_PREC_F64 ||
             plan.stages.traversal != PE_COMPUTE_CPU_REF ||

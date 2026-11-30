@@ -75,7 +75,7 @@ typedef enum {
     PE_VALUES_CURRENT,
     /** Optional, and only when something is locked. */
     PE_VALUES_LOCKED,
-    /** Optional: previous instantaneous regret vector used by PCFR+. */
+    /** Optional: previous loss-prediction vector used by PCFR+. */
     PE_VALUES_PREDICTION,
     PE_VALUES_COUNT
 } pe_value_array_t;
