@@ -273,6 +273,7 @@ def validate_report_for_manifest(
         errors.append("report.track does not match the supplied game manifest")
     if report.get("conditions", {}).get("precision") != manifest.get("precision"):
         errors.append("report.conditions.precision does not match the supplied game manifest")
+    errors.extend(validate_report_manifest(report, manifest))
     return errors
 
 
@@ -336,7 +337,6 @@ def main() -> int:
                 manifest = load(args.manifest)
                 errors = validate_report_for_manifest(report, manifest,
                                                       args.manifest.resolve())
-                errors.extend(validate_report_manifest(report, manifest))
             else:
                 errors = validate_report(report)
             if not errors:

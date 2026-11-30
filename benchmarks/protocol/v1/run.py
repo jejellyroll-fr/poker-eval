@@ -25,7 +25,6 @@ from validate import (
     validate_document,
     validate_manifest,
     validate_report_for_manifest,
-    validate_report_manifest,
 )
 
 try:
@@ -252,7 +251,6 @@ def main() -> int:
             if field in payload:
                 report["resources"][field] = payload[field]
         errors = validate_report_for_manifest(report, manifest, manifest_path)
-        errors.extend(validate_report_manifest(report, manifest))
         if errors:
             raise ValueError("invalid resulting run report: " + "; ".join(errors))
         output_path.parent.mkdir(parents=True, exist_ok=True)
