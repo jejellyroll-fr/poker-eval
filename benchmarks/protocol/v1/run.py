@@ -176,7 +176,9 @@ def main() -> int:
         }
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
-        wall_seconds = run_command(solver_command, spec_path.parent, solver_log, timeout)
+        solver_process_seconds = run_command(
+            solver_command, spec_path.parent, solver_log, timeout
+        )
         solver_peak = peak_rss_bytes()
         payload = load(solver_output)
         if not isinstance(payload, dict) or not isinstance(payload.get("quality"), dict):
@@ -184,7 +186,9 @@ def main() -> int:
         if not artifact_path.is_file():
             raise ValueError("solver did not write the declared strategy artifact")
         verifier_command = expand_command(spec["verifier_command"], values)
-        run_command(verifier_command, spec_path.parent, verifier_log, timeout)
+        verification_seconds = run_command(
+            verifier_command, spec_path.parent, verifier_log, timeout
+        )
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")
@@ -198,10 +202,12 @@ def main() -> int:
             "conditions": spec["conditions"],
             "quality": payload["quality"],
             "resources": {
-                "wall_seconds": wall_seconds,
+                "wall_seconds": solver_process_seconds + verification_seconds,
+                "solver_process_seconds": solver_process_seconds,
+                "verification_seconds": verification_seconds,
                 "peak_memory_bytes": solver_peak,
                 "disk_bytes": artifact_path.stat().st_size,
-                "solve_seconds": payload.get("solve_seconds", wall_seconds),
+                "solve_seconds": payload.get("solve_seconds", solver_process_seconds),
                 "preprocess_seconds": payload.get("preprocess_seconds", 0.0),
                 "br_seconds": payload.get("br_seconds", 0.0),
             },
@@ -221,7 +227,9 @@ def main() -> int:
                                encoding="utf-8")
         print(json.dumps({"run_id": report["run_id"], "report": str(output_path),
                           "game_sha256": report["game_sha256"],
-                          "wall_seconds": wall_seconds,
+                          "wall_seconds": report["resources"]["wall_seconds"],
+                          "solver_process_seconds": solver_process_seconds,
+                          "verification_seconds": verification_seconds,
                           "peak_memory_bytes": solver_peak}, sort_keys=True))
         return 0
     except (OSError, KeyError, ValueError, json.JSONDecodeError,

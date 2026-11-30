@@ -209,7 +209,7 @@ def validate_report(report: Any) -> list[str]:
     if not isinstance(resources, dict):
         errors.append("resources must be an object")
     else:
-        for key in ("wall_seconds", "peak_memory_bytes", "disk_bytes"):
+        for key in ("wall_seconds", "solver_process_seconds", "verification_seconds", "peak_memory_bytes", "disk_bytes"):
             if key not in resources or not finite_number(resources[key]) or resources[key] < 0:
                 errors.append(f"resources.{key} must be finite and non-negative")
     return errors

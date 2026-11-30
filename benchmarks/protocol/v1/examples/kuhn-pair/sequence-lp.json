@@ -9,6 +9,7 @@
     "precision": "f64",
     "seed": 20261130,
     "temperature": "cold",
+    "driver": "Docker Desktop linux/amd64 container",
     "environment_sha256": "a75b55abbf04c7a37a281344541972d589539763a66723e8a798acbd735ff308"
   },
   "command": [
