@@ -60,5 +60,26 @@ fixture ID and SHA-256.
 
 This is a small-game research reference. SLSQP projection cost makes it
 unsuitable for large poker trees. It is Euclidean Mirror-Prox over realization
-plans, not the paper's treeplex-entropy EGT method; EGT and benchmark gates from
-#350 remain unimplemented. No production default changes.
+plans, not the treeplex-entropy EGT method. The separate EGT reference below
+uses generic Euclidean prox operations and remains a small-game baseline. No
+production default changes.
+
+## Excessive Gap Technique reference
+
+`research/sequence_form/run_egt.sh` runs the basic alternating-shrink
+Excessive Gap Technique from Hoda, Gilpin, and Peña (2010) on the same bounded
+sequence-form polytopes. It uses F64 Euclidean prox functions and projects each
+prox point onto the realization-flow constraints with SLSQP. It reports an
+independently LP-computed saddle gap and OpenSpiel best-response exploitability.
+
+```sh
+research/sequence_form/run_egt.sh --iterations 200
+```
+
+The reported classical EGT gap bound assumes exact prox operations; the
+numerical SLSQP projections are approximate, so the report marks that bound as
+conditional and treats the measured LP saddle gap as the empirical result.
+This implementation uses a generic Euclidean prox on the realization-plan
+polytope, not the more efficient dilated-entropy treeplex prox or aggressive
+EGT heuristics. Dense payoff and projection costs keep it limited to small
+games. Reference: [Hoda et al. (2010)](https://doi.org/10.1287/moor.1100.0452).

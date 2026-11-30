@@ -474,6 +474,12 @@
       "name": "euclidean_mirror_prox_sequence_form",
       "pr": 373,
       "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_runner",
+      "issue": 350,
+      "name": "egt_sequence_form_euclidean_prox",
+      "quality_validation": "runner_not_executed"
     }
   ],
   "resolver_matrix_file": "solver_resolver_matrix.json",
