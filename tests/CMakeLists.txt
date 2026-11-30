@@ -1147,6 +1147,9 @@ add_poker_test(test_pe_showdown_plo4_scale)
 set_tests_properties(test_pe_showdown_plo4_scale PROPERTIES
     LABELS "solver;solver-v3;perf;sanitizer-skip" TIMEOUT 120)
 add_poker_test(test_pe_showdown)
+add_poker_test(test_pe_showdown_delta)
+set_tests_properties(test_pe_showdown_delta PROPERTIES
+    LABELS "solver;solver-v3;delta;oracle")
 add_poker_test(test_pe_holdem_river_ranges)
 add_poker_test(test_plo4_river_oracle)
 add_poker_test(test_plo4_turn_oracle)
