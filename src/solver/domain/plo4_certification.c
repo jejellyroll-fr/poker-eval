@@ -14,6 +14,7 @@
  */
 
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_showdown_delta.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_solver.h>
 
@@ -33,6 +34,15 @@
 #define PE_PLO4_CERT_HOLE_CARDS 4u
 #define PE_PLO4_CERT_SUM_EPSILON 1e-9
 #define PE_PLO4_CERT_CALL_EPSILON 1e-9
+#define PE_PLO4_CERT_DELTA_POT_SLOTS 2u
+
+typedef struct
+{
+    pe_showdown_delta_t *operator;
+    double pot;
+    int used;
+    uint64_t access_order;
+} plo4_cert_delta_slot_t;
 
 typedef struct
 {
@@ -46,6 +56,10 @@ typedef struct
     /* Scratch owned by the terminal: both are combo_count doubles. */
     double *shares;
     double *mass;
+    int use_delta_sweep;
+    uint64_t delta_access_order;
+    plo4_cert_delta_slot_t delta[PE_PLO4_CERT_PLAYERS]
+                                      [PE_PLO4_CERT_DELTA_POT_SLOTS];
 } plo4_cert_ctx_t;
 
 static int finite_nonnegative(double value)
@@ -245,12 +259,81 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
 
 static void free_ctx(plo4_cert_ctx_t *ctx)
 {
+    uint8_t player;
+
+    for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
+        for (size_t slot = 0u; slot < PE_PLO4_CERT_DELTA_POT_SLOTS; ++slot)
+            pe_showdown_delta_destroy(ctx->delta[player][slot].operator);
     free(ctx->mass);
     free(ctx->shares);
     free(ctx->prior);
     free(ctx->strength);
     free(ctx->masks);
     memset(ctx, 0, sizeof(*ctx));
+}
+
+static pe_solver_status_t delta_showdown_values(
+    plo4_cert_ctx_t *ctx, uint8_t hero, const pe_reach_vec_t *opp_reach,
+    double pot, double invested, pe_value_vec_t *out)
+{
+    size_t width = (size_t)ctx->combo_count;
+    size_t base = (size_t)hero * width;
+    size_t opponent_base = (size_t)(1u - hero) * width;
+    plo4_cert_delta_slot_t *slot = NULL;
+    pe_showdown_delta_metrics_t metrics;
+    pe_solver_status_t status;
+    size_t candidate;
+
+    if (opp_reach->n != width || out->n != width || out->v == NULL)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (candidate = 0u; candidate < PE_PLO4_CERT_DELTA_POT_SLOTS; ++candidate)
+    {
+        plo4_cert_delta_slot_t *current = &ctx->delta[hero][candidate];
+        if (!current->used)
+        {
+            if (slot == NULL)
+                slot = current;
+            continue;
+        }
+        if (!(current->pot > pot || current->pot < pot))
+        {
+            slot = current;
+            break;
+        }
+    }
+    if (slot == NULL)
+        return PE_SOLVER_ERR_INVALID_STATE;
+    if (!slot->used)
+    {
+        pe_showdown_delta_config_t config = pe_showdown_delta_config_default();
+        status = pe_showdown_delta_create(
+            &slot->operator, ctx->masks + base, ctx->strength + base, width,
+            ctx->masks + opponent_base, ctx->strength + opponent_base, width,
+            opp_reach->v, ctx->spec->board, pot, PE_PLO4_CERT_HOLE_CARDS,
+            &config);
+        if (status != PE_SOLVER_OK)
+            return status;
+        slot->pot = pot;
+        slot->used = 1;
+    }
+    else
+    {
+        status = pe_showdown_delta_update(slot->operator, opp_reach->v);
+        if (status != PE_SOLVER_OK)
+            return status;
+    }
+    status = pe_showdown_delta_snapshot(
+        slot->operator, ctx->shares, width, ctx->mass, width, &metrics);
+    if (status != PE_SOLVER_OK)
+        return status;
+    slot->access_order = ++ctx->delta_access_order;
+    for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+    {
+        double mass = ctx->mass[combo];
+        out->v[combo] =
+            mass > 0.0 ? (ctx->shares[combo] - invested * mass) / mass : 0.0;
+    }
+    return PE_SOLVER_OK;
 }
 
 /* Conditional-on-own-combo showdown value, net of `invested`, for one player.
@@ -270,6 +353,8 @@ static pe_solver_status_t showdown_values(plo4_cert_ctx_t *ctx, uint8_t hero,
 
     if (opp_reach->n != width || out->n != width)
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (ctx->use_delta_sweep)
+        return delta_showdown_values(ctx, hero, opp_reach, pot, invested, out);
     status = pe_showdown_vector_mass(
         ctx->masks + base, ctx->strength + base, width, ctx->masks + opponent_base,
         ctx->strength + opponent_base, opp_reach->v, width,
@@ -527,9 +612,62 @@ static pe_solver_status_t init_game(plo4_cert_ctx_t *ctx,
     return PE_SOLVER_OK;
 }
 
-pe_solver_status_t pe_plo4_cert_evaluate(
+static void collect_delta_metrics(plo4_cert_ctx_t *ctx,
+                                  pe_plo4_cert_result_t *out_result)
+{
+    uint8_t player;
+
+    out_result->delta_sweep_used = ctx->use_delta_sweep;
+    if (!ctx->use_delta_sweep)
+        return;
+    for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
+    {
+        size_t slot_index;
+        uint64_t newest_access = 0u;
+        pe_plo4_cert_delta_metrics_t *summary =
+            &out_result->delta_sweep[player];
+
+        for (slot_index = 0u; slot_index < PE_PLO4_CERT_DELTA_POT_SLOTS;
+             ++slot_index)
+        {
+            plo4_cert_delta_slot_t *slot = &ctx->delta[player][slot_index];
+            pe_showdown_delta_metrics_t metrics;
+            if (!slot->used)
+                continue;
+            if (pe_showdown_delta_snapshot(
+                    slot->operator, ctx->shares, ctx->combo_count, ctx->mass,
+                    ctx->combo_count, &metrics) != PE_SOLVER_OK)
+                continue;
+            summary->update_count += metrics.update_count;
+            summary->rebuild_count += metrics.rebuild_count;
+            if (metrics.max_share_error_bound >
+                summary->max_share_error_bound)
+                summary->max_share_error_bound =
+                    metrics.max_share_error_bound;
+            if (metrics.max_mass_error_bound >
+                summary->max_mass_error_bound)
+                summary->max_mass_error_bound =
+                    metrics.max_mass_error_bound;
+            if (slot->access_order >= newest_access)
+            {
+                newest_access = slot->access_order;
+                summary->changed_opponents_last_update =
+                    metrics.changed_opponents_last_update;
+                summary->compatible_pairs_last_update =
+                    metrics.compatible_pairs_last_update;
+                summary->changed_fraction_last_update =
+                    metrics.changed_fraction_last_update;
+                summary->incremental_fraction_threshold =
+                    metrics.incremental_fraction_threshold;
+            }
+        }
+    }
+}
+
+static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
+    int use_delta_sweep,
     pe_plo4_cert_result_t *out_result)
 {
     pe_best_response_vector_config_t defaults;
@@ -563,6 +701,7 @@ pe_solver_status_t pe_plo4_cert_evaluate(
 
     memset(&ctx, 0, sizeof(ctx));
     ctx.spec = spec;
+    ctx.use_delta_sweep = use_delta_sweep;
     status = build_ranges(&ctx);
     if (status == PE_SOLVER_OK)
         status = strategy_is_normalized(&ctx);
@@ -610,6 +749,7 @@ pe_solver_status_t pe_plo4_cert_evaluate(
         out_result->exploitability / spec->big_blind * 1000.0;
     out_result->exploitability_pct_of_pot =
         out_result->exploitability / spec->pot * 100.0;
+    collect_delta_metrics(&ctx, out_result);
 
     if (!pe_finite_double(out_result->policy_value[0]) ||
         !pe_finite_double(out_result->policy_value[1]) ||
@@ -622,13 +762,33 @@ pe_solver_status_t pe_plo4_cert_evaluate(
         free_ctx(&ctx);
         return PE_SOLVER_OK;
     }
-    set_verdict(out_result,
-                out_result->converged ? PE_PLO4_CERT_VERDICT_CERTIFIED
-                                      : PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
-                out_result->converged ? PE_PLO4_CERT_REASON_NONE
-                                      : PE_PLO4_CERT_REASON_NOT_CONVERGED);
+    if (use_delta_sweep)
+        set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
+                    PE_PLO4_CERT_REASON_DELTA_APPROXIMATION);
+    else
+        set_verdict(out_result,
+                    out_result->converged ? PE_PLO4_CERT_VERDICT_CERTIFIED
+                                          : PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
+                    out_result->converged ? PE_PLO4_CERT_REASON_NONE
+                                          : PE_PLO4_CERT_REASON_NOT_CONVERGED);
     free_ctx(&ctx);
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_plo4_cert_evaluate(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result)
+{
+    return pe_plo4_cert_evaluate_impl(spec, config, 0, out_result);
+}
+
+pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result)
+{
+    return pe_plo4_cert_evaluate_impl(spec, config, 1, out_result);
 }
 
 static void pe_plo4_cert_forward_checkpoint(
@@ -798,6 +958,8 @@ const char *pe_plo4_cert_reason_name(pe_plo4_cert_reason_t reason)
     case PE_PLO4_CERT_REASON_NOT_CONVERGED: return "not_converged";
     case PE_PLO4_CERT_REASON_INCOMPLETE: return "incomplete";
     case PE_PLO4_CERT_REASON_SAMPLED: return "sampled";
+    case PE_PLO4_CERT_REASON_DELTA_APPROXIMATION:
+        return "delta_approximation";
     case PE_PLO4_CERT_REASON_NONE:
     default: return "none";
     }

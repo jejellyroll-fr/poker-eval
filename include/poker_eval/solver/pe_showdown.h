@@ -138,6 +138,16 @@ pe_solver_status_t pe_showdown_wide_mass(
     double *out_mass,
     pe_showdown_path_t *out_path);
 
+/**
+ * Return the peak temporary bytes used internally by pe_showdown_wide_mass()
+ * for these range sizes. The caller-owned buffers are excluded. The estimate
+ * uses the worst case where all opponents have equal strength.
+ */
+pe_solver_status_t pe_showdown_wide_workspace_bytes(size_t hero_n,
+                                                    size_t opp_n,
+                                                    unsigned hole_cards,
+                                                    size_t *out_bytes);
+
 /** Independent O(hero_n * opp_n) reference implementation. */
 pe_solver_status_t pe_showdown_vector_pairwise(const mask_t *hero_masks,
                                                const int64_t *hero_strength,

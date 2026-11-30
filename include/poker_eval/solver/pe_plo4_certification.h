@@ -88,8 +88,21 @@ typedef enum
     PE_PLO4_CERT_REASON_INVALID_GAME,
     PE_PLO4_CERT_REASON_NOT_CONVERGED,
     PE_PLO4_CERT_REASON_INCOMPLETE,
-    PE_PLO4_CERT_REASON_SAMPLED
+    PE_PLO4_CERT_REASON_SAMPLED,
+    PE_PLO4_CERT_REASON_DELTA_APPROXIMATION
 } pe_plo4_cert_reason_t;
+
+typedef struct
+{
+    uint64_t update_count;
+    uint64_t rebuild_count;
+    uint64_t changed_opponents_last_update;
+    uint64_t compatible_pairs_last_update;
+    double changed_fraction_last_update;
+    double incremental_fraction_threshold;
+    double max_share_error_bound;
+    double max_mass_error_bound;
+} pe_plo4_cert_delta_metrics_t;
 
 /*
  * Fill `probabilities` with the probability of one action for every private
@@ -160,6 +173,8 @@ typedef struct
     double exploitability_pct_of_pot;
     /* Best-response fixed-point iterations used for each player. */
     uint32_t br_iterations[2];
+    int delta_sweep_used;
+    pe_plo4_cert_delta_metrics_t delta_sweep[2];
 } pe_plo4_cert_result_t;
 
 /*
@@ -235,6 +250,14 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
  * matching status and leave `out_result` zeroed.
  */
 pe_solver_status_t pe_plo4_cert_evaluate(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/* Experimental PLO4 river evaluation through the incremental opponent-reach
+ * operator. The result is always NOT_CERTIFIED until the operator has passed
+ * independent delta-sequence and reach-trace validation. */
+pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result);

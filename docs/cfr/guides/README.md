@@ -22,6 +22,7 @@ can jump directly to the topic you need.
 | PLO Hand Features | PLO4/5/6 made hands, draws, blockers and private structure under two-plus-three; bucket keys; strategy aggregation (issue #238) | ✅ — see `plo_hand_features.md` |
 | Omaha Hi/Lo 8-or-Better | PLO4/5/6 Hi/Lo showdowns: selecting it, two-plus-three for both halves, side-pot splitting, rake order, what is refused (issue #237) | ✅ — see `omaha_hilo8.md` |
 | PLO4 River Certificate | heads-up PLO4 river exploitability: declared tree and ranges, exact vs not_certified labels, the `pe-plo4-certification/v1` schema and a certified example (issue #283) | ✅ — see `plo4_river_certification.md` |
+| Delta Sweep | experimental fixed-board sparse reach updates, dense crossover, error budget and measured limitations (issue #354) | prototype — see `delta_sweep.md` |
 | CFR Export Results | Post-run result exports (JSON / CSV) | planned — see `mpf_dump_results` |
 | CFR Performance | Perf counters & instrumentation tips | planned |
 | CFR Data Pipeline | End-to-end walkthrough: build tree → run → monitor → export | planned — see `examples/4way_postflop/` |
