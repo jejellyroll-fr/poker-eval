@@ -12,12 +12,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
 
-from validate import canonical_hash, load, validate_document, validate_manifest, validate_report
+from validate import (
+    canonical_hash,
+    load,
+    validate_document,
+    validate_manifest,
+    validate_report_for_manifest,
+)
 
 try:
     import resource
@@ -49,8 +57,47 @@ def expand_command(command: list[str], values: dict[str, str]) -> list[str]:
 def run_command(command: list[str], cwd: Path, log_path: Path, timeout: float) -> float:
     started = time.perf_counter()
     with log_path.open("wb") as log:
-        subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
-                       check=True, timeout=timeout, shell=False)
+        process = subprocess.Popen(
+            command,
+            cwd=cwd,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            shell=False,
+            start_new_session=(os.name != "nt"),
+            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+        )
+        try:
+            return_code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                    shell=False,
+                )
+            else:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            try:
+                process.wait(timeout=2.0)
+            except subprocess.TimeoutExpired:
+                if os.name == "nt":
+                    process.kill()
+            if os.name != "nt":
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            elif process.poll() is None:
+                process.kill()
+            process.wait()
+            raise
+        if return_code != 0:
+            raise subprocess.CalledProcessError(return_code, command)
     return time.perf_counter() - started
 
 
@@ -82,6 +129,8 @@ def main() -> int:
         errors = validate_manifest(manifest, manifest_path)
         if errors:
             raise ValueError("invalid game manifest: " + "; ".join(errors))
+        if spec["conditions"]["precision"] != manifest["precision"]:
+            raise ValueError("command precision does not match the game manifest")
         if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
             raise ValueError("solver.commit must identify an immutable source revision")
 
@@ -149,7 +198,7 @@ def main() -> int:
                 "limitations": verifier.get("limitations", []),
             },
         }
-        errors = validate_report(report)
+        errors = validate_report_for_manifest(report, manifest, manifest_path)
         if errors:
             raise ValueError("invalid resulting run report: " + "; ".join(errors))
         output_path.parent.mkdir(parents=True, exist_ok=True)
