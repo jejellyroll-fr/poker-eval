@@ -94,10 +94,11 @@ readable; their unavailable provenance is exposed through
 ## Model metadata and artifacts
 
 `pe_abstraction_model_info()` reports the schema version, stable policy ID,
-deck and rules, training board, private-card count and hand count, bucket count and distribution,
-street mask, texture filter, effective strength parameters, training seed,
-preprocessing time, resident and serialized model bytes, current assignment
-cache usage/capacity, policy lossiness, and provenance availability. Call
+deck and rules, training board, private-card count and hand count, bucket count
+and distribution, street mask, texture filter, effective strength parameters,
+training seed, preprocessing time, resident and serialized model bytes,
+current assignment cache usage/capacity, policy lossiness, and provenance
+availability. Call
 `pe_abstraction_bucket_distribution()` to query the required histogram length
 and copy the per-bucket counts.
 
@@ -110,7 +111,8 @@ allocator bookkeeping and is not a peak-training-memory estimate.
 Cache metrics are a live snapshot; callers must synchronize with concurrent
 bucket lookups when reading them.
 
-New saves use the version 3 `PEABS001` container. It records the policy,
+New saves use the version 3 `PEABS001` container. The model-info schema is
+version 3 and includes the private-card count. The container records the policy,
 training context, preprocessing time, and bucket distribution, and checks the
 serialized engine payload and mappings before loading. Cache data is
 intentionally not serialized; a loaded table starts with a cold assignment
