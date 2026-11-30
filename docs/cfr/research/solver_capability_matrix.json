@@ -19,6 +19,38 @@
     "reason": "This artifact enumerates registered preset tuples only; plan-valid execution combinations require resolver-driven enumeration.",
     "status": "not_enumerated"
   },
+  "non_preset_variants": [
+    {
+      "name": "hs-dcfr-15",
+      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "dcfr_schedule": "hs15",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "configured_independently"
+      },
+      "required_configuration": {
+        "dcfr_schedule_horizon": "positive"
+      },
+      "status": "custom_config_axis_variant"
+    },
+    {
+      "name": "hs-dcfr-30",
+      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "dcfr_schedule": "hs30",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "configured_independently"
+      },
+      "required_configuration": {
+        "dcfr_schedule_horizon": "positive"
+      },
+      "status": "custom_config_axis_variant"
+    }
+  ],
   "oracle_status": {
     "analytical_fixtures": "present_provenance_review_required",
     "checkpoint_resume_differential": "missing",
@@ -42,6 +74,7 @@
         "traversal": "full-scalar"
       },
       "registry_enum": "CUSTOM",
+      "specialized_parameters": {},
       "status": "caller_configured"
     },
     {
@@ -56,6 +89,7 @@
         "traversal": "full-scalar"
       },
       "registry_enum": "CFR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -70,6 +104,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "CFR_VECTOR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -84,6 +119,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "CFR_PLUS",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -98,6 +134,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "DCFR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -112,6 +149,7 @@
         "traversal": "chance-vector"
       },
       "registry_enum": "CFR_PLUS_CHANCE",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -126,6 +164,7 @@
         "traversal": "external-sampling"
       },
       "registry_enum": "EXTERNAL_MCCFR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -140,6 +179,7 @@
         "traversal": "external-sampling"
       },
       "registry_enum": "EXTERNAL_DCFR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -154,6 +194,7 @@
         "traversal": "outcome-sampling"
       },
       "registry_enum": "OUTCOME_MCCFR",
+      "specialized_parameters": {},
       "status": "registered"
     },
     {
@@ -168,6 +209,7 @@
         "traversal": "full-scalar"
       },
       "registry_enum": "ECFR",
+      "specialized_parameters": {},
       "status": "legacy_preserved_experimental"
     },
     {
@@ -182,6 +224,7 @@
         "traversal": "external-sampling"
       },
       "registry_enum": "EXTERNAL_ECFR",
+      "specialized_parameters": {},
       "status": "legacy_preserved_experimental"
     },
     {
@@ -196,6 +239,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "LCFR",
+      "specialized_parameters": {},
       "status": "experimental_reference_lane"
     },
     {
@@ -210,6 +254,9 @@
         "traversal": "full-vector"
       },
       "registry_enum": "PCFR_PLUS",
+      "specialized_parameters": {
+        "pcfr_schedule": "fixed"
+      },
       "status": "experimental_reference_lane"
     },
     {
@@ -224,6 +271,9 @@
         "traversal": "full-vector"
       },
       "registry_enum": "HS_PCFR_PLUS_15",
+      "specialized_parameters": {
+        "pcfr_schedule": "hs15"
+      },
       "status": "experimental_reference_lane"
     },
     {
@@ -238,6 +288,9 @@
         "traversal": "full-vector"
       },
       "registry_enum": "HS_PCFR_PLUS_30",
+      "specialized_parameters": {
+        "pcfr_schedule": "hs30"
+      },
       "status": "experimental_reference_lane"
     },
     {
@@ -252,6 +305,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "PDCFR_PLUS",
+      "specialized_parameters": {},
       "status": "experimental_reference_lane"
     },
     {
@@ -266,6 +320,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "WOP_CFR",
+      "specialized_parameters": {},
       "status": "experimental_reference_lane"
     },
     {
@@ -280,6 +335,7 @@
         "traversal": "full-vector"
       },
       "registry_enum": "VAD_CFR",
+      "specialized_parameters": {},
       "status": "experimental_reference_lane"
     }
   ],
@@ -313,6 +369,36 @@
       "quality_validation": "runner_not_executed"
     }
   ],
+  "schedule_axes": {
+    "dcfr": [
+      {
+        "enum": "fixed",
+        "name": "fixed"
+      },
+      {
+        "enum": "hs15",
+        "name": "hs15"
+      },
+      {
+        "enum": "hs30",
+        "name": "hs30"
+      }
+    ],
+    "pcfr": [
+      {
+        "enum": "fixed",
+        "name": "fixed"
+      },
+      {
+        "enum": "hs15",
+        "name": "hs15"
+      },
+      {
+        "enum": "hs30",
+        "name": "hs30"
+      }
+    ]
+  },
   "schema_version": 1,
   "source_of_registered_tuples": "src/solver/domain/registry.c:k_preset_table",
   "source_of_validation_status": "docs/cfr/research/solver_capability_metadata.json"

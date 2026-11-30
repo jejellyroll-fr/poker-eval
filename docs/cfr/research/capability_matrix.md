@@ -7,6 +7,11 @@ for every preset and joins it with the validation status in
 expansion tests does **not** mean its convergence quality has been independently
 validated.
 
+The generator also captures the special HS-PCFR+ schedule assignment and the
+DCFR schedule enums/name mapping. HS-DCFR15/30 appear as custom-axis variants
+with their required nonzero horizon, rather than being confused with named
+presets or silently treated as fixed DCFR.
+
 Regenerate or check the artifact from the repository root:
 
 ```sh

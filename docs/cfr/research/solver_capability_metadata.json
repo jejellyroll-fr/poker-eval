@@ -20,6 +20,11 @@
     "wop-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
     "vad-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"}
   },
+  "preset_parameters": {
+    "pcfr+": {"pcfr_schedule": "fixed"},
+    "hs-pcfr+-15": {"pcfr_schedule": "hs15"},
+    "hs-pcfr+-30": {"pcfr_schedule": "hs30"}
+  },
   "research_only_methods": [
     {"name": "deep_cfr", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 343, "pr": 370},
     {"name": "tabular_fictitious_play", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 353, "pr": 372},
@@ -44,6 +49,10 @@
     "status": "not_enumerated",
     "dimensions": ["precision", "storage", "stage_backend", "determinism", "pruning"],
     "reason": "This artifact enumerates registered preset tuples only; plan-valid execution combinations require resolver-driven enumeration."
+  },
+  "schedule_validation": {
+    "hs15": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+    "hs30": "registered_config_axis; independent_cross_algorithm_oracle_pending"
   },
   "contract": {
     "unsupported_combinations": "must_be_rejected_by_plan_resolver",
