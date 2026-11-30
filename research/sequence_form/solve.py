@@ -5,7 +5,9 @@ import argparse
 import json
 import math
 import os
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pyspiel
@@ -13,6 +15,9 @@ from scipy.optimize import linprog
 from scipy.sparse import csr_matrix
 from open_spiel.python import policy
 from open_spiel.python.algorithms import exploitability
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.common.fixture import load_game
 
 
 class SequenceFormOracle:
@@ -252,14 +257,18 @@ def _json_default(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", default="kuhn_poker")
+    parser.add_argument("--game", help="OpenSpiel game name (defaults to the Kuhn fixture)")
+    parser.add_argument("--fixture", help="shared fixture manifest JSON")
     parser.add_argument("--max-nodes", type=int, default=200000)
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument("--output", default="/output/report.json")
     args = parser.parse_args()
-    game = pyspiel.load_game(args.game)
+    try:
+        game, fixture = load_game(args.game, args.fixture)
+    except (ValueError, RuntimeError) as error:
+        raise SystemExit(str(error)) from error
     started = time.perf_counter()
     limits = (args.max_nodes, args.max_sequences, args.max_matrix_cells,
               args.max_dense_cells)
@@ -268,6 +277,7 @@ def main():
     report = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
                                 args.max_matrix_cells,
                                 args.max_dense_cells).solve()
+    report["fixture"] = fixture
     report["elapsed_seconds"] = time.perf_counter() - started
     output_dir = os.path.dirname(args.output)
     if output_dir:

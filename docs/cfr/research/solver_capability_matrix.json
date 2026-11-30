@@ -1,0 +1,513 @@
+{
+  "contract": {
+    "quality_claims": "not_inferred_from_registration_or_preset_expansion",
+    "silent_fallback": "forbidden_except_reported_auto_backend_resolution",
+    "unsupported_combinations": "must_be_rejected_by_plan_resolver"
+  },
+  "coverage_tests": [
+    "tests/test_pe_registry.c::test_every_preset_expands",
+    "tests/test_pe_registry.c::test_preset_matches_the_matrix"
+  ],
+  "execution_axes": {
+    "compute_backend": [
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_AUTO",
+        "name": "auto"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_CPU_REF",
+        "name": "cpu_ref"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_CPU_PAR",
+        "name": "cpu_par"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_CUDA",
+        "name": "cuda"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_OPENCL",
+        "name": "opencl"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_HIP",
+        "name": "hip"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_COMPUTE_METAL",
+        "name": "metal"
+      }
+    ],
+    "precision": [
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_F64",
+        "name": "f64"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_F32",
+        "name": "f32"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_MIXED",
+        "name": "mixed"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_FIXED16",
+        "name": "fixed16"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_PREC_ADAPTIVE",
+        "name": "adaptive"
+      }
+    ],
+    "storage_policy": [
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_STORAGE_FULL",
+        "name": "full"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_STORAGE_COMPACT",
+        "name": "compact"
+      },
+      {
+        "combination_coverage": "not_enumerated",
+        "enum": "PE_STORAGE_RECOMPUTE_DEEP",
+        "name": "recompute-deep"
+      }
+    ]
+  },
+  "execution_cross_product": {
+    "dimensions": [
+      "method",
+      "precision",
+      "storage_policy",
+      "traversal_stage_backend",
+      "update_stage_backend",
+      "terminal_eval_stage_backend",
+      "determinism",
+      "pruning"
+    ],
+    "provided_capabilities": "PE_CAP_ALL",
+    "resolver": "pe_plan_resolve",
+    "runtime_backend_availability": "not_probed; separate from logical configuration compatibility",
+    "status": "resolver_generated"
+  },
+  "non_preset_variants": [
+    {
+      "name": "hs-dcfr-15",
+      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "dcfr_schedule": "hs15",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "configured_independently"
+      },
+      "required_configuration": {
+        "dcfr_schedule_horizon": "positive"
+      },
+      "status": "custom_config_axis_variant"
+    },
+    {
+      "name": "hs-dcfr-30",
+      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "dcfr_schedule": "hs30",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "configured_independently"
+      },
+      "required_configuration": {
+        "dcfr_schedule_horizon": "positive"
+      },
+      "status": "custom_config_axis_variant"
+    }
+  ],
+  "oracle_status": {
+    "analytical_fixtures": "present_provenance_review_required",
+    "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
+    "checkpoint_resume_differential": "missing",
+    "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
+    "mutation_coverage": "missing",
+    "one_step_differential_trajectories": "missing",
+    "paired_seed_uncertainty": "missing",
+    "sequence_form_lp": "bounded_reference_runner_not_executed",
+    "weighted_nlhe_plo_fixtures": "missing"
+  },
+  "presets": [
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "reference-scalar",
+      "name": "custom",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "CUSTOM",
+      "specialized_parameters": {},
+      "status": "caller_configured"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "reference-scalar",
+      "name": "cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "CFR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "full-vector",
+      "name": "cfr-vector",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "CFR_VECTOR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "full-vector",
+      "name": "cfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "delayed-linear",
+        "policy": "regret-matching",
+        "regret": "plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "CFR_PLUS",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "full-vector",
+      "name": "dcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "DCFR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "chance-sampled-vector",
+      "name": "cfr+-chance",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "delayed-linear",
+        "policy": "regret-matching",
+        "regret": "plus",
+        "traversal": "chance-vector"
+      },
+      "registry_enum": "CFR_PLUS_CHANCE",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "external-sampling",
+      "name": "external-mccfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_MCCFR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "external-sampling",
+      "name": "external-dcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_DCFR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": false,
+      "lane": "outcome-sampling",
+      "name": "outcome-mccfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "outcome-sampling"
+      },
+      "registry_enum": "OUTCOME_MCCFR",
+      "specialized_parameters": {},
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "reference-scalar",
+      "name": "ecfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "exponential",
+        "regret": "legacy-exp",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "ECFR",
+      "specialized_parameters": {},
+      "status": "legacy_preserved_experimental"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "external-sampling",
+      "name": "external-ecfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "exponential",
+        "regret": "legacy-exp",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_ECFR",
+      "specialized_parameters": {},
+      "status": "legacy_preserved_experimental"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "lcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "linear",
+        "policy": "regret-matching",
+        "regret": "linear",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "LCFR",
+      "specialized_parameters": {},
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "pcfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "PCFR_PLUS",
+      "specialized_parameters": {
+        "pcfr_schedule": "fixed"
+      },
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "hs-pcfr+-15",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "HS_PCFR_PLUS_15",
+      "specialized_parameters": {
+        "pcfr_schedule": "hs15"
+      },
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "hs-pcfr+-30",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "HS_PCFR_PLUS_30",
+      "specialized_parameters": {
+        "pcfr_schedule": "hs30"
+      },
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "pdcfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-discounted-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "PDCFR_PLUS",
+      "specialized_parameters": {},
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "wop-cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "wop",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "WOP_CFR",
+      "specialized_parameters": {},
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "solver_resolver_matrix.json",
+      "experimental_in_registry": true,
+      "lane": "full-vector",
+      "name": "vad-cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "vad",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "VAD_CFR",
+      "specialized_parameters": {},
+      "status": "experimental_reference_lane"
+    }
+  ],
+  "research_only_methods": [
+    {
+      "implementation": "reference_runner",
+      "issue": 343,
+      "name": "deep_cfr",
+      "pr": 370,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_runner",
+      "issue": 353,
+      "name": "tabular_fictitious_play",
+      "pr": 372,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_oracle",
+      "issue": 344,
+      "name": "sequence_form_saddle_lp",
+      "pr": 371,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_runner",
+      "issue": 350,
+      "name": "euclidean_mirror_prox_sequence_form",
+      "pr": 373,
+      "quality_validation": "runner_not_executed"
+    }
+  ],
+  "resolver_matrix_file": "solver_resolver_matrix.json",
+  "schedule_axes": {
+    "dcfr": [
+      {
+        "enum": "fixed",
+        "name": "fixed"
+      },
+      {
+        "enum": "hs15",
+        "name": "hs15"
+      },
+      {
+        "enum": "hs30",
+        "name": "hs30"
+      }
+    ],
+    "pcfr": [
+      {
+        "enum": "fixed",
+        "name": "fixed"
+      },
+      {
+        "enum": "hs15",
+        "name": "hs15"
+      },
+      {
+        "enum": "hs30",
+        "name": "hs30"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source_of_registered_tuples": "src/solver/domain/registry.c:k_preset_table",
+  "source_of_validation_status": "docs/cfr/research/solver_capability_metadata.json"
+}

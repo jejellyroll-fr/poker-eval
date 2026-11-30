@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "presets": {
+    "custom": {"implementation": "caller_configured", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "cfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "cfr-vector": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "cfr+": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "dcfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "cfr+-chance": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "external-mccfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "external-dcfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "outcome-mccfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "ecfr": {"implementation": "legacy_preserved_experimental", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "external-ecfr": {"implementation": "legacy_preserved_experimental", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "lcfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "pcfr+": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "hs-pcfr+-15": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "hs-pcfr+-30": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "pdcfr+": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "wop-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
+    "vad-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"}
+  },
+  "preset_parameters": {
+    "pcfr+": {"pcfr_schedule": "fixed"},
+    "hs-pcfr+-15": {"pcfr_schedule": "hs15"},
+    "hs-pcfr+-30": {"pcfr_schedule": "hs30"}
+  },
+  "research_only_methods": [
+    {"name": "deep_cfr", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 343, "pr": 370},
+    {"name": "tabular_fictitious_play", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 353, "pr": 372},
+    {"name": "sequence_form_saddle_lp", "implementation": "reference_oracle", "quality_validation": "runner_not_executed", "issue": 344, "pr": 371},
+    {"name": "euclidean_mirror_prox_sequence_form", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350, "pr": 373}
+  ],
+  "coverage_tests": [
+    "tests/test_pe_registry.c::test_every_preset_expands",
+    "tests/test_pe_registry.c::test_preset_matches_the_matrix"
+  ],
+  "oracle_status": {
+    "analytical_fixtures": "present_provenance_review_required",
+    "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
+    "sequence_form_lp": "bounded_reference_runner_not_executed",
+    "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
+    "weighted_nlhe_plo_fixtures": "missing",
+    "one_step_differential_trajectories": "missing",
+    "mutation_coverage": "missing",
+    "paired_seed_uncertainty": "missing",
+    "checkpoint_resume_differential": "missing"
+  },
+  "execution_cross_product": {
+    "status": "resolver_generated",
+    "dimensions": ["method", "precision", "storage_policy", "traversal_stage_backend", "update_stage_backend", "terminal_eval_stage_backend", "determinism", "pruning"],
+    "resolver": "pe_plan_resolve",
+    "provided_capabilities": "PE_CAP_ALL",
+    "runtime_backend_availability": "not_probed; separate from logical configuration compatibility"
+  },
+  "schedule_validation": {
+    "hs15": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+    "hs30": "registered_config_axis; independent_cross_algorithm_oracle_pending"
+  },
+  "contract": {
+    "unsupported_combinations": "must_be_rejected_by_plan_resolver",
+    "silent_fallback": "forbidden_except_reported_auto_backend_resolution",
+    "quality_claims": "not_inferred_from_registration_or_preset_expansion"
+  }
+}

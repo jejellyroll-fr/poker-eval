@@ -4,12 +4,17 @@
 import argparse
 import json
 import os
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pyspiel
 from scipy.optimize import LinearConstraint, linprog, minimize
 from open_spiel.python.algorithms import exploitability
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.common.fixture import load_game
 
 from solve import SequenceFormOracle, _ProfilePolicy, _json_default
 
@@ -64,7 +69,8 @@ def _saddle_gap(payoff, flow0, rhs0, flow1, rhs1, x, y):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", default="kuhn_poker")
+    parser.add_argument("--game", help="OpenSpiel game name (defaults to the Kuhn fixture)")
+    parser.add_argument("--fixture", help="shared fixture manifest JSON")
     parser.add_argument("--iterations", type=int, default=500)
     parser.add_argument("--max-nodes", type=int, default=200000)
     parser.add_argument("--max-sequences", type=int, default=20000)
@@ -77,7 +83,10 @@ def main():
            args.max_matrix_cells, args.max_dense_cells) <= 0 or args.projection_tolerance <= 0:
         raise SystemExit("limits, iterations, and projection tolerance must be positive")
 
-    game = pyspiel.load_game(args.game)
+    try:
+        game, fixture = load_game(args.game, args.fixture)
+    except (ValueError, RuntimeError) as error:
+        raise SystemExit(str(error)) from error
     oracle = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
                                 args.max_matrix_cells, args.max_dense_cells)
     started = time.perf_counter()
@@ -118,6 +127,7 @@ def main():
         "algorithm": "euclidean_mirror_prox_sequence_form",
         "reference": "bounded sequence-form LP and OpenSpiel exact best response",
         "game": game.get_type().short_name,
+        "fixture": fixture,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
         "iterations": args.iterations,
         "step_size": step_size,

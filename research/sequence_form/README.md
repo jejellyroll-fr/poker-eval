@@ -24,9 +24,14 @@ visible.
 ## Run
 
 ```sh
-research/sequence_form/run.sh --game kuhn_poker
+research/sequence_form/run.sh
 research/sequence_form/run.sh --game leduc_poker --max-nodes 200000
 ```
+
+With no game argument, the runner loads the shared `kuhn_poker_v1` manifest.
+Reports include its SHA-256 and source when that fixture is active. An explicit
+different `--game` loads that OpenSpiel game without claiming the Kuhn fixture;
+`--game` and `--fixture` must identify the same game when used together.
 
 By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.json`.
 The `policy` array contains each player's realization-derived behavioral
@@ -46,8 +51,12 @@ value. The ergodic average is taken over extragradient midpoint realization
 plans. A Frobenius-norm bound sets a conservative step size.
 
 ```sh
-research/sequence_form/run_mirror_prox.sh --game kuhn_poker --iterations 500
+research/sequence_form/run_mirror_prox.sh --iterations 500
 ```
+
+The no-argument game selection uses the same `kuhn_poker_v1` manifest as the
+sequence-form LP, Deep CFR, and fictitious-play runners; the report records the
+fixture ID and SHA-256.
 
 This is a small-game research reference. SLSQP projection cost makes it
 unsuitable for large poker trees. It is Euclidean Mirror-Prox over realization
