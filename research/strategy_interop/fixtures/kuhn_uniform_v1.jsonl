@@ -1,0 +1,12 @@
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"0","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"1","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"2","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"0pb","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"1pb","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":0,"information_state":"2pb","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"0p","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"1p","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"2p","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"0b","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"1b","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}
+{"schema":"poker-eval-strategy-row/v1","player":1,"information_state":"2b","actions":[{"action":0,"probability":0.5},{"action":1,"probability":0.5}]}

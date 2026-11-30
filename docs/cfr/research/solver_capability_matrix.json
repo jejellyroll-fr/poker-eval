@@ -486,6 +486,12 @@
       "issue": 346,
       "name": "original_game_abstraction_lift_evaluation",
       "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_evaluator",
+      "issue": 347,
+      "name": "neutral_strategy_exact_certification",
+      "quality_validation": "runner_not_executed"
     }
   ],
   "resolver_matrix_file": "solver_resolver_matrix.json",
