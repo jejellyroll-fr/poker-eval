@@ -422,7 +422,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         for (index = 0u; index < hand_count; ++index)
         {
             if (mask_popcount(hands[index]) != card_count ||
-                !eval_context_validate_mask(ctx, hands[index]) ||
+                !eval_context_validate_mask(ctx, hands[index] | board) ||
                 (hands[index] & board) != 0u)
                 goto fail;
             if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
@@ -461,7 +461,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         for (index = 0u; index < hand_count; ++index)
         {
             if (mask_popcount(hands[index]) != options.hole_cards ||
-                !eval_context_validate_mask(ctx, hands[index]) ||
+                !eval_context_validate_mask(ctx, hands[index] | board) ||
                 (hands[index] & board) != 0u)
                 goto fail;
         }
@@ -1132,7 +1132,8 @@ static int abstraction_bucket_of(const pe_abstraction_model_t *model,
         (model->provenance_available &&
          (config->deck_type != model->deck_type || config->rules != model->rules)) ||
         (model->hole_cards > 0 && mask_popcount(hole) != model->hole_cards) ||
-        (hole & board) != 0u || !eval_context_validate_mask(ctx, hole) ||
+        (hole & board) != 0u ||
+        !eval_context_validate_mask(ctx, hole | board) ||
         !street_matches_board(street, board) ||
         (model->provenance_available &&
          postflop_street_mask(board) != (int)model->street_mask))
