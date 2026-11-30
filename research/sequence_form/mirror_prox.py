@@ -11,7 +11,7 @@ import pyspiel
 from scipy.optimize import LinearConstraint, linprog, minimize
 from open_spiel.python.algorithms import exploitability
 
-from solve import SequenceFormOracle, _ProfilePolicy
+from solve import SequenceFormOracle, _ProfilePolicy, _json_default
 
 
 def _project(point, flow, rhs, initial, tolerance):
@@ -51,14 +51,14 @@ def _uniform_realization(oracle, player):
 
 def _saddle_gap(payoff, flow0, rhs0, flow1, rhs1, x, y):
     n0, n1 = payoff.shape
-    min_player0 = linprog(payoff @ y, A_eq=flow0, b_eq=rhs0,
+    max_player0 = linprog(-(payoff @ y), A_eq=flow0, b_eq=rhs0,
                           bounds=[(0.0, None)] * n0, method="highs")
-    max_player1 = linprog(-(payoff.T @ x), A_eq=flow1, b_eq=rhs1,
+    min_player1 = linprog(payoff.T @ x, A_eq=flow1, b_eq=rhs1,
                           bounds=[(0.0, None)] * n1, method="highs")
-    if not min_player0.success or not max_player1.success:
+    if not max_player0.success or not min_player1.success:
         raise RuntimeError("best-response LP failed while measuring saddle gap")
-    lower = float(min_player0.fun)
-    upper = float(-max_player1.fun)
+    lower = float(min_player1.fun)
+    upper = float(-max_player0.fun)
     return lower, upper, max(0.0, upper - lower)
 
 
@@ -69,16 +69,17 @@ def main():
     parser.add_argument("--max-nodes", type=int, default=200000)
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
+    parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument("--projection-tolerance", type=float, default=1e-10)
     parser.add_argument("--output", default="/output/mirror-prox.json")
     args = parser.parse_args()
     if min(args.iterations, args.max_nodes, args.max_sequences,
-           args.max_matrix_cells) <= 0 or args.projection_tolerance <= 0:
+           args.max_matrix_cells, args.max_dense_cells) <= 0 or args.projection_tolerance <= 0:
         raise SystemExit("limits, iterations, and projection tolerance must be positive")
 
     game = pyspiel.load_game(args.game)
     oracle = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
-                                args.max_matrix_cells)
+                                args.max_matrix_cells, args.max_dense_cells)
     started = time.perf_counter()
     reference = oracle.solve()
     flow0, rhs0, infos0 = oracle._flow_matrix(0)
@@ -94,13 +95,13 @@ def main():
     average_y = np.zeros_like(y)
 
     for _ in range(args.iterations):
-        mid_x = _project(x - step_size * (payoff @ y), flow0, rhs0,
+        mid_x = _project(x + step_size * (payoff @ y), flow0, rhs0,
                          x, args.projection_tolerance)
-        mid_y = _project(y + step_size * (payoff.T @ x), flow1, rhs1,
+        mid_y = _project(y - step_size * (payoff.T @ x), flow1, rhs1,
                          y, args.projection_tolerance)
-        next_x = _project(x - step_size * (payoff @ mid_y), flow0, rhs0,
+        next_x = _project(x + step_size * (payoff @ mid_y), flow0, rhs0,
                           mid_x, args.projection_tolerance)
-        next_y = _project(y + step_size * (payoff.T @ mid_x), flow1, rhs1,
+        next_y = _project(y - step_size * (payoff.T @ mid_x), flow1, rhs1,
                           mid_y, args.projection_tolerance)
         average_x += mid_x / args.iterations
         average_y += mid_y / args.iterations
@@ -108,15 +109,15 @@ def main():
 
     _, _, saddle_gap = _saddle_gap(payoff, flow0, rhs0, flow1, rhs1,
                                    average_x, average_y)
-    strategies = [oracle._behavior_strategy(0, average_x, infos0)[0],
-                  oracle._behavior_strategy(1, average_y, infos1)[0]]
+    strategies = [oracle._behavior_strategy(0, average_x, infos0),
+                  oracle._behavior_strategy(1, average_y, infos1)]
     profile = _ProfilePolicy(game, strategies)
     br_exploitability = float(exploitability.exploitability(game, profile))
     elapsed = time.perf_counter() - started
     report = {
         "algorithm": "euclidean_mirror_prox_sequence_form",
         "reference": "bounded sequence-form LP and OpenSpiel exact best response",
-        "game": game.short_name(),
+        "game": game.get_type().short_name,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
         "iterations": args.iterations,
         "step_size": step_size,
@@ -144,10 +145,10 @@ def main():
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2, sort_keys=True)
+        json.dump(report, stream, indent=2, sort_keys=True, default=_json_default)
         stream.write("\n")
     print(json.dumps({key: value for key, value in report.items() if key != "policy"},
-                     sort_keys=True))
+                     sort_keys=True, default=_json_default))
 
 
 if __name__ == "__main__":
