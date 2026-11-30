@@ -4,5 +4,8 @@ Research implementations and evaluation gates live outside the production solver
 
 - [Deep CFR and predictive discounted neural CFR](deep_cfr_neural_research.md)
 - [DDCFR learned schedules](../../../research/ddcfr/README.md)
+- [Solver capability and validation matrix](capability_matrix.md)
+- [Sequence-form oracle and Mirror-Prox reference](../../../research/sequence_form/README.md)
+- [Tabular fictitious-play baseline](../../../research/fictitious_play/README.md)
 
 Every track records source/model provenance, the evaluation protocol, known gaps, and a go/no-go decision before a production adapter is proposed.

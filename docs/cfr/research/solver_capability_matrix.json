@@ -1,0 +1,319 @@
+{
+  "contract": {
+    "quality_claims": "not_inferred_from_registration_or_preset_expansion",
+    "silent_fallback": "forbidden_except_reported_auto_backend_resolution",
+    "unsupported_combinations": "must_be_rejected_by_plan_resolver"
+  },
+  "coverage_tests": [
+    "tests/test_pe_registry.c::test_every_preset_expands",
+    "tests/test_pe_registry.c::test_preset_matches_the_matrix"
+  ],
+  "execution_cross_product": {
+    "dimensions": [
+      "precision",
+      "storage",
+      "stage_backend",
+      "determinism",
+      "pruning"
+    ],
+    "reason": "This artifact enumerates registered preset tuples only; plan-valid execution combinations require resolver-driven enumeration.",
+    "status": "not_enumerated"
+  },
+  "oracle_status": {
+    "analytical_fixtures": "present_provenance_review_required",
+    "checkpoint_resume_differential": "missing",
+    "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
+    "mutation_coverage": "missing",
+    "one_step_differential_trajectories": "missing",
+    "paired_seed_uncertainty": "missing",
+    "sequence_form_lp": "bounded_reference_runner_not_executed",
+    "weighted_nlhe_plo_fixtures": "missing"
+  },
+  "presets": [
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "custom",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "CUSTOM",
+      "status": "caller_configured"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "CFR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "cfr-vector",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "CFR_VECTOR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "cfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "delayed-linear",
+        "policy": "regret-matching",
+        "regret": "plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "CFR_PLUS",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "dcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "DCFR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "cfr+-chance",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "delayed-linear",
+        "policy": "regret-matching",
+        "regret": "plus",
+        "traversal": "chance-vector"
+      },
+      "registry_enum": "CFR_PLUS_CHANCE",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "external-mccfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_MCCFR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "external-dcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "dcfr",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_DCFR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": false,
+      "name": "outcome-mccfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "regret-matching",
+        "regret": "vanilla",
+        "traversal": "outcome-sampling"
+      },
+      "registry_enum": "OUTCOME_MCCFR",
+      "status": "registered"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "ecfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "uniform",
+        "policy": "exponential",
+        "regret": "legacy-exp",
+        "traversal": "full-scalar"
+      },
+      "registry_enum": "ECFR",
+      "status": "legacy_preserved_experimental"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "external-ecfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "importance",
+        "policy": "exponential",
+        "regret": "legacy-exp",
+        "traversal": "external-sampling"
+      },
+      "registry_enum": "EXTERNAL_ECFR",
+      "status": "legacy_preserved_experimental"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "lcfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "linear",
+        "policy": "regret-matching",
+        "regret": "linear",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "LCFR",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "pcfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "PCFR_PLUS",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "hs-pcfr+-15",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "HS_PCFR_PLUS_15",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "hs-pcfr+-30",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "HS_PCFR_PLUS_30",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "pdcfr+",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "power",
+        "policy": "regret-matching",
+        "regret": "predictive-discounted-plus",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "PDCFR_PLUS",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "wop-cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "wop",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "WOP_CFR",
+      "status": "experimental_reference_lane"
+    },
+    {
+      "execution_combinations": "not_enumerated_by_this_artifact",
+      "experimental_in_registry": true,
+      "name": "vad-cfr",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix",
+      "registered_algorithm_tuple": {
+        "averaging": "quadratic",
+        "policy": "regret-matching",
+        "regret": "vad",
+        "traversal": "full-vector"
+      },
+      "registry_enum": "VAD_CFR",
+      "status": "experimental_reference_lane"
+    }
+  ],
+  "research_only_methods": [
+    {
+      "implementation": "reference_runner",
+      "issue": 343,
+      "name": "deep_cfr",
+      "pr": 370,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_runner",
+      "issue": 353,
+      "name": "tabular_fictitious_play",
+      "pr": 372,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_oracle",
+      "issue": 344,
+      "name": "sequence_form_saddle_lp",
+      "pr": 371,
+      "quality_validation": "runner_not_executed"
+    },
+    {
+      "implementation": "reference_runner",
+      "issue": 350,
+      "name": "euclidean_mirror_prox_sequence_form",
+      "pr": 373,
+      "quality_validation": "runner_not_executed"
+    }
+  ],
+  "schema_version": 1,
+  "source_of_registered_tuples": "src/solver/domain/registry.c:k_preset_table",
+  "source_of_validation_status": "docs/cfr/research/solver_capability_metadata.json"
+}
