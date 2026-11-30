@@ -140,8 +140,8 @@ def main() -> int:
         solver_output = run_path(run_dir, spec["solver_output"])
         artifact_path = run_path(run_dir, spec["strategy_artifact"])
         verifier_output = run_path(run_dir, spec["verifier_output"])
-        solver_log = run_dir / "solver.log"
-        verifier_log = run_dir / "verifier.log"
+        solver_log = run_path(run_dir, "solver.log")
+        verifier_log = run_path(run_dir, "verifier.log")
         run_outputs = (output_path, solver_output, artifact_path, verifier_output,
                        solver_log, verifier_log)
         if len(set(run_outputs)) != len(run_outputs):
