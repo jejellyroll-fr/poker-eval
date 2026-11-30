@@ -66,6 +66,7 @@ typedef enum {
     PE_PRESET_HS_PCFR_PLUS_30,   /* HS-PCFR+(30), horizon from configuration  */
     PE_PRESET_PDCFR_PLUS,        /* weighted predictive RM+, CPU F64 lane    */
     PE_PRESET_WOP_CFR,           /* warm-started optimistic predictive CFR    */
+    PE_PRESET_VAD_CFR,           /* volatility-adaptive discounted CFR       */
     PE_PRESET_COUNT
 } pe_algorithm_preset_t;
 
@@ -102,6 +103,7 @@ typedef enum {
     PE_REGRET_PREDICTIVE_PLUS, /* PCFR+: predictive RM+ with clipped regrets */
     PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS, /* PDCFR+: weighted predictive RM+ */
     PE_REGRET_WOP,               /* WOP-CFR: discounted, optimistic, powered */
+    PE_REGRET_VAD,               /* VAD-CFR: adaptive asymmetric regret */
     PE_REGRET_COUNT
 } pe_regret_mode_t;
 
@@ -260,6 +262,9 @@ typedef struct {
 
     /* WOP-CFR skips average-policy accumulation for this many iterations. */
     uint64_t wop_warmup_iterations;
+
+    /* VAD-CFR hard warm-start for average-policy accumulation. */
+    uint64_t vad_warmup_iterations;
 } pe_algorithm_config_t;
 
 /* ------------------------------------------------------------------ *

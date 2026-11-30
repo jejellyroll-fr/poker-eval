@@ -238,6 +238,8 @@ struct pe_metrics_t {
     uint64_t recompute_calls;
     double recompute_time_ms;
     uint64_t bytes_saved_vs_full;
+    /* False while an algorithm has not yet accumulated a reportable average. */
+    int average_policy_valid;
 };
 
 /** Snapshot of lifecycle progress; values are stable for one call. */
@@ -458,6 +460,9 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
 
 /** Number of infosets materialised by the completed solve. */
 size_t pe_solver_strategy_count(const pe_solver_t *solver);
+
+/** Whether the configured algorithm has accumulated a reportable average policy. */
+int pe_solver_average_valid(const pe_solver_t *solver);
 
 /** Stable storage key for one materialised infoset id. */
 pe_solver_status_t pe_solver_strategy_key_at(const pe_solver_t *solver,

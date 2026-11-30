@@ -635,7 +635,8 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                       strategies, actions, game->combo_count)
                 : -1;
         }
-        else if (ctx->regret_mode == PE_REGRET_WOP)
+        else if (ctx->regret_mode == PE_REGRET_WOP ||
+                 ctx->regret_mode == PE_REGRET_VAD)
         {
             const double *stored_policy = ctx->storage->values(
                 ctx->storage_self, infoset, PE_VALUES_CURRENT, NULL);

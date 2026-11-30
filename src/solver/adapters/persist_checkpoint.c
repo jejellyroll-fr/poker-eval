@@ -246,6 +246,9 @@ static uint64_t hash_config(const pe_solver_config_t *config)
     if (config->algorithm.regret == PE_REGRET_WOP ||
         config->algorithm.preset == PE_PRESET_WOP_CFR)
         HASH_FIELD(config->algorithm.wop_warmup_iterations);
+    if (config->algorithm.regret == PE_REGRET_VAD ||
+        config->algorithm.preset == PE_PRESET_VAD_CFR)
+        HASH_FIELD(config->algorithm.vad_warmup_iterations);
     HASH_FIELD(config->algorithm.exponential_lambda);
     HASH_FIELD(config->algorithm.averaging_delay);
     HASH_FIELD(config->algorithm.outcome_epsilon);

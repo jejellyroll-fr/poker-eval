@@ -875,6 +875,10 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
           solver->deps.vector_game->player_count != 2u)) ||
         (plan->regret == PE_REGRET_WOP &&
          solver->deps.vector_game->strategy != NULL) ||
+        (plan->regret == PE_REGRET_VAD &&
+         (solver->deps.vector_game->strategy != NULL ||
+          !pe_storage_serves(solver->storage, PE_VALUES_CURRENT) ||
+          !pe_storage_serves(solver->storage, PE_VALUES_ALGORITHM_STATE))) ||
         (solver->config.max_iterations == 0u && !target_enabled))
         return PE_SOLVER_ERR_NOT_IMPLEMENTED;
 
@@ -950,6 +954,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
     compute_config.wop_warmup_iterations =
         solver->config.algorithm.wop_warmup_iterations;
+    compute_config.vad_warmup_iterations =
+        solver->config.algorithm.vad_warmup_iterations;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -1021,10 +1027,12 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         pe_solver_set_iteration(solver, iteration);
         pe_solver_drop_recomputable(solver);
 
-        if ((solver->config.exploitability_interval > 0u &&
+        if ((plan->regret != PE_REGRET_VAD ||
+             iteration > solver->config.algorithm.vad_warmup_iterations) &&
+            ((solver->config.exploitability_interval > 0u &&
               iteration % solver->config.exploitability_interval == 0u) ||
              (target_enabled && solver->config.max_iterations > 0u &&
-              iteration == solver->config.max_iterations))
+              iteration == solver->config.max_iterations)))
         {
             pe_best_response_vector_config_t br_config =
                 pe_best_response_vector_config_default();
@@ -1684,6 +1692,8 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
     compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
     compute_config.wop_warmup_iterations =
         solver->config.algorithm.wop_warmup_iterations;
+    compute_config.vad_warmup_iterations =
+        solver->config.algorithm.vad_warmup_iterations;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -2320,6 +2330,8 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
 {
     if (solver == NULL || query == NULL || out == NULL)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (!pe_solver_average_valid(solver))
+        return PE_SOLVER_ERR_INVALID_STATE;
     /* The average strategy is meaningful once iterations have run, not
      * only on clean completion: graceful stops (STOPPED) and pauses
      * (PAUSED) must be reportable — otherwise every interrupted run
@@ -2380,6 +2392,22 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
     }
     out->values = solver->strategy_cache->values;
     return PE_SOLVER_OK;
+}
+
+int pe_solver_average_valid(const pe_solver_t *solver)
+{
+    pe_execution_plan_t plan;
+    int valid;
+    if (solver == NULL)
+        return 0;
+    if (pe_solver_resolve_plan(solver, &plan, NULL) == PE_VALID_ERROR)
+        return 0;
+    pthread_mutex_lock(pe_solver_lifecycle_lock(solver));
+    valid = plan.regret == PE_REGRET_VAD
+        ? solver->iteration > plan.vad_warmup_iterations
+        : solver->iteration > 0u;
+    pthread_mutex_unlock(pe_solver_lifecycle_lock(solver));
+    return valid;
 }
 
 size_t pe_solver_strategy_count(const pe_solver_t *solver)
@@ -2444,6 +2472,7 @@ pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
     out->recompute_calls = out->storage_memory.remat_calls;
     out->recompute_time_ms = out->storage_memory.remat_time_ms;
     out->bytes_saved_vs_full = out->storage_memory.evicted_bytes;
+    out->average_policy_valid = pe_solver_average_valid(solver);
 
     /* Issue #249: everything above is read from the live storage and the
      * resolved config, so it is complete the moment a solver exists; only the

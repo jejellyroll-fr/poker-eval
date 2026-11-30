@@ -77,6 +77,8 @@ typedef enum {
     PE_VALUES_LOCKED,
     /** Optional: previous loss-prediction vector used by PCFR+. */
     PE_VALUES_PREDICTION,
+    /** Optional algorithm-global state, stored by the consumer in a reserved slot. */
+    PE_VALUES_ALGORITHM_STATE,
     PE_VALUES_COUNT
 } pe_value_array_t;
 
@@ -389,7 +391,8 @@ static inline int pe_storage_accepts_width(const pe_storage_ops_t *ops,
 /** Every value array, for an adapter with no restriction. */
 #define PE_VALUES_ALL ((uint8_t)((1u << PE_VALUES_REGRET) | (1u << PE_VALUES_AVERAGE) \
                                  | (1u << PE_VALUES_CURRENT) | (1u << PE_VALUES_LOCKED) \
-                                 | (1u << PE_VALUES_PREDICTION)))
+                                 | (1u << PE_VALUES_PREDICTION) \
+                                 | (1u << PE_VALUES_ALGORITHM_STATE)))
 
 /* ------------------------------------------------------------------ *
  * Adapter: RAM

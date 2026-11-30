@@ -10,6 +10,7 @@ can jump directly to the topic you need.
 | CFR Metrics | Runtime metrics API, snapshots, examples | planned — CLI/API exist, standalone guide absent |
 | Linear CFR reference lane | LCFR regret and strategy weighting, preset and supported CPU F64 lane (issue #350) | ✅ — see `linear_cfr.md` |
 | CFR algorithm reference lanes | PCFR+, HS-PCFR+ (15/30), PDCFR+, and WOP-CFR with explicit CPU F64 capability gates (issues #339–#341) | ✅ — see `predictive_cfr_plus.md` |
+| VAD-CFR reproduction | VAD-CFR update ordering, persistent EWMA, warm-start and validity metadata from arXiv 2602.16928v3 (issue #341) | ✅ — see `vad_cfr.md` |
 | Multiplayer Convergence Metrics | NashConv, per-player BR gaps, units, guarantees, sampling metadata (issue #234) | ✅ — see `convergence_metrics.md` |
 | Memory Metrics | bytes per infoset, subsystem breakdown, precision trade-offs, explicit storage tiers, adapter separation (issue #235) | ✅ — see `memory_metrics.md` |
 | Adaptive Precision Policy | per-block adaptive RAM tiers with explicit error budgets, action-order guard and configured storage capability (issue #355) | experimental CPU prototype; checkpoint/restart remains refused — see `adaptive_precision.md` |

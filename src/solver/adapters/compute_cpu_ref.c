@@ -4,6 +4,7 @@
 
 #include <poker_eval/solver/pe_compute.h>
 #include <poker_eval/solver/pe_regret_dcfr.h>
+#include <poker_eval/solver/pe_regret_vad.h>
 #include <poker_eval/solver/pe_regret.h>
 #include <poker_eval/core/eval.h>
 #include <poker_eval/games/eval_omaha.h>
@@ -195,6 +196,9 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
     double **dest_average = NULL;
     double **dest_prediction = NULL;
     double **dest_current = NULL;
+    double vad_ewma = 0.0;
+    const double *vad_state_read = NULL;
+    double *vad_state_write = NULL;
     int status = -1;
 
     if (backend->config.storage == NULL || backend->config.storage_self == NULL)
@@ -211,6 +215,27 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
     if (backend->config.regret_mode == PE_REGRET_WOP &&
         !pe_storage_serves(backend->config.storage, PE_VALUES_CURRENT))
         return -1;
+    if (backend->config.regret_mode == PE_REGRET_VAD &&
+        (!pe_storage_serves(backend->config.storage, PE_VALUES_CURRENT) ||
+         !pe_storage_serves(backend->config.storage, PE_VALUES_ALGORITHM_STATE) ||
+         batch->iteration == 0u || !backend->config.storage->count ||
+         !backend->config.storage->values_const))
+        return -1;
+    if (backend->config.regret_mode == PE_REGRET_VAD &&
+        backend->config.storage->count(backend->config.storage_self) != 0u)
+    {
+        size_t state_length = 0u;
+        vad_state_read = backend->config.storage->values_const(
+            backend->config.storage_self, 0u, PE_VALUES_ALGORITHM_STATE,
+            &state_length);
+        if (vad_state_read != NULL)
+        {
+            if (state_length == 0u || !pe_finite_double(vad_state_read[0]) ||
+                vad_state_read[0] < 0.0)
+                return -1;
+            vad_ewma = vad_state_read[0];
+        }
+    }
     if (batch->soa.value_count > SIZE_MAX / sizeof(double) ||
         batch->soa.group_count > SIZE_MAX / sizeof(double *))
         return -1;
@@ -226,7 +251,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         scratch_current = (double *)malloc(
             batch->soa.value_count * sizeof(double));
     }
-    else if (backend->config.regret_mode == PE_REGRET_WOP)
+    else if (backend->config.regret_mode == PE_REGRET_WOP ||
+             backend->config.regret_mode == PE_REGRET_VAD)
         scratch_current = (double *)malloc(batch->soa.value_count * sizeof(double));
     dest_regrets = (double **)malloc(
         batch->soa.group_count * sizeof(double *));
@@ -240,7 +266,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         dest_current = (double **)malloc(
             batch->soa.group_count * sizeof(double *));
     }
-    else if (backend->config.regret_mode == PE_REGRET_WOP)
+    else if (backend->config.regret_mode == PE_REGRET_WOP ||
+             backend->config.regret_mode == PE_REGRET_VAD)
         dest_current = (double **)malloc(batch->soa.group_count * sizeof(double *));
     if (scratch_regrets == NULL || scratch_average == NULL ||
         dest_regrets == NULL || dest_average == NULL ||
@@ -248,7 +275,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
           backend->config.regret_mode == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS) &&
          (scratch_prediction == NULL || scratch_current == NULL ||
           dest_prediction == NULL || dest_current == NULL)) ||
-        (backend->config.regret_mode == PE_REGRET_WOP &&
+        ((backend->config.regret_mode == PE_REGRET_WOP ||
+          backend->config.regret_mode == PE_REGRET_VAD) &&
          (scratch_current == NULL || dest_current == NULL)))
         goto done;
 
@@ -304,7 +332,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             dest_prediction[group_index] = prediction;
             dest_current[group_index] = current;
         }
-        else if (backend->config.regret_mode == PE_REGRET_WOP)
+        else if (backend->config.regret_mode == PE_REGRET_WOP ||
+                 backend->config.regret_mode == PE_REGRET_VAD)
         {
             size_t current_length;
             current = backend->config.storage->values(
@@ -334,7 +363,8 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                     scratch_current[group->offset + value_index] =
                         current[value_index];
                 }
-                else if (backend->config.regret_mode == PE_REGRET_WOP)
+                else if (backend->config.regret_mode == PE_REGRET_WOP ||
+                         backend->config.regret_mode == PE_REGRET_VAD)
                     scratch_current[group->offset + value_index] = current[value_index];
             }
         }
@@ -357,6 +387,58 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                     batch->iteration > 0u ? batch->iteration - 1u : 0u,
                     current, actions, combos) != 0)
                 goto done;
+        }
+        else if (backend->config.regret_mode == PE_REGRET_VAD)
+        {
+            double magnitude = 0.0;
+            double average_weight = 0.0;
+            pe_vad_params_t params;
+            size_t action;
+            current = scratch_current + group->offset;
+            if (combos != 1u)
+                goto done;
+            for (action = 0u; action < actions; ++action)
+            {
+                double delta = batch->soa.deltas[group->offset + action];
+                if (!pe_finite_double(delta))
+                    goto done;
+                if (fabs(delta) > magnitude)
+                    magnitude = fabs(delta);
+            }
+            if (pe_vad_adaptive_params((size_t)batch->iteration - 1u,
+                                       magnitude, vad_ewma, &params) != 0)
+                goto done;
+            vad_ewma = params.ewma_magnitude;
+            if (pe_vad_policy_vector(regrets,
+                    batch->soa.deltas + group->offset, actions,
+                    (size_t)batch->iteration - 1u, &params, current) != 0)
+                goto done;
+            if (batch->iteration > backend->config.vad_warmup_iterations &&
+                pe_vad_average_weight((size_t)batch->iteration - 1u,
+                                      magnitude, &average_weight) != 0)
+                goto done;
+            for (action = 0u; action < actions; ++action)
+            {
+                double new_regret;
+                double average_delta;
+                if (!pe_finite_double(
+                        batch->soa.average_deltas[group->offset + action]) ||
+                    pe_vad_regret_update(
+                        regrets[action],
+                        batch->soa.deltas[group->offset + action],
+                        &params, &new_regret) != 0)
+                    goto done;
+                average_delta = batch->iteration >
+                        backend->config.vad_warmup_iterations
+                    ? batch->soa.average_deltas[group->offset + action] *
+                        average_weight : 0.0;
+                if (!pe_finite_double(average_delta) ||
+                    !pe_finite_double(average[action] + average_delta))
+                    goto done;
+                regrets[action] = new_regret;
+                average[action] += average_delta;
+            }
+            continue;
         }
         {
             size_t values = (size_t)actions * (size_t)combos;
@@ -531,6 +613,18 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         }
     }
 
+    if (backend->config.regret_mode == PE_REGRET_VAD &&
+        backend->config.storage->count(backend->config.storage_self) != 0u)
+    {
+        size_t state_length = 0u;
+        vad_state_write = backend->config.storage->values(
+            backend->config.storage_self, 0u, PE_VALUES_ALGORITHM_STATE,
+            &state_length);
+        if (!vad_state_write || state_length == 0u ||
+            !pe_finite_double(vad_ewma))
+            goto done;
+    }
+
     for (group_index = 0u; group_index < batch->soa.group_count; ++group_index)
     {
         const pe_update_group_t *group = &batch->soa.groups[group_index];
@@ -552,8 +646,13 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             else if (backend->config.regret_mode == PE_REGRET_WOP)
                 dest_current[group_index][value_index] =
                     scratch_current[group->offset + value_index];
+            else if (backend->config.regret_mode == PE_REGRET_VAD)
+                dest_current[group_index][value_index] =
+                    scratch_current[group->offset + value_index];
         }
     }
+    if (backend->config.regret_mode == PE_REGRET_VAD && vad_state_write)
+        vad_state_write[0] = vad_ewma;
     status = 0;
 
 done:
@@ -678,6 +777,9 @@ static int cpu_ref_apply_update_batch(void *self,
         (batch->soa.group_count != 0u &&
          (batch->soa.groups == NULL || batch->soa.deltas == NULL ||
           batch->soa.average_deltas == NULL)))
+        return -1;
+    if (backend->config.regret_mode == PE_REGRET_VAD &&
+        batch->soa.group_count == 0u && batch->count != 0u)
         return -1;
     if (batch->soa.group_count != 0u)
         return cpu_ref_apply_soa(backend, batch);

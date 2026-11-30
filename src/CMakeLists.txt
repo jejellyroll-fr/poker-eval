@@ -97,6 +97,7 @@ add_library(poker_solver
     solver/domain/regret_vanilla.c
     solver/domain/regret_plus.c
     solver/domain/regret_dcfr.c
+    solver/domain/regret_vad.c
     solver/domain/regret_legacy_exp.c
     solver/domain/average.c
     solver/domain/pruning_rbp.c

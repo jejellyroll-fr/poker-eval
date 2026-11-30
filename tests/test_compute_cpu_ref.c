@@ -280,6 +280,102 @@ cleanup:
     storage_ops->destroy(storage);
 }
 
+static void test_vad_updates_and_persists_global_state(void)
+{
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t cfg = {
+        .cpu_threads = 1,
+        .deterministic = 1,
+        .storage = storage_ops,
+        .regret_mode = PE_REGRET_VAD,
+        .averaging_mode = PE_AVG_QUADRATIC,
+        .vad_warmup_iterations = 0u
+    };
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *deltas;
+    double *averages;
+    const double *regrets;
+    const double *average;
+    const double *policy;
+    const double *state;
+    double weight = 0.5 * sqrt(1.5);
+    size_t length = 0u;
+
+    CHECK(storage_ops->create(&storage, 1u) == 0 && storage,
+          "VAD storage creation failed");
+    if (!storage)
+        return;
+    cfg.storage_self = storage;
+    id = storage_ops->resolve(storage, 0x51Au, 2u, 1u, PE_STREET_UNKNOWN);
+    CHECK(id == 0u, "VAD first infoset must own the checkpointed state slot");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                          &deltas, &averages) == 0,
+          "VAD SoA group creation failed");
+    if (!deltas || !averages)
+        goto cleanup;
+    deltas[0] = 1.0;
+    deltas[1] = -1.0;
+    averages[0] = 0.25;
+    averages[1] = 0.75;
+    batch.iteration = 1u;
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "VAD reference backend creation failed");
+    if (!backend)
+        goto cleanup;
+    CHECK(ops->apply_update_batch(backend, &batch) == 0,
+          "VAD reference update failed");
+    regrets = storage_ops->values_const(storage, id, PE_VALUES_REGRET, &length);
+    average = storage_ops->values_const(storage, id, PE_VALUES_AVERAGE, NULL);
+    policy = storage_ops->values_const(storage, id, PE_VALUES_CURRENT, NULL);
+    state = storage_ops->values_const(storage, id, PE_VALUES_ALGORITHM_STATE, NULL);
+    CHECK(regrets && average && policy && state && length == 2u,
+          "VAD did not persist all algorithm arrays");
+    if (regrets && average && policy && state)
+    {
+        CHECK(fabs(regrets[0] - 1.1) < 1e-12 &&
+                  fabs(regrets[1] + 1.0) < 1e-12,
+              "VAD signed regret update or positive boost is incorrect");
+        CHECK(fabs(policy[0] - 1.0) < 1e-12 && policy[1] == 0.0,
+              "VAD predicted policy was not stored for the next traversal");
+        CHECK(fabs(average[0] - 0.25 * weight) < 1e-12 &&
+                  fabs(average[1] - 0.75 * weight) < 1e-12,
+              "VAD adaptive policy averaging is incorrect");
+        CHECK(fabs(state[0] - 1.0) < 1e-12,
+              "VAD global EWMA was not persisted through storage");
+    }
+
+    if (backend)
+    {
+        ops->destroy(backend);
+        backend = NULL;
+    }
+    deltas[0] = 0.0;
+    deltas[1] = 0.0;
+    averages[0] = 0.0;
+    averages[1] = 0.0;
+    batch.iteration = 2u;
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "VAD backend recreation failed");
+    if (backend)
+    {
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "VAD resumed update failed");
+        state = storage_ops->values_const(storage, id, PE_VALUES_ALGORITHM_STATE, NULL);
+        CHECK(state && fabs(state[0] - 0.9) < 1e-12,
+              "VAD EWMA did not continue after backend restart");
+    }
+
+cleanup:
+    if (backend)
+        ops->destroy(backend);
+    pe_update_batch_destroy(&batch);
+    storage_ops->destroy(storage);
+}
+
 /*
  * A batch that cannot be applied must leave storage exactly as it was.
  * The failure is placed in the second group so the first has already been
@@ -463,6 +559,7 @@ int main(void)
     test_regret_and_average_modes();
     test_lcfr_weights_regret_and_average_by_iteration();
     test_soa_update_reaches_storage();
+    test_vad_updates_and_persists_global_state();
     test_failed_batch_leaves_storage_untouched();
     test_exponential_policy();
     test_invalid_parallel_config();
