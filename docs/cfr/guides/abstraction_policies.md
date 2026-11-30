@@ -79,7 +79,7 @@ readable; their unavailable provenance is exposed through
 ## Model metadata and artifacts
 
 `pe_abstraction_model_info()` reports the schema version, stable policy ID,
-deck and rules, training board and hand count, bucket count and distribution,
+deck and rules, training board, private-card count and hand count, bucket count and distribution,
 street mask, texture filter, effective strength parameters, training seed,
 preprocessing time, resident and serialized model bytes, current assignment
 cache usage/capacity, policy lossiness, and provenance availability. Call

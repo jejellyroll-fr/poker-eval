@@ -91,6 +91,7 @@ typedef struct
     int lossy;
     int provenance_available;
     pe_strength_cluster_opts_t strength_options;
+    uint32_t hole_cards;
 } pe_abstraction_model_info_t;
 
 /** Read model provenance without transferring ownership. */

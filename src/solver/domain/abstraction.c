@@ -1099,6 +1099,7 @@ int pe_abstraction_model_info(const pe_abstraction_model_t *model,
     out_info->texture_filter = (uint32_t)model->texture_filter;
     out_info->fingerprint_fnv1a64 = model->fingerprint;
     out_info->seed = model->seed;
+    out_info->hole_cards = (uint32_t)model->hole_cards;
     out_info->preprocessing_nanoseconds = model->preprocessing_nanoseconds;
     out_info->preprocessing_timing_available =
         model->preprocessing_timing_available;

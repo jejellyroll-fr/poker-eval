@@ -23,11 +23,12 @@
     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "abstraction_model": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "policy_id", "training_hand_count", "bucket_count", "bucket_distribution", "fingerprint_fnv1a64", "seed", "resident_model_bytes", "serialized_model_bytes", "preprocessing_nanoseconds", "cache_bytes", "cache_entries", "cache_capacity", "preprocessing_timing_available", "lossy", "provenance_available"],
+      "required": ["schema_version", "policy_id", "training_hand_count", "hole_cards", "bucket_count", "bucket_distribution", "fingerprint_fnv1a64", "seed", "resident_model_bytes", "serialized_model_bytes", "preprocessing_nanoseconds", "cache_bytes", "cache_entries", "cache_capacity", "preprocessing_timing_available", "lossy", "provenance_available"],
       "properties": {
         "schema_version": {"type": "integer", "minimum": 1},
         "policy_id": {"type": "integer", "minimum": 0},
         "training_hand_count": {"type": "integer", "minimum": 1},
+        "hole_cards": {"type": "integer", "minimum": 1},
         "bucket_count": {"type": "integer", "minimum": 1},
         "bucket_distribution": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
         "fingerprint_fnv1a64": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
