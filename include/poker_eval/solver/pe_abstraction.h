@@ -57,8 +57,6 @@ typedef struct
 {
     pe_strength_cluster_opts_t strength;
     pe_texture_filter_level_t texture_filter;
-    /* Appended for source compatibility; zero keeps the original preset. */
-    pe_abstraction_policy_id_t policy_id;
 } pe_abstraction_config_t;
 
 typedef struct pe_abstraction_model_t pe_abstraction_model_t;
@@ -77,13 +75,36 @@ typedef struct
     uint32_t texture_filter;
     uint64_t fingerprint_fnv1a64;
     uint32_t seed;
+    uint64_t resident_model_bytes;
+    uint64_t serialized_model_bytes;
+    uint64_t preprocessing_nanoseconds;
+    uint64_t cache_bytes;
+    uint64_t cache_entries;
+    uint64_t cache_capacity;
+    int preprocessing_timing_available;
     int lossy;
     int provenance_available;
+    pe_strength_cluster_opts_t strength_options;
 } pe_abstraction_model_info_t;
 
 /** Read model provenance without transferring ownership. */
 int pe_abstraction_model_info(const pe_abstraction_model_t *model,
                               pe_abstraction_model_info_t *out_info);
+
+/** Train a selected policy through the same domain adapter as the port. */
+int pe_abstraction_train_with_policy(pe_abstraction_model_t **out,
+                                     const EvalContext *ctx,
+                                     mask_t board,
+                                     const mask_t *hands,
+                                     size_t hand_count,
+                                     const pe_abstraction_config_t *config,
+                                     pe_abstraction_policy_id_t policy_id);
+
+/** Copy the per-bucket training distribution; pass NULL/0 to query its size. */
+int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
+                                       uint32_t *counts,
+                                       size_t capacity,
+                                       size_t *out_required);
 
 typedef struct
 {

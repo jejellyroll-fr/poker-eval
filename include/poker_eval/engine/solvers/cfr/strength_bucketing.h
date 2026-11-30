@@ -117,6 +117,15 @@ int pe_strength_features(const EvalContext *ctx,
 
 typedef struct pe_strength_table_t pe_strength_table_t;
 
+/** Current resident-memory and assignment-cache metrics for one table. */
+typedef struct
+{
+    size_t resident_bytes;
+    size_t cache_bytes;
+    size_t cache_entries;
+    size_t cache_capacity;
+} pe_strength_table_metrics_t;
+
 /**
  * Train a strength bucket table by k-means clustering the (EHS, EHS2) feature
  * vectors of the given hands on the given board.
@@ -167,6 +176,23 @@ double pe_strength_table_bucket_ehs2(const pe_strength_table_t *table, int bucke
 
 /** Number of training hands assigned to a bucket, or -1 on bad arguments. */
 int pe_strength_table_bucket_size(const pe_strength_table_t *table, int bucket);
+
+/**
+ * Read current table memory and cache state; cache entries change on lookup.
+ * Callers must synchronize with assignment if the table is used concurrently.
+ */
+int pe_strength_table_get_metrics(const pe_strength_table_t *table,
+                                  pe_strength_table_metrics_t *out_metrics);
+
+/** Read the effective training parameters and bucket count of a table. */
+int pe_strength_table_get_options(const pe_strength_table_t *table,
+                                  pe_strength_cluster_opts_t *out_options);
+
+/** Read the EHS/EHS2 centroid used to assign hands to one bucket. */
+int pe_strength_table_bucket_centroid(const pe_strength_table_t *table,
+                                      int bucket,
+                                      double *out_ehs,
+                                      double *out_ehs2);
 
 /**
  * Assign a hand to its bucket by nearest (EHS, EHS2) centroid. This recomputes

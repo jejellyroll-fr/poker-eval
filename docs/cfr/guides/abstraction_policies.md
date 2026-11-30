@@ -24,7 +24,8 @@ implemented, and whether it is lossy.
 
 Strength and lossless suit policies currently accept the standard deck with
 high-hand rules, two or four hole cards, and flop, turn, or river boards. The
-identity policy accepts valid card masks in a deck declared by the evaluation context. All
+identity policy accepts valid card masks in a deck declared by the evaluation
+context. All
 policies are trained for one exact postflop board. Lookup rejects a different
 board, deck, rule set, hole-card count, or street. PLO5/PLO6, lowball, custom
 card/board/action abstraction, and cross-street lifting are not declared as
@@ -35,24 +36,52 @@ across different board states.
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.
 
+## Migration
+
+Existing callers that zero-initialize `pe_abstraction_config_t` keep policy
+ID `0` (`STRENGTH_TEXTURE`) without a new setting. To choose a policy, set the
+typed ID in the extended training call; the existing config and ops-table
+layouts remain unchanged:
+
+```c
+pe_abstraction_config_t config = {0};
+pe_abstraction_train_with_policy(&model, ctx, board, hands, hand_count,
+                                 &config, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT);
+```
+
+Do not pass a partially initialized config. Raw `.pe_sbk` artifacts remain
+readable; their unavailable provenance is exposed through
+`pe_abstraction_model_info()`.
+
 ## Model metadata and artifacts
 
 `pe_abstraction_model_info()` reports the schema version, stable policy ID,
-deck and rules, training board and hand count, bucket count, street mask,
-texture filter, training seed, policy lossiness, provenance availability, and a deterministic
-FNV-1a 64-bit model fingerprint. The fingerprint identifies the selected
-policy, training parameters, board/rules/deck, and training hand masks; it is
-not a cryptographic signature.
+deck and rules, training board and hand count, bucket count and distribution,
+street mask, texture filter, effective strength parameters, training seed,
+preprocessing time, resident and serialized model bytes, current assignment
+cache usage/capacity, policy lossiness, and provenance availability. Call
+`pe_abstraction_bucket_distribution()` to query the required histogram length
+and copy the per-bucket counts.
 
-New saves use the version 2 `PEABS001` container. It records the policy and
-training context and checks the serialized engine payload plus identity map
-for accidental corruption before loading. Versioned loads reject unknown or
-unimplemented policy IDs and inconsistent policy metadata. Existing raw
+The deterministic FNV-1a 64-bit fingerprint covers policy and game metadata,
+effective parameters, bucket mapping, bucket distribution, and strength
+centroids. Versioned loading recomputes it from the decoded model. It detects
+inconsistent artifacts but is not a cryptographic signature. Resident memory
+reports allocation sizes owned by the model and strength table; it excludes
+allocator bookkeeping and is not a peak-training-memory estimate.
+Cache metrics are a live snapshot; callers must synchronize with concurrent
+bucket lookups when reading them.
+
+New saves use the version 3 `PEABS001` container. It records the policy,
+training context, preprocessing time, and bucket distribution, and checks the
+serialized engine payload and mappings before loading. Cache data is
+intentionally not serialized; a loaded table starts with a cold assignment
+cache. Versioned loads reject unknown or unimplemented policy IDs and
+inconsistent policy metadata. Existing raw
 `.pe_sbk` files remain loadable as legacy strength-only models; their missing
 deck/rules/training provenance is reported as unavailable.
 
-The current port does not estimate peak training memory, expose cache state,
-or report preprocessing time and bucket distributions. Those diagnostics and
-additional abstractions require engine-level measurement/mapping contracts;
-the adapter deliberately does not advertise unsupported values as if they
-were measured.
+The current port does not estimate peak training memory, implement cross-
+variant lifting, or provide configurable card/board/action abstractions.
+Those lanes remain unsupported and are rejected or absent from the capability
+descriptors.
