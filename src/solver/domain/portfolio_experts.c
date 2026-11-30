@@ -239,7 +239,7 @@ double pe_portfolio_experts_meta_regret_bound(
     long double bound;
     if (!portfolio)
         return NAN;
-    if (portfolio->expert_count <= 1u || portfolio->utility_range == 0.0)
+    if (portfolio->expert_count <= 1u || portfolio->utility_range <= 0.0)
         return 0.0;
     bound = (long double)portfolio->utility_range *
         ((logl((long double)portfolio->expert_count) /

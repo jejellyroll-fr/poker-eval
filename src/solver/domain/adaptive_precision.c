@@ -70,7 +70,7 @@ static double fixed16_error_bound(const double *values, size_t count)
         if (fabs(values[i]) > max_abs)
             max_abs = fabs(values[i]);
     }
-    if (max_abs == 0.0)
+    if (max_abs <= 0.0)
         return 0.0;
     scale = (float)(max_abs / 32767.0);
     if (!(scale > 0.0f) || !isfinite(scale))

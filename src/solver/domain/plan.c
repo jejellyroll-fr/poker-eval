@@ -276,8 +276,8 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
             algo->averaging != PE_AVG_POWER)
             pe_diag_add(diag, PE_VALID_ERROR,
                         "PDCFR+ requires its explicit preset and power averaging");
-        if (!isfinite(algo->pdcfr_alpha) || algo->pdcfr_alpha < 0.0 ||
-            !isfinite(algo->pdcfr_gamma) || algo->pdcfr_gamma < 0.0)
+        if (!pe_finite_double(algo->pdcfr_alpha) || algo->pdcfr_alpha < 0.0 ||
+            !pe_finite_double(algo->pdcfr_gamma) || algo->pdcfr_gamma < 0.0)
             pe_diag_add(diag, PE_VALID_ERROR,
                         "PDCFR+ alpha and gamma must be finite and non-negative");
     }
@@ -345,7 +345,7 @@ static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
                     (int)cfg->execution.precision);
     }
     else if (cfg->execution.precision == PE_PREC_ADAPTIVE &&
-             (!isfinite(cfg->execution.precision_error_budget) ||
+             (!pe_finite_double(cfg->execution.precision_error_budget) ||
               !(cfg->execution.precision_error_budget > 0.0)))
     {
         valid = 0;
