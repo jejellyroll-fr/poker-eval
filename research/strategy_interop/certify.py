@@ -90,12 +90,13 @@ def _game_identity(game, max_nodes):
             visit(state.child(action))
 
     params = game.get_parameters()
-    add(["game", game.short_name(), params, game.num_players(),
+    game_name = game.get_type().short_name
+    add(["game", game_name, params, game.num_players(),
          str(game_type.dynamics), str(game_type.utility)])
     visit(game.new_initial_state())
     return {
         "engine": "OpenSpiel",
-        "name": game.short_name(),
+        "name": game_name,
         "parameters": params,
         "players": 2,
         "dynamics": "sequential",
@@ -214,7 +215,8 @@ def _certify(args):
     if manifest.get("schema") != SCHEMA:
         raise ValueError(f"manifest schema must be {SCHEMA}")
     declared_game = manifest.get("game", {})
-    rows_spec = manifest.get("strategy", {}).get("rows", {})
+    strategy = manifest.get("strategy", {})
+    rows_spec = strategy.get("rows", {})
     if rows_spec.get("schema") != ROW_SCHEMA:
         raise ValueError(f"strategy rows schema must be {ROW_SCHEMA}")
     relative_rows = Path(rows_spec.get("file", ""))
@@ -234,10 +236,26 @@ def _certify(args):
             mapping.get("seat_mapping") != [0, 1] or
             mapping.get("action_mapping") != "OpenSpiel action IDs"):
         raise ValueError("only explicit exact-game identity mappings can be certified by this runner")
-    strategy = manifest.get("strategy", {})
+    source = strategy.get("source")
+    required_strategy_fields = {
+        "name": strategy.get("name"),
+        "averaging_semantics": strategy.get("averaging_semantics"),
+        "units": strategy.get("units"),
+        "rake_policy": strategy.get("rake_policy"),
+    }
+    for field, value in required_strategy_fields.items():
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"strategy {field} must be a non-empty string")
+    if not isinstance(source, dict):
+        raise ValueError("strategy source metadata is required")
+    for field in ("name", "version", "provenance", "redistribution_permission"):
+        value = source.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"strategy source {field} must be a non-empty string")
     quantization = strategy.get("quantization", {})
     error_bound = quantization.get("max_row_l1_error")
-    if not isinstance(error_bound, (int, float)) or not math.isfinite(error_bound) or error_bound < 0.0:
+    if (isinstance(error_bound, bool) or not isinstance(error_bound, (int, float)) or
+            not math.isfinite(error_bound) or error_bound < 0.0):
         raise ValueError("manifest quantization requires a finite nonnegative max_row_l1_error")
 
     rows, rows_sha = _load_rows(rows_path, infosets)
