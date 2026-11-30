@@ -22,7 +22,7 @@
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "abstraction_model": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
       "required": ["schema_version", "policy_id", "training_hand_count", "hole_cards", "bucket_count", "bucket_distribution", "fingerprint_fnv1a64", "seed", "resident_model_bytes", "serialized_model_bytes", "preprocessing_nanoseconds", "cache_bytes", "cache_entries", "cache_capacity", "preprocessing_timing_available", "lossy", "provenance_available"],
       "properties": {
         "schema_version": {"type": "integer", "minimum": 1},

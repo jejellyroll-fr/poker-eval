@@ -123,7 +123,9 @@ into the report. A manifest can pin `abstraction.policy_id` and
 different model. The FNV fingerprint is an identity/checksum field, not a
 cryptographic artifact hash. Preprocess, solve, load, and BR durations are
 omitted unless supplied by the solver (preprocessing can also be derived from
-available model timing metadata).
+available model timing metadata). The runner accepts the C model-info field
+names, formats its uint64 fingerprint as 16 lowercase hex digits, and can join
+the separate `abstraction_bucket_distribution` array into the report object.
 
 ## Legacy data and limits
 

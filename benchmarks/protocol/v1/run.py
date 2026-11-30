@@ -117,6 +117,27 @@ def run_path(run_dir: Path, name: str) -> Path:
     return path
 
 
+def normalize_abstraction_model(model: dict, payload: dict) -> dict:
+    """Normalize pe_abstraction_model_info() metadata for the v1 report."""
+    result = dict(model)
+    if "bucket_distribution" not in result and isinstance(
+        payload.get("abstraction_bucket_distribution"), list
+    ):
+        result["bucket_distribution"] = payload["abstraction_bucket_distribution"]
+
+    fingerprint = result.get("fingerprint_fnv1a64")
+    if isinstance(fingerprint, int) and not isinstance(fingerprint, bool):
+        if fingerprint < 0 or fingerprint >= 1 << 64:
+            raise ValueError("abstraction_model fingerprint must fit in uint64")
+        result["fingerprint_fnv1a64"] = f"{fingerprint:016x}"
+
+    for field in ("preprocessing_timing_available", "lossy", "provenance_available"):
+        value = result.get(field)
+        if isinstance(value, int) and not isinstance(value, bool) and value in (0, 1):
+            result[field] = bool(value)
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path, help="pe-benchmark-command/v1 JSON")
@@ -203,8 +224,10 @@ def main() -> int:
         if abstraction_model is not None and not isinstance(abstraction_model, dict):
             raise ValueError("solver output abstraction_model must be an object")
         if abstraction_model is None and isinstance(payload.get("abstraction"), dict):
-            # Accept the C-facing name used by pe_abstraction_model_info().
+            # Accept the legacy solver-payload name for the same metadata.
             abstraction_model = payload["abstraction"]
+        if abstraction_model is not None:
+            abstraction_model = normalize_abstraction_model(abstraction_model, payload)
         report = {
             "schema": "pe-benchmark-run/v1",
             "run_id": spec["run_id"],
