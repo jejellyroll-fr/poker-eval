@@ -264,11 +264,111 @@ static void run_update_fixture(unsigned hand_size)
     pe_showdown_delta_destroy(state);
 }
 
+static void test_thin_mass_with_many_blocked_reaches(void)
+{
+    const unsigned hand_size = 4u;
+    const mask_t dead = 0u;
+    const double pot = 3.25;
+    const mask_t hero_mask = (mask_t)0x0Fu;
+    mask_t hero_masks[HERO_COUNT];
+    mask_t opponent_masks[OPPONENT_COUNT];
+    int64_t hero_strength[HERO_COUNT];
+    int64_t opponent_strength[OPPONENT_COUNT];
+    double reach[OPPONENT_COUNT];
+    double expected_share[HERO_COUNT];
+    double expected_mass[HERO_COUNT];
+    double actual_share[HERO_COUNT];
+    double actual_mass[HERO_COUNT];
+    pe_showdown_delta_config_t config = {1.0};
+    pe_showdown_delta_metrics_t metrics;
+    pe_showdown_delta_t *state = NULL;
+    uint64_t seed = UINT64_C(0x71A11);
+    pe_solver_status_t status;
+    size_t i;
+
+    for (i = 0u; i < HERO_COUNT; ++i)
+    {
+        hero_masks[i] = hero_mask;
+        hero_strength[i] = 20;
+    }
+    opponent_masks[0] = (mask_t)0xF0u;
+    opponent_masks[1] = (mask_t)0xF00u;
+    opponent_strength[0] = 20;
+    opponent_strength[1] = 10;
+    reach[0] = 1e-12;
+    reach[1] = 2e-12;
+    for (i = 2u; i < OPPONENT_COUNT; ++i)
+    {
+        int duplicate;
+        do
+        {
+            size_t previous;
+            opponent_masks[i] = random_hand(&seed, hand_size);
+            duplicate = (opponent_masks[i] & hero_mask) == 0u;
+            for (previous = 0u; previous < i; ++previous)
+                if (opponent_masks[previous] == opponent_masks[i])
+                    duplicate = 1;
+        } while (duplicate);
+        opponent_strength[i] = (int64_t)(i % 31u);
+        reach[i] = 1.0;
+    }
+
+    status = pe_showdown_delta_create(
+        &state, hero_masks, hero_strength, HERO_COUNT, opponent_masks,
+        opponent_strength, OPPONENT_COUNT, reach, dead, pot, hand_size,
+        &config);
+    CHECK(status == PE_SOLVER_OK,
+          "thin-mass fixture create failed: %d", (int)status);
+    if (status != PE_SOLVER_OK)
+        return;
+
+    for (unsigned round = 0u; round < 32u; ++round)
+    {
+        reach[0] = round % 2u == 0u ? 1e-12 : 1e-14;
+        reach[1] = round % 3u == 0u ? 0.0 : 2e-12;
+        reach[2] = round % 2u == 0u ? 1.1 : 1.0;
+        pairwise_oracle(hero_masks, hero_strength, reach, opponent_masks,
+                        opponent_strength, dead, pot, expected_share,
+                        expected_mass);
+        status = pe_showdown_delta_update(state, reach);
+        CHECK(status == PE_SOLVER_OK,
+              "thin-mass update %u failed: %d", round, (int)status);
+        if (status != PE_SOLVER_OK)
+            break;
+        status = pe_showdown_delta_snapshot(
+            state, actual_share, HERO_COUNT, actual_mass, HERO_COUNT,
+            &metrics);
+        CHECK(status == PE_SOLVER_OK,
+              "thin-mass snapshot %u failed: %d", round, (int)status);
+        if (status != PE_SOLVER_OK)
+            break;
+        CHECK(expected_mass[0] > 0.0 && expected_mass[0] < 1e-9,
+              "thin-mass oracle did not stay in the intended range");
+        for (i = 0u; i < HERO_COUNT; ++i)
+        {
+            CHECK(fabs(actual_mass[i] - expected_mass[i]) <= 1e-14,
+                  "thin hero %zu mass drifted by %.3g at update %u", i,
+                  fabs(actual_mass[i] - expected_mass[i]), round);
+            CHECK(fabs(actual_share[i] - expected_share[i]) <= 1e-14,
+                  "thin hero %zu share drifted by %.3g at update %u", i,
+                  fabs(actual_share[i] - expected_share[i]), round);
+            CHECK(fabs(actual_mass[i] - expected_mass[i]) <=
+                      metrics.max_mass_error_bound + 1e-14,
+                  "thin hero %zu exceeded the reported mass bound", i);
+            CHECK(fabs(actual_share[i] - expected_share[i]) <=
+                      metrics.max_share_error_bound + 1e-14,
+                  "thin hero %zu exceeded the reported share bound", i);
+        }
+    }
+    pe_showdown_delta_destroy(state);
+}
+
 int main(void)
 {
     unsigned hand_size;
     for (hand_size = 4u; hand_size <= 6u; ++hand_size)
         run_update_fixture(hand_size);
+    test_thin_mass_with_many_blocked_reaches();
 
     if (failures != 0u)
     {

@@ -39,8 +39,9 @@ certificate.
 creation, sparse signed updates, a dense rebuild, repeated updates, and a
 rejected negative reach. Each observed difference must fit the state-reported
 error bound; the fixtures include non-dyadic reaches, ties, dead cards, and
-blockers. This verifies small deterministic traces, not a general proof of the
-bound. The remaining research work is to record real CFR+ / DCFR / HS30
-reaches, measure the dense crossover and RSS, and stress the error budget with
-adversarial cancellation and thin-mass fixtures before describing the output
-as certified.
+blockers. A thin-mass fixture also performs repeated updates with large reaches
+on hands blocked by every hero while the compatible mass stays below `1e-9`.
+This verifies small deterministic traces, not a general proof of the bound.
+The remaining research work is to record real CFR+ / DCFR / HS30 reaches,
+measure the dense crossover and RSS, and stress the error budget with stronger
+adversarial cancellation before describing the output as certified.
