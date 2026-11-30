@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Bounded tree-to-sequence-form zero-sum equilibrium reference."""
+
+import argparse
+import json
+import math
+import os
+import time
+
+import numpy as np
+import pyspiel
+from scipy.optimize import linprog
+from scipy.sparse import csr_matrix
+from open_spiel.python import policy
+from open_spiel.python.algorithms import exploitability
+
+
+class SequenceFormOracle:
+    """Enumerate a finite perfect-recall tree and solve its sequence-form LPs."""
+
+    def __init__(self, game, max_nodes, max_sequences, max_matrix_cells):
+        self.game = game
+        self.max_nodes = max_nodes
+        self.max_sequences = max_sequences
+        self.max_matrix_cells = max_matrix_cells
+        self.nodes = 0
+        self.terminals = 0
+        self.infosets = [{}, {}]
+        self.sequence_ids = [{}, {}]
+        self.sequence_keys = [[("root",)], [("root",)]]
+        self.payoff_terms = []
+
+    @staticmethod
+    def _close(a, b, tol=1e-10):
+        return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+    def _sequence_id(self, player, info_state, action):
+        key = (info_state, int(action))
+        if key not in self.sequence_ids[player]:
+            sequence_id = len(self.sequence_keys[player])
+            self.sequence_ids[player][key] = sequence_id
+            self.sequence_keys[player].append(key)
+            if len(self.sequence_keys[player]) > self.max_sequences:
+                raise ValueError("sequence limit exceeded")
+        return self.sequence_ids[player][key]
+
+    def _walk(self, state, own_sequences, chance_reach):
+        self.nodes += 1
+        if self.nodes > self.max_nodes:
+            raise ValueError("node limit exceeded")
+        if state.is_terminal():
+            self.terminals += 1
+            returns = state.returns()
+            if len(returns) != 2 or not self._close(returns[0] + returns[1], 0.0):
+                raise ValueError("only two-player zero-sum terminal utilities are supported")
+            self.payoff_terms.append((own_sequences[0], own_sequences[1],
+                                      chance_reach * float(returns[0])))
+            return
+
+        if state.is_chance_node():
+            outcomes = state.chance_outcomes()
+            total = sum(float(probability) for _, probability in outcomes)
+            if not self._close(total, 1.0):
+                raise ValueError("chance probabilities at a node do not sum to one")
+            for action, probability in outcomes:
+                probability = float(probability)
+                if not math.isfinite(probability) or probability < 0.0:
+                    raise ValueError("chance probabilities must be finite and nonnegative")
+                self._walk(state.child(action), own_sequences,
+                           chance_reach * probability)
+            return
+
+        player = state.current_player()
+        if player not in (0, 1):
+            raise ValueError("only two-player sequential games are supported")
+        info_state = state.information_state_string(player)
+        legal_actions = tuple(sorted(int(action) for action in state.legal_actions(player)))
+        if not legal_actions:
+            raise ValueError("nonterminal decision state has no legal action")
+        record = self.infosets[player].get(info_state)
+        if record is None:
+            record = {"parent": own_sequences[player], "actions": legal_actions}
+            self.infosets[player][info_state] = record
+        elif (record["parent"] != own_sequences[player]
+              or record["actions"] != legal_actions):
+            raise ValueError("imperfect recall or inconsistent legal actions at an information set")
+
+        for action in legal_actions:
+            next_sequences = list(own_sequences)
+            next_sequences[player] = self._sequence_id(player, info_state, action)
+            self._walk(state.child(action), tuple(next_sequences), chance_reach)
+
+    def _flow_matrix(self, player):
+        infos = sorted(self.infosets[player].items())
+        rows = 1 + len(infos)
+        matrix = np.zeros((rows, len(self.sequence_keys[player])), dtype=np.float64)
+        rhs = np.zeros(rows, dtype=np.float64)
+        matrix[0, 0] = 1.0
+        rhs[0] = 1.0
+        row_by_info = {}
+        for row, (info_state, record) in enumerate(infos, start=1):
+            row_by_info[info_state] = row
+            matrix[row, record["parent"]] = -1.0
+            for action in record["actions"]:
+                matrix[row, self.sequence_ids[player][(info_state, action)]] += 1.0
+        return csr_matrix(matrix), rhs, infos
+
+    def _payoff_matrix(self):
+        n0, n1 = map(len, self.sequence_keys)
+        if n0 * n1 > self.max_matrix_cells:
+            raise ValueError("dense payoff matrix cell limit exceeded")
+        matrix = np.zeros((n0, n1), dtype=np.float64)
+        for seq0, seq1, payoff in self.payoff_terms:
+            matrix[seq0, seq1] += payoff
+        return matrix
+
+    @staticmethod
+    def _residual(matrix, x, rhs):
+        return float(np.max(np.abs(matrix @ x - rhs)))
+
+    def solve(self):
+        game_type = self.game.get_type()
+        if self.game.num_players() != 2:
+            raise ValueError("only two-player games are supported")
+        if game_type.dynamics != pyspiel.GameType.Dynamics.SEQUENTIAL:
+            raise ValueError("simultaneous games are unsupported")
+        if game_type.utility != pyspiel.GameType.Utility.ZERO_SUM:
+            raise ValueError("only zero-sum games are supported")
+
+        root = self.game.new_initial_state()
+        self._walk(root, (0, 0), 1.0)
+        e0, b0, infos0 = self._flow_matrix(0)
+        e1, b1, infos1 = self._flow_matrix(1)
+        payoff = self._payoff_matrix()
+        n0, n1 = payoff.shape
+
+        # min e1'u subject to A'x - E1'u <= 0, E0x=b0, x>=0, u free.
+        c0 = np.concatenate((np.zeros(n0), b1))
+        aub0 = np.hstack((payoff.T, -e1.T.toarray()))
+        aeq0 = np.hstack((e0.toarray(), np.zeros((e0.shape[0], e1.shape[0]))))
+        result0 = linprog(c0, A_ub=aub0, b_ub=np.zeros(n1), A_eq=aeq0, b_eq=b0,
+                          bounds=[(0.0, None)] * n0 + [(None, None)] * e1.shape[0],
+                          method="highs")
+        if not result0.success:
+            raise RuntimeError("player-0 sequence-form LP failed: " + result0.message)
+        x = result0.x[:n0]
+
+        # max e0'v subject to E0'v <= Ay, E1y=b1, y>=0.
+        c1 = np.concatenate((-b0, np.zeros(n1)))
+        aub1 = np.hstack((e0.T.toarray(), -payoff))
+        aeq1 = np.hstack((np.zeros((e1.shape[0], e0.shape[0])), e1.toarray()))
+        result1 = linprog(c1, A_ub=aub1, b_ub=np.zeros(n0), A_eq=aeq1, b_eq=b1,
+                          bounds=[(None, None)] * e0.shape[0] + [(0.0, None)] * n1,
+                          method="highs")
+        if not result1.success:
+            raise RuntimeError("player-1 sequence-form LP failed: " + result1.message)
+        y = result1.x[e0.shape[0]:]
+        value0 = float(b1 @ result0.x[n0:])
+        value1 = float(b0 @ result1.x[:e0.shape[0]])
+        strategies = [self._behavior_strategy(0, x, infos0),
+                      self._behavior_strategy(1, y, infos1)]
+        profile = _ProfilePolicy(self.game, strategies)
+        br_exploitability = float(exploitability.exploitability(self.game, profile))
+        report = {
+            "algorithm": "sequence_form_saddle_lp",
+            "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS LP",
+            "game": self.game.short_name(),
+            "scope": "finite two-player sequential zero-sum perfect-recall game",
+            "value_player_0": value0,
+            "value_player_1_lp": value1,
+            "duality_gap": abs(value0 - value1),
+            "br_exploitability": br_exploitability,
+            "player_0_flow_residual": self._residual(e0, x, b0),
+            "player_1_flow_residual": self._residual(e1, y, b1),
+            "minimum_realization_mass": float(min(np.min(x), np.min(y))),
+            "lp_player_0_inequality_residual": float(max(0.0, np.max(aub0 @ result0.x))),
+            "lp_player_1_inequality_residual": float(max(0.0, np.max(aub1 @ result1.x))),
+            "nodes_enumerated": self.nodes,
+            "terminal_histories": self.terminals,
+            "sequences": [n0, n1],
+            "information_sets": [len(infos0), len(infos1)],
+            "zero_reach_information_sets": [
+                self._zero_reach_count(0, x, infos0),
+                self._zero_reach_count(1, y, infos1),
+            ],
+            "linear_programs": [result0.message, result1.message],
+        }
+        report["policy"] = [
+            {"player": player, "information_state": info,
+             "actions": {str(a): probability for a, probability in probs.items()}}
+            for player, mapping in enumerate(strategies)
+            for info, probs in sorted(mapping.items())
+        ]
+        return report
+
+    def _behavior_strategy(self, player, realization, infos):
+        strategy = {}
+        for info_state, record in infos:
+            parent = realization[record["parent"]]
+            if parent > 1e-12:
+                probs = [realization[self.sequence_ids[player][(info_state, action)]] / parent
+                         for action in record["actions"]]
+                total = sum(probs)
+                if total <= 0 or not math.isfinite(total):
+                    raise RuntimeError("invalid behavior strategy conversion")
+                probs = [max(0.0, probability) / total for probability in probs]
+            else:
+                probs = [1.0 / len(record["actions"])] * len(record["actions"])
+            strategy[info_state] = dict(zip(record["actions"], probs))
+        return strategy
+
+    def _zero_reach_count(self, player, realization, infos):
+        return sum(realization[record["parent"]] <= 1e-12 for _, record in infos)
+
+
+class _ProfilePolicy(policy.Policy):
+    def __init__(self, game, strategies):
+        super().__init__(game, [0, 1])
+        self.strategies = strategies
+
+    def action_probabilities(self, state, player_id=None):
+        player = state.current_player() if player_id is None else player_id
+        info_state = state.information_state_string(player)
+        return self.strategies[player][info_state]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", default="kuhn_poker")
+    parser.add_argument("--max-nodes", type=int, default=200000)
+    parser.add_argument("--max-sequences", type=int, default=20000)
+    parser.add_argument("--max-matrix-cells", type=int, default=10000000)
+    parser.add_argument("--output", default="/output/report.json")
+    args = parser.parse_args()
+    game = pyspiel.load_game(args.game)
+    started = time.perf_counter()
+    report = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
+                                args.max_matrix_cells).solve()
+    report["elapsed_seconds"] = time.perf_counter() - started
+    output_dir = os.path.dirname(args.output)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, sort_keys=True)
+        stream.write("\n")
+    print(json.dumps({key: value for key, value in report.items() if key != "policy"},
+                     sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
