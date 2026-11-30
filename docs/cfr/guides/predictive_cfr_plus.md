@@ -1,0 +1,47 @@
+# Predictive CFR+ and HS-PCFR+
+
+The opt-in `pcfr+` preset implements Predictive Regret Matching+ (PCFR+) on
+the portable F64 full-vector CPU reference lane. Its policy follows Farina,
+Kroer and Sandholm (AAAI 2021). At infoset `I`, with cumulative clipped
+regret `z`, previous instantaneous loss prediction `m`, and the policy
+`x_prev` that produced it, the next policy is
+
+```text
+theta[a] = max(0, z[a] + sum_b(m[b] * x_prev[b]) - m[a])
+x[a]     = theta[a] / sum_b(theta[b])
+```
+
+When the positive mass is zero, the policy is uniform. The first iteration
+starts with zero regret and prediction, so it is uniform. After each full
+vector traversal, the CPU reference adapter stores `max(z + delta, 0)` and
+predicts losses as `m = -delta`, because traversal emits utility advantages.
+It also persists the policy used for that iteration. The average strategy
+uses iteration-squared weights.
+
+The solver uses the paper's alternating-update convention. It walks the full
+tree once for each player and applies that player's regret, prediction, policy
+and average updates before the next player's traversal. Thus the second pass
+observes the first player's updated policy. The preset rejects other
+traversals, pruning, precision modes, compute update adapters, and
+caller-supplied strategy callbacks instead of silently using a different
+algorithm. Prediction and previous-policy arrays are part of the storage
+estimate and checkpointed as ordinary versioned solver state.
+
+The `hs-pcfr+-15` and `hs-pcfr+-30` presets implement the 2026 paper's
+training-free gamma schedules over the configured horizon `n`:
+
+```text
+gamma_15(t) = 15 - 5 * min(t, n) / n
+gamma_30(t) = 30 - 5 * min(t, n) / n
+```
+
+HS-PCFR+ uses the paper's simultaneous-update convention and applies its
+scheduled discount recursively to the running average, then adds the current
+strategy contribution. The preset reports both schedule and horizon in the
+execution plan. The default horizon is 1000; HS presets reject a zero horizon.
+The base PCFR+ preset remains the distinct alternating-update algorithm with
+quadratic `t²` weights.
+
+The independent small-game oracle comparison and matched PLO4 river benchmark
+campaign from issue #339 remain follow-up work. No performance or convergence
+claim is made here.

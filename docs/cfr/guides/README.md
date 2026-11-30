@@ -9,6 +9,7 @@ can jump directly to the topic you need.
 | CFR Tree Format | Reference for predefined-tree JSON (profiles, nodes, validation) | planned — use `mpf_tree.h` and `mpf_run_with_metrics --help` |
 | CFR Metrics | Runtime metrics API, snapshots, examples | planned — CLI/API exist, standalone guide absent |
 | Linear CFR reference lane | LCFR regret and strategy weighting, preset and supported CPU F64 lane (issue #350) | ✅ — see `linear_cfr.md` |
+| Predictive CFR+ reference lane | Predictive RM+, previous-loss/policy state, alternating quadratic PCFR+ and simultaneous HS-PCFR+ (15/30) schedules on CPU F64 (issue #339) | ✅ — see `predictive_cfr_plus.md` |
 | Multiplayer Convergence Metrics | NashConv, per-player BR gaps, units, guarantees, sampling metadata (issue #234) | ✅ — see `convergence_metrics.md` |
 | Memory Metrics | bytes per infoset, subsystem breakdown, precision trade-offs, explicit storage tiers, adapter separation (issue #235) | ✅ — see `memory_metrics.md` |
 | Adaptive Precision Policy | per-block adaptive RAM tiers with explicit error budgets, action-order guard and configured storage capability (issue #355) | experimental CPU prototype; checkpoint/restart remains refused — see `adaptive_precision.md` |

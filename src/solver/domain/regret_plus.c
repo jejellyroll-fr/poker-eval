@@ -38,3 +38,87 @@ int pe_regret_match_plus_vector(const double *regrets, double *strategy,
     return pe_regret_match_vector(regrets, strategy,
                                   action_count, combo_count);
 }
+
+int pe_regret_predictive_plus_vector(const double *regrets,
+                                     const double *prediction,
+                                     const double *previous_strategy,
+                                     double *strategy,
+                                     uint16_t action_count,
+                                     pe_combo_count_t combo_count)
+{
+    uint16_t action;
+    pe_combo_id_t combo;
+
+    if (!regrets || !prediction || !previous_strategy || !strategy ||
+        action_count == 0u || combo_count == 0u)
+        return -1;
+
+    for (combo = 0u; combo < combo_count; ++combo)
+    {
+        double inner_product = 0.0;
+        double positive_sum = 0.0;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double z = regrets[slot];
+            double m = prediction[slot];
+            double x = previous_strategy[slot];
+            if (!pe_finite_double(z) || !pe_finite_double(m) ||
+                !pe_finite_double(x) || x < 0.0)
+                return -1;
+            inner_product += m * x;
+        }
+        if (!pe_finite_double(inner_product))
+            return -1;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t slot = (size_t)action * combo_count + combo;
+            double theta = regrets[slot] + inner_product - prediction[slot];
+            if (!pe_finite_double(theta))
+                return -1;
+            strategy[slot] = theta > 0.0 ? theta : 0.0;
+            positive_sum += strategy[slot];
+        }
+        if (!pe_finite_double(positive_sum))
+            return -1;
+        if (positive_sum > 0.0)
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] /= positive_sum;
+        else
+            for (action = 0u; action < action_count; ++action)
+                strategy[(size_t)action * combo_count + combo] =
+                    1.0 / (double)action_count;
+    }
+    return 0;
+}
+
+int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
+                          uint64_t iteration, double *out_gamma)
+{
+    double start;
+    double progress;
+
+    if (!out_gamma || iteration == 0u)
+        return -1;
+    switch (schedule)
+    {
+    case PE_PCFR_SCHEDULE_FIXED:
+        *out_gamma = 2.0;
+        return 0;
+    case PE_PCFR_SCHEDULE_HS15:
+        start = 15.0;
+        break;
+    case PE_PCFR_SCHEDULE_HS30:
+        start = 30.0;
+        break;
+    case PE_PCFR_SCHEDULE_COUNT:
+    default:
+        return -1;
+    }
+    if (horizon == 0u)
+        return -1;
+    progress = (double)(iteration < horizon ? iteration : horizon) /
+               (double)horizon;
+    *out_gamma = start - 5.0 * progress;
+    return pe_finite_double(*out_gamma) ? 0 : -1;
+}

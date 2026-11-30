@@ -418,7 +418,16 @@ static const pe_algo_preset_entry_t k_preset_table[] = {
 
     { PE_PRESET_LCFR, "lcfr",
       PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_LINEAR,
-      PE_POLICY_REGRET_MATCHING, PE_AVG_LINEAR, 1 }
+      PE_POLICY_REGRET_MATCHING, PE_AVG_LINEAR, 1 },
+    { PE_PRESET_PCFR_PLUS, "pcfr+",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_PLUS,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_QUADRATIC, 1 },
+    { PE_PRESET_HS_PCFR_PLUS_15, "hs-pcfr+-15",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_PLUS,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 },
+    { PE_PRESET_HS_PCFR_PLUS_30, "hs-pcfr+-30",
+      PE_TRAVERSAL_FULL_VECTOR, PE_REGRET_PREDICTIVE_PLUS,
+      PE_POLICY_REGRET_MATCHING, PE_AVG_POWER, 1 }
 };
 
 typedef char pe_preset_table_size_check[
@@ -491,6 +500,12 @@ int pe_preset_expand(pe_algorithm_preset_t preset, pe_algorithm_config_t *inout)
     inout->regret = e->regret;
     inout->policy = e->policy;
     inout->averaging = e->averaging;
+    if (preset == PE_PRESET_PCFR_PLUS)
+        inout->pcfr_schedule = PE_PCFR_SCHEDULE_FIXED;
+    else if (preset == PE_PRESET_HS_PCFR_PLUS_15)
+        inout->pcfr_schedule = PE_PCFR_SCHEDULE_HS15;
+    else if (preset == PE_PRESET_HS_PCFR_PLUS_30)
+        inout->pcfr_schedule = PE_PCFR_SCHEDULE_HS30;
     return 0;
 }
 
@@ -533,7 +548,7 @@ pe_traversal_mode_t pe_traversal_from_name(const char *name)
 const char *pe_regret_name(pe_regret_mode_t mode)
 {
     static const char *const names[] = {
-        "vanilla", "plus", "dcfr", "legacy-exp", "linear"
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus"
     };
     return PE_NAME_OF(mode, names);
 }
@@ -541,7 +556,7 @@ const char *pe_regret_name(pe_regret_mode_t mode)
 pe_regret_mode_t pe_regret_from_name(const char *name)
 {
     static const char *const names[] = {
-        "vanilla", "plus", "dcfr", "legacy-exp", "linear"
+        "vanilla", "plus", "dcfr", "legacy-exp", "linear", "predictive-plus"
     };
     size_t length;
     size_t i;
@@ -579,7 +594,7 @@ pe_policy_mode_t pe_policy_from_name(const char *name)
 const char *pe_averaging_name(pe_averaging_mode_t mode)
 {
     static const char *const names[] = {
-        "uniform", "linear", "power", "delayed-linear", "importance"
+        "uniform", "linear", "power", "delayed-linear", "importance", "quadratic"
     };
     return PE_NAME_OF(mode, names);
 }
@@ -587,7 +602,7 @@ const char *pe_averaging_name(pe_averaging_mode_t mode)
 pe_averaging_mode_t pe_averaging_from_name(const char *name)
 {
     static const char *const names[] = {
-        "uniform", "linear", "power", "delayed-linear", "importance"
+        "uniform", "linear", "power", "delayed-linear", "importance", "quadratic"
     };
     size_t length;
     size_t i;
@@ -599,6 +614,12 @@ pe_averaging_mode_t pe_averaging_from_name(const char *name)
         if (pe_name_equal_ci(names[i], name, length))
             return (pe_averaging_mode_t)i;
     return PE_AVG_COUNT;
+}
+
+const char *pe_pcfr_schedule_name(pe_pcfr_schedule_t schedule)
+{
+    static const char *const names[] = { "fixed", "hs15", "hs30" };
+    return PE_NAME_OF(schedule, names);
 }
 
 const char *pe_pruning_name(pe_pruning_mode_t mode)

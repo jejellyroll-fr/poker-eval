@@ -121,6 +121,10 @@ struct pe_execution_plan_t {
     /* Nonzero when the plan may be executed. Zero after an ERROR, in which
        case every other field is left at its zeroed value. */
     int valid;
+
+    /* PCFR+ schedule selected for this run; shown in plan diagnostics. */
+    pe_pcfr_schedule_t pcfr_schedule;
+    uint64_t pcfr_schedule_horizon;
 };
 
 /* ------------------------------------------------------------------ *
@@ -163,6 +167,7 @@ const char *pe_policy_name(pe_policy_mode_t mode);
 pe_policy_mode_t pe_policy_from_name(const char *name);
 const char *pe_averaging_name(pe_averaging_mode_t mode);
 pe_averaging_mode_t pe_averaging_from_name(const char *name);
+const char *pe_pcfr_schedule_name(pe_pcfr_schedule_t schedule);
 const char *pe_pruning_name(pe_pruning_mode_t mode);
 const char *pe_precision_name(pe_precision_mode_t mode);
 pe_precision_mode_t pe_precision_from_name(const char *name);

@@ -45,6 +45,8 @@ pe_solver_config_t pe_solver_config_default(void)
        selected, and 1000 is the value the HS paper uses. */
     cfg.algorithm.dcfr_schedule = PE_DCFR_SCHEDULE_FIXED;
     cfg.algorithm.dcfr_schedule_horizon = 1000u;
+    cfg.algorithm.pcfr_schedule = PE_PCFR_SCHEDULE_FIXED;
+    cfg.algorithm.pcfr_schedule_horizon = 1000u;
 
     /* Neutral temperature: exp(r/lambda) with lambda = 1. */
     cfg.algorithm.exponential_lambda = 1.0;
