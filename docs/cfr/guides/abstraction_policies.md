@@ -38,7 +38,11 @@ across different board states.
 
 `pe_abstraction_lift_hands()` pairs each supplied private hand's source bucket
 with its target bucket. The source board must be a strict subset of the target
-board, and both models must use the same deck, rules, and private-card count.
+board, and both models must use the same deck and private-card count. Rules
+must also match unless both models use `NONE`: exact-identity buckets are
+independent of hand-ranking rules, so those models can crosswalk hands across
+rule variants. This maps bucket IDs only; it does not transfer strategies or
+claim that the games have equivalent payoffs.
 The function rejects hands blocked by either board and writes both output
 arrays only after every hand maps successfully. Identity models also require
 each hand to appear in their trained universe.

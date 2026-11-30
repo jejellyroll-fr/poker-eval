@@ -66,7 +66,7 @@ static const pe_abstraction_policy_descriptor_t g_policies[] = {
      PE_ABSTRACTION_HOLE_CARDS_BIT(1) | PE_ABSTRACTION_HOLE_CARDS_BIT(2) |
          PE_ABSTRACTION_HOLE_CARDS_BIT(3) | PE_ABSTRACTION_HOLE_CARDS_BIT(4) |
          PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6),
-     1, 0, 1, 0},
+     1, 0, 1, 1},
     {PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2, "strength_ehs_ehs2", 1u,
      PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
      1u << EVAL_RULES_HIGH,
@@ -1213,19 +1213,27 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
     uintptr_t target_begin;
     size_t output_bytes;
     size_t index;
+    const EvalConfig *eval_config;
+    int cross_rules;
     int status = -1;
 
     if (source == NULL || target == NULL || ctx == NULL || hands == NULL ||
         hand_count == 0u || hand_count > SIZE_MAX / sizeof(uint32_t) ||
         out_source_buckets == NULL || out_target_buckets == NULL ||
         !source->provenance_available || !target->provenance_available ||
-        source->deck_type != target->deck_type || source->rules != target->rules ||
+        source->deck_type != target->deck_type ||
         source->hole_cards != target->hole_cards ||
         source->street_mask == target->street_mask ||
         (source->board & target->board) != source->board ||
         mask_popcount(target->board) <= mask_popcount(source->board) ||
         !street_matches_board(source_street, source->board) ||
         !street_matches_board(target_street, target->board))
+        return -1;
+    eval_config = eval_context_get_config(ctx);
+    cross_rules = source->rules != target->rules;
+    if (eval_config == NULL || eval_config->deck_type != source->deck_type ||
+        (cross_rules && (source->policy_id != PE_ABSTRACTION_POLICY_NONE ||
+                         target->policy_id != PE_ABSTRACTION_POLICY_NONE)))
         return -1;
 
     output_bytes = hand_count * sizeof(uint32_t);
@@ -1243,10 +1251,24 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
         goto done;
     for (index = 0u; index < hand_count; ++index)
     {
-        int source_bucket = abstraction_bucket_of(source, ctx, hands[index],
+        int source_bucket;
+        int target_bucket;
+        if (cross_rules)
+        {
+            if (mask_popcount(hands[index]) != source->hole_cards ||
+                !abstraction_cards_valid(ctx, hands[index], source->board) ||
+                !abstraction_cards_valid(ctx, hands[index], target->board))
+                goto done;
+            source_bucket = identity_bucket_index(source, hands[index]);
+            target_bucket = identity_bucket_index(target, hands[index]);
+        }
+        else
+        {
+            source_bucket = abstraction_bucket_of(source, ctx, hands[index],
                                                   source->board, source_street);
-        int target_bucket = abstraction_bucket_of(target, ctx, hands[index],
+            target_bucket = abstraction_bucket_of(target, ctx, hands[index],
                                                   target->board, target_street);
+        }
         if (source_bucket < 0 || target_bucket < 0)
             goto done;
         source_buckets[index] = (uint32_t)source_bucket;

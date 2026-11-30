@@ -50,6 +50,7 @@ typedef struct
     int implemented;
     int lossy;
     int supports_multistreet_mapping;
+    /* Exact hand crosswalk across rules when deck/hole-card count match. */
     int supports_cross_variant_mapping;
 } pe_abstraction_policy_descriptor_t;
 
@@ -115,9 +116,11 @@ int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
 
 /**
  * Build a per-hand bucket correspondence from an earlier board to a later
- * board. Models must share deck, rules and hole-card count; source board must
- * be a strict subset of target board. Output buffers must be disjoint. Outputs
- * are committed only on success.
+ * board. Models must share deck and hole-card count; normally rules must match.
+ * Exact-identity models also support cross-rule hand mapping because their
+ * bucket assignment is rule-independent. Source board must be a strict subset
+ * of target board. This does not map strategies or assert payoff equivalence.
+ * Output buffers must be disjoint. Outputs are committed only on success.
  */
 int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               const pe_abstraction_model_t *target,
