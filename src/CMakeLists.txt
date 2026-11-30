@@ -77,6 +77,7 @@ add_library(poker_solver
     solver/domain/cd_cfr_scheduler.c
     solver/domain/portfolio_experts.c
     solver/domain/dsas.c
+    solver/domain/cgar_refinement.c
     solver/domain/work_protocol.c
     solver/domain/work_coordinator.c
     solver/domain/work_reducer.c
