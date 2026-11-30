@@ -62,6 +62,8 @@ def _saddle_gap(payoff, flow0, rhs0, flow1, rhs1, x, y):
                           bounds=[(0.0, None)] * n1, method="highs")
     if not max_player0.success or not min_player1.success:
         raise RuntimeError("best-response LP failed while measuring saddle gap")
+    # Against fixed y, player 0's maximum payoff is an upper bound on the
+    # game value. Against fixed x, player 1's minimum payoff is a lower bound.
     lower = float(min_player1.fun)
     upper = float(-max_player0.fun)
     return lower, upper, max(0.0, upper - lower)
