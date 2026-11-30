@@ -73,8 +73,8 @@ int pe_pdcfr_discount_factor(double alpha, uint64_t iteration,
 int pe_wop_regret_update(double old_regret, double instantaneous_regret,
                          uint64_t iteration, double *out_regret);
 
-/** WOP-CFR policy projection from old cumulative regret and this iteration's
- * instantaneous regret, using the paper's t-dependent optimism and 1.5 power. */
+/** WOP-CFR next-policy projection from updated cumulative regret and this
+ * iteration's instantaneous regret, using t-dependent optimism and 1.5 power. */
 int pe_wop_policy_vector(const double *regrets, const double *instantaneous,
                          uint64_t iteration, double *strategy,
                          uint16_t action_count, pe_combo_count_t combo_count);

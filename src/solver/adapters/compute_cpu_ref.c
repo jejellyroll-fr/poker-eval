@@ -358,16 +358,6 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                     current, actions, combos) != 0)
                 goto done;
         }
-        else if (backend->config.regret_mode == PE_REGRET_WOP)
-        {
-            current = scratch_current + group->offset;
-            if (pe_wop_policy_vector(
-                    regrets,
-                    batch->soa.deltas + group->offset,
-                    batch->iteration, current, actions, combos) != 0)
-                goto done;
-        }
-
         {
             size_t values = (size_t)actions * (size_t)combos;
             double positive_factor = 1.0;
@@ -530,6 +520,14 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                    are utility advantages, so invert their sign here. */
                 prediction[slot] = -update.delta;
             }
+        }
+        if (backend->config.regret_mode == PE_REGRET_WOP)
+        {
+            current = scratch_current + group->offset;
+            if (pe_wop_policy_vector(
+                    regrets, batch->soa.deltas + group->offset,
+                    batch->iteration, current, actions, combos) != 0)
+                goto done;
         }
     }
 

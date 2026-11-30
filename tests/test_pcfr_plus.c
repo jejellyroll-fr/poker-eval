@@ -146,7 +146,10 @@ int main(void)
         const double pdcfr_previous[] = {0.5, 0.5};
         double wop_regret = 0.0;
         double wop_policy[2];
-        const double wop_old[] = {2.0, -0.2};
+        const double wop_updated[] = {
+            2.0 * pow(501.0, 1.5) / (pow(501.0, 1.5) + 1.0) + 1.0,
+            -0.2 * pow(501.0, -0.1) / (pow(501.0, -0.1) + 1.0) - 1.0
+        };
         const double wop_delta[] = {1.0, -1.0};
         double wop_proj0;
         double wop_proj1;
@@ -178,11 +181,11 @@ int main(void)
         CHECK(pe_wop_regret_update(-2.0, 0.5, 1u, &wop_regret) == 0 &&
                   fabs(wop_regret + 0.5) < 1e-12,
               "WOP-CFR must asymmetrically discount signed prior regret");
-        CHECK(pe_wop_policy_vector(wop_old, wop_delta, 501u, wop_policy,
+        CHECK(pe_wop_policy_vector(wop_updated, wop_delta, 501u, wop_policy,
                                    2u, 1u) == 0,
               "WOP-CFR policy projection failed");
-        wop_proj0 = pow(501.0, 1.5) / (pow(501.0, 1.5) + 1.0) * 2.0 + 1.0 / 6.0;
-        wop_proj1 = pow(501.0, -0.1) / (pow(501.0, -0.1) + 1.0) * -0.2 - 1.0 / 6.0;
+        wop_proj0 = pow(501.0, 1.5) / (pow(501.0, 1.5) + 1.0) * wop_updated[0] + 1.0 / 6.0;
+        wop_proj1 = pow(501.0, -0.1) / (pow(501.0, -0.1) + 1.0) * wop_updated[1] - 1.0 / 6.0;
         wop_proj0 = pow(wop_proj0, 1.5);
         wop_proj1 = pow(wop_proj1 > 0.0 ? wop_proj1 : 0.0, 1.5);
         CHECK(fabs(wop_policy[0] - wop_proj0 / (wop_proj0 + wop_proj1)) < 1e-12,
@@ -370,8 +373,8 @@ int main(void)
         const double negative_discount = pow(501.0, -0.1) /
                                          (pow(501.0, -0.1) + 1.0);
         double expected_policy[2];
-        double p0 = positive_discount * 2.0 + 1.0 / 6.0;
-        double p1 = negative_discount * -0.2 - 1.0 / 6.0;
+        double p0;
+        double p1;
 
         config.cpu_threads = 1;
         config.deterministic = 1;
@@ -419,6 +422,8 @@ int main(void)
                 CHECK(fabs(stored_average[0] - (3.0 + 2.0 * 501.0 * 501.0)) < 1e-8 &&
                           fabs(stored_average[1] - (4.0 + 3.0 * 501.0 * 501.0)) < 1e-8,
                       "WOP-CFR average must start after warm-up with quadratic weights");
+                p0 = positive_discount * stored_regrets[0] + 1.0 / 6.0;
+                p1 = negative_discount * stored_regrets[1] - 1.0 / 6.0;
                 p0 = pow(p0, 1.5);
                 p1 = pow(p1 > 0.0 ? p1 : 0.0, 1.5);
                 expected_policy[0] = p0 / (p0 + p1);
