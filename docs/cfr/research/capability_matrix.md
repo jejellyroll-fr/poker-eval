@@ -59,4 +59,6 @@ share the provenance-pinned Kuhn manifest in `research/fixtures/`, while
 production methods still lack one-step differential trajectories and weighted
 NLHE/PLO fixtures. Runtime hardware availability remains outside this logical
 resolver matrix under `PE_CAP_ALL`; the matrix is not a parity or quality
-certificate.
+certificate. The optional #346 evaluator requires a complete explicit
+information-set/action mapping and reports original-game NashConv beside the
+abstract game's value; the difference is a diagnostic, not a rigorous bound.

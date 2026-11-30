@@ -30,7 +30,8 @@
     {"name": "tabular_fictitious_play", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 353, "pr": 372},
     {"name": "sequence_form_saddle_lp", "implementation": "reference_oracle", "quality_validation": "runner_not_executed", "issue": 344, "pr": 371},
     {"name": "euclidean_mirror_prox_sequence_form", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350, "pr": 373},
-    {"name": "egt_sequence_form_euclidean_prox", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350}
+    {"name": "egt_sequence_form_euclidean_prox", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350},
+    {"name": "original_game_abstraction_lift_evaluation", "implementation": "reference_evaluator", "quality_validation": "runner_not_executed", "issue": 346}
   ],
   "coverage_tests": [
     "tests/test_pe_registry.c::test_every_preset_expands",
