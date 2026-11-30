@@ -65,6 +65,13 @@ pe_abstraction_train_with_policy(&model, ctx, board, hands, hand_count,
                                  &config, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT);
 ```
 
+To use an explicitly selected model in the multiway postflop solver, pass it
+through the existing `mpf_config_t.abstraction_model` field. A positive
+`strength_buckets_per_street` is needed only when the adapter should train its
+default strength model automatically; a supplied policy model is used even
+when that field is zero. The solver borrows the supplied model for the game's
+lifetime, so keep it alive through `mpf_state_cleanup()`.
+
 Do not pass a partially initialized config. Raw `.pe_sbk` artifacts remain
 readable; their unavailable provenance is exposed through
 `pe_abstraction_model_info()`.

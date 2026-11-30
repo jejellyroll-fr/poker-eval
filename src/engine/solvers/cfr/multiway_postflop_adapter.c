@@ -491,14 +491,15 @@ static int mpf_abstraction_key(const mpf_state_t *st, int player,
 {
     if (!st || !out_key || player < 0 || player >= st->num_players ||
         (st->strength_buckets_per_street <= 0 &&
-         st->texture_filter_level <= PE_TEXTURE_FILTER_NONE))
+         st->texture_filter_level <= PE_TEXTURE_FILTER_NONE &&
+         st->abstraction_model == NULL))
         return 0;
     if (st->board_revealed < 3 || st->board_revealed > 5)
         return 0;
 
     uint64_t texture = pe_board_texture_id(
         st->board_mask, (pe_texture_filter_level_t)st->texture_filter_level);
-    if (st->strength_buckets_per_street > 0 && st->abstraction_model &&
+    if (st->abstraction_model &&
         mask_popcount(st->hole[player]) == st->total_hole_cards)
     {
         const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -565,7 +566,8 @@ static uint64_t mpf_infoset_key(const mpf_state_t *st)
     uint64_t bh;
     uint64_t abstraction_key;
     if ((st->strength_buckets_per_street > 0 ||
-         st->texture_filter_level > PE_TEXTURE_FILTER_NONE) &&
+         st->texture_filter_level > PE_TEXTURE_FILTER_NONE ||
+         st->abstraction_model != NULL) &&
         mpf_abstraction_key(st, p, &abstraction_key))
         bh = abstraction_key;
     else
