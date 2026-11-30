@@ -985,8 +985,16 @@ static pe_abstraction_model_t *load_versioned(const char *path)
         goto fail;
     if (model->fingerprint != model_fingerprint(model))
         goto fail;
-    if (fgetc(stream) != EOF)
-        goto fail;
+    {
+        long payload_end = ftell(stream);
+        long file_end;
+        if (payload_end < 0 || fseek(stream, 0L, SEEK_END) != 0)
+            goto fail;
+        file_end = ftell(stream);
+        if (file_end < 0 || file_end != payload_end ||
+            fseek(stream, payload_end, SEEK_SET) != 0)
+            goto fail;
+    }
     fclose(stream);
     return model;
 
