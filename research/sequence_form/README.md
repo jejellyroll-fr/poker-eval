@@ -35,3 +35,21 @@ exploitability, node/sequence counts, and zero-reach information-set counts
 are included in the report. This is a bounded initial oracle; independent
 weighted poker fixtures, corruption tests, rational cross-checks, and external
 Gambit comparisons from #344 remain follow-up work.
+
+## Mirror-Prox reference
+
+`research/sequence_form/run_mirror_prox.sh` runs an F64 Euclidean Mirror-Prox
+reference on the same realization-plan polytopes. It uses extragradient steps
+with SLSQP Euclidean projections and reports the exact sequence-form saddle
+gap, the independent best-response exploitability, and the #344 LP reference
+value. The ergodic average is taken over extragradient midpoint realization
+plans. A Frobenius-norm bound sets a conservative step size.
+
+```sh
+research/sequence_form/run_mirror_prox.sh --game kuhn_poker --iterations 500
+```
+
+This is a small-game research reference. SLSQP projection cost makes it
+unsuitable for large poker trees. It is Euclidean Mirror-Prox over realization
+plans, not the paper's treeplex-entropy EGT method; EGT and benchmark gates from
+#350 remain unimplemented. No production default changes.
