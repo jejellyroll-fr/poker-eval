@@ -117,6 +117,8 @@ def main() -> int:
                         help="destination pe-benchmark-run/v1 JSON")
     parser.add_argument("--run-dir", type=Path, required=True,
                         help="directory for raw outputs and command logs")
+    parser.add_argument("--cpu-model", help="exact host CPU model for provenance")
+    parser.add_argument("--source-commit", help="immutable source commit for solver metadata")
     args = parser.parse_args()
     try:
         spec_path = args.spec.resolve()
@@ -132,7 +134,12 @@ def main() -> int:
         if spec["conditions"]["precision"] != manifest["precision"]:
             raise ValueError("command precision does not match the game manifest")
         if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
-            raise ValueError("solver.commit must identify an immutable source revision")
+            if not args.source_commit:
+                raise ValueError("solver.commit must identify an immutable source revision")
+        if args.source_commit:
+            spec["solver"]["commit"] = args.source_commit
+        if args.cpu_model:
+            spec["conditions"]["hardware"]["cpu"] = args.cpu_model
 
         run_dir = args.run_dir.resolve()
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -169,7 +176,9 @@ def main() -> int:
         }
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
-        wall_seconds = run_command(solver_command, spec_path.parent, solver_log, timeout)
+        solver_process_seconds = run_command(
+            solver_command, spec_path.parent, solver_log, timeout
+        )
         solver_peak = peak_rss_bytes()
         payload = load(solver_output)
         if not isinstance(payload, dict) or not isinstance(payload.get("quality"), dict):
@@ -177,7 +186,9 @@ def main() -> int:
         if not artifact_path.is_file():
             raise ValueError("solver did not write the declared strategy artifact")
         verifier_command = expand_command(spec["verifier_command"], values)
-        run_command(verifier_command, spec_path.parent, verifier_log, timeout)
+        verification_seconds = run_command(
+            verifier_command, spec_path.parent, verifier_log, timeout
+        )
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")
@@ -191,10 +202,12 @@ def main() -> int:
             "conditions": spec["conditions"],
             "quality": payload["quality"],
             "resources": {
-                "wall_seconds": wall_seconds,
+                "wall_seconds": solver_process_seconds + verification_seconds,
+                "solver_process_seconds": solver_process_seconds,
+                "verification_seconds": verification_seconds,
                 "peak_memory_bytes": solver_peak,
                 "disk_bytes": artifact_path.stat().st_size,
-                "solve_seconds": payload.get("solve_seconds", wall_seconds),
+                "solve_seconds": payload.get("solve_seconds", solver_process_seconds),
                 "preprocess_seconds": payload.get("preprocess_seconds", 0.0),
                 "br_seconds": payload.get("br_seconds", 0.0),
             },
@@ -214,7 +227,9 @@ def main() -> int:
                                encoding="utf-8")
         print(json.dumps({"run_id": report["run_id"], "report": str(output_path),
                           "game_sha256": report["game_sha256"],
-                          "wall_seconds": wall_seconds,
+                          "wall_seconds": report["resources"]["wall_seconds"],
+                          "solver_process_seconds": solver_process_seconds,
+                          "verification_seconds": verification_seconds,
                           "peak_memory_bytes": solver_peak}, sort_keys=True))
         return 0
     except (OSError, KeyError, ValueError, json.JSONDecodeError,

@@ -62,12 +62,32 @@ the command spec, game manifest, or action-tree artifact. The run precision
 must match the manifest, and timeout handling terminates the command's process
 group so worker descendants cannot write late outputs.
 
-The wrapper records process wall time and the operating system's child-process
-peak-RSS counter, then hashes the output strategy and verifier report. This
-counter is a process high-water mark, not whole-machine memory; record the
-hardware and OS in `conditions`. The command contract is an adapter port: each
+The wrapper records end-to-end wall time (solver plus verification), the
+solver-process and verifier durations separately, and the operating system's
+child-process peak-RSS counter, then hashes the output strategy and verifier
+report. This counter is a process high-water mark, not whole-machine memory;
+record the hardware and OS in `conditions`. The command contract is an adapter port: each
 solver supplies its own command and exact verifier and keeps algorithm code
 outside `benchmarks/`.
+
+The checked-in Kuhn adapter compares the sequence-form LP oracle and EGT using
+the same finite game, precision, thread count, quality measure, verifier, and
+`0.05` exploitability target:
+
+```sh
+PE_BENCH_CPU_MODEL="<exact host CPU model>" \
+  benchmarks/protocol/v1/examples/kuhn-pair/run.sh
+```
+
+It builds the pinned OpenSpiel/SciPy image once, retains raw run artifacts under
+`/tmp/poker-eval-kuhn-benchmark` by default, and emits a comparison only when
+both independent policy replays pass and both algorithms reach the target.
+Set `PE_BENCH_OUTPUT_DIR` to retain results elsewhere. The pair is a small-game
+reference comparison; the LP implementation is also used by the EGT report to
+provide a reference value, so total end-to-end time must be interpreted as
+reported and not as pure iteration throughput. On macOS with Docker Desktop,
+the report identifies the linux/amd64 container and host CPU model; it does not
+claim that emulated container time is bare-metal solver throughput.
 
 ## Tracks
 

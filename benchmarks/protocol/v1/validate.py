@@ -19,7 +19,10 @@ def validate_schema(value: Any, schema: dict[str, Any], path: str = "$", root: d
     root = schema if root is None else root
     if "$ref" in schema:
         target: Any = root
-        for part in schema["$ref"].removeprefix("#/").split("/"):
+        reference = schema["$ref"]
+        if not reference.startswith("#/$defs/"):
+            raise ValueError(f"unsupported JSON Schema reference: {reference}")
+        for part in reference[2:].split("/"):
             target = target[part]
         return validate_schema(value, target, path, root)
     errors: list[str] = []
@@ -206,7 +209,7 @@ def validate_report(report: Any) -> list[str]:
     if not isinstance(resources, dict):
         errors.append("resources must be an object")
     else:
-        for key in ("wall_seconds", "peak_memory_bytes", "disk_bytes"):
+        for key in ("wall_seconds", "solver_process_seconds", "verification_seconds", "peak_memory_bytes", "disk_bytes"):
             if key not in resources or not finite_number(resources[key]) or resources[key] < 0:
                 errors.append(f"resources.{key} must be finite and non-negative")
     return errors

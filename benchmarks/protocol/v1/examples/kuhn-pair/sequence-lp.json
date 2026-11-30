@@ -1,0 +1,35 @@
+{
+  "schema": "pe-benchmark-command/v1",
+  "run_id": "kuhn-sequence-form-lp",
+  "game_manifest": "../kuhn-track-a.json",
+  "solver": {"name": "sequence_form_saddle_lp", "version": "reference-v1", "commit": "working-tree"},
+  "conditions": {
+    "hardware": {"cpu": "overridden by --cpu-model", "gpu": null, "memory_bytes": null},
+    "threads": 1,
+    "precision": "f64",
+    "seed": 20261130,
+    "temperature": "cold",
+    "driver": "Docker Desktop linux/amd64 container",
+    "environment_sha256": "a75b55abbf04c7a37a281344541972d589539763a66723e8a798acbd735ff308"
+  },
+  "command": [
+    "python3",
+    "/workspace/benchmarks/protocol/v1/examples/kuhn-pair/benchmark_adapter.py",
+    "--algorithm", "sequence-lp",
+    "--fixture", "/workspace/research/fixtures/kuhn_poker_v1.json",
+    "--solver-output", "{solver_output}",
+    "--strategy-artifact", "{strategy_artifact}"
+  ],
+  "solver_output": "solver-output.json",
+  "strategy_artifact": "strategy.json",
+  "verifier_command": [
+    "python3",
+    "/workspace/benchmarks/protocol/v1/examples/kuhn-pair/verify_policy.py",
+    "--solver-output", "{solver_output}",
+    "--strategy-artifact", "{strategy_artifact}",
+    "--output", "{verifier_output}"
+  ],
+  "verifier_output": "verification.json",
+  "stop_cause": "exact_lp_terminated",
+  "timeout_seconds": 600
+}

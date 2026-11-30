@@ -16,6 +16,12 @@ from scipy.sparse import csr_matrix
 from open_spiel.python import policy
 from open_spiel.python.algorithms import exploitability
 
+
+def _json_default(value):
+    if isinstance(value, np.generic):
+        return value.item()
+    raise TypeError(f"unsupported report value: {type(value).__name__}")
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 
