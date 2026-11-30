@@ -51,17 +51,26 @@ static void remember_diagnostic(char examples[PE_DIAG_MAX][PE_DIAG_MESSAGE_MAX],
 {
     size_t i;
     size_t length;
+    size_t compare;
     if (message == NULL || *message == '\0')
         return;
-    for (i = 0; i < *count; ++i)
-        if (strcmp(examples[i], message) == 0)
+    for (i = 0; i < *count; ++i) {
+        for (compare = 0; compare < PE_DIAG_MESSAGE_MAX - 1u; ++compare) {
+            if (examples[i][compare] != message[compare])
+                break;
+            if (message[compare] == '\0')
+                return;
+        }
+        if (compare == PE_DIAG_MESSAGE_MAX - 1u)
             return;
+    }
     if (*count >= PE_DIAG_MAX)
         return;
-    length = strlen(message);
-    if (length >= PE_DIAG_MESSAGE_MAX)
-        length = PE_DIAG_MESSAGE_MAX - 1u;
-    memcpy(examples[*count], message, length);
+    length = 0;
+    while (length < PE_DIAG_MESSAGE_MAX - 1u && message[length] != '\0') {
+        examples[*count][length] = message[length];
+        ++length;
+    }
     examples[*count][length] = '\0';
     ++(*count);
 }
