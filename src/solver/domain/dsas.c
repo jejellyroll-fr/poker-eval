@@ -235,6 +235,7 @@ int pe_dsas_three_player_compatible_mass(
     size_t c_capacity;
     size_t i;
     size_t common_count = 0u;
+    size_t active_hero_count = 0u;
     uint64_t query_bound;
     int result = -1;
 
@@ -274,6 +275,9 @@ int pe_dsas_three_player_compatible_mass(
                       config->private_cards_per_hand) != 0)
         goto cleanup;
     report.subset_insertions = (uint64_t)(b_insertions + c_insertions);
+    for (i = 0u; i < hero_count; ++i)
+        if (hero_range[i].weight > 0.0)
+            ++active_hero_count;
     {
         size_t table_stride = sizeof(uint64_t) + sizeof(long double) +
                               sizeof(uint8_t);
@@ -302,10 +306,13 @@ int pe_dsas_three_player_compatible_mass(
             ++common_count;
     }
     report.common_subset_moments = (uint64_t)common_count;
-    if (checked_u64_product((uint64_t)hero_count,
-                            (uint64_t)common_count, &query_bound) != 0 ||
-        checked_u64_product(query_bound,
+    if (checked_u64_product((uint64_t)common_count,
                             (uint64_t)subsets_per_hand * 2u,
+                            &query_bound) != 0 ||
+        (uint64_t)b_moments.count > UINT64_MAX - query_bound)
+        goto cleanup;
+    query_bound += (uint64_t)b_moments.count;
+    if (checked_u64_product((uint64_t)active_hero_count, query_bound,
                             &query_bound) != 0 ||
         query_bound > config->max_hero_subset_queries)
         goto cleanup;
@@ -329,6 +336,7 @@ int pe_dsas_three_player_compatible_mass(
             temporary[hero_index] = 0.0;
             continue;
         }
+        report.hero_subset_queries += (uint64_t)b_moments.count;
         for (i = 0u; i < b_moments.count; ++i)
         {
             uint64_t subset = b_moments.dense_keys[i];
