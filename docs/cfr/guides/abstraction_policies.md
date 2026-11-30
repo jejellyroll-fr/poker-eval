@@ -50,8 +50,19 @@ each hand to appear in their trained universe.
 This is a deterministic per-hand crosswalk. A source bucket may map to several
 target buckets, so the API does not collapse that split into a single target
 bucket or claim strategy equivalence. Callers retain the exact hands and can
-aggregate or lift strategy values using their own range weights. Models for
-different variants remain incompatible and are rejected.
+aggregate or lift strategy values using their own range weights. Models with
+different decks, private-card counts, or incompatible policy semantics remain
+incompatible and are rejected.
+
+`pe_abstraction_lift_strategy()` performs that weighted lift when both games
+use the same ordered action set. It reads one normalized probability row per
+source bucket, weights each hand by its supplied reach, and averages rows that
+land in the same target bucket. Callers can mark absent source rows; a missing
+row used by a positive-weight hand rejects the lift. Target buckets with no
+positive reach are reported with zero weight and a zero output row, never a
+uniform substitute. This API does not translate actions, prove tree
+equivalence, or certify an original-game best response; callers must establish
+those game-level conditions separately.
 
 Hand-feature buckets from the PLO hand-feature API are analysis data. They do
 not select or replace a solver abstraction policy.

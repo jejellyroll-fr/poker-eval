@@ -10,6 +10,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1281,6 +1282,184 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
 done:
     free(source_buckets);
     free(target_buckets);
+    return status;
+}
+
+static int abstraction_output_ranges_overlap(const void *left,
+                                            size_t left_size,
+                                            const void *right,
+                                            size_t right_size)
+{
+    uintptr_t left_begin = (uintptr_t)left;
+    uintptr_t right_begin = (uintptr_t)right;
+    if (left_begin > UINTPTR_MAX - left_size ||
+        right_begin > UINTPTR_MAX - right_size)
+        return 1;
+    return left_begin < right_begin + right_size &&
+           right_begin < left_begin + left_size;
+}
+
+static int abstraction_size_multiply(size_t left, size_t right,
+                                     size_t *out_product)
+{
+    if (out_product == NULL || (left != 0u && right > SIZE_MAX / left))
+        return -1;
+    *out_product = left * right;
+    return 0;
+}
+
+int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
+                                 const pe_abstraction_model_t *target,
+                                 const EvalContext *ctx,
+                                 const mask_t *hands,
+                                 const double *hand_weights,
+                                 size_t hand_count,
+                                 int source_street,
+                                 int target_street,
+                                 const double *source_strategy,
+                                 const uint8_t *source_row_present,
+                                 size_t action_count,
+                                 double *out_target_strategy,
+                                 double *out_target_weight,
+                                 uint32_t *out_target_hand_count)
+{
+    pe_abstraction_model_info_t source_info;
+    pe_abstraction_model_info_t target_info;
+    uint32_t *source_buckets = NULL;
+    uint32_t *target_buckets = NULL;
+    uint32_t *target_hand_count = NULL;
+    double *target_weight = NULL;
+    double *target_strategy = NULL;
+    uint8_t *row_validated = NULL;
+    size_t source_cells;
+    size_t target_cells;
+    size_t target_strategy_bytes;
+    size_t target_weight_bytes;
+    size_t target_count_bytes;
+    size_t hand_bytes;
+    size_t index;
+    int status = -1;
+
+    if (source == NULL || target == NULL || ctx == NULL || hands == NULL ||
+        hand_weights == NULL || source_strategy == NULL ||
+        out_target_strategy == NULL || out_target_weight == NULL ||
+        out_target_hand_count == NULL || hand_count == 0u ||
+        hand_count > UINT32_MAX || action_count == 0u ||
+        pe_abstraction_model_info(source, &source_info) != 0 ||
+        pe_abstraction_model_info(target, &target_info) != 0 ||
+        source_info.bucket_count == 0u || target_info.bucket_count == 0u)
+        return -1;
+
+    if (abstraction_size_multiply((size_t)source_info.bucket_count,
+                                  action_count, &source_cells) != 0 ||
+        abstraction_size_multiply((size_t)target_info.bucket_count,
+                                  action_count, &target_cells) != 0 ||
+        abstraction_size_multiply(target_cells, sizeof(double),
+                                  &target_strategy_bytes) != 0 ||
+        abstraction_size_multiply((size_t)target_info.bucket_count,
+                                  sizeof(double), &target_weight_bytes) != 0 ||
+        abstraction_size_multiply((size_t)target_info.bucket_count,
+                                  sizeof(uint32_t), &target_count_bytes) != 0 ||
+        abstraction_size_multiply(hand_count, sizeof(uint32_t), &hand_bytes) != 0 ||
+        abstraction_output_ranges_overlap(
+            out_target_strategy, target_strategy_bytes,
+            out_target_weight, target_weight_bytes) ||
+        abstraction_output_ranges_overlap(
+            out_target_strategy, target_strategy_bytes,
+            out_target_hand_count, target_count_bytes) ||
+        abstraction_output_ranges_overlap(
+            out_target_weight, target_weight_bytes,
+            out_target_hand_count, target_count_bytes))
+        return -1;
+
+    source_buckets = (uint32_t *)malloc(hand_bytes);
+    target_buckets = (uint32_t *)malloc(hand_bytes);
+    target_hand_count = (uint32_t *)calloc(target_info.bucket_count,
+                                            sizeof(uint32_t));
+    target_weight = (double *)calloc(target_info.bucket_count, sizeof(double));
+    target_strategy = (double *)calloc(target_cells, sizeof(double));
+    row_validated = (uint8_t *)calloc(source_info.bucket_count, sizeof(uint8_t));
+    if (source_buckets == NULL || target_buckets == NULL ||
+        target_hand_count == NULL || target_weight == NULL ||
+        target_strategy == NULL || row_validated == NULL)
+        goto done;
+    if (pe_abstraction_lift_hands(source, target, ctx, hands, hand_count,
+                                  source_street, target_street, source_buckets,
+                                  target_buckets) != 0)
+        goto done;
+
+    for (index = 0u; index < hand_count; ++index)
+    {
+        uint32_t source_bucket = source_buckets[index];
+        uint32_t target_bucket = target_buckets[index];
+        double weight = hand_weights[index];
+        size_t action;
+        if (!isfinite(weight) || weight < 0.0 ||
+            source_bucket >= source_info.bucket_count ||
+            target_bucket >= target_info.bucket_count ||
+            target_hand_count[target_bucket] == UINT32_MAX)
+            goto done;
+        ++target_hand_count[target_bucket];
+        if (weight == 0.0)
+            continue;
+        if (source_row_present != NULL &&
+            source_row_present[source_bucket] == 0u)
+            goto done;
+        if (!row_validated[source_bucket])
+        {
+            double probability_sum = 0.0;
+            size_t row_offset = (size_t)source_bucket * action_count;
+            for (action = 0u; action < action_count; ++action)
+            {
+                double probability = source_strategy[row_offset + action];
+                if (!isfinite(probability) || probability < 0.0)
+                    goto done;
+                probability_sum += probability;
+                if (!isfinite(probability_sum))
+                    goto done;
+            }
+            if (fabs(probability_sum - 1.0) > 1e-9)
+                goto done;
+            row_validated[source_bucket] = 1u;
+        }
+        if (!isfinite(target_weight[target_bucket] + weight))
+            goto done;
+        for (action = 0u; action < action_count; ++action)
+        {
+            size_t target_offset = (size_t)target_bucket * action_count;
+            size_t source_offset = (size_t)source_bucket * action_count;
+            double contribution = weight * source_strategy[source_offset + action];
+            if (!isfinite(contribution) ||
+                !isfinite(target_strategy[target_offset + action] + contribution))
+                goto done;
+            target_strategy[target_offset + action] += contribution;
+        }
+        target_weight[target_bucket] += weight;
+    }
+
+    for (index = 0u; index < target_info.bucket_count; ++index)
+    {
+        if (target_weight[index] > 0.0)
+        {
+            size_t action;
+            size_t offset = index * action_count;
+            for (action = 0u; action < action_count; ++action)
+                target_strategy[offset + action] /= target_weight[index];
+        }
+    }
+    memcpy(out_target_strategy, target_strategy,
+           target_strategy_bytes);
+    memcpy(out_target_weight, target_weight, target_weight_bytes);
+    memcpy(out_target_hand_count, target_hand_count, target_count_bytes);
+    status = 0;
+
+done:
+    free(source_buckets);
+    free(target_buckets);
+    free(target_hand_count);
+    free(target_weight);
+    free(target_strategy);
+    free(row_validated);
     return status;
 }
 

@@ -132,6 +132,29 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               uint32_t *out_source_buckets,
                               uint32_t *out_target_buckets);
 
+/**
+ * Lift a dense source-bucket strategy onto target buckets using per-hand
+ * reach weights. Strategies are row-major with one row per source bucket and
+ * the same ordered action set for every mapped hand. A non-NULL row-present
+ * array has one byte per source bucket; a positive-weight hand mapped to a
+ * missing row is rejected. Target buckets with no positive reach are returned
+ * as zero rows with zero out_target_weight (no uniform fallback).
+ */
+int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
+                                 const pe_abstraction_model_t *target,
+                                 const EvalContext *ctx,
+                                 const mask_t *hands,
+                                 const double *hand_weights,
+                                 size_t hand_count,
+                                 int source_street,
+                                 int target_street,
+                                 const double *source_strategy,
+                                 const uint8_t *source_row_present,
+                                 size_t action_count,
+                                 double *out_target_strategy,
+                                 double *out_target_weight,
+                                 uint32_t *out_target_hand_count);
+
 typedef struct
 {
     const char *name;
