@@ -12,8 +12,74 @@ static int failures;
 #define CHECK(condition, message) \
     do { if (!(condition)) { fprintf(stderr, "%s\n", message); ++failures; } } while (0)
 
+static void test_wide_combo_predictive_update(void)
+{
+    const pe_combo_count_t combo_count = 65537u;
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t config = {0};
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *delta = NULL;
+    double *average_delta = NULL;
+    const double *regrets;
+    const double *averages;
+    const double *predictions;
+
+    config.cpu_threads = 1;
+    config.deterministic = 1;
+    config.regret_mode = PE_REGRET_PREDICTIVE_PLUS;
+    config.policy_mode = PE_POLICY_REGRET_MATCHING;
+    config.averaging_mode = PE_AVG_QUADRATIC;
+    config.storage = storage_ops;
+    CHECK(storage_ops->create(&storage, 1u) == 0,
+          "could not create wide-combo storage");
+    if (!storage)
+        return;
+    config.storage_self = storage;
+    id = storage_ops->resolve(storage, 0xC342u, 1u, combo_count,
+                              PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "could not create 65,537-combo infoset");
+    CHECK(ops->create(&backend, &config) == 0,
+          "could not create wide-combo CPU reference adapter");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 1u, combo_count,
+                                          &delta, &average_delta) == 0,
+          "could not create wide-combo update group");
+    if (batch.soa.group_count == 1u)
+    {
+        delta[0] = 1.0;
+        delta[combo_count - 1u] = 7.0;
+        average_delta[0] = 0.5;
+        average_delta[combo_count - 1u] = 0.75;
+        batch.iteration = 2u;
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "wide-combo CPU update failed");
+        regrets = storage_ops->values_const(storage, id, PE_VALUES_REGRET, NULL);
+        averages = storage_ops->values_const(storage, id, PE_VALUES_AVERAGE, NULL);
+        predictions = storage_ops->values_const(storage, id,
+                                                PE_VALUES_PREDICTION, NULL);
+        CHECK(regrets && regrets[0] == 1.0 &&
+                  regrets[combo_count - 1u] == 7.0,
+              "wide combo ids must not wrap onto earlier combos");
+        CHECK(averages && averages[0] == 2.0 &&
+                  averages[combo_count - 1u] == 3.0,
+              "wide combo average contributions must remain in their own slots");
+        CHECK(predictions && fabs(predictions[0] + 1.0) < 1e-12 &&
+                  fabs(predictions[combo_count - 1u] + 7.0) < 1e-12,
+              "wide combo loss predictions must remain in their own slots");
+    }
+    pe_update_batch_destroy(&batch);
+    if (backend)
+        ops->destroy(backend);
+    storage_ops->destroy(storage);
+}
+
 int main(void)
 {
+    test_wide_combo_predictive_update();
     {
         double gamma = 0.0;
         CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_FIXED, 1000u, 1u,

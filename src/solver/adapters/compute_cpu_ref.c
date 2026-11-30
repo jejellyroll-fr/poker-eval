@@ -425,7 +425,7 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             pe_update_t update = {
                 group->infoset,
                 (uint16_t)(value_index / combos),
-                (uint16_t)(value_index % combos),
+                (pe_combo_id_t)(value_index % combos),
                 batch->soa.deltas[group->offset + value_index],
                 batch->soa.average_deltas[group->offset + value_index]
             };
