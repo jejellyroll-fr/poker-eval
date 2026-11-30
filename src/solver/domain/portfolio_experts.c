@@ -217,13 +217,13 @@ int pe_portfolio_experts_step(pe_portfolio_experts_t *portfolio,
         }
     }
 
-    memcpy(out_mixed_policy, portfolio->mixed_policy,
-           portfolio->action_count * sizeof(double));
+    for (action = 0u; action < portfolio->action_count; ++action)
+        out_mixed_policy[action] = portfolio->mixed_policy[action];
     if (out_expert_rewards)
-        memcpy(out_expert_rewards, portfolio->rewards,
-               portfolio->expert_count * sizeof(double));
-    memcpy(portfolio->log_weights, portfolio->next_log_weights,
-           portfolio->expert_count * sizeof(double));
+        for (expert = 0u; expert < portfolio->expert_count; ++expert)
+            out_expert_rewards[expert] = portfolio->rewards[expert];
+    for (expert = 0u; expert < portfolio->expert_count; ++expert)
+        portfolio->log_weights[expert] = portfolio->next_log_weights[expert];
     ++portfolio->rounds;
     return 0;
 }
