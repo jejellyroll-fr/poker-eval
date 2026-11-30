@@ -10,8 +10,23 @@ validated.
 Each preset row also names its execution lane and traversal mode. The execution
 axis inventory lists the actual precision, storage-policy, and compute-backend
 enum values from their public headers/name functions. Each value remains
-marked `not_enumerated` for combinations until the resolver cross-product is
-generated and recorded.
+linked to the resolver cross-product in `solver_resolver_matrix.json`.
+
+Build the `pe-solver-matrix` diagnostic tool and emit the resolver results:
+
+```sh
+cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF
+cmake --build build --target pe-solver-matrix
+./build/tools/pe-solver-matrix --output docs/cfr/research/solver_resolver_matrix.json
+```
+
+The resolver matrix uses `PE_CAP_ALL` to isolate logical configuration
+compatibility from host hardware detection. It records a compact status string
+for the full precision × storage × traversal-backend × update-backend ×
+terminal-backend × deterministic × pruning cross-product for each registered
+preset, plus HS-DCFR15/30 custom schedule variants. Its axes and ordering are
+included in the JSON so each status can be decoded exactly. Runtime backend
+availability remains a separate question.
 
 The generator also captures the special HS-PCFR+ schedule assignment and the
 DCFR schedule enums/name mapping. HS-DCFR15/30 appear as custom-axis variants
@@ -25,12 +40,11 @@ python3 scripts/research/generate_solver_capability_matrix.py
 python3 scripts/research/generate_solver_capability_matrix.py --check
 ```
 
-The current matrix explicitly marks the precision × storage × stage-backend ×
-determinism × pruning cross-product as not enumerated. It also distinguishes
-oracle availability from algorithm status and calls out missing differential,
-mutation, poker-range, paired-seed, and checkpoint-resume evidence. The
-sequence-form, Deep CFR, fictitious-play, and Mirror-Prox research runners are
-listed separately from production registry presets.
+The matrix distinguishes resolver compatibility from oracle availability and
+algorithm status. It calls out missing differential, mutation, poker-range,
+paired-seed, and checkpoint-resume evidence. The sequence-form, Deep CFR,
+fictitious-play, and Mirror-Prox research runners are listed separately from
+production registry presets.
 
 Invalid axis combinations must be rejected by the plan resolver. An AUTO
 backend resolution is reported as a fallback; it is not a license to silently
@@ -38,5 +52,6 @@ substitute one algorithm for another. See the resolver in
 `src/solver/domain/plan.c` and rejection coverage in `tests/test_pe_registry.c`.
 
 This is the initial auditable inventory for #345, not full acceptance: it does
-not yet enumerate valid execution-stage combinations or attach canonical
-fixtures to every algorithm.
+not yet attach canonical fixtures to every algorithm or validate runtime
+hardware availability. The resolver matrix measures logical compatibility
+under `PE_CAP_ALL`; it is not a parity or quality certificate.

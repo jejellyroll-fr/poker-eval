@@ -46,9 +46,11 @@
     "checkpoint_resume_differential": "missing"
   },
   "execution_cross_product": {
-    "status": "not_enumerated",
-    "dimensions": ["precision", "storage", "stage_backend", "determinism", "pruning"],
-    "reason": "This artifact enumerates registered preset tuples only; plan-valid execution combinations require resolver-driven enumeration."
+    "status": "resolver_generated",
+    "dimensions": ["method", "precision", "storage_policy", "traversal_stage_backend", "update_stage_backend", "terminal_eval_stage_backend", "determinism", "pruning"],
+    "resolver": "pe_plan_resolve",
+    "provided_capabilities": "PE_CAP_ALL",
+    "runtime_backend_availability": "not_probed; separate from logical configuration compatibility"
   },
   "schedule_validation": {
     "hs15": "registered_config_axis; independent_cross_algorithm_oracle_pending",

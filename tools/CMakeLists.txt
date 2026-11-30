@@ -89,6 +89,13 @@ target_include_directories(pe-preflop-solve PRIVATE ${TOOLS_COMMON_INCLUDES})
 # libc, but FreeBSD's is in libthr, so the link fails there without this.
 target_link_libraries(pe-preflop-solve PRIVATE poker_eval_modular Threads::Threads m)
 
+# Emits the resolver's actual accept/reject/fallback matrix for documented
+# solver configurations. This is diagnostic tooling, not part of the runtime
+# solver API or test suite.
+add_executable(pe-solver-matrix pe_solver_matrix.c)
+target_include_directories(pe-solver-matrix PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-solver-matrix PRIVATE poker_eval_modular m)
+
 set(PE_SDL2_ROOT "" CACHE PATH
     "SDL2 installation root used by the portable desktop GUI")
 set(PE_SDL2_PREFIXES)

@@ -88,14 +88,19 @@
   },
   "execution_cross_product": {
     "dimensions": [
+      "method",
       "precision",
-      "storage",
-      "stage_backend",
+      "storage_policy",
+      "traversal_stage_backend",
+      "update_stage_backend",
+      "terminal_eval_stage_backend",
       "determinism",
       "pruning"
     ],
-    "reason": "This artifact enumerates registered preset tuples only; plan-valid execution combinations require resolver-driven enumeration.",
-    "status": "not_enumerated"
+    "provided_capabilities": "PE_CAP_ALL",
+    "resolver": "pe_plan_resolve",
+    "runtime_backend_availability": "not_probed; separate from logical configuration compatibility",
+    "status": "resolver_generated"
   },
   "non_preset_variants": [
     {
@@ -141,7 +146,7 @@
   },
   "presets": [
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "reference-scalar",
       "name": "custom",
@@ -157,7 +162,7 @@
       "status": "caller_configured"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "reference-scalar",
       "name": "cfr",
@@ -173,7 +178,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "full-vector",
       "name": "cfr-vector",
@@ -189,7 +194,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "full-vector",
       "name": "cfr+",
@@ -205,7 +210,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "full-vector",
       "name": "dcfr",
@@ -221,7 +226,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "chance-sampled-vector",
       "name": "cfr+-chance",
@@ -237,7 +242,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "external-sampling",
       "name": "external-mccfr",
@@ -253,7 +258,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "external-sampling",
       "name": "external-dcfr",
@@ -269,7 +274,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": false,
       "lane": "outcome-sampling",
       "name": "outcome-mccfr",
@@ -285,7 +290,7 @@
       "status": "registered"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "reference-scalar",
       "name": "ecfr",
@@ -301,7 +306,7 @@
       "status": "legacy_preserved_experimental"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "external-sampling",
       "name": "external-ecfr",
@@ -317,7 +322,7 @@
       "status": "legacy_preserved_experimental"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "lcfr",
@@ -333,7 +338,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "pcfr+",
@@ -351,7 +356,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "hs-pcfr+-15",
@@ -369,7 +374,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "hs-pcfr+-30",
@@ -387,7 +392,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "pdcfr+",
@@ -403,7 +408,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "wop-cfr",
@@ -419,7 +424,7 @@
       "status": "experimental_reference_lane"
     },
     {
-      "execution_combinations": "not_enumerated_by_this_artifact",
+      "execution_combinations": "solver_resolver_matrix.json",
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "vad-cfr",
@@ -465,6 +470,7 @@
       "quality_validation": "runner_not_executed"
     }
   ],
+  "resolver_matrix_file": "solver_resolver_matrix.json",
   "schedule_axes": {
     "dcfr": [
       {

@@ -164,7 +164,7 @@ def generate(registry_path, metadata_path, root):
             },
             "specialized_parameters": actual_pcfr.get(name, {}),
             "quality_validation": row_metadata["quality_validation"],
-            "execution_combinations": "not_enumerated_by_this_artifact",
+            "execution_combinations": "solver_resolver_matrix.json",
         })
 
     registered = {row["name"] for row in rows}
@@ -216,6 +216,7 @@ def generate(registry_path, metadata_path, root):
             "pcfr": [{"name": name, "enum": value} for name, value in pcfr_names.items()],
         },
         "execution_axes": execution_axes,
+        "resolver_matrix_file": "solver_resolver_matrix.json",
         "non_preset_variants": dcfr_variants,
         "research_only_methods": metadata["research_only_methods"],
         "coverage_tests": metadata["coverage_tests"],
