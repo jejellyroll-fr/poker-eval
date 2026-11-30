@@ -1,0 +1,37 @@
+# Sequence-form equilibrium reference
+
+This optional, bounded oracle addresses the missing tree-to-sequence-form
+reference in #344. It enumerates legal histories and chance probabilities
+through OpenSpiel, checks perfect recall at every information set, builds both
+players' realization-flow constraints and the payoff matrix independently of
+the poker-eval traversal, then solves the two saddle LPs with SciPy HiGHS.
+The resulting realization plans are converted to behavior policies; zero-reach
+information sets use a uniform legal-action policy and are counted explicitly.
+An independent OpenSpiel exact best response reports exploitability of the
+converted profile.
+
+The runner is deliberately outside `src/solver`, with Python dependencies
+isolated in a pinned Docker image. Tree enumeration, sequence counts, payoff
+cells, and the aggregate dense flow/LP constraint matrices have explicit
+limits; the dense allocation estimate is checked before those arrays are
+created. It rejects simultaneous, multiplayer, and non-zero-sum
+games; it does not certify abstracted games or claim support for PLO ranges.
+OpenSpiel and its game tree are a research dependency, not a mandatory build
+dependency. The SciPy solver reports feasibility residuals and the two
+independently optimized game values so a numerical disagreement remains
+visible.
+
+## Run
+
+```sh
+research/sequence_form/run.sh --game kuhn_poker
+research/sequence_form/run.sh --game leduc_poker --max-nodes 200000
+```
+
+By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.json`.
+The `policy` array contains each player's realization-derived behavioral
+policy. `duality_gap`, both flow residuals, LP inequality residuals, exact BR
+exploitability, node/sequence counts, and zero-reach information-set counts
+are included in the report. This is a bounded initial oracle; independent
+weighted poker fixtures, corruption tests, rational cross-checks, and external
+Gambit comparisons from #344 remain follow-up work.
