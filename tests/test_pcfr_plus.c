@@ -139,6 +139,20 @@ int main(void)
     test_pdcfr_plus_predictor_uses_loss_sign();
     {
         double gamma = 0.0;
+        double factor = 0.0;
+        double pdcfr_policy[2];
+        const double pdcfr_regrets[] = {4.0, 2.0};
+        const double pdcfr_prediction[] = {2.0, -2.0};
+        const double pdcfr_previous[] = {0.5, 0.5};
+        double wop_regret = 0.0;
+        double wop_policy[2];
+        const double wop_updated[] = {
+            2.0 * pow(501.0, 1.5) / (pow(501.0, 1.5) + 1.0) + 1.0,
+            -0.2 * pow(501.0, -0.1) / (pow(501.0, -0.1) + 1.0) - 1.0
+        };
+        const double wop_delta[] = {1.0, -1.0};
+        double wop_proj0;
+        double wop_proj1;
         CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_FIXED, 1000u, 1u,
                                     &gamma) == 0 && gamma == 2.0,
               "fixed PCFR+ gamma must remain 2");
@@ -151,6 +165,31 @@ int main(void)
         CHECK(pe_pcfr_gamma_resolve(PE_PCFR_SCHEDULE_HS30, 0u, 1u,
                                     &gamma) != 0,
               "HS-PCFR+ must reject a zero horizon");
+        CHECK(pe_pdcfr_discount_factor(2.3, 0u, &factor) == 0 && factor == 0.0,
+              "PDCFR+ initial discounted regret factor must be zero");
+        CHECK(pe_pdcfr_discount_factor(2.3, 2u, &factor) == 0 &&
+                  fabs(factor - pow(2.0, 2.3) / (pow(2.0, 2.3) + 1.0)) < 1e-12,
+              "PDCFR+ regret discount factor is incorrect");
+        CHECK(pe_regret_predictive_discounted_plus_vector(
+                  pdcfr_regrets, pdcfr_prediction, pdcfr_previous,
+                  2.3, 2u, pdcfr_policy, 2u, 1u) == 0 &&
+                  fabs(pdcfr_policy[0] -
+                       (4.0 * factor - 2.0) /
+                           ((4.0 * factor - 2.0) + (2.0 * factor + 2.0))) < 1e-12 &&
+                  pdcfr_policy[1] > pdcfr_policy[0],
+              "PDCFR+ strategy must use discounted cumulative regret plus prediction");
+        CHECK(pe_wop_regret_update(-2.0, 0.5, 1u, &wop_regret) == 0 &&
+                  fabs(wop_regret + 0.5) < 1e-12,
+              "WOP-CFR must asymmetrically discount signed prior regret");
+        CHECK(pe_wop_policy_vector(wop_updated, wop_delta, 501u, wop_policy,
+                                   2u, 1u) == 0,
+              "WOP-CFR policy projection failed");
+        wop_proj0 = pow(501.0, 1.5) / (pow(501.0, 1.5) + 1.0) * wop_updated[0] + 1.0 / 6.0;
+        wop_proj1 = pow(501.0, -0.1) / (pow(501.0, -0.1) + 1.0) * wop_updated[1] - 1.0 / 6.0;
+        wop_proj0 = pow(wop_proj0, 1.5);
+        wop_proj1 = pow(wop_proj1 > 0.0 ? wop_proj1 : 0.0, 1.5);
+        CHECK(fabs(wop_policy[0] - wop_proj0 / (wop_proj0 + wop_proj1)) < 1e-12,
+              "WOP-CFR must apply the decaying optimistic nonlinear projection");
     }
 
     /* For combo 0: <m,x> = 0 and [z + <m,x> - m]+ = [0,2].
@@ -305,6 +344,93 @@ int main(void)
                         unlink(path);
                     }
                 }
+            }
+        }
+        pe_update_batch_destroy(&batch);
+        if (backend)
+            ops->destroy(backend);
+        if (storage)
+            storage_ops->destroy(storage);
+    }
+
+    {
+        const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+        const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+        pe_compute_config_t config = {0};
+        pe_update_batch_t batch = {0};
+        void *storage = NULL;
+        void *backend = NULL;
+        pe_infoset_id_t id;
+        double *delta;
+        double *average_delta;
+        double *regrets;
+        double *average;
+        const double *stored_regrets;
+        const double *stored_average;
+        const double *stored_current;
+        const double positive_discount = pow(501.0, 1.5) /
+                                         (pow(501.0, 1.5) + 1.0);
+        const double negative_discount = pow(501.0, -0.1) /
+                                         (pow(501.0, -0.1) + 1.0);
+        double expected_policy[2];
+        double p0;
+        double p1;
+
+        config.cpu_threads = 1;
+        config.deterministic = 1;
+        config.regret_mode = PE_REGRET_WOP;
+        config.policy_mode = PE_POLICY_REGRET_MATCHING;
+        config.averaging_mode = PE_AVG_QUADRATIC;
+        config.wop_warmup_iterations = 500u;
+        config.storage = storage_ops;
+        CHECK(storage_ops->create(&storage, 1u) == 0,
+              "could not create WOP-CFR storage");
+        if (storage)
+        {
+            id = storage_ops->resolve(storage, 0xC342u, 2u, 1u,
+                                      PE_STREET_UNKNOWN);
+            config.storage_self = storage;
+            regrets = storage_ops->values(storage, id, PE_VALUES_REGRET, NULL);
+            average = storage_ops->values(storage, id, PE_VALUES_AVERAGE, NULL);
+            regrets[0] = 2.0;
+            regrets[1] = -0.2;
+            average[0] = 3.0;
+            average[1] = 4.0;
+            CHECK(ops->create(&backend, &config) == 0,
+                  "could not create WOP-CFR adapter");
+            CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                                  &delta, &average_delta) == 0,
+                  "could not create WOP-CFR update group");
+            if (batch.soa.group_count == 1u)
+            {
+                delta[0] = 1.0;
+                delta[1] = -1.0;
+                average_delta[0] = 2.0;
+                average_delta[1] = 3.0;
+                batch.iteration = 501u;
+                CHECK(ops->apply_update_batch(backend, &batch) == 0,
+                      "WOP-CFR update failed");
+                stored_regrets = storage_ops->values_const(
+                    storage, id, PE_VALUES_REGRET, NULL);
+                stored_average = storage_ops->values_const(
+                    storage, id, PE_VALUES_AVERAGE, NULL);
+                stored_current = storage_ops->values_const(
+                    storage, id, PE_VALUES_CURRENT, NULL);
+                CHECK(fabs(stored_regrets[0] - (positive_discount * 2.0 + 1.0)) < 1e-12 &&
+                          fabs(stored_regrets[1] - (negative_discount * -0.2 - 1.0)) < 1e-12,
+                      "WOP-CFR regret update must preserve signed asymmetric regrets");
+                CHECK(fabs(stored_average[0] - (3.0 + 2.0 * 501.0 * 501.0)) < 1e-8 &&
+                          fabs(stored_average[1] - (4.0 + 3.0 * 501.0 * 501.0)) < 1e-8,
+                      "WOP-CFR average must start after warm-up with quadratic weights");
+                p0 = positive_discount * stored_regrets[0] + 1.0 / 6.0;
+                p1 = negative_discount * stored_regrets[1] - 1.0 / 6.0;
+                p0 = pow(p0, 1.5);
+                p1 = pow(p1 > 0.0 ? p1 : 0.0, 1.5);
+                expected_policy[0] = p0 / (p0 + p1);
+                expected_policy[1] = p1 / (p0 + p1);
+                CHECK(fabs(stored_current[0] - expected_policy[0]) < 1e-12 &&
+                          fabs(stored_current[1] - expected_policy[1]) < 1e-12,
+                      "WOP-CFR adapter must persist the exact next policy");
             }
         }
         pe_update_batch_destroy(&batch);

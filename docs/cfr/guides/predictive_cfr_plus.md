@@ -71,3 +71,23 @@ full-vector solve, no callback-supplied strategy or pruning, F64, and the
 The independent Kuhn/Leduc trajectory oracle and certified PLO4 benchmark
 campaign requested in issue #340 are follow-up work; the implementation makes
 no PLO performance claim.
+
+## WOP-CFR
+
+The opt-in `wop-cfr` preset reproduces the distilled WOP-CFR update from Li et
+al. (arXiv:2602.16928) in the CPU F64 full-vector lane. At iteration `t` (one
+based), the old regret discount is `t^1.5/(t^1.5+1)` for a non-negative
+regret and `t^-0.1/(t^-0.1+1)` for a negative regret. The policy for the next
+iteration is formed from that same discounted old regret plus
+`r_t/(1+(t-1)/100)`, clipped at zero, raised to `1.5`, and normalized. The
+average strategy skips the first 500 iterations, then adds `t²` times the
+current reach-weighted policy. The warm-up horizon is configurable, defaults
+to 500, appears in the execution plan and participates in checkpoint
+compatibility.
+
+This preset keeps signed cumulative regrets and stores the current projected
+policy in the generic `PE_VALUES_CURRENT` storage slot. It rejects unsupported
+traversal, pruning, precision, compute adapters and callback-supplied
+strategies during planning/runtime. This tranche implements WOP-CFR only;
+the full volatility-adaptive VAD-CFR mechanics and issue #341's independent
+Kuhn/Leduc and held-out benchmark gates remain separate follow-up work.

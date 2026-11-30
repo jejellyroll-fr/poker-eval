@@ -616,6 +616,30 @@ static void test_pdcfr_plus_preset_is_explicit_and_cpu_f64_only(void)
           "PDCFR+ must reject a negative regret exponent");
 }
 
+static void test_wop_cfr_preset_is_explicit_and_capability_gated(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+    char text[1024];
+
+    cfg.algorithm.preset = PE_PRESET_WOP_CFR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR,
+          "WOP-CFR should resolve on the CPU reference lane");
+    CHECK(plan.regret == PE_REGRET_WOP &&
+              plan.averaging == PE_AVG_QUADRATIC &&
+              plan.wop_warmup_iterations == 500u &&
+              pe_plan_value_arrays(&plan) == 3u,
+          "WOP-CFR must resolve its warm-up, policy state and averaging");
+    pe_plan_to_string(&plan, text, sizeof(text));
+    CHECK(strstr(text, "WOP warm-up     500") != NULL,
+          "WOP-CFR plan must expose the warm-up horizon");
+
+    cfg.execution.stages.update = PE_COMPUTE_CPU_PAR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "WOP-CFR must reject unsupported update adapters");
+}
+
 static void test_diagnostics_overflow_is_counted(void)
 {
     pe_diagnostics_t diag;
@@ -683,6 +707,7 @@ int main(void)
     test_pcfr_plus_preset_is_explicit_and_capability_gated();
     test_hs_pcfr_plus_presets_report_their_schedule();
     test_pdcfr_plus_preset_is_explicit_and_cpu_f64_only();
+    test_wop_cfr_preset_is_explicit_and_capability_gated();
     test_diagnostics_overflow_is_counted();
     test_invalid_enum_values_are_refused();
 

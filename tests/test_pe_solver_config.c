@@ -76,6 +76,7 @@ static void test_default_algorithm(void)
     CHECK_EQ_DBL(cfg.algorithm.dcfr_gamma, 2.0);
     CHECK_EQ_DBL(cfg.algorithm.pdcfr_alpha, 2.3);
     CHECK_EQ_DBL(cfg.algorithm.pdcfr_gamma, 5.0);
+    CHECK_EQ_INT(cfg.algorithm.wop_warmup_iterations, 500);
 
     CHECK_EQ_DBL(cfg.algorithm.exponential_lambda, 1.0);
     CHECK_EQ_INT(cfg.algorithm.averaging_delay, 0);
@@ -174,7 +175,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_REGRET_LINEAR,     4);
     CHECK_EQ_INT(PE_REGRET_PREDICTIVE_PLUS, 5);
     CHECK_EQ_INT(PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS, 6);
-    CHECK_EQ_INT(PE_REGRET_COUNT,      7);
+    CHECK_EQ_INT(PE_REGRET_WOP, 7);
+    CHECK_EQ_INT(PE_REGRET_COUNT,      8);
 
     CHECK_EQ_INT(PE_POLICY_REGRET_MATCHING, 0);
     CHECK_EQ_INT(PE_POLICY_EXPONENTIAL,     1);
@@ -219,7 +221,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_PRESET_HS_PCFR_PLUS_15, 13);
     CHECK_EQ_INT(PE_PRESET_HS_PCFR_PLUS_30, 14);
     CHECK_EQ_INT(PE_PRESET_PDCFR_PLUS, 15);
-    CHECK_EQ_INT(PE_PRESET_COUNT, 16);
+    CHECK_EQ_INT(PE_PRESET_WOP_CFR, 16);
+    CHECK_EQ_INT(PE_PRESET_COUNT, 17);
 }
 
 /* ------------------------------------------------------------------ *

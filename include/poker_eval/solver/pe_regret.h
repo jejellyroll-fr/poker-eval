@@ -69,6 +69,16 @@ int pe_regret_predictive_discounted_plus_vector(
 int pe_pdcfr_discount_factor(double alpha, uint64_t iteration,
                              double *out_factor);
 
+/** Apply WOP-CFR's signed, asymmetric discount update (iteration is 1-based). */
+int pe_wop_regret_update(double old_regret, double instantaneous_regret,
+                         uint64_t iteration, double *out_regret);
+
+/** WOP-CFR next-policy projection from updated cumulative regret and this
+ * iteration's instantaneous regret, using t-dependent optimism and 1.5 power. */
+int pe_wop_policy_vector(const double *regrets, const double *instantaneous,
+                         uint64_t iteration, double *strategy,
+                         uint16_t action_count, pe_combo_count_t combo_count);
+
 /** Resolve the HS-PCFR+ averaging exponent for one iteration. */
 int pe_pcfr_gamma_resolve(pe_pcfr_schedule_t schedule, uint64_t horizon,
                           uint64_t iteration, double *out_gamma);

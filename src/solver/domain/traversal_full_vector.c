@@ -635,6 +635,28 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                       strategies, actions, game->combo_count)
                 : -1;
         }
+        else if (ctx->regret_mode == PE_REGRET_WOP)
+        {
+            const double *stored_policy = ctx->storage->values(
+                ctx->storage_self, infoset, PE_VALUES_CURRENT, NULL);
+            policy_rc = stored_policy ? 0 : -1;
+            if (stored_policy)
+            {
+                pe_combo_id_t combo;
+                uint16_t action_index;
+                for (combo = 0u; combo < game->combo_count; ++combo)
+                {
+                    double total = 0.0;
+                    for (action_index = 0u; action_index < actions; ++action_index)
+                        total += stored_policy[(size_t)action_index * game->combo_count + combo];
+                    for (action_index = 0u; action_index < actions; ++action_index)
+                        strategies[(size_t)action_index * game->combo_count + combo] =
+                            total > 0.0
+                                ? stored_policy[(size_t)action_index * game->combo_count + combo] / total
+                                : 1.0 / (double)actions;
+                }
+            }
+        }
         else
             policy_rc = regrets ? pe_regret_match_vector(
                 regrets, strategies, actions, game->combo_count) : -1;

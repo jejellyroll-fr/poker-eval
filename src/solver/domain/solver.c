@@ -873,6 +873,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
           plan->regret == PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS) &&
          (solver->deps.vector_game->strategy != NULL ||
           solver->deps.vector_game->player_count != 2u)) ||
+        (plan->regret == PE_REGRET_WOP &&
+         solver->deps.vector_game->strategy != NULL) ||
         (solver->config.max_iterations == 0u && !target_enabled))
         return PE_SOLVER_ERR_NOT_IMPLEMENTED;
 
@@ -946,6 +948,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
     compute_config.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
     compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
+    compute_config.wop_warmup_iterations =
+        solver->config.algorithm.wop_warmup_iterations;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -1678,6 +1682,8 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
     compute_config.pcfr_schedule_horizon = plan->pcfr_schedule_horizon;
     compute_config.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
     compute_config.pdcfr_gamma = solver->config.algorithm.pdcfr_gamma;
+    compute_config.wop_warmup_iterations =
+        solver->config.algorithm.wop_warmup_iterations;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
