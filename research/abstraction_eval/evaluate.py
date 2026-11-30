@@ -128,9 +128,9 @@ def _load_mapping(path, abstract_game, original_game, abstract_infos, original_i
     payload = json.loads(raw)
     if payload.get("schema_version") != 1:
         raise ValueError("mapping schema_version must be 1")
-    if payload.get("abstract_game") != abstract_game.short_name():
+    if payload.get("abstract_game") != abstract_game.get_type().short_name:
         raise ValueError("mapping abstract_game does not match the loaded abstract game")
-    if payload.get("original_game") != original_game.short_name():
+    if payload.get("original_game") != original_game.get_type().short_name:
         raise ValueError("mapping original_game does not match the loaded original game")
     rows = {}
     for item in payload.get("information_sets", []):
@@ -238,8 +238,8 @@ def _write_identity_mapping(game_name, output_path, max_nodes):
     output = {
         "schema_version": 1,
         "mapping_type": "identity_lossless_same_game",
-        "abstract_game": game.short_name(),
-        "original_game": game.short_name(),
+        "abstract_game": game.get_type().short_name,
+        "original_game": game.get_type().short_name,
         "information_sets": entries,
         "enumeration_nodes": nodes,
     }
@@ -282,7 +282,7 @@ def main():
         abstract_infos, abstract_nodes = _game_infosets(abstract_game, args.max_nodes)
         original_infos, original_nodes = _game_infosets(original_game, args.max_nodes)
         strategy, strategy_sha256, strategy_game = _load_strategy(args.strategy)
-        if strategy_game and strategy_game != abstract_game.short_name():
+        if strategy_game and strategy_game != abstract_game.get_type().short_name:
             raise ValueError("strategy report game does not match --abstract-game")
         if set(strategy) != set(abstract_infos):
             raise ValueError("strategy must cover every abstract information set exactly")
@@ -316,8 +316,8 @@ def main():
     report = {
         "algorithm": "original_game_abstraction_lift_evaluation",
         "scope": "finite two-player sequential zero-sum games with explicit complete information-set/action mapping",
-        "abstract_game": abstract_game.short_name(),
-        "original_game": original_game.short_name(),
+        "abstract_game": abstract_game.get_type().short_name,
+        "original_game": original_game.get_type().short_name,
         "fixture_provenance": {
             "abstract": abstract_fixture,
             "original": original_fixture,
