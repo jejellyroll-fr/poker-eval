@@ -119,6 +119,9 @@ struct pe_traversal_ctx_t
     /* Private, thread-local scratch arena owned by the full vector lane. */
     void *arena;
     uint64_t iteration;
+    int regret_mode;
+    /* -1 updates every acting player; PCFR+ sets one player per pass. */
+    int update_player;
     int initialized;
 };
 

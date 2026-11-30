@@ -42,6 +42,20 @@ int pe_regret_plus_apply_delta(double *regrets, const double *delta,
 int pe_regret_match_plus_vector(const double *regrets, double *strategy,
                                uint16_t action_count, pe_combo_count_t combo_count);
 
+/**
+ * Predictive regret-matching+ policy from PCFR+ (Farina et al., 2021).
+ * `prediction` is the previous instantaneous loss/regret vector and
+ * `previous_strategy` is the policy used to produce it. Each combo computes
+ * [regret + <prediction, previous_strategy> - prediction]_+ and normalizes
+ * the result, falling back to uniform when its positive mass is zero.
+ */
+int pe_regret_predictive_plus_vector(const double *regrets,
+                                     const double *prediction,
+                                     const double *previous_strategy,
+                                     double *strategy,
+                                     uint16_t action_count,
+                                     pe_combo_count_t combo_count);
+
 #ifdef __cplusplus
 }
 #endif

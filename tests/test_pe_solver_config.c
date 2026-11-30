@@ -170,7 +170,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_REGRET_DCFR,       2);
     CHECK_EQ_INT(PE_REGRET_LEGACY_EXP, 3);
     CHECK_EQ_INT(PE_REGRET_LINEAR,     4);
-    CHECK_EQ_INT(PE_REGRET_COUNT,      5);
+    CHECK_EQ_INT(PE_REGRET_PREDICTIVE_PLUS, 5);
+    CHECK_EQ_INT(PE_REGRET_COUNT,      6);
 
     CHECK_EQ_INT(PE_POLICY_REGRET_MATCHING, 0);
     CHECK_EQ_INT(PE_POLICY_EXPONENTIAL,     1);
@@ -181,7 +182,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_AVG_POWER,          2);
     CHECK_EQ_INT(PE_AVG_DELAYED_LINEAR, 3);
     CHECK_EQ_INT(PE_AVG_IMPORTANCE,     4);
-    CHECK_EQ_INT(PE_AVG_COUNT,          5);
+    CHECK_EQ_INT(PE_AVG_QUADRATIC,      5);
+    CHECK_EQ_INT(PE_AVG_COUNT,          6);
 
     CHECK_EQ_INT(PE_PRUNE_NONE,  0);
     CHECK_EQ_INT(PE_PRUNE_RBP,   1);
@@ -209,7 +211,8 @@ static void test_enum_values(void)
     CHECK_EQ_INT(PE_PRESET_CUSTOM, 0);
     CHECK_EQ_INT(PE_PRESET_CFR,    1);
     CHECK_EQ_INT(PE_PRESET_LCFR,   11);
-    CHECK_EQ_INT(PE_PRESET_COUNT, 12);
+    CHECK_EQ_INT(PE_PRESET_PCFR_PLUS, 12);
+    CHECK_EQ_INT(PE_PRESET_COUNT, 13);
 }
 
 /* ------------------------------------------------------------------ *
