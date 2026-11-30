@@ -1,5 +1,11 @@
 # Solver benchmark corpus
 
+The versioned, solver-neutral benchmark format and comparison gate are defined
+in [`benchmarks/protocol/v1/`](../protocol/v1/README.md). The runner and corpus
+below remain the product-specific #231/#284 legacy track until each case has
+the game manifest and independent verification evidence required by that
+protocol.
+
 This directory is the reproducible benchmark/validation layer for the sampled
 solver. It deliberately **does not implement solver logic**: every case runs
 the product-facing `pe-preflop-solve` binary with explicit inputs, captures its
