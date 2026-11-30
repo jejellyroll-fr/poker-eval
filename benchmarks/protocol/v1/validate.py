@@ -97,7 +97,8 @@ def validate_manifest(manifest: Any, manifest_path: Path | None = None) -> list[
         return ["schema must be pe-benchmark-game/v1"]
     required = ("game_id", "track", "rules", "players", "ranges", "state", "payoff", "action_tree", "precision", "abstraction", "normalization")
     errors.extend(f"missing field: {key}" for key in required if key not in manifest)
-    if manifest.get("track") not in {"A", "B", "C"}:
+    track = manifest.get("track")
+    if not isinstance(track, str) or track not in {"A", "B", "C"}:
         errors.append("track must be A, B, or C")
     players, ranges = manifest.get("players"), manifest.get("ranges")
     if not isinstance(players, list) or len(players) < 2:
@@ -172,7 +173,8 @@ def validate_report(report: Any) -> list[str]:
     for key in ("run_id", "track", "game_sha256", "solver", "conditions", "quality", "resources", "stop_cause", "verification"):
         if key not in report:
             errors.append(f"missing field: {key}")
-    if report.get("track") not in {"A", "B", "C"}:
+    track = report.get("track")
+    if not isinstance(track, str) or track not in {"A", "B", "C"}:
         errors.append("track must be A, B, or C")
     if not valid_hash(report.get("game_sha256")):
         errors.append("game_sha256 must be a lowercase SHA-256 digest")
@@ -184,7 +186,9 @@ def validate_report(report: Any) -> list[str]:
     if not isinstance(report.get("conditions"), dict):
         errors.append("conditions must be an object containing hardware and run settings")
     verification = report.get("verification")
-    if not isinstance(verification, dict) or verification.get("status") not in {"verified", "rejected", "pending"}:
+    verification_status = verification.get("status") if isinstance(verification, dict) else None
+    if (not isinstance(verification_status, str) or
+            verification_status not in {"verified", "rejected", "pending"}):
         errors.append("verification.status must be verified, rejected, or pending")
     quality = report.get("quality")
     if not isinstance(quality, dict):
