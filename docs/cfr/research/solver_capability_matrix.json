@@ -146,7 +146,7 @@
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
     "production_fixtures": [
       {
@@ -377,6 +377,66 @@
         },
         "schedule": "hs30",
         "status": "targeted_api_test_pending",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_average_accumulator": [
+          0.5,
+          4.5
+        ],
+        "expected_average_strategy": [
+          0.1,
+          0.9
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "id": "two_action_pcfr_plus_predictive_regret_and_average_v1",
+        "iteration": 2,
+        "methods": [
+          "pcfr+-full-vector"
+        ],
+        "oracle": "At iteration one the uniform policy gives advantages [-0.5, 0.5], so the loss predictor is [0.5, -0.5]. The next predictive projection uses the inner product 0 and produces [0, 1]. Iteration two adds advantages [-1, 0] and clamps cumulative regrets to [0, 0.5]; t^2 policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
+        "reference_provenance": [
+          {
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection",
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)"
+          },
+          {
+            "url": "https://arxiv.org/abs/1407.5042",
+            "used_for": "nonnegative cumulative regret update and quadratic strategy averaging",
+            "work": "Solving Large Imperfect Information Games Using CFR+ (2014)"
+          }
+        ],
+        "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       }
     ],

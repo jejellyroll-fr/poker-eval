@@ -42,9 +42,12 @@ execution plan. The default horizon is 1000; HS presets reject a zero horizon.
 The base PCFR+ preset remains the distinct alternating-update algorithm with
 quadratic `t²` weights.
 
-The independent small-game oracle comparison and matched PLO4 river benchmark
-campaign from issue #339 remain follow-up work. No performance or convergence
-claim is made here.
+The two-iteration production API fixture in
+`tests/test_pe_solver_api.c::test_pe_solver_api` now checks PCFR+'s predicted
+loss vector, next policy, clipped cumulative regrets and quadratic average
+against a hand-computed two-action game. Independent Kuhn/Leduc comparisons
+and the matched PLO4 river benchmark campaign from issue #339 remain follow-up
+work. No performance or convergence claim is made here.
 
 ## PDCFR+
 
