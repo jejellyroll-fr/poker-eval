@@ -118,6 +118,20 @@ These are negative checks for the bounded reference, not a proof of poker-wide
 correctness or a replacement for the remaining independent weighted poker and
 external-solver fixtures.
 
+## AKQ exact-value cross-check
+
+`akq_game.py` encodes the one-street AKQ check-or-bet tree with all six ordered
+private-card deals and hidden-card information states. `run_akq.sh` solves it
+through the same sequence-form LP and exact best-response path, then compares
+the first player's value with the exact `-1/18` reference already recorded by
+the analytical AKQ oracle. Its CFR-derived bluff and call frequencies remain
+approximate strategy observations; this cross-check compares only the exact
+game value and exploitability.
+
+```sh
+research/sequence_form/run_akq.sh
+```
+
 ## Mirror-Prox reference
 
 `research/sequence_form/run_mirror_prox.sh` runs an F64 Euclidean Mirror-Prox
