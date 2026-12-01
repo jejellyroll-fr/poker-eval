@@ -2,8 +2,9 @@
 
 import json
 import math
+import os
 import shutil
-import subprocess
+from subprocess import TimeoutExpired, run
 from fractions import Fraction
 
 import pyspiel
@@ -195,17 +196,19 @@ def cross_check_with_gambit(game, reference_value, max_nodes,
     if not 6 <= decimal_digits <= 16:
         raise ValueError("Gambit decimal precision must be between 6 and 16")
     efg, info_ids, info_records, counts = export_gambit_efg(game, max_nodes)
-    if shutil.which("gambit-lp") is None:
+    executable = shutil.which("gambit-lp")
+    if executable is None:
         raise RuntimeError("Gambit executable not found: gambit-lp")
+    executable = os.path.realpath(executable)
     try:
         # Fixed solver from PATH, no shell, generated EFG on stdin.
-        completed = subprocess.run(  # nosec B603
-            ["gambit-lp", "-q", "-d", str(decimal_digits)],  # nosec B607
+        completed = run(  # nosec B603
+            [executable, "-q", "-d", str(decimal_digits)],
             input=efg, text=True, capture_output=True,
             check=False, timeout=timeout_seconds)
     except FileNotFoundError as error:
         raise RuntimeError("Gambit executable not found: gambit-lp") from error
-    except subprocess.TimeoutExpired as error:
+    except TimeoutExpired as error:
         raise RuntimeError("gambit-lp exceeded its time limit") from error
     if completed.returncode != 0:
         raise RuntimeError("gambit-lp failed: " + completed.stderr.strip())
