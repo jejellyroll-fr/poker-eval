@@ -2,6 +2,7 @@
 
 #include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_ports.h>
+#include <poker_eval/solver/pe_storage.h>
 #include <poker_eval/solver/pe_traversal.h>
 
 #include <math.h>
@@ -609,6 +610,196 @@ int main(void)
                 }
             }
             pe_solver_destroy(resumed);
+        }
+    }
+
+    /* Issue #345: predictive/adaptive algorithm state must survive a real
+       solver checkpoint and continue on the same trajectory. Compare a
+       four-iteration uninterrupted solve with a two-iteration save/load/
+       resume for every newly registered predictive/adaptive preset. */
+    {
+        static char resume_root;
+        static const pe_algorithm_preset_t presets[] = {
+            PE_PRESET_PCFR_PLUS,
+            PE_PRESET_HS_PCFR_PLUS_15,
+            PE_PRESET_HS_PCFR_PLUS_30,
+            PE_PRESET_PDCFR_PLUS,
+            PE_PRESET_WOP_CFR,
+            PE_PRESET_VAD_CFR
+        };
+        static const char *preset_names[] = {
+            "PCFR+", "HS-PCFR+15", "HS-PCFR+30", "PDCFR+",
+            "WOP-CFR", "VAD-CFR"
+        };
+        size_t preset_index;
+
+        for (preset_index = 0u;
+             preset_index < sizeof(presets) / sizeof(presets[0]);
+             ++preset_index)
+        {
+            pe_solver_config_t full_config = pe_solver_config_default();
+            pe_solver_config_t prefix_config;
+            pe_solver_config_t resumed_config;
+            pe_solver_deps_t deps = pe_solver_deps_default();
+            pe_vector_game_t game;
+            pe_solver_t *full = NULL;
+            pe_solver_t *prefix = NULL;
+            pe_solver_t *continued = NULL;
+            pe_strategy_query_t query = {0u};
+            pe_strategy_view_t full_view = {0};
+            pe_strategy_view_t continued_view = {0};
+            pe_progress_t progress;
+            const pe_storage_t *full_storage;
+            const pe_storage_t *continued_storage;
+            pe_infoset_id_t full_infoset;
+            pe_infoset_id_t continued_infoset;
+            double expected_policy[2] = {0.0, 0.0};
+            int have_policy = 0;
+
+            memset(&game, 0, sizeof(game));
+            game.root = &resume_root;
+            game.user = &resume_root;
+            game.player_count = 2u;
+            game.combo_count = 1u;
+            game.is_terminal = deep_terminal;
+            game.acting_player = acting_game;
+            game.action_count = deep_actions;
+            game.infoset_key = deep_key;
+            game.apply_action = deep_apply;
+            game.terminal_values = deep_values;
+            full_config.algorithm.preset = presets[preset_index];
+            full_config.max_iterations = 4u;
+            full_config.problem.expected_infosets = 1u;
+            full_config.problem.expected_actions = 2u;
+            full_config.problem.expected_combos = 1u;
+            if (presets[preset_index] == PE_PRESET_HS_PCFR_PLUS_15 ||
+                presets[preset_index] == PE_PRESET_HS_PCFR_PLUS_30)
+                full_config.algorithm.pcfr_schedule_horizon = 4u;
+            if (presets[preset_index] == PE_PRESET_WOP_CFR)
+                full_config.algorithm.wop_warmup_iterations = 0u;
+            if (presets[preset_index] == PE_PRESET_VAD_CFR)
+                full_config.algorithm.vad_warmup_iterations = 0u;
+            deps.vector_game = &game;
+            deps.persist = persist;
+
+            full = pe_solver_create(&full_config, &deps);
+            CHECK(full != NULL && pe_solver_run(full) == PE_SOLVER_OK,
+                  "%s uninterrupted reference run failed",
+                  preset_names[preset_index]);
+            if (full)
+            {
+                CHECK(pe_solver_strategy(full, &query, &full_view) ==
+                          PE_SOLVER_OK && full_view.count == 2u &&
+                          full_view.values != NULL,
+                      "%s uninterrupted run did not expose a policy",
+                      preset_names[preset_index]);
+                if (full_view.count == 2u && full_view.values)
+                {
+                    expected_policy[0] = full_view.values[0];
+                    expected_policy[1] = full_view.values[1];
+                    have_policy = 1;
+                }
+            }
+
+            prefix_config = full_config;
+            prefix_config.max_iterations = 2u;
+            prefix = pe_solver_create(&prefix_config, &deps);
+            CHECK(prefix != NULL && pe_solver_run(prefix) == PE_SOLVER_OK,
+                  "%s checkpoint prefix run failed",
+                  preset_names[preset_index]);
+            if (prefix)
+            {
+                CHECK(pe_solver_save(prefix, &target) == PE_SOLVER_OK,
+                      "%s checkpoint save failed",
+                      preset_names[preset_index]);
+            }
+
+            resumed_config = full_config;
+            continued = pe_solver_create(&resumed_config, &deps);
+            CHECK(continued != NULL,
+                  "%s resumed solver creation failed",
+                  preset_names[preset_index]);
+            if (continued)
+            {
+                pe_solver_status_t load_status =
+                    pe_solver_load(continued, &source);
+                pe_solver_status_t run_status = PE_SOLVER_ERR_INVALID_STATE;
+                CHECK(load_status == PE_SOLVER_OK,
+                      "%s checkpoint load failed (%d)",
+                      preset_names[preset_index], (int)load_status);
+                if (load_status == PE_SOLVER_OK)
+                {
+                    run_status = pe_solver_run(continued);
+                    CHECK(run_status == PE_SOLVER_OK &&
+                              pe_solver_progress(continued, &progress) ==
+                                  PE_SOLVER_OK && progress.complete &&
+                              progress.iteration == 4u,
+                          "%s checkpoint did not continue to iteration four",
+                          preset_names[preset_index]);
+                    CHECK(pe_solver_strategy(continued, &query,
+                                             &continued_view) == PE_SOLVER_OK &&
+                              continued_view.count == 2u &&
+                              continued_view.values != NULL && have_policy &&
+                              fabs(continued_view.values[0] -
+                                   expected_policy[0]) < 1e-12 &&
+                              fabs(continued_view.values[1] -
+                                   expected_policy[1]) < 1e-12,
+                          "%s resumed strategy differs from uninterrupted run",
+                          preset_names[preset_index]);
+
+                    full_storage = (const pe_storage_t *)
+                        pe_solver_get_storage_instance(full);
+                    continued_storage = (const pe_storage_t *)
+                        pe_solver_get_storage_instance(continued);
+                    CHECK(full_storage != NULL && continued_storage != NULL,
+                          "%s checkpoint storage is unavailable",
+                          preset_names[preset_index]);
+                    if (full_storage && continued_storage)
+                    {
+                        full_infoset = pe_storage_find(full_storage,
+                                                       deep_key(NULL, NULL));
+                        continued_infoset = pe_storage_find(
+                            continued_storage, deep_key(NULL, NULL));
+                        CHECK(full_infoset != PE_INFOSET_ID_INVALID &&
+                                  continued_infoset != PE_INFOSET_ID_INVALID,
+                              "%s checkpoint lost its infoset",
+                              preset_names[preset_index]);
+                        if (full_infoset != PE_INFOSET_ID_INVALID &&
+                            continued_infoset != PE_INFOSET_ID_INVALID)
+                        {
+                            pe_value_array_t array;
+                            for (array = PE_VALUES_REGRET;
+                                 array < PE_VALUES_COUNT;
+                                 array = (pe_value_array_t)(array + 1))
+                            {
+                                const double *expected = pe_storage_values_const(
+                                    full_storage, full_infoset, array);
+                                const double *actual = pe_storage_values_const(
+                                    continued_storage, continued_infoset, array);
+                                size_t slot;
+                                CHECK((expected == NULL) == (actual == NULL),
+                                      "%s checkpoint array %d presence differs",
+                                      preset_names[preset_index], (int)array);
+                                if (expected && actual)
+                                    for (slot = 0u; slot < 2u; ++slot)
+                                        CHECK(fabs(expected[slot] - actual[slot]) <
+                                                  1e-12,
+                                              "%s checkpoint array %d slot %zu "
+                                              "differs: %.17g vs %.17g",
+                                              preset_names[preset_index],
+                                              (int)array, slot, expected[slot],
+                                              actual[slot]);
+                            }
+                        }
+                    }
+                }
+            }
+            if (continued)
+                pe_solver_destroy(continued);
+            if (prefix)
+                pe_solver_destroy(prefix);
+            if (full)
+                pe_solver_destroy(full);
         }
     }
 

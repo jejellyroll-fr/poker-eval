@@ -7,7 +7,8 @@
   "coverage_tests": [
     "tests/test_pe_registry.c::test_every_preset_expands",
     "tests/test_pe_registry.c::test_preset_matches_the_matrix",
-    "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)"
+    "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
+    "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)"
   ],
   "execution_axes": {
     "compute_backend": [
@@ -143,7 +144,7 @@
   "oracle_status": {
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
-    "checkpoint_resume_differential": "missing",
+    "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
     "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
