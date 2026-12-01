@@ -46,9 +46,9 @@ are invalid states in OpenSpiel's generic traversal. Use either fixture with:
 
 ```sh
 research/sequence_form/run.sh \
-  --fixture /workspace/research/sequence_form/fixtures/weighted_nlhe_river_v1.json
+  --fixture research/sequence_form/fixtures/weighted_nlhe_river_v1.json
 research/sequence_form/run.sh \\
-  --fixture /workspace/research/sequence_form/fixtures/weighted_nlhe_turn_v1.json
+  --fixture research/sequence_form/fixtures/weighted_nlhe_turn_v1.json
 ```
 
 These are bounded NLHE fixtures, not coverage of PLO4/PLO5/PLO6, full-range
