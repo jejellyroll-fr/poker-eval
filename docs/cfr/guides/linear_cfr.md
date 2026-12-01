@@ -20,7 +20,8 @@ F64 and the `cpu_ref` update adapter. Other traversals and update adapters are
 rejected until they implement the same weighting semantics. LCFR is opt-in;
 it does not change the default solver configuration.
 
-The implementation validates the one-step regret and average contributions.
-The preset has not yet been certified against the independent sequence-form
-LP and best-response oracles tracked by issues #344 and #345, so benchmarks
-should identify it as experimental until that comparison is complete.
+A two-iteration production-API fixture checks the weighted regret trajectory
+and normalized average strategy against hand-computed values. The preset has
+not yet been certified against the independent sequence-form LP and
+best-response oracles tracked by issues #344 and #345, so benchmarks should
+identify it as experimental until that comparison is complete.
