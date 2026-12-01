@@ -486,6 +486,10 @@ def main():
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
+    parser.add_argument(
+        "--gambit-lp",
+        action="store_true",
+        help="run the optional PyGambit LP solver for an independent EFG cross-check")
     parser.add_argument("--output", default="/output/report.json")
     args = parser.parse_args()
     try:
@@ -500,6 +504,17 @@ def main():
     report = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
                                 args.max_matrix_cells,
                                 args.max_dense_cells).solve()
+    if args.gambit_lp:
+        try:
+            from gambit_crosscheck import cross_check_with_gambit
+            report["external_cross_check"] = cross_check_with_gambit(
+                game, report["value_player_0"],
+                args.max_nodes,
+                SequenceFormOracle(
+                    game, args.max_nodes, args.max_sequences,
+                    args.max_matrix_cells, args.max_dense_cells))
+        except (RuntimeError, ValueError, OSError) as error:
+            raise SystemExit("Gambit cross-check failed: {}".format(error)) from error
     report["fixture"] = fixture
     report["elapsed_seconds"] = time.perf_counter() - started
     output_dir = os.path.dirname(args.output)
