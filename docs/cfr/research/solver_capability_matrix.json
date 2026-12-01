@@ -149,7 +149,7 @@
     "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets; other_lanes_pending",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
     "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
-    "paired_seed_uncertainty": "missing",
+    "paired_seed_uncertainty": "fixed_horizon_PLO4_lane_A_pairs_each_available_method_with_CFR_by_shared_range_seed_and_reports_two_sided_Student_t_95_CI_for_exact_BR_exploitability_delta; four_seed_K9_64_combo_20_iteration_pilot_at_paired_seed_pilot_k9.json; other_games_and_stochastic_solver_lanes_pending",
     "production_fixtures": [
       {
         "expected_regrets": {
