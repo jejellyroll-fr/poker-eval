@@ -66,6 +66,14 @@ class WeightedPloSubgame(pyspiel.Game):
     def new_initial_state(self):
         return WeightedPloSubgameState(self)
 
+    def __deepcopy__(self, memo):
+        # Child states share the immutable board and deal distribution.
+        memo[id(self)] = self
+        return self
+
+
+pyspiel.register_game(_GAME_TYPE, WeightedPloSubgame)
+
 
 class WeightedPloSubgameState(pyspiel.State):
     """State with hidden private cards and public one-street betting actions."""
@@ -77,6 +85,15 @@ class WeightedPloSubgameState(pyspiel.State):
         self.outcome_index = None
         self.history_actions = []
         self.terminal_payoff = None
+
+    def __deepcopy__(self, memo):
+        clone = type(self)(self.game)
+        memo[id(self)] = clone
+        clone.phase = self.phase
+        clone.outcome_index = self.outcome_index
+        clone.history_actions = list(self.history_actions)
+        clone.terminal_payoff = self.terminal_payoff
+        return clone
 
     def current_player(self):
         if self.phase == "terminal":

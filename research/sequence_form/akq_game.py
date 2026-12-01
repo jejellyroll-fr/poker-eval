@@ -48,6 +48,14 @@ class AkqPokerGame(pyspiel.Game):
     def new_initial_state(self):
         return AkqPokerState(self)
 
+    def __deepcopy__(self, memo):
+        # Child states share this immutable game definition.
+        memo[id(self)] = self
+        return self
+
+
+pyspiel.register_game(_GAME_TYPE, AkqPokerGame)
+
 
 class AkqPokerState(pyspiel.State):
     def __init__(self, game):
@@ -57,6 +65,15 @@ class AkqPokerState(pyspiel.State):
         self.deal = None
         self.history_actions = []
         self.terminal_payoff = None
+
+    def __deepcopy__(self, memo):
+        clone = type(self)(self.game)
+        memo[id(self)] = clone
+        clone.phase = self.phase
+        clone.deal = self.deal
+        clone.history_actions = list(self.history_actions)
+        clone.terminal_payoff = self.terminal_payoff
+        return clone
 
     def current_player(self):
         if self.phase == "terminal":
