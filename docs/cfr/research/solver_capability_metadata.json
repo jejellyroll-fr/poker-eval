@@ -138,7 +138,7 @@
     "tests/test_pe_registry.c::test_preset_matches_the_matrix",
     "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
     "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)",
-    "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)",
+    "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 deterministic full-tree presets (full-scalar CFR plus full-vector CFR and experimental full-tree presets) against exact BR/NashConv enumeration)",
     "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)",
     "tests/game_theory/test_sampled_solver_br_oracle.c (external/outcome sampling policies against direct Kuhn BR enumeration and a paired-seed convergence smoke check)"
   ],
@@ -146,7 +146,7 @@
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "sequence_form_lp": "bounded_kuhn_leduc_and_weighted_plo4_plo5_plo6_turn_river_runs_passed; report=docs/cfr/research/weighted_sequence_form_reference_runs_2026-12-02.json; exact_BR_exploitability_and_duality_gaps_within_numerical_tolerance",
-    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets_plus_external_and_outcome_sampled_kuhn_oracles; poker_range_cross_algorithm_lanes_pending",
+    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_tree_presets_including_full_scalar_and_full_vector_CFR_plus_external_and_outcome_sampled_kuhn_oracles; poker_range_cross_algorithm_lanes_pending",
     "weighted_nlhe_plo_fixtures": "missing",
     "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation",
     "production_fixtures": [
