@@ -103,7 +103,7 @@
     {
       "name": "sequence_form_saddle_lp",
       "implementation": "reference_oracle",
-      "quality_validation": "runner_not_executed",
+      "quality_validation": "bounded_Kuhn_Leduc_and_weighted_PLO4_PLO5_PLO6_turn_river_runs_passed; archived_reference_report",
       "issue": 344,
       "pr": 371
     },
@@ -378,7 +378,7 @@
             "used_for": "HS-DCFR30 parameter and average-strategy schedule"
           }
         ],
-        "status": "targeted_api_test_pending"
+        "status": "targeted_api_test_passed"
       },
       {
         "id": "two_action_lcfr_regret_and_average_v1",
@@ -421,7 +421,7 @@
             "used_for": "linear iteration weighting of regret increments and average strategy"
           }
         ],
-        "status": "targeted_api_test_pending"
+        "status": "targeted_api_test_passed"
       },
       {
         "id": "two_action_pcfr_plus_predictive_regret_and_average_v1",
