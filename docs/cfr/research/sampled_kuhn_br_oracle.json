@@ -3,7 +3,7 @@
   "id": "sampled_kuhn_average_policy_br_v1",
   "issue": 345,
   "test": "tests/game_theory/test_sampled_solver_br_oracle.c::main",
-  "status": "targeted_sampled_solver_br_passed",
+  "status": "targeted_sampled_solver_br_and_seeded_convergence_smoke_passed",
   "methods": [
     "external-mccfr",
     "outcome-mccfr"
@@ -40,8 +40,35 @@
     "tolerance": 1e-10,
     "guarantee": "exact two-player zero-sum BR for each finite Kuhn average policy"
   },
+  "convergence_smoke": {
+    "iterations_per_run": 10000,
+    "paired_seeds": [837, 838, 839],
+    "equilibrium_value_player_0": -0.05555555555555555,
+    "per_method_mean_policy_value_absolute_tolerance": 0.02,
+    "per_method_mean_nashconv_maximum": 0.12,
+    "paired_outcome_minus_external_mean_value_delta_maximum": 0.02,
+    "paired_outcome_minus_external_mean_nashconv_delta_maximum": 0.1,
+    "observed_means": {
+      "external_mccfr": {
+        "policy_value_player_0": -0.054978545,
+        "nashconv": 0.023630478
+      },
+      "outcome_mccfr": {
+        "policy_value_player_0": -0.062932120,
+        "nashconv": 0.091044522
+      }
+    },
+    "paired_outcome_minus_external_deltas": {
+      "policy_value_player_0_mean": -0.007953575,
+      "policy_value_player_0_standard_error": 0.009568,
+      "nashconv_mean": 0.067414044,
+      "nashconv_standard_error": 0.028181
+    },
+    "status": "bounded_seeded_convergence_smoke_passed",
+    "scope": "three fixed paired seeds on Kuhn at 10000 iterations; no general or poker-range convergence claim"
+  },
   "coverage_limits": [
-    "three fixed seeds per sampled lane; no convergence or confidence-interval claim",
+    "the three-seed probe is a bounded smoke check, not a confidence-interval or general convergence claim",
     "Kuhn only; sampled poker-range best-response coverage remains pending"
   ]
 }
