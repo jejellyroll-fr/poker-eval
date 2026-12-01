@@ -199,6 +199,7 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
         expected_deals = _independent_river_deals(manifest)
         actual_deals = {}
         tie_count = 0
+        independent_expected_payoff = 0.0
         for action, _ in oracle.chance_support_cache[()]:
             dealt = game.new_initial_state().child(action)
             deal = (_private_cards(dealt.information_state_string(0)),
@@ -216,6 +217,9 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
             state.apply_action(1)
             state.apply_action(1)
             actual_payoff = state.returns()[0]
+            expected_payoff = 2.0 * expected_result
+            independent_expected_payoff += expected_deals[deal] * expected_payoff
+            self.assertEqual(actual_payoff, expected_payoff)
             self.assertEqual((actual_payoff > 0) - (actual_payoff < 0),
                              expected_result)
             if expected_result == 0:
@@ -223,6 +227,7 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
         self.assertEqual(set(actual_deals), set(expected_deals))
         for deal, expected_probability in expected_deals.items():
             self.assertAlmostEqual(actual_deals[deal], expected_probability)
+        self.assertAlmostEqual(independent_expected_payoff, -6.0 / 13.0)
         self.assertEqual(tie_count, 1)
 
     def test_weighted_fixture_rejects_corrupted_manifests(self):
