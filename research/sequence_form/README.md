@@ -55,6 +55,14 @@ These are bounded NLHE fixtures, not coverage of PLO4/PLO5/PLO6, full-range
 chance distributions, rational reference checks, or external Gambit
 comparisons. Those remain open follow-up work for #344.
 
+`plo_reference.py` adds an independent PLO4/PLO5/PLO6 terminal-deal reference
+for weighted river and turn ranges. It filters blockers, enumerates legal
+turn rivers, evaluates Omaha high with exactly two hole cards and three board
+cards, and reports normalized deal probabilities and zero-sum showdown
+payoffs. This is a payoff/chance oracle only; PLO trees are not yet exported
+to the sequence-form LP, and the bounded NLHE game runner above does not claim
+PLO equilibrium certification.
+
 By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.json`.
 The `policy` array contains each player's realization-derived behavioral
 policy. `duality_gap`, both flow residuals, LP inequality residuals, exact BR
