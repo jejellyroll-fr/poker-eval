@@ -146,7 +146,7 @@
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
     "production_fixtures": [
       {
@@ -558,6 +558,65 @@
           25.0
         ],
         "schedule": "hs30",
+        "status": "targeted_api_test_passed",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_average_accumulator": [
+          0.015625,
+          1.015625
+        ],
+        "expected_average_strategy": [
+          0.015151515151515152,
+          0.9848484848484849
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_regrets": [
+          0.0,
+          0.25
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "id": "two_action_pdcfr_plus_discounted_predictive_regret_and_average_v1",
+        "iteration": 2,
+        "methods": [
+          "pdcfr+-full-vector"
+        ],
+        "oracle": "At t=1, uniform play stores clipped regrets [0, 0.5], loss prediction [0.5, -0.5], and average [0.5, 0.5]. At t=2, prior regrets are discounted by 1/2, then advantages [-1, 0] give clipped regrets [0, 0.25]. Predictive RM+ selects [0, 1]. The average is [0.5, 0.5]*(1/2)^5+[0, 1]=[1/64,65/64], normalizing to [1/66,65/66].",
+        "parameters": {
+          "alpha": 2.3,
+          "gamma": 5.0
+        },
+        "reference_provenance": [
+          {
+            "url": "https://ijcai.org/proceedings/2024/0583.pdf",
+            "used_for": "PDCFR+ regret discount, predictive policy and average-weight equations",
+            "work": "Minimizing Weighted Counterfactual Regret with Optimistic Online Mirror Descent (IJCAI 2024)"
+          }
+        ],
         "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       }

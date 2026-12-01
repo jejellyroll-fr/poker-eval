@@ -922,6 +922,92 @@ int main(void)
     }
 
     {
+        /* PDCFR+ discounts the prior regret by 1/2 at t=2 for alpha=2.3,
+           then adds [-1, 0] and clips to [0, 0.25]. Its policy uses the
+           discounted regret plus the loss predictor, and its average decays
+           by (1/2)^5 before adding the current policy. */
+        static char one_step_pdcfr_root;
+        pe_solver_config_t pdcfr_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view = {0};
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double *average;
+        const double *prediction;
+        const double *previous_strategy;
+        const double prior_average = 1.0 / 64.0;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_pdcfr_root;
+        game.user = &one_step_pdcfr_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        pdcfr_config.algorithm.preset = PE_PRESET_PDCFR_PLUS;
+        pdcfr_config.algorithm.pdcfr_alpha = 2.3;
+        pdcfr_config.algorithm.pdcfr_gamma = 5.0;
+        pdcfr_config.max_iterations = 2u;
+        pdcfr_config.problem.expected_infosets = 1u;
+        pdcfr_config.problem.expected_actions = 2u;
+        pdcfr_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&pdcfr_config, &deps);
+        CHECK(solver != NULL, "PDCFR+ solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step PDCFR+ run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            average = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_AVERAGE);
+            prediction = pe_storage_values_const(storage, infoset,
+                                                  PE_VALUES_PREDICTION);
+            previous_strategy = pe_storage_values_const(
+                storage, infoset, PE_VALUES_CURRENT);
+            CHECK(regrets != NULL && fabs(regrets[0]) < 1e-12 &&
+                      fabs(regrets[1] - 0.25) < 1e-12,
+                  "PDCFR+ regrets should match [0, 0.25] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            CHECK(prediction != NULL &&
+                      fabs(prediction[0] - 1.0) < 1e-12 &&
+                      fabs(prediction[1]) < 1e-12 &&
+                      previous_strategy != NULL &&
+                      fabs(previous_strategy[0]) < 1e-12 &&
+                      fabs(previous_strategy[1] - 1.0) < 1e-12,
+                  "PDCFR+ should persist loss prediction [1, 0] and policy "
+                  "[0, 1]");
+            CHECK(average != NULL &&
+                      fabs(average[0] - prior_average) < 1e-12 &&
+                      fabs(average[1] - (1.0 + prior_average)) < 1e-12,
+                  "PDCFR+ recursively weighted average should match "
+                  "[1/64, 65/64] (got [%g, %g])",
+                  average ? average[0] : NAN, average ? average[1] : NAN);
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_OK && strategy_view.count == 2u &&
+                      fabs(strategy_view.values[0] - (1.0 / 66.0)) < 1e-12 &&
+                      fabs(strategy_view.values[1] - (65.0 / 66.0)) < 1e-12,
+                  "PDCFR+ average strategy should match [1/66, 65/66] "
+                  "(got [%g, %g])",
+                  strategy_view.values ? strategy_view.values[0] : NAN,
+                  strategy_view.values ? strategy_view.values[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

@@ -75,9 +75,12 @@ and checkpoint compatibility hash. PDCFR+ currently requires a two-player
 full-vector solve, no callback-supplied strategy or pruning, F64, and the
 `cpu_ref` traversal/update adapters; unsupported combinations fail planning.
 
-The independent Kuhn/Leduc trajectory oracle and certified PLO4 benchmark
-campaign requested in issue #340 are follow-up work; the implementation makes
-no PLO performance claim.
+The two-iteration production API fixture in
+`tests/test_pe_solver_api.c::test_pe_solver_api` checks PDCFR+'s discounted
+regrets, predicted loss, policy and recursive average against a hand-computed
+two-action game. Independent Kuhn/Leduc comparisons and the certified PLO4
+benchmark campaign requested in issue #340 remain follow-up work; the
+implementation makes no PLO performance claim.
 
 ## WOP-CFR
 

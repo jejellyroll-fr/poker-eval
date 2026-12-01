@@ -45,7 +45,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -304,6 +304,39 @@
             "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
             "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
             "used_for": "predictive regret matching policy projection"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_pdcfr_plus_discounted_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["pdcfr+-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "parameters": {"alpha": 2.3, "gamma": 5.0},
+        "iteration": 2,
+        "oracle": "At t=1, uniform play stores clipped regrets [0, 0.5], loss prediction [0.5, -0.5], and average [0.5, 0.5]. At t=2, prior regrets are discounted by 1/2, then advantages [-1, 0] give clipped regrets [0, 0.25]. Predictive RM+ selects [0, 1]. The average is [0.5, 0.5]*(1/2)^5+[0, 1]=[1/64,65/64], normalizing to [1/66,65/66].",
+        "expected_regrets": [0.0, 0.25],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.015625, 1.015625],
+        "expected_average_strategy": [0.015151515151515152, 0.9848484848484849],
+        "reference_provenance": [
+          {
+            "work": "Minimizing Weighted Counterfactual Regret with Optimistic Online Mirror Descent (IJCAI 2024)",
+            "url": "https://ijcai.org/proceedings/2024/0583.pdf",
+            "used_for": "PDCFR+ regret discount, predictive policy and average-weight equations"
           }
         ],
         "status": "targeted_api_test_passed"
