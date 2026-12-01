@@ -1,8 +1,13 @@
 """Independent checks for bounded PLO4/PLO5/PLO6 chance and showdown."""
 
 import unittest
+from pathlib import Path
 
-from plo_reference import enumerate_weighted_plo_showdowns, omaha_high_rank
+from plo_reference import (
+    enumerate_weighted_plo_showdowns,
+    load_weighted_plo_fixture,
+    omaha_high_rank,
+)
 
 
 class OmahaHighReferenceTests(unittest.TestCase):
@@ -93,6 +98,29 @@ class OmahaHighReferenceTests(unittest.TestCase):
                 self.assertEqual(report["terminal_deals"], 1)
                 self.assertAlmostEqual(report["probability_sum"], 1.0)
                 self.assertAlmostEqual(report["outcomes"][0]["probability"], 1.0)
+
+    def test_versioned_fixtures_cover_plo4_5_6_turn_and_river(self):
+        fixtures = Path(__file__).parent / "fixtures"
+        for hole_count in (4, 5, 6):
+            with self.subTest(hole_count=hole_count):
+                path = fixtures / "weighted_plo{}_showdown_v1.json".format(hole_count)
+                report = load_weighted_plo_fixture(path)
+                self.assertEqual(report["fixture_id"],
+                                 "weighted_plo{}_showdown_v1".format(hole_count))
+                self.assertEqual(len(report["fixture_sha256"]), 64)
+                self.assertEqual(report["hole_card_count"], hole_count)
+                scenarios = {scenario["street"]: scenario
+                             for scenario in report["scenarios"]}
+                self.assertEqual(set(scenarios), {"turn", "river"})
+                self.assertEqual(scenarios["turn"]["compatible_hand_pairs"], 3)
+                self.assertEqual(scenarios["turn"]["terminal_deals"],
+                                 3 * (52 - 4 - 2 * hole_count))
+                self.assertEqual(scenarios["river"]["compatible_hand_pairs"], 3)
+                self.assertTrue(any(
+                    outcome["player_0_rank"] == outcome["player_1_rank"]
+                    for outcome in scenarios["river"]["outcomes"]))
+                self.assertAlmostEqual(scenarios["turn"]["probability_sum"], 1.0)
+                self.assertAlmostEqual(scenarios["river"]["probability_sum"], 1.0)
 
 
 if __name__ == "__main__":

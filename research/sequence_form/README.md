@@ -63,6 +63,13 @@ payoffs. This is a payoff/chance oracle only; PLO trees are not yet exported
 to the sequence-form LP, and the bounded NLHE game runner above does not claim
 PLO equilibrium certification.
 
+Versioned manifests in `fixtures/weighted_plo4_showdown_v1.json`,
+`fixtures/weighted_plo5_showdown_v1.json`, and
+`fixtures/weighted_plo6_showdown_v1.json` each include turn and river scenarios
+with asymmetric ranges, blocker exclusions, and a tied river deal. The loader
+records each manifest SHA-256 and checks that the scenario street, board size,
+and private hand size agree.
+
 By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.json`.
 The `policy` array contains each player's realization-derived behavioral
 policy. `duality_gap`, both flow residuals, LP inequality residuals, exact BR

@@ -5,8 +5,11 @@ production evaluator or OpenSpiel's Hold'em-only subgame reach encoding.
 """
 
 from collections import Counter
+import hashlib
 import itertools
+import json
 import math
+from pathlib import Path
 
 
 RANKS = "23456789TJQKA"
@@ -186,4 +189,62 @@ def enumerate_weighted_plo_showdowns(board_cards, weighted_ranges):
         "probability_sum": probability_sum,
         "expected_player_0_payoff": expected_payoff,
         "outcomes": outcomes,
+    }
+
+
+def load_weighted_plo_fixture(fixture_path):
+    """Load a versioned PLO manifest and evaluate its turn/river scenarios."""
+    path = Path(fixture_path)
+    raw = path.read_bytes()
+    try:
+        manifest = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("invalid PLO fixture manifest: {}".format(error)) from error
+    if not isinstance(manifest, dict):
+        raise ValueError("PLO fixture manifest root must be an object")
+    fixture_id = manifest.get("fixture_id")
+    game = manifest.get("game")
+    parameters = manifest.get("parameters")
+    scenarios = manifest.get("scenarios")
+    if not isinstance(fixture_id, str) or not fixture_id:
+        raise ValueError("PLO fixture must define a nonempty fixture_id")
+    if not isinstance(game, dict) or not isinstance(parameters, dict):
+        raise ValueError("PLO fixture must define game and parameters objects")
+    if (game.get("variant") != "pot-limit omaha high"
+            or game.get("players") != 2
+            or game.get("dynamics") != "sequential"
+            or game.get("utility") != "zero_sum"):
+        raise ValueError("PLO fixture must describe a two-player sequential zero-sum game")
+    hole_count = parameters.get("numHoleCards")
+    if hole_count not in (4, 5, 6):
+        raise ValueError("PLO fixture numHoleCards must be four, five, or six")
+    if not isinstance(scenarios, list) or not scenarios:
+        raise ValueError("PLO fixture must define at least one scenario")
+
+    reports = []
+    seen_streets = set()
+    for scenario in scenarios:
+        if not isinstance(scenario, dict):
+            raise ValueError("each PLO scenario must be an object")
+        street = scenario.get("street")
+        board = scenario.get("board_cards")
+        if street not in ("turn", "river") or not isinstance(board, list):
+            raise ValueError("PLO scenarios must define turn or river board cards")
+        if street in seen_streets:
+            raise ValueError("PLO fixture contains a duplicate street scenario")
+        if len(board) != (4 if street == "turn" else 5):
+            raise ValueError("PLO scenario board length does not match its street")
+        seen_streets.add(street)
+        report = enumerate_weighted_plo_showdowns(board, scenario.get("weighted_ranges"))
+        if report["hole_card_count"] != hole_count:
+            raise ValueError("PLO range hand size does not match numHoleCards")
+        reports.append({"street": street, **report})
+
+    return {
+        "fixture_id": fixture_id,
+        "fixture_sha256": hashlib.sha256(raw).hexdigest(),
+        "manifest": str(path),
+        "source": game.get("source"),
+        "hole_card_count": hole_count,
+        "scenarios": reports,
     }
