@@ -82,6 +82,128 @@ static int values_one_step(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
+typedef struct {
+    char chance_root;
+    char decision_states[2];
+    char terminal_states[2][2];
+} chance_oracle_fixture_t;
+
+static int chance_oracle_is_chance(const void *state, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    return fixture != NULL && state == &fixture->chance_root;
+}
+
+static uint16_t chance_oracle_outcome_count(const void *state, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    return fixture != NULL && state == &fixture->chance_root ? 2u : 0u;
+}
+
+static double chance_oracle_outcome_weight(const void *state,
+                                           uint16_t outcome, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    if (fixture == NULL || state != &fixture->chance_root || outcome >= 2u)
+        return 0.0;
+    return outcome == 0u ? 0.25 : 0.75;
+}
+
+static const void *chance_oracle_apply_chance(const void *state,
+                                              int outcome, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    if (fixture == NULL || state != &fixture->chance_root ||
+        outcome < 0 || outcome >= 2)
+        return NULL;
+    return &fixture->decision_states[outcome];
+}
+
+static int chance_oracle_is_terminal(const void *state, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    size_t outcome;
+    size_t action;
+    if (fixture == NULL)
+        return 0;
+    for (outcome = 0u; outcome < 2u; ++outcome)
+        for (action = 0u; action < 2u; ++action)
+            if (state == &fixture->terminal_states[outcome][action])
+                return 1;
+    return 0;
+}
+
+static int chance_oracle_acting_player(const void *state, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    size_t outcome;
+    if (fixture == NULL)
+        return -1;
+    for (outcome = 0u; outcome < 2u; ++outcome)
+        if (state == &fixture->decision_states[outcome])
+            return 0;
+    return -1;
+}
+
+static uint16_t chance_oracle_action_count(const void *state, void *user)
+{
+    return chance_oracle_acting_player(state, user) == 0 ? 2u : 0u;
+}
+
+static uint64_t chance_oracle_infoset_key(const void *state, void *user)
+{
+    return chance_oracle_acting_player(state, user) == 0 ? 0x345u : 0u;
+}
+
+static const void *chance_oracle_apply_action(const void *state,
+                                              uint16_t action, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    size_t outcome;
+    if (fixture == NULL || action >= 2u)
+        return NULL;
+    for (outcome = 0u; outcome < 2u; ++outcome)
+        if (state == &fixture->decision_states[outcome])
+            return &fixture->terminal_states[outcome][action];
+    return NULL;
+}
+
+static int chance_oracle_terminal_values(const void *state,
+                                         const pe_reach_vec_t *reach,
+                                         pe_value_vec_t *out_values,
+                                         uint8_t players, void *user)
+{
+    const chance_oracle_fixture_t *fixture =
+        (const chance_oracle_fixture_t *)user;
+    static const double payoffs[2][2] = {{0.0, 0.8}, {0.0, 0.4}};
+    size_t outcome;
+    size_t action;
+    size_t combo;
+    (void)reach;
+    if (fixture == NULL || out_values == NULL || players != 2u ||
+        out_values[0].n != out_values[1].n)
+        return -1;
+    for (outcome = 0u; outcome < 2u; ++outcome)
+        for (action = 0u; action < 2u; ++action)
+            if (state == &fixture->terminal_states[outcome][action])
+            {
+                for (combo = 0u; combo < out_values[0].n; ++combo)
+                {
+                    out_values[0].v[combo] = payoffs[outcome][action];
+                    out_values[1].v[combo] = -payoffs[outcome][action];
+                }
+                return 0;
+            }
+    return -1;
+}
+
 /* Issue #249: the heartbeat publishes 0.0 while nothing has been measured.
  * What keeps that placeholder from reading as a converged zero is the
  * statement it carries with it, so pin the statement: every heartbeat taken
@@ -414,6 +536,62 @@ int main(void)
                   "two-step DCFR regrets should match the independent "
                   "discount-and-update equation [-1.25, %g] (got [%g, %g])",
                   0.5 * positive_factor,
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
+        /* Two hidden chance outcomes share one information set. With a
+           uniform policy, the action values are 0 and
+           (0.25 * 0.8) + (0.75 * 0.4) = 0.5. The independently calculated
+           one-step regrets must therefore be [-0.25, 0.25]. */
+        chance_oracle_fixture_t fixture = {0};
+        pe_solver_config_t chance_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &fixture.chance_root;
+        game.user = &fixture;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_chance = chance_oracle_is_chance;
+        game.chance_outcome_count = chance_oracle_outcome_count;
+        game.chance_outcome_weight = chance_oracle_outcome_weight;
+        game.apply_chance = chance_oracle_apply_chance;
+        game.is_terminal = chance_oracle_is_terminal;
+        game.acting_player = chance_oracle_acting_player;
+        game.action_count = chance_oracle_action_count;
+        game.infoset_key = chance_oracle_infoset_key;
+        game.apply_action = chance_oracle_apply_action;
+        game.terminal_values = chance_oracle_terminal_values;
+        chance_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        chance_config.algorithm.regret = PE_REGRET_VANILLA;
+        chance_config.max_iterations = 1u;
+        chance_config.problem.expected_infosets = 1u;
+        chance_config.problem.expected_actions = 2u;
+        chance_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&chance_config, &deps);
+        CHECK(solver != NULL, "chance-oracle solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "chance-oracle solver run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, 0x345u);
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL && fabs(regrets[0] - (-0.25)) < 1e-12 &&
+                      fabs(regrets[1] - 0.25) < 1e-12,
+                  "chance-weighted regrets should match the independent "
+                  "equation [-0.25, 0.25] (got [%g, %g])",
                   regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
             pe_solver_destroy(solver);
         }
