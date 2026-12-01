@@ -49,6 +49,10 @@ against a hand-computed two-action game. Independent Kuhn/Leduc comparisons
 and the matched PLO4 river benchmark campaign from issue #339 remain follow-up
 work. No performance or convergence claim is made here.
 
+The same API fixture checks both HS-PCFR+ schedules at horizon two. The
+assertions pin the shared predictive regret trajectory and each schedule's
+independently calculated recursive average weight.
+
 ## PDCFR+
 
 The opt-in `pdcfr+` preset implements the weighted predictive update from Xu et

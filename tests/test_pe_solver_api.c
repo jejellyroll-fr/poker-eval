@@ -816,6 +816,112 @@ int main(void)
     }
 
     {
+        /* HS-PCFR+ shares PCFR+'s predictive regret trajectory and changes
+           only recursive average decay through its scheduled gamma. Pin both
+           public presets at horizon two so their averages are independently
+           distinguishable while regret and predictive state remain exact. */
+        static char one_step_hs_pcfr_roots[2];
+        static const pe_algorithm_preset_t presets[2] = {
+            PE_PRESET_HS_PCFR_PLUS_15,
+            PE_PRESET_HS_PCFR_PLUS_30
+        };
+        static const double gamma_at_two[2] = {10.0, 25.0};
+        static const char *preset_names[2] = {"HS-PCFR+15", "HS-PCFR+30"};
+        size_t preset_index;
+
+        for (preset_index = 0u; preset_index < 2u; ++preset_index)
+        {
+            pe_solver_config_t hs_pcfr_config = pe_solver_config_default();
+            pe_solver_deps_t deps = pe_solver_deps_default();
+            pe_vector_game_t game;
+            pe_strategy_query_t strategy_query = {0u};
+            pe_strategy_view_t strategy_view = {0};
+            const pe_storage_t *storage;
+            pe_infoset_id_t infoset;
+            const double *regrets;
+            const double *average;
+            const double *prediction;
+            const double *previous_strategy;
+            const double second_weight = pow(2.0 / 3.0,
+                                             gamma_at_two[preset_index]);
+            const double first_average = 0.5 * second_weight;
+            const double average_total = first_average +
+                                         first_average + 1.0;
+
+            memset(&game, 0, sizeof(game));
+            game.root = &one_step_hs_pcfr_roots[preset_index];
+            game.user = &one_step_hs_pcfr_roots[preset_index];
+            game.player_count = 2u;
+            game.combo_count = 1u;
+            game.is_terminal = terminal_one_step;
+            game.acting_player = acting_root;
+            game.action_count = actions_one_step;
+            game.infoset_key = key_one_step;
+            game.apply_action = apply_one_step;
+            game.terminal_values = values_one_step;
+            hs_pcfr_config.algorithm.preset = presets[preset_index];
+            hs_pcfr_config.algorithm.pcfr_schedule_horizon = 2u;
+            hs_pcfr_config.max_iterations = 2u;
+            hs_pcfr_config.problem.expected_infosets = 1u;
+            hs_pcfr_config.problem.expected_actions = 2u;
+            hs_pcfr_config.problem.expected_combos = 1u;
+            deps.vector_game = &game;
+
+            solver = pe_solver_create(&hs_pcfr_config, &deps);
+            CHECK(solver != NULL, "%s solver creation failed",
+                  preset_names[preset_index]);
+            if (solver != NULL)
+            {
+                CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                      "two-step %s run failed", preset_names[preset_index]);
+                storage = (const pe_storage_t *)
+                    pe_solver_get_storage_instance(solver);
+                infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+                regrets = pe_storage_values_const(storage, infoset,
+                                                   PE_VALUES_REGRET);
+                average = pe_storage_values_const(storage, infoset,
+                                                   PE_VALUES_AVERAGE);
+                prediction = pe_storage_values_const(storage, infoset,
+                                                      PE_VALUES_PREDICTION);
+                previous_strategy = pe_storage_values_const(
+                    storage, infoset, PE_VALUES_CURRENT);
+                CHECK(regrets != NULL && fabs(regrets[0]) < 1e-12 &&
+                          fabs(regrets[1] - 0.5) < 1e-12,
+                      "%s regrets should match [0, 0.5]",
+                      preset_names[preset_index]);
+                CHECK(prediction != NULL &&
+                          fabs(prediction[0] - 1.0) < 1e-12 &&
+                          fabs(prediction[1]) < 1e-12 &&
+                          previous_strategy != NULL &&
+                          fabs(previous_strategy[0]) < 1e-12 &&
+                          fabs(previous_strategy[1] - 1.0) < 1e-12,
+                      "%s should persist prediction [1, 0] and policy [0, 1]",
+                      preset_names[preset_index]);
+                CHECK(average != NULL &&
+                          fabs(average[0] - first_average) < 1e-12 &&
+                          fabs(average[1] - (first_average + 1.0)) < 1e-12,
+                      "%s scheduled average accumulator mismatch "
+                      "(got [%g, %g])",
+                      preset_names[preset_index],
+                      average ? average[0] : NAN,
+                      average ? average[1] : NAN);
+                CHECK(pe_solver_strategy(solver, &strategy_query,
+                                         &strategy_view) == PE_SOLVER_OK &&
+                          strategy_view.count == 2u &&
+                          fabs(strategy_view.values[0] -
+                               first_average / average_total) < 1e-12 &&
+                          fabs(strategy_view.values[1] -
+                               (first_average + 1.0) / average_total) < 1e-12,
+                      "%s average strategy mismatch (got [%g, %g])",
+                      preset_names[preset_index],
+                      strategy_view.values ? strategy_view.values[0] : NAN,
+                      strategy_view.values ? strategy_view.values[1] : NAN);
+                pe_solver_destroy(solver);
+            }
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

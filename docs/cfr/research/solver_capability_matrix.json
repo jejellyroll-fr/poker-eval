@@ -146,7 +146,7 @@
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
     "production_fixtures": [
       {
@@ -436,6 +436,128 @@
             "work": "Solving Large Imperfect Information Games Using CFR+ (2014)"
           }
         ],
+        "status": "targeted_api_test_passed",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_average_accumulator": [
+          0.008670764957916303,
+          1.0086707649579163
+        ],
+        "expected_average_strategy": [
+          0.008522963727464914,
+          0.9914770362725351
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "horizon": 2,
+        "id": "two_action_hs_pcfr_plus_15_predictive_regret_and_average_v1",
+        "iteration": 2,
+        "methods": [
+          "hs-pcfr+-15-full-vector"
+        ],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^10 before adding [0, 1], yielding [0.5*(2/3)^10, 0.5*(2/3)^10+1].",
+        "reference_provenance": [
+          {
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection",
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)"
+          }
+        ],
+        "resolved_gamma": [
+          12.5,
+          10.0
+        ],
+        "schedule": "hs15",
+        "status": "targeted_api_test_passed",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_average_accumulator": [
+          1.9801064021183017e-05,
+          1.000019801064021
+        ],
+        "expected_average_strategy": [
+          1.980027988796362e-05,
+          0.9999801997201119
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "horizon": 2,
+        "id": "two_action_hs_pcfr_plus_30_predictive_regret_and_average_v1",
+        "iteration": 2,
+        "methods": [
+          "hs-pcfr+-30-full-vector"
+        ],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^25 before adding [0, 1], yielding [0.5*(2/3)^25, 0.5*(2/3)^25+1].",
+        "reference_provenance": [
+          {
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection",
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)"
+          }
+        ],
+        "resolved_gamma": [
+          27.5,
+          25.0
+        ],
+        "schedule": "hs30",
         "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       }

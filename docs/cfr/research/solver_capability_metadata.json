@@ -45,7 +45,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -234,6 +234,76 @@
             "work": "Solving Large Imperfect Information Games Using CFR+ (2014)",
             "url": "https://arxiv.org/abs/1407.5042",
             "used_for": "nonnegative cumulative regret update and quadratic strategy averaging"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_hs_pcfr_plus_15_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["hs-pcfr+-15-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "schedule": "hs15",
+        "horizon": 2,
+        "iteration": 2,
+        "resolved_gamma": [12.5, 10.0],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^10 before adding [0, 1], yielding [0.5*(2/3)^10, 0.5*(2/3)^10+1].",
+        "expected_regrets": [0.0, 0.5],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.008670764957916303, 1.0086707649579163],
+        "expected_average_strategy": [0.008522963727464914, 0.9914770362725351],
+        "reference_provenance": [
+          {
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_hs_pcfr_plus_30_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["hs-pcfr+-30-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "schedule": "hs30",
+        "horizon": 2,
+        "iteration": 2,
+        "resolved_gamma": [27.5, 25.0],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^25 before adding [0, 1], yielding [0.5*(2/3)^25, 0.5*(2/3)^25+1].",
+        "expected_regrets": [0.0, 0.5],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [1.9801064021183017e-05, 1.000019801064021],
+        "expected_average_strategy": [1.980027988796362e-05, 0.9999801997201119],
+        "reference_provenance": [
+          {
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection"
           }
         ],
         "status": "targeted_api_test_passed"
