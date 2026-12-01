@@ -3,12 +3,16 @@
 import importlib.util
 import unittest
 from fractions import Fraction
+from pathlib import Path
 from unittest.mock import patch
 
 from akq_game import AkqPokerGame, AkqPokerState
 from gambit_crosscheck import (
-    _pygambit_behavior_strategy, cross_check_with_gambit, export_gambit_efg,
+    _pygambit_behavior_strategy, _read_gambit_efg, cross_check_with_gambit,
+    export_gambit_efg,
 )
+from plo_game import WeightedPloSubgame
+from solve import SequenceFormOracle
 
 
 _HAS_PYGAMBIT = importlib.util.find_spec("pygambit") is not None
@@ -93,6 +97,28 @@ class GambitCrossCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "node limit"):
             export_gambit_efg(self.game, max_nodes=1)
 
+    def test_efg_reader_uses_current_format_specific_api(self):
+        expected = object()
+
+        def read_efg(stream):
+            self.assertEqual(stream.read(), self.efg)
+            return expected
+
+        module = type("GambitModule", (), {"read_efg": staticmethod(read_efg)})
+        self.assertIs(_read_gambit_efg(self.efg, module), expected)
+
+    def test_efg_reader_supports_legacy_game_read_api(self):
+        expected = object()
+
+        def read_game(path):
+            with open(path, encoding="utf-8") as stream:
+                self.assertEqual(stream.read(), self.efg)
+            return expected
+
+        game_type = type("Game", (), {"read_game": staticmethod(read_game)})
+        module = type("GambitModule", (), {"Game": game_type})
+        self.assertIs(_read_gambit_efg(self.efg, module), expected)
+
     def test_export_reports_zero_probability_chance_outcomes(self):
         original_chance_outcomes = AkqPokerState.chance_outcomes
 
@@ -109,11 +135,43 @@ class GambitCrossCheckTests(unittest.TestCase):
             _, _, _, counts = export_gambit_efg(self.game, max_nodes=1000)
         self.assertEqual(counts["zero_probability_chance_outcomes_skipped"], 1)
 
+    def test_weighted_plo_information_state_supports_openspiel_default_player(self):
+        game = WeightedPloSubgame(
+            ["2c", "3d", "4h", "8s", "9c"],
+            [{"probability": 1.0, "player_0_cards": ["As", "Kd", "Qc", "Jh"],
+              "player_1_cards": ["Ad", "Ks", "Qd", "Jc"],
+              "river": None, "player_0_payoff": 0.0}],
+        )
+        state = game.new_initial_state()
+        state.apply_action(0)
+        self.assertEqual(state.information_state_string(),
+                         state.information_state_string(0))
+
     @unittest.skipUnless(_HAS_PYGAMBIT, "optional PyGambit is not installed")
     def test_external_gambit_lp_matches_akq_value_and_best_response(self):
         result = cross_check_with_gambit(
             self.game, float(Fraction(-1, 18)),
             max_nodes=1000)
+        self.assertLessEqual(result["value_absolute_difference"], 1e-6)
+        self.assertLessEqual(result["original_game_br_exploitability"], 1e-6)
+
+    @unittest.skipUnless(_HAS_PYGAMBIT, "optional PyGambit is not installed")
+    def test_external_gambit_lp_matches_weighted_plo_subgame(self):
+        fixture_path = (Path(__file__).parent / "fixtures" /
+                        "weighted_plo4_showdown_v1.json")
+        from plo_reference import load_weighted_plo_fixture
+
+        fixture = load_weighted_plo_fixture(fixture_path)
+        scenario = next(item for item in fixture["scenarios"]
+                        if item["street"] == "river")
+        game = WeightedPloSubgame(scenario["board_cards"], scenario["outcomes"])
+        oracle = SequenceFormOracle(
+            game, max_nodes=200000, max_sequences=20000,
+            max_matrix_cells=10000000, max_dense_cells=10000000)
+        reference = oracle.solve()
+        result = cross_check_with_gambit(
+            game, reference["value_player_0"], max_nodes=200000,
+            best_response_oracle=oracle)
         self.assertLessEqual(result["value_absolute_difference"], 1e-6)
         self.assertLessEqual(result["original_game_br_exploitability"], 1e-6)
 

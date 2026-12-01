@@ -166,7 +166,9 @@ class WeightedPloSubgameState(pyspiel.State):
             return [0.0, 0.0]
         return [self.terminal_payoff, -self.terminal_payoff]
 
-    def information_state_string(self, player):
+    def information_state_string(self, player=None):
+        if player is None:
+            player = self.current_player()
         if player not in (0, 1):
             raise ValueError("information state requested for invalid player")
         if self.outcome_index is None:
