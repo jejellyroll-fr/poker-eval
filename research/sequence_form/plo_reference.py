@@ -240,7 +240,11 @@ def load_weighted_plo_fixture(fixture_path):
         report = enumerate_weighted_plo_showdowns(board, scenario.get("weighted_ranges"))
         if report["hole_card_count"] != hole_count:
             raise ValueError("PLO range hand size does not match numHoleCards")
-        reports.append({"street": street, **report})
+        reports.append({
+            "street": street,
+            "board_cards": tuple(_card(card) for card in board),
+            **report,
+        })
 
     if seen_streets != {"turn", "river"}:
         raise ValueError("PLO fixture must define exactly one turn and one river scenario")

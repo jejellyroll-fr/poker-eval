@@ -60,8 +60,17 @@ for weighted river and turn ranges. It filters blockers, enumerates legal
 turn rivers, evaluates Omaha high with exactly two hole cards and three board
 cards, and reports normalized deal probabilities and zero-sum showdown
 payoffs. This is a payoff/chance oracle only; PLO trees are not yet exported
-to the sequence-form LP, and the bounded NLHE game runner above does not claim
-PLO equilibrium certification.
+by the command-line runner, and the bounded NLHE game runner above does not
+claim PLO equilibrium certification.
+
+`plo_game.py` adapts each weighted fixture scenario into a tiny OpenSpiel
+two-player game with one betting street: check, bet, fold, and call. Private
+hands stay hidden, while the board and public action history form the
+information state. This game can be passed directly to `SequenceFormOracle`
+for a bounded sequence-form LP and exact best-response report. Its fixed
+check/bet/call payoff model is a research subgame, not a pot-limit betting
+engine or a production adapter. The CLI does not load it, and #344 still has
+open acceptance work for broader poker subgames and independent cross-checks.
 
 Versioned manifests in `fixtures/weighted_plo4_showdown_v1.json`,
 `fixtures/weighted_plo5_showdown_v1.json`, and
