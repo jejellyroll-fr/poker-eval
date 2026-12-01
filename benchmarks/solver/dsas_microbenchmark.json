@@ -1,0 +1,25 @@
+{
+  "schema": "pe-dsas-payoff-benchmark/v1",
+  "issue": 358,
+  "purpose": "Compare rank-conditioned DSAS payoff accounting with a direct triple walk.",
+  "hand_sizes": [4, 5, 6],
+  "range_sizes_per_seat": [16, 32, 64, 128, 256],
+  "repeats": 5,
+  "reported_timing": "Median process CPU seconds, including DSAS moment construction and rank-partition calls; excludes deterministic input generation.",
+  "range_generation": {
+    "deck_cards": 52,
+    "unique_hands_per_range": true,
+    "overlap_between_seats": true,
+    "weight_denominator": 89,
+    "rank_values": "mix64(card_mask xor seat_seed) modulo 31",
+    "investment_values": "((row_index * 11 + 7) modulo 23 + 1) / 8",
+    "pot": 3.25,
+    "seed_by_seat": ["0xD5A5 + hand_size", "0xB00B + 3 * hand_size", "0xC0FFEE + 5 * hand_size"]
+  },
+  "verification": {
+    "reference": "Direct O(H*B*C) enumeration with card blockers and the same five weighted payoff outputs.",
+    "maximum_relative_error": 1e-12,
+    "memory_metric": "DSAS report peak moment-table bytes for one rank partition; excludes range and output arrays."
+  },
+  "caps": "SIZE_MAX subset insertions and UINT64_MAX hero subset queries; practical allocation and elapsed time bound the run."
+}

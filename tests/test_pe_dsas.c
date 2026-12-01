@@ -450,6 +450,129 @@ static void test_three_way_tie_split(void)
           "three-way tie net payoff is incorrect");
 }
 
+static uint64_t interval_hand(unsigned first_card, unsigned hand_size)
+{
+    uint64_t mask = 0u;
+    unsigned card;
+    for (card = first_card; card < first_card + hand_size; ++card)
+        mask |= UINT64_C(1) << card;
+    return mask;
+}
+
+static void fill_ranked_range(pe_dsas_ranked_weighted_hand_t *range,
+                              size_t count, const uint64_t *masks,
+                              size_t mask_count, size_t offset,
+                              size_t stride, unsigned seed)
+{
+    size_t i;
+    for (i = 0u; i < count; ++i)
+    {
+        size_t index = (offset + i * stride) % mask_count;
+        unsigned numerator = (unsigned)((index * 7u + seed * 3u) % 17u);
+        range[i].card_mask = masks[index];
+        range[i].weight = (double)(numerator + 1u) / 17.0;
+        range[i].strength = (int64_t)((i * 5u + seed * 3u) % 19u);
+    }
+}
+
+static void test_ranked_payoff_card_widths(void)
+{
+    unsigned hand_size;
+    for (hand_size = 2u; hand_size <= 6u; ++hand_size)
+    {
+        enum { PAYOFF_RANGE_COUNT = 6 };
+        uint64_t masks[MAX_COMBINATIONS];
+        pe_dsas_ranked_weighted_hand_t hero[PAYOFF_RANGE_COUNT];
+        pe_dsas_ranked_weighted_hand_t opponent_b[PAYOFF_RANGE_COUNT];
+        pe_dsas_ranked_weighted_hand_t opponent_c[PAYOFF_RANGE_COUNT];
+        pe_dsas_payoff_t actual[PAYOFF_RANGE_COUNT];
+        pe_dsas_payoff_t expected[PAYOFF_RANGE_COUNT];
+        double investment[PAYOFF_RANGE_COUNT];
+        const uint64_t unavailable = UINT64_C(1) << 51u;
+        const double pot = 4.5;
+        pe_dsas_mass_config_t config = config_for(hand_size, unavailable);
+        size_t mask_count = enumerate_hands(hand_size * 3u, hand_size,
+                                            masks, MAX_COMBINATIONS);
+        size_t stride = 5u;
+        size_t i;
+        int status;
+        CHECK(mask_count >= PAYOFF_RANGE_COUNT,
+              "ranked payoff %u-card deck has too few hands", hand_size);
+        if (mask_count < PAYOFF_RANGE_COUNT)
+            continue;
+        while (gcd_size(stride, mask_count) != 1u)
+            ++stride;
+        fill_ranked_range(hero, PAYOFF_RANGE_COUNT, masks, mask_count,
+                          0u, stride, 1u);
+        fill_ranked_range(opponent_b, PAYOFF_RANGE_COUNT, masks, mask_count,
+                          1u, stride, 3u);
+        fill_ranked_range(opponent_c, PAYOFF_RANGE_COUNT, masks, mask_count,
+                          2u, stride, 5u);
+        for (i = 0u; i < PAYOFF_RANGE_COUNT; ++i)
+            investment[i] = (double)(i + 1u) / 8.0;
+
+        /* The first three rows share one legal deal to force win, two-way tie,
+         * and three-way tie cases at every supported private-card width. */
+        hero[0].card_mask = hero[1].card_mask = hero[2].card_mask =
+            interval_hand(0u, hand_size);
+        opponent_b[0].card_mask = opponent_b[1].card_mask =
+            opponent_b[2].card_mask = interval_hand(hand_size, hand_size);
+        opponent_c[0].card_mask = opponent_c[1].card_mask =
+            opponent_c[2].card_mask = interval_hand(2u * hand_size, hand_size);
+        hero[0].strength = 10;
+        hero[1].strength = 10;
+        hero[2].strength = 10;
+        opponent_b[0].strength = 8;
+        opponent_b[1].strength = 10;
+        opponent_b[2].strength = 10;
+        opponent_c[0].strength = 7;
+        opponent_c[1].strength = 7;
+        opponent_c[2].strength = 10;
+        payoff_oracle(hero, PAYOFF_RANGE_COUNT, investment,
+                      opponent_b, PAYOFF_RANGE_COUNT,
+                      opponent_c, PAYOFF_RANGE_COUNT, unavailable, pot,
+                      expected);
+        CHECK(expected[0].outright_win_mass > 0.0 &&
+                  expected[1].tie_mass > 0.0 &&
+                  expected[2].tie_mass > 0.0,
+              "%u-card payoff fixture lacks win/tie cases", hand_size);
+        status = pe_dsas_three_player_high_payoff(
+            &config, hero, PAYOFF_RANGE_COUNT, investment,
+            opponent_b, PAYOFF_RANGE_COUNT,
+            opponent_c, PAYOFF_RANGE_COUNT, pot, actual, NULL);
+        CHECK(status == 0,
+              "%u-card ranked payoff call failed: %d", hand_size, status);
+        if (status != 0)
+            continue;
+        for (i = 0u; i < PAYOFF_RANGE_COUNT; ++i)
+        {
+            const double tolerance = 1e-12;
+            CHECK(fabs(actual[i].compatible_mass -
+                       expected[i].compatible_mass) <=
+                      tolerance * (1.0 + fabs(expected[i].compatible_mass)),
+                  "%u-card hero %zu compatible mass differs", hand_size, i);
+            CHECK(fabs(actual[i].outright_win_mass -
+                       expected[i].outright_win_mass) <=
+                      tolerance * (1.0 + fabs(expected[i].outright_win_mass)),
+                  "%u-card hero %zu win mass differs", hand_size, i);
+            CHECK(fabs(actual[i].tie_mass - expected[i].tie_mass) <=
+                      tolerance * (1.0 + fabs(expected[i].tie_mass)),
+                  "%u-card hero %zu tie mass differs", hand_size, i);
+            CHECK(fabs(actual[i].gross_pot_share_mass -
+                       expected[i].gross_pot_share_mass) <=
+                      tolerance * (1.0 + fabs(expected[i].gross_pot_share_mass)),
+                  "%u-card hero %zu gross share differs", hand_size, i);
+            CHECK(fabs(actual[i].net_payoff_mass -
+                       expected[i].net_payoff_mass) <=
+                      tolerance * (1.0 +
+                          fabs(expected[i].gross_pot_share_mass) +
+                          fabs(expected[i].gross_pot_share_mass -
+                               expected[i].net_payoff_mass)),
+                  "%u-card hero %zu net payoff differs", hand_size, i);
+        }
+    }
+}
+
 int main(void)
 {
     unsigned hand_size;
@@ -459,6 +582,7 @@ int main(void)
     test_query_cap_refusal_preserves_output();
     test_ranked_payoff_against_triple_oracle();
     test_three_way_tie_split();
+    test_ranked_payoff_card_widths();
 
     if (failures != 0u)
     {
