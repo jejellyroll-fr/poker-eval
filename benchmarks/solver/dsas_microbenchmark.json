@@ -1,0 +1,43 @@
+{
+  "schema": "pe-dsas-payoff-benchmark/v1",
+  "issue": 358,
+  "purpose": "Compare rank-conditioned DSAS payoff accounting with a direct triple walk.",
+  "rank_grouping": "Builds emit rank_grouping_enabled in each CSV row. The option PE_DSAS_EXPERIMENTAL_RANK_GROUPING is OFF by default; enabling it sorts positive hero rows by strength and is only for experiments.",
+  "hand_sizes": [4, 5, 6],
+  "range_sizes_per_seat": [16, 32, 64, 128, 256],
+  "range_kinds": ["random_sparse", "dense_overlap"],
+  "repeats": 5,
+  "reported_timing": "Median process CPU seconds, including DSAS moment construction and rank-partition calls; excludes deterministic input generation. A least-squares log(time)-on-log(range size) exponent is emitted per range kind and hand size.",
+  "range_generation": {
+    "deck_cards": 52,
+    "random_sparse": {
+      "unique_hands_per_range": true,
+      "overlap_between_seats": true,
+      "weight_denominator": 89,
+      "weight": "((row_index * 37 + seat_seed modulo 89) modulo 89 + 1) / 89",
+      "rank_values": "mix64(card_mask xor fixed seat_seed) modulo 31",
+      "seat_seed": ["0xD5A5 + hand_size", "0xB00B + 3 * hand_size", "0xC0FFEE + 5 * hand_size"]
+    },
+    "dense_overlap": {
+      "unique_hands_per_range": true,
+      "same_ordered_support_for_all_seats": true,
+      "card_pool_size": "hand_size + 9; cards are the lowest card indices in the 52-card deck",
+      "enumeration": "Lexicographic k-combinations of the card pool",
+      "weight": "(row_index modulo 7 + 1) / 7",
+      "rank_values": "row_index modulo 5; deliberately creates many equal ranks and positive weights"
+    },
+    "investment_values": "((row_index * 11 + 7) modulo 23 + 1) / 8",
+    "pot": 3.25
+  },
+  "verification": {
+    "reference": "Direct O(H*B*C) enumeration with card blockers and the same five weighted payoff outputs.",
+    "max_scale_normalized_error": {
+      "random_sparse": 1e-12,
+      "dense_overlap": 5e-12
+    },
+    "error_scale": "1 + abs(reference field), except net payoff uses 1 + abs(gross share) + abs(invested cost)",
+    "memory_metric": "DSAS report peak moment-table bytes for one rank partition; excludes range and output arrays.",
+    "intermediate_metrics": ["subset_insertions", "common_subset_moments", "hero_subset_queries"]
+  },
+  "caps": "SIZE_MAX subset insertions and UINT64_MAX hero subset queries; practical allocation and elapsed time bound the run."
+}
