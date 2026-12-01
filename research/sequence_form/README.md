@@ -129,8 +129,8 @@ payoff on the original game tree and requires agreement with the LP game value.
 Behavior conversion checks flow error in realization-mass units before
 normalizing, so tiny positive parent reaches are not rejected due to amplified
 rounding. The research-only mutation suite checks valid Kuhn output and verifies
-that corrupted behavior probabilities, realization flow, sign-flipped or
-positively rescaled payoff exports are rejected:
+that corrupted chance-probability mass, behavior probabilities, realization
+flow, sign-flipped or positively rescaled payoff exports are rejected:
 
 ```sh
 research/sequence_form/run.sh --self-test
