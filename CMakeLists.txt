@@ -180,6 +180,12 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         )
     endif()
 
+    # MinGW's isfinite/isnan/isinf trip -Werror=float-conversion on doubles.
+    if(MINGW)
+        add_compile_options(
+            "SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/cmake/mingw_float_compat.h\"")
+    endif()
+
     # Release optimization flags
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
         add_compile_options(-O3 -DNDEBUG -fno-math-errno)

@@ -42,8 +42,20 @@ at least one legal positive-weight triple at every width, opponent-seat
 permutation, zero-weight heroes, and a case where the opponents collide and no
 legal triple exists. This validates compatible mass only.
 
-This module returns compatible mass only. It does not aggregate showdown
-ranks, wins, ties, fold masks, side pots, or terminal utility and is not wired
-into traversal. Independent win/tie and payoff accounting, measured
-crossover/memory behavior, and PLO4/5/6
-benchmarks remain required before payoff integration or any speedup claim.
+`pe_dsas_three_player_high_payoff` adds rank-conditioned high-only accounting
+on top of the same mass operator. For each hero it computes compatible deal
+mass, sole-win mass, mass where the hero ties for best, gross pot-share mass,
+and net payoff mass after subtracting the hero's committed investment. Opponent
+ranges are partitioned by rank into weaker and equal hands; four sparse-mass
+queries recover sole wins and two-way/three-way tie shares, alongside one
+compatible-mass query per hero. Its insertion
+and lookup caps are cumulative across hero hands and rank partitions. The
+operator does not include low hands, side pots, rake, or more than three
+players, and is not wired into traversal.
+
+`test_pe_dsas` now compares the rank-conditioned outputs against an independent
+direct triple oracle, including opponent collisions, ties, non-dyadic weights,
+seat permutation and transactional cap refusal. This establishes small-input
+correctness only. Measured crossover/memory behavior, PLO4/5/6 benchmarks and
+the proposed scaling advantage remain unverified before production integration
+or any speedup claim.

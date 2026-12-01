@@ -263,6 +263,193 @@ static void test_query_cap_refusal_preserves_output(void)
           "query-cap refusal must leave caller output untouched");
 }
 
+static void payoff_oracle(
+    const pe_dsas_ranked_weighted_hand_t *hero, size_t hero_count,
+    const double *investment,
+    const pe_dsas_ranked_weighted_hand_t *opponent_b, size_t b_count,
+    const pe_dsas_ranked_weighted_hand_t *opponent_c, size_t c_count,
+    uint64_t unavailable, double pot, pe_dsas_payoff_t *out)
+{
+    size_t h;
+    for (h = 0u; h < hero_count; ++h)
+    {
+        long double compatible = 0.0L;
+        long double wins = 0.0L;
+        long double ties = 0.0L;
+        long double gross = 0.0L;
+        size_t b;
+        for (b = 0u; b < b_count; ++b)
+        {
+            size_t c;
+            if ((hero[h].card_mask & opponent_b[b].card_mask) != 0u ||
+                (opponent_b[b].card_mask & unavailable) != 0u)
+                continue;
+            for (c = 0u; c < c_count; ++c)
+            {
+                long double weight;
+                int64_t best;
+                unsigned winners = 0u;
+                if ((hero[h].card_mask & opponent_c[c].card_mask) != 0u ||
+                    (opponent_b[b].card_mask & opponent_c[c].card_mask) != 0u ||
+                    (opponent_c[c].card_mask & unavailable) != 0u)
+                    continue;
+                weight = (long double)hero[h].weight *
+                         (long double)opponent_b[b].weight *
+                         (long double)opponent_c[c].weight;
+                compatible += weight;
+                best = hero[h].strength;
+                if (opponent_b[b].strength > best)
+                    best = opponent_b[b].strength;
+                if (opponent_c[c].strength > best)
+                    best = opponent_c[c].strength;
+                if (hero[h].strength != best)
+                    continue;
+                ++winners;
+                if (opponent_b[b].strength == best)
+                    ++winners;
+                if (opponent_c[c].strength == best)
+                    ++winners;
+                if (winners == 1u)
+                    wins += weight;
+                else
+                    ties += weight;
+                gross += weight * (long double)pot / (long double)winners;
+            }
+        }
+        out[h].compatible_mass = (double)compatible;
+        out[h].outright_win_mass = (double)wins;
+        out[h].tie_mass = (double)ties;
+        out[h].gross_pot_share_mass = (double)gross;
+        out[h].net_payoff_mass =
+            (double)(gross - (long double)investment[h] * compatible);
+    }
+}
+
+static void test_ranked_payoff_against_triple_oracle(void)
+{
+    const uint64_t unavailable = UINT64_C(1) << 51u;
+    const double pot = 3.25;
+    pe_dsas_ranked_weighted_hand_t hero[] = {
+        {UINT64_C(0x3), 1.0 / 3.0, 5},
+        {UINT64_C(0xC), 0.7, 7},
+        {UINT64_C(0x30), 0.9, 9},
+    };
+    pe_dsas_ranked_weighted_hand_t opponent_b[] = {
+        {UINT64_C(0xC0), 0.25, 4},
+        {UINT64_C(0x300), 0.5, 5},
+        {UINT64_C(0xC00), 0.75, 7},
+        {UINT64_C(0x3000), 1.0 / 17.0, 9},
+        {UINT64_C(0xC000), 0.0, 12},
+    };
+    pe_dsas_ranked_weighted_hand_t opponent_c[] = {
+        {UINT64_C(0x30000), 0.4, 3},
+        {UINT64_C(0xC0000), 0.6, 5},
+        {UINT64_C(0x300000), 0.8, 7},
+        {UINT64_C(0xC00000), 1.0 / 19.0, 9},
+        {UINT64_C(0x3000000), 0.2, 10},
+    };
+    const double investment[] = {0.5, 1.25, 2.0};
+    pe_dsas_mass_config_t config = config_for(2u, unavailable);
+    pe_dsas_payoff_t actual[3];
+    pe_dsas_payoff_t expected[3];
+    pe_dsas_payoff_t swapped[3];
+    pe_dsas_mass_report_t report = {0};
+    size_t h;
+    int status;
+
+    /* Make one opponent collision explicit while preserving hand size. */
+    opponent_c[4].card_mask = UINT64_C(0xC00);
+    payoff_oracle(hero, 3u, investment, opponent_b, 5u, opponent_c, 5u,
+                  unavailable, pot, expected);
+    CHECK(expected[0].outright_win_mass > 0.0 &&
+              expected[0].tie_mass > 0.0,
+          "payoff fixture must exercise both sole wins and ties");
+    status = pe_dsas_three_player_high_payoff(
+        &config, hero, 3u, investment, opponent_b, 5u, opponent_c, 5u,
+        pot, actual, &report);
+    CHECK(status == 0, "DSAS ranked payoff call failed");
+    if (status != 0)
+        return;
+    CHECK(report.subset_insertions > 0u && report.hero_subset_queries > 0u,
+          "ranked payoff report omitted cumulative work");
+    for (h = 0u; h < 3u; ++h)
+    {
+        const double tolerance = 1e-12;
+        CHECK(fabs(actual[h].compatible_mass - expected[h].compatible_mass) <=
+                  tolerance * (1.0 + fabs(expected[h].compatible_mass)),
+              "hero %zu compatible mass differs from triple oracle", h);
+        CHECK(fabs(actual[h].outright_win_mass -
+                   expected[h].outright_win_mass) <=
+                  tolerance * (1.0 + fabs(expected[h].outright_win_mass)),
+              "hero %zu win mass differs from triple oracle", h);
+        CHECK(fabs(actual[h].tie_mass - expected[h].tie_mass) <=
+                  tolerance * (1.0 + fabs(expected[h].tie_mass)),
+              "hero %zu tie mass differs from triple oracle", h);
+        CHECK(fabs(actual[h].gross_pot_share_mass -
+                   expected[h].gross_pot_share_mass) <=
+                  tolerance * (1.0 + fabs(expected[h].gross_pot_share_mass)),
+              "hero %zu gross pot share differs from triple oracle", h);
+        CHECK(fabs(actual[h].net_payoff_mass -
+                   expected[h].net_payoff_mass) <=
+                  tolerance * (1.0 + fabs(expected[h].net_payoff_mass)),
+              "hero %zu net payoff differs from triple oracle", h);
+        CHECK(actual[h].gross_pot_share_mass <=
+                  pot * actual[h].compatible_mass + tolerance,
+              "hero %zu gross share exceeds the compatible pot mass", h);
+    }
+    status = pe_dsas_three_player_high_payoff(
+        &config, hero, 3u, investment, opponent_c, 5u, opponent_b, 5u,
+        pot, swapped, NULL);
+    CHECK(status == 0, "seat-swapped DSAS ranked payoff call failed");
+    if (status == 0)
+        for (h = 0u; h < 3u; ++h)
+            CHECK(fabs(swapped[h].net_payoff_mass -
+                       actual[h].net_payoff_mass) <=
+                      1e-12 * (1.0 + fabs(actual[h].net_payoff_mass)),
+                  "seat swap changed hero %zu payoff", h);
+
+    config.max_subset_insertions = 1u;
+    actual[0].net_payoff_mass = 42.0;
+    report.subset_insertions = 123u;
+    status = pe_dsas_three_player_high_payoff(
+        &config, hero, 3u, investment, opponent_b, 5u, opponent_c, 5u,
+        pot, actual, &report);
+    CHECK(status != 0, "ranked payoff should refuse the insertion cap");
+    CHECK(actual[0].net_payoff_mass == 42.0 &&
+              report.subset_insertions == 123u,
+          "cap refusal must leave payoff and report untouched");
+}
+
+static void test_three_way_tie_split(void)
+{
+    const pe_dsas_mass_config_t config = config_for(2u, 0u);
+    const pe_dsas_ranked_weighted_hand_t hero[] = {
+        {UINT64_C(0x3), 0.5, 100},
+    };
+    const pe_dsas_ranked_weighted_hand_t opponent_b[] = {
+        {UINT64_C(0xC), 0.7, 100},
+    };
+    const pe_dsas_ranked_weighted_hand_t opponent_c[] = {
+        {UINT64_C(0x30), 0.9, 100},
+    };
+    const double investment[] = {0.25};
+    pe_dsas_payoff_t result;
+
+    CHECK(pe_dsas_three_player_high_payoff(
+              &config, hero, 1u, investment, opponent_b, 1u,
+              opponent_c, 1u, 3.0, &result, NULL) == 0,
+          "three-way tie fixture failed");
+    CHECK(fabs(result.compatible_mass - 0.315) <= 1e-14,
+          "three-way tie compatible mass is incorrect");
+    CHECK(fabs(result.outright_win_mass) <= 1e-14 &&
+              fabs(result.tie_mass - 0.315) <= 1e-14,
+          "three-way tie was not classified as a tie");
+    CHECK(fabs(result.gross_pot_share_mass - 0.315) <= 1e-14,
+          "three-way tie did not award exactly one third of the pot mass");
+    CHECK(fabs(result.net_payoff_mass - 0.23625) <= 1e-14,
+          "three-way tie net payoff is incorrect");
+}
+
 int main(void)
 {
     unsigned hand_size;
@@ -270,6 +457,8 @@ int main(void)
         compare_fixture(hand_size);
     test_opponents_colliding_have_zero_mass();
     test_query_cap_refusal_preserves_output();
+    test_ranked_payoff_against_triple_oracle();
+    test_three_way_tie_split();
 
     if (failures != 0u)
     {

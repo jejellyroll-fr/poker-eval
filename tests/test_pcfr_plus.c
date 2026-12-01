@@ -6,9 +6,35 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 static int failures;
+
+/* Create an empty file for the checkpoint round trip. */
+static int make_checkpoint_path(char *buffer, size_t len)
+{
+#ifdef _WIN32
+    char tmp_dir[MAX_PATH];
+    DWORD dir_len = GetTempPathA((DWORD)sizeof(tmp_dir), tmp_dir);
+    if (len < MAX_PATH || dir_len == 0 || dir_len >= sizeof(tmp_dir))
+        return -1;
+    return GetTempFileNameA(tmp_dir, "pcf", 0, buffer) != 0 ? 0 : -1;
+#else
+    int written = snprintf(buffer, len, "/tmp/pe-pcfr-plus-XXXXXX");
+    int fd;
+    if (written < 0 || (size_t)written >= len)
+        return -1;
+    fd = mkstemp(buffer);
+    if (fd < 0)
+        return -1;
+    close(fd);
+    return 0;
+#endif
+}
 
 #define CHECK(condition, message) \
     do { if (!(condition)) { fprintf(stderr, "%s\n", message); ++failures; } } while (0)
@@ -326,13 +352,12 @@ int main(void)
                     void *restored_storage = NULL;
                     pe_infoset_id_t restored_id;
                     uint64_t restored_iteration = 0u;
-                    char path[] = "/tmp/pe-pcfr-plus-XXXXXX";
-                    int fd = mkstemp(path);
+                    char path[512];
+                    int created = make_checkpoint_path(path, sizeof(path)) == 0;
                     solver_config.algorithm.preset = PE_PRESET_PCFR_PLUS;
-                    CHECK(fd >= 0, "could not create PCFR+ checkpoint path");
-                    if (fd >= 0)
+                    CHECK(created, "could not create PCFR+ checkpoint path");
+                    if (created)
                     {
-                        close(fd);
                         target.path = path;
                         target.game_hash = 11u;
                         target.tree_hash = 22u;
@@ -368,7 +393,7 @@ int main(void)
                                   "checkpoint must preserve PCFR+ prediction and policy state");
                             storage_ops->destroy(restored_storage);
                         }
-                        unlink(path);
+                        remove(path);
                     }
                 }
             }

@@ -401,3 +401,272 @@ cleanup:
     map_destroy(&c_moments);
     return result;
 }
+
+static int report_add_u64(uint64_t *total, uint64_t value)
+{
+    if (*total > UINT64_MAX - value)
+        return -1;
+    *total += value;
+    return 0;
+}
+
+static int accumulate_mass_call(const pe_dsas_mass_config_t *config,
+                                const pe_dsas_weighted_hand_t *hero,
+                                const pe_dsas_weighted_hand_t *opponent_b,
+                                size_t opponent_b_count,
+                                const pe_dsas_weighted_hand_t *opponent_c,
+                                size_t opponent_c_count, double *out_mass,
+                                pe_dsas_mass_report_t *aggregate)
+{
+    pe_dsas_mass_config_t remaining = *config;
+    pe_dsas_mass_report_t current = {0};
+    if (hero->weight <= 0.0 || opponent_b_count == 0u ||
+        opponent_c_count == 0u)
+    {
+        *out_mass = 0.0;
+        return 0;
+    }
+    if (aggregate->subset_insertions >= config->max_subset_insertions ||
+        aggregate->hero_subset_queries >= config->max_hero_subset_queries)
+        return -1;
+    remaining.max_subset_insertions =
+        config->max_subset_insertions -
+        (size_t)aggregate->subset_insertions;
+    remaining.max_hero_subset_queries =
+        config->max_hero_subset_queries - aggregate->hero_subset_queries;
+    if (pe_dsas_three_player_compatible_mass(
+            &remaining, hero, 1u, opponent_b, opponent_b_count,
+            opponent_c, opponent_c_count, out_mass, &current) != 0)
+        return -1;
+    if (report_add_u64(&aggregate->subset_insertions,
+                       current.subset_insertions) != 0 ||
+        report_add_u64(&aggregate->common_subset_moments,
+                       current.common_subset_moments) != 0 ||
+        report_add_u64(&aggregate->hero_subset_queries,
+                       current.hero_subset_queries) != 0)
+        return -1;
+    if (current.moment_table_bytes > aggregate->moment_table_bytes)
+        aggregate->moment_table_bytes = current.moment_table_bytes;
+    return 0;
+}
+
+static size_t filter_rank_range(
+    const pe_dsas_ranked_weighted_hand_t *input, size_t count,
+    int64_t hero_strength, int relation,
+    pe_dsas_weighted_hand_t *output)
+{
+    size_t i;
+    size_t written = 0u;
+    for (i = 0u; i < count; ++i)
+    {
+        int matches = relation < 0
+            ? input[i].strength < hero_strength
+            : input[i].strength == hero_strength;
+        if (matches)
+        {
+            output[written].card_mask = input[i].card_mask;
+            output[written].weight = input[i].weight;
+            ++written;
+        }
+    }
+    return written;
+}
+
+static int ranked_ranges_valid(
+    const pe_dsas_ranked_weighted_hand_t *hero_range, size_t hero_count,
+    const pe_dsas_ranked_weighted_hand_t *opponent_b_range,
+    size_t opponent_b_count,
+    const pe_dsas_ranked_weighted_hand_t *opponent_c_range,
+    size_t opponent_c_count)
+{
+    size_t i;
+    for (i = 0u; i < hero_count; ++i)
+        if (!isfinite(hero_range[i].weight) || hero_range[i].weight < 0.0)
+            return 0;
+    for (i = 0u; i < opponent_b_count; ++i)
+        if (!isfinite(opponent_b_range[i].weight) ||
+            opponent_b_range[i].weight < 0.0)
+            return 0;
+    for (i = 0u; i < opponent_c_count; ++i)
+        if (!isfinite(opponent_c_range[i].weight) ||
+            opponent_c_range[i].weight < 0.0)
+            return 0;
+    return 1;
+}
+
+int pe_dsas_three_player_high_payoff(
+    const pe_dsas_mass_config_t *config,
+    const pe_dsas_ranked_weighted_hand_t *hero_range, size_t hero_count,
+    const double *hero_investment,
+    const pe_dsas_ranked_weighted_hand_t *opponent_b_range,
+    size_t opponent_b_count,
+    const pe_dsas_ranked_weighted_hand_t *opponent_c_range,
+    size_t opponent_c_count, double pot,
+    pe_dsas_payoff_t *out_payoffs,
+    pe_dsas_mass_report_t *out_report)
+{
+    pe_dsas_weighted_hand_t *hero = NULL;
+    pe_dsas_weighted_hand_t *b_all = NULL;
+    pe_dsas_weighted_hand_t *c_all = NULL;
+    pe_dsas_weighted_hand_t *b_less = NULL;
+    pe_dsas_weighted_hand_t *b_equal = NULL;
+    pe_dsas_weighted_hand_t *c_less = NULL;
+    pe_dsas_weighted_hand_t *c_equal = NULL;
+    pe_dsas_payoff_t *temporary = NULL;
+    pe_dsas_mass_report_t report = {0};
+    size_t i;
+    int result = -1;
+
+    if (!config || config->private_cards_per_hand < 2u ||
+        config->private_cards_per_hand > 6u ||
+        (config->unavailable_cards & ~PE_DSAS_CARD_MASK) != 0u ||
+        config->max_subset_insertions == 0u ||
+        !isfinite(pot) || pot < 0.0 ||
+        (hero_count != 0u && (!hero_range || !hero_investment ||
+                              !out_payoffs)) ||
+        (opponent_b_count != 0u && !opponent_b_range) ||
+        (opponent_c_count != 0u && !opponent_c_range) ||
+        !ranked_ranges_valid(hero_range, hero_count,
+                             opponent_b_range, opponent_b_count,
+                             opponent_c_range, opponent_c_count))
+        return -1;
+    for (i = 0u; i < hero_count; ++i)
+        if (!isfinite(hero_investment[i]) || hero_investment[i] < 0.0)
+            return -1;
+
+    if (hero_count > SIZE_MAX / sizeof(*temporary) ||
+        opponent_b_count > SIZE_MAX / sizeof(*b_all) ||
+        opponent_c_count > SIZE_MAX / sizeof(*c_all))
+        return -1;
+    if (hero_count != 0u)
+    {
+        temporary = (pe_dsas_payoff_t *)calloc(hero_count, sizeof(*temporary));
+        hero = (pe_dsas_weighted_hand_t *)malloc(sizeof(*hero));
+        b_less = opponent_b_count
+            ? (pe_dsas_weighted_hand_t *)malloc(opponent_b_count * sizeof(*b_less))
+            : NULL;
+        b_equal = opponent_b_count
+            ? (pe_dsas_weighted_hand_t *)malloc(opponent_b_count * sizeof(*b_equal))
+            : NULL;
+        c_less = opponent_c_count
+            ? (pe_dsas_weighted_hand_t *)malloc(opponent_c_count * sizeof(*c_less))
+            : NULL;
+        c_equal = opponent_c_count
+            ? (pe_dsas_weighted_hand_t *)malloc(opponent_c_count * sizeof(*c_equal))
+            : NULL;
+        if (!temporary || !hero || (opponent_b_count &&
+            (!b_less || !b_equal)) || (opponent_c_count &&
+            (!c_less || !c_equal)))
+            goto cleanup;
+    }
+    if (opponent_b_count)
+    {
+        b_all = (pe_dsas_weighted_hand_t *)malloc(
+            opponent_b_count * sizeof(*b_all));
+        if (!b_all)
+            goto cleanup;
+    }
+    if (opponent_c_count)
+    {
+        c_all = (pe_dsas_weighted_hand_t *)malloc(
+            opponent_c_count * sizeof(*c_all));
+        if (!c_all)
+            goto cleanup;
+    }
+    for (i = 0u; i < opponent_b_count; ++i)
+    {
+        b_all[i].card_mask = opponent_b_range[i].card_mask;
+        b_all[i].weight = opponent_b_range[i].weight;
+    }
+    for (i = 0u; i < opponent_c_count; ++i)
+    {
+        c_all[i].card_mask = opponent_c_range[i].card_mask;
+        c_all[i].weight = opponent_c_range[i].weight;
+    }
+    if (validate_range(b_all, opponent_b_count,
+                       config->private_cards_per_hand,
+                       config->unavailable_cards) != 0 ||
+        validate_range(c_all, opponent_c_count,
+                       config->private_cards_per_hand,
+                       config->unavailable_cards) != 0)
+        goto cleanup;
+    for (i = 0u; i < hero_count; ++i)
+    {
+        pe_dsas_weighted_hand_t hero_row;
+        size_t b_less_count;
+        size_t b_equal_count;
+        size_t c_less_count;
+        size_t c_equal_count;
+        double compatible;
+        double win;
+        double tie_b;
+        double tie_c;
+        double tie_both;
+        long double tie_mass;
+        long double share_mass;
+        long double gross;
+        long double net;
+        hero_row.card_mask = hero_range[i].card_mask;
+        hero_row.weight = hero_range[i].weight;
+        if (validate_range(&hero_row, 1u, config->private_cards_per_hand,
+                           config->unavailable_cards) != 0)
+            goto cleanup;
+        if (!(hero_row.weight > 0.0))
+            continue;
+        hero[0] = hero_row;
+        b_less_count = filter_rank_range(opponent_b_range, opponent_b_count,
+                                         hero_range[i].strength, -1, b_less);
+        b_equal_count = filter_rank_range(opponent_b_range, opponent_b_count,
+                                          hero_range[i].strength, 0, b_equal);
+        c_less_count = filter_rank_range(opponent_c_range, opponent_c_count,
+                                         hero_range[i].strength, -1, c_less);
+        c_equal_count = filter_rank_range(opponent_c_range, opponent_c_count,
+                                          hero_range[i].strength, 0, c_equal);
+        if (accumulate_mass_call(config, hero, b_all, opponent_b_count,
+                                 c_all, opponent_c_count, &compatible,
+                                 &report) != 0 ||
+            accumulate_mass_call(config, hero, b_less, b_less_count,
+                                 c_less, c_less_count, &win, &report) != 0 ||
+            accumulate_mass_call(config, hero, b_equal, b_equal_count,
+                                 c_less, c_less_count, &tie_b, &report) != 0 ||
+            accumulate_mass_call(config, hero, b_less, b_less_count,
+                                 c_equal, c_equal_count, &tie_c, &report) != 0 ||
+            accumulate_mass_call(config, hero, b_equal, b_equal_count,
+                                 c_equal, c_equal_count, &tie_both, &report) != 0)
+            goto cleanup;
+        tie_mass = (long double)tie_b + (long double)tie_c +
+                   (long double)tie_both;
+        share_mass = (long double)win +
+                     0.5L * ((long double)tie_b + (long double)tie_c) +
+                     (long double)tie_both / 3.0L;
+        gross = (long double)pot * share_mass;
+        net = gross - (long double)hero_investment[i] *
+                       (long double)compatible;
+        if (!isfinite(tie_mass) || !isfinite(share_mass) ||
+            !isfinite(gross) || !isfinite(net) ||
+            tie_mass > (long double)DBL_MAX ||
+            gross > (long double)DBL_MAX || fabsl(net) > (long double)DBL_MAX)
+            goto cleanup;
+        temporary[i].compatible_mass = compatible;
+        temporary[i].outright_win_mass = win;
+        temporary[i].tie_mass = (double)tie_mass;
+        temporary[i].gross_pot_share_mass = (double)gross;
+        temporary[i].net_payoff_mass = (double)net;
+    }
+    for (i = 0u; i < hero_count; ++i)
+        out_payoffs[i] = temporary[i];
+    if (out_report)
+        *out_report = report;
+    result = 0;
+
+cleanup:
+    free(hero);
+    free(b_all);
+    free(c_all);
+    free(b_less);
+    free(b_equal);
+    free(c_less);
+    free(c_equal);
+    free(temporary);
+    return result;
+}
