@@ -1,0 +1,294 @@
+/*
+ * Compare identity and lossless suit abstraction on one deterministic PLO4
+ * river range fixture.  Quality is measured by the independent original-game
+ * best-response certificate; memory includes both the trained model and the
+ * dense bucket-policy table.  This is diagnostic tooling, not a solver path.
+ */
+
+#include <poker_eval/core/eval_context.h>
+#include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
+#include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <poker_eval/solver/pe_abstraction.h>
+#include <poker_eval/solver/pe_best_response.h>
+#include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_omaha_deals.h>
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define RANGE_COMBOS 32u
+#define STRATEGY_ACTIONS PE_PLO4_CERT_ACTION_COUNT
+
+static int checked_size_multiply(size_t left, size_t right, size_t *product)
+{
+    if (product == NULL || (left != 0u && right > SIZE_MAX / left))
+        return -1;
+    *product = left * right;
+    return 0;
+}
+
+static uint32_t next_random(uint32_t *state)
+{
+    uint32_t value = *state;
+    value ^= value << 13;
+    value ^= value >> 17;
+    value ^= value << 5;
+    *state = value;
+    return value;
+}
+
+static mask_t card(int rank, int suit)
+{
+    return mask_set(MASK_EMPTY, MODERN_MAKE_CARD(rank, suit));
+}
+
+static int contains_combo(const pe_omaha_combo_t *combos, size_t count,
+                          mask_t cards)
+{
+    size_t index;
+    for (index = 0u; index < count; ++index)
+        if (combos[index].cards == cards)
+            return 1;
+    return 0;
+}
+
+static mask_t swap_diamond_heart(mask_t cards)
+{
+    mask_t result = MASK_EMPTY;
+    unsigned int index;
+    for (index = 0u; index < MODERN_DECK_SIZE; ++index)
+    {
+        unsigned int suit = index / 13u;
+        unsigned int rank = index % 13u;
+        unsigned int mapped_suit = suit == 1u ? 2u : (suit == 2u ? 1u : suit);
+        if ((cards & ((mask_t)1u << index)) != 0u)
+            result |= (mask_t)1u << (mapped_suit * 13u + rank);
+    }
+    return result;
+}
+
+static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
+{
+    size_t count = 0u;
+    uint32_t state = seed;
+    while (count < RANGE_COMBOS)
+    {
+        mask_t hand = MASK_EMPTY;
+        unsigned int cards = 0u;
+        mask_t suit_equivalent;
+        while (cards < 4u)
+        {
+            unsigned int rank = next_random(&state) % 13u;
+            unsigned int suit = 1u + next_random(&state) % 2u;
+            mask_t candidate = (mask_t)1u << (suit * 13u + rank);
+            if ((hand & candidate) == 0u)
+            {
+                hand |= candidate;
+                ++cards;
+            }
+        }
+        suit_equivalent = swap_diamond_heart(hand);
+        if (suit_equivalent != hand &&
+            !contains_combo(combos, count, hand) &&
+            !contains_combo(combos, count, suit_equivalent))
+        {
+            combos[count].cards = hand;
+            combos[count].weight = 0.5 + (double)(count % 7u) / 8.0;
+            combos[count + 1u].cards = suit_equivalent;
+            combos[count + 1u].weight = 0.5 +
+                (double)((count + 1u) % 7u) / 8.0;
+            count += 2u;
+        }
+    }
+    return 0;
+}
+
+static double reference_action_probability(mask_t hand, size_t infoset)
+{
+    uint64_t value = (uint64_t)hand ^ (0x9e3779b97f4a7c15ULL *
+                                      (uint64_t)(infoset + 1u));
+    value ^= value >> 30;
+    value *= 0xbf58476d1ce4e5b9ULL;
+    value ^= value >> 27;
+    value *= 0x94d049bb133111ebULL;
+    value ^= value >> 31;
+    return (value & 1u) == 0u ? 0.15 : 0.85;
+}
+
+static int evaluate_policy(const EvalContext *ctx,
+                           const pe_abstraction_ops_t *ops,
+                           pe_abstraction_policy_id_t policy_id,
+                           const char *policy_name,
+                           mask_t board,
+                           pe_omaha_range_t ranges[2],
+                           const mask_t *training_hands,
+                           size_t training_hand_count)
+{
+    pe_abstraction_model_t *model = NULL;
+    pe_abstraction_model_info_t info;
+    pe_plo4_cert_spec_t spec;
+    pe_best_response_vector_config_t br_config =
+        pe_best_response_vector_config_default();
+    pe_plo4_cert_result_t result;
+    double *strategy = NULL;
+    double *probability_sums = NULL;
+    uint32_t *row_samples = NULL;
+    size_t row_count;
+    size_t strategy_count;
+    size_t strategy_bytes;
+    size_t auxiliary_bytes;
+    size_t sample_bytes;
+    size_t row;
+    int status = 1;
+
+    if (pe_abstraction_train_with_policy(
+            &model, ctx, board, training_hands, training_hand_count, NULL,
+            policy_id) != 0 || model == NULL ||
+        pe_abstraction_model_info(model, &info) != 0 ||
+        info.bucket_count == 0u ||
+        checked_size_multiply((size_t)info.bucket_count,
+                              PE_PLO4_CERT_INFOSET_COUNT, &row_count) != 0)
+        goto cleanup;
+    if (checked_size_multiply(row_count, STRATEGY_ACTIONS,
+                              &strategy_count) != 0 ||
+        checked_size_multiply(strategy_count, sizeof(*strategy),
+                              &strategy_bytes) != 0 ||
+        checked_size_multiply(row_count, sizeof(*probability_sums),
+                              &auxiliary_bytes) != 0 ||
+        checked_size_multiply(row_count, sizeof(*row_samples),
+                              &sample_bytes) != 0)
+        goto cleanup;
+    strategy = (double *)malloc(strategy_bytes);
+    probability_sums = (double *)malloc(auxiliary_bytes);
+    row_samples = (uint32_t *)malloc(sample_bytes);
+    if (strategy == NULL || probability_sums == NULL || row_samples == NULL)
+        goto cleanup;
+    memset(probability_sums, 0, auxiliary_bytes);
+    memset(row_samples, 0, sample_bytes);
+
+    /* Begin with the same deterministic per-hand reference policy for both
+       models. If a policy merges hands, average their reference probabilities
+       into the shared bucket row, making the quality comparison attributable
+       to that mapping rather than bucket-number ordering. */
+    for (row = 0u; row < training_hand_count; ++row)
+    {
+        size_t infoset;
+        int bucket = ops->bucket_of(model, ctx, training_hands[row], board,
+                                    CFR_STREET_RIVER);
+        if (bucket < 0 || (uint32_t)bucket >= info.bucket_count)
+            goto cleanup;
+        for (infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+        {
+            size_t strategy_row = infoset * info.bucket_count +
+                                  (uint32_t)bucket;
+            probability_sums[strategy_row] +=
+                reference_action_probability(training_hands[row], infoset);
+            ++row_samples[strategy_row];
+        }
+    }
+    for (row = 0u; row < row_count; ++row)
+    {
+        double action_one;
+        if (row_samples[row] == 0u)
+            goto cleanup;
+        action_one = probability_sums[row] / (double)row_samples[row];
+        strategy[row * STRATEGY_ACTIONS] = 1.0 - action_one;
+        strategy[row * STRATEGY_ACTIONS + 1u] = action_one;
+    }
+
+    memset(&spec, 0, sizeof(spec));
+    spec.board = board;
+    spec.ranges = ranges;
+    spec.pot = 100.0;
+    spec.invested[0] = 50.0;
+    spec.invested[1] = 50.0;
+    spec.stacks[0] = 100.0;
+    spec.stacks[1] = 100.0;
+    spec.bet_size = 50.0;
+    spec.big_blind = 2.0;
+
+    if (pe_abstraction_plo4_river_certify(
+            ctx, model, &spec, strategy, NULL, &br_config, &result) !=
+            PE_SOLVER_OK || result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED)
+        goto cleanup;
+
+    printf("{\"policy\":\"%s\",\"range_combos_per_player\":%u,"
+           "\"bucket_count\":%u,\"model_resident_bytes\":%llu,"
+           "\"model_serialized_bytes\":%llu,\"policy_table_bytes\":%llu,"
+           "\"total_abstraction_bytes\":%llu,"
+           "\"preprocessing_nanoseconds\":%llu,"
+           "\"original_exploitability_chips_per_hand\":%.17g,"
+           "\"original_exploitability_pct_pot\":%.17g,"
+           "\"abstract_exploitability_chips_per_hand\":%.17g,"
+           "\"joint_mass\":%.17g}\n",
+           policy_name, (unsigned int)RANGE_COMBOS, info.bucket_count,
+           (unsigned long long)info.resident_model_bytes,
+           (unsigned long long)info.serialized_model_bytes,
+           (unsigned long long)strategy_bytes,
+           (unsigned long long)(info.resident_model_bytes +
+                                strategy_bytes),
+           (unsigned long long)info.preprocessing_nanoseconds,
+           result.exploitability, result.exploitability_pct_of_pot,
+           result.abstract_exploitability, result.joint_mass);
+    status = 0;
+
+cleanup:
+    free(strategy);
+    free(probability_sums);
+    free(row_samples);
+    if (model != NULL)
+        ops->destroy(model);
+    return status;
+}
+
+int main(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig eval_config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&eval_config);
+    pe_omaha_combo_t combos[2][RANGE_COMBOS];
+    pe_omaha_range_t ranges[2];
+    mask_t training_hands[2u * RANGE_COMBOS];
+    mask_t board = MASK_EMPTY;
+    size_t index;
+    int result = 1;
+
+    if (ops == NULL || ctx == NULL)
+        goto cleanup;
+    board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
+            card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
+            card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
+            card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
+            card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    fill_range(combos[0], 0x349a2026u);
+    fill_range(combos[1], 0x349b2026u);
+    ranges[0].combos = combos[0];
+    ranges[0].count = RANGE_COMBOS;
+    ranges[1].combos = combos[1];
+    ranges[1].count = RANGE_COMBOS;
+    for (index = 0u; index < RANGE_COMBOS; ++index)
+    {
+        training_hands[index] = combos[0][index].cards;
+        training_hands[RANGE_COMBOS + index] = combos[1][index].cards;
+    }
+
+    puts("{\"schema\":\"pe-abstraction-policy-tradeoff/v1\","
+         "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+         "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+         "\"quality\":\"exact original-game best-response exploitability\"}");
+    if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_NONE,
+                        "none_identity", board, ranges, training_hands,
+                        2u * RANGE_COMBOS) != 0 ||
+        evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
+                        "lossless_suit", board, ranges, training_hands,
+                        2u * RANGE_COMBOS) != 0)
+        goto cleanup;
+    result = 0;
+
+cleanup:
+    eval_context_destroy(ctx);
+    return result;
+}

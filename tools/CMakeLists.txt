@@ -51,6 +51,13 @@ add_executable(pe-plo4-certify pe_plo4_certify.c)
 target_include_directories(pe-plo4-certify PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-plo4-certify PRIVATE poker_eval_modular m)
 
+# Deterministic quality/memory comparison for the versioned abstraction port.
+add_executable(pe-abstraction-policy-tradeoff pe_abstraction_policy_tradeoff.c)
+target_include_directories(pe-abstraction-policy-tradeoff PRIVATE
+    ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-abstraction-policy-tradeoff PRIVATE
+    poker_eval_modular m)
+
 add_executable(pe-plo4-lane-a pe_plo4_lane_a.c)
 target_include_directories(pe-plo4-lane-a PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-plo4-lane-a PRIVATE poker_eval_modular m)

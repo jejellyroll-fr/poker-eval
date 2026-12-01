@@ -400,6 +400,34 @@ are explicitly machine-specific evidence, not a CI speed gate.
 The checked-in `benchmarks/baseline/pe_plo4_river.json` is one such
 machine-specific artifact, alongside the other `benchmarks/baseline/` reports.
 
+### PLO4 abstraction quality/memory comparison (issue #349)
+
+`tools/pe_abstraction_policy_tradeoff.c` compares the existing identity and
+lossless-suit policies through the versioned abstraction port. It uses fixed
+seed weighted ranges of 32 combos per seat on a PLO4 river, and reports model
+resident/serialized bytes, dense policy-table bytes, preprocessing time, and
+exploitability from the exact original-game best-response certificate. The
+abstract-response value is reported separately from the original-game value;
+the two are not interchangeable. This bounded fixture measures the tradeoff
+for its declared ranges and is not evidence for full-range PLO scalability.
+
+```bash
+cmake --build build --target pe-abstraction-policy-tradeoff --parallel
+build/tools/pe-abstraction-policy-tradeoff
+```
+
+The output is newline-delimited JSON using
+`pe-abstraction-policy-tradeoff/v1`. Seeds, ranges, and strategy construction
+are fixed so mapping and quality fields are reproducible; timings remain
+machine-specific measurements. The checked-in
+`benchmarks/baseline/pe_abstraction_policy_tradeoff_macos_arm64.json` records
+one Apple Silicon run: lossless suit mapping reduced buckets from 64 to 32,
+policy-table bytes from 4,096 to 2,048, and combined model/table bytes from
+5,000 to 2,824. Its certified original-game exploitability was 18.197 versus
+18.052 chips per hand for identity. This is a result for the fixed fixture and
+reference policy only; it does not establish a general quality or runtime
+advantage, and does not satisfy full-range PLO memory/scaling evidence.
+
 The allocation figure is a **net heap delta measured across the timed repetitions
 and reported per evaluation** (blocks on macOS, bytes on glibc), so it does not
 move when `--repetitions` changes. It is not a count of allocation calls, and
