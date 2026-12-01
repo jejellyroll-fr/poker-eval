@@ -80,7 +80,7 @@ def omaha_high_rank(hole_cards, board_cards):
 def enumerate_weighted_plo_showdowns(board_cards, weighted_ranges):
     """Enumerate legal weighted PLO4/5/6 river or turn outcomes independently.
 
-    Range weights are multiplied only after blocker exclusion. On a turn board,
+    Compatible range weights are combined and normalized in log space. On a turn board,
     each remaining river is conditionally uniform for each compatible private
     hand pair. The returned probabilities sum to one.
     """
@@ -116,12 +116,17 @@ def enumerate_weighted_plo_showdowns(board_cards, weighted_ranges):
                 raise ValueError("weighted range contains a duplicate hand")
             seen.add(canonical)
             weight = entry.get("weight")
-            if (isinstance(weight, bool) or not isinstance(weight, (int, float))
-                    or not math.isfinite(weight) or weight < 0.0):
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+                raise ValueError("hand weights must be finite and nonnegative")
+            try:
+                weight = float(weight)
+            except OverflowError as error:
+                raise ValueError("hand weights must be finite and nonnegative") from error
+            if not math.isfinite(weight) or weight < 0.0:
                 raise ValueError("hand weights must be finite and nonnegative")
             if set(hand).intersection(board):
                 raise ValueError("a private hand cannot contain a board card")
-            player_hands.append((hand, float(weight)))
+            player_hands.append((hand, weight))
         if not any(weight > 0.0 for _, weight in player_hands):
             raise ValueError("each weighted range must contain positive mass")
         parsed.append(player_hands)
@@ -133,16 +138,27 @@ def enumerate_weighted_plo_showdowns(board_cards, weighted_ranges):
                 continue
             if set(hand0).intersection(hand1):
                 continue
-            compatible.append((hand0, hand1, weight0 * weight1))
-    total_pair_weight = sum(weight for _, _, weight in compatible)
-    if not math.isfinite(total_pair_weight) or total_pair_weight <= 0.0:
+            compatible.append((hand0, hand1, math.log(weight0) + math.log(weight1)))
+    if not compatible:
         raise ValueError("weighted ranges have no compatible positive-mass hand pair")
+    # Normalize in log space so finite positive inputs cannot overflow or
+    # underflow merely because the unnormalized range products are extreme.
+    max_log_weight = max(log_weight for _, _, log_weight in compatible)
+    scaled_pair_weights = [math.exp(log_weight - max_log_weight)
+                           for _, _, log_weight in compatible]
+    total_scaled_weight = math.fsum(scaled_pair_weights)
+    if not math.isfinite(total_scaled_weight) or total_scaled_weight <= 0.0:
+        raise ValueError("weighted ranges have no compatible positive-mass hand pair")
+    compatible = [
+        (hand0, hand1, scaled_weight / total_scaled_weight)
+        for (hand0, hand1, _), scaled_weight in zip(compatible, scaled_pair_weights)
+    ]
 
     outcomes = []
-    for hand0, hand1, pair_weight in compatible:
+    for hand0, hand1, pair_probability in compatible:
         dead = set(board + hand0 + hand1)
         rivers = tuple(card for card in DECK if card not in dead) if len(board) == 4 else (None,)
-        deal_probability = pair_weight / total_pair_weight / len(rivers)
+        deal_probability = pair_probability / len(rivers)
         for river in rivers:
             final_board = board + (() if river is None else (river,))
             rank0 = omaha_high_rank(hand0, final_board)

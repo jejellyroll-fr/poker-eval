@@ -80,6 +80,20 @@ class OmahaHighReferenceTests(unittest.TestCase):
                 [{"cards": ["As", "Ad", "Kc", "Qc"], "weight": 1.0}],
             ])
 
+    def test_extreme_finite_weights_normalize_without_overflow_or_underflow(self):
+        board = ["2c", "3d", "4h", "8s", "9c"]
+        for weight in (1e-200, 1e200):
+            with self.subTest(weight=weight):
+                ranges = [
+                    [{"cards": ["As", "Ad", "Kc", "Qc"], "weight": weight}],
+                    [{"cards": ["Ks", "Kd", "Js", "Th"], "weight": weight}],
+                ]
+                report = enumerate_weighted_plo_showdowns(board, ranges)
+                self.assertEqual(report["compatible_hand_pairs"], 1)
+                self.assertEqual(report["terminal_deals"], 1)
+                self.assertAlmostEqual(report["probability_sum"], 1.0)
+                self.assertAlmostEqual(report["outcomes"][0]["probability"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
