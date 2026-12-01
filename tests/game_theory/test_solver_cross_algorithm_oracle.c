@@ -41,6 +41,7 @@ typedef struct
 {
     const pe_solver_t *solver;
     int choose_action_zero;
+    int permute_player_zero_actions;
 } solver_policy_t;
 
 static cross_state_t cross_root;
@@ -78,11 +79,17 @@ static const void *cross_apply_action(const void *state, uint16_t action,
                                       void *user)
 {
     const cross_state_t *node = (const cross_state_t *)state;
-    (void)user;
+    const solver_policy_t *policy = (const solver_policy_t *)user;
     if (action >= 2u)
         return NULL;
     if (node->depth == 0u)
-        return &cross_after_first[action];
+    {
+        uint16_t mapped_action =
+            policy != NULL && policy->permute_player_zero_actions
+                ? (uint16_t)(1u - action)
+                : action;
+        return &cross_after_first[mapped_action];
+    }
     if (node->depth == 1u)
         return &cross_terminal[node->first_action][action];
     return NULL;
@@ -118,7 +125,12 @@ static int solver_policy(const void *state, uint64_t infoset_key,
         return -1;
     if (policy->choose_action_zero)
     {
-        out->v[0] = action == 0u ? 1.0 : 0.0;
+        uint16_t preferred_action =
+            infoset_key == UINT64_C(0x101) &&
+                    policy->permute_player_zero_actions
+                ? 1u
+                : 0u;
+        out->v[0] = action == preferred_action ? 1.0 : 0.0;
         return 0;
     }
     if (policy->solver == NULL)
@@ -179,7 +191,9 @@ static int independent_policy_probability(const pe_solver_t *solver,
     return -1;
 }
 
-static int run_fixture(pe_algorithm_preset_t preset, const char *name)
+static int run_fixture(pe_algorithm_preset_t preset, const char *name,
+                       int permute_player_zero_actions,
+                       double out_br_gaps[2], double *out_nashconv)
 {
     pe_solver_config_t config = pe_solver_config_default();
     pe_solver_deps_t deps = pe_solver_deps_default();
@@ -223,6 +237,10 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
     game.infoset_key = cross_infoset_key;
     game.apply_action = cross_apply_action;
     game.terminal_values = cross_terminal_values;
+    policy.solver = NULL;
+    policy.choose_action_zero = 0;
+    policy.permute_player_zero_actions = permute_player_zero_actions;
+    game.user = &policy;
 
     config.algorithm.preset = preset;
     if (preset == PE_PRESET_VAD_CFR)
@@ -264,7 +282,6 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
     expected_gap1 = expected_br1 + expected_value;
 
     policy.solver = solver;
-    policy.choose_action_zero = 0;
     evaluation_game = game;
     evaluation_game.strategy = solver_policy;
     evaluation_game.user = &policy;
@@ -285,6 +302,13 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
                    (expected_gap0 + expected_gap1)) < 1e-12,
           "%s NashConv disagrees with independent unilateral-gain sum",
           name);
+    if (out_nashconv != NULL)
+        *out_nashconv = measured.exploitability_raw;
+    if (out_br_gaps != NULL)
+    {
+        out_br_gaps[0] = measured.br_gap[0];
+        out_br_gaps[1] = measured.br_gap[1];
+    }
 
     /* A deliberately exploitable pure profile guards the oracle against
        reporting zero merely because solver outputs happen to be near Nash. */
@@ -326,7 +350,21 @@ int main(void)
     };
 
     for (size_t i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
-        (void)run_fixture(cases[i].preset, cases[i].name);
+    {
+        double base_nashconv = 0.0;
+        double permuted_nashconv = 0.0;
+        double base_gaps[2] = {0.0, 0.0};
+        double permuted_gaps[2] = {0.0, 0.0};
+        (void)run_fixture(cases[i].preset, cases[i].name, 0,
+                          base_gaps, &base_nashconv);
+        (void)run_fixture(cases[i].preset, cases[i].name, 1,
+                          permuted_gaps, &permuted_nashconv);
+        CHECK(fabs(base_nashconv - permuted_nashconv) < 1e-12 &&
+                  fabs(base_gaps[0] - permuted_gaps[0]) < 1e-12 &&
+                  fabs(base_gaps[1] - permuted_gaps[1]) < 1e-12,
+              "%s NashConv or per-player deviation gains changed after "
+              "player-zero action relabeling", cases[i].name);
+    }
     if (failures != 0)
     {
         fprintf(stderr, "%d cross-algorithm oracle assertion(s) failed\n",

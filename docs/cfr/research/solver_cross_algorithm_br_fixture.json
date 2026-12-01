@@ -55,6 +55,13 @@
       "used_for": "policy value, per-player best-response value, and NashConv"
     }
   ],
+  "metamorphic_checks": [
+    {
+      "transformation": "relabel player zero actions by swapping action ids 0 and 1",
+      "invariant": "NashConv and per-player deviation gains",
+      "presets": "all listed full-vector presets"
+    }
+  ],
   "coverage_limits": [
     "does not cover the chance-sampled, external-sampling, or outcome-sampling lanes",
     "does not claim convergence from the 32-iteration fixture"

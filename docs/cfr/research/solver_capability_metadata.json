@@ -819,7 +819,10 @@
           "full-vector lane only",
           "32 iterations do not claim convergence"
         ],
-        "deliberately_exploitable_profile": "both players always choose action 0; expected policy value 1, deviation gains [0, 2], NashConv 2"
+        "deliberately_exploitable_profile": "both players always choose action 0; expected policy value 1, deviation gains [0, 2], NashConv 2",
+        "metamorphic_checks": [
+          "player-zero action relabeling preserves NashConv for all listed presets"
+        ]
       }
     ],
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
