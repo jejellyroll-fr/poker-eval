@@ -418,6 +418,18 @@ static void test_ranked_payoff_against_triple_oracle(void)
     CHECK(actual[0].net_payoff_mass == 42.0 &&
               report.subset_insertions == 123u,
           "cap refusal must leave payoff and report untouched");
+
+    config = config_for(2u, 0u);
+    config.max_hero_subset_queries = 1u;
+    actual[0].net_payoff_mass = 84.0;
+    report.hero_subset_queries = 456u;
+    status = pe_dsas_three_player_high_payoff(
+        &config, hero, 3u, investment, opponent_b, 5u, opponent_c, 5u,
+        pot, actual, &report);
+    CHECK(status != 0, "ranked payoff should refuse the cumulative query cap");
+    CHECK(actual[0].net_payoff_mass == 84.0 &&
+              report.hero_subset_queries == 456u,
+          "query-cap refusal must leave payoff and report untouched");
 }
 
 static void test_three_way_tie_split(void)
