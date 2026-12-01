@@ -8,8 +8,10 @@ target, or its final exploitability at a fixed horizon.
 
 Runs use the lane A driver `pe-plo4-lane-a`: the v3 vector solver updates the
 regrets, and every convergence measurement is the exact best response of the
-vector lane (`br_mode=exact`, `guarantee=nash`). Nothing is sampled, so a
-target is a measured value and not an estimate.
+vector lane (`br_mode=exact`, `guarantee=nash`). Each reported best response is
+exact on the declared range. When `--combos` samples the range, paired seed
+intervals measure between-range variation rather than best-response sampling
+error.
 
 Two axes are compared, on every selected spot:
 
@@ -77,7 +79,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v6"
+SCHEMA = "pe-plo4-time-to-target/v7"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -587,6 +589,141 @@ def summarize_fixed(
     return summary
 
 
+T95 = (
+    12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+    2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
+)
+
+
+def t95(df: int) -> float:
+    """Two-sided 95% Student-t quantile for paired seed differences."""
+    if df < 1:
+        raise ValueError("a confidence interval requires at least two seed pairs")
+    if df <= len(T95):
+        return T95[df - 1]
+    z = 1.959963984540054
+    z3, z5, z7 = z ** 3, z ** 5, z ** 7
+    return (
+        z + (z3 + z) / (4.0 * df)
+        + (5.0 * z5 + 16.0 * z3 + 3.0 * z) / (96.0 * df * df)
+        + (3.0 * z7 + 19.0 * z5 + 17.0 * z3 - 15.0 * z)
+        / (384.0 * df ** 3)
+    )
+
+
+def paired_seed_uncertainty(
+    runs: list[dict[str, Any]], spots: list[str], baseline: str = "cfr"
+) -> dict[str, Any]:
+    """Compare fixed-horizon exploitability with same-seed paired differences.
+
+    Positive differences mean the candidate is more exploitable than the
+    baseline. Only complete runs with a final exact-BR checkpoint participate;
+    missing pairs and duplicate seed rows remain explicit in the report.
+    """
+    eligible: dict[str, dict[str, dict[int, tuple[float, str | None, int]]]] = {}
+    for run in runs:
+        if run.get("target_mbb") is not None or not run.get("complete"):
+            continue
+        checkpoints = run.get("checkpoints") or []
+        if not checkpoints:
+            continue
+        final = checkpoints[-1]
+        if (
+            run.get("br_mode") != "exact"
+            or run.get("guarantee") != "nash"
+            or int(final.get("iteration", 0)) <= 0
+            or final.get("exploitability_mbb_per_game") is None
+        ):
+            continue
+        spot = str(run["spot"])
+        method = str(run["method"])
+        seed = int(run["seed"])
+        values = eligible.setdefault(spot, {}).setdefault(method, {})
+        if seed in values:
+            raise ValueError(
+                f"duplicate fixed-horizon run for {spot}/{method} seed {seed}"
+            )
+        values[seed] = (
+            float(final["exploitability_mbb_per_game"]),
+            run.get("range_mode"),
+            int(final["iteration"]),
+        )
+
+    report: dict[str, Any] = {
+        "baseline_method": baseline,
+        "difference": "candidate minus baseline exploitability in mbb/game",
+        "confidence_level": 0.95,
+        "interval": "two-sided Student-t interval over same-seed differences",
+        "spots": {},
+    }
+    for spot in spots:
+        by_method = eligible.get(spot, {})
+        baseline_runs = by_method.get(baseline, {})
+        spot_report: dict[str, Any] = {}
+        for method, method_runs in by_method.items():
+            if method == baseline:
+                continue
+            common = sorted(set(baseline_runs) & set(method_runs))
+            baseline_only = sorted(set(baseline_runs) - set(method_runs))
+            method_only = sorted(set(method_runs) - set(baseline_runs))
+            pairs = []
+            incompatible = []
+            for seed in common:
+                reference, reference_range, reference_iteration = baseline_runs[seed]
+                candidate, candidate_range, candidate_iteration = method_runs[seed]
+                if (
+                    reference_range != candidate_range
+                    or reference_iteration != candidate_iteration
+                    or reference_range not in ("sampled", "enumerated")
+                ):
+                    incompatible.append(seed)
+                    continue
+                pairs.append({
+                    "seed": seed,
+                    "range_mode": reference_range,
+                    "iteration": reference_iteration,
+                    "baseline_exploitability_mbb_per_game": reference,
+                    "candidate_exploitability_mbb_per_game": candidate,
+                    "difference_mbb_per_game": candidate - reference,
+                })
+
+            differences = [pair["difference_mbb_per_game"] for pair in pairs]
+            count = len(differences)
+            mean = statistics.mean(differences) if differences else None
+            sd = statistics.stdev(differences) if count >= 2 else None
+            half_width = (
+                t95(count - 1) * sd / (count ** 0.5)
+                if sd is not None else None
+            )
+            spot_report[method] = {
+                "status": (
+                    "reported" if count >= 2 else
+                    "insufficient_pairs" if not incompatible else
+                    "incompatible_pair_inputs"
+                ),
+                "paired_seed_count": count,
+                "paired_seeds": [pair["seed"] for pair in pairs],
+                "unpaired_baseline_seeds": baseline_only,
+                "unpaired_candidate_seeds": method_only,
+                "incompatible_seeds": incompatible,
+                "paired_differences": pairs,
+                "mean_difference_mbb_per_game": mean,
+                "sample_sd_mbb_per_game": sd,
+                "ci95_lower_mbb_per_game": (
+                    mean - half_width if half_width is not None else None
+                ),
+                "ci95_upper_mbb_per_game": (
+                    mean + half_width if half_width is not None else None
+                ),
+            }
+        spot_report["status"] = (
+            "baseline_missing" if baseline not in by_method else "reported"
+        )
+        report["spots"][spot] = spot_report
+    return report
+
+
 def _group_runs(
     runs: list[dict[str, Any]], spots: list[str]
 ) -> dict[str, dict[str, list[dict[str, Any]]]]:
@@ -743,7 +880,8 @@ def seeds_are_inert(runs: list[dict[str, Any]]) -> bool:
 
 
 def render_fixed_markdown(
-    summary: dict[str, Any], spots: list[str]
+    summary: dict[str, Any], spots: list[str],
+    paired: dict[str, Any] | None = None,
 ) -> str:
     lines: list[str] = []
     for spot in spots:
@@ -790,6 +928,38 @@ def render_fixed_markdown(
                 )
             )
         lines.append("")
+    if paired is not None:
+        lines.extend(["", "## Paired seed uncertainty", ""])
+        lines.append(
+            "Difference is candidate minus CFR exploitability; positive values "
+            "are worse. Intervals use matched seeds and a two-sided 95% "
+            "Student-t confidence interval."
+        )
+        for spot in spots:
+            spot_entry = paired.get("spots", {}).get(spot, {})
+            if not spot_entry:
+                continue
+            lines.extend(["", f"### {spot}"])
+            lines.append(
+                "| method | paired seeds | mean delta mbb/game | 95% CI |"
+            )
+            lines.append("|---|---:|---:|---:|")
+            for method, entry in spot_entry.items():
+                if method == "status":
+                    continue
+                lower = entry.get("ci95_lower_mbb_per_game")
+                upper = entry.get("ci95_upper_mbb_per_game")
+                interval = (
+                    f"[{lower:.3f}, {upper:.3f}]"
+                    if lower is not None and upper is not None else
+                    entry["status"]
+                )
+                mean = entry.get("mean_difference_mbb_per_game")
+                mean_text = f"{mean:.3f}" if mean is not None else "-"
+                lines.append(
+                    f"| {method} | {entry['paired_seed_count']} | "
+                    f"{mean_text} | {interval} |"
+                )
     return "\n".join(lines).rstrip()
 
 
@@ -952,6 +1122,14 @@ def build_document(
         summarize_fixed(runs, spots) if fixed_horizon
         else summarize(runs, spots, options.targets)
     )
+    paired = (
+        paired_seed_uncertainty(runs, spots)
+        if fixed_horizon else {
+            "status": "not_applicable_time_to_target_runs_have_different_horizons",
+            "baseline_method": "cfr",
+            "spots": {},
+        }
+    )
     inert = methods_are_inert(runs)
     seeds_inert = seeds_are_inert(runs)
     stalled = stalled_runs(runs)
@@ -1021,6 +1199,7 @@ def build_document(
                 "measured value, not a sampled estimate."
             ),
         },
+        "paired_seed_uncertainty": paired,
         "diagnostics": {
             "methods_are_inert": inert,
             "seeds_are_inert": seeds_inert,
@@ -1189,7 +1368,10 @@ def main(argv: list[str]) -> int:
         output_file.write("\n")
 
     print(
-        render_fixed_markdown(document["summary"], spots)
+        render_fixed_markdown(
+            document["summary"], spots,
+            document["paired_seed_uncertainty"],
+        )
         if fixed_horizon
         else render_markdown(document["summary"], spots, options.targets)
     )

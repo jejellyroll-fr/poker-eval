@@ -72,3 +72,14 @@ and exact weighted chance. Each entry records its tiny game's parameters,
 hand-calculated expected regrets, and reference provenance. This is partial
 trajectory coverage; it does not mark other algorithms, poker-range games,
 convergence quality, or mutation testing as validated.
+
+Fixed-horizon PLO4 lane-A campaigns now compare each available method against
+CFR using the same range seed, then report per-seed exploitability deltas and a
+two-sided 95% Student-t interval over the paired deltas. The interval is only
+emitted with at least two compatible seed pairs; missing, duplicate, or
+different-horizon inputs are exposed instead of treated as independent samples.
+This is partial paired-seed evidence for the declared PLO4 river spots and exact
+best-response evaluator, not coverage of every game or stochastic solver lane.
+The checked-in [K9 pilot](paired_seed_pilot_k9.json) uses four seeds, 64 sampled
+combos per range, and a 20-iteration horizon; it validates report generation,
+not solver convergence or production-strength quality claims.

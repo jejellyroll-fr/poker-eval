@@ -322,6 +322,90 @@ class FixedHorizonTests(unittest.TestCase):
         self.assertAlmostEqual(entry["median_br_seconds"], 1.0)
         self.assertEqual(entry["median_final_iteration"], 160.0)
 
+    def test_paired_seed_uncertainty_uses_same_seed_differences(self) -> None:
+        runs = []
+        for seed, baseline, candidate in (
+            (1, 100.0, 90.0),
+            (2, 120.0, 100.0),
+            (3, 140.0, 110.0),
+        ):
+            runs.extend((
+                fixed_run("cfr", seed, 1.0, 0.8, 0.2, baseline),
+                fixed_run("dcfr", seed, 1.0, 0.8, 0.2, candidate),
+            ))
+
+        entry = probe.paired_seed_uncertainty(runs, [SPOT])["spots"][SPOT][
+            "dcfr"
+        ]
+        self.assertEqual(entry["status"], "reported")
+        self.assertEqual(entry["paired_seeds"], [1, 2, 3])
+        self.assertEqual(
+            [pair["difference_mbb_per_game"] for pair in entry["paired_differences"]],
+            [-10.0, -20.0, -30.0],
+        )
+        self.assertAlmostEqual(entry["mean_difference_mbb_per_game"], -20.0)
+        self.assertAlmostEqual(entry["sample_sd_mbb_per_game"], 10.0)
+        half_width = 4.303 * 10.0 / (3.0 ** 0.5)
+        self.assertAlmostEqual(
+            entry["ci95_lower_mbb_per_game"], -20.0 - half_width
+        )
+        self.assertAlmostEqual(
+            entry["ci95_upper_mbb_per_game"], -20.0 + half_width
+        )
+
+    def test_paired_seed_uncertainty_reports_unpaired_and_single_seed(self) -> None:
+        runs = [
+            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
+            fixed_run("cfr", 2, 1.0, 0.8, 0.2, 120.0),
+            fixed_run("dcfr", 1, 1.0, 0.8, 0.2, 90.0),
+            fixed_run("dcfr", 3, 1.0, 0.8, 0.2, 80.0),
+        ]
+        entry = probe.paired_seed_uncertainty(runs, [SPOT])["spots"][SPOT][
+            "dcfr"
+        ]
+        self.assertEqual(entry["status"], "insufficient_pairs")
+        self.assertEqual(entry["paired_seeds"], [1])
+        self.assertEqual(entry["unpaired_baseline_seeds"], [2])
+        self.assertEqual(entry["unpaired_candidate_seeds"], [3])
+        self.assertIsNone(entry["ci95_lower_mbb_per_game"])
+        self.assertIsNone(entry["ci95_upper_mbb_per_game"])
+
+    def test_paired_seed_uncertainty_rejects_duplicate_seed_rows(self) -> None:
+        runs = [
+            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
+            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 101.0),
+        ]
+        with self.assertRaisesRegex(ValueError, "duplicate fixed-horizon run"):
+            probe.paired_seed_uncertainty(runs, [SPOT])
+
+    def test_paired_seed_uncertainty_rejects_different_horizons(self) -> None:
+        candidate = fixed_run("dcfr", 1, 1.0, 0.8, 0.2, 90.0)
+        candidate["checkpoints"][0]["iteration"] = 159
+        runs = [
+            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
+            candidate,
+        ]
+        entry = probe.paired_seed_uncertainty(runs, [SPOT])["spots"][SPOT][
+            "dcfr"
+        ]
+        self.assertEqual(entry["status"], "incompatible_pair_inputs")
+        self.assertEqual(entry["incompatible_seeds"], [1])
+        self.assertEqual(entry["paired_seed_count"], 0)
+
+    def test_fixed_markdown_discloses_paired_uncertainty(self) -> None:
+        runs = [
+            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
+            fixed_run("cfr", 2, 1.0, 0.8, 0.2, 120.0),
+            fixed_run("dcfr", 1, 1.0, 0.8, 0.2, 90.0),
+            fixed_run("dcfr", 2, 1.0, 0.8, 0.2, 110.0),
+        ]
+        paired = probe.paired_seed_uncertainty(runs, [SPOT])
+        table = probe.render_fixed_markdown(
+            probe.summarize_fixed(runs, [SPOT]), [SPOT], paired
+        )
+        self.assertIn("## Paired seed uncertainty", table)
+        self.assertIn("| dcfr | 2 | -10.000 |", table)
+
     def test_markdown_reports_completion_and_horizon(self) -> None:
         table = probe.render_fixed_markdown(
             probe.summarize_fixed(self._runs(), [SPOT]), [SPOT]
@@ -680,6 +764,10 @@ class MainTests(unittest.TestCase):
         )
         self.assertIn("cpu_model", document["environment"])
         self.assertFalse(document["diagnostics"]["seeds_are_inert"])
+        self.assertEqual(
+            document["paired_seed_uncertainty"]["status"],
+            "not_applicable_time_to_target_runs_have_different_horizons",
+        )
 
 
 if __name__ == "__main__":
