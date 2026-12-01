@@ -377,7 +377,7 @@ int main(void)
         pe_solver_deps_t deps = pe_solver_deps_default();
         pe_vector_game_t game;
         pe_strategy_query_t strategy_query = {0u};
-        pe_strategy_view_t strategy_view;
+        pe_strategy_view_t strategy_view = {0};
         const pe_storage_t *storage;
         pe_infoset_id_t infoset;
         const double *regrets;
@@ -650,6 +650,84 @@ int main(void)
                   "HS-DCFR15 regrets should match the independent "
                   "schedule equation [-1 - 0.5/9, 8/17] (got [%g, %g])",
                   regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
+        /* HS-DCFR30 shares alpha/beta with HS15, so the regret trajectory
+           alone cannot distinguish the schedules. Its gamma schedule gives
+           iteration weights (1/2)^27.5 and (2/3)^25. Iteration one plays
+           uniformly; iteration two plays action one after the first regret
+           update, so the public average must match the independently
+           normalized weighted policy below. */
+        static char one_step_hs30_root;
+        pe_solver_config_t hs30_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view = {0};
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double negative_factor = 1.0 / 9.0;
+        const double positive_factor = 16.0 / 17.0;
+        const double first_weight = pow(0.5, 27.5);
+        const double second_weight = pow(2.0 / 3.0, 25.0);
+        const double weight_total = first_weight + second_weight;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_hs30_root;
+        game.user = &one_step_hs30_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        hs30_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        hs30_config.algorithm.regret = PE_REGRET_DCFR;
+        hs30_config.algorithm.averaging = PE_AVG_POWER;
+        hs30_config.algorithm.dcfr_schedule = PE_DCFR_SCHEDULE_HS30;
+        hs30_config.algorithm.dcfr_schedule_horizon = 2u;
+        hs30_config.max_iterations = 2u;
+        hs30_config.problem.expected_infosets = 1u;
+        hs30_config.problem.expected_actions = 2u;
+        hs30_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&hs30_config, &deps);
+        CHECK(solver != NULL, "HS-DCFR30 solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step HS-DCFR30 run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL &&
+                      fabs(regrets[0] - (-1.0 - 0.5 * negative_factor)) < 1e-12 &&
+                      fabs(regrets[1] - (0.5 * positive_factor)) < 1e-12,
+                  "HS-DCFR30 regrets should match the independent schedule "
+                  "equation [-1 - 0.5/9, 8/17] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_OK && strategy_view.count == 2u &&
+                      fabs(strategy_view.values[0] -
+                           (0.5 * first_weight / weight_total)) < 1e-12 &&
+                      fabs(strategy_view.values[1] -
+                           ((0.5 * first_weight + second_weight) / weight_total)) <
+                          1e-12,
+                  "HS-DCFR30 average should match independent gamma weights "
+                  "[%.17g, %.17g] (got [%g, %g])",
+                  0.5 * first_weight / weight_total,
+                  (0.5 * first_weight + second_weight) / weight_total,
+                  strategy_view.values ? strategy_view.values[0] : NAN,
+                  strategy_view.values ? strategy_view.values[1] : NAN);
             pe_solver_destroy(solver);
         }
     }
