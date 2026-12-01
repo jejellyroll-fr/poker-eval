@@ -802,7 +802,8 @@
         "id": "matching_pennies_vector_solver_br_v1",
         "lane": "full-vector",
         "metamorphic_checks": [
-          "player-zero action relabeling preserves NashConv for all listed presets"
+          "player-zero action relabeling preserves NashConv for all listed presets",
+          "swapping player seats preserves NashConv and swaps per-player deviation gains for all listed presets"
         ],
         "methods": [
           "cfr",

@@ -42,6 +42,7 @@ typedef struct
     const pe_solver_t *solver;
     int choose_action_zero;
     int permute_player_zero_actions;
+    int swap_player_seats;
 } solver_policy_t;
 
 static cross_state_t cross_root;
@@ -57,8 +58,14 @@ static int cross_is_terminal(const void *state, void *user)
 static int cross_acting_player(const void *state, void *user)
 {
     const cross_state_t *node = (const cross_state_t *)state;
-    (void)user;
-    return node->depth == 0u ? 0 : (node->depth == 1u ? 1 : -1);
+    const solver_policy_t *policy = (const solver_policy_t *)user;
+    int player;
+    if (node->depth >= 2u)
+        return -1;
+    player = node->depth == 0u ? 0 : 1;
+    if (policy != NULL && policy->swap_player_seats)
+        player = 1 - player;
+    return player;
 }
 
 static uint16_t cross_action_count(const void *state, void *user)
@@ -69,10 +76,9 @@ static uint16_t cross_action_count(const void *state, void *user)
 
 static uint64_t cross_infoset_key(const void *state, void *user)
 {
-    const cross_state_t *node = (const cross_state_t *)state;
-    (void)user;
+    int player = cross_acting_player(state, user);
     /* Player one does not observe player zero's action. */
-    return node->depth == 0u ? UINT64_C(0x101) : UINT64_C(0x202);
+    return player == 0 ? UINT64_C(0x101) : UINT64_C(0x202);
 }
 
 static const void *cross_apply_action(const void *state, uint16_t action,
@@ -80,18 +86,20 @@ static const void *cross_apply_action(const void *state, uint16_t action,
 {
     const cross_state_t *node = (const cross_state_t *)state;
     const solver_policy_t *policy = (const solver_policy_t *)user;
+    int actor;
+    uint16_t mapped_action = action;
     if (action >= 2u)
         return NULL;
+    actor = cross_acting_player(state, user);
+    if (actor == 0 && policy != NULL &&
+        policy->permute_player_zero_actions)
+        mapped_action = (uint16_t)(1u - action);
     if (node->depth == 0u)
     {
-        uint16_t mapped_action =
-            policy != NULL && policy->permute_player_zero_actions
-                ? (uint16_t)(1u - action)
-                : action;
         return &cross_after_first[mapped_action];
     }
     if (node->depth == 1u)
-        return &cross_terminal[node->first_action][action];
+        return &cross_terminal[node->first_action][mapped_action];
     return NULL;
 }
 
@@ -101,15 +109,17 @@ static int cross_terminal_values(const void *state,
                                  uint8_t player_count, void *user)
 {
     const cross_state_t *node = (const cross_state_t *)state;
+    const solver_policy_t *policy = (const solver_policy_t *)user;
     double utility;
     (void)reach;
-    (void)user;
     if (player_count != 2u || out_values[0].n != 1u ||
         out_values[1].n != 1u)
         return -1;
 
     /* Matching pennies: player zero wins on equal actions. */
     utility = node->first_action == node->second_action ? 1.0 : -1.0;
+    if (policy != NULL && policy->swap_player_seats)
+        utility = -utility;
     out_values[0].v[0] = utility;
     out_values[1].v[0] = -utility;
     return 0;
@@ -193,6 +203,7 @@ static int independent_policy_probability(const pe_solver_t *solver,
 
 static int run_fixture(pe_algorithm_preset_t preset, const char *name,
                        int permute_player_zero_actions,
+                       int swap_player_seats,
                        double out_br_gaps[2], double *out_nashconv)
 {
     pe_solver_config_t config = pe_solver_config_default();
@@ -240,6 +251,7 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name,
     policy.solver = NULL;
     policy.choose_action_zero = 0;
     policy.permute_player_zero_actions = permute_player_zero_actions;
+    policy.swap_player_seats = swap_player_seats;
     game.user = &policy;
 
     config.algorithm.preset = preset;
@@ -316,12 +328,16 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name,
     CHECK(pe_exploitability_vector(&evaluation_game, &br_config, &exploitable) ==
               PE_SOLVER_OK,
           "%s deliberately exploitable policy measurement failed", name);
-    CHECK(fabs(exploitable.policy_value[0] - 1.0) < 1e-12 &&
-              fabs(exploitable.policy_value[1] + 1.0) < 1e-12 &&
+    CHECK(fabs(exploitable.policy_value[0] -
+               (swap_player_seats ? -1.0 : 1.0)) < 1e-12 &&
+              fabs(exploitable.policy_value[1] -
+                   (swap_player_seats ? 1.0 : -1.0)) < 1e-12 &&
               fabs(exploitable.br_value[0] - 1.0) < 1e-12 &&
               fabs(exploitable.br_value[1] - 1.0) < 1e-12 &&
-              fabs(exploitable.br_gap[0]) < 1e-12 &&
-              fabs(exploitable.br_gap[1] - 2.0) < 1e-12 &&
+              fabs(exploitable.br_gap[0] -
+                   (swap_player_seats ? 2.0 : 0.0)) < 1e-12 &&
+              fabs(exploitable.br_gap[1] -
+                   (swap_player_seats ? 0.0 : 2.0)) < 1e-12 &&
               fabs(exploitable.exploitability_raw - 2.0) < 1e-12,
           "%s pure matching-pennies policy should expose NashConv 2",
           name);
@@ -353,17 +369,26 @@ int main(void)
     {
         double base_nashconv = 0.0;
         double permuted_nashconv = 0.0;
+        double swapped_nashconv = 0.0;
         double base_gaps[2] = {0.0, 0.0};
         double permuted_gaps[2] = {0.0, 0.0};
-        (void)run_fixture(cases[i].preset, cases[i].name, 0,
+        double swapped_gaps[2] = {0.0, 0.0};
+        (void)run_fixture(cases[i].preset, cases[i].name, 0, 0,
                           base_gaps, &base_nashconv);
-        (void)run_fixture(cases[i].preset, cases[i].name, 1,
+        (void)run_fixture(cases[i].preset, cases[i].name, 1, 0,
                           permuted_gaps, &permuted_nashconv);
+        (void)run_fixture(cases[i].preset, cases[i].name, 0, 1,
+                          swapped_gaps, &swapped_nashconv);
         CHECK(fabs(base_nashconv - permuted_nashconv) < 1e-12 &&
                   fabs(base_gaps[0] - permuted_gaps[0]) < 1e-12 &&
                   fabs(base_gaps[1] - permuted_gaps[1]) < 1e-12,
               "%s NashConv or per-player deviation gains changed after "
               "player-zero action relabeling", cases[i].name);
+        CHECK(fabs(base_nashconv - swapped_nashconv) < 1e-12 &&
+                  fabs(base_gaps[0] - swapped_gaps[1]) < 1e-12 &&
+                  fabs(base_gaps[1] - swapped_gaps[0]) < 1e-12,
+              "%s NashConv or deviation gains changed after swapping seats",
+              cases[i].name);
     }
     if (failures != 0)
     {

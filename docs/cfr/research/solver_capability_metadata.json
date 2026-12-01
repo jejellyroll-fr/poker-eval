@@ -821,7 +821,8 @@
         ],
         "deliberately_exploitable_profile": "both players always choose action 0; expected policy value 1, deviation gains [0, 2], NashConv 2",
         "metamorphic_checks": [
-          "player-zero action relabeling preserves NashConv for all listed presets"
+          "player-zero action relabeling preserves NashConv for all listed presets",
+          "swapping player seats preserves NashConv and swaps per-player deviation gains for all listed presets"
         ]
       }
     ],
