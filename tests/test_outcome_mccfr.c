@@ -45,9 +45,8 @@ static double action_probability(const void *state, uint64_t key,
 {
     (void)state;
     (void)key;
-    (void)action;
     (void)user;
-    return 0.5;
+    return action == 0u ? 0.2 : 0.8;
 }
 
 static double terminal_value(const void *state, int player, void *user)
@@ -74,6 +73,9 @@ int main(void)
     pe_update_batch_t batch = {0};
     pe_storage_t *storage = pe_storage_create(2u);
     double regrets[2] = {0.0, 0.0};
+    double expected_utility = 0.2 * 1.0 + 0.8 * -1.0;
+    double expected_regrets[2] = {1.0 - expected_utility,
+                                   -1.0 - expected_utility};
 
     game.root = (const void *)(uintptr_t)10u;
     game.player_count = 1u;
@@ -87,7 +89,7 @@ int main(void)
     game.sample_chance = sample_chance;
 
     if (!storage || pe_outcome_sampling_ctx_init(
-            &ctx, &game, pe_storage_ram_ops(), storage, 0, 0.6, 0x4321u) != 0)
+            &ctx, &game, pe_storage_ram_ops(), storage, 0, 0.2, 0x4321u) != 0)
     {
         fprintf(stderr, "test_outcome_mccfr: context setup failed\n");
         pe_storage_destroy(storage);
@@ -104,15 +106,6 @@ int main(void)
             pe_storage_destroy(storage);
             return 1;
         }
-        if (fabs(fabs(batch.items[0].delta) - 1.0) > 1e-12 ||
-            fabs(fabs(batch.items[1].delta) - 1.0) > 1e-12)
-        {
-            fprintf(stderr, "test_outcome_mccfr: regret estimator kept action probability\n");
-            pe_update_batch_destroy(&batch);
-            pe_outcome_sampling_ctx_destroy(&ctx);
-            pe_storage_destroy(storage);
-            return 1;
-        }
         regrets[0] += batch.items[0].delta;
         regrets[1] += batch.items[1].delta;
         if (fabs(batch.items[0].average_delta +
@@ -124,6 +117,19 @@ int main(void)
             pe_storage_destroy(storage);
             return 1;
         }
+    }
+    if (fabs(regrets[0] / 10000.0 - expected_regrets[0]) > 0.1 ||
+        fabs(regrets[1] / 10000.0 - expected_regrets[1]) > 0.1)
+    {
+        fprintf(stderr,
+                "test_outcome_mccfr: sampled mean differs from exact regret "
+                "(mean %.3f/%.3f, expected %.3f/%.3f)\n",
+                regrets[0] / 10000.0, regrets[1] / 10000.0,
+                expected_regrets[0], expected_regrets[1]);
+        pe_update_batch_destroy(&batch);
+        pe_outcome_sampling_ctx_destroy(&ctx);
+        pe_storage_destroy(storage);
+        return 1;
     }
     if (regrets[0] <= 100.0 || regrets[1] >= -100.0 ||
         ctx.visited_nodes == 0u)

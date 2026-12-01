@@ -9,7 +9,8 @@
     "tests/test_pe_registry.c::test_preset_matches_the_matrix",
     "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
     "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)",
-    "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)"
+    "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)",
+    "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)"
   ],
   "execution_axes": {
     "compute_backend": [
@@ -148,7 +149,7 @@
     "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr",
     "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets; other_lanes_pending",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation",
     "paired_seed_uncertainty": "fixed_horizon_PLO4_lane_A_pairs_each_available_method_with_CFR_by_shared_range_seed_and_reports_two_sided_Student_t_95_CI_for_exact_BR_exploitability_delta; four_seed_K9_64_combo_20_iteration_pilot_at_paired_seed_pilot_k9.json; other_games_and_stochastic_solver_lanes_pending",
     "production_fixtures": [
       {
@@ -827,6 +828,47 @@
         ],
         "status": "targeted_cross_algorithm_oracle_passed",
         "test": "tests/game_theory/test_solver_cross_algorithm_oracle.c::main"
+      },
+      {
+        "absolute_mean_tolerance": 0.1,
+        "expected_regrets": [
+          1.6,
+          -0.4
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 1,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "sampling_epsilon": 0.2,
+          "seed": "0x4321",
+          "target_policy": [
+            0.2,
+            0.8
+          ],
+          "terminal_values_updating_player": [
+            1.0,
+            -1.0
+          ]
+        },
+        "id": "outcome_sampling_asymmetric_regret_estimator_v1",
+        "methods": [
+          "outcome-mccfr"
+        ],
+        "oracle": "For each action, exact regret is its terminal utility minus the target-policy expected utility (-0.6); the seeded mean of the outcome-sampling estimate must match [1.6, -0.4].",
+        "reference_provenance": [
+          {
+            "url": "https://papers.nips.cc/paper/2009/file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf",
+            "used_for": "unbiased outcome-sampling counterfactual regret estimator under a nonuniform target policy",
+            "work": "Monte Carlo Sampling for Regret Minimization in Extensive Games (Lanctot et al., 2009), Eqs. 6 and 10"
+          }
+        ],
+        "sample_count": 10000,
+        "status": "targeted_statistical_regret_oracle_passed",
+        "test": "tests/test_outcome_mccfr.c::main"
       }
     ],
     "sequence_form_lp": "bounded_reference_runner_not_executed",

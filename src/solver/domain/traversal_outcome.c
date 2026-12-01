@@ -148,6 +148,7 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
     {
         pe_infoset_id_t id;
         double regret_weight = inverse_sampling / sampling_probability;
+        double sampled_target_probability = target[(uint16_t)selected];
         if (!ctx->storage_ops || !ctx->storage_ops->resolve)
             return NAN;
         if (!pe_finite_double(regret_weight))
@@ -162,11 +163,13 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
             update.infoset = id;
             update.action = a;
             update.combo = 0u;
-            /* inverse_sampling stops before the current action.  Divide by
-             * its sampling probability so the sampled-action utility is an
-             * unbiased estimate instead of retaining an extra factor q. */
+            /* The sampled utility estimates both the chosen-action value and
+             * the policy value.  The latter uses the target probability of
+             * the sampled action, not the target probability of the action
+             * whose regret slot is being updated. */
             update.delta = regret_weight * value *
-                           ((a == (uint16_t)selected ? 1.0 : 0.0) - target[a]);
+                           ((a == (uint16_t)selected ? 1.0 : 0.0) -
+                            sampled_target_probability);
             update.average_delta = inverse_sampling * target[a];
             if (pe_update_batch_push(batch, update) != 0)
                 return NAN;
