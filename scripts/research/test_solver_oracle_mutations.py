@@ -10,9 +10,11 @@ is never modified.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -60,7 +62,7 @@ MUTANTS = (
         name="reverse action-to-child mapping in best-response evaluation",
         source="src/solver/domain/best_response_ii.c",
         original="game->apply_action(state, action, game->user);",
-        replacement="game->apply_action(state, action_count - 1u - action, game->user);",
+        replacement="game->apply_action(state, (uint16_t)(action_count - 1u - action), game->user);",
         occurrences=1,
         target="test_best_response_ii",
         killed_by="best response",
@@ -152,6 +154,11 @@ def apply_mutant(checkout: Path, build_dir: Path, mutant: Mutant,
         print(f"Killed by oracle: {mutant.name}", flush=True)
     finally:
         source.write_bytes(original_bytes)
+        # Ensure the restored source is newer than the object compiled from
+        # the mutant. Some filesystems/build tools otherwise reuse that object
+        # and make the post-restore baseline check execute mutant code again.
+        restored_mtime = time.time_ns() + 2_000_000_000
+        os.utime(source, ns=(restored_mtime, restored_mtime))
 
     build(build_dir, mutant.target, jobs, checkout)
     status, output = run_ctest(build_dir, mutant.target, checkout)
