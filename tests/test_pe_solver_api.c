@@ -689,6 +689,7 @@ int main(void)
         game.terminal_values = values_one_step;
         hs30_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
         hs30_config.algorithm.regret = PE_REGRET_DCFR;
+        hs30_config.algorithm.averaging = PE_AVG_POWER;
         hs30_config.algorithm.dcfr_schedule = PE_DCFR_SCHEDULE_HS30;
         hs30_config.algorithm.dcfr_schedule_horizon = 2u;
         hs30_config.max_iterations = 2u;
