@@ -28,6 +28,9 @@ def main():
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
+    parser.add_argument(
+        "--gambit-lp", action="store_true",
+        help="cross-check each bounded PLO subgame with optional PyGambit")
     parser.add_argument("--output", default="/output/plo_subgames.json")
     args = parser.parse_args()
 
@@ -52,6 +55,20 @@ def main():
                 game, args.max_nodes, args.max_sequences,
                 args.max_matrix_cells, args.max_dense_cells)
             result = oracle.solve()
+            external_cross_check = None
+            if args.gambit_lp:
+                try:
+                    from gambit_crosscheck import cross_check_with_gambit
+                    external_cross_check = cross_check_with_gambit(
+                        game, result["value_player_0"], args.max_nodes,
+                        SequenceFormOracle(
+                            game, args.max_nodes, args.max_sequences,
+                            args.max_matrix_cells, args.max_dense_cells))
+                except (RuntimeError, ValueError, OSError) as error:
+                    raise SystemExit(
+                        "Gambit cross-check failed for {} {}: {}".format(
+                            fixture["fixture_id"], scenario["street"], error)
+                    ) from error
             scenarios.append({
                 "fixture_id": fixture["fixture_id"],
                 "fixture_sha256": fixture["fixture_sha256"],
@@ -64,6 +81,8 @@ def main():
                 "chance_probability_sum": scenario["probability_sum"],
                 "elapsed_seconds": time.perf_counter() - scenario_started,
                 "oracle": result,
+                **({"external_cross_check": external_cross_check}
+                   if external_cross_check is not None else {}),
             })
 
     report = {
@@ -94,6 +113,13 @@ def main():
         "duality_gap": scenario["oracle"]["duality_gap"],
         "br_exploitability": scenario["oracle"]["br_exploitability"],
         "terminal_deals": scenario["terminal_deals"],
+        **({"gambit_value_player_0":
+            scenario["external_cross_check"]["gambit_value_player_0"],
+            "gambit_value_absolute_difference":
+            scenario["external_cross_check"]["value_absolute_difference"],
+            "gambit_br_exploitability":
+            scenario["external_cross_check"]["original_game_br_exploitability"]}
+           if "external_cross_check" in scenario else {}),
     } for scenario in scenarios]
     print(json.dumps({
         "scenario_count": len(scenarios),

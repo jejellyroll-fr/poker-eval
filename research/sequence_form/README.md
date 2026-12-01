@@ -164,7 +164,22 @@ and calls its `nash.lp_solve` API for a behavior equilibrium, then evaluates tha
 original OpenSpiel tree. It compares game value with the SciPy/HiGHS oracle and
 checks exploitability with OpenSpiel's independent exact best response. It
 does not compare action frequencies, so another valid equilibrium is accepted.
-PyGambit remains optional and is only imported when the flag is enabled.
+PyGambit remains optional and is only imported when the flag is enabled. Both
+the format-specific EFG reader and the earlier `Game.read_game` API are
+supported, so the pinned Python 3.8 research image can use a compatible legacy
+PyGambit release while newer environments can use the current API.
+
+The weighted PLO4/PLO5/PLO6 turn and river subgames accept the same optional
+cross-check. This runs Gambit's LP solver for each selected scenario and adds
+its value difference and original-game best-response gap to the report:
+
+```sh
+research/sequence_form/run_plo.sh --gambit-lp
+```
+
+PyGambit and its compiler toolchain are required only for this optional command;
+the normal research container and CPU-only production builds do not depend on
+them.
 
 ## AKQ exact-value cross-check
 

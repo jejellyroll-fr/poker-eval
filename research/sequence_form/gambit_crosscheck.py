@@ -3,7 +3,9 @@
 import io
 import json
 import math
+import tempfile
 from fractions import Fraction
+from pathlib import Path
 
 import pyspiel
 from open_spiel.python import policy
@@ -26,6 +28,22 @@ def _fraction_text(value):
 
 def _quoted(value):
     return json.dumps(str(value))
+
+
+def _read_gambit_efg(efg, gambit_module):
+    """Use the format-specific reader when available, with legacy API fallback."""
+    read_efg = getattr(gambit_module, "read_efg", None)
+    if read_efg is not None:
+        return read_efg(io.StringIO(efg))
+
+    game_type = getattr(gambit_module, "Game", None)
+    read_game = getattr(game_type, "read_game", None)
+    if read_game is None:
+        raise RuntimeError("installed PyGambit has no EFG reader")
+    with tempfile.TemporaryDirectory(prefix="poker-eval-gambit-") as directory:
+        path = Path(directory) / "game.efg"
+        path.write_text(efg, encoding="utf-8")
+        return read_game(str(path))
 
 
 def export_gambit_efg(game, max_nodes):
@@ -188,7 +206,7 @@ def cross_check_with_gambit(game, reference_value, max_nodes,
         raise RuntimeError(
             "PyGambit is optional; install pygambit to enable this cross-check") from error
     try:
-        gambit_game = pygambit_game.read_efg(io.StringIO(efg))
+        gambit_game = _read_gambit_efg(efg, pygambit_game)
         result = pygambit_nash.lp_solve(gambit_game, rational=False)
     except (RuntimeError, ValueError) as error:
         raise RuntimeError("PyGambit LP cross-check failed: " + str(error)) from error
@@ -243,7 +261,7 @@ def cross_check_with_gambit(game, reference_value, max_nodes,
         try:
             br_gap = float(exploitability.exploitability(game, profile))
             br_method = "openspiel_exact_best_response"
-        except pyspiel.SpielError:
+        except (pyspiel.SpielError, AttributeError):
             br_gap = float(sequence_form_best_response_gap())
             br_method = "independent_sequence_form_best_response"
     value_difference = abs(value - float(reference_value))
