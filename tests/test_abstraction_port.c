@@ -11,17 +11,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *test_tmp_path(const char *name)
+static int test_tmp_path(char *path, size_t capacity, const char *name)
 {
-    static char path[512];
     const char *directory = getenv("PE_TEST_TMPDIR");
     int written;
     if (!directory || !*directory)
         directory = ".";
-    written = snprintf(path, sizeof(path), "%s/%s", directory, name);
-    if (written < 0 || (size_t)written >= sizeof(path))
-        return NULL;
-    return path;
+    if (path == NULL || capacity == 0u || name == NULL)
+        return -1;
+    written = snprintf(path, capacity, "%s/%s", directory, name);
+    if (written < 0 || (size_t)written >= capacity)
+        return -1;
+    return 0;
 }
 
 static mask_t card(int rank, int suit)
@@ -98,10 +99,91 @@ fail:
     return 1;
 }
 
+static int test_lossless_suit_policy_is_deterministic(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    const pe_abstraction_policy_descriptor_t *descriptor =
+        pe_abstraction_policy_descriptor(PE_ABSTRACTION_POLICY_LOSSLESS_SUIT);
+    char path_buffer[512] = {0};
+    const char *path = path_buffer;
+    EvalConfig eval_cfg = eval_config_holdem();
+    EvalContext *ctx = eval_context_create(&eval_cfg);
+    pe_abstraction_model_t *first = NULL;
+    pe_abstraction_model_t *reversed = NULL;
+    pe_abstraction_model_t *loaded = NULL;
+    pe_abstraction_model_info_t first_info;
+    pe_abstraction_model_info_t reversed_info;
+    pe_abstraction_model_info_t loaded_info;
+    mask_t board = MASK_EMPTY;
+    mask_t hands[] = {hand(0, 1, 1, 3), hand(0, 2, 1, 3)};
+    mask_t reversed_hands[] = {hand(0, 2, 1, 3), hand(0, 1, 1, 3)};
+    uint32_t distribution[2] = {0u, 0u};
+    size_t required = 0u;
+    int bucket_a;
+    int bucket_b;
+    int result = 1;
+
+    if (ops == NULL || descriptor == NULL || ctx == NULL ||
+        test_tmp_path(path_buffer, sizeof(path_buffer),
+                      "poker_eval_abs_lossless.pe_sbk") != 0)
+        goto cleanup;
+    board = mask_set(board, MODERN_MAKE_CARD(8, 0));
+    board = mask_set(board, MODERN_MAKE_CARD(9, 0));
+    board = mask_set(board, MODERN_MAKE_CARD(10, 0));
+    board = mask_set(board, MODERN_MAKE_CARD(11, 0));
+    board = mask_set(board, MODERN_MAKE_CARD(12, 0));
+
+    /* Swapping suits 1 and 2 preserves this board and must preserve the
+       lossless suit-orbit bucket. */
+    if (descriptor->id != PE_ABSTRACTION_POLICY_LOSSLESS_SUIT ||
+        descriptor->lossy != 0 ||
+        (descriptor->street_mask & PE_ABSTRACTION_STREET_RIVER) == 0u ||
+        pe_abstraction_train_with_policy(
+            &first, ctx, board, hands, 2u, NULL,
+            PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) != 0 ||
+        pe_abstraction_train_with_policy(
+            &reversed, ctx, board, reversed_hands, 2u, NULL,
+            PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) != 0 ||
+        pe_abstraction_model_info(first, &first_info) != 0 ||
+        pe_abstraction_model_info(reversed, &reversed_info) != 0 ||
+        first_info.bucket_count != 1u ||
+        first_info.fingerprint_fnv1a64 != reversed_info.fingerprint_fnv1a64 ||
+        pe_abstraction_bucket_distribution(first, distribution, 2u,
+                                           &required) != 0 ||
+        required != 1u || distribution[0] != 2u)
+        goto cleanup;
+
+    bucket_a = ops->bucket_of(first, ctx, hands[0], board, CFR_STREET_RIVER);
+    bucket_b = ops->bucket_of(first, ctx, hands[1], board, CFR_STREET_RIVER);
+    if (bucket_a < 0 || bucket_a != bucket_b || ops->save(first, path) != 0 ||
+        ops->load(&loaded, path) != 0 ||
+        pe_abstraction_model_info(loaded, &loaded_info) != 0 ||
+        loaded_info.fingerprint_fnv1a64 != first_info.fingerprint_fnv1a64 ||
+        ops->bucket_of(loaded, ctx, hands[0], board, CFR_STREET_RIVER) !=
+            bucket_a ||
+        ops->bucket_of(loaded, ctx, hands[1], board, CFR_STREET_RIVER) !=
+            bucket_b)
+        goto cleanup;
+    result = 0;
+
+cleanup:
+    if (ops != NULL)
+    {
+        ops->destroy(first);
+        ops->destroy(reversed);
+        ops->destroy(loaded);
+    }
+    eval_context_destroy(ctx);
+    if (path_buffer[0] != '\0')
+        remove(path);
+    return result;
+}
+
 int main(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
-    const char *path = test_tmp_path("poker_eval_abs01.pe_sbk");
+    char path_buffer[512] = {0};
+    const char *path = path_buffer;
     EvalConfig eval_cfg = eval_config_holdem();
     EvalContext *ctx = eval_context_create(&eval_cfg);
     pe_abstraction_config_t config = {0};
@@ -117,10 +199,17 @@ int main(void)
     };
     size_t i;
 
-    if (path == NULL || ops == NULL || ctx == NULL)
+    if (ops == NULL || ctx == NULL ||
+        test_tmp_path(path_buffer, sizeof(path_buffer),
+                      "poker_eval_abs01.pe_sbk") != 0)
         return 1;
     if (test_plo4_cert_rejects_omaha8() != 0) {
         fprintf(stderr, "PLO4 certification accepted an Omaha8 model\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_lossless_suit_policy_is_deterministic() != 0) {
+        fprintf(stderr, "lossless suit policy lost its exact mapping identity\n");
         eval_context_destroy(ctx);
         return 1;
     }
