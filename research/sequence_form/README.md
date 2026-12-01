@@ -38,8 +38,24 @@ The `policy` array contains each player's realization-derived behavioral
 policy. `duality_gap`, both flow residuals, LP inequality residuals, exact BR
 exploitability, node/sequence counts, and zero-reach information-set counts
 are included in the report. This is a bounded initial oracle; independent
-weighted poker fixtures, corruption tests, rational cross-checks, and external
-Gambit comparisons from #344 remain follow-up work.
+weighted poker fixtures, rational cross-checks, and external Gambit comparisons
+from #344 remain follow-up work.
+
+The oracle now rejects a result unless both realization plans are finite and
+nonnegative, both flow systems and LP inequalities meet the `1e-7` residual
+tolerance, the saddle LP values agree within that tolerance, every behavioral
+row is a normalized distribution, and the original-game exact BR exploitability
+is within tolerance. The research-only mutation suite checks valid Kuhn output
+and verifies that corrupted behavior probabilities, realization flow, and
+payoff export are rejected:
+
+```sh
+research/sequence_form/run.sh --self-test
+```
+
+These are negative checks for the bounded reference, not a proof of poker-wide
+correctness or a replacement for the remaining independent weighted poker and
+external-solver fixtures.
 
 ## Mirror-Prox reference
 

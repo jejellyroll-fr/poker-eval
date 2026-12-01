@@ -29,6 +29,8 @@ from research.common.fixture import load_game
 class SequenceFormOracle:
     """Enumerate a finite perfect-recall tree and solve its sequence-form LPs."""
 
+    CERTIFICATE_TOLERANCE = 1e-7
+
     def __init__(self, game, max_nodes, max_sequences, max_matrix_cells,
                  max_dense_cells):
         self.game = game
@@ -144,6 +146,35 @@ class SequenceFormOracle:
     def _residual(matrix, x, rhs):
         return float(np.max(np.abs(matrix @ x - rhs)))
 
+    @staticmethod
+    def _require_residual(name, value, tolerance=CERTIFICATE_TOLERANCE):
+        value = float(value)
+        if not math.isfinite(value) or value < 0.0 or value > tolerance:
+            raise RuntimeError(
+                "{} failed: {} exceeds tolerance {}".format(
+                    name, value, tolerance))
+
+    @staticmethod
+    def _validate_behavior_strategy(strategy, infos,
+                                    tolerance=CERTIFICATE_TOLERANCE):
+        for info_state, record in infos:
+            probabilities = strategy.get(info_state)
+            if probabilities is None or set(probabilities) != set(record["actions"]):
+                raise RuntimeError("behavior strategy has missing or extra actions")
+            values = [float(probabilities[action]) for action in record["actions"]]
+            if (not all(math.isfinite(value) and value >= -tolerance
+                        for value in values) or
+                    abs(sum(values) - 1.0) > tolerance):
+                raise RuntimeError("behavior strategy probabilities are invalid")
+
+    @staticmethod
+    def _require_nonnegative_realization(name, realization,
+                                         tolerance=CERTIFICATE_TOLERANCE):
+        values = np.asarray(realization, dtype=np.float64)
+        if (not np.all(np.isfinite(values)) or
+                (values.size and float(np.min(values)) < -tolerance)):
+            raise RuntimeError(name + " contains invalid realization mass")
+
     def solve(self):
         game_type = self.game.get_type()
         if self.game.num_players() != 2:
@@ -174,6 +205,7 @@ class SequenceFormOracle:
         if not result0.success:
             raise RuntimeError("player-0 sequence-form LP failed: " + result0.message)
         x = result0.x[:n0]
+        self._require_nonnegative_realization("player-0 realization plan", x)
 
         # min e0'v subject to Ay - E0'v <= 0, E1y=b1, y>=0.
         # This is player 1's dual minimization of player 0's payoff.
@@ -186,12 +218,27 @@ class SequenceFormOracle:
         if not result1.success:
             raise RuntimeError("player-1 sequence-form LP failed: " + result1.message)
         y = result1.x[e0.shape[0]:]
+        self._require_nonnegative_realization("player-1 realization plan", y)
         value0 = float(b1 @ result0.x[n0:])
         value1 = float(b0 @ result1.x[:e0.shape[0]])
         strategies = [self._behavior_strategy(0, x, infos0),
                       self._behavior_strategy(1, y, infos1)]
+        flow_residuals = [self._residual(e0, x, b0), self._residual(e1, y, b1)]
+        inequality_residuals = [
+            float(max(0.0, np.max(aub0 @ result0.x))),
+            float(max(0.0, np.max(aub1 @ result1.x))),
+        ]
+        for player, mapping in enumerate(strategies):
+            self._validate_behavior_strategy(mapping, [infos0, infos1][player])
+        self._require_residual("player-0 realization flow", flow_residuals[0])
+        self._require_residual("player-1 realization flow", flow_residuals[1])
+        self._require_residual("player-0 LP inequality", inequality_residuals[0])
+        self._require_residual("player-1 LP inequality", inequality_residuals[1])
+        self._require_residual("sequence-form duality gap", abs(value0 - value1))
         profile = _ProfilePolicy(self.game, strategies)
         br_exploitability = float(exploitability.exploitability(self.game, profile))
+        self._require_residual("original-game best-response exploitability",
+                               br_exploitability)
         report = {
             "algorithm": "sequence_form_saddle_lp",
             "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS LP",
@@ -201,11 +248,11 @@ class SequenceFormOracle:
             "value_player_1_lp": value1,
             "duality_gap": abs(value0 - value1),
             "br_exploitability": br_exploitability,
-            "player_0_flow_residual": self._residual(e0, x, b0),
-            "player_1_flow_residual": self._residual(e1, y, b1),
+            "player_0_flow_residual": flow_residuals[0],
+            "player_1_flow_residual": flow_residuals[1],
             "minimum_realization_mass": float(min(np.min(x), np.min(y))),
-            "lp_player_0_inequality_residual": float(max(0.0, np.max(aub0 @ result0.x))),
-            "lp_player_1_inequality_residual": float(max(0.0, np.max(aub1 @ result1.x))),
+            "lp_player_0_inequality_residual": inequality_residuals[0],
+            "lp_player_1_inequality_residual": inequality_residuals[1],
             "nodes_enumerated": self.nodes,
             "terminal_histories": self.terminals,
             "sequences": [n0, n1],
@@ -231,9 +278,14 @@ class SequenceFormOracle:
             if parent > 1e-12:
                 probs = [realization[self.sequence_ids[player][(info_state, action)]] / parent
                          for action in record["actions"]]
+                if (not all(math.isfinite(probability) and probability >=
+                            -self.CERTIFICATE_TOLERANCE for probability in probs)):
+                    raise RuntimeError("realization plan has invalid action mass")
                 total = sum(probs)
                 if total <= 0 or not math.isfinite(total):
                     raise RuntimeError("invalid behavior strategy conversion")
+                if abs(total - 1.0) > self.CERTIFICATE_TOLERANCE:
+                    raise RuntimeError("realization flow does not normalize actions")
                 probs = [max(0.0, probability) / total for probability in probs]
             else:
                 probs = [1.0 / len(record["actions"])] * len(record["actions"])
