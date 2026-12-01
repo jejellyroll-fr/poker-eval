@@ -5,10 +5,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pyspiel
 
+from akq_game import AkqPokerGame, AkqPokerState
 from fixture import DEFAULT_FIXTURE, load_sequence_form_game
 from solve import SequenceFormOracle, _ProfilePolicy
 from research.common.fixture import load_game as load_shared_game
@@ -153,6 +155,20 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "player-0 realization flow"):
             oracle._require_residual("player-0 realization flow", residual)
+
+    def test_corrupted_chance_probability_mass_is_rejected(self):
+        original_chance_outcomes = AkqPokerState.chance_outcomes
+
+        def half_mass(state):
+            return [(action, float(probability) * 0.5)
+                    for action, probability in original_chance_outcomes(state)]
+
+        oracle = SequenceFormOracle(
+            AkqPokerGame(), max_nodes=1000, max_sequences=1000,
+            max_matrix_cells=100000, max_dense_cells=100000)
+        with patch.object(AkqPokerState, "chance_outcomes", half_mass):
+            with self.assertRaisesRegex(ValueError, "probabilities.*sum to one"):
+                oracle.solve()
 
     def test_tiny_parent_reach_uses_absolute_flow_error_before_normalizing(self):
         oracle = make_oracle()
