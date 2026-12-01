@@ -45,7 +45,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -197,6 +197,35 @@
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
             "url": "https://arxiv.org/abs/1809.04040",
             "used_for": "HS-DCFR30 parameter and average-strategy schedule"
+          }
+        ],
+        "status": "targeted_api_test_pending"
+      },
+      {
+        "id": "two_action_lcfr_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["lcfr-preset-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "iteration": 2,
+        "oracle": "LCFR multiplies the iteration-two instantaneous regret [-1, 0] by two, giving cumulative regrets [-2.5, 0.5]. Linear average weights give policy mass [0.5, 0.5] + [0, 2], normalized to [1/6, 5/6].",
+        "expected_regrets": [-2.5, 0.5],
+        "expected_average_strategy": [0.16666666666666666, 0.8333333333333334],
+        "reference_provenance": [
+          {
+            "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
+            "url": "https://arxiv.org/abs/1809.04040",
+            "used_for": "linear iteration weighting of regret increments and average strategy"
           }
         ],
         "status": "targeted_api_test_pending"
