@@ -10,6 +10,12 @@ information sets use a uniform legal-action policy and are counted explicitly.
 An independent OpenSpiel exact best response reports exploitability of the
 converted profile.
 
+The existing `tests/game_theory/analytical_oracles.c` simplex remains the
+small dense normal-form matrix-game reference. Its 2x2 benchmark does not
+enumerate extensive-form histories or impose player realization-flow
+constraints, so this tree exporter fills that separate gap without duplicating
+the matrix solver.
+
 The runner is deliberately outside `src/solver`, with Python dependencies
 isolated in a pinned Docker image. Tree enumeration, sequence counts, payoff
 cells, and the aggregate dense flow/LP constraint matrices have explicit
