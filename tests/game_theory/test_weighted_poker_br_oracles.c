@@ -1,5 +1,5 @@
 /*
- * test_weighted_holdem_br_oracle.c - Independent weighted NLHE river oracle.
+ * test_weighted_poker_br_oracles.c - Independent weighted poker river oracles.
  *
  * This deliberately tiny all-in response uses the public vector-game and
  * best-response ports. Its card/range/payoff oracle is an explicit enumeration
@@ -70,6 +70,14 @@ static mask_t hand(int rank_a, int suit_a, int rank_b, int suit_b,
 {
     return card(rank_a, suit_a, suit_offset) |
            card(rank_b, suit_b, suit_offset);
+}
+
+static mask_t four_cards(int rank_a, int suit_a, int rank_b, int suit_b,
+                         int rank_c, int suit_c, int rank_d, int suit_d,
+                         unsigned suit_offset)
+{
+    return hand(rank_a, suit_a, rank_b, suit_b, suit_offset) |
+           hand(rank_c, suit_c, rank_d, suit_d, suit_offset);
 }
 
 static int is_terminal(const void *state, void *user)
@@ -149,11 +157,10 @@ static int combo_prior(uint8_t player, pe_combo_id_t combo,
 }
 
 /*
- * The manifest's exact river table is:
- *   P0 JcTc beats AdAh (broadway straight beats trip aces),
- *   P0 JcTc beats 9d4c (broadway straight beats ace-high),
- *   P0 9d9h loses to AdAh (pair loses to trip aces), and
- *   P0 9d9h is blocked by 9d4c.
+ * The two manifests have the same direct result matrix. In Hold'em, JcTc
+ * makes Broadway against both opponent combos and 9d9h loses to trip aces.
+ * In PLO4, the four-card ranges make the same outcomes when exactly two hole
+ * cards and three board cards are used. The weak PLO4 combo pair shares 9d.
  * Fold is -0.5 BB; calling the all-in is +1/-1 BB at showdown.
  */
 static double showdown_utility(uint8_t player_zero_combo,
@@ -226,8 +233,32 @@ static int terminal_values(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
-static void init_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
-                         unsigned suit_offset)
+static void init_game(river_fixture_t *fixture, pe_vector_game_t *game)
+{
+    memset(&root, 0, sizeof(root));
+    memset(terminals, 0, sizeof(terminals));
+    terminals[0].terminal = terminals[1].terminal = 1;
+    terminals[0].action = 0u;
+    terminals[1].action = 1u;
+    memset(game, 0, sizeof(*game));
+    game->root = &root;
+    game->user = fixture;
+    game->player_count = 2u;
+    game->combo_count = 2u;
+    game->is_terminal = is_terminal;
+    game->acting_player = acting_player;
+    game->action_count = action_count;
+    game->infoset_key = infoset_key;
+    game->strategy = fixed_strategy;
+    game->apply_action = apply_action;
+    game->terminal_values = terminal_values;
+    game->combo_compatible = combos_compatible;
+    game->combo_prior = combo_prior;
+}
+
+static void init_holdem_fixture(river_fixture_t *fixture,
+                                pe_vector_game_t *game,
+                                unsigned suit_offset)
 {
     memset(fixture, 0, sizeof(*fixture));
     fixture->board = card(MODERN_RANK_A, MODERN_SUIT_CLUBS, suit_offset) |
@@ -254,28 +285,48 @@ static void init_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
     fixture->call_probability[0] = 1.0;
     fixture->call_probability[1] = 1.0;
 
-    memset(&root, 0, sizeof(root));
-    memset(terminals, 0, sizeof(terminals));
-    terminals[0].terminal = terminals[1].terminal = 1;
-    terminals[0].action = 0u;
-    terminals[1].action = 1u;
-    memset(game, 0, sizeof(*game));
-    game->root = &root;
-    game->user = fixture;
-    game->player_count = 2u;
-    game->combo_count = 2u;
-    game->is_terminal = is_terminal;
-    game->acting_player = acting_player;
-    game->action_count = action_count;
-    game->infoset_key = infoset_key;
-    game->strategy = fixed_strategy;
-    game->apply_action = apply_action;
-    game->terminal_values = terminal_values;
-    game->combo_compatible = combos_compatible;
-    game->combo_prior = combo_prior;
+    init_game(fixture, game);
 }
 
-static void test_weighted_holdem_river_matches_direct_enumeration(void)
+static void init_plo4_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
+                              unsigned suit_offset)
+{
+    memset(fixture, 0, sizeof(*fixture));
+    fixture->board = card(MODERN_RANK_A, MODERN_SUIT_HEARTS, suit_offset) |
+                     card(MODERN_RANK_K, MODERN_SUIT_DIAMONDS, suit_offset) |
+                     card(MODERN_RANK_Q, MODERN_SUIT_CLUBS, suit_offset) |
+                     card(MODERN_RANK_7, MODERN_SUIT_SPADES, suit_offset) |
+                     card(MODERN_RANK_2, MODERN_SUIT_HEARTS, suit_offset);
+    fixture->hole_cards[0][0] = four_cards(
+        MODERN_RANK_J, MODERN_SUIT_CLUBS, MODERN_RANK_T, MODERN_SUIT_CLUBS,
+        MODERN_RANK_4, MODERN_SUIT_DIAMONDS, MODERN_RANK_3,
+        MODERN_SUIT_HEARTS, suit_offset);
+    fixture->hole_cards[0][1] = four_cards(
+        MODERN_RANK_9, MODERN_SUIT_DIAMONDS, MODERN_RANK_9,
+        MODERN_SUIT_HEARTS, MODERN_RANK_8, MODERN_SUIT_CLUBS, MODERN_RANK_6,
+        MODERN_SUIT_SPADES, suit_offset);
+    fixture->hole_cards[1][0] = four_cards(
+        MODERN_RANK_A, MODERN_SUIT_SPADES, MODERN_RANK_A,
+        MODERN_SUIT_DIAMONDS, MODERN_RANK_5, MODERN_SUIT_CLUBS, MODERN_RANK_4,
+        MODERN_SUIT_CLUBS, suit_offset);
+    fixture->hole_cards[1][1] = four_cards(
+        MODERN_RANK_9, MODERN_SUIT_DIAMONDS, MODERN_RANK_4,
+        MODERN_SUIT_SPADES, MODERN_RANK_3, MODERN_SUIT_DIAMONDS, MODERN_RANK_3,
+        MODERN_SUIT_SPADES, suit_offset);
+    fixture->range_weight[0][0] = 3.0;
+    fixture->range_weight[0][1] = 1.0;
+    fixture->range_weight[1][0] = 1.0;
+    fixture->range_weight[1][1] = 3.0;
+    fixture->call_probability[0] = 1.0;
+    fixture->call_probability[1] = 1.0;
+    init_game(fixture, game);
+}
+
+typedef void (*fixture_init_fn)(river_fixture_t *, pe_vector_game_t *,
+                                unsigned);
+
+static void test_weighted_river_matches_direct_enumeration(
+    const char *name, fixture_init_fn init)
 {
     river_fixture_t fixture;
     river_fixture_t permuted_fixture;
@@ -294,7 +345,7 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
     size_t hero;
     size_t opponent;
 
-    init_fixture(&fixture, &game, 0u);
+    init(&fixture, &game, 0u);
     config.max_iterations = 4u;
     for (hero = 0u; hero < 2u; ++hero)
     {
@@ -324,7 +375,7 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
           "direct table enumeration expected raw values 11 and 11.5, got "
           "%.17g and %.17g", policy_utility, best_response_utility);
     CHECK(pe_exploitability_vector(&game, &config, &measured) == PE_SOLVER_OK,
-          "weighted Hold'em river best-response measurement failed");
+          "%s weighted river best-response measurement failed", name);
     /* The vector BR API reports the raw weighted range sum averaged over the
        own combo dimension. The fixture separately reports BB expectations
        after normalising by legal joint range mass. */
@@ -349,7 +400,8 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
               fabs(measured.br_gap[0] * 2.0 / total_weight -
                    (best_response_utility - policy_utility) / total_weight) <=
                   1e-12,
-          "normalized BB metrics differ from direct weighted enumeration");
+          "%s normalized BB metrics differ from direct weighted enumeration",
+          name);
     CHECK(fabs(measured.br_gap[1]) <= 1e-12,
           "player one has no decision and must have zero deviation gain");
     CHECK(fabs(measured.exploitability_raw - measured.br_gap[0] -
@@ -359,10 +411,10 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
     /* A bijective suit relabeling preserves all card collisions and these
        non-flush rank comparisons, so every exact utility and BR metric stays
        unchanged. */
-    init_fixture(&permuted_fixture, &permuted_game, 1u);
+    init(&permuted_fixture, &permuted_game, 1u);
     CHECK(pe_exploitability_vector(&permuted_game, &config, &permuted) ==
               PE_SOLVER_OK,
-          "suit-permuted weighted Hold'em measurement failed");
+          "%s suit-permuted weighted river measurement failed", name);
     for (hero = 0u; hero < 2u; ++hero)
         for (opponent = 0u; opponent < 2u; ++opponent)
             CHECK(combos_compatible(
@@ -378,18 +430,19 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
               fabs(measured.br_gap[0] - permuted.br_gap[0]) <= 1e-12 &&
               fabs(measured.exploitability_raw -
                    permuted.exploitability_raw) <= 1e-12,
-          "weighted Hold'em utility or BR metrics changed after suit relabeling");
+          "%s utility or BR metrics changed after suit relabeling", name);
 }
 
 int main(void)
 {
-    test_weighted_holdem_river_matches_direct_enumeration();
+    test_weighted_river_matches_direct_enumeration("Hold'em", init_holdem_fixture);
+    test_weighted_river_matches_direct_enumeration("PLO4", init_plo4_fixture);
     if (failures != 0)
     {
-        fprintf(stderr, "%d weighted Hold'em oracle assertion(s) failed\n",
+        fprintf(stderr, "%d weighted poker oracle assertion(s) failed\n",
                 failures);
         return 1;
     }
-    puts("Weighted Hold'em river best-response oracle passed.");
+    puts("Weighted Hold'em and PLO4 river best-response oracles passed.");
     return 0;
 }

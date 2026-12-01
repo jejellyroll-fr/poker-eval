@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "weighted_holdem_river_all_in_br_v1",
   "issue": 345,
-  "test": "tests/game_theory/test_weighted_holdem_br_oracle.c::main",
+  "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
   "status": "targeted_weighted_reference_passed",
   "game": {
     "variant": "NLHE",

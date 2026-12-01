@@ -1926,8 +1926,8 @@ add_game_theory_test(test_vector_vs_scalar  test_vector_vs_scalar.c)
 add_game_theory_test(test_best_response_ii  test_best_response_ii.c)
 add_game_theory_test(test_solver_cross_algorithm_oracle
                      test_solver_cross_algorithm_oracle.c)
-add_game_theory_test(test_weighted_holdem_br_oracle
-                     test_weighted_holdem_br_oracle.c)
+add_game_theory_test(test_weighted_poker_br_oracles
+                     test_weighted_poker_br_oracles.c)
 add_game_theory_test(test_external_br_exact test_external_br_exact.c)
 add_game_theory_test(test_sampled_solver_br_oracle
                      test_sampled_solver_br_oracle.c)
