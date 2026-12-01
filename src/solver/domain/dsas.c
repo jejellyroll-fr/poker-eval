@@ -498,6 +498,31 @@ static int ranked_ranges_valid(
     return 1;
 }
 
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
+typedef struct
+{
+    int64_t strength;
+    size_t hero_index;
+} pe_dsas_hero_rank_index_t;
+
+static int compare_hero_rank_index(const void *left, const void *right)
+{
+    const pe_dsas_hero_rank_index_t *a =
+        (const pe_dsas_hero_rank_index_t *)left;
+    const pe_dsas_hero_rank_index_t *b =
+        (const pe_dsas_hero_rank_index_t *)right;
+    if (a->strength < b->strength)
+        return -1;
+    if (a->strength > b->strength)
+        return 1;
+    if (a->hero_index < b->hero_index)
+        return -1;
+    if (a->hero_index > b->hero_index)
+        return 1;
+    return 0;
+}
+#endif
+
 int pe_dsas_three_player_high_payoff(
     const pe_dsas_mass_config_t *config,
     const pe_dsas_ranked_weighted_hand_t *hero_range, size_t hero_count,
@@ -510,14 +535,17 @@ int pe_dsas_three_player_high_payoff(
     pe_dsas_mass_report_t *out_report)
 {
     pe_dsas_weighted_hand_t *hero_all = NULL;
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
     pe_dsas_weighted_hand_t *hero_group = NULL;
+    size_t *hero_indices = NULL;
+    pe_dsas_hero_rank_index_t *rank_index = NULL;
+#endif
     pe_dsas_weighted_hand_t *b_all = NULL;
     pe_dsas_weighted_hand_t *c_all = NULL;
     pe_dsas_weighted_hand_t *b_less = NULL;
     pe_dsas_weighted_hand_t *b_equal = NULL;
     pe_dsas_weighted_hand_t *c_less = NULL;
     pe_dsas_weighted_hand_t *c_equal = NULL;
-    size_t *hero_indices = NULL;
     double *compatible = NULL;
     double *win = NULL;
     double *tie_b = NULL;
@@ -547,7 +575,10 @@ int pe_dsas_three_player_high_payoff(
 
     if (hero_count > SIZE_MAX / sizeof(*temporary) ||
         hero_count > SIZE_MAX / sizeof(*hero_all) ||
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
         hero_count > SIZE_MAX / sizeof(*hero_indices) ||
+        hero_count > SIZE_MAX / sizeof(*rank_index) ||
+#endif
         hero_count > SIZE_MAX / sizeof(double) ||
         opponent_b_count > SIZE_MAX / sizeof(*b_all) ||
         opponent_c_count > SIZE_MAX / sizeof(*c_all))
@@ -557,9 +588,13 @@ int pe_dsas_three_player_high_payoff(
         temporary = (pe_dsas_payoff_t *)calloc(hero_count, sizeof(*temporary));
         hero_all = (pe_dsas_weighted_hand_t *)malloc(
             hero_count * sizeof(*hero_all));
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
         hero_group = (pe_dsas_weighted_hand_t *)malloc(
             hero_count * sizeof(*hero_group));
         hero_indices = (size_t *)malloc(hero_count * sizeof(*hero_indices));
+        rank_index = (pe_dsas_hero_rank_index_t *)malloc(
+            hero_count * sizeof(*rank_index));
+#endif
         compatible = (double *)malloc(hero_count * sizeof(*compatible));
         win = (double *)malloc(hero_count * sizeof(*win));
         tie_b = (double *)malloc(hero_count * sizeof(*tie_b));
@@ -577,7 +612,10 @@ int pe_dsas_three_player_high_payoff(
         c_equal = opponent_c_count
             ? (pe_dsas_weighted_hand_t *)malloc(opponent_c_count * sizeof(*c_equal))
             : NULL;
-        if (!temporary || !hero_all || !hero_group || !hero_indices ||
+        if (!temporary || !hero_all ||
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
+            !hero_group || !hero_indices || !rank_index ||
+#endif
             !compatible || !win || !tie_b || !tie_c || !tie_both ||
             (opponent_b_count &&
             (!b_less || !b_equal)) || (opponent_c_count &&
@@ -623,36 +661,103 @@ int pe_dsas_three_player_high_payoff(
                        config->private_cards_per_hand,
                        config->unavailable_cards) != 0)
         goto cleanup;
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
+    {
+        size_t positive_count = 0u;
+        size_t sorted_index = 0u;
+        for (i = 0u; i < hero_count; ++i)
+            if (hero_all[i].weight > 0.0)
+            {
+                rank_index[positive_count].strength = hero_range[i].strength;
+                rank_index[positive_count].hero_index = i;
+                ++positive_count;
+            }
+        qsort(rank_index, positive_count, sizeof(*rank_index),
+              compare_hero_rank_index);
+        while (sorted_index < positive_count)
+        {
+            size_t end_index = sorted_index + 1u;
+            size_t group_count;
+            size_t group_index;
+            size_t b_less_count;
+            size_t b_equal_count;
+            size_t c_less_count;
+            size_t c_equal_count;
+            int64_t strength = rank_index[sorted_index].strength;
+            while (end_index < positive_count &&
+                   rank_index[end_index].strength == strength)
+                ++end_index;
+            group_count = end_index - sorted_index;
+            for (group_index = 0u; group_index < group_count; ++group_index)
+            {
+                hero_indices[group_index] =
+                    rank_index[sorted_index + group_index].hero_index;
+                hero_group[group_index] = hero_all[hero_indices[group_index]];
+            }
+            b_less_count = filter_rank_range(
+                opponent_b_range, opponent_b_count, strength, -1, b_less);
+            b_equal_count = filter_rank_range(
+                opponent_b_range, opponent_b_count, strength, 0, b_equal);
+            c_less_count = filter_rank_range(
+                opponent_c_range, opponent_c_count, strength, -1, c_less);
+            c_equal_count = filter_rank_range(
+                opponent_c_range, opponent_c_count, strength, 0, c_equal);
+            if (accumulate_mass_call(config, hero_group, group_count,
+                                     b_all, opponent_b_count,
+                                     c_all, opponent_c_count, compatible,
+                                     &report) != 0 ||
+                accumulate_mass_call(config, hero_group, group_count,
+                                     b_less, b_less_count,
+                                     c_less, c_less_count, win, &report) != 0 ||
+                accumulate_mass_call(config, hero_group, group_count,
+                                     b_equal, b_equal_count,
+                                     c_less, c_less_count, tie_b, &report) != 0 ||
+                accumulate_mass_call(config, hero_group, group_count,
+                                     b_less, b_less_count,
+                                     c_equal, c_equal_count, tie_c, &report) != 0 ||
+                accumulate_mass_call(config, hero_group, group_count,
+                                     b_equal, b_equal_count,
+                                     c_equal, c_equal_count, tie_both,
+                                     &report) != 0)
+                goto cleanup;
+            for (group_index = 0u; group_index < group_count; ++group_index)
+            {
+                size_t hero_index = hero_indices[group_index];
+                long double tie_mass = (long double)tie_b[group_index] +
+                    (long double)tie_c[group_index] +
+                    (long double)tie_both[group_index];
+                long double share_mass = (long double)win[group_index] +
+                    0.5L * ((long double)tie_b[group_index] +
+                            (long double)tie_c[group_index]) +
+                    (long double)tie_both[group_index] / 3.0L;
+                long double gross = (long double)pot * share_mass;
+                long double net = gross -
+                    (long double)hero_investment[hero_index] *
+                    (long double)compatible[group_index];
+                if (!isfinite(tie_mass) || !isfinite(share_mass) ||
+                    !isfinite(gross) || !isfinite(net) ||
+                    tie_mass > (long double)DBL_MAX ||
+                    gross > (long double)DBL_MAX ||
+                    fabsl(net) > (long double)DBL_MAX)
+                    goto cleanup;
+                temporary[hero_index].compatible_mass =
+                    compatible[group_index];
+                temporary[hero_index].outright_win_mass = win[group_index];
+                temporary[hero_index].tie_mass = (double)tie_mass;
+                temporary[hero_index].gross_pot_share_mass = (double)gross;
+                temporary[hero_index].net_payoff_mass = (double)net;
+            }
+            sorted_index = end_index;
+        }
+    }
+#else
     for (i = 0u; i < hero_count; ++i)
     {
-        size_t prior;
-        size_t group_count = 0u;
-        size_t group_index;
         size_t b_less_count;
         size_t b_equal_count;
         size_t c_less_count;
         size_t c_equal_count;
-        int strength_seen = 0;
         if (!(hero_all[i].weight > 0.0))
-            continue;
-        for (prior = 0u; prior < i; ++prior)
-            if (hero_all[prior].weight > 0.0 &&
-                hero_range[prior].strength == hero_range[i].strength)
-            {
-                strength_seen = 1;
-                break;
-            }
-        if (strength_seen)
-            continue;
-        for (group_index = 0u; group_index < hero_count; ++group_index)
-            if (hero_all[group_index].weight > 0.0 &&
-                hero_range[group_index].strength == hero_range[i].strength)
-            {
-                hero_group[group_count] = hero_all[group_index];
-                hero_indices[group_count] = group_index;
-                ++group_count;
-            }
-        if (group_count == 0u)
             continue;
         b_less_count = filter_rank_range(opponent_b_range, opponent_b_count,
                                          hero_range[i].strength, -1, b_less);
@@ -662,50 +767,47 @@ int pe_dsas_three_player_high_payoff(
                                          hero_range[i].strength, -1, c_less);
         c_equal_count = filter_rank_range(opponent_c_range, opponent_c_count,
                                           hero_range[i].strength, 0, c_equal);
-        if (accumulate_mass_call(config, hero_group, group_count,
+        if (accumulate_mass_call(config, &hero_all[i], 1u,
                                  b_all, opponent_b_count,
                                  c_all, opponent_c_count, compatible,
                                  &report) != 0 ||
-            accumulate_mass_call(config, hero_group, group_count,
+            accumulate_mass_call(config, &hero_all[i], 1u,
                                  b_less, b_less_count,
                                  c_less, c_less_count, win, &report) != 0 ||
-            accumulate_mass_call(config, hero_group, group_count,
+            accumulate_mass_call(config, &hero_all[i], 1u,
                                  b_equal, b_equal_count,
                                  c_less, c_less_count, tie_b, &report) != 0 ||
-            accumulate_mass_call(config, hero_group, group_count,
+            accumulate_mass_call(config, &hero_all[i], 1u,
                                  b_less, b_less_count,
                                  c_equal, c_equal_count, tie_c, &report) != 0 ||
-            accumulate_mass_call(config, hero_group, group_count,
+            accumulate_mass_call(config, &hero_all[i], 1u,
                                  b_equal, b_equal_count,
                                  c_equal, c_equal_count, tie_both,
                                  &report) != 0)
             goto cleanup;
-        for (group_index = 0u; group_index < group_count; ++group_index)
         {
-            size_t hero_index = hero_indices[group_index];
-            long double tie_mass = (long double)tie_b[group_index] +
-                (long double)tie_c[group_index] +
-                (long double)tie_both[group_index];
-            long double share_mass = (long double)win[group_index] +
-                0.5L * ((long double)tie_b[group_index] +
-                        (long double)tie_c[group_index]) +
-                (long double)tie_both[group_index] / 3.0L;
+            long double tie_mass = (long double)tie_b[0] +
+                (long double)tie_c[0] + (long double)tie_both[0];
+            long double share_mass = (long double)win[0] +
+                0.5L * ((long double)tie_b[0] + (long double)tie_c[0]) +
+                (long double)tie_both[0] / 3.0L;
             long double gross = (long double)pot * share_mass;
-            long double net = gross - (long double)hero_investment[hero_index] *
-                                      (long double)compatible[group_index];
+            long double net = gross - (long double)hero_investment[i] *
+                                      (long double)compatible[0];
             if (!isfinite(tie_mass) || !isfinite(share_mass) ||
                 !isfinite(gross) || !isfinite(net) ||
                 tie_mass > (long double)DBL_MAX ||
                 gross > (long double)DBL_MAX ||
                 fabsl(net) > (long double)DBL_MAX)
                 goto cleanup;
-            temporary[hero_index].compatible_mass = compatible[group_index];
-            temporary[hero_index].outright_win_mass = win[group_index];
-            temporary[hero_index].tie_mass = (double)tie_mass;
-            temporary[hero_index].gross_pot_share_mass = (double)gross;
-            temporary[hero_index].net_payoff_mass = (double)net;
+            temporary[i].compatible_mass = compatible[0];
+            temporary[i].outright_win_mass = win[0];
+            temporary[i].tie_mass = (double)tie_mass;
+            temporary[i].gross_pot_share_mass = (double)gross;
+            temporary[i].net_payoff_mass = (double)net;
         }
     }
+#endif
     for (i = 0u; i < hero_count; ++i)
         out_payoffs[i] = temporary[i];
     if (out_report)
@@ -714,8 +816,11 @@ int pe_dsas_three_player_high_payoff(
 
 cleanup:
     free(hero_all);
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
     free(hero_group);
     free(hero_indices);
+    free(rank_index);
+#endif
     free(compatible);
     free(win);
     free(tie_b);

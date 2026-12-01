@@ -6,6 +6,7 @@
 
 #include <poker_eval/solver/pe_dsas.h>
 
+#include <float.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -16,8 +17,17 @@ enum
 {
     REPEATS = 5,
     CASE_COUNT = 5,
-    HAND_SIZE_COUNT = 3
+    HAND_SIZE_COUNT = 3,
+    RANGE_KIND_COUNT = 2
 };
+
+#define RANDOM_ORACLE_ERROR_TOLERANCE 1e-12
+#define DENSE_ORACLE_ERROR_TOLERANCE 5e-12
+#if defined(PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING)
+#define RANK_GROUPING_ENABLED_TEXT "true"
+#else
+#define RANK_GROUPING_ENABLED_TEXT "false"
+#endif
 
 static const size_t range_sizes[CASE_COUNT] = {16u, 32u, 64u, 128u, 256u};
 static const unsigned hand_sizes[HAND_SIZE_COUNT] = {4u, 5u, 6u};
@@ -66,6 +76,7 @@ static int contains_mask(const pe_dsas_ranked_weighted_hand_t *range,
 static int fill_range(pe_dsas_ranked_weighted_hand_t *range, size_t count,
                       unsigned hand_size, uint64_t seed)
 {
+    const uint64_t seat_seed = seed;
     size_t i;
     for (i = 0u; i < count; ++i)
     {
@@ -81,9 +92,51 @@ static int fill_range(pe_dsas_ranked_weighted_hand_t *range, size_t count,
             }
         } while (contains_mask(range, i, mask));
         range[i].card_mask = mask;
-        range[i].weight = (double)((i * 37u + (size_t)seed % 89u) % 89u + 1u) /
-                          89.0;
-        range[i].strength = (int64_t)(mix64(mask ^ seed) % UINT64_C(31));
+        range[i].weight =
+            (double)((i * 37u + (size_t)(seat_seed % 89u)) % 89u + 1u) /
+            89.0;
+        range[i].strength =
+            (int64_t)(mix64(mask ^ seat_seed) % UINT64_C(31));
+    }
+    return 0;
+}
+
+static int fill_dense_overlap_range(
+    pe_dsas_ranked_weighted_hand_t *range, size_t count,
+    unsigned hand_size)
+{
+    const unsigned pool_size = hand_size + 9u;
+    unsigned cards[6];
+    size_t i;
+    unsigned card_index;
+    for (card_index = 0u; card_index < hand_size; ++card_index)
+        cards[card_index] = card_index;
+    for (i = 0u; i < count; ++i)
+    {
+        uint64_t mask = 0u;
+        unsigned position;
+        for (position = 0u; position < hand_size; ++position)
+            mask |= UINT64_C(1) << cards[position];
+        range[i].card_mask = mask;
+        range[i].weight = (double)(i % 7u + 1u) / 7.0;
+        range[i].strength = (int64_t)(i % 5u);
+        if (i + 1u == count)
+            break;
+        position = hand_size;
+        while (position > 0u)
+        {
+            unsigned reset;
+            --position;
+            if (cards[position] >= pool_size - hand_size + position)
+                continue;
+            ++cards[position];
+            for (reset = position + 1u; reset < hand_size; ++reset)
+                cards[reset] = cards[reset - 1u] + 1u;
+            break;
+        }
+        if (position == 0u &&
+            cards[0] >= pool_size - hand_size + 1u && i + 1u < count)
+            return -1;
     }
     return 0;
 }
@@ -211,6 +264,42 @@ static double seconds_between(clock_t start, clock_t finish)
     return (double)(finish - start) / (double)CLOCKS_PER_SEC;
 }
 
+static void sort_values(double *values, size_t count);
+
+static double measure_triple_median(
+    const pe_dsas_ranked_weighted_hand_t *hero, size_t count,
+    const double *investment,
+    const pe_dsas_ranked_weighted_hand_t *opponent_b,
+    const pe_dsas_ranked_weighted_hand_t *opponent_c,
+    double pot, pe_dsas_payoff_t *out)
+{
+    double samples[REPEATS];
+    size_t repeats = 1u;
+    size_t sample;
+    do
+    {
+        clock_t start = clock();
+        size_t repeat;
+        for (repeat = 0u; repeat < repeats; ++repeat)
+            optimized_triple_walk(hero, count, investment,
+                                  opponent_b, opponent_c, pot, out);
+        if (seconds_between(start, clock()) >= 0.02 || repeats >= 1024u)
+            break;
+        repeats *= 2u;
+    } while (1);
+    for (sample = 0u; sample < REPEATS; ++sample)
+    {
+        clock_t start = clock();
+        size_t repeat;
+        for (repeat = 0u; repeat < repeats; ++repeat)
+            optimized_triple_walk(hero, count, investment,
+                                  opponent_b, opponent_c, pot, out);
+        samples[sample] = seconds_between(start, clock()) / (double)repeats;
+    }
+    sort_values(samples, REPEATS);
+    return samples[REPEATS / 2u];
+}
+
 static void sort_values(double *values, size_t count)
 {
     size_t i;
@@ -261,7 +350,13 @@ static double maximum_output_error(const pe_dsas_payoff_t *actual,
     return maximum;
 }
 
-static int run_case(unsigned hand_size, size_t count)
+static const char *range_kind_name(unsigned range_kind)
+{
+    return range_kind == 0u ? "random_sparse" : "dense_overlap";
+}
+
+static int run_case(unsigned hand_size, size_t count, unsigned range_kind,
+                    double *out_dsas_median)
 {
     const double pot = 3.25;
     pe_dsas_ranked_weighted_hand_t *hero = NULL;
@@ -275,6 +370,9 @@ static int run_case(unsigned hand_size, size_t count)
     pe_dsas_mass_config_t config;
     pe_dsas_mass_report_t report = {0};
     size_t i;
+    double oracle_error_tolerance = range_kind == 1u
+        ? DENSE_ORACLE_ERROR_TOLERANCE
+        : RANDOM_ORACLE_ERROR_TOLERANCE;
     int status = 1;
 
     hero = (pe_dsas_ranked_weighted_hand_t *)malloc(count * sizeof(*hero));
@@ -288,11 +386,24 @@ static int run_case(unsigned hand_size, size_t count)
     if (!hero || !opponent_b || !opponent_c || !expected || !actual ||
         !investment)
         goto cleanup;
-    (void)fill_range(hero, count, hand_size, UINT64_C(0xD5A5) + hand_size);
-    (void)fill_range(opponent_b, count, hand_size,
-                     UINT64_C(0xB00B) + hand_size * 3u);
-    (void)fill_range(opponent_c, count, hand_size,
-                     UINT64_C(0xC0FFEE) + hand_size * 5u);
+    if (range_kind == 0u)
+    {
+        (void)fill_range(hero, count, hand_size,
+                         UINT64_C(0xD5A5) + hand_size);
+        (void)fill_range(opponent_b, count, hand_size,
+                         UINT64_C(0xB00B) + hand_size * 3u);
+        (void)fill_range(opponent_c, count, hand_size,
+                         UINT64_C(0xC0FFEE) + hand_size * 5u);
+    }
+    else if (range_kind == 1u)
+    {
+        if (fill_dense_overlap_range(hero, count, hand_size) != 0 ||
+            fill_dense_overlap_range(opponent_b, count, hand_size) != 0 ||
+            fill_dense_overlap_range(opponent_c, count, hand_size) != 0)
+            goto cleanup;
+    }
+    else
+        goto cleanup;
     for (i = 0u; i < count; ++i)
         investment[i] = (double)((i * 11u + 7u) % 23u + 1u) / 8.0;
 
@@ -304,13 +415,9 @@ static int run_case(unsigned hand_size, size_t count)
                          pot, expected);
 
     for (i = 0u; i < REPEATS; ++i)
-    {
-        clock_t start = clock();
-        optimized_triple_walk(hero, count, investment, opponent_b, opponent_c,
-                              pot, actual);
-        triple_times[i] = seconds_between(start, clock());
-    }
-    if (maximum_output_error(actual, expected, count) > 1e-12)
+        triple_times[i] = measure_triple_median(
+            hero, count, investment, opponent_b, opponent_c, pot, actual);
+    if (maximum_output_error(actual, expected, count) > oracle_error_tolerance)
     {
         fprintf(stderr, "triple walk disagrees with long-double oracle "
                         "PLO%u n=%zu\n", hand_size, count);
@@ -327,7 +434,7 @@ static int run_case(unsigned hand_size, size_t count)
             goto cleanup;
         }
         dsas_times[i] = seconds_between(start, clock());
-        if (maximum_output_error(actual, expected, count) > 1e-12)
+        if (maximum_output_error(actual, expected, count) > oracle_error_tolerance)
         {
             size_t row;
             fprintf(stderr, "oracle mismatch PLO%u n=%zu error=%.9g\n",
@@ -368,14 +475,19 @@ static int run_case(unsigned hand_size, size_t count)
     }
     sort_values(triple_times, REPEATS);
     sort_values(dsas_times, REPEATS);
-    printf("%u,%zu,%.6f,%.6f,%.3f,%.3g,%zu,%llu,%llu\n",
-           hand_size, count, triple_times[REPEATS / 2u],
+    printf("measurement,%s,%s,%u,%zu,%.9f,%.9f,%.6g,%.3g,%zu,%llu,%llu,%llu,\n",
+           RANK_GROUPING_ENABLED_TEXT,
+           range_kind_name(range_kind), hand_size, count,
+           triple_times[REPEATS / 2u],
            dsas_times[REPEATS / 2u],
            triple_times[REPEATS / 2u] / dsas_times[REPEATS / 2u],
            maximum_output_error(actual, expected, count),
            report.moment_table_bytes,
            (unsigned long long)report.subset_insertions,
+           (unsigned long long)report.common_subset_moments,
            (unsigned long long)report.hero_subset_queries);
+    if (out_dsas_median != NULL)
+        *out_dsas_median = dsas_times[REPEATS / 2u];
     (void)fflush(stdout);
     status = 0;
 
@@ -389,12 +501,54 @@ cleanup:
     return status;
 }
 
+static double fit_log_log_exponent(const size_t *sizes, const double *times,
+                                   size_t count)
+{
+    long double sum_x = 0.0L;
+    long double sum_y = 0.0L;
+    long double sum_xx = 0.0L;
+    long double sum_xy = 0.0L;
+    size_t i;
+    for (i = 0u; i < count; ++i)
+    {
+        long double x = logl((long double)sizes[i]);
+        long double y = logl((long double)times[i]);
+        sum_x += x;
+        sum_y += y;
+        sum_xx += x * x;
+        sum_xy += x * y;
+    }
+    if (count < 2u ||
+        fabsl(count * sum_xx - sum_x * sum_x) <= LDBL_EPSILON)
+        return NAN;
+    return (double)((count * sum_xy - sum_x * sum_y) /
+                    (count * sum_xx - sum_x * sum_x));
+}
+
+static int run_scaling_series(unsigned hand_size, unsigned range_kind)
+{
+    double medians[CASE_COUNT];
+    size_t i;
+    for (i = 0u; i < CASE_COUNT; ++i)
+        if (run_case(hand_size, range_sizes[i], range_kind, &medians[i]) != 0)
+            return 1;
+    printf("fit,%s,%s,%u,0,,,,,,,,,%.6f\n",
+           RANK_GROUPING_ENABLED_TEXT,
+           range_kind_name(range_kind), hand_size,
+           fit_log_log_exponent(range_sizes, medians, CASE_COUNT));
+    (void)fflush(stdout);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     unsigned hand_index;
-    size_t size_index;
-    puts("hand_size,range_size,triple_median_s,dsas_median_s,speedup,"
-         "max_relative_error,peak_table_bytes,subset_insertions,hero_queries");
+    unsigned range_kind;
+    puts("record_type,rank_grouping_enabled,range_kind,hand_size,range_size,"
+         "triple_median_s,"
+         "dsas_median_s,speedup,max_scale_normalized_error,"
+         "peak_table_bytes,subset_insertions,common_subset_moments,"
+         "hero_queries,dsas_loglog_exponent");
     if (argc == 3)
     {
         unsigned hand_size = (unsigned)strtoul(argv[1], NULL, 10);
@@ -406,7 +560,7 @@ int main(int argc, char **argv)
                     argv[0]);
             return 2;
         }
-        return run_case(hand_size, count);
+        return run_case(hand_size, count, 0u, NULL);
     }
     if (argc != 1)
     {
@@ -415,8 +569,8 @@ int main(int argc, char **argv)
         return 2;
     }
     for (hand_index = 0u; hand_index < HAND_SIZE_COUNT; ++hand_index)
-        for (size_index = 0u; size_index < CASE_COUNT; ++size_index)
-            if (run_case(hand_sizes[hand_index], range_sizes[size_index]) != 0)
+        for (range_kind = 0u; range_kind < RANGE_KIND_COUNT; ++range_kind)
+            if (run_scaling_series(hand_sizes[hand_index], range_kind) != 0)
                 return 1;
     return 0;
 }

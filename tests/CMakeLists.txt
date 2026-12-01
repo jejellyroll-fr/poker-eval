@@ -908,11 +908,22 @@ set_tests_properties(test_pe_cgar_refinement PROPERTIES LABELS "solver;solver-v3
 add_poker_test(test_pe_dsas)
 set_tests_properties(test_pe_dsas PROPERTIES LABELS "solver;solver-v3;dsas;oracle")
 
+option(PE_DSAS_EXPERIMENTAL_RANK_GROUPING
+    "Enable experimental DSAS rank grouping; disabled in production builds" OFF)
+if(PE_DSAS_EXPERIMENTAL_RANK_GROUPING)
+    target_compile_definitions(poker_solver PRIVATE
+        PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING=1)
+endif()
+
 option(PE_BUILD_DSAS_MICROBENCHMARK
     "Build the issue #358 DSAS payoff crossover probe" OFF)
 if(PE_BUILD_DSAS_MICROBENCHMARK)
     add_executable(pe_dsas_microbenchmark
         ${CMAKE_SOURCE_DIR}/benchmarks/solver/dsas_microbenchmark.c)
+    if(PE_DSAS_EXPERIMENTAL_RANK_GROUPING)
+        target_compile_definitions(pe_dsas_microbenchmark PRIVATE
+            PE_DSAS_ENABLE_EXPERIMENTAL_RANK_GROUPING=1)
+    endif()
     target_include_directories(pe_dsas_microbenchmark PRIVATE
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_BINARY_DIR}/include)

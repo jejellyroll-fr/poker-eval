@@ -96,13 +96,15 @@ int pe_dsas_three_player_compatible_mass(
  * subset-moment identity as the compatible-mass primitive; it is exact over
  * real arithmetic and finite-precision in implementation. In its report,
  * moment_table_bytes is the peak working table size for any one partition.
- * For R distinct positive-weight hero strengths, H heroes, k private cards,
- * M_B distinct opponent-B subset moments and M moments shared by both
- * opponents, the implementation performs at most five mass sweeps per
- * strength group: O(R * (B + C) * 2^k + H * (M_B + M * 2^(k+1))) time
- * with the documented lookup counters enforcing the query cap. Peak moment
- * table storage is O((B + C) * 2^k); caller ranges, result arrays and the
- * rank-filter staging arrays are additional. */
+ * The default implementation performs at most five mass sweeps per
+ * positive-weight hero. For H heroes, opponent range sizes B/C, k private
+ * cards, M_B distinct opponent-B subset moments and M moments shared by both
+ * opponents, expected time is O(H * ((B + C) * 2^k + M_B + M * 2^(k+1))).
+ * The experimental rank-grouping build option may reduce mass sweeps when
+ * many heroes share a strength, at O(H log H) grouping cost; it is disabled
+ * by default because current measurements do not meet the PLO5/PLO6 speedup
+ * gate. Peak moment table storage is O((B + C) * 2^k); caller ranges, result
+ * arrays and rank-filter staging arrays are additional. */
 int pe_dsas_three_player_high_payoff(
     const pe_dsas_mass_config_t *config,
     const pe_dsas_ranked_weighted_hand_t *hero_range, size_t hero_count,
