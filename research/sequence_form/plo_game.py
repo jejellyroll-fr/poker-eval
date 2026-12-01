@@ -159,7 +159,10 @@ class WeightedPloSubgameState(pyspiel.State):
             outcome = self.game.outcomes[self.outcome_index]
             private_cards = tuple(sorted(outcome["player_{}_cards".format(player)]))
             river = outcome["river"]
-            public_board = self.game.board_cards + (() if river is None else (river,))
+            # A turn fixture samples the river for showdown resolution, but
+            # betting information must stop at the public turn board.
+            reveal_river = river is not None and len(self.game.board_cards) == 5
+            public_board = self.game.board_cards + ((river,) if reveal_river else ())
         board = "".join(public_board)
         hand = "".join(private_cards)
         actions = ",".join(str(action) for action in self.history_actions)
