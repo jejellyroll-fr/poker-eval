@@ -66,8 +66,8 @@ The optional #347 strategy bundle importer adds exact game-tree and row-stream
 hashing for neutral OpenSpiel exports; Monker-to-original-game certification
 is still unsupported until that adapter is complete.
 
-The production-oracle entries in `solver_capability_matrix.json` now identify
-the targeted `test_pe_solver_api` fixtures for vanilla CFR/CFR+, fixed DCFR,
+The production-oracle entries in `solver_capability_matrix.json` identify the
+targeted `test_pe_solver_api` fixtures for vanilla CFR/CFR+, fixed and HS-DCFR15,
 and exact weighted chance. Each entry records its tiny game's parameters,
 hand-calculated expected regrets, and reference provenance. This is partial
 trajectory coverage; it does not mark other algorithms, poker-range games,

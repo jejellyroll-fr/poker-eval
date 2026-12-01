@@ -598,6 +598,63 @@ int main(void)
     }
 
     {
+        /* HS-DCFR15 with horizon two reaches alpha=4 and beta=-3 at
+           iteration two. Iteration one stores [-0.5, 0.5]; iteration two
+           selects action one, discounts the old values by 1/9 and 16/17,
+           then adds [-1, 0]. */
+        static char one_step_hs15_root;
+        pe_solver_config_t hs15_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double negative_factor = 1.0 / 9.0;
+        const double positive_factor = 16.0 / 17.0;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_hs15_root;
+        game.user = &one_step_hs15_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        hs15_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        hs15_config.algorithm.regret = PE_REGRET_DCFR;
+        hs15_config.algorithm.dcfr_schedule = PE_DCFR_SCHEDULE_HS15;
+        hs15_config.algorithm.dcfr_schedule_horizon = 2u;
+        hs15_config.max_iterations = 2u;
+        hs15_config.problem.expected_infosets = 1u;
+        hs15_config.problem.expected_actions = 2u;
+        hs15_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&hs15_config, &deps);
+        CHECK(solver != NULL, "HS-DCFR15 solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step HS-DCFR15 run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL &&
+                      fabs(regrets[0] - (-1.0 - 0.5 * negative_factor)) < 1e-12 &&
+                      fabs(regrets[1] - (0.5 * positive_factor)) < 1e-12,
+                  "HS-DCFR15 regrets should match the independent "
+                  "schedule equation [-1 - 0.5/9, 8/17] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

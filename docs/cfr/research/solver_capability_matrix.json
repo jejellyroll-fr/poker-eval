@@ -141,12 +141,12 @@
     }
   ],
   "oracle_status": {
-    "analytical_fixtures": "three_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
+    "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
     "production_fixtures": [
       {
@@ -280,6 +280,52 @@
             "work": "Exact enumeration of the fixture's declared outcome weights and terminal values"
           }
         ],
+        "status": "targeted_api_test_passed",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_regrets": [
+          -1.0555555555555556,
+          0.47058823529411764
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "horizon": 2,
+        "id": "two_action_hs_dcfr15_regret_v1",
+        "iteration": 2,
+        "methods": [
+          "dcfr-hs15-horizon-2"
+        ],
+        "oracle": "iteration one stores [-0.5, 0.5]; at iteration two the schedule resolves to alpha=4 and beta=-3, discounts by 16/17 and 1/9, then adds [-1, 0]",
+        "reference_provenance": [
+          {
+            "url": "https://arxiv.org/abs/1809.04040",
+            "used_for": "HS-DCFR15 schedule and positive/negative discount factors",
+            "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)"
+          }
+        ],
+        "resolved_parameters": {
+          "alpha": 4.0,
+          "beta": -3.0,
+          "gamma": 10.0
+        },
+        "schedule": "hs15",
         "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       }
