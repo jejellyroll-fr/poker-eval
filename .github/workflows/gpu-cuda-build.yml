@@ -23,16 +23,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # The devel image has the CUDA toolkit but no CMake or Python. Provision
-      # Python with the runner action, then install CMake's self-contained
-      # wheel instead of depending on the container's Ubuntu package mirrors.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
+      # The devel image has the CUDA toolkit but no CMake. Install CMake from
+      # its official standalone Linux archive rather than relying on the
+      # container's slow or intermittently unreachable Ubuntu package mirrors.
       - name: Install build tools
         run: |
-          python -m pip install --disable-pip-version-check --no-cache-dir 'cmake>=3.20'
+          cmake_version=3.31.6
+          cmake_root="${RUNNER_TEMP}/cmake-${cmake_version}"
+          cmake_archive="${RUNNER_TEMP}/cmake-${cmake_version}.tar.gz"
+          curl -fsSL --retry 3 --connect-timeout 30 \
+            "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/cmake-${cmake_version}-linux-x86_64.tar.gz" \
+            -o "$cmake_archive"
+          mkdir -p "$cmake_root"
+          tar -xzf "$cmake_archive" --strip-components=1 -C "$cmake_root"
+          echo "$cmake_root/bin" >> "$GITHUB_PATH"
+          export PATH="$cmake_root/bin:$PATH"
           cmake --version
           git --version || echo "git missing, but checkout already succeeded"
 
