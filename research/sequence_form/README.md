@@ -39,6 +39,22 @@ Reports include its SHA-256 and source when that fixture is active. An explicit
 different `--game` loads that OpenSpiel game without claiming the Kuhn fixture;
 `--game` and `--fixture` must identify the same game when used together.
 
+The bounded Leduc reference has a pinned shared manifest as well:
+
+```sh
+research/sequence_form/run.sh \
+  --fixture research/fixtures/leduc_poker_v1.json \
+  --max-nodes 200000 --output /output/leduc_sequence_form.json
+```
+
+The manifest records the OpenSpiel version, default Leduc game configuration,
+two-player sequential zero-sum semantics, and fixture identity. Its SHA-256 is
+included in the oracle report, so comparisons can identify the exact fixture
+description used. The pinned OpenSpiel implementation supplies the betting and
+chance rules; this fixture does not claim an independent external-solver
+cross-check or certify larger Leduc trees beyond the configured resource
+limits.
+
 The sequence-form lane also includes hand-readable weighted NLHE river and
 turn fixtures. The river ranges include a blocker collision and a tied
 K-high-straight deal; the turn fixture enumerates the remaining river chance
