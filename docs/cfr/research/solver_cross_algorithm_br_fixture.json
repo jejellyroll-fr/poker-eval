@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "matching_pennies_vector_solver_br_v1",
+  "issue": 345,
+  "test": "tests/game_theory/test_solver_cross_algorithm_oracle.c::main",
+  "lane": "full-vector",
+  "status": "targeted_cross_algorithm_oracle_passed",
+  "methods": [
+    "cfr",
+    "cfr-vector",
+    "cfr+",
+    "dcfr",
+    "lcfr",
+    "pcfr+",
+    "hs-pcfr+-15",
+    "hs-pcfr+-30",
+    "pdcfr+",
+    "wop-cfr",
+    "vad-cfr"
+  ],
+  "game": {
+    "name": "two-player zero-sum matching pennies with hidden first action",
+    "players": 2,
+    "private_combos_per_player": 1,
+    "infosets": 2,
+    "actions_per_infoset": 2,
+    "chance": "none",
+    "information_pattern": "player 1 cannot observe player 0 action",
+    "player_0_payoff_matrix": [[1.0, -1.0], [-1.0, 1.0]],
+    "player_1_payoff": "negative player 0 payoff",
+    "pot_units": "unitless payoff",
+    "rake": 0.0,
+    "seed": null
+  },
+  "oracle": {
+    "kind": "exhaustive_normal_form_enumeration",
+    "independent_of_solver_policy_updates": true,
+    "policy_probabilities": "p = P(player 0 chooses action 0), q = P(player 1 chooses action 0)",
+    "player_0_policy_value": "(2p - 1) * (2q - 1)",
+    "player_0_best_response_value": "abs(2q - 1)",
+    "player_1_best_response_value": "abs(2p - 1)",
+    "player_0_deviation_gain": "abs(2q - 1) - player_0_policy_value",
+    "player_1_deviation_gain": "abs(2p - 1) + player_0_policy_value",
+    "nashconv": "sum of the two deviation gains",
+    "deliberately_exploitable_profile": {
+      "policy": "both players always choose action 0",
+      "expected_policy_value_player_0": 1.0,
+      "expected_deviation_gains": [0.0, 2.0],
+      "expected_nashconv": 2.0
+    }
+  },
+  "reference_provenance": [
+    {
+      "work": "Exact enumeration of the four pure action pairs in the declared payoff matrix",
+      "used_for": "policy value, per-player best-response value, and NashConv"
+    }
+  ],
+  "metamorphic_checks": [
+    {
+      "transformation": "relabel player zero actions by swapping action ids 0 and 1",
+      "invariant": "NashConv and per-player deviation gains",
+      "presets": "all listed full-vector presets"
+    }
+  ],
+  "coverage_limits": [
+    "does not cover the chance-sampled, external-sampling, or outcome-sampling lanes",
+    "does not claim convergence from the 32-iteration fixture"
+  ]
+}

@@ -8,7 +8,8 @@
     "tests/test_pe_registry.c::test_every_preset_expands",
     "tests/test_pe_registry.c::test_preset_matches_the_matrix",
     "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
-    "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)"
+    "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)",
+    "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)"
   ],
   "execution_axes": {
     "compute_backend": [
@@ -145,7 +146,7 @@
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr",
-    "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
+    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets; other_lanes_pending",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
     "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
@@ -768,6 +769,63 @@
         "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
         "warmup_iterations": 0
+      },
+      {
+        "coverage_limits": [
+          "full-vector lane only",
+          "32 iterations do not claim convergence"
+        ],
+        "deliberately_exploitable_profile": "both players always choose action 0; expected policy value 1, deviation gains [0, 2], NashConv 2",
+        "game": {
+          "actions_per_infoset": 2,
+          "chance": "none",
+          "information_pattern": "player 1 cannot observe player 0 action",
+          "infosets": 2,
+          "name": "two-player zero-sum matching pennies with hidden first action",
+          "player_0_payoff_matrix": [
+            [
+              1.0,
+              -1.0
+            ],
+            [
+              -1.0,
+              1.0
+            ]
+          ],
+          "player_1_payoff": "negative player 0 payoff",
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null
+        },
+        "id": "matching_pennies_vector_solver_br_v1",
+        "lane": "full-vector",
+        "metamorphic_checks": [
+          "player-zero action relabeling preserves NashConv for all listed presets"
+        ],
+        "methods": [
+          "cfr",
+          "cfr-vector",
+          "cfr+",
+          "dcfr",
+          "lcfr",
+          "pcfr+",
+          "hs-pcfr+-15",
+          "hs-pcfr+-30",
+          "pdcfr+",
+          "wop-cfr",
+          "vad-cfr"
+        ],
+        "oracle": "Exact enumeration gives policy value (2p-1)(2q-1), player-0 best-response value |2q-1|, player-1 best-response value |2p-1|, and NashConv equal to the sum of unilateral deviation gains.",
+        "reference_provenance": [
+          {
+            "used_for": "policy value, per-player best-response value, and NashConv",
+            "work": "Exact enumeration of the four pure action pairs in the declared payoff matrix"
+          }
+        ],
+        "status": "targeted_cross_algorithm_oracle_passed",
+        "test": "tests/game_theory/test_solver_cross_algorithm_oracle.c::main"
       }
     ],
     "sequence_form_lp": "bounded_reference_runner_not_executed",
