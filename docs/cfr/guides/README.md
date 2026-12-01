@@ -61,6 +61,11 @@ row-major matrix (`regrets`, `avg_strategy`, per-infoset metadata). The
 companion `cfr_convert_from_matrix()` helper restores CPU storage, making
 round-trips straightforward when debugging or checkpointing hybrid runs.
 
+The PLO turn GPU capability audit and end-to-end decision rule are in
+[`gpu_plo_turn_decision_gate.md`](gpu_plo_turn_decision_gate.md). It documents
+the current evaluator/CFR device coverage and the CPU baseline a future walk
+kernel must beat; it adds no GPU kernel.
+
 ## Remaining work
 
 - Migration notes and FAQ covering new solver options.
