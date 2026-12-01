@@ -358,6 +358,68 @@ int main(void)
     }
 
     {
+        /* DCFR iteration two discounts the previous negative and positive
+           regrets with their separate exponents before adding the current
+           counterfactual regret. After iteration one the policy selects the
+           winning action with probability one, so iteration two contributes
+           [-1, 0]. The expected result is therefore
+           [-0.5 * (1/2) - 1, 0.5 * (2^1.5/(2^1.5+1))]. */
+        static char one_step_dcfr_root;
+        pe_solver_config_t dcfr_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double positive_factor = pow(2.0, 1.5) /
+                                       (pow(2.0, 1.5) + 1.0);
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_dcfr_root;
+        game.user = &one_step_dcfr_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        dcfr_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        dcfr_config.algorithm.regret = PE_REGRET_DCFR;
+        dcfr_config.algorithm.dcfr_alpha = 1.5;
+        dcfr_config.algorithm.dcfr_beta = 0.0;
+        dcfr_config.algorithm.dcfr_gamma = 2.0;
+        dcfr_config.algorithm.dcfr_schedule = PE_DCFR_SCHEDULE_FIXED;
+        dcfr_config.max_iterations = 2u;
+        dcfr_config.problem.expected_infosets = 1u;
+        dcfr_config.problem.expected_actions = 2u;
+        dcfr_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&dcfr_config, &deps);
+        CHECK(solver != NULL, "two-step DCFR solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step DCFR run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL &&
+                      fabs(regrets[0] - (-1.25)) < 1e-12 &&
+                      fabs(regrets[1] - (0.5 * positive_factor)) < 1e-12,
+                  "two-step DCFR regrets should match the independent "
+                  "discount-and-update equation [-1.25, %g] (got [%g, %g])",
+                  0.5 * positive_factor,
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();
