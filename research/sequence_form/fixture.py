@@ -71,8 +71,8 @@ def _weighted_game(manifest, game_name):
     if parameters.get("bettingAbstraction") not in ("fc", "fcpa", "fchpa", "fullgame"):
         raise ValueError("weighted fixture declares an unsupported betting abstraction")
     board_cards = game_spec.get("board_cards")
-    if not isinstance(board_cards, list) or len(board_cards) != 5:
-        raise ValueError("weighted NLHE river fixtures require five board cards")
+    if not isinstance(board_cards, list) or len(board_cards) not in (4, 5):
+        raise ValueError("weighted NLHE fixtures require a turn or river board")
     board_ids = [_card_id(card) for card in board_cards]
     if len(set(board_ids)) != len(board_ids):
         raise ValueError("river board contains duplicate cards")

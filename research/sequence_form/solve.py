@@ -252,8 +252,21 @@ class SequenceFormOracle:
                                abs(profile_value - value0))
         br_exploitability = self._exhaustive_original_game_exploitability(
             root, strategies, [infos0, infos1], profile_value)
+        br_method = "exhaustive_pure_strategy"
         if br_exploitability is None:
-            br_exploitability = float(exploitability.exploitability(self.game, profile))
+            if self.zero_probability_chance_outcomes_skipped:
+                br_exploitability = self._sequence_form_original_game_exploitability(
+                    e0, b0, e1, b1, x, y, profile_value)
+                br_method = "sequence_form_exact_best_response"
+            else:
+                try:
+                    br_exploitability = float(
+                        exploitability.exploitability(self.game, profile))
+                    br_method = "openspiel_exact_best_response"
+                except pyspiel.SpielError:
+                    br_exploitability = self._sequence_form_original_game_exploitability(
+                        e0, b0, e1, b1, x, y, profile_value)
+                    br_method = "sequence_form_exact_best_response"
         self._require_residual("original-game best-response exploitability",
                                br_exploitability)
         report = {
@@ -266,6 +279,7 @@ class SequenceFormOracle:
             "expected_profile_payoff_player_0": profile_value,
             "duality_gap": abs(value0 - value1),
             "br_exploitability": br_exploitability,
+            "original_game_br_method": br_method,
             "zero_probability_chance_outcomes_skipped":
                 self.zero_probability_chance_outcomes_skipped,
             "player_0_flow_residual": flow_residuals[0],
@@ -395,6 +409,39 @@ class SequenceFormOracle:
         improvement_0 = max(0.0, best_response_values[0] - profile_value)
         improvement_1 = max(0.0, profile_value - best_response_values[1])
         return 0.5 * (improvement_0 + improvement_1)
+
+    def _sequence_form_original_game_exploitability(self, e0, b0, e1, b1,
+                                                    realization0, realization1,
+                                                    profile_value):
+        """Solve exact best-response LPs over independently enumerated terminals."""
+        n0, n1 = map(len, self.sequence_keys)
+        objective0 = np.zeros(n0, dtype=np.float64)
+        objective1 = np.zeros(n1, dtype=np.float64)
+        for sequence0, sequence1, payoff in self.payoff_terms:
+            objective0[sequence0] += payoff * realization1[sequence1]
+            objective1[sequence1] += payoff * realization0[sequence0]
+
+        response0 = linprog(
+            -objective0, A_eq=e0, b_eq=b0, bounds=[(0.0, None)] * n0,
+            method="highs")
+        if not response0.success:
+            raise RuntimeError("player-0 original-game best-response LP failed: "
+                               + response0.message)
+        response1 = linprog(
+            objective1, A_eq=e1, b_eq=b1, bounds=[(0.0, None)] * n1,
+            method="highs")
+        if not response1.success:
+            raise RuntimeError("player-1 original-game best-response LP failed: "
+                               + response1.message)
+        self._require_residual("player-0 best-response flow",
+                               self._residual(e0, response0.x, b0))
+        self._require_residual("player-1 best-response flow",
+                               self._residual(e1, response1.x, b1))
+        br_value0 = -float(response0.fun)
+        br_value1 = float(response1.fun)
+        improvement0 = max(0.0, br_value0 - profile_value)
+        improvement1 = max(0.0, profile_value - br_value1)
+        return 0.5 * (improvement0 + improvement1)
 
     def _zero_reach_count(self, player, realization, infos):
         return sum(realization[record["parent"]] <= 1e-12 for _, record in infos)

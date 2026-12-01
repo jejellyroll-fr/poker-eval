@@ -118,6 +118,23 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
                 tie_count += 1
         self.assertEqual(tie_count, 1)
 
+    def test_weighted_nlhe_turn_fixture_certifies_river_chance(self):
+        fixture_path = DEFAULT_FIXTURE.with_name("weighted_nlhe_turn_v1.json")
+        game, provenance = load_sequence_form_game(fixture_path=fixture_path)
+        oracle = SequenceFormOracle(
+            game, max_nodes=10000, max_sequences=2000,
+            max_matrix_cells=1000000, max_dense_cells=3000000)
+        oracle.MAX_EXHAUSTIVE_BR_STRATEGIES = 1
+        report = oracle.solve()
+        self.assertEqual(provenance["fixture_id"], "weighted_nlhe_turn_v1")
+        self.assertGreater(report["terminal_histories"], 9)
+        self.assertEqual(report["original_game_br_method"],
+                         "sequence_form_exact_best_response")
+        self.assertLessEqual(report["duality_gap"],
+                             SequenceFormOracle.CERTIFICATE_TOLERANCE)
+        self.assertLessEqual(report["br_exploitability"],
+                             SequenceFormOracle.CERTIFICATE_TOLERANCE)
+
 
 if __name__ == "__main__":
     unittest.main()

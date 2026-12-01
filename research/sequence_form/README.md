@@ -33,22 +33,27 @@ Reports include its SHA-256 and source when that fixture is active. An explicit
 different `--game` loads that OpenSpiel game without claiming the Kuhn fixture;
 `--game` and `--fixture` must identify the same game when used together.
 
-The sequence-form lane also includes a hand-readable weighted NLHE river
-fixture. Its asymmetric ranges include a blocker collision and a tied
-K-high-straight deal on the river board. They are expanded to the reach-vector
-format expected by OpenSpiel Universal Poker. Zero-probability
-chance branches are validated and omitted from tree enumeration; they cannot
-affect the finite game's payoff or certificate. This fixture uses the bounded
-exhaustive pure-strategy best-response path, which evaluates only its legal
-chance support. Use it with:
+The sequence-form lane also includes hand-readable weighted NLHE river and
+turn fixtures. The river ranges include a blocker collision and a tied
+K-high-straight deal; the turn fixture enumerates the remaining river chance
+cards. Both are expanded to the reach-vector format expected by OpenSpiel
+Universal Poker. Zero-probability chance branches are validated and omitted
+from tree enumeration; they cannot affect the finite game's payoff or
+certificate. Small supports use bounded exhaustive pure-strategy best
+responses; larger supports use OpenSpiel's exact best response, with an exact
+sequence-form LP fallback for poker subgames whose zero-mass chance branches
+are invalid states in OpenSpiel's generic traversal. Use either fixture with:
 
 ```sh
 research/sequence_form/run.sh \
   --fixture /workspace/research/sequence_form/fixtures/weighted_nlhe_river_v1.json
+research/sequence_form/run.sh \\
+  --fixture /workspace/research/sequence_form/fixtures/weighted_nlhe_turn_v1.json
 ```
 
-This is the first bounded weighted poker fixture for #344, not coverage of
-PLO4/PLO5/PLO6 or turn chance trees. Those remain open follow-up work.
+These are bounded NLHE fixtures, not coverage of PLO4/PLO5/PLO6, full-range
+chance distributions, rational reference checks, or external Gambit
+comparisons. Those remain open follow-up work for #344.
 
 By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.json`.
 The `policy` array contains each player's realization-derived behavioral
