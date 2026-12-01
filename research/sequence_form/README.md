@@ -140,6 +140,32 @@ These are negative checks for the bounded reference, not a proof of poker-wide
 correctness or a replacement for the remaining independent weighted poker and
 external-solver fixtures.
 
+The separate `Sequence-Form Research Oracle` workflow runs this tiny mutation
+suite and the AKQ exact-value comparison when oracle code, manifests, or the
+workflow itself change. It stays outside the normal C/C++ build matrix and does
+not add OpenSpiel, SciPy, or Gambit to production dependencies.
+
+## Optional Gambit cross-check
+
+When `gambit-lp` is installed in the same Python environment as the pinned
+research dependencies, pass its executable path to `solve.py`:
+
+```sh
+python research/sequence_form/solve.py \
+  --fixture research/fixtures/kuhn_poker_v1.json \
+  --gambit-lp /path/to/gambit-lp \
+  --output /tmp/kuhn_gambit_crosscheck.json
+```
+
+The adapter exports the bounded game in Gambit's
+[EFG 2 format](https://gambitproject.readthedocs.io/en/stable/formats.efg.html),
+asks [`gambit-lp`](https://gambitproject.readthedocs.io/en/stable/tools.lp.html)
+for a behavior equilibrium, then evaluates that policy on the
+original OpenSpiel tree. It compares game value with the SciPy/HiGHS oracle and
+checks exploitability with OpenSpiel's independent exact best response. It
+does not compare action frequencies, so another valid equilibrium is accepted.
+Gambit remains optional and is never imported or invoked on the default run.
+
 ## AKQ exact-value cross-check
 
 `akq_game.py` encodes the one-street AKQ check-or-bet tree with all six ordered

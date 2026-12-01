@@ -6,6 +6,7 @@ import itertools
 import json
 import math
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -486,6 +487,13 @@ def main():
     parser.add_argument("--max-sequences", type=int, default=20000)
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
+    parser.add_argument(
+        "--gambit-lp",
+        help="optional Gambit gambit-lp executable for an independent EFG cross-check")
+    parser.add_argument("--gambit-timeout", type=float, default=120.0,
+                        help="time limit in seconds for the optional Gambit solve")
+    parser.add_argument("--gambit-decimals", type=int, default=12,
+                        help="decimal precision used by the Gambit LP solver")
     parser.add_argument("--output", default="/output/report.json")
     args = parser.parse_args()
     try:
@@ -497,9 +505,27 @@ def main():
               args.max_dense_cells)
     if min(limits) <= 0:
         parser.error("all resource limits must be positive")
+    if args.gambit_timeout <= 0 or not math.isfinite(args.gambit_timeout):
+        parser.error("--gambit-timeout must be finite and positive")
+    if not 6 <= args.gambit_decimals <= 16:
+        parser.error("--gambit-decimals must be between 6 and 16")
     report = SequenceFormOracle(game, args.max_nodes, args.max_sequences,
                                 args.max_matrix_cells,
                                 args.max_dense_cells).solve()
+    if args.gambit_lp:
+        gambit_executable = shutil.which(args.gambit_lp)
+        if gambit_executable is None:
+            parser.error("Gambit executable not found: " + args.gambit_lp)
+        try:
+            from gambit_crosscheck import cross_check_with_gambit
+            report["external_cross_check"] = cross_check_with_gambit(
+                game, gambit_executable, report["value_player_0"],
+                args.max_nodes, args.gambit_timeout, args.gambit_decimals,
+                SequenceFormOracle(
+                    game, args.max_nodes, args.max_sequences,
+                    args.max_matrix_cells, args.max_dense_cells))
+        except (RuntimeError, ValueError, OSError) as error:
+            raise SystemExit("Gambit cross-check failed: {}".format(error)) from error
     report["fixture"] = fixture
     report["elapsed_seconds"] = time.perf_counter() - started
     output_dir = os.path.dirname(args.output)
