@@ -45,14 +45,31 @@ typedef struct
 static river_state_t root;
 static river_state_t terminals[2];
 
-static mask_t card(int rank, int suit)
+static int permuted_suit(int suit, unsigned offset)
 {
-    return mask_set(MASK_EMPTY, MODERN_MAKE_CARD(rank, suit));
+    static const int suits[] = {
+        MODERN_SUIT_CLUBS,
+        MODERN_SUIT_DIAMONDS,
+        MODERN_SUIT_HEARTS,
+        MODERN_SUIT_SPADES};
+    size_t index;
+    for (index = 0u; index < sizeof(suits) / sizeof(suits[0]); ++index)
+        if (suits[index] == suit)
+            return suits[(index + offset) % (sizeof(suits) / sizeof(suits[0]))];
+    return suit;
 }
 
-static mask_t hand(int rank_a, int suit_a, int rank_b, int suit_b)
+static mask_t card(int rank, int suit, unsigned suit_offset)
 {
-    return card(rank_a, suit_a) | card(rank_b, suit_b);
+    return mask_set(MASK_EMPTY,
+                    MODERN_MAKE_CARD(rank, permuted_suit(suit, suit_offset)));
+}
+
+static mask_t hand(int rank_a, int suit_a, int rank_b, int suit_b,
+                   unsigned suit_offset)
+{
+    return card(rank_a, suit_a, suit_offset) |
+           card(rank_b, suit_b, suit_offset);
 }
 
 static int is_terminal(const void *state, void *user)
@@ -209,26 +226,27 @@ static int terminal_values(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
-static void init_fixture(river_fixture_t *fixture, pe_vector_game_t *game)
+static void init_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
+                         unsigned suit_offset)
 {
     memset(fixture, 0, sizeof(*fixture));
-    fixture->board = card(MODERN_RANK_A, MODERN_SUIT_CLUBS) |
-                     card(MODERN_RANK_K, MODERN_SUIT_DIAMONDS) |
-                     card(MODERN_RANK_Q, MODERN_SUIT_HEARTS) |
-                     card(MODERN_RANK_7, MODERN_SUIT_SPADES) |
-                     card(MODERN_RANK_2, MODERN_SUIT_CLUBS);
+    fixture->board = card(MODERN_RANK_A, MODERN_SUIT_CLUBS, suit_offset) |
+                     card(MODERN_RANK_K, MODERN_SUIT_DIAMONDS, suit_offset) |
+                     card(MODERN_RANK_Q, MODERN_SUIT_HEARTS, suit_offset) |
+                     card(MODERN_RANK_7, MODERN_SUIT_SPADES, suit_offset) |
+                     card(MODERN_RANK_2, MODERN_SUIT_CLUBS, suit_offset);
     fixture->hole_cards[0][0] =
         hand(MODERN_RANK_J, MODERN_SUIT_CLUBS,
-             MODERN_RANK_T, MODERN_SUIT_CLUBS);
+             MODERN_RANK_T, MODERN_SUIT_CLUBS, suit_offset);
     fixture->hole_cards[0][1] =
         hand(MODERN_RANK_9, MODERN_SUIT_DIAMONDS,
-             MODERN_RANK_9, MODERN_SUIT_HEARTS);
+             MODERN_RANK_9, MODERN_SUIT_HEARTS, suit_offset);
     fixture->hole_cards[1][0] =
         hand(MODERN_RANK_A, MODERN_SUIT_DIAMONDS,
-             MODERN_RANK_A, MODERN_SUIT_HEARTS);
+             MODERN_RANK_A, MODERN_SUIT_HEARTS, suit_offset);
     fixture->hole_cards[1][1] =
         hand(MODERN_RANK_9, MODERN_SUIT_DIAMONDS,
-             MODERN_RANK_4, MODERN_SUIT_CLUBS);
+             MODERN_RANK_4, MODERN_SUIT_CLUBS, suit_offset);
     fixture->range_weight[0][0] = 3.0;
     fixture->range_weight[0][1] = 1.0;
     fixture->range_weight[1][0] = 1.0;
@@ -260,10 +278,13 @@ static void init_fixture(river_fixture_t *fixture, pe_vector_game_t *game)
 static void test_weighted_holdem_river_matches_direct_enumeration(void)
 {
     river_fixture_t fixture;
+    river_fixture_t permuted_fixture;
     pe_vector_game_t game;
+    pe_vector_game_t permuted_game;
     pe_best_response_vector_config_t config =
         pe_best_response_vector_config_default();
     pe_exploitability_vector_result_t measured = {0};
+    pe_exploitability_vector_result_t permuted = {0};
     static const double weights[2][2] = {{3.0, 1.0}, {1.0, 3.0}};
     static const double call_utility[2][2] = {{1.0, 1.0}, {-1.0, 0.0}};
     static const int compatible[2][2] = {{1, 1}, {1, 0}};
@@ -273,7 +294,7 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
     size_t hero;
     size_t opponent;
 
-    init_fixture(&fixture, &game);
+    init_fixture(&fixture, &game, 0u);
     config.max_iterations = 4u;
     for (hero = 0u; hero < 2u; ++hero)
     {
@@ -334,6 +355,30 @@ static void test_weighted_holdem_river_matches_direct_enumeration(void)
     CHECK(fabs(measured.exploitability_raw - measured.br_gap[0] -
                measured.br_gap[1]) <= 1e-12,
           "raw exploitability must equal the two unilateral deviation gains");
+
+    /* A bijective suit relabeling preserves all card collisions and these
+       non-flush rank comparisons, so every exact utility and BR metric stays
+       unchanged. */
+    init_fixture(&permuted_fixture, &permuted_game, 1u);
+    CHECK(pe_exploitability_vector(&permuted_game, &config, &permuted) ==
+              PE_SOLVER_OK,
+          "suit-permuted weighted Hold'em measurement failed");
+    for (hero = 0u; hero < 2u; ++hero)
+        for (opponent = 0u; opponent < 2u; ++opponent)
+            CHECK(combos_compatible(
+                      &root, 0u, (pe_combo_id_t)hero, 1u,
+                      (pe_combo_id_t)opponent, &fixture) ==
+                      combos_compatible(
+                          &root, 0u, (pe_combo_id_t)hero, 1u,
+                          (pe_combo_id_t)opponent, &permuted_fixture),
+                  "suit relabeling changed combo compatibility %zu/%zu",
+                  hero, opponent);
+    CHECK(fabs(measured.policy_value[0] - permuted.policy_value[0]) <= 1e-12 &&
+              fabs(measured.br_value[0] - permuted.br_value[0]) <= 1e-12 &&
+              fabs(measured.br_gap[0] - permuted.br_gap[0]) <= 1e-12 &&
+              fabs(measured.exploitability_raw -
+                   permuted.exploitability_raw) <= 1e-12,
+          "weighted Hold'em utility or BR metrics changed after suit relabeling");
 }
 
 int main(void)

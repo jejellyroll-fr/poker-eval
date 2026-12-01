@@ -963,6 +963,9 @@
         "id": "weighted_holdem_river_all_in_br_v1",
         "lane": "full-vector-reference",
         "manifest": "docs/cfr/research/weighted_holdem_river_br_fixture.json",
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
         "methods": [
           "exact-best-response"
         ],

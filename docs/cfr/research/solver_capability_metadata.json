@@ -936,6 +936,9 @@
             "used_for": "policy value, best-response value, and unilateral deviation gain"
           }
         ],
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
         "status": "targeted_weighted_reference_passed",
         "coverage_limits": [
           "one-player response subgame, not a full betting tree",

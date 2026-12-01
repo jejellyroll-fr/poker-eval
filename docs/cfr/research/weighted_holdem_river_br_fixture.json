@@ -46,6 +46,13 @@
     "deviation_gain_player_1_bb": 0.0,
     "nashconv_bb": 0.03846153846153846
   },
+  "metamorphic_checks": [
+    {
+      "transformation": "rotate every suit label by one in the same cyclic order",
+      "invariant": "legal deals, policy value, best-response value, and NashConv",
+      "test": "same weighted fixture under a bijective suit relabeling"
+    }
+  ],
   "coverage_limits": [
     "one-player all-in response subgame, not a full betting tree",
     "NLHE only; weighted PLO solver fixtures remain pending",
