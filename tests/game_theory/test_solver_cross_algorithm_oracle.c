@@ -40,6 +40,7 @@ typedef struct
 typedef struct
 {
     const pe_solver_t *solver;
+    int choose_action_zero;
 } solver_policy_t;
 
 static cross_state_t cross_root;
@@ -113,8 +114,14 @@ static int solver_policy(const void *state, uint64_t infoset_key,
     const solver_policy_t *policy = (const solver_policy_t *)user;
     size_t index;
     (void)state;
-    if (policy == NULL || policy->solver == NULL || out == NULL ||
-        out->n != 1u || action >= 2u)
+    if (policy == NULL || out == NULL || out->n != 1u || action >= 2u)
+        return -1;
+    if (policy->choose_action_zero)
+    {
+        out->v[0] = action == 0u ? 1.0 : 0.0;
+        return 0;
+    }
+    if (policy->solver == NULL)
         return -1;
 
     for (index = 0u; index < pe_solver_strategy_count(policy->solver); ++index)
@@ -183,6 +190,7 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
     pe_best_response_vector_config_t br_config =
         pe_best_response_vector_config_default();
     pe_exploitability_vector_result_t measured = {0};
+    pe_exploitability_vector_result_t exploitable = {0};
     double p0_action_zero = 0.0;
     double p1_action_zero = 0.0;
     double expected_value;
@@ -256,6 +264,7 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
     expected_gap1 = expected_br1 + expected_value;
 
     policy.solver = solver;
+    policy.choose_action_zero = 0;
     evaluation_game = game;
     evaluation_game.strategy = solver_policy;
     evaluation_game.user = &policy;
@@ -275,6 +284,22 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name)
               fabs(measured.exploitability_raw -
                    (expected_gap0 + expected_gap1)) < 1e-12,
           "%s NashConv disagrees with independent unilateral-gain sum",
+          name);
+
+    /* A deliberately exploitable pure profile guards the oracle against
+       reporting zero merely because solver outputs happen to be near Nash. */
+    policy.choose_action_zero = 1;
+    CHECK(pe_exploitability_vector(&evaluation_game, &br_config, &exploitable) ==
+              PE_SOLVER_OK,
+          "%s deliberately exploitable policy measurement failed", name);
+    CHECK(fabs(exploitable.policy_value[0] - 1.0) < 1e-12 &&
+              fabs(exploitable.policy_value[1] + 1.0) < 1e-12 &&
+              fabs(exploitable.br_value[0] - 1.0) < 1e-12 &&
+              fabs(exploitable.br_value[1] - 1.0) < 1e-12 &&
+              fabs(exploitable.br_gap[0]) < 1e-12 &&
+              fabs(exploitable.br_gap[1] - 2.0) < 1e-12 &&
+              fabs(exploitable.exploitability_raw - 2.0) < 1e-12,
+          "%s pure matching-pennies policy should expose NashConv 2",
           name);
     pe_solver_destroy(solver);
     return 0;

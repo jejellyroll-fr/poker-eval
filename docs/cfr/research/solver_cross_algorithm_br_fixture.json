@@ -41,7 +41,13 @@
     "player_1_best_response_value": "abs(2p - 1)",
     "player_0_deviation_gain": "abs(2q - 1) - player_0_policy_value",
     "player_1_deviation_gain": "abs(2p - 1) + player_0_policy_value",
-    "nashconv": "sum of the two deviation gains"
+    "nashconv": "sum of the two deviation gains",
+    "deliberately_exploitable_profile": {
+      "policy": "both players always choose action 0",
+      "expected_policy_value_player_0": 1.0,
+      "expected_deviation_gains": [0.0, 2.0],
+      "expected_nashconv": 2.0
+    }
   },
   "reference_provenance": [
     {

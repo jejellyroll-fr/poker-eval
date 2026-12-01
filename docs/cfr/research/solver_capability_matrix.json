@@ -775,6 +775,7 @@
           "full-vector lane only",
           "32 iterations do not claim convergence"
         ],
+        "deliberately_exploitable_profile": "both players always choose action 0; expected policy value 1, deviation gains [0, 2], NashConv 2",
         "game": {
           "actions_per_infoset": 2,
           "chance": "none",
