@@ -256,6 +256,9 @@ int main(void)
         pe_vector_game_t game;
         pe_strategy_query_t strategy_query = {0u};
         pe_strategy_view_t strategy_view;
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
 
         memset(&game, 0, sizeof(game));
         game.root = &one_step_root;
@@ -267,7 +270,9 @@ int main(void)
         game.action_count = actions_one_step;
         game.infoset_key = key_one_step;
         game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
         vector_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        vector_config.algorithm.regret = PE_REGRET_VANILLA;
         vector_config.max_iterations = 1u;
         vector_config.problem.expected_infosets = 1u;
         vector_config.problem.expected_actions = 2u;
@@ -287,6 +292,67 @@ int main(void)
                       strategy_view.values[0] == 0.5 &&
                       strategy_view.values[1] == 0.5,
                   "strategy query should normalize the stored average per combo");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL && fabs(regrets[0] - (-0.5)) < 1e-12 &&
+                      fabs(regrets[1] - 0.5) < 1e-12,
+                  "one-step vanilla regrets should match the independent "
+                  "uniform-policy equation [-0.5, 0.5] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
+        /* On the same two-action game, CFR+ applies regret matching+ after
+           adding the hand-computed instantaneous regret. The negative action
+           regret is clamped to zero; the positive action retains 0.5. */
+        static char one_step_plus_root;
+        pe_solver_config_t plus_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_plus_root;
+        game.user = &one_step_plus_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        plus_config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        plus_config.algorithm.regret = PE_REGRET_PLUS;
+        plus_config.max_iterations = 1u;
+        plus_config.problem.expected_infosets = 1u;
+        plus_config.problem.expected_actions = 2u;
+        plus_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&plus_config, &deps);
+        CHECK(solver != NULL, "one-step CFR+ solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "one-step CFR+ run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            CHECK(regrets != NULL && fabs(regrets[0]) < 1e-12 &&
+                      fabs(regrets[1] - 0.5) < 1e-12,
+                  "one-step CFR+ regrets should match the independent "
+                  "clamped equation [0, 0.5] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
             pe_solver_destroy(solver);
         }
     }
