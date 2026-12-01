@@ -83,3 +83,8 @@ best-response evaluator, not coverage of every game or stochastic solver lane.
 The checked-in [K9 pilot](paired_seed_pilot_k9.json) uses four seeds, 64 sampled
 combos per range, and a 20-iteration horizon; it validates report generation,
 not solver convergence or production-strength quality claims.
+
+The outcome-sampling lane now also has a seeded one-step expectation check with
+an asymmetric target policy. It compares the estimated regrets with direct
+counterfactual values and catches the previous action-indexed baseline error;
+this isolates estimator correctness and does not claim convergence coverage.
