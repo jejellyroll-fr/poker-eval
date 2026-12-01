@@ -71,19 +71,17 @@ for a bounded sequence-form LP and exact best-response report. Its fixed
 check/bet/call payoff model is a research subgame, not a pot-limit betting
 engine or a production adapter. The CLI does not load it, and #344 still has
 open acceptance work for broader poker subgames and independent cross-checks.
-Run an individual fixture scenario from the repository root with:
+The batch runner applies the oracle to all six turn and river scenarios and
+writes full LP certificates and behavior policies to
+`/tmp/poker-eval-sequence-form-results/plo_subgames.json`:
 
 ```sh
-PYTHONPATH=research/sequence_form python -c '
-from plo_game import WeightedPloSubgame
-from solve import SequenceFormOracle
-
-game = WeightedPloSubgame.from_fixture(
-    "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json", "turn")
-report = SequenceFormOracle(game, 200000, 20000, 10000000, 10000000).solve()
-print(report["value_player_0"], report["br_exploitability"])
-'
+research/sequence_form/run_plo.sh
 ```
+Pass one or more `--fixture PATH` options to select manifests. The runner uses
+the same bounded oracle limits as the general runner and records each
+scenario's fixture hash, LP value, residuals, duality gap, and best-response
+exploitability.
 
 Versioned manifests in `fixtures/weighted_plo4_showdown_v1.json`,
 `fixtures/weighted_plo5_showdown_v1.json`, and
