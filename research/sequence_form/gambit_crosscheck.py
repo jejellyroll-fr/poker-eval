@@ -199,8 +199,8 @@ def cross_check_with_gambit(game, reference_value, max_nodes,
         raise RuntimeError("Gambit executable not found: gambit-lp")
     try:
         # Fixed solver from PATH, no shell, generated EFG on stdin.
-        completed = subprocess.run(
-            ["gambit-lp", "-q", "-d", str(decimal_digits)],  # nosec B603,B607; nosemgrep
+        completed = subprocess.run(  # nosec B603
+            ["gambit-lp", "-q", "-d", str(decimal_digits)],  # nosec B607
             input=efg, text=True, capture_output=True,
             check=False, timeout=timeout_seconds)
     except FileNotFoundError as error:
