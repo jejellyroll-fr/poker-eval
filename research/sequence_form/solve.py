@@ -2,6 +2,7 @@
 """Bounded tree-to-sequence-form zero-sum equilibrium reference."""
 
 import argparse
+import itertools
 import json
 import math
 import os
@@ -23,13 +24,15 @@ def _json_default(value):
     raise TypeError(f"unsupported report value: {type(value).__name__}")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from research.common.fixture import load_game
+from research.sequence_form.fixture import load_sequence_form_game
 
 
 class SequenceFormOracle:
     """Enumerate a finite perfect-recall tree and solve its sequence-form LPs."""
 
     CERTIFICATE_TOLERANCE = 1e-7
+    MAX_EXHAUSTIVE_BR_STRATEGIES = 100000
+    MAX_EXHAUSTIVE_BR_NODE_VISITS = 2000000
 
     def __init__(self, game, max_nodes, max_sequences, max_matrix_cells,
                  max_dense_cells):
@@ -44,6 +47,8 @@ class SequenceFormOracle:
         self.sequence_ids = [{}, {}]
         self.sequence_keys = [[("root",)], [("root",)]]
         self.payoff_terms = []
+        self.chance_support_cache = {}
+        self.zero_probability_chance_outcomes_skipped = 0
 
     @staticmethod
     def _close(a, b, tol=1e-10):
@@ -77,12 +82,19 @@ class SequenceFormOracle:
             total = sum(float(probability) for _, probability in outcomes)
             if not self._close(total, 1.0):
                 raise ValueError("chance probabilities at a node do not sum to one")
+            positive_outcomes = []
             for action, probability in outcomes:
                 probability = float(probability)
                 if not math.isfinite(probability) or probability < 0.0:
                     raise ValueError("chance probabilities must be finite and nonnegative")
+                if probability == 0.0:
+                    self.zero_probability_chance_outcomes_skipped += 1
+                    continue
+                positive_outcomes.append((action, probability))
                 self._walk(state.child(action), own_sequences,
                            chance_reach * probability)
+            if len(outcomes) > self.MAX_EXHAUSTIVE_BR_STRATEGIES:
+                self.chance_support_cache[tuple(state.history())] = tuple(positive_outcomes)
             return
 
         player = state.current_player()
@@ -236,12 +248,28 @@ class SequenceFormOracle:
         self._require_residual("player-1 LP inequality", inequality_residuals[1])
         self._require_residual("sequence-form duality gap", abs(value0 - value1))
         profile = _ProfilePolicy(self.game, strategies)
-        br_exploitability = float(exploitability.exploitability(self.game, profile))
-        self._require_residual("original-game best-response exploitability",
-                               br_exploitability)
         profile_value = self._expected_profile_payoff(root, profile)
         self._require_residual("original-game expected payoff",
                                abs(profile_value - value0))
+        br_exploitability = self._exhaustive_original_game_exploitability(
+            root, strategies, [infos0, infos1], profile_value)
+        br_method = "exhaustive_pure_strategy"
+        if br_exploitability is None:
+            if self.zero_probability_chance_outcomes_skipped:
+                br_exploitability = self._sequence_form_original_game_exploitability(
+                    e0, b0, e1, b1, x, y, profile_value)
+                br_method = "sequence_form_exact_best_response"
+            else:
+                try:
+                    br_exploitability = float(
+                        exploitability.exploitability(self.game, profile))
+                    br_method = "openspiel_exact_best_response"
+                except pyspiel.SpielError:
+                    br_exploitability = self._sequence_form_original_game_exploitability(
+                        e0, b0, e1, b1, x, y, profile_value)
+                    br_method = "sequence_form_exact_best_response"
+        self._require_residual("original-game best-response exploitability",
+                               br_exploitability)
         report = {
             "algorithm": "sequence_form_saddle_lp",
             "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS LP",
@@ -252,6 +280,9 @@ class SequenceFormOracle:
             "expected_profile_payoff_player_0": profile_value,
             "duality_gap": abs(value0 - value1),
             "br_exploitability": br_exploitability,
+            "original_game_br_method": br_method,
+            "zero_probability_chance_outcomes_skipped":
+                self.zero_probability_chance_outcomes_skipped,
             "player_0_flow_residual": flow_residuals[0],
             "player_1_flow_residual": flow_residuals[1],
             "minimum_realization_mass": float(min(np.min(x), np.min(y))),
@@ -308,12 +339,114 @@ class SequenceFormOracle:
         if state.is_chance_node():
             return sum(float(probability) * self._expected_profile_payoff(
                 state.child(action), profile)
-                       for action, probability in state.chance_outcomes())
+                       for action, probability in self._positive_chance_outcomes(state))
         player = state.current_player()
         action_probabilities = profile.action_probabilities(state, player)
         return sum(float(action_probabilities[action]) * self._expected_profile_payoff(
             state.child(action), profile)
                    for action in state.legal_actions(player))
+
+    def _positive_chance_outcomes(self, state):
+        history = tuple(state.history())
+        cached = self.chance_support_cache.get(history)
+        if cached is not None:
+            return cached
+        return tuple((action, float(probability))
+                     for action, probability in state.chance_outcomes()
+                     if probability > 0.0)
+
+    @staticmethod
+    def _pure_strategy_count(infos, limit):
+        count = 1
+        for _, record in infos:
+            count *= len(record["actions"])
+            if count > limit:
+                return count
+        return count
+
+    def _exhaustive_original_game_exploitability(self, root, strategies,
+                                                player_infos, profile_value):
+        strategy_counts = [self._pure_strategy_count(
+            infos, self.MAX_EXHAUSTIVE_BR_STRATEGIES) for infos in player_infos]
+        if any(count > self.MAX_EXHAUSTIVE_BR_STRATEGIES
+               for count in strategy_counts):
+            return None
+        estimated_node_visits = self.nodes * sum(strategy_counts)
+        if estimated_node_visits > self.MAX_EXHAUSTIVE_BR_NODE_VISITS:
+            return None
+
+        best_response_values = []
+        for responder in (0, 1):
+            infos = player_infos[responder]
+            action_rows = [record["actions"] for _, record in infos]
+            best_value = -math.inf if responder == 0 else math.inf
+            for selected_actions in itertools.product(*action_rows):
+                pure_plan = {
+                    info_state: action
+                    for (info_state, _), action in zip(infos, selected_actions)
+                }
+
+                def response_value(state):
+                    if state.is_terminal():
+                        return float(state.returns()[0])
+                    if state.is_chance_node():
+                        return sum(float(probability) * response_value(
+                            state.child(action))
+                                   for action, probability
+                                   in self._positive_chance_outcomes(state))
+                    player = state.current_player()
+                    info_state = state.information_state_string(player)
+                    if player == responder:
+                        return response_value(state.child(pure_plan[info_state]))
+                    action_probabilities = _strict_strategy_lookup(
+                        strategies[player], info_state)
+                    return sum(float(action_probabilities[action]) * response_value(
+                        state.child(action))
+                               for action in state.legal_actions(player))
+
+                value = response_value(root)
+                if responder == 0:
+                    best_value = max(best_value, value)
+                else:
+                    best_value = min(best_value, value)
+            best_response_values.append(best_value)
+
+        improvement_0 = max(0.0, best_response_values[0] - profile_value)
+        improvement_1 = max(0.0, profile_value - best_response_values[1])
+        return 0.5 * (improvement_0 + improvement_1)
+
+    def _sequence_form_original_game_exploitability(self, e0, b0, e1, b1,
+                                                    realization0, realization1,
+                                                    profile_value):
+        """Solve exact best-response LPs over independently enumerated terminals."""
+        n0, n1 = map(len, self.sequence_keys)
+        objective0 = np.zeros(n0, dtype=np.float64)
+        objective1 = np.zeros(n1, dtype=np.float64)
+        for sequence0, sequence1, payoff in self.payoff_terms:
+            objective0[sequence0] += payoff * realization1[sequence1]
+            objective1[sequence1] += payoff * realization0[sequence0]
+
+        response0 = linprog(
+            -objective0, A_eq=e0, b_eq=b0, bounds=[(0.0, None)] * n0,
+            method="highs")
+        if not response0.success:
+            raise RuntimeError("player-0 original-game best-response LP failed: "
+                               + response0.message)
+        response1 = linprog(
+            objective1, A_eq=e1, b_eq=b1, bounds=[(0.0, None)] * n1,
+            method="highs")
+        if not response1.success:
+            raise RuntimeError("player-1 original-game best-response LP failed: "
+                               + response1.message)
+        self._require_residual("player-0 best-response flow",
+                               self._residual(e0, response0.x, b0))
+        self._require_residual("player-1 best-response flow",
+                               self._residual(e1, response1.x, b1))
+        br_value0 = -float(response0.fun)
+        br_value1 = float(response1.fun)
+        improvement0 = max(0.0, br_value0 - profile_value)
+        improvement1 = max(0.0, profile_value - br_value1)
+        return 0.5 * (improvement0 + improvement1)
 
     def _zero_reach_count(self, player, realization, infos):
         return sum(realization[record["parent"]] <= 1e-12 for _, record in infos)
@@ -327,7 +460,16 @@ class _ProfilePolicy(policy.Policy):
     def action_probabilities(self, state, player_id=None):
         player = state.current_player() if player_id is None else player_id
         info_state = state.information_state_string(player)
-        return self.strategies[player][info_state]
+        return _strict_strategy_lookup(self.strategies[player], info_state)
+
+
+def _strict_strategy_lookup(strategies, info_state):
+    try:
+        return strategies[info_state]
+    except KeyError as error:
+        raise RuntimeError(
+            "missing strategy for information state: " + info_state
+        ) from error
 
 
 def _json_default(value):
@@ -347,7 +489,7 @@ def main():
     parser.add_argument("--output", default="/output/report.json")
     args = parser.parse_args()
     try:
-        game, fixture = load_game(args.game, args.fixture)
+        game, fixture = load_sequence_form_game(args.game, args.fixture)
     except (ValueError, RuntimeError) as error:
         raise SystemExit(str(error)) from error
     started = time.perf_counter()

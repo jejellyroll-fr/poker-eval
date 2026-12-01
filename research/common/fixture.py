@@ -31,6 +31,10 @@ def load_game(game_name=None, fixture_path=None):
             manifest = json.loads(raw)
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise ValueError(f"invalid fixture manifest {fixture_file}: {error}") from error
+        if "weighted_ranges" in manifest:
+            raise ValueError(
+                "weighted range fixtures are supported only by the sequence-form runner"
+            )
         fixture_game = manifest.get("game", {}).get("open_spiel_name")
         if not isinstance(fixture_game, str) or not fixture_game:
             raise ValueError("fixture manifest must define game.open_spiel_name")

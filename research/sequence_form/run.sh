@@ -10,7 +10,7 @@ docker build --platform linux/amd64 \
     -t "$image_name" "$repo_root/research/sequence_form"
 if [ "${1:-}" = "--self-test" ]; then
     shift
-    docker run --rm --platform linux/amd64 \
+    docker run --rm --platform linux/amd64 --workdir /workspace \
         -v "$repo_root:/workspace:ro" \
         "$image_name" \
         python -m unittest discover \
@@ -18,7 +18,7 @@ if [ "${1:-}" = "--self-test" ]; then
     exit 0
 fi
 mkdir -p "$output_dir"
-docker run --rm --platform linux/amd64 \
+docker run --rm --platform linux/amd64 --workdir /workspace \
     -v "$repo_root:/workspace:ro" \
     -v "$output_dir:/output" \
     "$image_name" \
