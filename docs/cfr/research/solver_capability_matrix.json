@@ -380,7 +380,7 @@
           "gamma": 25.0
         },
         "schedule": "hs30",
-        "status": "targeted_api_test_pending",
+        "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       },
       {
@@ -423,7 +423,7 @@
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)"
           }
         ],
-        "status": "targeted_api_test_pending",
+        "status": "targeted_api_test_passed",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       },
       {
@@ -1232,7 +1232,7 @@
       "issue": 344,
       "name": "sequence_form_saddle_lp",
       "pr": 371,
-      "quality_validation": "runner_not_executed"
+      "quality_validation": "bounded_Kuhn_Leduc_and_weighted_PLO4_PLO5_PLO6_turn_river_runs_passed; archived_reference_report"
     },
     {
       "implementation": "reference_runner",
