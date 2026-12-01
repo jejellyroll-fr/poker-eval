@@ -147,13 +147,13 @@ not add OpenSpiel, SciPy, or Gambit to production dependencies.
 
 ## Optional Gambit cross-check
 
-When `gambit-lp` is installed in the same Python environment as the pinned
-research dependencies, pass its executable path to `solve.py`:
+When `gambit-lp` is installed in `PATH` alongside the pinned research
+dependencies, enable the optional cross-check in `solve.py`:
 
 ```sh
 python research/sequence_form/solve.py \
   --fixture research/fixtures/kuhn_poker_v1.json \
-  --gambit-lp /path/to/gambit-lp \
+  --gambit-lp \
   --output /tmp/kuhn_gambit_crosscheck.json
 ```
 

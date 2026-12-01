@@ -489,7 +489,8 @@ def main():
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument(
         "--gambit-lp",
-        help="optional Gambit gambit-lp executable for an independent EFG cross-check")
+        action="store_true",
+        help="run the optional gambit-lp executable for an independent EFG cross-check")
     parser.add_argument("--gambit-timeout", type=float, default=120.0,
                         help="time limit in seconds for the optional Gambit solve")
     parser.add_argument("--gambit-decimals", type=int, default=12,
@@ -513,13 +514,12 @@ def main():
                                 args.max_matrix_cells,
                                 args.max_dense_cells).solve()
     if args.gambit_lp:
-        gambit_executable = shutil.which(args.gambit_lp)
-        if gambit_executable is None:
-            parser.error("Gambit executable not found: " + args.gambit_lp)
+        if shutil.which("gambit-lp") is None:
+            parser.error("Gambit executable not found: gambit-lp")
         try:
             from gambit_crosscheck import cross_check_with_gambit
             report["external_cross_check"] = cross_check_with_gambit(
-                game, gambit_executable, report["value_player_0"],
+                game, report["value_player_0"],
                 args.max_nodes, args.gambit_timeout, args.gambit_decimals,
                 SequenceFormOracle(
                     game, args.max_nodes, args.max_sequences,

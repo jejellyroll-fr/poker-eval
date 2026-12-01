@@ -185,7 +185,7 @@ class _GambitProfilePolicy(policy.Policy):
             ) from error
 
 
-def cross_check_with_gambit(game, executable, reference_value, max_nodes,
+def cross_check_with_gambit(game, reference_value, max_nodes,
                             timeout_seconds=120, decimal_digits=12,
                             best_response_oracle=None):
     """Solve an exported EFG with Gambit and certify its profile on the source game."""
@@ -196,11 +196,11 @@ def cross_check_with_gambit(game, executable, reference_value, max_nodes,
     efg, info_ids, info_records, counts = export_gambit_efg(game, max_nodes)
     try:
         completed = subprocess.run(
-            [executable, "-q", "-d", str(decimal_digits)],
+            ["gambit-lp", "-q", "-d", str(decimal_digits)],
             input=efg, text=True, capture_output=True,
             check=False, timeout=timeout_seconds)
     except FileNotFoundError as error:
-        raise RuntimeError("Gambit executable not found: " + executable) from error
+        raise RuntimeError("Gambit executable not found: gambit-lp") from error
     except subprocess.TimeoutExpired as error:
         raise RuntimeError("gambit-lp exceeded its time limit") from error
     if completed.returncode != 0:

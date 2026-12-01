@@ -1,6 +1,5 @@
 """Tests for the optional Gambit extensive-form adapter."""
 
-import os
 import shutil
 import unittest
 from fractions import Fraction
@@ -12,8 +11,7 @@ from gambit_crosscheck import (
 )
 
 
-_GAMBIT_LP = os.environ.get("GAMBIT_LP_BIN", "gambit-lp")
-_HAS_GAMBIT_LP = shutil.which(_GAMBIT_LP) is not None
+_HAS_GAMBIT_LP = shutil.which("gambit-lp") is not None
 
 
 class GambitCrossCheckTests(unittest.TestCase):
@@ -79,7 +77,7 @@ class GambitCrossCheckTests(unittest.TestCase):
     @unittest.skipUnless(_HAS_GAMBIT_LP, "optional gambit-lp is not installed")
     def test_external_gambit_lp_matches_akq_value_and_best_response(self):
         result = cross_check_with_gambit(
-            self.game, shutil.which(_GAMBIT_LP), float(Fraction(-1, 18)),
+            self.game, float(Fraction(-1, 18)),
             max_nodes=1000, timeout_seconds=30, decimal_digits=12)
         self.assertLessEqual(result["value_absolute_difference"], 1e-6)
         self.assertLessEqual(result["original_game_br_exploitability"], 1e-6)
