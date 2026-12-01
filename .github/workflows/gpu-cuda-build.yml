@@ -35,6 +35,19 @@ jobs:
           set -u
           have_cmake() { command -v cmake >/dev/null 2>&1; }
 
+          # The CUDA container can reach HTTPS package hosts while the
+          # default Ubuntu HTTP mirrors time out. Prefer TLS for the Ubuntu
+          # archive before attempting the CMake install.
+          for source in /etc/apt/sources.list \
+                        /etc/apt/sources.list.d/*.list \
+                        /etc/apt/sources.list.d/*.sources; do
+            [ -f "$source" ] || continue
+            sed -i \
+              -e 's|http://archive.ubuntu.com|https://archive.ubuntu.com|g' \
+              -e 's|http://security.ubuntu.com|https://security.ubuntu.com|g' \
+              "$source"
+          done
+
           if ! have_cmake; then
             for attempt in 1 2 3; do
               if apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=3 &&
