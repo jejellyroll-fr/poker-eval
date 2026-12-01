@@ -32,6 +32,7 @@ class SequenceFormOracle:
 
     CERTIFICATE_TOLERANCE = 1e-7
     MAX_EXHAUSTIVE_BR_STRATEGIES = 100000
+    MAX_EXHAUSTIVE_BR_NODE_VISITS = 2000000
 
     def __init__(self, game, max_nodes, max_sequences, max_matrix_cells,
                  max_dense_cells):
@@ -370,6 +371,9 @@ class SequenceFormOracle:
         if any(count > self.MAX_EXHAUSTIVE_BR_STRATEGIES
                for count in strategy_counts):
             return None
+        estimated_node_visits = self.nodes * sum(strategy_counts)
+        if estimated_node_visits > self.MAX_EXHAUSTIVE_BR_NODE_VISITS:
+            return None
 
         best_response_values = []
         for responder in (0, 1):
@@ -394,7 +398,8 @@ class SequenceFormOracle:
                     info_state = state.information_state_string(player)
                     if player == responder:
                         return response_value(state.child(pure_plan[info_state]))
-                    action_probabilities = strategies[player][info_state]
+                    action_probabilities = _strict_strategy_lookup(
+                        strategies[player], info_state)
                     return sum(float(action_probabilities[action]) * response_value(
                         state.child(action))
                                for action in state.legal_actions(player))
@@ -455,11 +460,16 @@ class _ProfilePolicy(policy.Policy):
     def action_probabilities(self, state, player_id=None):
         player = state.current_player() if player_id is None else player_id
         info_state = state.information_state_string(player)
-        probabilities = self.strategies[player].get(info_state)
-        if probabilities is not None:
-            return probabilities
-        actions = state.legal_actions(player)
-        return {action: 1.0 / len(actions) for action in actions}
+        return _strict_strategy_lookup(self.strategies[player], info_state)
+
+
+def _strict_strategy_lookup(strategies, info_state):
+    try:
+        return strategies[info_state]
+    except KeyError as error:
+        raise RuntimeError(
+            "missing strategy for information state: " + info_state
+        ) from error
 
 
 def _json_default(value):
