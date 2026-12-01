@@ -37,7 +37,8 @@
   "coverage_tests": [
     "tests/test_pe_registry.c::test_every_preset_expands",
     "tests/test_pe_registry.c::test_preset_matches_the_matrix",
-    "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)"
+    "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
+    "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)"
   ],
   "oracle_status": {
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
@@ -45,7 +46,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -229,11 +230,216 @@
           }
         ],
         "status": "targeted_api_test_pending"
+      },
+      {
+        "id": "two_action_pcfr_plus_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["pcfr+-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "iteration": 2,
+        "oracle": "At iteration one the uniform policy gives advantages [-0.5, 0.5], so the loss predictor is [0.5, -0.5]. The next predictive projection uses the inner product 0 and produces [0, 1]. Iteration two adds advantages [-1, 0] and clamps cumulative regrets to [0, 0.5]; t^2 policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
+        "expected_regrets": [0.0, 0.5],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.5, 4.5],
+        "expected_average_strategy": [0.1, 0.9],
+        "reference_provenance": [
+          {
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection"
+          },
+          {
+            "work": "Solving Large Imperfect Information Games Using CFR+ (2014)",
+            "url": "https://arxiv.org/abs/1407.5042",
+            "used_for": "nonnegative cumulative regret update and quadratic strategy averaging"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_hs_pcfr_plus_15_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["hs-pcfr+-15-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "schedule": "hs15",
+        "horizon": 2,
+        "iteration": 2,
+        "resolved_gamma": [12.5, 10.0],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^10 before adding [0, 1], yielding [0.5*(2/3)^10, 0.5*(2/3)^10+1].",
+        "expected_regrets": [0.0, 0.5],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.008670764957916303, 1.0086707649579163],
+        "expected_average_strategy": [0.008522963727464914, 0.9914770362725351],
+        "reference_provenance": [
+          {
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_hs_pcfr_plus_30_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["hs-pcfr+-30-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "schedule": "hs30",
+        "horizon": 2,
+        "iteration": 2,
+        "resolved_gamma": [27.5, 25.0],
+        "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^25 before adding [0, 1], yielding [0.5*(2/3)^25, 0.5*(2/3)^25+1].",
+        "expected_regrets": [0.0, 0.5],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [1.9801064021183017e-05, 1.000019801064021],
+        "expected_average_strategy": [1.980027988796362e-05, 0.9999801997201119],
+        "reference_provenance": [
+          {
+            "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
+            "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16676",
+            "used_for": "predictive regret matching policy projection"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_pdcfr_plus_discounted_predictive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["pdcfr+-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "parameters": {"alpha": 2.3, "gamma": 5.0},
+        "iteration": 2,
+        "oracle": "At t=1, uniform play stores clipped regrets [0, 0.5], loss prediction [0.5, -0.5], and average [0.5, 0.5]. At t=2, prior regrets are discounted by 1/2, then advantages [-1, 0] give clipped regrets [0, 0.25]. Predictive RM+ selects [0, 1]. The average is [0.5, 0.5]*(1/2)^5+[0, 1]=[1/64,65/64], normalizing to [1/66,65/66].",
+        "expected_regrets": [0.0, 0.25],
+        "expected_prediction": [1.0, 0.0],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.015625, 1.015625],
+        "expected_average_strategy": [0.015151515151515152, 0.9848484848484849],
+        "reference_provenance": [
+          {
+            "work": "Minimizing Weighted Counterfactual Regret with Optimistic Online Mirror Descent (IJCAI 2024)",
+            "url": "https://ijcai.org/proceedings/2024/0583.pdf",
+            "used_for": "PDCFR+ regret discount, predictive policy and average-weight equations"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_wop_cfr_signed_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["wop-cfr-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "warmup_iterations": 0,
+        "iteration": 2,
+        "oracle": "At t=1 the uniform policy stores signed regrets [-0.5, 0.5] and the next WOP policy [0, 1]. At t=2 the old negative regret is discounted by 2^-0.1/(2^-0.1+1), the old positive regret by 2^1.5/(2^1.5+1), then the advantages [-1, 0] are added. Quadratic policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
+        "expected_regrets": [-1.2413391275839074, 0.3693980625181293],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.5, 4.5],
+        "expected_average_strategy": [0.1, 0.9],
+        "reference_provenance": [
+          {
+            "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3",
+            "url": "https://arxiv.org/abs/2602.16928",
+            "used_for": "WOP-CFR signed regret discount, optimistic projection and warm-up averaging"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_vad_cfr_adaptive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["vad-cfr-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "warmup_iterations": 0,
+        "iteration": 2,
+        "oracle": "The observed maximum regret magnitudes are 0.5 then 1.0, giving the second EWMA 0.55 and volatility 0.275. At t=2 the independently resolved exponents are alpha=1.3625 and beta=-0.2375; after discounting old signed regrets and adding [-1, 0], regrets are [-1-0.5*f(2^-0.2375), 0.55*f(2^1.3625)], where f(x)=x/(x+1). Adaptive average weights for magnitude 0.5 and 1.0 give accumulator [0.4129995892736271, 4.532533877087863], normalized to [0.08350961369137751, 0.9164903863086225].",
+        "expected_regrets": [-1.2294685399738052, 0.39599461391008184],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_ewma": 0.55,
+        "expected_average_accumulator": [0.4129995892736271, 4.532533877087863],
+        "expected_average_strategy": [0.08350961369137751, 0.9164903863086225],
+        "reference_provenance": [
+          {
+            "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3, Appendix 7.2.1",
+            "url": "https://arxiv.org/abs/2602.16928",
+            "used_for": "VAD-CFR adaptive discount, EWMA, optimistic policy and average-weight equations"
+          }
+        ],
+        "status": "targeted_api_test_passed"
       }
     ],
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
     "paired_seed_uncertainty": "missing",
-    "checkpoint_resume_differential": "missing"
+    "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr"
   },
   "execution_cross_product": {
     "status": "resolver_generated",

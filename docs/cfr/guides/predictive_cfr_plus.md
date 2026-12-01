@@ -42,9 +42,16 @@ execution plan. The default horizon is 1000; HS presets reject a zero horizon.
 The base PCFR+ preset remains the distinct alternating-update algorithm with
 quadratic `t²` weights.
 
-The independent small-game oracle comparison and matched PLO4 river benchmark
-campaign from issue #339 remain follow-up work. No performance or convergence
-claim is made here.
+The two-iteration production API fixture in
+`tests/test_pe_solver_api.c::test_pe_solver_api` now checks PCFR+'s predicted
+loss vector, next policy, clipped cumulative regrets and quadratic average
+against a hand-computed two-action game. Independent Kuhn/Leduc comparisons
+and the matched PLO4 river benchmark campaign from issue #339 remain follow-up
+work. No performance or convergence claim is made here.
+
+The same API fixture checks both HS-PCFR+ schedules at horizon two. The
+assertions pin the shared predictive regret trajectory and each schedule's
+independently calculated recursive average weight.
 
 ## PDCFR+
 
@@ -68,9 +75,12 @@ and checkpoint compatibility hash. PDCFR+ currently requires a two-player
 full-vector solve, no callback-supplied strategy or pruning, F64, and the
 `cpu_ref` traversal/update adapters; unsupported combinations fail planning.
 
-The independent Kuhn/Leduc trajectory oracle and certified PLO4 benchmark
-campaign requested in issue #340 are follow-up work; the implementation makes
-no PLO performance claim.
+The two-iteration production API fixture in
+`tests/test_pe_solver_api.c::test_pe_solver_api` checks PDCFR+'s discounted
+regrets, predicted loss, policy and recursive average against a hand-computed
+two-action game. Independent Kuhn/Leduc comparisons and the certified PLO4
+benchmark campaign requested in issue #340 remain follow-up work; the
+implementation makes no PLO performance claim.
 
 ## WOP-CFR
 
@@ -88,6 +98,7 @@ compatibility.
 This preset keeps signed cumulative regrets and stores the current projected
 policy in the generic `PE_VALUES_CURRENT` storage slot. It rejects unsupported
 traversal, pruning, precision, compute adapters and callback-supplied
-strategies during planning/runtime. This tranche implements WOP-CFR only;
-the full volatility-adaptive VAD-CFR mechanics and issue #341's independent
-Kuhn/Leduc and held-out benchmark gates remain separate follow-up work.
+strategies during planning/runtime. A two-iteration production API fixture now
+checks signed regret discounting, the persisted policy and quadratic average
+with warm-up explicitly set to zero. Independent Kuhn/Leduc and held-out
+benchmark gates for issue #341 remain follow-up work.
