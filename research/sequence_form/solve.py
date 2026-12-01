@@ -239,6 +239,9 @@ class SequenceFormOracle:
         br_exploitability = float(exploitability.exploitability(self.game, profile))
         self._require_residual("original-game best-response exploitability",
                                br_exploitability)
+        profile_value = self._expected_profile_payoff(root, profile)
+        self._require_residual("original-game expected payoff",
+                               abs(profile_value - value0))
         report = {
             "algorithm": "sequence_form_saddle_lp",
             "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS LP",
@@ -246,6 +249,7 @@ class SequenceFormOracle:
             "scope": "finite two-player sequential zero-sum perfect-recall game",
             "value_player_0": value0,
             "value_player_1_lp": value1,
+            "expected_profile_payoff_player_0": profile_value,
             "duality_gap": abs(value0 - value1),
             "br_exploitability": br_exploitability,
             "player_0_flow_residual": flow_residuals[0],
@@ -281,16 +285,35 @@ class SequenceFormOracle:
                 if (not all(math.isfinite(probability) and probability >=
                             -self.CERTIFICATE_TOLERANCE for probability in probs)):
                     raise RuntimeError("realization plan has invalid action mass")
+                action_mass = sum(
+                    realization[self.sequence_ids[player][(info_state, action)]]
+                    for action in record["actions"])
+                if abs(action_mass - parent) > self.CERTIFICATE_TOLERANCE:
+                    raise RuntimeError("realization flow does not normalize actions")
                 total = sum(probs)
                 if total <= 0 or not math.isfinite(total):
                     raise RuntimeError("invalid behavior strategy conversion")
-                if abs(total - 1.0) > self.CERTIFICATE_TOLERANCE:
-                    raise RuntimeError("realization flow does not normalize actions")
                 probs = [max(0.0, probability) / total for probability in probs]
             else:
                 probs = [1.0 / len(record["actions"])] * len(record["actions"])
             strategy[info_state] = dict(zip(record["actions"], probs))
         return strategy
+
+    def _expected_profile_payoff(self, state, profile):
+        if state.is_terminal():
+            returns = state.returns()
+            if len(returns) != 2 or not self._close(returns[0] + returns[1], 0.0):
+                raise ValueError("only two-player zero-sum terminal utilities are supported")
+            return float(returns[0])
+        if state.is_chance_node():
+            return sum(float(probability) * self._expected_profile_payoff(
+                state.child(action), profile)
+                       for action, probability in state.chance_outcomes())
+        player = state.current_player()
+        action_probabilities = profile.action_probabilities(state, player)
+        return sum(float(action_probabilities[action]) * self._expected_profile_payoff(
+            state.child(action), profile)
+                   for action in state.legal_actions(player))
 
     def _zero_reach_count(self, player, realization, infos):
         return sum(realization[record["parent"]] <= 1e-12 for _, record in infos)

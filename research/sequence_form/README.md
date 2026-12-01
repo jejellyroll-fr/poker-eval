@@ -45,9 +45,13 @@ The oracle now rejects a result unless both realization plans are finite and
 nonnegative, both flow systems and LP inequalities meet the `1e-7` residual
 tolerance, the saddle LP values agree within that tolerance, every behavioral
 row is a normalized distribution, and the original-game exact BR exploitability
-is within tolerance. The research-only mutation suite checks valid Kuhn output
-and verifies that corrupted behavior probabilities, realization flow, and
-payoff export are rejected:
+is within tolerance. It also recomputes the reconstructed profile's expected
+payoff on the original game tree and requires agreement with the LP game value.
+Behavior conversion checks flow error in realization-mass units before
+normalizing, so tiny positive parent reaches are not rejected due to amplified
+rounding. The research-only mutation suite checks valid Kuhn output and verifies
+that corrupted behavior probabilities, realization flow, sign-flipped or
+positively rescaled payoff exports are rejected:
 
 ```sh
 research/sequence_form/run.sh --self-test

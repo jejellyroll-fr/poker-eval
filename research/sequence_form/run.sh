@@ -8,7 +8,6 @@ image_name=poker-eval-sequence-form-oracle:issue344
 docker build --platform linux/amd64 \
     -f "$repo_root/research/sequence_form/Dockerfile" \
     -t "$image_name" "$repo_root/research/sequence_form"
-mkdir -p "$output_dir"
 if [ "${1:-}" = "--self-test" ]; then
     shift
     docker run --rm --platform linux/amd64 \
@@ -18,6 +17,7 @@ if [ "${1:-}" = "--self-test" ]; then
             -s /workspace/research/sequence_form -p 'test_*.py' "$@"
     exit 0
 fi
+mkdir -p "$output_dir"
 docker run --rm --platform linux/amd64 \
     -v "$repo_root:/workspace:ro" \
     -v "$output_dir:/output" \
