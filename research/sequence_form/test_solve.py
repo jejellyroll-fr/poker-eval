@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import pyspiel
 
+from fixture import DEFAULT_FIXTURE, load_sequence_form_game
 from solve import SequenceFormOracle
 
 
@@ -88,6 +89,34 @@ class SequenceFormOracleMutationTests(unittest.TestCase):
     def test_positive_payoff_scaling_fails_original_game_value_check(self):
         with self.assertRaisesRegex(RuntimeError, "original-game expected payoff"):
             make_oracle(ScaledPayoffOracle).solve()
+
+    def test_weighted_nlhe_river_fixture_certifies_with_blocked_deals(self):
+        game, provenance = load_sequence_form_game(fixture_path=DEFAULT_FIXTURE)
+        oracle = SequenceFormOracle(
+            game, max_nodes=10000, max_sequences=1000,
+            max_matrix_cells=100000, max_dense_cells=100000)
+        report = oracle.solve()
+        self.assertEqual(provenance["fixture_id"], "weighted_nlhe_river_v1")
+        self.assertEqual(report["game"], "universal_poker")
+        self.assertEqual(report["terminal_histories"], 9)
+        self.assertEqual(report["zero_probability_chance_outcomes_skipped"],
+                         (52 * 51 * 50 * 49 // 4) - 3)
+        self.assertAlmostEqual(report["value_player_0"], -6.0 / 13.0)
+        self.assertLessEqual(report["duality_gap"],
+                             SequenceFormOracle.CERTIFICATE_TOLERANCE)
+        self.assertLessEqual(report["br_exploitability"],
+                             SequenceFormOracle.CERTIFICATE_TOLERANCE)
+        self.assertLessEqual(abs(report["value_player_0"] -
+                                 report["expected_profile_payoff_player_0"]),
+                             SequenceFormOracle.CERTIFICATE_TOLERANCE)
+        tie_count = 0
+        for action, _ in oracle.chance_support_cache[()]:
+            state = game.new_initial_state().child(action)
+            state.apply_action(1)
+            state.apply_action(1)
+            if state.returns() == [0.0, 0.0]:
+                tie_count += 1
+        self.assertEqual(tie_count, 1)
 
 
 if __name__ == "__main__":
