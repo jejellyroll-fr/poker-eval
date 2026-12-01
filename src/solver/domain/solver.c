@@ -1317,6 +1317,7 @@ static double sampled_action_probability(const void *state, uint64_t key,
                 if (finite_double(total) && total > 0.0)
                     return 0.0;
             }
+
             return 1.0 / (double)actions;
         }
 
@@ -1337,6 +1338,56 @@ static double sampled_action_probability(const void *state, uint64_t key,
             positive += regrets[a];
     if (positive <= 0.0) return 1.0 / (double)actions;
     return regrets[action] > 0.0 ? regrets[action] / positive : 0.0;
+}
+
+/* Solver measurements describe the accumulated average strategy. Traversal
+   still uses sampled_action_probability (the current regret-matched policy),
+   but an exploitability check must not certify that different policy. */
+static double sampled_average_action_probability(const void *state,
+                                                 uint64_t key,
+                                                 uint16_t action,
+                                                 void *user)
+{
+    pe_sampled_adapter_t *adapter = (pe_sampled_adapter_t *)user;
+    uint16_t actions;
+    pe_infoset_id_t id;
+    uint16_t stored_actions = 0u;
+    pe_combo_count_t combos = 0u;
+    const double *average;
+    size_t length = 0u;
+    double total = 0.0;
+    uint16_t candidate;
+
+    if (!adapter || !adapter->base || !adapter->base->action_count)
+        return NAN;
+    actions = adapter->base->action_count(state, adapter->base->user);
+    if (actions == 0u || action >= actions)
+        return NAN;
+    if (!adapter->storage || !adapter->storage->find ||
+        !adapter->storage->shape || !adapter->storage->values_const)
+        return 1.0 / (double)actions;
+
+    id = adapter->storage->find(adapter->storage_self, key);
+    if (id == PE_INFOSET_ID_INVALID)
+        return 1.0 / (double)actions;
+    if (adapter->storage->shape(adapter->storage_self, id, &stored_actions,
+                                &combos, NULL) != 0 ||
+        stored_actions != actions || combos != 1u)
+        return NAN;
+    average = adapter->storage->values_const(
+        adapter->storage_self, id, PE_VALUES_AVERAGE, &length);
+    if (!average || length < actions)
+        return NAN;
+    for (candidate = 0u; candidate < actions; ++candidate)
+    {
+        if (!finite_double(average[candidate]) || average[candidate] < 0.0)
+            return NAN;
+        total += average[candidate];
+    }
+    if (!finite_double(total) || total < 0.0)
+        return NAN;
+    return total > 0.0 ? average[action] / total
+                       : 1.0 / (double)actions;
 }
 
 static double sampled_terminal_value(const void *state, int player, void *user)
@@ -1379,6 +1430,7 @@ static pe_solver_status_t pe_solver_sampled_measure_br(
     pe_solver_t *solver, const pe_external_game_t *sampled_game,
     uint64_t iteration, int *target_reached)
 {
+    pe_external_game_t measured_game;
     pe_external_br_config_t br_config = pe_external_br_config_default();
     double gaps[PE_SOLVER_MAX_PLAYERS] = {0.0};
     uint64_t sample_count = 0u;
@@ -1391,6 +1443,8 @@ static pe_solver_status_t pe_solver_sampled_measure_br(
 
     if (!solver || !sampled_game || !target_reached)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
+    measured_game = *sampled_game;
+    measured_game.action_probability = sampled_average_action_probability;
     br_config.max_depth = 4096u;
     br_config.samples = solver->config.br_samples == 0u
         ? 256u
@@ -1414,7 +1468,7 @@ static pe_solver_status_t pe_solver_sampled_measure_br(
     for (player = 0u; player < sampled_game->player_count; ++player)
     {
         pe_external_br_result_t br_result;
-        if (pe_external_best_response(sampled_game, player,
+        if (pe_external_best_response(&measured_game, player,
                                       &br_config, &br_result) != 0)
             return PE_SOLVER_ERR_EXECUTION;
         /* Issue #257: the measurement's sampling totals, over the players. */

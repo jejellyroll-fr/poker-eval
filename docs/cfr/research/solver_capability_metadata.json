@@ -139,13 +139,14 @@
     "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)",
     "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)",
     "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)",
-    "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)"
+    "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)",
+    "tests/game_theory/test_sampled_solver_br_oracle.c (external/outcome sampling policies against direct Kuhn BR enumeration)"
   ],
   "oracle_status": {
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "sequence_form_lp": "bounded_reference_runner_not_executed",
-    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets; other_lanes_pending",
+    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_vector_presets_plus_external_and_outcome_sampled_kuhn_oracles; poker_range_cross_algorithm_lanes_pending",
     "weighted_nlhe_plo_fixtures": "missing",
     "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation",
     "production_fixtures": [
@@ -866,6 +867,42 @@
           }
         ],
         "status": "targeted_statistical_regret_oracle_passed"
+      },
+      {
+        "id": "sampled_kuhn_average_policy_br_v1",
+        "manifest": "docs/cfr/research/sampled_kuhn_br_oracle.json",
+        "test": "tests/game_theory/test_sampled_solver_br_oracle.c::main",
+        "methods": [
+          "external-mccfr",
+          "outcome-mccfr"
+        ],
+        "lane": "sampled external-game solver",
+        "game": {
+          "name": "two-player zero-sum Kuhn poker",
+          "players": 2,
+          "private_cards": 3,
+          "ordered_deals": 6,
+          "chance": "uniformly sampled ordered deal; exact BR enumerates all six deals",
+          "action_tree": "check/bet, fold/call, bet/check, call/fold",
+          "payoffs_player_0": "standard Kuhn poker with unit ante and one-unit bet",
+          "player_1_payoff": "negative player 0 payoff",
+          "pot_units": "ante units",
+          "rake": 0.0,
+          "iterations_per_run": 10000,
+          "seeds": [837, 838, 839]
+        },
+        "oracle": "For every seeded solver run, independently enumerate all deals and behavioral actions, then all 64 pure strategies for each unilateral responder. Compare the public exact-BR API and final solver telemetry with direct policy value, each player's BR value/gap, and NashConv at 1e-10 tolerance.",
+        "reference_provenance": [
+          {
+            "work": "Direct terminal traversal and exhaustive pure-strategy enumeration in the test, independent of the solver's BR implementation",
+            "used_for": "average-policy value, per-player best-response value/gain, and NashConv"
+          }
+        ],
+        "status": "targeted_sampled_solver_br_passed",
+        "coverage_limits": [
+          "three fixed seeds per sampled lane; no convergence or confidence-interval claim",
+          "Kuhn only; sampled poker-range best-response coverage remains pending"
+        ]
       }
     ],
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
