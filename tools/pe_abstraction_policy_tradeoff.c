@@ -22,6 +22,14 @@
 #define RANGE_COMBOS 32u
 #define STRATEGY_ACTIONS PE_PLO4_CERT_ACTION_COUNT
 
+static int checked_size_multiply(size_t left, size_t right, size_t *product)
+{
+    if (product == NULL || (left != 0u && right > SIZE_MAX / left))
+        return -1;
+    *product = left * right;
+    return 0;
+}
+
 static uint32_t next_random(uint32_t *state)
 {
     uint32_t value = *state;
@@ -62,8 +70,7 @@ static mask_t swap_diamond_heart(mask_t cards)
     return result;
 }
 
-static int fill_range(pe_omaha_combo_t *combos, mask_t board,
-                      uint32_t seed)
+static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
 {
     size_t count = 0u;
     uint32_t state = seed;
@@ -131,6 +138,9 @@ static int evaluate_policy(const EvalContext *ctx,
     uint32_t *row_samples = NULL;
     size_t row_count;
     size_t strategy_count;
+    size_t strategy_bytes;
+    size_t auxiliary_bytes;
+    size_t sample_bytes;
     size_t row;
     int status = 1;
 
@@ -139,17 +149,25 @@ static int evaluate_policy(const EvalContext *ctx,
             policy_id) != 0 || model == NULL ||
         pe_abstraction_model_info(model, &info) != 0 ||
         info.bucket_count == 0u ||
-        (size_t)info.bucket_count > SIZE_MAX / PE_PLO4_CERT_INFOSET_COUNT)
+        checked_size_multiply((size_t)info.bucket_count,
+                              PE_PLO4_CERT_INFOSET_COUNT, &row_count) != 0)
         goto cleanup;
-    row_count = (size_t)info.bucket_count * PE_PLO4_CERT_INFOSET_COUNT;
-    if (row_count > SIZE_MAX / STRATEGY_ACTIONS)
+    if (checked_size_multiply(row_count, STRATEGY_ACTIONS,
+                              &strategy_count) != 0 ||
+        checked_size_multiply(strategy_count, sizeof(*strategy),
+                              &strategy_bytes) != 0 ||
+        checked_size_multiply(row_count, sizeof(*probability_sums),
+                              &auxiliary_bytes) != 0 ||
+        checked_size_multiply(row_count, sizeof(*row_samples),
+                              &sample_bytes) != 0)
         goto cleanup;
-    strategy_count = row_count * STRATEGY_ACTIONS;
-    strategy = (double *)malloc(strategy_count * sizeof(*strategy));
-    probability_sums = (double *)calloc(row_count, sizeof(*probability_sums));
-    row_samples = (uint32_t *)calloc(row_count, sizeof(*row_samples));
+    strategy = (double *)malloc(strategy_bytes);
+    probability_sums = (double *)malloc(auxiliary_bytes);
+    row_samples = (uint32_t *)malloc(sample_bytes);
     if (strategy == NULL || probability_sums == NULL || row_samples == NULL)
         goto cleanup;
+    memset(probability_sums, 0, auxiliary_bytes);
+    memset(row_samples, 0, sample_bytes);
 
     /* Begin with the same deterministic per-hand reference policy for both
        models. If a policy merges hands, average their reference probabilities
@@ -209,9 +227,9 @@ static int evaluate_policy(const EvalContext *ctx,
            policy_name, (unsigned int)RANGE_COMBOS, info.bucket_count,
            (unsigned long long)info.resident_model_bytes,
            (unsigned long long)info.serialized_model_bytes,
-           (unsigned long long)(strategy_count * sizeof(*strategy)),
+           (unsigned long long)strategy_bytes,
            (unsigned long long)(info.resident_model_bytes +
-                                strategy_count * sizeof(*strategy)),
+                                strategy_bytes),
            (unsigned long long)info.preprocessing_nanoseconds,
            result.exploitability, result.exploitability_pct_of_pot,
            result.abstract_exploitability, result.joint_mass);
@@ -245,8 +263,8 @@ int main(void)
             card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
-    fill_range(combos[0], board, 0x349a2026u);
-    fill_range(combos[1], board, 0x349b2026u);
+    fill_range(combos[0], 0x349a2026u);
+    fill_range(combos[1], 0x349b2026u);
     ranges[0].combos = combos[0];
     ranges[0].count = RANGE_COMBOS;
     ranges[1].combos = combos[1];
