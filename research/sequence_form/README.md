@@ -7,8 +7,9 @@ players' realization-flow constraints and the payoff matrix independently of
 the poker-eval traversal, then solves the two saddle LPs with SciPy HiGHS.
 The resulting realization plans are converted to behavior policies; zero-reach
 information sets use a uniform legal-action policy and are counted explicitly.
-An independent OpenSpiel exact best response reports exploitability of the
-converted profile.
+An independent exact best response reports exploitability of the converted
+profile; it uses OpenSpiel's best-response implementation when supported and
+the sequence-form LP fallback otherwise.
 
 The existing `tests/game_theory/analytical_oracles.c` simplex remains the
 small dense normal-form matrix-game reference. Its 2x2 benchmark does not
@@ -21,7 +22,9 @@ isolated in a pinned Docker image. Tree enumeration, sequence counts, payoff
 cells, and the aggregate dense flow/LP constraint matrices have explicit
 limits; the dense allocation estimate is checked before those arrays are
 created. It rejects simultaneous, multiplayer, and non-zero-sum
-games; it does not certify abstracted games or claim support for PLO ranges.
+games; it does not certify abstracted games or arbitrary PLO ranges. The
+separate PLO runner only handles the explicitly bounded weighted fixtures
+described below.
 OpenSpiel and its game tree are a research dependency, not a mandatory build
 dependency. The SciPy solver reports feasibility residuals and the two
 independently optimized game values so a numerical disagreement remains
@@ -73,17 +76,17 @@ research/sequence_form/run.sh \\
   --fixture research/sequence_form/fixtures/weighted_nlhe_turn_v1.json
 ```
 
-These are bounded NLHE fixtures, not coverage of PLO4/PLO5/PLO6, full-range
-chance distributions, rational reference checks, or external Gambit
-comparisons. Those remain open follow-up work for #344.
+These are bounded NLHE fixtures, not coverage of full-range chance
+distributions or rational reference checks. Their optional Gambit comparison
+is described below; broader poker ranges remain follow-up work for #344.
 
 `plo_reference.py` adds an independent PLO4/PLO5/PLO6 terminal-deal reference
 for weighted river and turn ranges. It filters blockers, enumerates legal
 turn rivers, evaluates Omaha high with exactly two hole cards and three board
 cards, and reports normalized deal probabilities and zero-sum showdown
-payoffs. This is a payoff/chance oracle only; PLO trees are not yet exported
-by the command-line runner, and the bounded NLHE game runner above does not
-claim PLO equilibrium certification.
+payoffs. `plo_game.py` maps each bounded manifest scenario to a small
+research-only one-street game, which is not a pot-limit betting engine or a
+production adapter.
 
 `plo_game.py` adapts each weighted fixture scenario into a tiny OpenSpiel
 two-player game with one betting street: check, bet, fold, and call. Private
@@ -91,9 +94,8 @@ hands stay hidden, while the board and public action history form the
 information state. This game can be passed directly to `SequenceFormOracle`
 for a bounded sequence-form LP and exact best-response report. Its fixed
 check/bet/call payoff model is a research subgame, not a pot-limit betting
-engine or a production adapter. The CLI does not load it, and #344 still has
-open acceptance work for broader poker subgames and independent cross-checks.
-The batch runner applies the oracle to all six turn and river scenarios and
+engine or a production adapter. `run_plo.sh` applies the sequence-form oracle
+to all six turn and river scenarios and
 writes full LP certificates and behavior policies to
 `/tmp/poker-eval-sequence-form-results/plo_subgames.json`:
 
@@ -116,9 +118,9 @@ By default, JSON is written to `/tmp/poker-eval-sequence-form-results/report.jso
 The `policy` array contains each player's realization-derived behavioral
 policy. `duality_gap`, both flow residuals, LP inequality residuals, exact BR
 exploitability, node/sequence counts, and zero-reach information-set counts
-are included in the report. This is a bounded initial oracle; independent
-weighted poker fixtures, rational cross-checks, and external Gambit comparisons
-from #344 remain follow-up work.
+are included in the report. These fixtures cover only the listed bounded
+weighted ranges; broader range coverage, rational reference checks, and deeper
+betting subgames from #344 remain follow-up work.
 
 The oracle now rejects a result unless both realization plans are finite and
 nonnegative, both flow systems and LP inequalities meet the `1e-7` residual
@@ -137,8 +139,8 @@ research/sequence_form/run.sh --self-test
 ```
 
 These are negative checks for the bounded reference, not a proof of poker-wide
-correctness or a replacement for the remaining independent weighted poker and
-external-solver fixtures.
+correctness or a replacement for broader weighted ranges and rational
+reference fixtures.
 
 The separate `Sequence-Form Research Oracle` workflow runs this tiny mutation
 suite and the AKQ exact-value comparison when oracle code, manifests, or the
