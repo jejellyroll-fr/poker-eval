@@ -42,6 +42,15 @@ board, seed, ranges and payoffs on CPU and candidate device paths. The
 fingerprints pin the deterministic CPU terminal output; they do not measure
 strategy quality.
 
+There is already a CPU parallel-river control in the benchmark. It fans the
+48 independent river calls over `--threads` lanes and reduces results in
+river order, preserving the serial fingerprint. On PLO6/2,091 the published
+10-core result is 1.262 s serial versus 0.227 s at eight lanes (5.36×). This
+fan-out is currently benchmark-side rather than a solver terminal API, but it
+shows that a 2× improvement over serial is not by itself a reason to choose a
+GPU. Any prototype comparison must include this CPU control; the PLO6/2,000
+eight-lane result still needs a same-seed, same-session measurement.
+
 **Oracle readiness:** issue #283 certifies heads-up PLO4 river strategies. The
 PLO6 cases above are terminal benchmarks, not certified betting-tree solves,
 and their fingerprints are not a PLO6 best-response oracle. Therefore the
@@ -96,7 +105,9 @@ not pass the gate.
 1. Run the three cases above, with PLO6/2,000 as the predeclared primary case.
    Preserve the same board, weighted ranges, 48-river chance space, betting
    payoff, seed and solver configuration. Use three paired runs at the same
-   machine load and report every result and the median.
+   machine load and report every result and the median. Measure the serial CPU
+   path and the existing eight-lane CPU river control on every case before
+   introducing a device path.
 2. Before timing solver quality, compare CPU and device terminal outputs on
    every value in the fixed fixture. Require the exact fingerprint where the
    computation order is unchanged; otherwise require the existing documented
@@ -115,7 +126,8 @@ not pass the gate.
    reduction, host/device copies, synchronization and any per-call setup.
    Report one-time context creation separately and show its amortization; do
    not omit it when the usage pattern creates a context per solve. Keep solve,
-   certification and report-generation time separate.
+   certification and report-generation time separate. Apply the same timing
+   boundary to the serial CPU and eight-lane CPU control.
 5. Record visits/s, time by stage, transfer bytes and time, kernel time,
    reduction time, peak host/device memory, device and driver, compiler/build
    flags, batch size, seed, load and fingerprint. The CPU and GPU denominator
@@ -127,8 +139,11 @@ not pass the gate.
 prototype stays behind the existing compute/evaluator port, keeps CUDA
 optional and CPU builds unchanged, passes terminal parity and the CPU
 best-response quality criterion, and demonstrates at least 2× median
-end-to-end speedup on the PLO6/2,000 case across the three paired runs. The
-neighbor cases must also pass correctness and show their end-to-end times.
+end-to-end speedup over the serial CPU baseline on PLO6/2,000 across the three
+paired runs. It must also beat the eight-lane CPU control end to end on that
+same case; report the serial and eight-lane ratios separately. The neighbor
+cases must also pass correctness and show their end-to-end times against both
+CPU controls.
 The first candidate should parallelize the blocker-aware pair walk and its
 reduction; evaluator-only work cannot satisfy this gate.
 
