@@ -60,6 +60,11 @@
       "transformation": "relabel player zero actions by swapping action ids 0 and 1",
       "invariant": "NashConv and per-player deviation gains",
       "presets": "all listed full-vector presets"
+    },
+    {
+      "transformation": "swap the two player seats and negate player-zero terminal utility",
+      "invariant": "NashConv is unchanged and the two per-player deviation gains swap",
+      "presets": "all listed full-vector presets"
     }
   ],
   "coverage_limits": [
