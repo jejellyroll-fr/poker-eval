@@ -49,3 +49,10 @@ uniform policy or as a convergence measurement.
 This reproduces the published reference rules; it does not establish a
 convergence theorem or a PLO performance improvement. The paper reports
 benchmarks on OpenSpiel games, not this repository's PLO4 spots.
+
+The two-iteration production API fixture in
+`tests/test_pe_solver_api.c::test_pe_solver_api` checks the adaptive regret
+discounts, persisted volatility EWMA and policy, and magnitude-weighted
+average against the one-step two-action game. It sets warm-up to zero to make
+both average contributions observable; the separate default warm-up contract
+continues to be checked by the existing API fixture.

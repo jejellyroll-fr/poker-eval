@@ -1008,6 +1008,181 @@ int main(void)
     }
 
     {
+        /* WOP-CFR keeps signed regrets and derives a powered optimistic
+           policy after each update. At t=2 the negative old regret uses
+           2^-0.1/(2^-0.1+1), the positive old regret uses 2^1.5/(2^1.5+1),
+           and zeroing the warm-up exposes its quadratic average [0.5, 4.5]. */
+        static char one_step_wop_root;
+        pe_solver_config_t wop_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view = {0};
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double *average;
+        const double positive_power = pow(2.0, 1.5);
+        const double negative_power = pow(2.0, -0.1);
+        const double positive_factor = positive_power / (positive_power + 1.0);
+        const double negative_factor = negative_power / (negative_power + 1.0);
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_wop_root;
+        game.user = &one_step_wop_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        wop_config.algorithm.preset = PE_PRESET_WOP_CFR;
+        wop_config.algorithm.wop_warmup_iterations = 0u;
+        wop_config.max_iterations = 2u;
+        wop_config.problem.expected_infosets = 1u;
+        wop_config.problem.expected_actions = 2u;
+        wop_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&wop_config, &deps);
+        CHECK(solver != NULL, "WOP-CFR solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step WOP-CFR run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            average = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_AVERAGE);
+            CHECK(regrets != NULL &&
+                      fabs(regrets[0] - (-1.0 - 0.5 * negative_factor)) < 1e-12 &&
+                      fabs(regrets[1] - (0.5 * positive_factor)) < 1e-12,
+                  "WOP-CFR signed regrets mismatch (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            CHECK(pe_storage_values_const(storage, infoset,
+                                          PE_VALUES_CURRENT) != NULL &&
+                      fabs(pe_storage_values_const(storage, infoset,
+                                                   PE_VALUES_CURRENT)[0]) < 1e-12 &&
+                      fabs(pe_storage_values_const(storage, infoset,
+                                                   PE_VALUES_CURRENT)[1] - 1.0) <
+                          1e-12,
+                  "WOP-CFR should persist the next policy [0, 1]");
+            CHECK(average != NULL && fabs(average[0] - 0.5) < 1e-12 &&
+                      fabs(average[1] - 4.5) < 1e-12,
+                  "WOP-CFR quadratic average should match [0.5, 4.5] "
+                  "(got [%g, %g])",
+                  average ? average[0] : NAN, average ? average[1] : NAN);
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_OK && strategy_view.count == 2u &&
+                      fabs(strategy_view.values[0] - 0.1) < 1e-12 &&
+                      fabs(strategy_view.values[1] - 0.9) < 1e-12,
+                  "WOP-CFR average strategy should match [0.1, 0.9] "
+                  "(got [%g, %g])",
+                  strategy_view.values ? strategy_view.values[0] : NAN,
+                  strategy_view.values ? strategy_view.values[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
+        /* VAD-CFR adapts both discount exponents from the running utility
+           magnitude. The two observed magnitudes are 0.5 then 1.0, so the
+           second EWMA is 0.55 and its schedule uses alpha=1.3625, beta=-0.2375.
+           Setting warm-up to zero lets the public average expose both
+           adaptive contribution weights. */
+        static char one_step_vad_oracle_root;
+        pe_solver_config_t vad_oracle_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view = {0};
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double *average;
+        const double *current;
+        const double *state;
+        const double negative_power = pow(2.0, -0.2375);
+        const double positive_power = pow(2.0, 1.3625);
+        const double negative_factor = negative_power / (negative_power + 1.0);
+        const double positive_factor = positive_power / (positive_power + 1.0);
+        const double first_weight = sqrt(1.25) /
+                                    (1.0 + pow(0.5, 1.5));
+        const double second_weight = pow(2.0, 2.75) * 0.5 * sqrt(1.5);
+        const double average_first = 0.5 * first_weight;
+        const double average_second = average_first + second_weight;
+        const double average_total = average_first + average_second;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_vad_oracle_root;
+        game.user = &one_step_vad_oracle_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        vad_oracle_config.algorithm.preset = PE_PRESET_VAD_CFR;
+        vad_oracle_config.algorithm.vad_warmup_iterations = 0u;
+        vad_oracle_config.max_iterations = 2u;
+        vad_oracle_config.problem.expected_infosets = 1u;
+        vad_oracle_config.problem.expected_actions = 2u;
+        vad_oracle_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&vad_oracle_config, &deps);
+        CHECK(solver != NULL, "VAD-CFR oracle solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step VAD-CFR run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            average = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_AVERAGE);
+            current = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_CURRENT);
+            state = pe_storage_values_const(storage, 0u,
+                                             PE_VALUES_ALGORITHM_STATE);
+            CHECK(regrets != NULL &&
+                      fabs(regrets[0] - (-1.0 - 0.5 * negative_factor)) < 1e-12 &&
+                      fabs(regrets[1] - (0.55 * positive_factor)) < 1e-12,
+                  "VAD-CFR adaptive regrets mismatch (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            CHECK(current != NULL && fabs(current[0]) < 1e-12 &&
+                      fabs(current[1] - 1.0) < 1e-12 && state != NULL &&
+                      fabs(state[0] - 0.55) < 1e-12,
+                  "VAD-CFR should persist policy [0, 1] and EWMA 0.55");
+            CHECK(average != NULL &&
+                      fabs(average[0] - average_first) < 1e-12 &&
+                      fabs(average[1] - average_second) < 1e-12,
+                  "VAD-CFR adaptive average accumulator mismatch "
+                  "(got [%g, %g])",
+                  average ? average[0] : NAN, average ? average[1] : NAN);
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_OK && strategy_view.count == 2u &&
+                      fabs(strategy_view.values[0] -
+                           average_first / average_total) < 1e-12 &&
+                      fabs(strategy_view.values[1] -
+                           average_second / average_total) < 1e-12,
+                  "VAD-CFR average strategy mismatch (got [%g, %g])",
+                  strategy_view.values ? strategy_view.values[0] : NAN,
+                  strategy_view.values ? strategy_view.values[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

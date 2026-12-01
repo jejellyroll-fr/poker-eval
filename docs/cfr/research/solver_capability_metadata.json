@@ -45,7 +45,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -337,6 +337,71 @@
             "work": "Minimizing Weighted Counterfactual Regret with Optimistic Online Mirror Descent (IJCAI 2024)",
             "url": "https://ijcai.org/proceedings/2024/0583.pdf",
             "used_for": "PDCFR+ regret discount, predictive policy and average-weight equations"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_wop_cfr_signed_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["wop-cfr-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "warmup_iterations": 0,
+        "iteration": 2,
+        "oracle": "At t=1 the uniform policy stores signed regrets [-0.5, 0.5] and the next WOP policy [0, 1]. At t=2 the old negative regret is discounted by 2^-0.1/(2^-0.1+1), the old positive regret by 2^1.5/(2^1.5+1), then the advantages [-1, 0] are added. Quadratic policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
+        "expected_regrets": [-1.2413391275839074, 0.3693980625181293],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_average_accumulator": [0.5, 4.5],
+        "expected_average_strategy": [0.1, 0.9],
+        "reference_provenance": [
+          {
+            "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3",
+            "url": "https://arxiv.org/abs/2602.16928",
+            "used_for": "WOP-CFR signed regret discount, optimistic projection and warm-up averaging"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_vad_cfr_adaptive_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["vad-cfr-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "warmup_iterations": 0,
+        "iteration": 2,
+        "oracle": "The observed maximum regret magnitudes are 0.5 then 1.0, giving the second EWMA 0.55 and volatility 0.275. At t=2 the independently resolved exponents are alpha=1.3625 and beta=-0.2375; after discounting old signed regrets and adding [-1, 0], regrets are [-1-0.5*f(2^-0.2375), 0.55*f(2^1.3625)], where f(x)=x/(x+1). Adaptive average weights for magnitude 0.5 and 1.0 give accumulator [0.4129995892736271, 4.532533877087863], normalized to [0.08350961369137751, 0.9164903863086225].",
+        "expected_regrets": [-1.2294685399738052, 0.39599461391008184],
+        "expected_previous_strategy": [0.0, 1.0],
+        "expected_ewma": 0.55,
+        "expected_average_accumulator": [0.4129995892736271, 4.532533877087863],
+        "expected_average_strategy": [0.08350961369137751, 0.9164903863086225],
+        "reference_provenance": [
+          {
+            "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3, Appendix 7.2.1",
+            "url": "https://arxiv.org/abs/2602.16928",
+            "used_for": "VAD-CFR adaptive discount, EWMA, optimistic policy and average-weight equations"
           }
         ],
         "status": "targeted_api_test_passed"

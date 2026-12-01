@@ -98,6 +98,7 @@ compatibility.
 This preset keeps signed cumulative regrets and stores the current projected
 policy in the generic `PE_VALUES_CURRENT` storage slot. It rejects unsupported
 traversal, pruning, precision, compute adapters and callback-supplied
-strategies during planning/runtime. This tranche implements WOP-CFR only;
-the full volatility-adaptive VAD-CFR mechanics and issue #341's independent
-Kuhn/Leduc and held-out benchmark gates remain separate follow-up work.
+strategies during planning/runtime. A two-iteration production API fixture now
+checks signed regret discounting, the persisted policy and quadratic average
+with warm-up explicitly set to zero. Independent Kuhn/Leduc and held-out
+benchmark gates for issue #341 remain follow-up work.
