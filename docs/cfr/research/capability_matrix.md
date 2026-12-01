@@ -56,12 +56,19 @@ substitute one algorithm for another. See the resolver in
 This is the initial auditable inventory for #345, not full acceptance: the
 optional Deep CFR, fictitious-play, sequence-form LP, and Mirror-Prox runners
 share the provenance-pinned Kuhn manifest in `research/fixtures/`, while
-production methods still lack one-step differential trajectories and weighted
-NLHE/PLO fixtures. Runtime hardware availability remains outside this logical
-resolver matrix under `PE_CAP_ALL`; the matrix is not a parity or quality
-certificate. The optional #346 evaluator requires a complete explicit
+production methods have only limited one-step differential coverage and still
+lack weighted NLHE/PLO fixtures. Runtime hardware availability remains outside
+this logical resolver matrix under `PE_CAP_ALL`; the matrix is not a parity or
+quality certificate. The optional #346 evaluator requires a complete explicit
 information-set/action mapping and reports original-game NashConv beside the
 abstract game's value; the difference is a diagnostic, not a rigorous bound.
 The optional #347 strategy bundle importer adds exact game-tree and row-stream
 hashing for neutral OpenSpiel exports; Monker-to-original-game certification
 is still unsupported until that adapter is complete.
+
+The production-oracle entries in `solver_capability_matrix.json` now identify
+the targeted `test_pe_solver_api` fixtures for vanilla CFR/CFR+, fixed DCFR,
+and exact weighted chance. Each entry records its tiny game's parameters,
+hand-calculated expected regrets, and reference provenance. This is partial
+trajectory coverage; it does not mark other algorithms, poker-range games,
+convergence quality, or mutation testing as validated.

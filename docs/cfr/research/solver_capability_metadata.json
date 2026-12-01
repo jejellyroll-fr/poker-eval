@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "presets": {
     "custom": {"implementation": "caller_configured", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
     "cfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
@@ -36,16 +36,110 @@
   ],
   "coverage_tests": [
     "tests/test_pe_registry.c::test_every_preset_expands",
-    "tests/test_pe_registry.c::test_preset_matches_the_matrix"
+    "tests/test_pe_registry.c::test_preset_matches_the_matrix",
+    "tests/test_pe_solver_api.c::test_pe_solver_api (hand-computed regret and chance fixtures)"
   ],
   "oracle_status": {
-    "analytical_fixtures": "present_provenance_review_required",
+    "analytical_fixtures": "three_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "missing",
-    "mutation_coverage": "missing",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_and_exact_chance_weighting",
+    "production_fixtures": [
+      {
+        "id": "two_action_cfr_regret_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["vanilla-cfr", "cfr-plus"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "uniform initial policy gives action values [0, 1], policy value 0.5, and vanilla regrets [-0.5, 0.5]; CFR+ clamps the negative cumulative regret to zero",
+        "expected_regrets": {
+          "vanilla-cfr": [-0.5, 0.5],
+          "cfr-plus": [0.0, 0.5]
+        },
+        "reference_provenance": [
+          {
+            "work": "Regret Minimization in Games with Incomplete Information (2007)",
+            "url": "https://papers.nips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944e-Abstract.html",
+            "used_for": "counterfactual regret update equation"
+          },
+          {
+            "work": "Solving Large Imperfect Information Games Using CFR+ (2014)",
+            "url": "https://arxiv.org/abs/1407.5042",
+            "used_for": "regret-matching+ nonnegative cumulative regret clamp"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_dcfr_regret_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["dcfr-fixed-alpha-1.5-beta-0-gamma-2"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "iteration one stores [-0.5, 0.5]; iteration two selects the winning action, discounts old regrets by t^alpha/(t^alpha+1) for nonnegative regrets and t^beta/(t^beta+1) for negative regrets, then adds [-1, 0]",
+        "iteration": 2,
+        "expected_regrets": [-1.25, 0.3693980625181293],
+        "reference_provenance": [
+          {
+            "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
+            "url": "https://arxiv.org/abs/1809.04040",
+            "used_for": "positive and negative regret discount factors"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "hidden_chance_weighted_regret_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["vanilla-cfr-full-vector"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance_outcomes": [
+            {"weight": 0.25, "terminal_values_player_0": [0.0, 0.8]},
+            {"weight": 0.75, "terminal_values_player_0": [0.0, 0.4]}
+          ],
+          "payoff_convention": "zero-sum; player 1 receives the negation",
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "chance-weighted action values [0, 0.5] under the uniform policy imply policy value 0.25 and regrets [-0.25, 0.25]",
+        "expected_regrets": [-0.25, 0.25],
+        "reference_provenance": [
+          {
+            "work": "Exact enumeration of the fixture's declared outcome weights and terminal values",
+            "used_for": "chance expectation and payoff mapping"
+          }
+        ],
+        "status": "targeted_api_test_passed"
+      }
+    ],
+    "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
     "paired_seed_uncertainty": "missing",
     "checkpoint_resume_differential": "missing"
   },
