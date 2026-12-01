@@ -159,8 +159,8 @@ static int combo_prior(uint8_t player, pe_combo_id_t combo,
 /*
  * The two manifests have the same direct result matrix. In Hold'em, JcTc
  * makes Broadway against both opponent combos and 9d9h loses to trip aces.
- * In PLO4, the four-card ranges make the same outcomes when exactly two hole
- * cards and three board cards are used. The weak PLO4 combo pair shares 9d.
+ * In PLO4/5/6, the ranges make the same outcomes when exactly two hole cards
+ * and three board cards are used. The weak combo pair shares 9d in each case.
  * Fold is -0.5 BB; calling the all-in is +1/-1 BB at showdown.
  */
 static double showdown_utility(uint8_t player_zero_combo,
@@ -256,6 +256,18 @@ static void init_game(river_fixture_t *fixture, pe_vector_game_t *game)
     game->combo_prior = combo_prior;
 }
 
+static void init_range_and_game(river_fixture_t *fixture,
+                                pe_vector_game_t *game)
+{
+    fixture->range_weight[0][0] = 3.0;
+    fixture->range_weight[0][1] = 1.0;
+    fixture->range_weight[1][0] = 1.0;
+    fixture->range_weight[1][1] = 3.0;
+    fixture->call_probability[0] = 1.0;
+    fixture->call_probability[1] = 1.0;
+    init_game(fixture, game);
+}
+
 static void init_holdem_fixture(river_fixture_t *fixture,
                                 pe_vector_game_t *game,
                                 unsigned suit_offset)
@@ -278,14 +290,7 @@ static void init_holdem_fixture(river_fixture_t *fixture,
     fixture->hole_cards[1][1] =
         hand(MODERN_RANK_9, MODERN_SUIT_DIAMONDS,
              MODERN_RANK_4, MODERN_SUIT_CLUBS, suit_offset);
-    fixture->range_weight[0][0] = 3.0;
-    fixture->range_weight[0][1] = 1.0;
-    fixture->range_weight[1][0] = 1.0;
-    fixture->range_weight[1][1] = 3.0;
-    fixture->call_probability[0] = 1.0;
-    fixture->call_probability[1] = 1.0;
-
-    init_game(fixture, game);
+    init_range_and_game(fixture, game);
 }
 
 static void init_plo4_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
@@ -313,13 +318,53 @@ static void init_plo4_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
         MODERN_RANK_9, MODERN_SUIT_DIAMONDS, MODERN_RANK_4,
         MODERN_SUIT_SPADES, MODERN_RANK_3, MODERN_SUIT_DIAMONDS, MODERN_RANK_3,
         MODERN_SUIT_SPADES, suit_offset);
-    fixture->range_weight[0][0] = 3.0;
-    fixture->range_weight[0][1] = 1.0;
-    fixture->range_weight[1][0] = 1.0;
-    fixture->range_weight[1][1] = 3.0;
-    fixture->call_probability[0] = 1.0;
-    fixture->call_probability[1] = 1.0;
-    init_game(fixture, game);
+    init_range_and_game(fixture, game);
+}
+
+static void init_plo5_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
+                              unsigned suit_offset)
+{
+    memset(fixture, 0, sizeof(*fixture));
+    fixture->board = card(MODERN_RANK_A, MODERN_SUIT_HEARTS, suit_offset) |
+                     card(MODERN_RANK_K, MODERN_SUIT_DIAMONDS, suit_offset) |
+                     card(MODERN_RANK_Q, MODERN_SUIT_CLUBS, suit_offset) |
+                     card(MODERN_RANK_7, MODERN_SUIT_SPADES, suit_offset) |
+                     card(MODERN_RANK_2, MODERN_SUIT_HEARTS, suit_offset);
+    fixture->hole_cards[0][0] =
+        four_cards(MODERN_RANK_J, MODERN_SUIT_CLUBS, MODERN_RANK_T,
+                   MODERN_SUIT_CLUBS, MODERN_RANK_4, MODERN_SUIT_DIAMONDS,
+                   MODERN_RANK_3, MODERN_SUIT_HEARTS, suit_offset) |
+        card(MODERN_RANK_5, MODERN_SUIT_SPADES, suit_offset);
+    fixture->hole_cards[0][1] =
+        four_cards(MODERN_RANK_9, MODERN_SUIT_DIAMONDS, MODERN_RANK_9,
+                   MODERN_SUIT_HEARTS, MODERN_RANK_8, MODERN_SUIT_CLUBS,
+                   MODERN_RANK_6, MODERN_SUIT_SPADES, suit_offset) |
+        card(MODERN_RANK_5, MODERN_SUIT_DIAMONDS, suit_offset);
+    fixture->hole_cards[1][0] =
+        four_cards(MODERN_RANK_A, MODERN_SUIT_SPADES, MODERN_RANK_A,
+                   MODERN_SUIT_DIAMONDS, MODERN_RANK_5, MODERN_SUIT_CLUBS,
+                   MODERN_RANK_4, MODERN_SUIT_CLUBS, suit_offset) |
+        card(MODERN_RANK_6, MODERN_SUIT_HEARTS, suit_offset);
+    fixture->hole_cards[1][1] =
+        four_cards(MODERN_RANK_9, MODERN_SUIT_DIAMONDS, MODERN_RANK_4,
+                   MODERN_SUIT_SPADES, MODERN_RANK_3, MODERN_SUIT_DIAMONDS,
+                   MODERN_RANK_3, MODERN_SUIT_SPADES, suit_offset) |
+        card(MODERN_RANK_5, MODERN_SUIT_HEARTS, suit_offset);
+    init_range_and_game(fixture, game);
+}
+
+static void init_plo6_fixture(river_fixture_t *fixture, pe_vector_game_t *game,
+                              unsigned suit_offset)
+{
+    init_plo5_fixture(fixture, game, suit_offset);
+    fixture->hole_cards[0][0] |= card(MODERN_RANK_8, MODERN_SUIT_DIAMONDS,
+                                      suit_offset);
+    fixture->hole_cards[0][1] |= card(MODERN_RANK_4, MODERN_SUIT_HEARTS,
+                                      suit_offset);
+    fixture->hole_cards[1][0] |= card(MODERN_RANK_7, MODERN_SUIT_CLUBS,
+                                      suit_offset);
+    fixture->hole_cards[1][1] |= card(MODERN_RANK_6, MODERN_SUIT_DIAMONDS,
+                                      suit_offset);
 }
 
 typedef void (*fixture_init_fn)(river_fixture_t *, pe_vector_game_t *,
@@ -437,6 +482,8 @@ int main(void)
 {
     test_weighted_river_matches_direct_enumeration("Hold'em", init_holdem_fixture);
     test_weighted_river_matches_direct_enumeration("PLO4", init_plo4_fixture);
+    test_weighted_river_matches_direct_enumeration("PLO5", init_plo5_fixture);
+    test_weighted_river_matches_direct_enumeration("PLO6", init_plo6_fixture);
     if (failures != 0)
     {
         fprintf(stderr, "%d weighted poker oracle assertion(s) failed\n",

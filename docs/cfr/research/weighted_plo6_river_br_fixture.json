@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "weighted_plo6_river_all_in_br_v1",
+  "issue": 345,
+  "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+  "status": "targeted_weighted_reference_passed",
+  "game": {
+    "variant": "PLO6",
+    "street": "river",
+    "board": ["Ah", "Kd", "Qc", "7s", "2h"],
+    "card_encoding": "rank+suit strings; rank 2..A, suits c/d/h/s",
+    "players": 2,
+    "private_combos_per_player": 2,
+    "private_cards_per_combo": 6,
+    "ranges": [
+      [
+        {"hole_cards": ["Jc", "Tc", "4d", "3h", "5s", "8d"], "weight": 3.0},
+        {"hole_cards": ["9d", "9h", "8c", "6s", "5d", "4h"], "weight": 1.0}
+      ],
+      [
+        {"hole_cards": ["As", "Ad", "5c", "4c", "6h", "7c"], "weight": 1.0},
+        {"hole_cards": ["9d", "4s", "3d", "3s", "5h", "6d"], "weight": 3.0}
+      ]
+    ],
+    "hand_rule": "exactly two hole cards and exactly three board cards",
+    "chance": "fixed river board; enumerate compatible private deals only",
+    "action_tree": "player 0 faces an all-in and chooses fold or call",
+    "actions": ["fold", "call"],
+    "payoffs_player_0_bb": {
+      "fold": -0.5,
+      "call_by_combo_vs_opponent_combo": [[1.0, 1.0], [-1.0, 0.0]],
+      "blocked_combo_pair": [1, 1]
+    },
+    "player_1_payoff": "negative player 0 payoff",
+    "pot_units": "big blinds",
+    "rake": 0.0,
+    "seed": null
+  },
+  "reference": {
+    "kind": "exhaustive weighted compatible-deal enumeration",
+    "provenance": "manual PLO6 rank enumeration using exactly two hole and three board cards for all three legal deals; the fourth pair shares 9d and is excluded",
+    "legal_joint_range_mass": 13.0,
+    "solver_api_normalization": "multiply raw vector API values by 2/13: 2 is the number of player-zero combo slots and 13 is legal joint range mass",
+    "policy": "player 0 calls with both combos",
+    "policy_value_player_0_bb": 0.8461538461538461,
+    "best_response_value_player_0_bb": 0.8846153846153846,
+    "deviation_gain_player_0_bb": 0.03846153846153846,
+    "deviation_gain_player_1_bb": 0.0,
+    "nashconv_bb": 0.03846153846153846
+  },
+  "metamorphic_checks": [
+    {
+      "transformation": "rotate every suit label by one in the same cyclic order",
+      "invariant": "legal deals, policy value, best-response value, and NashConv",
+      "test": "same weighted fixture under a bijective suit relabeling"
+    }
+  ],
+  "coverage_limits": [
+    "one-player all-in response subgame, not a full betting tree",
+    "PLO6 only; no convergence claim"
+  ]
+}
