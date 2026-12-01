@@ -218,6 +218,8 @@ def load_weighted_plo_fixture(fixture_path):
     hole_count = parameters.get("numHoleCards")
     if hole_count not in (4, 5, 6):
         raise ValueError("PLO fixture numHoleCards must be four, five, or six")
+    if parameters.get("deck") != "standard_52_card":
+        raise ValueError("PLO fixture deck must be standard_52_card")
     if not isinstance(scenarios, list) or not scenarios:
         raise ValueError("PLO fixture must define at least one scenario")
 
@@ -239,6 +241,9 @@ def load_weighted_plo_fixture(fixture_path):
         if report["hole_card_count"] != hole_count:
             raise ValueError("PLO range hand size does not match numHoleCards")
         reports.append({"street": street, **report})
+
+    if seen_streets != {"turn", "river"}:
+        raise ValueError("PLO fixture must define exactly one turn and one river scenario")
 
     return {
         "fixture_id": fixture_id,
