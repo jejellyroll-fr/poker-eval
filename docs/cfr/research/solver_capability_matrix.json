@@ -111,7 +111,7 @@
   "non_preset_variants": [
     {
       "name": "hs-dcfr-15",
-      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "quality_validation": "targeted_full_vector_regret_oracle_registered",
       "registered_algorithm_tuple": {
         "averaging": "power",
         "dcfr_schedule": "hs15",
@@ -126,7 +126,7 @@
     },
     {
       "name": "hs-dcfr-30",
-      "quality_validation": "registered_config_axis; independent_cross_algorithm_oracle_pending",
+      "quality_validation": "targeted_full_vector_regret_and_average_oracle_registered",
       "registered_algorithm_tuple": {
         "averaging": "power",
         "dcfr_schedule": "hs30",
@@ -146,7 +146,7 @@
     "checkpoint_resume_differential": "missing",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
     "paired_seed_uncertainty": "missing",
     "production_fixtures": [
       {
@@ -327,6 +327,56 @@
         },
         "schedule": "hs15",
         "status": "targeted_api_test_passed",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
+      },
+      {
+        "expected_average_strategy": [
+          6.650722520188931e-05,
+          0.9999334927747981
+        ],
+        "expected_regrets": [
+          -1.0555555555555556,
+          0.47058823529411764
+        ],
+        "game": {
+          "actions": 2,
+          "chance": "none",
+          "infosets": 1,
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": null,
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ]
+        },
+        "horizon": 2,
+        "id": "two_action_hs_dcfr30_regret_and_average_v1",
+        "iteration": 2,
+        "methods": [
+          "dcfr-hs30-horizon-2"
+        ],
+        "oracle": "iteration one stores [-0.5, 0.5]; at iteration two alpha=4 and beta=-3 discount by 16/17 and 1/9, then add [-1, 0]. The independent gamma weights are (1/2)^27.5 and (2/3)^25; the average policy is normalized from [0.5*w1, 0.5*w1+w2].",
+        "reference_provenance": [
+          {
+            "url": "https://arxiv.org/abs/1809.04040",
+            "used_for": "HS-DCFR30 parameter and average-strategy schedule",
+            "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)"
+          }
+        ],
+        "resolved_parameters": {
+          "alpha": 4.0,
+          "beta": -3.0,
+          "gamma": 25.0
+        },
+        "schedule": "hs30",
+        "status": "targeted_api_test_pending",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api"
       }
     ],

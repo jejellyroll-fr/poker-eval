@@ -45,7 +45,7 @@
     "sequence_form_lp": "bounded_reference_runner_not_executed",
     "independent_best_response": "small_game_reference_available_not_registered_for_all_methods",
     "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_and_exact_chance_weighting",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_dcfr_hs_dcfr15_hs_dcfr30_and_exact_chance_weighting",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -168,6 +168,38 @@
           }
         ],
         "status": "targeted_api_test_passed"
+      },
+      {
+        "id": "two_action_hs_dcfr30_regret_and_average_v1",
+        "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
+        "methods": ["dcfr-hs30-horizon-2"],
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 1,
+          "actions": 2,
+          "chance": "none",
+          "terminal_values_player_0": [0.0, 1.0],
+          "terminal_values_player_1": [0.0, -1.0],
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": null
+        },
+        "schedule": "hs30",
+        "horizon": 2,
+        "iteration": 2,
+        "resolved_parameters": {"alpha": 4.0, "beta": -3.0, "gamma": 25.0},
+        "oracle": "iteration one stores [-0.5, 0.5]; at iteration two alpha=4 and beta=-3 discount by 16/17 and 1/9, then add [-1, 0]. The independent gamma weights are (1/2)^27.5 and (2/3)^25; the average policy is normalized from [0.5*w1, 0.5*w1+w2].",
+        "expected_regrets": [-1.0555555555555556, 0.47058823529411764],
+        "expected_average_strategy": [0.00006650722520188931, 0.9999334927747981],
+        "reference_provenance": [
+          {
+            "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
+            "url": "https://arxiv.org/abs/1809.04040",
+            "used_for": "HS-DCFR30 parameter and average-strategy schedule"
+          }
+        ],
+        "status": "targeted_api_test_pending"
       }
     ],
     "mutation_coverage": "regret_chance_and_payoff_errors_are_pinned_by_exact_api_assertions; dedicated_mutation_campaign_missing",
@@ -182,8 +214,8 @@
     "runtime_backend_availability": "not_probed; separate from logical configuration compatibility"
   },
   "schedule_validation": {
-    "hs15": "registered_config_axis; independent_cross_algorithm_oracle_pending",
-    "hs30": "registered_config_axis; independent_cross_algorithm_oracle_pending"
+    "hs15": "targeted_full_vector_regret_oracle_registered",
+    "hs30": "targeted_full_vector_regret_and_average_oracle_registered"
   },
   "contract": {
     "unsupported_combinations": "must_be_rejected_by_plan_resolver",
