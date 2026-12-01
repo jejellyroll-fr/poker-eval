@@ -1139,6 +1139,46 @@ def validate_result(result: dict[str, Any]) -> list[str]:
     return failures
 
 
+def validation_diagnostics(failures: list[str]) -> list[dict[str, str]]:
+    """Attach stable failure domains while preserving legacy messages."""
+    oracle_prefixes = (
+        "missing native solver report",
+        "invalid native solver report",
+        "native solver report",
+        "missing solver strategy count",
+        "no infosets were materialized",
+        "missing completed strategy report",
+        "invalid strategy ",
+        "missing description cap telemetry",
+        "incomplete exhaustive strategy report",
+        "invalid configured board",
+        "tree has no ",
+        "no reported strategy row",
+        "missing board context",
+        "no observed board identity",
+        "reported board(s)",
+    )
+    convergence_prefixes = (
+        "missing convergence ",
+        "unspecified convergence ",
+        "convergence metrics ",
+        "missing exploitability_",
+        "missing br_samples ",
+        "missing requested_br_samples ",
+        "br_samples ",
+    )
+    diagnostics = []
+    for message in failures:
+        if message.startswith(oracle_prefixes):
+            category = "oracle"
+        elif message.startswith(convergence_prefixes):
+            category = "convergence"
+        else:
+            category = "execution"
+        diagnostics.append({"category": category, "message": message})
+    return diagnostics
+
+
 def stable_reproducibility_view(result: dict[str, Any]) -> dict[str, Any]:
     benchmark = result["benchmark"]
     return {
@@ -1294,6 +1334,9 @@ def run_once(
         "benchmark": benchmark,
     }
     result["validation_failures"] = validate_result(result)
+    result["validation_diagnostics"] = validation_diagnostics(
+        result["validation_failures"]
+    )
     result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return result
 
@@ -1308,6 +1351,10 @@ def write_summary(
                 "case": result["case"]["id"],
                 "returncode": result["process"]["returncode"],
                 "validation_failures": result["validation_failures"],
+                "validation_diagnostics": result.get(
+                    "validation_diagnostics",
+                    validation_diagnostics(result["validation_failures"]),
+                ),
                 "benchmark": result["benchmark"],
             }
             for result in results
