@@ -1,10 +1,8 @@
 """Optional extensive-form cross-check against the Gambit LP solver."""
 
+import io
 import json
 import math
-import os
-import shutil
-from subprocess import TimeoutExpired, run
 from fractions import Fraction
 
 import pyspiel
@@ -133,41 +131,33 @@ def export_gambit_efg(game, max_nodes):
     return "\n".join(lines) + "\n", info_ids, info_records, counts
 
 
-def _parse_equilibrium(output, info_records):
-    equilibrium_lines = [line.strip() for line in output.splitlines()
-                         if line.strip().startswith("NE,")]
-    if not equilibrium_lines:
-        raise RuntimeError("gambit-lp returned no behavior equilibrium")
-    fields = equilibrium_lines[0].split(",")
-    try:
-        probabilities = [float(value.strip()) for value in fields[1:]]
-    except ValueError as error:
-        raise RuntimeError("gambit-lp returned a malformed behavior profile") from error
-    expected_count = sum(
-        len(record["actions"])
-        for player_records in info_records
-        for record in player_records.values())
-    if len(probabilities) != expected_count:
-        raise RuntimeError(
-            "gambit-lp behavior profile has {} probabilities; expected {}".format(
-                len(probabilities), expected_count))
-
+def _pygambit_behavior_strategy(profile, gambit_game, info_ids, info_records):
+    infosets_by_label = {infoset.label: infoset for infoset in gambit_game.infosets}
     strategies = [{}, {}]
-    offset = 0
     for player in (0, 1):
         for info_state, record in info_records[player].items():
-            count = len(record["actions"])
-            row = probabilities[offset:offset + count]
-            offset += count
+            info_id = info_ids[player][info_state]
+            label = "P{}_I{}".format(player + 1, info_id)
+            infoset = infosets_by_label.get(label)
+            if infoset is None:
+                raise RuntimeError("PyGambit profile is missing information set " + label)
+            actions_by_label = {action.label: action for action in infoset.actions}
+            row = {}
+            for action_id in record["actions"]:
+                action = actions_by_label.get("a{}".format(action_id))
+                if action is None:
+                    raise RuntimeError(
+                        "PyGambit profile is missing action a{} at {}".format(
+                            action_id, label))
+                row[action_id] = float(profile[infoset][action])
             if (not all(math.isfinite(value) and value >= -COMPARISON_TOLERANCE
-                        for value in row)
-                    or abs(sum(row) - 1.0) > COMPARISON_TOLERANCE):
-                raise RuntimeError("gambit-lp returned an invalid behavior distribution")
-            row = [max(0.0, value) for value in row]
-            total = sum(row)
+                        for value in row.values())
+                    or abs(sum(row.values()) - 1.0) > COMPARISON_TOLERANCE):
+                raise RuntimeError("PyGambit returned an invalid behavior distribution")
+            values = {action: max(0.0, value) for action, value in row.items()}
+            total = sum(values.values())
             strategies[player][info_state] = {
-                action: value / total for action, value in zip(record["actions"], row)
-            }
+                action: value / total for action, value in values.items()}
     return strategies
 
 
@@ -188,32 +178,24 @@ class _GambitProfilePolicy(policy.Policy):
 
 
 def cross_check_with_gambit(game, reference_value, max_nodes,
-                            timeout_seconds=120, decimal_digits=12,
                             best_response_oracle=None):
-    """Solve an exported EFG with Gambit and certify its profile on the source game."""
-    if timeout_seconds <= 0 or not math.isfinite(timeout_seconds):
-        raise ValueError("Gambit time limit must be finite and positive")
-    if not 6 <= decimal_digits <= 16:
-        raise ValueError("Gambit decimal precision must be between 6 and 16")
+    """Solve an exported EFG with optional PyGambit and check it on the source game."""
     efg, info_ids, info_records, counts = export_gambit_efg(game, max_nodes)
-    executable = shutil.which("gambit-lp")
-    if executable is None:
-        raise RuntimeError("Gambit executable not found: gambit-lp")
-    executable = os.path.realpath(executable)
     try:
-        # Fixed solver from PATH, no shell, generated EFG on stdin.
-        completed = run(  # nosec B603
-            [executable, "-q", "-d", str(decimal_digits)],
-            input=efg, text=True, capture_output=True,
-            check=False, timeout=timeout_seconds)
-    except FileNotFoundError as error:
-        raise RuntimeError("Gambit executable not found: gambit-lp") from error
-    except TimeoutExpired as error:
-        raise RuntimeError("gambit-lp exceeded its time limit") from error
-    if completed.returncode != 0:
-        raise RuntimeError("gambit-lp failed: " + completed.stderr.strip())
-
-    strategies = _parse_equilibrium(completed.stdout, info_records)
+        from pygambit import gambit as pygambit_game
+        from pygambit import nash as pygambit_nash
+    except ImportError as error:
+        raise RuntimeError(
+            "PyGambit is optional; install pygambit to enable this cross-check") from error
+    try:
+        gambit_game = pygambit_game.read_efg(io.StringIO(efg))
+        result = pygambit_nash.lp_solve(gambit_game, rational=False)
+    except (RuntimeError, ValueError) as error:
+        raise RuntimeError("PyGambit LP cross-check failed: " + str(error)) from error
+    if not result.equilibria:
+        raise RuntimeError("PyGambit LP solver returned no behavior equilibrium")
+    strategies = _pygambit_behavior_strategy(
+        result.equilibria[0], gambit_game, info_ids, info_records)
     profile = _GambitProfilePolicy(game, strategies)
 
     def expected_value(state):
@@ -271,10 +253,10 @@ def cross_check_with_gambit(game, reference_value, max_nodes,
         raise RuntimeError("Gambit equilibrium profile fails independent best-response check")
 
     return {
-        "solver": "gambit-lp",
+        "solver": "pygambit.nash.lp_solve",
         "formulation": "Gambit sequence form over exported EFG 2 tree",
         "comparison_tolerance": COMPARISON_TOLERANCE,
-        "solver_decimal_digits": decimal_digits,
+        "solver_precision": "floating_point",
         "reference_value_player_0": float(reference_value),
         "gambit_value_player_0": value,
         "value_absolute_difference": value_difference,

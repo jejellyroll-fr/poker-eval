@@ -147,8 +147,8 @@ not add OpenSpiel, SciPy, or Gambit to production dependencies.
 
 ## Optional Gambit cross-check
 
-When `gambit-lp` is installed in `PATH` alongside the pinned research
-dependencies, enable the optional cross-check in `solve.py`:
+When the optional `pygambit` package is installed alongside the pinned research
+dependencies, enable the in-process Gambit LP cross-check in `solve.py`:
 
 ```sh
 python research/sequence_form/solve.py \
@@ -159,12 +159,12 @@ python research/sequence_form/solve.py \
 
 The adapter exports the bounded game in Gambit's
 [EFG 2 format](https://gambitproject.readthedocs.io/en/stable/formats.efg.html),
-asks [`gambit-lp`](https://gambitproject.readthedocs.io/en/stable/tools.lp.html)
-for a behavior equilibrium, then evaluates that policy on the
+parses it with [`pygambit`](https://gambitproject.readthedocs.io/en/stable/pygambit.api.html)
+and calls its `nash.lp_solve` API for a behavior equilibrium, then evaluates that policy on the
 original OpenSpiel tree. It compares game value with the SciPy/HiGHS oracle and
 checks exploitability with OpenSpiel's independent exact best response. It
 does not compare action frequencies, so another valid equilibrium is accepted.
-Gambit remains optional and is never imported or invoked on the default run.
+PyGambit remains optional and is only imported when the flag is enabled.
 
 ## AKQ exact-value cross-check
 
