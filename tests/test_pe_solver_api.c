@@ -1246,6 +1246,78 @@ int main(void)
     }
 
     {
+        /* Fixed-schedule PCFR+ predicts the next regret increment. The first
+           update stores regrets [0, 0.5] and the loss prediction [0.5, -0.5].
+           Predictive regret matching then selects action one at iteration two.
+           The positive-regret clamp keeps the final regrets [0, 0.5], while
+           quadratic averaging weights the policies by one and four, yielding
+           normalized mass [1/10, 9/10]. */
+        static char one_step_pcfr_root;
+        pe_solver_config_t pcfr_config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_strategy_query_t strategy_query = {0u};
+        pe_strategy_view_t strategy_view = {0};
+        const pe_storage_t *storage;
+        pe_infoset_id_t infoset;
+        const double *regrets;
+        const double *prediction;
+
+        memset(&game, 0, sizeof(game));
+        game.root = &one_step_pcfr_root;
+        game.user = &one_step_pcfr_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_terminal = terminal_one_step;
+        game.acting_player = acting_root;
+        game.action_count = actions_one_step;
+        game.infoset_key = key_one_step;
+        game.apply_action = apply_one_step;
+        game.terminal_values = values_one_step;
+        pcfr_config.algorithm.preset = PE_PRESET_PCFR_PLUS;
+        pcfr_config.max_iterations = 2u;
+        pcfr_config.problem.expected_infosets = 1u;
+        pcfr_config.problem.expected_actions = 2u;
+        pcfr_config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+
+        solver = pe_solver_create(&pcfr_config, &deps);
+        CHECK(solver != NULL, "PCFR+ solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+                  "two-step PCFR+ run failed");
+            storage = (const pe_storage_t *)
+                pe_solver_get_storage_instance(solver);
+            infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            regrets = pe_storage_values_const(storage, infoset,
+                                               PE_VALUES_REGRET);
+            prediction = pe_storage_values_const(storage, infoset,
+                                                  PE_VALUES_PREDICTION);
+            CHECK(regrets != NULL && fabs(regrets[0]) < 1e-12 &&
+                      fabs(regrets[1] - 0.5) < 1e-12,
+                  "PCFR+ regrets should match the positive-clamped trajectory "
+                  "[0, 0.5] (got [%g, %g])",
+                  regrets ? regrets[0] : NAN, regrets ? regrets[1] : NAN);
+            CHECK(prediction != NULL && fabs(prediction[0] - 1.0) < 1e-12 &&
+                      fabs(prediction[1]) < 1e-12,
+                  "PCFR+ prediction should be the negated second regret "
+                  "increment [1, 0] (got [%g, %g])",
+                  prediction ? prediction[0] : NAN,
+                  prediction ? prediction[1] : NAN);
+            CHECK(pe_solver_strategy(solver, &strategy_query, &strategy_view) ==
+                      PE_SOLVER_OK && strategy_view.count == 2u &&
+                      fabs(strategy_view.values[0] - 0.1) < 1e-12 &&
+                      fabs(strategy_view.values[1] - 0.9) < 1e-12,
+                  "PCFR+ average should match independent quadratic weights "
+                  "[1/10, 9/10] (got [%g, %g])",
+                  strategy_view.values ? strategy_view.values[0] : NAN,
+                  strategy_view.values ? strategy_view.values[1] : NAN);
+            pe_solver_destroy(solver);
+        }
+    }
+
+    {
         static char vad_root;
         pe_solver_config_t vad_config = pe_solver_config_default();
         pe_solver_deps_t deps = pe_solver_deps_default();

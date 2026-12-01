@@ -1,38 +1,137 @@
 {
   "schema_version": 2,
   "presets": {
-    "custom": {"implementation": "caller_configured", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "cfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "cfr-vector": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "cfr+": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "dcfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "cfr+-chance": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "external-mccfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "external-dcfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "outcome-mccfr": {"implementation": "registered", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "ecfr": {"implementation": "legacy_preserved_experimental", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "external-ecfr": {"implementation": "legacy_preserved_experimental", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "lcfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "pcfr+": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "hs-pcfr+-15": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "hs-pcfr+-30": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "pdcfr+": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "wop-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"},
-    "vad-cfr": {"implementation": "experimental_reference_lane", "quality_validation": "not_assessed_in_cross_algorithm_matrix"}
+    "custom": {
+      "implementation": "caller_configured",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "cfr": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "cfr-vector": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "cfr+": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "dcfr": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "cfr+-chance": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "external-mccfr": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "external-dcfr": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "outcome-mccfr": {
+      "implementation": "registered",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "ecfr": {
+      "implementation": "legacy_preserved_experimental",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "external-ecfr": {
+      "implementation": "legacy_preserved_experimental",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "lcfr": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "pcfr+": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "hs-pcfr+-15": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "hs-pcfr+-30": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "pdcfr+": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "wop-cfr": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    },
+    "vad-cfr": {
+      "implementation": "experimental_reference_lane",
+      "quality_validation": "not_assessed_in_cross_algorithm_matrix"
+    }
   },
   "preset_parameters": {
-    "pcfr+": {"pcfr_schedule": "fixed"},
-    "hs-pcfr+-15": {"pcfr_schedule": "hs15"},
-    "hs-pcfr+-30": {"pcfr_schedule": "hs30"}
+    "pcfr+": {
+      "pcfr_schedule": "fixed"
+    },
+    "hs-pcfr+-15": {
+      "pcfr_schedule": "hs15"
+    },
+    "hs-pcfr+-30": {
+      "pcfr_schedule": "hs30"
+    }
   },
   "research_only_methods": [
-    {"name": "deep_cfr", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 343, "pr": 370},
-    {"name": "tabular_fictitious_play", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 353, "pr": 372},
-    {"name": "sequence_form_saddle_lp", "implementation": "reference_oracle", "quality_validation": "runner_not_executed", "issue": 344, "pr": 371},
-    {"name": "euclidean_mirror_prox_sequence_form", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350, "pr": 373},
-    {"name": "egt_sequence_form_euclidean_prox", "implementation": "reference_runner", "quality_validation": "runner_not_executed", "issue": 350},
-    {"name": "original_game_abstraction_lift_evaluation", "implementation": "reference_evaluator", "quality_validation": "runner_not_executed", "issue": 346},
-    {"name": "neutral_strategy_exact_certification", "implementation": "reference_evaluator", "quality_validation": "runner_not_executed", "issue": 347}
+    {
+      "name": "deep_cfr",
+      "implementation": "reference_runner",
+      "quality_validation": "runner_not_executed",
+      "issue": 343,
+      "pr": 370
+    },
+    {
+      "name": "tabular_fictitious_play",
+      "implementation": "reference_runner",
+      "quality_validation": "runner_not_executed",
+      "issue": 353,
+      "pr": 372
+    },
+    {
+      "name": "sequence_form_saddle_lp",
+      "implementation": "reference_oracle",
+      "quality_validation": "runner_not_executed",
+      "issue": 344,
+      "pr": 371
+    },
+    {
+      "name": "euclidean_mirror_prox_sequence_form",
+      "implementation": "reference_runner",
+      "quality_validation": "runner_not_executed",
+      "issue": 350,
+      "pr": 373
+    },
+    {
+      "name": "egt_sequence_form_euclidean_prox",
+      "implementation": "reference_runner",
+      "quality_validation": "runner_not_executed",
+      "issue": 350
+    },
+    {
+      "name": "original_game_abstraction_lift_evaluation",
+      "implementation": "reference_evaluator",
+      "quality_validation": "runner_not_executed",
+      "issue": 346
+    },
+    {
+      "name": "neutral_strategy_exact_certification",
+      "implementation": "reference_evaluator",
+      "quality_validation": "runner_not_executed",
+      "issue": 347
+    }
   ],
   "coverage_tests": [
     "tests/test_pe_registry.c::test_every_preset_expands",
@@ -51,23 +150,38 @@
       {
         "id": "two_action_cfr_regret_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["vanilla-cfr", "cfr-plus"],
+        "methods": [
+          "vanilla-cfr",
+          "cfr-plus"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
         },
         "oracle": "uniform initial policy gives action values [0, 1], policy value 0.5, and vanilla regrets [-0.5, 0.5]; CFR+ clamps the negative cumulative regret to zero",
         "expected_regrets": {
-          "vanilla-cfr": [-0.5, 0.5],
-          "cfr-plus": [0.0, 0.5]
+          "vanilla-cfr": [
+            -0.5,
+            0.5
+          ],
+          "cfr-plus": [
+            0.0,
+            0.5
+          ]
         },
         "reference_provenance": [
           {
@@ -86,22 +200,33 @@
       {
         "id": "two_action_dcfr_regret_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["dcfr-fixed-alpha-1.5-beta-0-gamma-2"],
+        "methods": [
+          "dcfr-fixed-alpha-1.5-beta-0-gamma-2"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
         },
         "oracle": "iteration one stores [-0.5, 0.5]; iteration two selects the winning action, discounts old regrets by t^alpha/(t^alpha+1) for nonnegative regrets and t^beta/(t^beta+1) for negative regrets, then adds [-1, 0]",
         "iteration": 2,
-        "expected_regrets": [-1.25, 0.3693980625181293],
+        "expected_regrets": [
+          -1.25,
+          0.3693980625181293
+        ],
         "reference_provenance": [
           {
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
@@ -114,15 +239,29 @@
       {
         "id": "hidden_chance_weighted_regret_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["vanilla-cfr-full-vector"],
+        "methods": [
+          "vanilla-cfr-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance_outcomes": [
-            {"weight": 0.25, "terminal_values_player_0": [0.0, 0.8]},
-            {"weight": 0.75, "terminal_values_player_0": [0.0, 0.4]}
+            {
+              "weight": 0.25,
+              "terminal_values_player_0": [
+                0.0,
+                0.8
+              ]
+            },
+            {
+              "weight": 0.75,
+              "terminal_values_player_0": [
+                0.0,
+                0.4
+              ]
+            }
           ],
           "payoff_convention": "zero-sum; player 1 receives the negation",
           "pot_units": "unitless payoff",
@@ -130,7 +269,10 @@
           "seed": null
         },
         "oracle": "chance-weighted action values [0, 0.5] under the uniform policy imply policy value 0.25 and regrets [-0.25, 0.25]",
-        "expected_regrets": [-0.25, 0.25],
+        "expected_regrets": [
+          -0.25,
+          0.25
+        ],
         "reference_provenance": [
           {
             "work": "Exact enumeration of the fixture's declared outcome weights and terminal values",
@@ -142,15 +284,23 @@
       {
         "id": "two_action_hs_dcfr15_regret_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["dcfr-hs15-horizon-2"],
+        "methods": [
+          "dcfr-hs15-horizon-2"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -158,9 +308,16 @@
         "schedule": "hs15",
         "horizon": 2,
         "iteration": 2,
-        "resolved_parameters": {"alpha": 4.0, "beta": -3.0, "gamma": 10.0},
+        "resolved_parameters": {
+          "alpha": 4.0,
+          "beta": -3.0,
+          "gamma": 10.0
+        },
         "oracle": "iteration one stores [-0.5, 0.5]; at iteration two the schedule resolves to alpha=4 and beta=-3, discounts by 16/17 and 1/9, then adds [-1, 0]",
-        "expected_regrets": [-1.0555555555555556, 0.47058823529411764],
+        "expected_regrets": [
+          -1.0555555555555556,
+          0.47058823529411764
+        ],
         "reference_provenance": [
           {
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
@@ -173,15 +330,23 @@
       {
         "id": "two_action_hs_dcfr30_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["dcfr-hs30-horizon-2"],
+        "methods": [
+          "dcfr-hs30-horizon-2"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -189,10 +354,20 @@
         "schedule": "hs30",
         "horizon": 2,
         "iteration": 2,
-        "resolved_parameters": {"alpha": 4.0, "beta": -3.0, "gamma": 25.0},
+        "resolved_parameters": {
+          "alpha": 4.0,
+          "beta": -3.0,
+          "gamma": 25.0
+        },
         "oracle": "iteration one stores [-0.5, 0.5]; at iteration two alpha=4 and beta=-3 discount by 16/17 and 1/9, then add [-1, 0]. The independent gamma weights are (1/2)^27.5 and (2/3)^25; the average policy is normalized from [0.5*w1, 0.5*w1+w2].",
-        "expected_regrets": [-1.0555555555555556, 0.47058823529411764],
-        "expected_average_strategy": [0.00006650722520188931, 0.9999334927747981],
+        "expected_regrets": [
+          -1.0555555555555556,
+          0.47058823529411764
+        ],
+        "expected_average_strategy": [
+          6.650722520188931e-05,
+          0.9999334927747981
+        ],
         "reference_provenance": [
           {
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
@@ -205,23 +380,37 @@
       {
         "id": "two_action_lcfr_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["lcfr-preset-full-vector"],
+        "methods": [
+          "lcfr-preset-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
         },
         "iteration": 2,
         "oracle": "LCFR multiplies the iteration-two instantaneous regret [-1, 0] by two, giving cumulative regrets [-2.5, 0.5]. Linear average weights give policy mass [0.5, 0.5] + [0, 2], normalized to [1/6, 5/6].",
-        "expected_regrets": [-2.5, 0.5],
-        "expected_average_strategy": [0.16666666666666666, 0.8333333333333334],
+        "expected_regrets": [
+          -2.5,
+          0.5
+        ],
+        "expected_average_strategy": [
+          0.16666666666666666,
+          0.8333333333333334
+        ],
         "reference_provenance": [
           {
             "work": "Solving Imperfect-Information Games via Discounted Regret Minimization (2019)",
@@ -234,26 +423,49 @@
       {
         "id": "two_action_pcfr_plus_predictive_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["pcfr+-full-vector"],
+        "methods": [
+          "pcfr+-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
         },
         "iteration": 2,
         "oracle": "At iteration one the uniform policy gives advantages [-0.5, 0.5], so the loss predictor is [0.5, -0.5]. The next predictive projection uses the inner product 0 and produces [0, 1]. Iteration two adds advantages [-1, 0] and clamps cumulative regrets to [0, 0.5]; t^2 policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
-        "expected_regrets": [0.0, 0.5],
-        "expected_prediction": [1.0, 0.0],
-        "expected_previous_strategy": [0.0, 1.0],
-        "expected_average_accumulator": [0.5, 4.5],
-        "expected_average_strategy": [0.1, 0.9],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_average_accumulator": [
+          0.5,
+          4.5
+        ],
+        "expected_average_strategy": [
+          0.1,
+          0.9
+        ],
         "reference_provenance": [
           {
             "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
@@ -271,15 +483,23 @@
       {
         "id": "two_action_hs_pcfr_plus_15_predictive_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["hs-pcfr+-15-full-vector"],
+        "methods": [
+          "hs-pcfr+-15-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -287,13 +507,31 @@
         "schedule": "hs15",
         "horizon": 2,
         "iteration": 2,
-        "resolved_gamma": [12.5, 10.0],
+        "resolved_gamma": [
+          12.5,
+          10.0
+        ],
         "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^10 before adding [0, 1], yielding [0.5*(2/3)^10, 0.5*(2/3)^10+1].",
-        "expected_regrets": [0.0, 0.5],
-        "expected_prediction": [1.0, 0.0],
-        "expected_previous_strategy": [0.0, 1.0],
-        "expected_average_accumulator": [0.008670764957916303, 1.0086707649579163],
-        "expected_average_strategy": [0.008522963727464914, 0.9914770362725351],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_average_accumulator": [
+          0.008670764957916303,
+          1.0086707649579163
+        ],
+        "expected_average_strategy": [
+          0.008522963727464914,
+          0.9914770362725351
+        ],
         "reference_provenance": [
           {
             "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
@@ -306,15 +544,23 @@
       {
         "id": "two_action_hs_pcfr_plus_30_predictive_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["hs-pcfr+-30-full-vector"],
+        "methods": [
+          "hs-pcfr+-30-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -322,13 +568,31 @@
         "schedule": "hs30",
         "horizon": 2,
         "iteration": 2,
-        "resolved_gamma": [27.5, 25.0],
+        "resolved_gamma": [
+          27.5,
+          25.0
+        ],
         "oracle": "The predictive policy and regret trajectory match PCFR+: the policy at iteration two is [0, 1] and clipped regrets are [0, 0.5]. HS-PCFR+ recursively weights the iteration-one average [0.5, 0.5] by (2/3)^25 before adding [0, 1], yielding [0.5*(2/3)^25, 0.5*(2/3)^25+1].",
-        "expected_regrets": [0.0, 0.5],
-        "expected_prediction": [1.0, 0.0],
-        "expected_previous_strategy": [0.0, 1.0],
-        "expected_average_accumulator": [1.9801064021183017e-05, 1.000019801064021],
-        "expected_average_strategy": [1.980027988796362e-05, 0.9999801997201119],
+        "expected_regrets": [
+          0.0,
+          0.5
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_average_accumulator": [
+          1.9801064021183017e-05,
+          1.000019801064021
+        ],
+        "expected_average_strategy": [
+          1.980027988796362e-05,
+          0.9999801997201119
+        ],
         "reference_provenance": [
           {
             "work": "Faster Game Solving via Predictive Blackwell Approachability: Connecting Regret Matching and Mirror Descent (2021)",
@@ -341,27 +605,53 @@
       {
         "id": "two_action_pdcfr_plus_discounted_predictive_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["pdcfr+-full-vector"],
+        "methods": [
+          "pdcfr+-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
         },
-        "parameters": {"alpha": 2.3, "gamma": 5.0},
+        "parameters": {
+          "alpha": 2.3,
+          "gamma": 5.0
+        },
         "iteration": 2,
         "oracle": "At t=1, uniform play stores clipped regrets [0, 0.5], loss prediction [0.5, -0.5], and average [0.5, 0.5]. At t=2, prior regrets are discounted by 1/2, then advantages [-1, 0] give clipped regrets [0, 0.25]. Predictive RM+ selects [0, 1]. The average is [0.5, 0.5]*(1/2)^5+[0, 1]=[1/64,65/64], normalizing to [1/66,65/66].",
-        "expected_regrets": [0.0, 0.25],
-        "expected_prediction": [1.0, 0.0],
-        "expected_previous_strategy": [0.0, 1.0],
-        "expected_average_accumulator": [0.015625, 1.015625],
-        "expected_average_strategy": [0.015151515151515152, 0.9848484848484849],
+        "expected_regrets": [
+          0.0,
+          0.25
+        ],
+        "expected_prediction": [
+          1.0,
+          0.0
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_average_accumulator": [
+          0.015625,
+          1.015625
+        ],
+        "expected_average_strategy": [
+          0.015151515151515152,
+          0.9848484848484849
+        ],
         "reference_provenance": [
           {
             "work": "Minimizing Weighted Counterfactual Regret with Optimistic Online Mirror Descent (IJCAI 2024)",
@@ -374,15 +664,23 @@
       {
         "id": "two_action_wop_cfr_signed_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["wop-cfr-full-vector"],
+        "methods": [
+          "wop-cfr-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -390,10 +688,22 @@
         "warmup_iterations": 0,
         "iteration": 2,
         "oracle": "At t=1 the uniform policy stores signed regrets [-0.5, 0.5] and the next WOP policy [0, 1]. At t=2 the old negative regret is discounted by 2^-0.1/(2^-0.1+1), the old positive regret by 2^1.5/(2^1.5+1), then the advantages [-1, 0] are added. Quadratic policy accumulation is [0.5, 4.5], normalized to [0.1, 0.9].",
-        "expected_regrets": [-1.2413391275839074, 0.3693980625181293],
-        "expected_previous_strategy": [0.0, 1.0],
-        "expected_average_accumulator": [0.5, 4.5],
-        "expected_average_strategy": [0.1, 0.9],
+        "expected_regrets": [
+          -1.2413391275839074,
+          0.3693980625181293
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
+        "expected_average_accumulator": [
+          0.5,
+          4.5
+        ],
+        "expected_average_strategy": [
+          0.1,
+          0.9
+        ],
         "reference_provenance": [
           {
             "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3",
@@ -406,15 +716,23 @@
       {
         "id": "two_action_vad_cfr_adaptive_regret_and_average_v1",
         "test": "tests/test_pe_solver_api.c::test_pe_solver_api",
-        "methods": ["vad-cfr-full-vector"],
+        "methods": [
+          "vad-cfr-full-vector"
+        ],
         "game": {
           "players": 2,
           "private_combos_per_player": 1,
           "infosets": 1,
           "actions": 2,
           "chance": "none",
-          "terminal_values_player_0": [0.0, 1.0],
-          "terminal_values_player_1": [0.0, -1.0],
+          "terminal_values_player_0": [
+            0.0,
+            1.0
+          ],
+          "terminal_values_player_1": [
+            0.0,
+            -1.0
+          ],
           "pot_units": "unitless payoff",
           "rake": 0.0,
           "seed": null
@@ -422,11 +740,23 @@
         "warmup_iterations": 0,
         "iteration": 2,
         "oracle": "The observed maximum regret magnitudes are 0.5 then 1.0, giving the second EWMA 0.55 and volatility 0.275. At t=2 the independently resolved exponents are alpha=1.3625 and beta=-0.2375; after discounting old signed regrets and adding [-1, 0], regrets are [-1-0.5*f(2^-0.2375), 0.55*f(2^1.3625)], where f(x)=x/(x+1). Adaptive average weights for magnitude 0.5 and 1.0 give accumulator [0.4129995892736271, 4.532533877087863], normalized to [0.08350961369137751, 0.9164903863086225].",
-        "expected_regrets": [-1.2294685399738052, 0.39599461391008184],
-        "expected_previous_strategy": [0.0, 1.0],
+        "expected_regrets": [
+          -1.2294685399738052,
+          0.39599461391008184
+        ],
+        "expected_previous_strategy": [
+          0.0,
+          1.0
+        ],
         "expected_ewma": 0.55,
-        "expected_average_accumulator": [0.4129995892736271, 4.532533877087863],
-        "expected_average_strategy": [0.08350961369137751, 0.9164903863086225],
+        "expected_average_accumulator": [
+          0.4129995892736271,
+          4.532533877087863
+        ],
+        "expected_average_strategy": [
+          0.08350961369137751,
+          0.9164903863086225
+        ],
         "reference_provenance": [
           {
             "work": "Discovering Multiagent Learning Algorithms with Large Language Models (2026), arXiv:2602.16928v3, Appendix 7.2.1",
@@ -443,7 +773,16 @@
   },
   "execution_cross_product": {
     "status": "resolver_generated",
-    "dimensions": ["method", "precision", "storage_policy", "traversal_stage_backend", "update_stage_backend", "terminal_eval_stage_backend", "determinism", "pruning"],
+    "dimensions": [
+      "method",
+      "precision",
+      "storage_policy",
+      "traversal_stage_backend",
+      "update_stage_backend",
+      "terminal_eval_stage_backend",
+      "determinism",
+      "pruning"
+    ],
     "resolver": "pe_plan_resolve",
     "provided_capabilities": "PE_CAP_ALL",
     "runtime_backend_availability": "not_probed; separate from logical configuration compatibility"
