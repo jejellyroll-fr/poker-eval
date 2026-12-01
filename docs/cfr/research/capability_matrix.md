@@ -73,6 +73,12 @@ hand-calculated expected regrets, and reference provenance. This is partial
 trajectory coverage; it does not mark other algorithms, poker-range games,
 convergence quality, or mutation testing as validated.
 
+The external-sampling lane now checks each sampled update against the exact
+action returns and current target policy in a tiny two-player fixture. The
+opponent's sampled responses preserve the branch payoff, isolating the
+counterfactual regret equation; this is one-step evidence, not convergence
+coverage.
+
 Fixed-horizon PLO4 lane-A campaigns now compare each available method against
 CFR using the same range seed, then report per-seed exploitability deltas and a
 two-sided 95% Student-t interval over the paired deltas. The interval is only
