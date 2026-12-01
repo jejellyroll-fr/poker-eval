@@ -1,0 +1,44 @@
+{
+  "fixture_id": "weighted_plo6_showdown_v1",
+  "game": {
+    "variant": "pot-limit omaha high",
+    "players": 2,
+    "dynamics": "sequential",
+    "utility": "zero_sum",
+    "source": "Independent research reference: explicit weighted ranges, legal-card enumeration, and exact-two/exact-three Omaha evaluation"
+  },
+  "parameters": {
+    "numHoleCards": 6,
+    "deck": "standard_52_card"
+  },
+  "scenarios": [
+    {
+      "street": "turn",
+      "board_cards": ["2c", "3d", "4h", "8s"],
+      "weighted_ranges": [
+        [
+          {"cards": ["As", "Kd", "Qc", "Jh", "Th", "7d"], "weight": 1.0},
+          {"cards": ["5s", "6d", "7h", "Tc", "9h", "Ac"], "weight": 0.25}
+        ],
+        [
+          {"cards": ["Ad", "Ks", "Qd", "Jc", "Ts", "7c"], "weight": 1.0},
+          {"cards": ["As", "5d", "6h", "7s", "8d", "9d"], "weight": 2.0}
+        ]
+      ]
+    },
+    {
+      "street": "river",
+      "board_cards": ["2c", "3d", "4h", "8s", "9c"],
+      "weighted_ranges": [
+        [
+          {"cards": ["As", "Kd", "Qc", "Jh", "Th", "7d"], "weight": 1.0},
+          {"cards": ["5s", "6d", "7h", "Tc", "9h", "Ac"], "weight": 0.25}
+        ],
+        [
+          {"cards": ["Ad", "Ks", "Qd", "Jc", "Ts", "7c"], "weight": 1.0},
+          {"cards": ["As", "5d", "6h", "7s", "8d", "9d"], "weight": 2.0}
+        ]
+      ]
+    }
+  ]
+}
