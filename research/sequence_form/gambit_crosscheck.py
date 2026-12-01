@@ -47,7 +47,8 @@ def export_gambit_efg(game, max_nodes):
     info_ids = [{}, {}]
     info_records = [{}, {}]
     own_sequences = [(), ()]
-    counts = {"nodes": 0, "terminals": 0, "chance_events": 0}
+    counts = {"nodes": 0, "terminals": 0, "chance_events": 0,
+              "zero_probability_chance_outcomes_skipped": 0}
 
     def walk(state, sequences):
         counts["nodes"] += 1
@@ -78,6 +79,8 @@ def export_gambit_efg(game, max_nodes):
                 raise ValueError("invalid chance distribution during Gambit export")
             positive = [(action, _fraction(probability))
                         for action, probability in outcomes if probability > 0.0]
+            counts["zero_probability_chance_outcomes_skipped"] += (
+                len(outcomes) - len(positive))
             if not positive:
                 raise ValueError("chance node has no positive-probability outcome")
             fraction_total = sum((probability for _, probability in positive),
@@ -219,10 +222,7 @@ def cross_check_with_gambit(game, executable, reference_value, max_nodes,
                    for action in state.legal_actions(player))
 
     value = expected_value(game.new_initial_state())
-    try:
-        br_gap = float(exploitability.exploitability(game, profile))
-        br_method = "openspiel_exact_best_response"
-    except pyspiel.SpielError:
+    def sequence_form_best_response_gap():
         if best_response_oracle is None:
             raise RuntimeError(
                 "OpenSpiel exact best response failed and no sequence-form fallback was provided")
@@ -244,9 +244,19 @@ def cross_check_with_gambit(game, executable, reference_value, max_nodes,
                         parent_mass * strategies[player][info_state][action])
             realization.append(masses)
 
-        br_gap = best_response_oracle._sequence_form_original_game_exploitability(
+        return best_response_oracle._sequence_form_original_game_exploitability(
             e0, b0, e1, b1, realization[0], realization[1], value)
+
+    if counts["zero_probability_chance_outcomes_skipped"]:
+        br_gap = float(sequence_form_best_response_gap())
         br_method = "independent_sequence_form_best_response"
+    else:
+        try:
+            br_gap = float(exploitability.exploitability(game, profile))
+            br_method = "openspiel_exact_best_response"
+        except pyspiel.SpielError:
+            br_gap = float(sequence_form_best_response_gap())
+            br_method = "independent_sequence_form_best_response"
     value_difference = abs(value - float(reference_value))
     if value_difference > COMPARISON_TOLERANCE:
         raise RuntimeError("Gambit equilibrium value differs from the sequence-form oracle")

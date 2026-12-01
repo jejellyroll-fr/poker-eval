@@ -4,8 +4,9 @@ import os
 import shutil
 import unittest
 from fractions import Fraction
+from unittest.mock import patch
 
-from akq_game import AkqPokerGame
+from akq_game import AkqPokerGame, AkqPokerState
 from gambit_crosscheck import (
     _parse_equilibrium, cross_check_with_gambit, export_gambit_efg,
 )
@@ -58,6 +59,22 @@ class GambitCrossCheckTests(unittest.TestCase):
     def test_export_respects_node_limit(self):
         with self.assertRaisesRegex(ValueError, "node limit"):
             export_gambit_efg(self.game, max_nodes=1)
+
+    def test_export_reports_zero_probability_chance_outcomes(self):
+        original_chance_outcomes = AkqPokerState.chance_outcomes
+
+        def chance_outcomes_with_zero_mass(state):
+            outcomes = original_chance_outcomes(state)
+            first_probability = float(outcomes[0][1])
+            return [(outcomes[0][0], 0.0)] + [
+                (action, float(probability) / (1.0 - first_probability))
+                for action, probability in outcomes[1:]
+            ]
+
+        with patch.object(AkqPokerState, "chance_outcomes",
+                          chance_outcomes_with_zero_mass):
+            _, _, _, counts = export_gambit_efg(self.game, max_nodes=1000)
+        self.assertEqual(counts["zero_probability_chance_outcomes_skipped"], 1)
 
     @unittest.skipUnless(_HAS_GAMBIT_LP, "optional gambit-lp is not installed")
     def test_external_gambit_lp_matches_akq_value_and_best_response(self):
