@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "sampled_kuhn_average_policy_br_v1",
+  "issue": 345,
+  "test": "tests/game_theory/test_sampled_solver_br_oracle.c::main",
+  "status": "targeted_sampled_solver_br_passed",
+  "methods": [
+    "external-mccfr",
+    "outcome-mccfr"
+  ],
+  "game": {
+    "variant": "Kuhn poker",
+    "players": 2,
+    "cards": ["J", "Q", "K"],
+    "ordered_deals": 6,
+    "chance": "uniform ordered deal sampled by the solver; exact BR enumerates all deals",
+    "action_tree": "check/bet, fold/call, bet/check, call/fold",
+    "information_sets": 12,
+    "payoffs_player_0": "standard Kuhn poker, unit ante and one-unit bet",
+    "player_1_payoff": "negative player 0 payoff",
+    "pot_units": "ante units",
+    "rake": 0.0,
+    "seed": null
+  },
+  "runs": {
+    "iterations_per_run": 10000,
+    "seeds": [837, 838, 839],
+    "strategy_evaluated": "publicly exported average policy from solver storage"
+  },
+  "reference": {
+    "kind": "independent direct terminal and pure-strategy enumeration",
+    "provenance": "Test-local traversal evaluates every ordered deal and behavioral action; each unilateral best response enumerates all 64 pure Kuhn strategies.",
+    "checks": [
+      "policy value",
+      "player-zero best-response value and deviation gain",
+      "player-one best-response value and deviation gain",
+      "NashConv as the sum of unilateral deviation gains",
+      "public exact-BR API and final solver telemetry equal the direct oracle"
+    ],
+    "tolerance": 1e-10,
+    "guarantee": "exact two-player zero-sum BR for each finite Kuhn average policy"
+  },
+  "coverage_limits": [
+    "three fixed seeds per sampled lane; no convergence or confidence-interval claim",
+    "Kuhn only; sampled poker-range best-response coverage remains pending"
+  ]
+}
