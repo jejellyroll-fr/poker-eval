@@ -1,0 +1,2240 @@
+{
+  "cases": [
+    {
+      "algorithm_preset": "cfr+",
+      "combos_per_range": 64,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 659.2250103732573,
+          "median": 659.2250103732573,
+          "min": 659.2250103732573
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1699,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 5237,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 2.7247307188121615e-08,
+              "max_share_error_bound": 5.644347391852088e-05,
+              "mean_changed_fraction": 0.5771059782608695,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 40,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 57,
+              "changed_opponents_total": 2495,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 902,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.8769844718978214e-08,
+              "max_share_error_bound": 5.640668307779255e-05,
+              "mean_changed_fraction": 0.8474864130434783,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1699,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 5237,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 2.7247307188121615e-08,
+              "max_share_error_bound": 5.644347391852088e-05,
+              "mean_changed_fraction": 0.5771059782608695,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 40,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 57,
+              "changed_opponents_total": 2495,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 902,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.8769844718978214e-08,
+              "max_share_error_bound": 5.640668307779255e-05,
+              "mean_changed_fraction": 0.8474864130434783,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1699,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 5237,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 2.7247307188121615e-08,
+              "max_share_error_bound": 5.644347391852088e-05,
+              "mean_changed_fraction": 0.5771059782608695,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 40,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 57,
+              "changed_opponents_total": 2495,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 902,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.8769844718978214e-08,
+              "max_share_error_bound": 5.640668307779255e-05,
+              "mean_changed_fraction": 0.8474864130434783,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          7307264,
+          7356416,
+          7323648
+        ],
+        "quality_delta_mbb_per_game": 2.2737367544323206e-13,
+        "runs": [
+          {
+            "elapsed_seconds": 0.01632208307273686,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1699,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 5237,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 2.7247307188121615e-08,
+                  "max_share_error_bound": 5.644347391852088e-05,
+                  "mean_changed_fraction": 0.5771059782608695,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 40,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 57,
+                  "changed_opponents_total": 2495,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 902,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.8769844718978214e-08,
+                  "max_share_error_bound": 5.640668307779255e-05,
+                  "mean_changed_fraction": 0.8474864130434783,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 659.2250103732573,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7307264,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.014706792077049613,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1699,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 5237,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 2.7247307188121615e-08,
+                  "max_share_error_bound": 5.644347391852088e-05,
+                  "mean_changed_fraction": 0.5771059782608695,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 40,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 57,
+                  "changed_opponents_total": 2495,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 902,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.8769844718978214e-08,
+                  "max_share_error_bound": 5.640668307779255e-05,
+                  "mean_changed_fraction": 0.8474864130434783,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 659.2250103732573,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7356416,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.01366066699847579,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1699,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 5237,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 2.7247307188121615e-08,
+                  "max_share_error_bound": 5.644347391852088e-05,
+                  "mean_changed_fraction": 0.5771059782608695,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 40,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 57,
+                  "changed_opponents_total": 2495,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 902,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.8769844718978214e-08,
+                  "max_share_error_bound": 5.640668307779255e-05,
+                  "mean_changed_fraction": 0.8474864130434783,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 659.2250103732573,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7323648,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.01632208307273686,
+          "median": 0.014706792077049613,
+          "min": 0.01366066699847579
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 659.2250103732571,
+          "median": 659.2250103732571,
+          "min": 659.2250103732571
+        },
+        "peak_rss_bytes": [
+          7323648,
+          7290880,
+          7290880
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.018687583040446043,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 659.2250103732571,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7323648,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.014677833067253232,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 659.2250103732571,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7290880,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.013763084076344967,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 659.2250103732571,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7290880,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.018687583040446043,
+          "median": 0.014677833067253232,
+          "min": 0.013763084076344967
+        }
+      },
+      "median_speedup": 0.9980309091442469,
+      "repeats": 3
+    },
+    {
+      "algorithm_preset": "cfr+",
+      "combos_per_range": 512,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 665.9550107451935,
+          "median": 665.9550107451935,
+          "min": 665.9550107451935
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 348,
+              "changed_opponents_total": 13913,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.1389917552460544e-07,
+              "max_share_error_bound": 0.00045681173150027875,
+              "mean_changed_fraction": 0.5907353940217391,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 453,
+              "changed_opponents_total": 20324,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.928054908018533e-07,
+              "max_share_error_bound": 0.0004724602222300705,
+              "mean_changed_fraction": 0.8629415760869565,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 348,
+              "changed_opponents_total": 13913,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.1389917552460544e-07,
+              "max_share_error_bound": 0.00045681173150027875,
+              "mean_changed_fraction": 0.5907353940217391,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 453,
+              "changed_opponents_total": 20324,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.928054908018533e-07,
+              "max_share_error_bound": 0.0004724602222300705,
+              "mean_changed_fraction": 0.8629415760869565,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 348,
+              "changed_opponents_total": 13913,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.1389917552460544e-07,
+              "max_share_error_bound": 0.00045681173150027875,
+              "mean_changed_fraction": 0.5907353940217391,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 453,
+              "changed_opponents_total": 20324,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.928054908018533e-07,
+              "max_share_error_bound": 0.0004724602222300705,
+              "mean_changed_fraction": 0.8629415760869565,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          8142848,
+          8175616,
+          8388608
+        ],
+        "quality_delta_mbb_per_game": -1.1368683772161603e-13,
+        "runs": [
+          {
+            "elapsed_seconds": 0.25538591714575887,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 348,
+                  "changed_opponents_total": 13913,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.1389917552460544e-07,
+                  "max_share_error_bound": 0.00045681173150027875,
+                  "mean_changed_fraction": 0.5907353940217391,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 453,
+                  "changed_opponents_total": 20324,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.928054908018533e-07,
+                  "max_share_error_bound": 0.0004724602222300705,
+                  "mean_changed_fraction": 0.8629415760869565,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 665.9550107451935,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8142848,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.248648792039603,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 348,
+                  "changed_opponents_total": 13913,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.1389917552460544e-07,
+                  "max_share_error_bound": 0.00045681173150027875,
+                  "mean_changed_fraction": 0.5907353940217391,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 453,
+                  "changed_opponents_total": 20324,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.928054908018533e-07,
+                  "max_share_error_bound": 0.0004724602222300705,
+                  "mean_changed_fraction": 0.8629415760869565,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 665.9550107451935,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8175616,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.260958582861349,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 348,
+                  "changed_opponents_total": 13913,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.1389917552460544e-07,
+                  "max_share_error_bound": 0.00045681173150027875,
+                  "mean_changed_fraction": 0.5907353940217391,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 453,
+                  "changed_opponents_total": 20324,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.928054908018533e-07,
+                  "max_share_error_bound": 0.0004724602222300705,
+                  "mean_changed_fraction": 0.8629415760869565,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 665.9550107451935,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8388608,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.260958582861349,
+          "median": 0.25538591714575887,
+          "min": 0.248648792039603
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 665.9550107451936,
+          "median": 665.9550107451936,
+          "min": 665.9550107451936
+        },
+        "peak_rss_bytes": [
+          8290304,
+          8044544,
+          7979008
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.2540352081414312,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 665.9550107451936,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8290304,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.25239445897750556,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 665.9550107451936,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8044544,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.2522589999716729,
+            "report": {
+              "algorithm_preset": "cfr+",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 665.9550107451936,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7979008,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.2540352081414312,
+          "median": 0.25239445897750556,
+          "min": 0.2522589999716729
+        }
+      },
+      "median_speedup": 0.9882865186863614,
+      "repeats": 3
+    },
+    {
+      "algorithm_preset": "dcfr",
+      "combos_per_range": 64,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 810.2617774872937,
+          "median": 810.2617774872937,
+          "min": 810.2617774872937
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 39,
+              "changed_opponents_total": 1390,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 6518,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.7257616041870716e-08,
+              "max_share_error_bound": 7.79155864098127e-05,
+              "mean_changed_fraction": 0.47214673913043476,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 37,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 36,
+              "changed_opponents_total": 2359,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 436,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.506139073647634e-08,
+              "max_share_error_bound": 6.427719135157759e-05,
+              "mean_changed_fraction": 0.8012907608695652,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 39,
+              "changed_opponents_total": 1390,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 6518,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.7257616041870716e-08,
+              "max_share_error_bound": 7.79155864098127e-05,
+              "mean_changed_fraction": 0.47214673913043476,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 37,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 36,
+              "changed_opponents_total": 2359,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 436,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.506139073647634e-08,
+              "max_share_error_bound": 6.427719135157759e-05,
+              "mean_changed_fraction": 0.8012907608695652,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 39,
+              "changed_opponents_total": 1390,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 6518,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.7257616041870716e-08,
+              "max_share_error_bound": 7.79155864098127e-05,
+              "mean_changed_fraction": 0.47214673913043476,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 37,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 36,
+              "changed_opponents_total": 2359,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 436,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 3.506139073647634e-08,
+              "max_share_error_bound": 6.427719135157759e-05,
+              "mean_changed_fraction": 0.8012907608695652,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 47,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          7340032,
+          7356416,
+          7340032
+        ],
+        "quality_delta_mbb_per_game": -2.2737367544323206e-13,
+        "runs": [
+          {
+            "elapsed_seconds": 0.013776708859950304,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 39,
+                  "changed_opponents_total": 1390,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 6518,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.7257616041870716e-08,
+                  "max_share_error_bound": 7.79155864098127e-05,
+                  "mean_changed_fraction": 0.47214673913043476,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 37,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 36,
+                  "changed_opponents_total": 2359,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 436,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.506139073647634e-08,
+                  "max_share_error_bound": 6.427719135157759e-05,
+                  "mean_changed_fraction": 0.8012907608695652,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 810.2617774872937,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7340032,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.014056249987334013,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 39,
+                  "changed_opponents_total": 1390,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 6518,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.7257616041870716e-08,
+                  "max_share_error_bound": 7.79155864098127e-05,
+                  "mean_changed_fraction": 0.47214673913043476,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 37,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 36,
+                  "changed_opponents_total": 2359,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 436,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.506139073647634e-08,
+                  "max_share_error_bound": 6.427719135157759e-05,
+                  "mean_changed_fraction": 0.8012907608695652,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 810.2617774872937,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7356416,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.014219624921679497,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 39,
+                  "changed_opponents_total": 1390,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 6518,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.7257616041870716e-08,
+                  "max_share_error_bound": 7.79155864098127e-05,
+                  "mean_changed_fraction": 0.47214673913043476,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 37,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 36,
+                  "changed_opponents_total": 2359,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 436,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 3.506139073647634e-08,
+                  "max_share_error_bound": 6.427719135157759e-05,
+                  "mean_changed_fraction": 0.8012907608695652,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 47,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 810.2617774872937,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7340032,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.014219624921679497,
+          "median": 0.014056249987334013,
+          "min": 0.013776708859950304
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 810.2617774872939,
+          "median": 810.2617774872939,
+          "min": 810.2617774872939
+        },
+        "peak_rss_bytes": [
+          7307264,
+          7323648,
+          7323648
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.013307000044733286,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 810.2617774872939,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7307264,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.014066333184018731,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 810.2617774872939,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7323648,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.0139572499319911,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 810.2617774872939,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7323648,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.014066333184018731,
+          "median": 0.0139572499319911,
+          "min": 0.013307000044733286
+        }
+      },
+      "median_speedup": 0.9929568657762831,
+      "repeats": 3
+    },
+    {
+      "algorithm_preset": "dcfr",
+      "combos_per_range": 512,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 807.6066317036497,
+          "median": 807.6066317036497,
+          "min": 807.6066317036497
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 308,
+              "changed_opponents_total": 11641,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.889273994265602e-07,
+              "max_share_error_bound": 0.0006177472717699718,
+              "mean_changed_fraction": 0.4942680027173913,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 321,
+              "changed_opponents_total": 19240,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.7570050727351043e-07,
+              "max_share_error_bound": 0.000509150411898365,
+              "mean_changed_fraction": 0.8169157608695652,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 308,
+              "changed_opponents_total": 11641,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.889273994265602e-07,
+              "max_share_error_bound": 0.0006177472717699718,
+              "mean_changed_fraction": 0.4942680027173913,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 321,
+              "changed_opponents_total": 19240,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.7570050727351043e-07,
+              "max_share_error_bound": 0.000509150411898365,
+              "mean_changed_fraction": 0.8169157608695652,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 308,
+              "changed_opponents_total": 11641,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.889273994265602e-07,
+              "max_share_error_bound": 0.0006177472717699718,
+              "mean_changed_fraction": 0.4942680027173913,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 321,
+              "changed_opponents_total": 19240,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.7570050727351043e-07,
+              "max_share_error_bound": 0.000509150411898365,
+              "mean_changed_fraction": 0.8169157608695652,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          8192000,
+          8159232,
+          8159232
+        ],
+        "quality_delta_mbb_per_game": 1.1368683772161603e-13,
+        "runs": [
+          {
+            "elapsed_seconds": 0.24921558401547372,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 308,
+                  "changed_opponents_total": 11641,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.889273994265602e-07,
+                  "max_share_error_bound": 0.0006177472717699718,
+                  "mean_changed_fraction": 0.4942680027173913,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 321,
+                  "changed_opponents_total": 19240,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.7570050727351043e-07,
+                  "max_share_error_bound": 0.000509150411898365,
+                  "mean_changed_fraction": 0.8169157608695652,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 807.6066317036497,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8192000,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.2538098751101643,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 308,
+                  "changed_opponents_total": 11641,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.889273994265602e-07,
+                  "max_share_error_bound": 0.0006177472717699718,
+                  "mean_changed_fraction": 0.4942680027173913,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 321,
+                  "changed_opponents_total": 19240,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.7570050727351043e-07,
+                  "max_share_error_bound": 0.000509150411898365,
+                  "mean_changed_fraction": 0.8169157608695652,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 807.6066317036497,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8159232,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.26921429205685854,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 308,
+                  "changed_opponents_total": 11641,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.889273994265602e-07,
+                  "max_share_error_bound": 0.0006177472717699718,
+                  "mean_changed_fraction": 0.4942680027173913,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 321,
+                  "changed_opponents_total": 19240,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 2.7570050727351043e-07,
+                  "max_share_error_bound": 0.000509150411898365,
+                  "mean_changed_fraction": 0.8169157608695652,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 807.6066317036497,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8159232,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.26921429205685854,
+          "median": 0.2538098751101643,
+          "min": 0.24921558401547372
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 807.6066317036496,
+          "median": 807.6066317036496,
+          "min": 807.6066317036496
+        },
+        "peak_rss_bytes": [
+          8077312,
+          8011776,
+          8273920
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.2560530840419233,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 807.6066317036496,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8077312,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.2804826667997986,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 807.6066317036496,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8011776,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          },
+          {
+            "elapsed_seconds": 0.2596820001490414,
+            "report": {
+              "algorithm_preset": "dcfr",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 807.6066317036496,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8273920,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 150,
+              "terminal_value_batches": 126
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.2804826667997986,
+          "median": 0.2596820001490414,
+          "min": 0.2560530840419233
+        }
+      },
+      "median_speedup": 1.0231359202880832,
+      "repeats": 3
+    },
+    {
+      "algorithm_preset": "hs-pcfr+-30",
+      "combos_per_range": 64,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 1740.3836532566816,
+          "median": 1740.3836532566816,
+          "min": 1740.3836532566816
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1757,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 3996,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.6405901218860334e-08,
+              "max_share_error_bound": 9.753865811445544e-05,
+              "mean_changed_fraction": 0.5968070652173914,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 41,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 63,
+              "changed_opponents_total": 2547,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.3935741102757535e-08,
+              "max_share_error_bound": 4.5325835334585944e-05,
+              "mean_changed_fraction": 0.8651494565217391,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1757,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 3996,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.6405901218860334e-08,
+              "max_share_error_bound": 9.753865811445544e-05,
+              "mean_changed_fraction": 0.5968070652173914,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 41,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 63,
+              "changed_opponents_total": 2547,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.3935741102757535e-08,
+              "max_share_error_bound": 4.5325835334585944e-05,
+              "mean_changed_fraction": 0.8651494565217391,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 45,
+              "changed_opponents_total": 1757,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 3996,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.6405901218860334e-08,
+              "max_share_error_bound": 9.753865811445544e-05,
+              "mean_changed_fraction": 0.5968070652173914,
+              "peak_transient_bytes": 72192,
+              "player": 0,
+              "rebuilds": 41,
+              "resident_bytes": 9664,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 63,
+              "changed_opponents_total": 2547,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.328125,
+              "max_mass_error_bound": 4.3935741102757535e-08,
+              "max_share_error_bound": 4.5325835334585944e-05,
+              "mean_changed_fraction": 0.8651494565217391,
+              "peak_transient_bytes": 72192,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 9664,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          7258112,
+          7258112,
+          7290880
+        ],
+        "quality_delta_mbb_per_game": -1.3642420526593924e-12,
+        "runs": [
+          {
+            "elapsed_seconds": 0.013460417045280337,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1757,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 3996,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.6405901218860334e-08,
+                  "max_share_error_bound": 9.753865811445544e-05,
+                  "mean_changed_fraction": 0.5968070652173914,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 41,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 63,
+                  "changed_opponents_total": 2547,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.3935741102757535e-08,
+                  "max_share_error_bound": 4.5325835334585944e-05,
+                  "mean_changed_fraction": 0.8651494565217391,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1740.3836532566816,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7258112,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.012562749907374382,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1757,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 3996,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.6405901218860334e-08,
+                  "max_share_error_bound": 9.753865811445544e-05,
+                  "mean_changed_fraction": 0.5968070652173914,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 41,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 63,
+                  "changed_opponents_total": 2547,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.3935741102757535e-08,
+                  "max_share_error_bound": 4.5325835334585944e-05,
+                  "mean_changed_fraction": 0.8651494565217391,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1740.3836532566816,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7258112,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.014571374980732799,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 45,
+                  "changed_opponents_total": 1757,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 3996,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.6405901218860334e-08,
+                  "max_share_error_bound": 9.753865811445544e-05,
+                  "mean_changed_fraction": 0.5968070652173914,
+                  "peak_transient_bytes": 72192,
+                  "player": 0,
+                  "rebuilds": 41,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 63,
+                  "changed_opponents_total": 2547,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.328125,
+                  "max_mass_error_bound": 4.3935741102757535e-08,
+                  "max_share_error_bound": 4.5325835334585944e-05,
+                  "mean_changed_fraction": 0.8651494565217391,
+                  "peak_transient_bytes": 72192,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 9664,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1740.3836532566816,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7290880,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.014571374980732799,
+          "median": 0.013460417045280337,
+          "min": 0.012562749907374382
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 1740.383653256683,
+          "median": 1740.383653256683,
+          "min": 1740.383653256683
+        },
+        "peak_rss_bytes": [
+          7258112,
+          7225344,
+          7225344
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.013610708061605692,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1740.383653256683,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7258112,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.013223999878391623,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1740.383653256683,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7225344,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.013207958079874516,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 64,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1740.383653256683,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 7225344,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.013610708061605692,
+          "median": 0.013223999878391623,
+          "min": 0.013207958079874516
+        }
+      },
+      "median_speedup": 0.9824361187254885,
+      "repeats": 3
+    },
+    {
+      "algorithm_preset": "hs-pcfr+-30",
+      "combos_per_range": 512,
+      "delta_sweep": {
+        "exploitability_mbb_per_game": {
+          "max": 1699.0416437681538,
+          "median": 1699.0416437681538,
+          "min": 1699.0416437681538
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 331,
+              "changed_opponents_total": 14325,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.868338312885069e-07,
+              "max_share_error_bound": 0.0008277565681138474,
+              "mean_changed_fraction": 0.6082286005434783,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 508,
+              "changed_opponents_total": 20523,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.181943973673264e-07,
+              "max_share_error_bound": 0.00041800101764713325,
+              "mean_changed_fraction": 0.8713909646739131,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 331,
+              "changed_opponents_total": 14325,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.868338312885069e-07,
+              "max_share_error_bound": 0.0008277565681138474,
+              "mean_changed_fraction": 0.6082286005434783,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 508,
+              "changed_opponents_total": 20523,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.181943973673264e-07,
+              "max_share_error_bound": 0.00041800101764713325,
+              "mean_changed_fraction": 0.8713909646739131,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 331,
+              "changed_opponents_total": 14325,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.868338312885069e-07,
+              "max_share_error_bound": 0.0008277565681138474,
+              "mean_changed_fraction": 0.6082286005434783,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 46,
+              "resident_bytes": 74176,
+              "updates": 46
+            },
+            {
+              "changed_opponents_last_update": 508,
+              "changed_opponents_total": 20523,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 3.181943973673264e-07,
+              "max_share_error_bound": 0.00041800101764713325,
+              "mean_changed_fraction": 0.8713909646739131,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 48,
+              "resident_bytes": 74176,
+              "updates": 46
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          8224768,
+          8192000,
+          8257536
+        ],
+        "quality_delta_mbb_per_game": 0.0,
+        "runs": [
+          {
+            "elapsed_seconds": 0.2490934170782566,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 331,
+                  "changed_opponents_total": 14325,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.868338312885069e-07,
+                  "max_share_error_bound": 0.0008277565681138474,
+                  "mean_changed_fraction": 0.6082286005434783,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 508,
+                  "changed_opponents_total": 20523,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.181943973673264e-07,
+                  "max_share_error_bound": 0.00041800101764713325,
+                  "mean_changed_fraction": 0.8713909646739131,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8224768,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.251715041231364,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 331,
+                  "changed_opponents_total": 14325,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.868338312885069e-07,
+                  "max_share_error_bound": 0.0008277565681138474,
+                  "mean_changed_fraction": 0.6082286005434783,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 508,
+                  "changed_opponents_total": 20523,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.181943973673264e-07,
+                  "max_share_error_bound": 0.00041800101764713325,
+                  "mean_changed_fraction": 0.8713909646739131,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8192000,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          },
+          {
+            "elapsed_seconds": 0.24306133389472961,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep": [
+                {
+                  "changed_opponents_last_update": 331,
+                  "changed_opponents_total": 14325,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.868338312885069e-07,
+                  "max_share_error_bound": 0.0008277565681138474,
+                  "mean_changed_fraction": 0.6082286005434783,
+                  "peak_transient_bytes": 577536,
+                  "player": 0,
+                  "rebuilds": 46,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                },
+                {
+                  "changed_opponents_last_update": 508,
+                  "changed_opponents_total": 20523,
+                  "compatible_pairs_last_update": 0,
+                  "compatible_pairs_total": 0,
+                  "incremental_fraction_threshold": 0.046875,
+                  "max_mass_error_bound": 3.181943973673264e-07,
+                  "max_share_error_bound": 0.00041800101764713325,
+                  "mean_changed_fraction": 0.8713909646739131,
+                  "peak_transient_bytes": 577536,
+                  "player": 1,
+                  "rebuilds": 48,
+                  "resident_bytes": 74176,
+                  "updates": 46
+                }
+              ],
+              "delta_sweep_used": true,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8257536,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr-delta/v1",
+              "solver_path": "delta_sweep_experimental",
+              "target_reached": false,
+              "terminal_showdown_batches": 96,
+              "terminal_value_batches": 80
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.251715041231364,
+          "median": 0.2490934170782566,
+          "min": 0.24306133389472961
+        }
+      },
+      "exact": {
+        "exploitability_mbb_per_game": {
+          "max": 1699.0416437681538,
+          "median": 1699.0416437681538,
+          "min": 1699.0416437681538
+        },
+        "peak_rss_bytes": [
+          8077312,
+          8077312,
+          8060928
+        ],
+        "runs": [
+          {
+            "elapsed_seconds": 0.24841979192569852,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8077312,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.2505312920548022,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8077312,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          },
+          {
+            "elapsed_seconds": 0.246199999935925,
+            "report": {
+              "algorithm_preset": "hs-pcfr+-30",
+              "board": "2h4c9dTsKs",
+              "certification": "not_claimed",
+              "combos_per_range": 512,
+              "complete": true,
+              "delta_sweep_used": false,
+              "exploitability_mbb_per_game": 1699.0416437681538,
+              "exploitability_measurement": "exact_post_solve_best_response",
+              "issue": 354,
+              "iterations": 16,
+              "peak_rss_bytes": 8060928,
+              "reach_trace_source": "configured CFR solver terminal opponent reaches",
+              "schema": "pe-plo4-certification-cfr/v1",
+              "solver_path": "exact_sweep",
+              "target_reached": false,
+              "terminal_showdown_batches": 142,
+              "terminal_value_batches": 119
+            }
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.2505312920548022,
+          "median": 0.24841979192569852,
+          "min": 0.246199999935925
+        }
+      },
+      "median_speedup": 0.9972956926744216,
+      "repeats": 3
+    }
+  ],
+  "certification": "The exact-sweep run is the reference. Delta-Sweep solve outputs are experimental and do not claim a residual or Nash certificate.",
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2"
+  },
+  "issue": 354,
+  "iteration_budget": 16,
+  "reach_trace_scope": "Actual opponent reaches supplied to the fixed-river PLO4 terminal callback during CFR+, DCFR and HS-PCFR+(30) solves.",
+  "schema": "pe-plo4-cfr-delta-sweep-probe/v1"
+}
