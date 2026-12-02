@@ -516,16 +516,19 @@ class FixedHorizonTests(unittest.TestCase):
 
     def test_fixed_markdown_discloses_paired_uncertainty(self) -> None:
         runs = [
-            fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
-            fixed_run("cfr", 2, 1.0, 0.8, 0.2, 120.0),
+            fixed_run("cfr_plus", 1, 1.0, 0.8, 0.2, 100.0),
+            fixed_run("cfr_plus", 2, 1.0, 0.8, 0.2, 120.0),
             fixed_run("dcfr", 1, 1.0, 0.8, 0.2, 90.0),
             fixed_run("dcfr", 2, 1.0, 0.8, 0.2, 110.0),
         ]
-        paired = probe.paired_seed_uncertainty(runs, [SPOT])
+        paired = probe.paired_seed_uncertainty(
+            runs, [SPOT], baseline="cfr_plus"
+        )
         table = probe.render_fixed_markdown(
             probe.summarize_fixed(runs, [SPOT]), [SPOT], paired
         )
         self.assertIn("## Paired seed uncertainty", table)
+        self.assertIn("candidate minus cfr_plus exploitability", table)
         self.assertIn("| dcfr | 2 | -10.000 |", table)
 
     def test_markdown_reports_completion_and_horizon(self) -> None:

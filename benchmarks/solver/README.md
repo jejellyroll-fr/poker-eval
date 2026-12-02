@@ -753,3 +753,65 @@ pass.
 `pe-plo4-lane-a --help` lists the spot overrides (`--board`, `--pot`,
 `--stack`, `--bet-size`, `--combos`, `--first-to-act`, `--dcfr-schedule`,
 `--dcfr-horizon`, `--algorithm`).
+
+### Predictive CFR+ at 512 combos
+
+The two reports below extend the predictive comparison from #339/#340 to the
+five fixed PLO4 river spots used above, with 512 sampled combos per player's
+range, three paired seeds (11, 23, 37), and an exact best response on each
+sampled game. `exact` here describes the BR calculation for the declared 512
+combos; these runs do not certify the full 178,365-combo range.
+
+The fixed-horizon report uses 160 iterations and compares CFR+ with PCFR+,
+HS-PCFR+(15/30), and PDCFR+:
+
+```bash
+python3 benchmarks/solver/plo4_time_to_target.py \
+  --spot all \
+  --methods cfr_plus,pcfr_plus,hs_pcfr_plus_15,hs_pcfr_plus_30,pdcfr_plus \
+  --baseline-method cfr_plus --fixed-horizon --iterations 160 --interval 10 \
+  --seeds 11,23,37 --combos 512 --omit-checkpoints \
+  --output benchmarks/baseline/pe_plo4_predictive_512_fixed.json
+```
+
+Median exploitability in mbb/game after 160 iterations:
+
+| spot | CFR+ | PCFR+ | HS-PCFR+15 | HS-PCFR+30 | PDCFR+ |
+|---|---:|---:|---:|---:|---:|
+| `k9_certified` | 78.027 | 9.180 | 10.222 | 10.101 | 8.179 |
+| `a7_dry` | 52.614 | 4.796 | 4.896 | 4.857 | 3.965 |
+| `qj_wet` | 79.629 | 7.144 | 8.261 | 8.284 | 6.187 |
+| `77_paired` | 75.955 | 8.325 | 11.816 | 11.666 | 8.336 |
+| `t9_coordinated` | 48.745 | 5.478 | 6.091 | 6.225 | 4.486 |
+
+All predictive variants beat CFR+ on all five sampled spots at this horizon.
+HS-PCFR+15/30 take about the same solve time per iteration as CFR+ (13.3-14.4
+vs 13.6 ms here); PCFR+ and PDCFR+ take 22.3-23.2 ms. Their solver-managed
+state is 132,176 bytes versus 66,608 bytes for CFR+. Peak RSS remains between
+3.7 and 4.3 MiB. This is a fixed-iteration quality result, not a claim that
+predictive methods win at every stopping target.
+
+The K9 target report uses 300 iterations maximum and measures pot-normalized
+targets of approximately 0.10%, 0.05%, and 0.01% (32, 16, and 4 mbb/game for a
+63-chip pot and 2-chip big blind):
+
+```bash
+python3 benchmarks/solver/plo4_time_to_target.py \
+  --spot k9_certified \
+  --methods cfr_plus,pcfr_plus,hs_pcfr_plus_15,hs_pcfr_plus_30,pdcfr_plus \
+  --targets 32,16,4 --iterations 300 --interval 10 \
+  --seeds 11,23,37 --combos 512 --omit-checkpoints \
+  --output benchmarks/baseline/pe_plo4_predictive_512_k9_targets.json
+```
+
+| target | CFR+ | PCFR+ | HS-PCFR+15 | HS-PCFR+30 | PDCFR+ |
+|---:|---:|---:|---:|---:|---:|
+| 32 mbb/game | 3/3, 4.554 s | 3/3, 1.806 s | 3/3, 1.326 s | 3/3, 1.335 s | 3/3, 1.820 s |
+| 16 mbb/game | 0/3 | 3/3, 2.804 s | 3/3, 1.969 s | 3/3, 1.964 s | 3/3, 2.631 s |
+| 4 mbb/game | 0/3 | 3/3, 7.239 s | 2/3, 4.867 s | 2/3, 4.824 s | 2/3, 6.567 s |
+
+For partially reached targets, the time is the median among reached seeds and
+the reached count stays visible. Every target crossing is bracketed by exact BR
+checkpoints; solver time and BR certification time are reported separately.
+The paired seeds compare the same sampled range across methods, while the
+spread across seeds also includes variation between sampled ranges.

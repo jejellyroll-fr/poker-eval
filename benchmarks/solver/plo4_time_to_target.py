@@ -1101,8 +1101,10 @@ def render_fixed_markdown(
         lines.append("")
     if paired is not None:
         lines.extend(["", "## Paired seed uncertainty", ""])
+        baseline = paired.get("baseline_method", "cfr")
         lines.append(
-            "Difference is candidate minus CFR exploitability; positive values "
+            f"Difference is candidate minus {baseline} exploitability; "
+            "positive values "
             "are worse. Intervals use matched seeds and a two-sided 95% "
             "Student-t confidence interval."
         )
@@ -1323,7 +1325,7 @@ def build_document(
     return {
         "schema": SCHEMA,
         "issue": 284,
-        "related_issues": [345],
+        "related_issues": [339, 340, 345],
         "campaign_mode": "fixed-horizon" if fixed_horizon else "time-to-target",
         "spots": [
             {key: spot[key] for key in (
