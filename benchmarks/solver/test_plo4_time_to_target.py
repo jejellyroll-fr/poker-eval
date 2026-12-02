@@ -327,6 +327,35 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(build.call_args.kwargs["iterations"], 501)
         self.assertEqual(build.call_args.kwargs["interval"], 501)
 
+    def test_vad_is_not_run_when_horizon_precedes_average_warmup(self) -> None:
+        def fake_run_once(solver, spot, method, seed, target,
+                          iterations, interval, combos, workdir):
+            return fixed_run(method["method"], seed, 0.1, 0.08, 0.02,
+                             VALUES[method["method"]], iterations)
+
+        with tempfile.TemporaryDirectory() as directory:
+            solver = Path(directory) / "solver"
+            solver.write_text("", encoding="utf-8")
+            output = Path(directory) / "report.json"
+            with (
+                mock.patch.object(probe, "preflight", return_value=None),
+                mock.patch.object(probe, "run_once", side_effect=fake_run_once),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()),
+            ):
+                status = probe.main([
+                    "probe", "--solver", str(solver), "--fixed-horizon",
+                    "--iterations", "100", "--interval", "10",
+                    "--seeds", "1", "--spot", SPOT,
+                    "--output", str(output),
+                ])
+            self.assertEqual(status, 0)
+            document = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertIn("vad_cfr", document["methods"]["unavailable"][SPOT])
+        self.assertIn("below the minimum 501", document["methods"]["unavailable"][SPOT]["vad_cfr"])
+        self.assertNotIn("vad_cfr", document["summary"][SPOT])
+
 
 class FixedHorizonTests(unittest.TestCase):
     def _runs(self) -> list[dict]:
@@ -661,7 +690,7 @@ class StallGuardTests(unittest.TestCase):
             ):
                 status = probe.main([
                     "probe", "--solver", str(solver), "--targets", "1000",
-                    "--seeds", "1", "--iterations", "10", "--spot", SPOT,
+                    "--seeds", "1", "--iterations", "600", "--spot", SPOT,
                     "--output", str(output),
                 ])
             document = json.loads(output.read_text(encoding="utf-8"))

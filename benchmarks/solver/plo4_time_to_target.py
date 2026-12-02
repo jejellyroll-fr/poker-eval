@@ -221,6 +221,7 @@ METHODS: tuple[dict[str, Any], ...] = (
         # The average policy is invalid until after the default 500-iteration
         # warm-up, so a two-iteration capability probe reports a false failure.
         "preflight_iterations": 501,
+        "minimum_iterations": 501,
     },
 )
 
@@ -1176,6 +1177,16 @@ def campaign(
         for identifier in spots:
             spot = spot_by_id(identifier)
             for method in METHODS:
+                minimum_iterations = int(method.get("minimum_iterations", 1))
+                if options.iterations < minimum_iterations:
+                    unavailable.setdefault(identifier, {})[
+                        method["method"]
+                    ] = (
+                        f"requested horizon {options.iterations} is below the "
+                        f"minimum {minimum_iterations} needed for a valid "
+                        "average policy"
+                    )
+                    continue
                 error = preflight(solver, spot, method, workdir)
                 if error is not None:
                     unavailable.setdefault(identifier, {})[
