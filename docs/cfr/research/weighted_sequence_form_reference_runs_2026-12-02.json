@@ -1,0 +1,86 @@
+{
+  "generated_by": [
+    "research/sequence_form/run.sh",
+    "research/sequence_form/run_plo.sh"
+  ],
+  "reference": "OpenSpiel v1.2 tree enumeration + SciPy HiGHS sequence-form LP; exact best response on original game",
+  "runs": [
+    {
+      "br_exploitability": 2.7755575615628914e-17,
+      "duality_gap": 4.163336342344337e-17,
+      "fixture_id": "kuhn_poker_v1",
+      "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+      "game": "kuhn_poker",
+      "nodes_enumerated": 58,
+      "terminal_histories": 30,
+      "value_player_0": -0.055555555555555525,
+      "value_player_1_lp": -0.055555555555555566
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "street": "turn",
+      "terminal_deals": 120,
+      "value_player_0": 0.28571428571428564
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "street": "river",
+      "terminal_deals": 3,
+      "value_player_0": 0.2857142857142857
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo5_showdown_v1",
+      "fixture_sha256": "732a23d09b2c56af5d83982633725fd57fc80b32251e09dd60d983f8bdac8012",
+      "street": "turn",
+      "terminal_deals": 114,
+      "value_player_0": 0.2857142857142857
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo5_showdown_v1",
+      "fixture_sha256": "732a23d09b2c56af5d83982633725fd57fc80b32251e09dd60d983f8bdac8012",
+      "street": "river",
+      "terminal_deals": 3,
+      "value_player_0": 0.2857142857142857
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo6_showdown_v1",
+      "fixture_sha256": "f82f01e13b3ebaa3ef290964f079e65da657f10018b53a8553e2286cf381e31a",
+      "street": "turn",
+      "terminal_deals": 108,
+      "value_player_0": 0.2857142857142856
+    },
+    {
+      "br_exploitability": 0.0,
+      "duality_gap": 0.0,
+      "fixture_id": "weighted_plo6_showdown_v1",
+      "fixture_sha256": "f82f01e13b3ebaa3ef290964f079e65da657f10018b53a8553e2286cf381e31a",
+      "street": "river",
+      "terminal_deals": 3,
+      "value_player_0": 0.2857142857142857
+    },
+    {
+      "br_exploitability": 7.632783294297951e-16,
+      "duality_gap": 3.191891195797325e-16,
+      "fixture_id": "leduc_poker_v1",
+      "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+      "game": "leduc_poker",
+      "nodes_enumerated": 9457,
+      "terminal_histories": 5520,
+      "value_player_0": -0.08560642407800041,
+      "value_player_1_lp": -0.08560642407800073
+    }
+  ],
+  "schema": "bounded_sequence_form_reference_runs_v1"
+}

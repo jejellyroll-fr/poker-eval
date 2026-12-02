@@ -62,16 +62,22 @@ static int outcome_sample_action(pe_outcome_sampling_ctx_t *ctx,
 }
 
 static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
-                             const void *state, double inverse_sampling,
-                             pe_update_batch_t *batch)
+                             const void *state,
+                             const double *counterfactual_prefix_weight,
+                             double average_prefix_weight,
+                             pe_update_batch_t *batch,
+                             double *out_suffix_weight)
 {
     const pe_external_game_t *game = ctx->game;
-    if (!state || !pe_finite_double(inverse_sampling))
+    if (!state || !counterfactual_prefix_weight || !out_suffix_weight ||
+        !pe_finite_double(average_prefix_weight) ||
+        average_prefix_weight < 0.0)
         return NAN;
     ctx->visited_nodes++;
     if (game->is_terminal(state, game->user))
     {
         ctx->terminal_nodes++;
+        *out_suffix_weight = 1.0;
         return game->terminal_value(state, ctx->updating_player, game->user);
     }
 
@@ -79,6 +85,8 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
     {
         pe_chance_sample_t sample;
         const void *child;
+        double child_prefix_weight[PE_SOLVER_MAX_PLAYERS];
+        double child_suffix_weight = NAN;
         memset(&sample, 0, sizeof(sample));
         child = game->sample_chance_child(state, &ctx->rng, &sample,
                                           game->user);
@@ -86,10 +94,26 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
             sample.importance_ratio <= 0.0)
             return NAN;
         ctx->sampled_chance_nodes++;
-        double value = outcome_visit(ctx, child,
-                                     inverse_sampling * sample.importance_ratio,
-                                     batch);
+        for (uint8_t player = 0u; player < game->player_count; ++player)
+        {
+            child_prefix_weight[player] =
+                counterfactual_prefix_weight[player] *
+                sample.importance_ratio;
+            if (!pe_finite_double(child_prefix_weight[player]))
+            {
+                if (game->release_state)
+                    game->release_state(child, game->user);
+                return NAN;
+            }
+        }
+        double value = outcome_visit(ctx, child, child_prefix_weight,
+                                     average_prefix_weight *
+                                         sample.importance_ratio,
+                                     batch, &child_suffix_weight);
         if (game->release_state) game->release_state(child, game->user);
+        *out_suffix_weight = sample.importance_ratio * child_suffix_weight;
+        if (!pe_finite_double(*out_suffix_weight))
+            return NAN;
         return value;
     }
     if ((game->sample_chance || game->sample_chance_with_user) &&
@@ -97,6 +121,8 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
     {
         pe_chance_sample_t sample;
         const void *child;
+        double child_prefix_weight[PE_SOLVER_MAX_PLAYERS];
+        double child_suffix_weight = NAN;
         memset(&sample, 0, sizeof(sample));
         int sampled = game->sample_chance_with_user
             ? game->sample_chance_with_user(state, &ctx->rng, &sample,
@@ -111,10 +137,26 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
             if (!child)
                 return NAN;
             ctx->sampled_chance_nodes++;
-            double value = outcome_visit(ctx, child,
-                                         inverse_sampling * sample.importance_ratio,
-                                         batch);
+            for (uint8_t player = 0u; player < game->player_count; ++player)
+            {
+                child_prefix_weight[player] =
+                    counterfactual_prefix_weight[player] *
+                    sample.importance_ratio;
+                if (!pe_finite_double(child_prefix_weight[player]))
+                {
+                    if (game->release_state)
+                        game->release_state(child, game->user);
+                    return NAN;
+                }
+            }
+            double value = outcome_visit(ctx, child, child_prefix_weight,
+                                         average_prefix_weight *
+                                             sample.importance_ratio,
+                                         batch, &child_suffix_weight);
             if (game->release_state) game->release_state(child, game->user);
+            *out_suffix_weight = sample.importance_ratio * child_suffix_weight;
+            if (!pe_finite_double(*out_suffix_weight))
+                return NAN;
             return value;
         }
     }
@@ -127,6 +169,12 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
     int selected;
     const void *child;
     double value;
+    double sampled_target_probability;
+    double sampling_ratio;
+    double average_sampling_factor;
+    double child_prefix_weight[PE_SOLVER_MAX_PLAYERS];
+    double child_average_prefix_weight;
+    double child_suffix_weight = NAN;
     if (actor < 0 || actor >= (int)game->player_count ||
         outcome_probs(game, state, key, actions, target) != 0)
         return NAN;
@@ -134,21 +182,50 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
                                      &sampling_probability);
     if (selected < 0 || !(sampling_probability > 0.0))
         return NAN;
+    sampled_target_probability = target[(uint16_t)selected];
+    sampling_ratio = sampled_target_probability / sampling_probability;
+    if (!pe_finite_double(sampling_ratio) || sampling_ratio < 0.0)
+        return NAN;
+    for (uint8_t player = 0u; player < game->player_count; ++player)
+    {
+        double factor = actor == (int)player
+                            ? 1.0 / sampling_probability
+                            : sampling_ratio;
+        child_prefix_weight[player] =
+            counterfactual_prefix_weight[player] * factor;
+        if (!pe_finite_double(child_prefix_weight[player]))
+            return NAN;
+    }
+    /* The average policy is weighted by the updating player's own reach.
+     * Correct sampled own actions by target/proposal, but remove an
+     * opponent's target reach and retain only inverse proposal probability. */
+    average_sampling_factor = actor == ctx->updating_player
+                                 ? sampling_ratio
+                                 : 1.0 / sampling_probability;
+    if (!pe_finite_double(average_sampling_factor) ||
+        average_sampling_factor < 0.0)
+        return NAN;
+    child_average_prefix_weight =
+        average_prefix_weight * average_sampling_factor;
+    if (!pe_finite_double(child_average_prefix_weight))
+        return NAN;
     child = game->apply_action(state, (uint16_t)selected, game->user);
     if (!child)
         return NAN;
     ctx->sampled_action_nodes++;
-    value = outcome_visit(ctx, child,
-                          inverse_sampling / sampling_probability, batch);
+    value = outcome_visit(ctx, child, child_prefix_weight,
+                          child_average_prefix_weight, batch,
+                          &child_suffix_weight);
     if (game->release_state) game->release_state(child, game->user);
-    if (!pe_finite_double(value))
+    if (!pe_finite_double(value) || !pe_finite_double(child_suffix_weight))
         return NAN;
 
     if (actor == ctx->updating_player)
     {
         pe_infoset_id_t id;
-        double regret_weight = inverse_sampling / sampling_probability;
-        double sampled_target_probability = target[(uint16_t)selected];
+        double regret_weight =
+            counterfactual_prefix_weight[ctx->updating_player] /
+            sampling_probability * child_suffix_weight;
         if (!ctx->storage_ops || !ctx->storage_ops->resolve)
             return NAN;
         if (!pe_finite_double(regret_weight))
@@ -163,19 +240,21 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
             update.infoset = id;
             update.action = a;
             update.combo = 0u;
-            /* The sampled utility estimates both the chosen-action value and
-             * the policy value.  The latter uses the target probability of
-             * the sampled action, not the target probability of the action
-             * whose regret slot is being updated. */
+            /* The counterfactual prefix excludes this player's own reach;
+             * the sampled suffix supplies every target/proposal ratio after
+             * this information set. */
             update.delta = regret_weight * value *
                            ((a == (uint16_t)selected ? 1.0 : 0.0) -
                             sampled_target_probability);
-            update.average_delta = inverse_sampling * target[a];
+            update.average_delta = average_prefix_weight * target[a];
             if (pe_update_batch_push(batch, update) != 0)
                 return NAN;
         }
     }
     (void)actor;
+    *out_suffix_weight = sampling_ratio * child_suffix_weight;
+    if (!pe_finite_double(*out_suffix_weight))
+        return NAN;
     return value;
 }
 
@@ -209,6 +288,8 @@ int pe_outcome_sampling_run(pe_outcome_sampling_ctx_t *ctx,
                             pe_update_batch_t *out_batch)
 {
     double value;
+    double prefix_weight[PE_SOLVER_MAX_PLAYERS];
+    double suffix_weight = NAN;
     if (!ctx || !ctx->initialized || !out_batch)
         return -1;
     pe_update_batch_clear(out_batch);
@@ -217,6 +298,9 @@ int pe_outcome_sampling_run(pe_outcome_sampling_ctx_t *ctx,
     ctx->terminal_nodes = 0u;
     ctx->sampled_chance_nodes = 0u;
     ctx->sampled_action_nodes = 0u;
-    value = outcome_visit(ctx, ctx->game->root, 1.0, out_batch);
+    for (uint8_t player = 0u; player < ctx->game->player_count; ++player)
+        prefix_weight[player] = 1.0;
+    value = outcome_visit(ctx, ctx->game->root, prefix_weight, 1.0,
+                          out_batch, &suffix_weight);
     return pe_finite_double(value) ? 0 : -1;
 }

@@ -32,6 +32,12 @@ typedef struct
     const pe_solver_t *solver;
 } policy_user_t;
 
+typedef struct
+{
+    double value;
+    double nashconv;
+} sampled_metrics_t;
+
 static int failures;
 
 #define CHECK(condition, ...)                                              \
@@ -313,7 +319,8 @@ static double solver_probability(const void *state, uint64_t key,
 }
 
 static void check_sampled_preset(pe_algorithm_preset_t preset,
-                                 const char *name, uint64_t seed)
+                                 const char *name, uint64_t seed,
+                                 sampled_metrics_t *out_metrics)
 {
     pe_solver_config_t config = pe_solver_config_default();
     pe_solver_deps_t deps = pe_solver_deps_default();
@@ -356,6 +363,11 @@ static void check_sampled_preset(pe_algorithm_preset_t preset,
     br[1] = best_response_value(&policy, 1);
     gap[0] = br[0] - value;
     gap[1] = br[1] + value;
+    if (out_metrics != NULL)
+    {
+        out_metrics->value = value;
+        out_metrics->nashconv = gap[0] + gap[1];
+    }
 
     user.solver = solver;
     evaluation_game = game;
@@ -397,9 +409,74 @@ int main(void)
         {PE_PRESET_EXTERNAL_MCCFR, "external-sampling"},
         {PE_PRESET_OUTCOME_MCCFR, "outcome-sampling"}
     };
+    sampled_metrics_t results[2][3] = {{{0.0, 0.0}}};
     for (size_t i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
         for (uint64_t seed = 0x345u; seed < 0x348u; ++seed)
-            check_sampled_preset(cases[i].preset, cases[i].name, seed);
+            check_sampled_preset(cases[i].preset, cases[i].name, seed,
+                                 &results[i][seed - 0x345u]);
+    {
+        double mean_value[2] = {0.0, 0.0};
+        double mean_nashconv[2] = {0.0, 0.0};
+        double paired_value_delta[3];
+        double paired_nashconv_delta[3];
+        double mean_value_delta = 0.0;
+        double mean_nashconv_delta = 0.0;
+        double value_delta_se = 0.0;
+        double nashconv_delta_se = 0.0;
+        const double exact_kuhn_value = -1.0 / 18.0;
+        for (size_t method = 0u; method < 2u; ++method)
+        {
+            for (size_t seed_index = 0u; seed_index < 3u; ++seed_index)
+            {
+                mean_value[method] += results[method][seed_index].value / 3.0;
+                mean_nashconv[method] +=
+                    results[method][seed_index].nashconv / 3.0;
+            }
+            CHECK(fabs(mean_value[method] - exact_kuhn_value) <= 0.02,
+                  "%s seeded mean policy value %.9f is outside 0.02 of "
+                  "the exact Kuhn value %.9f",
+                  cases[method].name, mean_value[method], exact_kuhn_value);
+            CHECK(mean_nashconv[method] <= 0.12,
+                  "%s seeded mean NashConv %.9f exceeds the 0.12 smoke "
+                  "threshold",
+                  cases[method].name, mean_nashconv[method]);
+        }
+        for (size_t seed_index = 0u; seed_index < 3u; ++seed_index)
+        {
+            paired_value_delta[seed_index] =
+                results[1][seed_index].value - results[0][seed_index].value;
+            paired_nashconv_delta[seed_index] =
+                results[1][seed_index].nashconv -
+                results[0][seed_index].nashconv;
+            mean_value_delta += paired_value_delta[seed_index] / 3.0;
+            mean_nashconv_delta += paired_nashconv_delta[seed_index] / 3.0;
+        }
+        for (size_t seed_index = 0u; seed_index < 3u; ++seed_index)
+        {
+            double value_residual = paired_value_delta[seed_index] -
+                                    mean_value_delta;
+            double nashconv_residual = paired_nashconv_delta[seed_index] -
+                                       mean_nashconv_delta;
+            value_delta_se += value_residual * value_residual;
+            nashconv_delta_se += nashconv_residual * nashconv_residual;
+        }
+        value_delta_se = sqrt(value_delta_se / 6.0);
+        nashconv_delta_se = sqrt(nashconv_delta_se / 6.0);
+        CHECK(fabs(mean_value_delta) <= 0.02,
+              "paired sampled-method mean value delta %.9f exceeds 0.02",
+              mean_value_delta);
+        CHECK(fabs(mean_nashconv_delta) <= 0.10,
+              "paired sampled-method mean NashConv delta %.9f exceeds 0.10",
+              mean_nashconv_delta);
+        printf("sampled Kuhn 10k/3-seed mean: external value=%.6f "
+               "NashConv=%.6f; outcome value=%.6f NashConv=%.6f\n",
+               mean_value[0], mean_nashconv[0],
+               mean_value[1], mean_nashconv[1]);
+        printf("paired outcome-external deltas: value=%.6f +/- %.6f SE, "
+               "NashConv=%.6f +/- %.6f SE\n",
+               mean_value_delta, value_delta_se,
+               mean_nashconv_delta, nashconv_delta_se);
+    }
     if (failures != 0)
     {
         fprintf(stderr, "%d sampled-solver oracle assertion(s) failed\n",
