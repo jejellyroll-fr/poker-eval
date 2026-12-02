@@ -799,10 +799,12 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     memset(out_result, 0, sizeof(*out_result));
     set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_EVALUATED,
                 PE_PLO4_CERT_REASON_INVALID_GAME);
-    out_result->game_scope =
-        "heads-up PLO4 turn or river, one fixed bet size, no rake, declared private ranges";
     if (!valid_spec(spec, 1))
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    out_result->game_scope =
+        mask_popcount(spec->board) == (int)PE_PLO4_CERT_TURN_BOARD_CARDS
+            ? "heads-up PLO4 turn, one fixed bet size, no rake, declared private ranges"
+            : "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges";
     if (!config)
     {
         defaults = pe_best_response_vector_config_default();

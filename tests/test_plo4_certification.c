@@ -623,7 +623,7 @@ static void test_turn_matches_phase_a_chance_fixture(void)
                         return;
                     }
                 }
-                utility = p0 > p1 ? fixture.pot * 0.5 - fixture.invested[0]
+                utility = p0 > p1 ? fixture.pot - fixture.invested[0]
                                   : p0 == p1 ? 0.0
                                              : -fixture.invested[0];
                 weighted_utility += pair_weight * utility;
@@ -745,11 +745,10 @@ static void test_invalid_inputs(void)
 
     spec.board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
                  card(MODERN_RANK_7, MODERN_SUIT_DIAMONDS) |
-                 card(MODERN_RANK_T, MODERN_SUIT_HEARTS) |
-                 card(MODERN_RANK_J, MODERN_SUIT_SPADES);
+                 card(MODERN_RANK_T, MODERN_SUIT_HEARTS);
     CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) ==
               PE_SOLVER_ERR_INVALID_CONFIG,
-          "four-card board must be rejected");
+          "three-card board must be rejected");
     spec.board = fixture.board;
 
     fixture.combos[0][0].cards =
