@@ -216,6 +216,11 @@ typedef struct
     double exploitability_pct_of_pot;
     /* The solver's exact measurement, scaled to chips per hand. */
     pe_metrics_t metrics;
+    /* Cumulative values materialized by the PLO4 terminal adapter during
+       traversal and exact best-response checkpoints. A batch is one terminal
+       callback; slots count player/combo values produced by that callback. */
+    uint64_t terminal_value_batches;
+    uint64_t terminal_value_slots;
 } pe_plo4_cert_solve_result_t;
 
 /* One exact measurement taken during a solve, before the range scaling the
@@ -229,6 +234,9 @@ typedef struct
     double solve_seconds;
     double br_seconds;
     pe_metrics_t metrics;
+    /* Cumulative PLO4 terminal work through this exact checkpoint. */
+    uint64_t terminal_value_batches;
+    uint64_t terminal_value_slots;
 } pe_plo4_cert_checkpoint_t;
 
 typedef struct
