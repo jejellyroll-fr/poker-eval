@@ -28,6 +28,12 @@ enum { ROOT, AFTER_CHECK, FACING_BET, CHECK_BET };
 enum { SHOWDOWN, FOLD_P0, CALL_P0, FOLD_P1, CALL_P1 };
 static int failures;
 
+static int matches_oracle(double actual, double expected)
+{
+    return isfinite(actual) && isfinite(expected) &&
+           fabs(actual - expected) <= TOL;
+}
+
 typedef struct {
     double regret[INFOSETS][ACTIONS];
     double prediction[INFOSETS][ACTIONS];
@@ -469,10 +475,10 @@ static int check_pcfr_plus(void)
             }
             for (action = 0; action < ACTIONS; ++action)
             {
-                if (fabs(regret[action] - oracle.regret[info][action]) > TOL ||
-                    fabs(prediction[action] - oracle.prediction[info][action]) > TOL ||
-                    fabs(previous[action] - oracle.previous[info][action]) > TOL ||
-                    fabs(average[action] - oracle.average[info][action]) > TOL)
+                if (!matches_oracle(regret[action], oracle.regret[info][action]) ||
+                    !matches_oracle(prediction[action], oracle.prediction[info][action]) ||
+                    !matches_oracle(previous[action], oracle.previous[info][action]) ||
+                    !matches_oracle(average[action], oracle.average[info][action]))
                 {
                     fprintf(stderr,
                         "%s Kuhn t=%u info=%d action=%d mismatch: regret %.12g/%.12g prediction %.12g/%.12g policy %.12g/%.12g average %.12g/%.12g\n",
@@ -566,10 +572,10 @@ static int check_pdcfr_plus(void)
             }
             for (action = 0; action < ACTIONS; ++action)
             {
-                if (fabs(regret[action] - oracle.regret[info][action]) > TOL ||
-                    fabs(prediction[action] - oracle.prediction[info][action]) > TOL ||
-                    fabs(previous[action] - oracle.previous[info][action]) > TOL ||
-                    fabs(average[action] - oracle.average[info][action]) > TOL)
+                if (!matches_oracle(regret[action], oracle.regret[info][action]) ||
+                    !matches_oracle(prediction[action], oracle.prediction[info][action]) ||
+                    !matches_oracle(previous[action], oracle.previous[info][action]) ||
+                    !matches_oracle(average[action], oracle.average[info][action]))
                 {
                     fprintf(stderr,
                         "%s Kuhn t=%u info=%d action=%d mismatch: regret %.12g/%.12g prediction %.12g/%.12g policy %.12g/%.12g average %.12g/%.12g\n",
@@ -659,10 +665,10 @@ static int check_hs_pcfr_plus(double gamma_start, pe_algorithm_preset_t preset)
                 continue;
             }
             for (action = 0; action < ACTIONS; ++action)
-                if (fabs(regret[action] - oracle.regret[info][action]) > TOL ||
-                    fabs(prediction[action] - oracle.prediction[info][action]) > TOL ||
-                    fabs(previous[action] - oracle.previous[info][action]) > TOL ||
-                    fabs(average[action] - oracle.average[info][action]) > TOL)
+                if (!matches_oracle(regret[action], oracle.regret[info][action]) ||
+                    !matches_oracle(prediction[action], oracle.prediction[info][action]) ||
+                    !matches_oracle(previous[action], oracle.previous[info][action]) ||
+                    !matches_oracle(average[action], oracle.average[info][action]))
                 {
                     fprintf(stderr,
                         "%s Kuhn t=%u info=%d action=%d mismatch: regret %.12g/%.12g prediction %.12g/%.12g policy %.12g/%.12g average %.12g/%.12g\n",
@@ -681,10 +687,10 @@ static int check_hs_pcfr_plus(double gamma_start, pe_algorithm_preset_t preset)
 
 int main(void)
 {
-    check_pcfr_plus();
-    check_hs_pcfr_plus(15.0, PE_PRESET_HS_PCFR_PLUS_15);
-    check_hs_pcfr_plus(30.0, PE_PRESET_HS_PCFR_PLUS_30);
-    check_pdcfr_plus();
+    failures += check_pcfr_plus();
+    failures += check_hs_pcfr_plus(15.0, PE_PRESET_HS_PCFR_PLUS_15);
+    failures += check_hs_pcfr_plus(30.0, PE_PRESET_HS_PCFR_PLUS_30);
+    failures += check_pdcfr_plus();
     if (failures != 0) return 1;
     puts("test_predictive_kuhn_oracle: PCFR+, HS-PCFR+ and PDCFR+ match independent scalar Kuhn trajectories at iterations 1-4");
     return 0;
