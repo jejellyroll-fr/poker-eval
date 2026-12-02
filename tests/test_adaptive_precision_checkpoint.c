@@ -44,6 +44,7 @@ int main(void)
     pe_persist_source_t source = {0};
     pe_storage_t *before = NULL;
     void *restored = NULL;
+    void *f64_restored = NULL;
     pe_infoset_id_t before_id;
     pe_infoset_id_t restored_id;
     pe_adaptive_precision_block_t block;
@@ -51,6 +52,7 @@ int main(void)
     pe_adaptive_precision_block_t expected;
     double values_f32[] = {1.25, -2.5, 0.125, 3.0};
     double values_f16[] = {0.5, -1.0, 1.5, -2.0};
+    double checkpoint_values_f32[4];
     double scale = 0.5;
     double got_scale = 0.0;
     double expected_scale = 0.0;
@@ -93,6 +95,9 @@ int main(void)
     CHECK(storage_ops->values(before, before_id, PE_VALUES_REGRET, NULL) != NULL &&
               storage_ops->values(before, before_id, PE_VALUES_AVERAGE, NULL) != NULL,
           "could not materialize adaptive staging spans");
+    CHECK(storage_ops->adaptive_snapshot(before, before_id, PE_VALUES_REGRET,
+              checkpoint_values_f32, 4u, &block, &scale, &byte) == 0,
+          "could not snapshot expected F32 checkpoint values");
 
     target.path = path;
     target.game_hash = 0x355u;
@@ -204,6 +209,29 @@ int main(void)
         }
     }
 
+    {
+        pe_solver_config_t f64_config = config;
+        pe_infoset_id_t f64_id;
+        const double *f64_regret;
+        f64_config.execution.precision = PE_PREC_F64;
+        CHECK(storage_ops->create_configured(&f64_restored, 1u, PE_PREC_F64,
+                  f64_config.execution.precision_error_budget) == 0,
+              "could not create F64 resume adapter");
+        if (f64_restored)
+        {
+            CHECK(persist->load(NULL, &source, &f64_config, storage_ops,
+                      f64_restored, &iteration) == 0 && iteration == 17u,
+                  "adaptive v5 checkpoint could not resume at F64 precision");
+            f64_id = storage_ops->find(f64_restored, 0x355u);
+            f64_regret = f64_id == PE_INFOSET_ID_INVALID ? NULL :
+                storage_ops->values_const(f64_restored, f64_id,
+                                          PE_VALUES_REGRET, NULL);
+            CHECK(f64_regret && memcmp(f64_regret, checkpoint_values_f32,
+                                       sizeof(checkpoint_values_f32)) == 0,
+                  "F64 resume changed decoded adaptive values");
+        }
+    }
+
     /* A corrupted footer/checksum must fail before applying any loaded state. */
     file = fopen(path, "r+b");
     CHECK(file != NULL, "could not open checkpoint for corruption check");
@@ -221,6 +249,8 @@ int main(void)
     }
 
 done:
+    if (f64_restored)
+        storage_ops->destroy(f64_restored);
     if (restored)
         storage_ops->destroy(restored);
     pe_storage_destroy(before);

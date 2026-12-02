@@ -637,7 +637,11 @@ static int checkpoint_save_version(void *self,
         }
         if (version >= 5u)
         {
-            uint8_t adaptive_mask = 0u;
+            uint8_t adaptive_mask =
+                config->execution.precision == PE_PREC_ADAPTIVE
+                    ? array_mask : 0u;
+            if (write_bytes(file, &adaptive_mask, 1u) != 0)
+                goto fail;
             if (config->execution.precision == PE_PREC_ADAPTIVE)
             {
                 for (which = 0u; which < PE_VALUES_COUNT; ++which)
@@ -649,7 +653,6 @@ static int checkpoint_save_version(void *self,
                         !isfinite(adaptive_scales[which]) ||
                         !(adaptive_scales[which] > 0.0))
                         goto fail;
-                    adaptive_mask |= (uint8_t)(1u << which);
                     if (write_u32(file, (uint32_t)adaptive[which].precision) != 0 ||
                         write_double(file, adaptive[which].absolute_error_budget) != 0 ||
                         write_double(file, adaptive[which].accumulated_error_bound) != 0 ||
@@ -661,10 +664,6 @@ static int checkpoint_save_version(void *self,
                         goto fail;
                 }
             }
-            if (write_bytes(file, &adaptive_mask, 1u) != 0 ||
-                adaptive_mask != (config->execution.precision == PE_PREC_ADAPTIVE
-                                      ? array_mask : 0u))
-                goto fail;
         }
         for (which = 0u; which < PE_VALUES_COUNT; ++which)
         {
@@ -813,40 +812,39 @@ static int checkpoint_load(void *self, const pe_persist_source_t *source,
         if (version >= 5u)
         {
             uint8_t adaptive_mask = 0u;
+            if (read_bytes(file, &adaptive_mask, 1u) != 0 ||
+                (adaptive_mask & (uint8_t)~array_mask) != 0u)
+                goto fail;
+            for (which = 0u; which < PE_VALUES_COUNT; ++which)
+            {
+                uint32_t precision;
+                pe_adaptive_precision_block_t *block =
+                    &entries[i].adaptive[which];
+                if ((adaptive_mask & (uint8_t)(1u << which)) == 0u)
+                    continue;
+                if (read_u32(file, &precision) != 0 ||
+                    precision >= PE_PREC_COUNT ||
+                    read_double(file, &block->absolute_error_budget) != 0 ||
+                    read_double(file, &block->accumulated_error_bound) != 0 ||
+                    read_u64(file, &block->updates) != 0 ||
+                    read_u64(file, &block->promotions) != 0 ||
+                    read_u64(file, &block->demotions) != 0 ||
+                    read_double(file, &entries[i].fixed16_scale[which]) != 0 ||
+                    read_bytes(file, &entries[i].staging_dirty[which], 1u) != 0 ||
+                    entries[i].staging_dirty[which] > 1u)
+                    goto fail;
+                block->precision = (pe_precision_mode_t)precision;
+                if (pe_adaptive_precision_block_validate(block) != 0 ||
+                    !isfinite(entries[i].fixed16_scale[which]) ||
+                    !(entries[i].fixed16_scale[which] > 0.0))
+                    goto fail;
+            }
             if (config->execution.precision == PE_PREC_ADAPTIVE)
             {
-                for (which = 0u; which < PE_VALUES_COUNT; ++which)
-                {
-                    uint32_t precision;
-                    pe_adaptive_precision_block_t *block =
-                        &entries[i].adaptive[which];
-                    if ((array_mask & (uint8_t)(1u << which)) == 0u)
-                        continue;
-                    if (read_u32(file, &precision) != 0 ||
-                        precision >= PE_PREC_COUNT ||
-                        read_double(file, &block->absolute_error_budget) != 0 ||
-                        read_double(file, &block->accumulated_error_bound) != 0 ||
-                        read_u64(file, &block->updates) != 0 ||
-                        read_u64(file, &block->promotions) != 0 ||
-                        read_u64(file, &block->demotions) != 0 ||
-                        read_double(file, &entries[i].fixed16_scale[which]) != 0 ||
-                        read_bytes(file, &entries[i].staging_dirty[which], 1u) != 0 ||
-                        entries[i].staging_dirty[which] > 1u)
-                        goto fail;
-                    block->precision = (pe_precision_mode_t)precision;
-                    if (pe_adaptive_precision_block_validate(block) != 0 ||
-                        !isfinite(entries[i].fixed16_scale[which]) ||
-                        !(entries[i].fixed16_scale[which] > 0.0))
-                        goto fail;
-                    adaptive_mask |= (uint8_t)(1u << which);
-                }
+                if (adaptive_mask != array_mask)
+                    goto fail;
             }
-            if (read_bytes(file, &entries[i].adaptive_present, 1u) != 0 ||
-                entries[i].adaptive_present !=
-                    (config->execution.precision == PE_PREC_ADAPTIVE
-                         ? array_mask : 0u) ||
-                entries[i].adaptive_present != adaptive_mask)
-                goto fail;
+            entries[i].adaptive_present = adaptive_mask;
         }
     }
     if (version >= 3u)
