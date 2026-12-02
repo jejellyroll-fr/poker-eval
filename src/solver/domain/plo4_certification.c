@@ -1079,9 +1079,9 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
          * they are not CFR iterates and would contaminate the reach-density
          * trace. Run only the declared CFR iteration budget, then measure the
          * completed average policy separately through the exact operator. */
-        if (cfg.max_iterations == 0u || cfg.target_exploitability_mbb != 0.0 ||
-            cfg.target_nash_conv_mbb != 0.0 ||
-            cfg.target_max_br_gap_mbb != 0.0)
+        if (cfg.max_iterations == 0u || cfg.target_exploitability_mbb > 0.0 ||
+            cfg.target_nash_conv_mbb > 0.0 ||
+            cfg.target_max_br_gap_mbb > 0.0)
             return PE_SOLVER_ERR_INVALID_CONFIG;
         cfg.exploitability_interval = 0u;
     }
