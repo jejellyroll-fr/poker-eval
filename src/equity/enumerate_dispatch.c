@@ -114,6 +114,14 @@ int enumExhaustive_dispatch(enum_game_t game,
     return enumExhaustive(game, pockets, board, dead, npockets, nboard, orderflag, result);
   }
 
+  /* The generic EEDC adapters use the 52-card deck and standard rankings.
+   * Short Deck must keep the classic enumerator's 36-card deck and rules. */
+  if (game == game_sdholdem)
+  {
+    g_last_backend = enum_dispatch_backend_classic;
+    return enumExhaustive(game, pockets, board, dead, npockets, nboard, orderflag, result);
+  }
+
   if (is_omaha_game(game))
   {
     g_last_backend = enum_dispatch_backend_eedc_omaha_opt;

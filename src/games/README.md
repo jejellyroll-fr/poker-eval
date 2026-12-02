@@ -23,3 +23,9 @@ This module contains variant-specific logic for each poker game variant.
 - `rules_short.c` - Short Deck (6+ Hold'em) game rules
 - `rules_std.c` - Standard Hold'em / Stud / Omaha base game rules
 - `triple_draw.c` - Triple Draw rules and evaluation (2-7, A-5)
+
+## Short Deck (6+ Hold'em)
+
+Short Deck uses the 36 cards from Six through Ace. The A-6-7-8-9 sequence is
+the lowest straight; three of a kind beats a straight, and a flush beats a
+full house. These rules are encoded by `ShortDeck_ShortRules_EVAL_N`.

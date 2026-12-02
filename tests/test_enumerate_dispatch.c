@@ -386,13 +386,13 @@ void test_dispatch_holdem8_uses_eedc(void)
 }
 
 /*
- * Test that short deck holdem routes to EEDC backend
+ * Short Deck must keep the classic backend for its 36-card deck and rules.
  */
-void test_dispatch_shortdeck_uses_eedc(void)
+void test_dispatch_shortdeck_uses_classic(void)
 {
     StdDeck_CardMask pockets[2], board, dead;
-    enum_result_t result;
-    int err;
+    enum_result_t result, classic_result;
+    int err, classic_err;
 
     /* Player 1: AcKc */
     StdDeck_CardMask_RESET(pockets[0]);
@@ -413,8 +413,17 @@ void test_dispatch_shortdeck_uses_eedc(void)
     build_dead(&dead, pockets, 2, board);
 
     err = enumExhaustive_dispatch(game_sdholdem, pockets, board, dead, 2, 3, 0, &result);
+    classic_err = enumExhaustive(game_sdholdem, pockets, board, dead, 2, 3, 0,
+                                 &classic_result);
     TEST_ASSERT_EQUAL_INT(0, err);
-    TEST_ASSERT_EQUAL_INT(enum_dispatch_backend_eedc, enum_dispatch_last_backend());
+    TEST_ASSERT_EQUAL_INT(0, classic_err);
+    TEST_ASSERT_EQUAL_INT(enum_dispatch_backend_classic, enum_dispatch_last_backend());
+    TEST_ASSERT_EQUAL_INT(406, result.nsamples); /* C(36 - 7, 2) */
+    TEST_ASSERT_EQUAL_INT(classic_result.nsamples, result.nsamples);
+    TEST_ASSERT_EQUAL_INT(classic_result.nwinhi[0], result.nwinhi[0]);
+    TEST_ASSERT_EQUAL_INT(classic_result.nwinhi[1], result.nwinhi[1]);
+    TEST_ASSERT_EQUAL_INT(classic_result.ntiehi[0], result.ntiehi[0]);
+    TEST_ASSERT_EQUAL_INT(classic_result.ntiehi[1], result.ntiehi[1]);
 }
 
 /*
@@ -773,7 +782,7 @@ int main(void)
     /* Holdem family routing */
     RUN_TEST(test_dispatch_holdem_uses_eedc);
     RUN_TEST(test_dispatch_holdem8_uses_eedc);
-    RUN_TEST(test_dispatch_shortdeck_uses_eedc);
+    RUN_TEST(test_dispatch_shortdeck_uses_classic);
 
     /* Omaha family routing */
     RUN_TEST(test_dispatch_omaha_uses_eedc_omaha_opt);
