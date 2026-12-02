@@ -79,6 +79,48 @@ run. For the predictive variants, the 3 mbb/game median times were close to
 CFR+; this is evidence about time-to-target on these five sampled river spots,
 not a blanket claim that every predictive preset is faster in every regime.
 
+## Scaling results at 512, 1,024 and 2,000 combos
+
+The fixed-horizon scale campaign holds the five river spots, methods, three
+seeds (11, 23, 37), F64 CPU lane, 160-iteration horizon and exact-BR interval
+(10 iterations) constant. Each artifact contains 75 runs. The range is sampled
+at the declared size; exact best response certifies the resulting sampled
+game, not the full PLO4 range.
+
+Median final exploitability (mbb/game), across the 15 spot/seed runs per method:
+
+| Combos per range | CFR+ | PCFR+ | HS-PCFR+15 | HS-PCFR+30 | PDCFR+ |
+|---:|---:|---:|---:|---:|---:|
+| 512 | 73.207 | 7.144 | 8.261 | 8.284 | 6.187 |
+| 1,024 | 77.465 | 6.799 | 7.140 | 6.748 | 5.123 |
+| 2,000 | 81.095 | 6.259 | 6.353 | 5.918 | 4.798 |
+
+PDCFR+ has the lowest median exploitability on each of the five spots at both
+1,024 and 2,000 combos. The 512-combo comparison had a closer contest. These
+are results from three sampled seeds at one fixed horizon; they do not establish
+global algorithm dominance or time-to-target superiority at these larger
+ranges.
+
+Median cost across the same runs:
+
+| Method | Solve ms/iteration (512 / 1,024 / 2,000) | Exact BR seconds (512 / 1,024 / 2,000) | Solver bytes (512 / 1,024 / 2,000) |
+|---|---:|---:|---:|
+| CFR+ | 14.19 / 54.11 / 199.82 | 0.490 / 1.078 / 2.251 | 66,608 / 132,144 / 263,216 |
+| PCFR+ | 22.98 / 86.21 / 324.79 | 0.489 / 1.066 / 2.284 | 132,176 / 263,248 / 525,392 |
+| HS-PCFR+15 | 13.81 / 51.77 / 194.05 | 0.483 / 1.094 / 2.239 | 132,176 / 263,248 / 525,392 |
+| HS-PCFR+30 | 13.85 / 52.91 / 192.34 | 0.487 / 1.106 / 2.188 | 132,176 / 263,248 / 525,392 |
+| PDCFR+ | 23.19 / 88.57 / 314.12 | 0.493 / 1.198 / 2.197 | 132,176 / 263,248 / 525,392 |
+
+The predictive policies use about twice the solver-managed bytes of CFR+ at
+each size. Solve and certification costs grow substantially with range size;
+the benchmark reports those components separately so BR cost is not mistaken
+for solver throughput. Peak RSS is included in each artifact and remains
+machine-specific.
+
+Artifacts: [`512 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_512_fixed.json),
+[`1,024 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_1024_fixed.json),
+and [`2,000 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_2000_fixed.json).
+
 ## Reproduction
 
 Fixed horizon:
