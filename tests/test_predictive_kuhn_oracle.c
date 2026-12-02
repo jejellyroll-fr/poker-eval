@@ -345,6 +345,59 @@ static void oracle_step(oracle_t *o, unsigned t, int discounted,
     }
 }
 
+static void oracle_hs_step(oracle_t *o, unsigned t, double gamma_start,
+                           unsigned schedule_horizon)
+{
+    int i, a;
+    double instant[INFOSETS][ACTIONS] = {{0.0}};
+    double average_reach[INFOSETS] = {0.0};
+    double gamma = gamma_start - 5.0 *
+        (double)(t < schedule_horizon ? t : schedule_horizon) /
+        (double)schedule_horizon;
+    double average_discount = pow((double)t / ((double)t + 1.0), gamma);
+
+    /* HS-PCFR+ uses one simultaneous policy profile for both traversals. */
+    policy_from_state(o, 0, 0.0, t, 0);
+    for (i = 0; i < INFOSETS; ++i)
+    {
+        double action_value[ACTIONS] = {0.0, 0.0};
+        double node_value = 0.0;
+        int phase = i / HANDS;
+        int hand = i % HANDS;
+        int player = (phase == ROOT || phase == CHECK_BET) ? 0 : 1;
+        int d;
+        for (d = 0; d < DEALS; ++d)
+        {
+            int own_hand = player == 0 ? deals[d][0] : deals[d][1];
+            if (own_hand == hand)
+            {
+                double own_reach = 1.0;
+                if (phase == CHECK_BET)
+                    own_reach = o->policy[ROOT * HANDS + hand][0];
+                average_reach[i] += own_reach / DEALS;
+            }
+        }
+        target_values_walk(&chance_root, i, o, 1.0, 1.0, 1.0,
+                           action_value);
+        for (a = 0; a < ACTIONS; ++a)
+            node_value += o->policy[i][a] * action_value[a] *
+                          (player == 0 ? 1.0 : -1.0);
+        for (a = 0; a < ACTIONS; ++a)
+            instant[i][a] = action_value[a] *
+                            (player == 0 ? 1.0 : -1.0) - node_value;
+    }
+    for (i = 0; i < INFOSETS; ++i)
+        for (a = 0; a < ACTIONS; ++a)
+        {
+            o->regret[i][a] += instant[i][a];
+            if (o->regret[i][a] < 0.0) o->regret[i][a] = 0.0;
+            o->prediction[i][a] = -instant[i][a];
+            o->average[i][a] = o->average[i][a] * average_discount +
+                                average_reach[i] * o->policy[i][a];
+            o->previous[i][a] = o->policy[i][a];
+        }
+}
+
 static int check_pcfr_plus(void)
 {
     unsigned horizon;
@@ -534,11 +587,105 @@ static int check_pdcfr_plus(void)
     return 0;
 }
 
+static int check_hs_pcfr_plus(double gamma_start, pe_algorithm_preset_t preset)
+{
+    unsigned horizon;
+    char name[32];
+    (void)snprintf(name, sizeof(name), "HS-PCFR+(%.0f)", gamma_start);
+    for (horizon = 1u; horizon <= ITERATIONS; ++horizon)
+    {
+        oracle_t oracle;
+        pe_solver_config_t config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_solver_t *solver;
+        const pe_storage_t *storage;
+        unsigned t;
+        int info, action;
+        memset(&oracle, 0, sizeof(oracle));
+        for (info = 0; info < INFOSETS; ++info)
+            for (action = 0; action < ACTIONS; ++action)
+                oracle.previous[info][action] = 0.5;
+        memset(&game, 0, sizeof(game));
+        game.root = &chance_root;
+        game.user = &game;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_chance = is_chance;
+        game.chance_outcome_count = chance_count;
+        game.chance_outcome_weight = chance_weight;
+        game.apply_chance = apply_chance;
+        game.is_terminal = is_terminal;
+        game.acting_player = acting_player;
+        game.action_count = action_count;
+        game.infoset_key = infoset_key;
+        game.apply_action = apply_action;
+        game.terminal_values = terminal_values;
+        config.algorithm.preset = preset;
+        config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        config.algorithm.pcfr_schedule_horizon = ITERATIONS;
+        config.max_iterations = horizon;
+        config.problem.expected_infosets = INFOSETS;
+        config.problem.expected_actions = ACTIONS;
+        config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+        solver = pe_solver_create(&config, &deps);
+        if (!solver)
+        {
+            fprintf(stderr, "%s Kuhn solver creation failed\n", name);
+            return 1;
+        }
+        if (pe_solver_run(solver) != PE_SOLVER_OK)
+        {
+            fprintf(stderr, "%s Kuhn solve failed at horizon %u\n", name, horizon);
+            pe_solver_destroy(solver);
+            return 1;
+        }
+        for (t = 1u; t <= horizon; ++t)
+            oracle_hs_step(&oracle, t, gamma_start, ITERATIONS);
+        storage = (const pe_storage_t *)pe_solver_get_storage_instance(solver);
+        for (info = 0; info < INFOSETS; ++info)
+        {
+            uint64_t key = (uint64_t)(info + 1);
+            pe_infoset_id_t id = pe_storage_find(storage, key);
+            const double *regret = pe_storage_values_const(storage, id, PE_VALUES_REGRET);
+            const double *prediction = pe_storage_values_const(storage, id, PE_VALUES_PREDICTION);
+            const double *previous = pe_storage_values_const(storage, id, PE_VALUES_CURRENT);
+            const double *average = pe_storage_values_const(storage, id, PE_VALUES_AVERAGE);
+            if (id == PE_INFOSET_ID_INVALID || !regret || !prediction || !previous || !average)
+            {
+                fprintf(stderr, "%s Kuhn infoset %d missing persisted state\n", name, info);
+                ++failures;
+                continue;
+            }
+            for (action = 0; action < ACTIONS; ++action)
+                if (fabs(regret[action] - oracle.regret[info][action]) > TOL ||
+                    fabs(prediction[action] - oracle.prediction[info][action]) > TOL ||
+                    fabs(previous[action] - oracle.previous[info][action]) > TOL ||
+                    fabs(average[action] - oracle.average[info][action]) > TOL)
+                {
+                    fprintf(stderr,
+                        "%s Kuhn t=%u info=%d action=%d mismatch: regret %.12g/%.12g prediction %.12g/%.12g policy %.12g/%.12g average %.12g/%.12g\n",
+                        name, horizon, info, action,
+                        regret[action], oracle.regret[info][action],
+                        prediction[action], oracle.prediction[info][action],
+                        previous[action], oracle.previous[info][action],
+                        average[action], oracle.average[info][action]);
+                    ++failures;
+                }
+        }
+        pe_solver_destroy(solver);
+    }
+    return 0;
+}
+
 int main(void)
 {
     check_pcfr_plus();
+    check_hs_pcfr_plus(15.0, PE_PRESET_HS_PCFR_PLUS_15);
+    check_hs_pcfr_plus(30.0, PE_PRESET_HS_PCFR_PLUS_30);
     check_pdcfr_plus();
     if (failures != 0) return 1;
-    puts("test_predictive_kuhn_oracle: PCFR+ and PDCFR+ match independent scalar Kuhn trajectories at iterations 1-4");
+    puts("test_predictive_kuhn_oracle: PCFR+, HS-PCFR+ and PDCFR+ match independent scalar Kuhn trajectories at iterations 1-4");
     return 0;
 }

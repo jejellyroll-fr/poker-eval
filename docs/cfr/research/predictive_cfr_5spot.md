@@ -110,8 +110,9 @@ and [`plo4_predictive_5spot_time_to_target.json`](plo4_predictive_5spot_time_to_
 
 These runs provide five-spot equal-iteration and equal-quality time-to-target
 evidence. The result is deliberately bounded to the declared small sampled
-river trees. The test-only Kuhn oracle now compares PCFR+ and PDCFR+ regret,
-prediction, policy and average trajectories at horizons 1–4. This still does
-not complete #339/#340: Leduc and synthetic-infoset comparisons, broader
-benchmark acceptance, and interrupted/resumed checkpoint evidence remain
-required. The issue statuses should stay open until those criteria are met.
+river trees. The test-only Kuhn oracle now compares PCFR+, HS-PCFR+(15/30),
+and PDCFR+ regret, prediction, policy and average trajectories at horizons
+1–4. This still does not complete #339/#340: Leduc and synthetic-infoset
+comparisons, broader benchmark acceptance, and interrupted/resumed checkpoint
+evidence remain required. The issue statuses should stay open until those
+criteria are met.

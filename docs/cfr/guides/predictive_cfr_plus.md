@@ -36,20 +36,22 @@ gamma_30(t) = 30 - 5 * min(t, n) / n
 ```
 
 HS-PCFR+ uses the paper's simultaneous-update convention and applies its
-scheduled discount recursively to the running average, then adds the current
-strategy contribution. The preset reports both schedule and horizon in the
-execution plan. The default horizon is 1000; HS presets reject a zero horizon.
+scheduled discount recursively to the running average with weight
+`(t / (t + 1))^gamma(t)`, then adds the current strategy contribution. The
+preset reports both schedule and horizon in the execution plan. The default
+horizon is 1000; HS presets reject a zero horizon.
 The base PCFR+ preset remains the distinct alternating-update algorithm with
 quadratic `t²` weights.
 
 The two-iteration production API fixture in
 `tests/test_pe_solver_api.c::test_pe_solver_api` checks PCFR+'s predicted loss
 vector, next policy, clipped cumulative regrets and quadratic average against
-a hand-computed two-action game. `tests/test_predictive_kuhn_oracle.c` adds an
-independent game-level Kuhn comparison of regret, prediction, policy and
-average vectors at horizons 1–4. Leduc and synthetic-infoset differential
-coverage, plus the remaining matched PLO4 acceptance campaign, are still
-follow-up work. No broader performance or convergence claim is made here.
+a hand-computed two-action game. `tests/test_predictive_kuhn_oracle.c` adds
+independent game-level Kuhn comparisons of regret, prediction, policy and
+average vectors for PCFR+ and both HS-PCFR+ schedules at horizons 1–4. Leduc
+and synthetic-infoset differential coverage, plus the remaining matched PLO4
+acceptance campaign, are still follow-up work. No broader performance or
+convergence claim is made here.
 
 The same API fixture checks both HS-PCFR+ schedules at horizon two. The
 assertions pin the shared predictive regret trajectory and each schedule's
