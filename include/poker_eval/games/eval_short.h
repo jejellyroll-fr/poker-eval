@@ -62,9 +62,40 @@ ShortDeck_ShortRules_EVAL_N(ShortDeck_CardMask cards, int n_cards)
     break;
 
   case StdRules_HandType_STFLUSH:
-  case StdRules_HandType_STRAIGHT:
     return ShortHandTypeMap[stdHandType] + stdCards;
     break;
+
+  case StdRules_HandType_STRAIGHT:
+  {
+    /* Hold'em ranks a straight above trips, but Short Deck does the reverse.
+     * The standard evaluator therefore hides a made trips hand whenever the
+     * seven cards also contain a straight. Rebuild the trips value directly
+     * from the rank masks before returning the straight. */
+    uint32 trips_rank = 0;
+    uint32 kicker_high = 0;
+    uint32 kicker_low = 0;
+    for (uint32 rank = ShortDeck_Rank_FIRST; rank <= ShortDeck_Rank_LAST; ++rank)
+    {
+      uint32 rank_bit = 1u << rank;
+      int rank_count = ((SC & rank_bit) != 0) + ((SD & rank_bit) != 0) +
+                       ((SH & rank_bit) != 0) + ((SS & rank_bit) != 0);
+      if (rank_count >= 3)
+        trips_rank = rank;
+      else if (rank_count > 0)
+      {
+        kicker_low = kicker_high;
+        kicker_high = rank;
+      }
+    }
+
+    if (trips_rank != 0)
+      return HandVal_HANDTYPE_VALUE(ShortRules_HandType_TRIPS) +
+             HandVal_TOP_CARD_VALUE(trips_rank) +
+             HandVal_SECOND_CARD_VALUE(kicker_high) +
+             HandVal_THIRD_CARD_VALUE(kicker_low);
+
+    return ShortHandTypeMap[stdHandType] + stdCards;
+  }
 
   case StdRules_HandType_FULLHOUSE:
     if (n_ranks >= 5)
@@ -102,6 +133,10 @@ ShortDeck_ShortRules_EVAL_N(ShortDeck_CardMask cards, int n_cards)
     break;
 
   case StdRules_HandType_TRIPS:
+    /* Trips outrank a Short Deck wheel. Do not upgrade this category to a
+     * straight merely because A-6-7-8-9 is also present. */
+    return ShortHandTypeMap[stdHandType] + stdCards;
+
   case StdRules_HandType_TWOPAIR:
   case StdRules_HandType_ONEPAIR:
   case StdRules_HandType_NOPAIR:
