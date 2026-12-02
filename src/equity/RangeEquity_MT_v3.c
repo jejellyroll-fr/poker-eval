@@ -1,6 +1,6 @@
 /*
  * RangeEquity_MT_v3.c - Phase 2 optimizations: Lazy matchup generation
- * 
+ *
  * This version implements:
  * - Lazy generation of matchups to reduce memory usage
  * - Better cache locality
@@ -17,10 +17,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include "poker_eval/utils/omp_compat.h"
-
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
 
 // Structure for lazy matchup generation
 typedef struct {
@@ -55,7 +51,7 @@ static void range_mt3_log_combo_stats(int player_idx, const range_combo_buffer_t
 {
     if (!range_mt3_combo_stats_enabled() || !buffer)
         return;
-    TRACE_RE("RangeMTv3 combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMTv3 combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
              player_idx,
              buffer->stats.total_combos,
              buffer->stats.playable_combos,
@@ -74,7 +70,7 @@ static MatchupGenerator* create_matchup_generator(
 ) {
     MatchupGenerator *gen = malloc(sizeof(MatchupGenerator));
     if (!gen) return NULL;
-    
+
     gen->ranges = player_ranges;
     gen->combo_buffers = combo_buffers;
     gen->use_prefilter = use_prefilter;
@@ -84,9 +80,9 @@ static MatchupGenerator* create_matchup_generator(
         free(gen);
         return NULL;
     }
-    
+
     StdDeck_CardMask_OR(gen->board_plus_dead, board, dead_cards);
-    
+
     // Calculate total combinations
     gen->total_combinations = 1;
     for (int i = 0; i < num_players; i++) {
@@ -98,10 +94,10 @@ static MatchupGenerator* create_matchup_generator(
         }
         gen->total_combinations *= count;
     }
-    
+
     gen->current_combination = 0;
     omp_init_lock(&gen->lock);
-    
+
     return gen;
 }
 
@@ -115,16 +111,16 @@ static int get_next_valid_matchup(
     if (weight_out)
         *weight_out = 0.0;
     int found = 0;
-    
+
     omp_set_lock(&gen->lock);
     if (combo_out)
         *combo_out = gen->current_combination;
-    
+
     while (gen->current_combination < gen->total_combinations && !found) {
         // Build current matchup
         int valid = 1;
         double matchup_weight = 1.0;
-        
+
         for (int p = 0; p < gen->num_players; p++) {
             hands[p] = range_combo_active_hand(gen->use_prefilter, gen->combo_buffers, gen->ranges, p, gen->indices[p]);
             double weight = range_combo_active_weight(gen->use_prefilter, gen->combo_buffers, gen->ranges, p, gen->indices[p]);
@@ -133,14 +129,14 @@ static int get_next_valid_matchup(
                 break;
             }
             matchup_weight *= weight;
-            
+
             // Check if hand conflicts with board/dead
             if (!gen->use_prefilter && StdDeck_CardMask_ANY_SET(hands[p], gen->board_plus_dead)) {
                 valid = 0;
                 break;
             }
         }
-        
+
         // Check for inter-hand conflicts if valid so far
         if (valid) {
             for (int i = 0; i < gen->num_players - 1; i++) {
@@ -153,13 +149,13 @@ static int get_next_valid_matchup(
                 if (!valid) break;
             }
         }
-        
+
         if (valid) {
             found = 1;
             if (weight_out)
                 *weight_out = matchup_weight;
         }
-        
+
         // Increment indices
         gen->current_combination++;
         int carry = 1;
@@ -173,9 +169,9 @@ static int get_next_valid_matchup(
             }
         }
     }
-    
+
     omp_unset_lock(&gen->lock);
-    
+
     return found;
 }
 
@@ -203,12 +199,12 @@ static void process_matchup_batch(
 ) {
     StdDeck_CardMask hands[ENUM_MAXPLAYERS];
     enum_result_t matchup_result;
-    
+
     // Pre-allocate result structure
     if (enumResultAlloc(&matchup_result, num_players, enum_ordering_mode_hi) != 0) {
         return;
     }
-    
+
     for (int b = 0; b < batch_size; b++) {
         double weight = 0.0;
         int combo = 0;
@@ -222,10 +218,10 @@ static void process_matchup_batch(
          * fixed stream derived from the base seed, so sampling results do
          * not depend on which thread picks the matchup up. */
         pe_rng_seed_current(pe_rng_derive(pe_rng_base_seed(), (uint64_t)combo));
-        
+
         // Clear previous results
         enumResultClear(&matchup_result);
-        
+
         StdDeck_CardMask effective_dead_cards;
         StdDeck_CardMask_RESET(effective_dead_cards);
         StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, dead_cards_initial);
@@ -233,10 +229,10 @@ static void process_matchup_batch(
             StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, hands[p]);
         }
         StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, board);
-        
+
         int num_cards_on_board = StdDeck_numCards(board);
         int ret_eval;
-        
+
         if (use_montecarlo) {
             ret_eval = enumSample(game, hands, board, effective_dead_cards,
                                 num_players, num_cards_on_board, iterations_if_montecarlo,
@@ -246,13 +242,13 @@ static void process_matchup_batch(
                                                num_players, num_cards_on_board, orderflag,
                                                &matchup_result);
         }
-        
+
         if (ret_eval == 0) {
             weightedAggregationAccumulate(&local_results->agg, &matchup_result, weight, num_players);
             local_results->valid_matchups++;
         }
     }
-    
+
     enumResultFree(&matchup_result);
 }
 
@@ -272,25 +268,25 @@ int CalculateEquityForRanges_MT_v3(
 ) {
     // Validate inputs
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
-        TRACE_RE("Error: Invalid number of players: %d\n", num_players);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
     }
     if (!aggregated_results) {
-        TRACE_RE("Error: aggregated_results pointer is NULL.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: aggregated_results pointer is NULL.\n");
         return -1;
     }
-    
+
     // Validate ranges
     for (int i = 0; i < num_players; i++) {
         if (player_ranges[i].count <= 0 || !player_ranges[i].hand_masks) {
-            TRACE_RE("Error: Player %d has an empty or invalid range.\n", i);
+            if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has an empty or invalid range.\n", i);
             enumResultClear(aggregated_results);
             aggregated_results->nplayers = num_players;
             aggregated_results->game = game;
             return 0;
         }
     }
-    
+
     // Clear aggregated results
     enumResultClear(aggregated_results);
     aggregated_results->game = game;
@@ -306,7 +302,7 @@ int CalculateEquityForRanges_MT_v3(
     {
         if (range_combo_build_buffers(combo_buffers, player_ranges, num_players, board, dead_cards_initial) != 0)
         {
-            TRACE_RE("RangeMTv3: failed to build combo buffers\n");
+            if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMTv3: failed to build combo buffers\n");
             return -1;
         }
         for (int i = 0; i < num_players; ++i)
@@ -318,31 +314,31 @@ int CalculateEquityForRanges_MT_v3(
         player_ranges, combo_buffers, use_prefilter, num_players, board, dead_cards_initial
     );
     if (!gen) {
-        TRACE_RE("Error: Failed to create matchup generator\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Failed to create matchup generator\n");
         return -1;
     }
-    
-    TRACE_RE("Info: Processing up to %d combinations lazily.\n", gen->total_combinations);
-    
+
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Processing up to %d combinations lazily.\n", gen->total_combinations);
+
     // Set number of threads
     if (num_threads <= 0) {
         num_threads = omp_get_max_threads();
     }
     omp_set_num_threads(num_threads);
-    
+
     // Allocate thread-local results
     ThreadLocalResults *thread_results = calloc(num_threads, sizeof(ThreadLocalResults));
     if (!thread_results) {
         destroy_matchup_generator(gen);
         return -1;
     }
-    
+
     // Initialize thread-local results
     for (int t = 0; t < num_threads; t++) {
         weightedAggregationInit(&thread_results[t].agg, num_players);
         thread_results[t].valid_matchups = 0;
     }
-    
+
     // Determine batch size based on total combinations and threads
     int batch_size = 100; // Default batch size
     if (gen->total_combinations > 10000) {
@@ -350,26 +346,26 @@ int CalculateEquityForRanges_MT_v3(
         if (batch_size < 10) batch_size = 10;
         if (batch_size > 1000) batch_size = 1000;
     }
-    
+
     // Parallel processing with lazy generation
     #pragma omp parallel
     {
         int thread_id = omp_get_thread_num();
         ThreadLocalResults *local_results = &thread_results[thread_id];
-        
+
         // Each thread processes batches until no more matchups
         while (1) {
             int start_comb;
-            
+
             #pragma omp critical
             {
                 start_comb = gen->current_combination;
             }
-            
+
             if (start_comb >= gen->total_combinations) {
                 break;
             }
-            
+
             process_matchup_batch(
                 gen, game, board, dead_cards_initial, num_players,
                 use_montecarlo, iterations_if_montecarlo, orderflag,
@@ -377,7 +373,7 @@ int CalculateEquityForRanges_MT_v3(
             );
         }
     }
-    
+
     // Aggregate results from all threads
     unsigned int total_valid_matchups = 0;
     WeightedAggregation combined_agg;
@@ -387,24 +383,24 @@ int CalculateEquityForRanges_MT_v3(
         weightedAggregationMerge(&combined_agg, &local_results->agg, num_players);
         total_valid_matchups += local_results->valid_matchups;
     }
-    
+
     aggregated_results->nsamples = total_valid_matchups;
     unsigned int target_samples = weightedAggregationFinalize(&combined_agg, aggregated_results, num_players);
     if (combined_agg.total_weight > 0.0) {
-        TRACE_RE("Info: Evaluated %u valid matchups using %d threads (v3 lazy, total matchup weight %.3f, weighted samples %.3f).\n", 
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Evaluated %u valid matchups using %d threads (v3 lazy, total matchup weight %.3f, weighted samples %.3f).\n",
                  total_valid_matchups, num_threads, combined_agg.total_weight, combined_agg.total_weighted_samples);
     } else {
-        TRACE_RE("Warning: No weight accumulated across evaluated matchups (v3 lazy).\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No weight accumulated across evaluated matchups (v3 lazy).\n");
     }
     if (target_samples > 0) {
         aggregated_results->sampleType = use_montecarlo ? ENUM_SAMPLE : ENUM_EXHAUSTIVE;
     }
-    
+
     // Cleanup
     free(thread_results);
     destroy_matchup_generator(gen);
     if (use_prefilter)
         range_combo_free_buffers(combo_buffers, num_players);
-    
+
     return total_valid_matchups;
 }
