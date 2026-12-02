@@ -99,6 +99,13 @@ four seeds; CFR+-chance and VAD-CFR are explicitly unavailable on K9. CFR,
 CFR-vector and ECFR are also listed as an identical-output group, so the pilot
 does not claim that their measured policies differ on this spot.
 
+The [K9 1,000-iteration campaign](plo4_cross_algorithm_k9_1000.json) extends
+that fixed-horizon comparison to exact best-response checkpoints every 100
+iterations with the same four seeds and 64 sampled combos. Thirteen methods
+completed all seeds; CFR+-chance and VAD-CFR are explicitly unavailable on this
+spot. It reports paired-seed confidence intervals and resource measurements,
+but it remains one river spot and is not a general convergence certificate.
+
 The outcome-sampling lane now also has a seeded one-step expectation check with
 an asymmetric target policy. It compares the estimated regrets with direct
 counterfactual values and catches the previous action-indexed baseline error;
