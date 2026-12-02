@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "weighted_holdem_river_all_in_br_v1",
+  "issue": 345,
+  "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+  "status": "targeted_weighted_reference_passed",
+  "game": {
+    "variant": "NLHE",
+    "street": "river",
+    "board": ["Ac", "Kd", "Qh", "7s", "2c"],
+    "card_encoding": "rank+suit strings; rank 2..A, suits c/d/h/s",
+    "players": 2,
+    "private_combos_per_player": 2,
+    "ranges": [
+      [
+        {"hole_cards": ["Jc", "Tc"], "weight": 3.0},
+        {"hole_cards": ["9d", "9h"], "weight": 1.0}
+      ],
+      [
+        {"hole_cards": ["Ad", "Ah"], "weight": 1.0},
+        {"hole_cards": ["9d", "4c"], "weight": 3.0}
+      ]
+    ],
+    "chance": "fixed river board; enumerate compatible private deals only",
+    "action_tree": "player 0 faces an all-in and chooses fold or call",
+    "actions": ["fold", "call"],
+    "payoffs_player_0_bb": {
+      "fold": -0.5,
+      "call_by_combo_vs_opponent_combo": [[1.0, 1.0], [-1.0, 0.0]],
+      "blocked_combo_pair": [1, 1]
+    },
+    "player_1_payoff": "negative player 0 payoff",
+    "pot_units": "big blinds",
+    "rake": 0.0,
+    "seed": null
+  },
+  "reference": {
+    "kind": "exhaustive weighted compatible-deal enumeration",
+    "provenance": "manual rank comparison for all three legal river matchups; the fourth pair shares 9d and is excluded",
+    "legal_joint_range_mass": 13.0,
+    "solver_api_normalization": "multiply raw vector API values by 2/13: 2 is the number of player-zero combo slots and 13 is legal joint range mass",
+    "policy": "player 0 calls with both combos",
+    "policy_value_player_0_bb": 0.8461538461538461,
+    "best_response_value_player_0_bb": 0.8846153846153846,
+    "deviation_gain_player_0_bb": 0.03846153846153846,
+    "deviation_gain_player_1_bb": 0.0,
+    "nashconv_bb": 0.03846153846153846
+  },
+  "metamorphic_checks": [
+    {
+      "transformation": "rotate every suit label by one in the same cyclic order",
+      "invariant": "legal deals, policy value, best-response value, and NashConv",
+      "test": "same weighted fixture under a bijective suit relabeling"
+    }
+  ],
+  "coverage_limits": [
+    "one-player all-in response subgame, not a full betting tree",
+    "NLHE only; weighted PLO solver fixtures remain pending",
+    "best-response fixture, not a convergence claim"
+  ]
+}
