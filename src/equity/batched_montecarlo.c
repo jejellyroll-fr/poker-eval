@@ -553,6 +553,7 @@ static void evaluateBatchOmahaSIMD(enum_game_t game, StdDeck_CardMask pockets[],
                                    StdDeck_CardMask board, BoardBatch *batch,
                                    BatchEvalResults *results)
 {
+    int has_low = omaha_game_has_low(game);
     simd_capability_t cap = simd_detect_capability();
     if (cap == SIMD_NONE)
     {
@@ -658,11 +659,13 @@ static void evaluateBatchOmahaSIMD(enum_game_t game, StdDeck_CardMask pockets[],
             LowHandVal best_lo = LowHandVal_NOTHING;
             /* Simple heuristic: if board has < 3 low cards, no low possible */
             int low_cards_on_board = 0;
-            for (int i=0; i<n_b_cards; ++i) {
-                if (StdDeck_RANK(b_cards[i]) <= StdDeck_Rank_8) low_cards_on_board++;
+            if (has_low) {
+                for (int i=0; i<n_b_cards; ++i) {
+                    if (StdDeck_RANK(b_cards[i]) <= StdDeck_Rank_8) low_cards_on_board++;
+                }
             }
 
-            if (low_cards_on_board >= 3) {
+            if (has_low && low_cards_on_board >= 3) {
                 LowHandVal lvals[150];
                 simd_eval_low8_multiple_hands(hands, total_combos, lvals);
                 for (int i=0; i<total_combos; ++i) {
@@ -747,11 +750,17 @@ void evaluateBatchHoldem8(enum_game_t game, StdDeck_CardMask pockets[], int npoc
 }
 
 /* Evaluate a batch of boards for Omaha */
+static int omaha_game_has_low(enum_game_t game)
+{
+    return game == game_omaha8 || game == game_omaha85 || game == game_omaha86;
+}
+
 void evaluateBatchOmaha(enum_game_t game, StdDeck_CardMask pockets[], int npockets,
                         StdDeck_CardMask board, BoardBatch *batch,
                         BatchEvalResults *results)
 {
     int i, p;
+    int has_low = omaha_game_has_low(game);
     StdDeck_CardMask empty_dead;
     StdDeck_CardMask_RESET(empty_dead);
 
@@ -775,14 +784,17 @@ void evaluateBatchOmaha(enum_game_t game, StdDeck_CardMask pockets[], int npocke
             else
             {
                 LowHandVal low_val = LowHandVal_NOTHING;
-                int err = StdDeck_OmahaHiLow8_EVAL(pockets[p], finalBoard,
-                                                   &results->hival[p][i], &low_val);
+                int err = has_low
+                    ? StdDeck_OmahaHiLow8_EVAL(pockets[p], finalBoard,
+                                               &results->hival[p][i], &low_val)
+                    : StdDeck_OmahaHi_EVAL(pockets[p], finalBoard,
+                                           &results->hival[p][i]);
                 if (err != 0)
                 {
                     results->hival[p][i] = HandVal_NOTHING;
                     results->loval[p][i] = LowHandVal_NOTHING;
                 }
-                else if (pe_low_qualify5(low_val, LOW_QUALIFIER_8))
+                else if (has_low && pe_low_qualify5(low_val, LOW_QUALIFIER_8))
                 {
                     results->loval[p][i] = low_val;
                 }
