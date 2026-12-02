@@ -56,6 +56,8 @@ typedef struct
     /* Scratch owned by the terminal: both are combo_count doubles. */
     double *shares;
     double *mass;
+    uint64_t terminal_value_batches;
+    uint64_t terminal_value_slots;
     int use_delta_sweep;
     uint64_t delta_access_order;
     plo4_cert_delta_slot_t delta[PE_PLO4_CERT_PLAYERS]
@@ -393,7 +395,7 @@ static int plo4_terminal_values(const pe_betting_state_t *state,
                                : -state->invested[player];
             pe_vec_fill(&out_values[player], value);
         }
-        return 0;
+        goto count_terminal_batch;
     }
     for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
     {
@@ -404,6 +406,15 @@ static int plo4_terminal_values(const pe_betting_state_t *state,
             PE_SOLVER_OK)
             return -1;
     }
+count_terminal_batch:
+    if (ctx->terminal_value_batches == UINT64_MAX ||
+        (uint64_t)ctx->combo_count >
+            (UINT64_MAX - ctx->terminal_value_slots) /
+                PE_PLO4_CERT_PLAYERS)
+        return -1;
+    ++ctx->terminal_value_batches;
+    ctx->terminal_value_slots +=
+        (uint64_t)ctx->combo_count * PE_PLO4_CERT_PLAYERS;
     return 0;
 }
 
@@ -815,12 +826,20 @@ pe_solver_status_t pe_plo4_cert_evaluate_grouped(
     return status;
 }
 
+typedef struct
+{
+    const pe_plo4_cert_observer_t *observer;
+    plo4_cert_ctx_t *ctx;
+} pe_plo4_cert_observer_context_t;
+
 static void pe_plo4_cert_forward_checkpoint(
     uint64_t iteration, double elapsed_seconds, double solve_seconds,
     double br_seconds, const pe_metrics_t *metrics, void *user)
 {
+    pe_plo4_cert_observer_context_t *observer_context =
+        (pe_plo4_cert_observer_context_t *)user;
     const pe_plo4_cert_observer_t *observer =
-        (const pe_plo4_cert_observer_t *)user;
+        observer_context ? observer_context->observer : NULL;
     pe_plo4_cert_checkpoint_t checkpoint;
 
     if (!observer || !observer->on_checkpoint || !metrics)
@@ -830,6 +849,10 @@ static void pe_plo4_cert_forward_checkpoint(
     checkpoint.solve_seconds = solve_seconds;
     checkpoint.br_seconds = br_seconds;
     checkpoint.metrics = *metrics;
+    checkpoint.terminal_value_batches =
+        observer_context->ctx->terminal_value_batches;
+    checkpoint.terminal_value_slots =
+        observer_context->ctx->terminal_value_slots;
     observer->on_checkpoint(&checkpoint, observer->user);
 }
 
@@ -844,7 +867,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     pe_betting_vector_game_t game;
     pe_solver_config_t cfg;
     pe_solver_deps_t deps;
-    pe_plo4_cert_observer_t observer_copy;
+    pe_plo4_cert_observer_context_t observer_context;
     pe_solver_t *solver = NULL;
     pe_progress_t progress = {0};
     pe_metrics_t metrics;
@@ -894,9 +917,10 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     deps.vector_game = &game.vector;
     if (observer && observer->on_checkpoint)
     {
-        observer_copy = *observer;
+        observer_context.observer = observer;
+        observer_context.ctx = &ctx;
         deps.on_measurement = pe_plo4_cert_forward_checkpoint;
-        deps.measurement_user = &observer_copy;
+        deps.measurement_user = &observer_context;
     }
     solver = pe_solver_create(&cfg, &deps);
     if (!solver)
@@ -941,6 +965,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         out_result->exploitability_mbb_per_game <= requested_target;
     out_result->combo_count = ctx.combo_count;
     out_result->joint_mass = joint_mass;
+    out_result->terminal_value_batches = ctx.terminal_value_batches;
+    out_result->terminal_value_slots = ctx.terminal_value_slots;
 
     pe_solver_destroy(solver);
     pe_betting_vector_game_destroy(&game);

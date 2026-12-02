@@ -79,7 +79,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v8"
+SCHEMA = "pe-plo4-time-to-target/v9"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -520,8 +520,36 @@ def run_once(
         raise RuntimeError(
             f"the {spot['id']}/{method['method']} run reported no exploitability"
         )
+    terminal_batches = metrics.get("terminal_value_batches")
+    terminal_slots = metrics.get("terminal_value_slots")
+    if (not isinstance(terminal_batches, int) or terminal_batches <= 0 or
+            not isinstance(terminal_slots, int) or terminal_slots <= 0):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run reported no terminal "
+            "value counts"
+        )
     progress = report.get("progress", {})
     checkpoints = report.get("checkpoints", [])
+    previous_batches = previous_slots = 0
+    combo_count = report.get("combos")
+    for checkpoint in checkpoints:
+        batches = checkpoint.get("terminal_value_batches")
+        slots = checkpoint.get("terminal_value_slots")
+        if (not isinstance(batches, int) or batches < previous_batches or
+                not isinstance(slots, int) or slots < previous_slots or
+                not isinstance(combo_count, int) or
+                slots != batches * 2 * combo_count):
+            raise RuntimeError(
+                f"the {spot['id']}/{method['method']} run reported invalid "
+                "checkpoint terminal value counts"
+            )
+        previous_batches, previous_slots = batches, slots
+    if (previous_batches != terminal_batches or
+            previous_slots != terminal_slots):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run reported terminal "
+            "counts that do not match its last checkpoint"
+        )
     dcfr = method["algorithm"] == "dcfr"
     return {
         "spot": spot["id"],
@@ -549,6 +577,8 @@ def run_once(
         "guarantee": metrics.get("guarantee"),
         "infosets": metrics.get("infosets"),
         "storage_bytes": metrics.get("storage_bytes"),
+        "terminal_value_batches": metrics.get("terminal_value_batches"),
+        "terminal_value_slots": metrics.get("terminal_value_slots"),
         "peak_rss_bytes": report.get("peak_rss_bytes"),
         "timing": report.get("timing", {}),
         "checkpoints": checkpoints,
@@ -881,6 +911,12 @@ def _cost_fields(runs: list[dict[str, Any]]) -> dict[str, Any]:
         "peak_rss_bytes": _stats([run.get("peak_rss_bytes") for run in runs]),
         "solver_storage_bytes": _stats(
             [run.get("storage_bytes") for run in runs]
+        ),
+        "terminal_value_batches": _stats(
+            [run.get("terminal_value_batches") for run in runs]
+        ),
+        "terminal_value_slots": _stats(
+            [run.get("terminal_value_slots") for run in runs]
         ),
         "infosets": _stats([run.get("infosets") for run in runs]),
         "stopping_reasons": sorted(

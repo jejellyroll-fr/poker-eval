@@ -44,6 +44,8 @@ typedef struct
     double gamma;
     double exploitability_raw;
     double br_gap[2];
+    uint64_t terminal_value_batches;
+    uint64_t terminal_value_slots;
 } lane_checkpoint_t;
 
 typedef struct
@@ -106,6 +108,10 @@ static void lane_history_add(const pe_plo4_cert_checkpoint_t *checkpoint,
         checkpoint->metrics.exploitability_raw;
     history->items[history->count].br_gap[0] = checkpoint->metrics.br_gap[0];
     history->items[history->count].br_gap[1] = checkpoint->metrics.br_gap[1];
+    history->items[history->count].terminal_value_batches =
+        checkpoint->terminal_value_batches;
+    history->items[history->count].terminal_value_slots =
+        checkpoint->terminal_value_slots;
     ++history->count;
 }
 
@@ -344,6 +350,8 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 "\"nash_conv\":%.17g,\"exploitability\":%.17g,"
                 "\"exploitability_mbb_per_game\":%.17g,"
                 "\"exploitability_pct_of_pot\":%.17g,"
+                "\"terminal_value_batches\":%llu,"
+                "\"terminal_value_slots\":%llu,"
                 "\"br_gap\":[%.17g,%.17g]}",
                 (unsigned long long)checkpoint->iteration,
                 checkpoint->elapsed_seconds, checkpoint->solve_seconds,
@@ -351,6 +359,8 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 checkpoint->gamma, nash_conv, exploitability,
                 exploitability / big_blind * 1000.0,
                 exploitability / pot * 100.0,
+                (unsigned long long)checkpoint->terminal_value_batches,
+                (unsigned long long)checkpoint->terminal_value_slots,
                 checkpoint->br_gap[0] * scale,
                 checkpoint->br_gap[1] * scale);
     }
@@ -431,7 +441,7 @@ static int write_report(const char *path, const options_t *options,
         last_solve_seconds = history->items[index].solve_seconds;
     }
     fprintf(file,
-            "{\"schema\":\"pe-plo4-lane-a/v2\",\"game\":\"plo4\","
+            "{\"schema\":\"pe-plo4-lane-a/v3\",\"game\":\"plo4\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -448,7 +458,8 @@ static int write_report(const char *path, const options_t *options,
             "\"br_mode\":\"%s\",\"guarantee\":\"%s\","
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
-            "\"infosets\":%llu},"
+            "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
+            "\"terminal_value_slots\":%llu},"
             "\"timing\":{\"elapsed_seconds\":%.17g,"
             "\"solve_seconds\":%.17g,\"br_seconds\":%.17g,"
             "\"checkpoints\":%zu},\"peak_rss_bytes\":%s,"
@@ -476,6 +487,8 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
             (unsigned long long)metrics->storage_memory.total_infosets,
+            (unsigned long long)result->terminal_value_batches,
+            (unsigned long long)result->terminal_value_slots,
             last_elapsed_seconds, last_solve_seconds, total_br_seconds,
             history->count, peak_rss_text);
     {

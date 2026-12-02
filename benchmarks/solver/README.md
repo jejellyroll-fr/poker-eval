@@ -627,6 +627,12 @@ not interpolated, so the bracket is the honest resolution of the configured
 interval; the summary also reports the median checkpoint time, its solve/BR
 split, and the iteration to the first below-target measurement.
 
+Each run and checkpoint reports cumulative `terminal_value_batches` and
+`terminal_value_slots`. A batch is one invocation of the PLO4 terminal-value
+adapter; slots count the player/combo values materialized by that invocation.
+The count includes terminal work during solver traversal and exact best-response
+certification, and is scoped to the declared sampled or enumerated ranges.
+
 The probe writes its per-run solver reports into a temporary directory, so
 pointing `--output` at `benchmarks/baseline/` does not litter the repository
 with one JSON per run.
