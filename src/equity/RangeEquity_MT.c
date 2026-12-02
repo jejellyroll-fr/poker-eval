@@ -1,6 +1,6 @@
 /*
  * RangeEquity_MT.c - Multithreaded version of range equity calculations
- * 
+ *
  * This implementation uses OpenMP to parallelize the computation of range vs range
  * equity calculations. The main optimization is to distribute independent matchups
  * across multiple threads.
@@ -43,7 +43,7 @@ static void range_mt_log_combo_stats(int player_idx, const range_combo_buffer_t 
 {
     if (!range_mt_combo_stats_enabled() || !buffer)
         return;
-    TRACE_RE("RangeMT combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMT combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
              player_idx,
              buffer->stats.total_combos,
              buffer->stats.playable_combos,
@@ -110,33 +110,33 @@ static int generate_matchup_work_queue(
             return -1;
         estimated_matchups *= count;
     }
-    
+
     RANGE_MT_DEBUG("RangeMT: generating work queue (%d players, est=%d combos)\n",
                    num_players, estimated_matchups);
     // Allocate work queue
     *queue_capacity = estimated_matchups;
     *work_queue = malloc(sizeof(MatchupWorkItem) * (*queue_capacity));
     if (!*work_queue) {
-        TRACE_RE("Error: Failed to allocate work queue\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Failed to allocate work queue\n");
         return -1;
     }
-    
+
     int queue_size = 0;
     int *indices = calloc(num_players, sizeof(int));
     if (!indices) {
         free(*work_queue);
         return -1;
     }
-    
+
     // Generate all combinations
     while (1) {
         MatchupWorkItem *item = &(*work_queue)[queue_size];
         item->valid = 1;
-        
+
         // Build current matchup
         StdDeck_CardMask board_plus_dead;
         StdDeck_CardMask_OR(board_plus_dead, board, dead_cards);
-        
+
         double matchup_weight = 1.0;
         for (int p = 0; p < num_players; p++) {
             item->hands[p] = range_combo_active_hand(use_prefilter, combo_buffers, player_ranges, p, indices[p]);
@@ -147,7 +147,7 @@ static int generate_matchup_work_queue(
                 break;
             }
             matchup_weight *= weight;
-            
+
             // Check if hand conflicts with board/dead
             if (!use_prefilter && StdDeck_CardMask_ANY_SET(item->hands[p], board_plus_dead)) {
                 item->valid = 0;
@@ -156,20 +156,20 @@ static int generate_matchup_work_queue(
                 break;
             }
         }
-        
+
         // Check for inter-hand conflicts if valid so far
         if (item->valid && hands_conflict(item->hands, num_players)) {
             item->valid = 0;
             RANGE_MT_DEBUG("RangeMT: skip matchup %d (inter-player conflict)\n", queue_size);
         }
-        
+
         if (item->valid && matchup_weight > 0.0) {
             item->weight = matchup_weight;
             queue_size++;
             if ((queue_size & 0x3FF) == 0 && range_mt_debug_enabled()) {
                 RANGE_MT_DEBUG("RangeMT: queued %d matchups so far...\n", queue_size);
             }
-            
+
             // Reallocate if needed
             if (queue_size >= *queue_capacity) {
                 *queue_capacity *= 2;
@@ -181,7 +181,7 @@ static int generate_matchup_work_queue(
                 *work_queue = new_queue;
             }
         }
-        
+
         // Increment indices
         int carry = 1;
         for (int p = 0; p < num_players && carry; p++) {
@@ -193,12 +193,12 @@ static int generate_matchup_work_queue(
                 indices[p] = 0;
             }
         }
-        
+
         if (carry) break; // All combinations generated
     }
-    
+
     free(indices);
-    
+
     RANGE_MT_DEBUG("RangeMT: final work queue size=%d (capacity=%d)\n",
                    queue_size, *queue_capacity);
     // Shrink to actual size
@@ -209,7 +209,7 @@ static int generate_matchup_work_queue(
             *queue_capacity = queue_size;
         }
     }
-    
+
     return queue_size;
 }
 
@@ -231,31 +231,31 @@ int CalculateEquityForRanges_MT(
                    game, num_players, use_montecarlo, iterations_if_montecarlo, nboard_cards_to_deal, num_threads);
     // Validate inputs
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
-        TRACE_RE("Error: Invalid number of players: %d\n", num_players);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
     }
     if (!aggregated_results) {
-        TRACE_RE("Error: aggregated_results pointer is NULL.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: aggregated_results pointer is NULL.\n");
         return -1;
     }
-    
+
     // Validate ranges
     for (int i = 0; i < num_players; i++) {
         if (player_ranges[i].count <= 0 || !player_ranges[i].hand_masks) {
-            TRACE_RE("Error: Player %d has an empty or invalid range.\n", i);
+            if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has an empty or invalid range.\n", i);
             enumResultClear(aggregated_results);
             aggregated_results->nplayers = num_players;
             aggregated_results->game = game;
             return 0;
         }
     }
-    
+
     // Clear aggregated results
     enumResultClear(aggregated_results);
     aggregated_results->game = game;
     aggregated_results->nplayers = num_players;
     aggregated_results->sampleType = use_montecarlo ? ENUM_SAMPLE : ENUM_EXHAUSTIVE;
-    
+
     // Generate work queue
     range_combo_mode_t combo_mode = range_combo_resolve_mode();
     const bool use_prefilter = (combo_mode == RANGE_COMBO_MODE_PREFILTER);
@@ -268,7 +268,7 @@ int CalculateEquityForRanges_MT(
         {
             if (range_combo_buffer_build(&combo_buffers[i], &player_ranges[i], board, dead_cards_initial) != 0)
             {
-                TRACE_RE("RangeMT: unable to build combo buffer for player %d\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMT: unable to build combo buffer for player %d\n", i);
                 for (int j = 0; j <= i; ++j)
                     range_combo_buffer_free(&combo_buffers[j]);
                 return -1;
@@ -276,7 +276,7 @@ int CalculateEquityForRanges_MT(
             range_mt_log_combo_stats(i, &combo_buffers[i]);
             if (combo_buffers[i].count == 0)
             {
-                TRACE_RE("RangeMT: Player %d has no valid combos after filtering.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMT: Player %d has no valid combos after filtering.\n", i);
                 for (int j = 0; j < num_players; ++j)
                     range_combo_buffer_free(&combo_buffers[j]);
                 return 0;
@@ -291,9 +291,9 @@ int CalculateEquityForRanges_MT(
         num_players, board, dead_cards_initial,
         &work_queue, &queue_capacity
     );
-    
+
     if (valid_matchups_total <= 0) {
-        TRACE_RE("Warning: No valid matchups found after filtering conflicts.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No valid matchups found after filtering conflicts.\n");
         if (work_queue) free(work_queue);
         if (use_prefilter)
         {
@@ -302,8 +302,8 @@ int CalculateEquityForRanges_MT(
         }
         return 0;
     }
-    
-    TRACE_RE("Info: Generated %d valid matchups to evaluate.\n", valid_matchups_total);
+
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Generated %d valid matchups to evaluate.\n", valid_matchups_total);
     RANGE_MT_DEBUG("RangeMT: evaluating %d matchups (queue capacity=%d)\n",
                    valid_matchups_total, queue_capacity);
 
@@ -316,13 +316,13 @@ int CalculateEquityForRanges_MT(
     int per_matchup_iterations = use_montecarlo
         ? range_equity_per_matchup_budget(iterations_if_montecarlo, (double)valid_matchups_total)
         : iterations_if_montecarlo;
-    
+
     // Set number of threads
     if (num_threads <= 0) {
         num_threads = omp_get_max_threads();
     }
     omp_set_num_threads(num_threads);
-    
+
     // Allocate thread-local results
     ThreadLocalResults *thread_results = calloc(num_threads, sizeof(ThreadLocalResults));
     if (!thread_results) {
@@ -334,20 +334,20 @@ int CalculateEquityForRanges_MT(
         }
         return -1;
     }
-    
+
     // Initialize thread-local results
     for (int t = 0; t < num_threads; t++) {
         weightedAggregationInit(&thread_results[t].agg, num_players);
         thread_results[t].valid_matchups = 0;
     }
-    
+
     // Parallel evaluation of matchups
     #pragma omp parallel
     {
         int thread_id = omp_get_thread_num();
         RANGE_MT_DEBUG("RangeMT: thread %d starting evaluation chunk\n", thread_id);
         ThreadLocalResults *local_results = &thread_results[thread_id];
-        
+
         pe_rng_seed_current(pe_rng_derive(pe_rng_base_seed(), (uint64_t)thread_id));
         /* Deterministic stride: matchup i is always evaluated by thread
          * i %% num_threads, so per-thread aggregation order (and with the
@@ -355,11 +355,11 @@ int CalculateEquityForRanges_MT(
          * bit-identical between runs with the same seed and thread count. */
         for (int i = thread_id; i < valid_matchups_total; i += num_threads) {
             MatchupWorkItem *item = &work_queue[i];
-            
+
             if (!item->valid) continue;
-            
+
             pe_rng_seed_current(pe_rng_derive(pe_rng_base_seed(), (uint64_t)i));
-            
+
             enum_result_t matchup_result;
             /* Cleared, not allocated: the enumeration below starts with
              * enumResultClear(), which would drop an ordering allocated here. */
@@ -384,7 +384,7 @@ int CalculateEquityForRanges_MT(
                                                    num_players, num_cards_on_board_mt, orderflag,
                                                    &matchup_result);
             }
-            
+
             if (ret_eval == 0) {
                 weightedAggregationAccumulate(&local_results->agg, &matchup_result, item->weight, num_players);
                 local_results->valid_matchups++;
@@ -401,36 +401,36 @@ int CalculateEquityForRanges_MT(
                 RANGE_MT_DEBUG("RangeMT: thread %d evaluation failed (code=%d)\n",
                                thread_id, ret_eval);
             }
-            
+
             enumResultFree(&matchup_result);
         }
     }
-    
+
     // Aggregate results from all threads
     unsigned int total_valid_matchups = 0;
     WeightedAggregation combined_agg;
     weightedAggregationInit(&combined_agg, num_players);
     for (int t = 0; t < num_threads; t++) {
         ThreadLocalResults *local_results = &thread_results[t];
-        
+
         weightedAggregationMerge(&combined_agg, &local_results->agg, num_players);
         total_valid_matchups += local_results->valid_matchups;
     }
-    
+
     aggregated_results->nsamples = total_valid_matchups;
     unsigned int target_samples = weightedAggregationFinalize(&combined_agg, aggregated_results, num_players);
     if (combined_agg.total_weight > 0.0) {
-        TRACE_RE("Info: Evaluated %u valid matchups using %d threads (total matchup weight %.3f, weighted samples %.3f).\n",
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Evaluated %u valid matchups using %d threads (total matchup weight %.3f, weighted samples %.3f).\n",
                  total_valid_matchups, num_threads, combined_agg.total_weight, combined_agg.total_weighted_samples);
     } else {
-        TRACE_RE("Warning: No weight accumulated across evaluated matchups.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No weight accumulated across evaluated matchups.\n");
     }
     RANGE_MT_DEBUG("RangeMT: combined weight=%.6f weighted_samples=%.6f target_samples=%u\n",
                    combined_agg.total_weight, combined_agg.total_weighted_samples, target_samples);
     if (target_samples > 0) {
         aggregated_results->sampleType = use_montecarlo ? ENUM_SAMPLE : ENUM_EXHAUSTIVE;
     }
-    
+
     // Cleanup
     free(thread_results);
     free(work_queue);
@@ -439,7 +439,7 @@ int CalculateEquityForRanges_MT(
         for (int i = 0; i < num_players; ++i)
             range_combo_buffer_free(&combo_buffers[i]);
     }
-    
+
     return total_valid_matchups;
 }
 
@@ -461,7 +461,7 @@ int CalculateEquityForRanges_Auto(
     for (int i = 0; i < num_players; i++) {
         estimated_matchups *= player_ranges[i].count;
     }
-    
+
     // Use multithreading if we have enough work
     RANGE_MT_DEBUG("RangeMT: Auto selector estimated_matchups=%d threshold=1000\n", estimated_matchups);
     if (estimated_matchups > 1000) {

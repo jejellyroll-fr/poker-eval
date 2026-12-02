@@ -10,8 +10,6 @@
 /* Cached once in RangeEquity.c and shared by every range-equity backend. */
 int range_equity_trace_enabled(void);
 
-#define TRACE_RE(...) do { if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " __VA_ARGS__); } while (0) // NOSONAR
-
 /*
  * Statistics a range-vs-range call derives beyond enum_result_t.  Kept in a
  * struct of their own rather than added to enum_result_t, so the legacy result

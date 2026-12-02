@@ -43,7 +43,7 @@ static void range_combo_log_stats(const char *label,
 {
     if (!range_combo_stats_enabled() || !buffer)
         return;
-    TRACE_RE("%s P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "%s P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
              label ? label : "RangeEquity",
              player_idx,
              buffer->stats.total_combos,
@@ -143,7 +143,7 @@ static void range_equity_evaluate_matchup(
     }
     else
     {
-        TRACE_RE("Evaluation for a specific matchup failed with code: %d\n", ret_eval);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Evaluation for a specific matchup failed with code: %d\n", ret_eval);
         RANGE_DEBUG("RangeEquity: evaluation failed (code %d)\n", ret_eval);
     }
     enumResultFree(&matchup_result);
@@ -178,7 +178,7 @@ static void iterate_range_matchups_recursive_legacy(
     const PlayerRange* current_player_range_ptr = &player_ranges[current_player_idx];
     StdDeck_CardMask combined_priors; // Mask of cards selected by players before current_player_idx
     StdDeck_CardMask board_plus_dead;
-    
+
     // Pre-compute board plus dead cards
     StdDeck_CardMask_RESET(board_plus_dead);
     StdDeck_CardMask_OR(board_plus_dead, board, dead_cards_initial);
@@ -195,7 +195,7 @@ static void iterate_range_matchups_recursive_legacy(
         if (StdDeck_CardMask_ANY_SET(hand_choice, board_plus_dead)) {
                         // Only show warning once per player to avoid spam
             if (p_total_skipped_hands && *p_total_skipped_hands == 0) {
-                TRACE_RE("Warning: Some hands from player %d's range conflict with board/dead cards and will be skipped.\n",
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: Some hands from player %d's range conflict with board/dead cards and will be skipped.\n",
                         current_player_idx);
             }
             if (p_total_skipped_hands) {
@@ -236,8 +236,8 @@ static void iterate_range_matchups_recursive_legacy(
                                           iterations_if_montecarlo, orderflag, weighted_agg);
         } else {
              iterate_range_matchups_recursive_legacy(current_player_idx + 1, current_selection, new_weight, p_total_weight, p_total_valid_matchups,
-                                            p_total_skipped_hands, game, player_ranges, num_players, board, 
-                                            dead_cards_initial, nboard_cards_to_deal, use_montecarlo, 
+                                            p_total_skipped_hands, game, player_ranges, num_players, board,
+                                            dead_cards_initial, nboard_cards_to_deal, use_montecarlo,
                                             iterations_if_montecarlo, orderflag, aggregated_results, weighted_agg);
         }
     }
@@ -321,14 +321,14 @@ int CalculateEquityForRangesStats(
     RANGE_DEBUG("RangeEquity: CalculateEquityForRanges(game=%d, players=%d, montecarlo=%d, iter=%d, board_to_deal=%d)\n",
                 game, num_players, use_montecarlo ? 1 : 0, iterations_if_montecarlo, nboard_cards_to_deal);
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
-        TRACE_RE("Error: Invalid number of players: %d\n", num_players);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
     }
     if (!aggregated_results) {
-        TRACE_RE("Error: aggregated_results pointer is NULL.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: aggregated_results pointer is NULL.\n");
         return -1;
     }
-    
+
     range_combo_mode_t combo_mode = range_combo_resolve_mode();
     const bool use_prefilter = (combo_mode == RANGE_COMBO_MODE_PREFILTER);
     range_combo_buffer_t combo_buffers[ENUM_MAXPLAYERS];
@@ -340,7 +340,7 @@ int CalculateEquityForRangesStats(
         {
             if (player_ranges[i].count <= 0 || !player_ranges[i].hand_masks)
             {
-                TRACE_RE("Error: Player %d has an empty or invalid range.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has an empty or invalid range.\n", i);
                 /* Players before this one already have their buffers built. */
                 for (int j = 0; j < i; ++j)
                     range_combo_buffer_free(&combo_buffers[j]);
@@ -351,7 +351,7 @@ int CalculateEquityForRangesStats(
             }
             if (range_combo_buffer_build(&combo_buffers[i], &player_ranges[i], board, dead_cards_initial) != 0)
             {
-                TRACE_RE("Error: unable to build combo buffer for player %d (memory?).\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: unable to build combo buffer for player %d (memory?).\n", i);
                 for (int j = 0; j <= i; ++j)
                     range_combo_buffer_free(&combo_buffers[j]);
                 enumResultClear(aggregated_results);
@@ -362,7 +362,7 @@ int CalculateEquityForRangesStats(
             range_combo_log_stats("RangeEquity", i, &combo_buffers[i]);
             if (combo_buffers[i].count == 0)
             {
-                TRACE_RE("Error: Player %d has no valid hands in their range after filtering conflicts.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has no valid hands in their range after filtering conflicts.\n", i);
                 for (int j = 0; j < num_players; ++j)
                     range_combo_buffer_free(&combo_buffers[j]);
                 enumResultClear(aggregated_results);
@@ -376,7 +376,7 @@ int CalculateEquityForRangesStats(
     {
         for (int i = 0; i < num_players; ++i) {
             if (player_ranges[i].count <= 0 || !player_ranges[i].hand_masks) {
-                TRACE_RE("Error: Player %d has an empty or invalid range.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has an empty or invalid range.\n", i);
                 enumResultClear(aggregated_results);
                 aggregated_results->nplayers = num_players;
                 aggregated_results->game = game;
@@ -387,33 +387,33 @@ int CalculateEquityForRangesStats(
             if (declared_weight <= 0.0)
                 declared_weight = (double)player_ranges[i].count;
             if (declared_weight <= 0.0) {
-                TRACE_RE("Error: Player %d has zero weight in range.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has zero weight in range.\n", i);
                 enumResultClear(aggregated_results);
                 aggregated_results->nplayers = num_players;
                 aggregated_results->game = game;
                 return 0;
             }
-            
+
             // Count valid hands in this player's range and associated total weight
             double filtered_weight = 0.0;
             int valid = count_valid_hands_in_range(&player_ranges[i], board, dead_cards_initial, &filtered_weight);
-            
+
             if (valid == 0) {
-                TRACE_RE("Error: Player %d has no valid hands in their range after filtering conflicts with board/dead cards.\n", i);
-                TRACE_RE("  Range had %d hands, but all conflict with current board/dead cards.\n", player_ranges[i].count);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has no valid hands in their range after filtering conflicts with board/dead cards.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "  Range had %d hands, but all conflict with current board/dead cards.\n", player_ranges[i].count);
                 enumResultClear(aggregated_results);
                 aggregated_results->nplayers = num_players;
                 aggregated_results->game = game;
                 return 0;
             }
-            
+
             if (valid < player_ranges[i].count) {
-                TRACE_RE("Info: Player %d range filtered from %d to %d valid hands.\n", 
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Player %d range filtered from %d to %d valid hands.\n",
                         i, player_ranges[i].count, valid);
             }
 
             if (filtered_weight <= 0.0) {
-                TRACE_RE("Error: Player %d has zero effective weight after filtering conflicts.\n", i);
+                if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has zero effective weight after filtering conflicts.\n", i);
                 enumResultClear(aggregated_results);
                 aggregated_results->nplayers = num_players;
                 aggregated_results->game = game;
@@ -517,20 +517,20 @@ int CalculateEquityForRangesStats(
     if (stats)
         weightedAggregationVariance(&weighted_results, stats->ev_variance);
     if (weighted_results.total_weight <= 0.0) {
-        TRACE_RE("Warning: No weight accumulated for matchups.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No weight accumulated for matchups.\n");
     }
     if (target_samples > 0) {
         aggregated_results->sampleType = use_montecarlo ? ENUM_SAMPLE : ENUM_EXHAUSTIVE;
     }
 
     if (total_weight > 0.0) {
-        TRACE_RE("Info: Evaluated %u valid matchups (total matchup weight %.3f, weighted samples %.3f).\n",
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Evaluated %u valid matchups (total matchup weight %.3f, weighted samples %.3f).\n",
                  aggregated_results->nsamples, total_weight, weighted_results.total_weighted_samples);
     } else {
-        TRACE_RE("Warning: No valid matchups found after filtering conflicts.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No valid matchups found after filtering conflicts.\n");
     }
     if (total_skipped_hands > 0) {
-        TRACE_RE("Info: Skipped %u hand combinations due to conflicts.\n", total_skipped_hands);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Skipped %u hand combinations due to conflicts.\n", total_skipped_hands);
     }
     if (range_equity_trace_enabled()) {
         RANGE_DEBUG("RangeEquity: Final EVs:");
