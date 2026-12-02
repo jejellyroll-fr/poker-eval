@@ -113,6 +113,20 @@ static int all_fold_strategy(void *user, uint16_t infoset, uint16_t action,
     return 0;
 }
 
+static int all_check_strategy(void *user, uint16_t infoset, uint16_t action,
+                              pe_value_vec_t *out)
+{
+    size_t combo;
+
+    (void)user;
+    (void)infoset;
+    if (!out || action >= PE_PLO4_CERT_ACTION_COUNT)
+        return -1;
+    for (combo = 0u; combo < out->n; ++combo)
+        out->v[combo] = action == 0u ? 1.0 : 0.0;
+    return 0;
+}
+
 static int setup_fixture(fixture_t *fixture, int weighted)
 {
     size_t player;
@@ -538,6 +552,103 @@ static void test_weighted_fixture(void)
     check_against_oracle("weighted", &fixture, &result);
 }
 
+/* Independent Phase A turn oracle: enumerate candidate rivers, remove rivers
+ * held by either private hand, then normalize each legal pair by its 40-card
+ * conditional chance space. */
+static void test_turn_matches_phase_a_chance_fixture(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_plo4_cert_result_t result;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    double weighted_utility = 0.0;
+    double weighted_deal_mass = 0.0;
+    double pair_mass = 0.0;
+    size_t h0;
+    size_t h1;
+    size_t candidates = 0u;
+    int river;
+
+    if (setup_fixture(&fixture, 1) != 0)
+    {
+        CHECK(0, "turn fixture strength evaluation");
+        return;
+    }
+    fixture.board &= ~card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    build_spec(&fixture, &spec, ranges, all_check_strategy);
+
+    for (river = 0; river < MODERN_DECK_SIZE; ++river)
+    {
+        mask_t river_bit = mask_set(MASK_EMPTY, river);
+        if ((fixture.board & river_bit) == 0u)
+            candidates++;
+    }
+    CHECK(candidates == 48u, "turn oracle has 48 candidate rivers");
+
+    for (h0 = 0u; h0 < fixture.count[0]; ++h0)
+        for (h1 = 0u; h1 < fixture.count[1]; ++h1)
+        {
+            double pair_weight;
+            size_t legal_rivers = 0u;
+
+            if (!pair_legal(&fixture, h0, h1))
+                continue;
+            pair_weight = fixture.combos[0][h0].weight *
+                          fixture.combos[1][h1].weight;
+            pair_mass += pair_weight;
+            for (river = 0; river < MODERN_DECK_SIZE; ++river)
+            {
+                mask_t river_bit = mask_set(MASK_EMPTY, river);
+                HandVal p0 = HandVal_NOTHING;
+                HandVal p1 = HandVal_NOTHING;
+                double utility;
+
+                if ((fixture.board & river_bit) != 0u ||
+                    (fixture.combos[0][h0].cards & river_bit) != 0u ||
+                    (fixture.combos[1][h1].cards & river_bit) != 0u)
+                    continue;
+                {
+                    StdDeck_CardMask river_board =
+                        to_std_mask(fixture.board | river_bit);
+                    if (StdDeck_OmahaHi_EVAL(
+                            to_std_mask(fixture.combos[0][h0].cards),
+                            river_board, &p0) != 0 ||
+                        StdDeck_OmahaHi_EVAL(
+                            to_std_mask(fixture.combos[1][h1].cards),
+                            river_board, &p1) != 0)
+                    {
+                        CHECK(0, "turn oracle evaluates every legal river");
+                        return;
+                    }
+                }
+                utility = p0 > p1 ? fixture.pot - fixture.invested[0]
+                                  : p0 == p1 ? 0.0
+                                             : -fixture.invested[0];
+                weighted_utility += pair_weight * utility;
+                weighted_deal_mass += pair_weight;
+                legal_rivers++;
+            }
+            CHECK(legal_rivers == 40u,
+                  "four private hands leave 40 rivers per pair");
+        }
+
+    CHECK(fabs(weighted_deal_mass - 40.0 * pair_mass) <= 1e-12,
+          "turn chance mass reflects 40 legal rivers per pair");
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) == PE_SOLVER_OK,
+          "turn certification evaluates the Phase A fixture");
+    CHECK(result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED,
+          "turn fixture is exactly certified");
+    CHECK(strcmp(result.guarantee, "nash") == 0,
+          "turn best response covers the enumerated chance space");
+    CHECK(fabs(result.policy_value[0] -
+               weighted_utility / weighted_deal_mass) <= 1e-9,
+          "turn policy value matches the independent chance oracle");
+    CHECK(fabs(result.policy_value[0] + result.policy_value[1]) <= 1e-9,
+          "turn policy remains zero-sum");
+}
+
 static void test_padded_range(void)
 {
     fixture_t fixture;
@@ -634,11 +745,10 @@ static void test_invalid_inputs(void)
 
     spec.board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
                  card(MODERN_RANK_7, MODERN_SUIT_DIAMONDS) |
-                 card(MODERN_RANK_T, MODERN_SUIT_HEARTS) |
-                 card(MODERN_RANK_J, MODERN_SUIT_SPADES);
+                 card(MODERN_RANK_T, MODERN_SUIT_HEARTS);
     CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) ==
               PE_SOLVER_ERR_INVALID_CONFIG,
-          "four-card board must be rejected");
+          "three-card board must be rejected");
     spec.board = fixture.board;
 
     fixture.combos[0][0].cards =
@@ -675,6 +785,7 @@ static void test_invalid_inputs(void)
 int main(void)
 {
     test_weighted_fixture();
+    test_turn_matches_phase_a_chance_fixture();
     test_padded_range();
     test_uniform_and_weighted_differ();
     test_not_converged_label();

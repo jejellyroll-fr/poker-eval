@@ -1,16 +1,17 @@
 /*
- * plo4_certification.c - heads-up PLO4 river exploitability certificate
+ * plo4_certification.c - heads-up PLO4 turn/river exploitability certificate
  *
  * Issue #283.  See pe_plo4_certification.h for the game contract and for the
- * definition of every reported number.  Ranges scale to the full C(47,4) river
- * width because both the terminal values and the best-response weighting use
- * the showdown sweep's compatible mass instead of pair enumeration.
+ * definition of every reported number. Ranges scale to the full legal
+ * four-card-combo width because both terminal values and best-response
+ * weighting use the showdown sweep's compatible mass instead of pair
+ * enumeration.
  *
- * The module never samples: the declared river tree is traversed completely
- * and every private-combo pair is either counted by the showdown kernel's
- * compatible mass or removed by a card blocker.  The fixed strategy is the
- * caller's callback, so an abstraction-expanded strategy is measured exactly
- * as declared.
+ * The module never samples: the declared one-street tree is traversed
+ * completely, turn runouts are enumerated, and every private-combo pair is
+ * either counted by the showdown kernel's compatible mass or removed by a
+ * card blocker. The fixed strategy is the caller's callback, so an
+ * abstraction-expanded strategy is measured exactly as declared.
  */
 
 #include <poker_eval/solver/pe_plo4_certification.h>
@@ -30,7 +31,8 @@
 #include <string.h>
 
 #define PE_PLO4_CERT_PLAYERS 2u
-#define PE_PLO4_CERT_BOARD_CARDS 5u
+#define PE_PLO4_CERT_TURN_BOARD_CARDS 4u
+#define PE_PLO4_CERT_RIVER_BOARD_CARDS 5u
 #define PE_PLO4_CERT_HOLE_CARDS 4u
 #define PE_PLO4_CERT_SUM_EPSILON 1e-9
 #define PE_PLO4_CERT_CALL_EPSILON 1e-9
@@ -56,8 +58,15 @@ typedef struct
     /* Scratch owned by the terminal: both are combo_count doubles. */
     double *shares;
     double *mass;
+    /* A turn terminal is the exact expectation over each legal river card. */
+    int runout_cards[MODERN_DECK_SIZE];
+    size_t runout_count;
+    int64_t *runout_strength;
+    double *runout_shares;
+    double *runout_mass;
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    uint64_t terminal_showdown_batches;
     int use_delta_sweep;
     uint64_t delta_access_order;
     plo4_cert_delta_slot_t delta[PE_PLO4_CERT_PLAYERS]
@@ -118,7 +127,8 @@ static int valid_spec(const pe_plo4_cert_spec_t *spec, int require_strategy)
         (require_strategy && !spec->strategy))
         return 0;
     if (!mask_is_valid(spec->board) ||
-        mask_popcount(spec->board) != (int)PE_PLO4_CERT_BOARD_CARDS)
+        (mask_popcount(spec->board) != (int)PE_PLO4_CERT_TURN_BOARD_CARDS &&
+         mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return 0;
     if (!finite_positive(spec->pot) || !finite_positive(spec->big_blind) ||
         !finite_positive(spec->bet_size))
@@ -208,6 +218,8 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
 {
     const pe_plo4_cert_spec_t *spec = ctx->spec;
     StdDeck_CardMask board = to_std_mask(spec->board);
+    int turn = mask_popcount(spec->board) ==
+               (int)PE_PLO4_CERT_TURN_BOARD_CARDS;
     mask_t padding = board_padding(spec->board);
     size_t width = 0u;
     uint8_t player;
@@ -230,6 +242,28 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
         !ctx->mass)
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
 
+    if (turn)
+    {
+        size_t runout_slots;
+        int card;
+
+        for (card = 0; card < MODERN_DECK_SIZE; ++card)
+            if (!mask_is_set(spec->board, card))
+                ctx->runout_cards[ctx->runout_count++] = card;
+        if (ctx->runout_count == 0u ||
+            width > SIZE_MAX / PE_PLO4_CERT_PLAYERS / ctx->runout_count)
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        runout_slots = (size_t)PE_PLO4_CERT_PLAYERS * ctx->runout_count * width;
+        ctx->runout_strength = (int64_t *)calloc(
+            runout_slots, sizeof(*ctx->runout_strength));
+        ctx->runout_shares = (double *)calloc(width,
+                                              sizeof(*ctx->runout_shares));
+        ctx->runout_mass = (double *)calloc(width,
+                                            sizeof(*ctx->runout_mass));
+        if (!ctx->runout_strength || !ctx->runout_shares || !ctx->runout_mass)
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    }
+
     for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
     {
         const pe_omaha_range_t *range = &spec->ranges[player];
@@ -243,7 +277,8 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
             double weight = range->combos[index].weight;
 
             ctx->masks[base + index] = hole;
-            ctx->strength[base + index] = omaha_high_strength(hole, board);
+            ctx->strength[base + index] =
+                turn ? 0 : omaha_high_strength(hole, board);
             ctx->prior[base + index] = weight;
             if (weight > 0.0)
                 ctx->live_combos[player]++;
@@ -255,6 +290,29 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
             ctx->masks[base + index] = padding;
         if (ctx->live_combos[player] == 0u)
             return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    if (turn)
+    {
+        size_t runout;
+
+        for (runout = 0u; runout < ctx->runout_count; ++runout)
+        {
+            StdDeck_CardMask river_board = to_std_mask(
+                mask_set(spec->board, ctx->runout_cards[runout]));
+
+            for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
+            {
+                const pe_omaha_range_t *range = &spec->ranges[player];
+                size_t base = ((size_t)player * ctx->runout_count + runout) *
+                              width;
+                size_t index;
+
+                for (index = 0u; index < range->count; ++index)
+                    ctx->runout_strength[base + index] =
+                        omaha_high_strength(range->combos[index].cards,
+                                            river_board);
+            }
+        }
     }
     return PE_SOLVER_OK;
 }
@@ -268,6 +326,9 @@ static void free_ctx(plo4_cert_ctx_t *ctx)
             pe_showdown_delta_destroy(ctx->delta[player][slot].operator);
     free(ctx->mass);
     free(ctx->shares);
+    free(ctx->runout_mass);
+    free(ctx->runout_shares);
+    free(ctx->runout_strength);
     free(ctx->prior);
     free(ctx->strength);
     free(ctx->masks);
@@ -355,6 +416,45 @@ static pe_solver_status_t showdown_values(plo4_cert_ctx_t *ctx, uint8_t hero,
 
     if (opp_reach->n != width || out->n != width)
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (ctx->runout_count > 0u)
+    {
+        size_t runout;
+
+        memset(ctx->runout_shares, 0, width * sizeof(*ctx->runout_shares));
+        memset(ctx->runout_mass, 0, width * sizeof(*ctx->runout_mass));
+        for (runout = 0u; runout < ctx->runout_count; ++runout)
+        {
+            size_t hero_strength_base =
+                ((size_t)hero * ctx->runout_count + runout) * width;
+            size_t opponent_strength_base =
+                ((size_t)(1u - hero) * ctx->runout_count + runout) * width;
+            mask_t dead = mask_set(ctx->spec->board,
+                                   ctx->runout_cards[runout]);
+
+            status = pe_showdown_vector_mass(
+                ctx->masks + base, ctx->runout_strength + hero_strength_base,
+                width, ctx->masks + opponent_base,
+                ctx->runout_strength + opponent_strength_base,
+                opp_reach->v, width, dead, pot, &shares, ctx->mass, NULL);
+            if (status != PE_SOLVER_OK)
+                return status;
+            for (combo = 0u; combo < ctx->combo_count; ++combo)
+            {
+                ctx->runout_shares[combo] += ctx->shares[combo];
+                ctx->runout_mass[combo] += ctx->mass[combo];
+            }
+        }
+        for (combo = 0u; combo < ctx->combo_count; ++combo)
+        {
+            double mass = ctx->runout_mass[combo];
+
+            out->v[combo] = mass > 0.0
+                                ? (ctx->runout_shares[combo] - invested * mass) /
+                                      mass
+                                : 0.0;
+        }
+        return PE_SOLVER_OK;
+    }
     if (ctx->use_delta_sweep)
         return delta_showdown_values(ctx, hero, opp_reach, pot, invested, out);
     status = pe_showdown_vector_mass(
@@ -405,6 +505,9 @@ static int plo4_terminal_values(const pe_betting_state_t *state,
                             state->invested[player], &out_values[player]) !=
             PE_SOLVER_OK)
             return -1;
+        if (ctx->terminal_showdown_batches == UINT64_MAX)
+            return -1;
+        ++ctx->terminal_showdown_batches;
     }
 count_terminal_batch:
     if (ctx->terminal_value_batches == UINT64_MAX ||
@@ -700,10 +803,12 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     memset(out_result, 0, sizeof(*out_result));
     set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_EVALUATED,
                 PE_PLO4_CERT_REASON_INVALID_GAME);
-    out_result->game_scope =
-        "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges";
     if (!valid_spec(spec, 1))
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    out_result->game_scope =
+        mask_popcount(spec->board) == (int)PE_PLO4_CERT_TURN_BOARD_CARDS
+            ? "heads-up PLO4 turn, one fixed bet size, no rake, declared private ranges"
+            : "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges";
     if (!config)
     {
         defaults = pe_best_response_vector_config_default();
@@ -853,6 +958,8 @@ static void pe_plo4_cert_forward_checkpoint(
         observer_context->ctx->terminal_value_batches;
     checkpoint.terminal_value_slots =
         observer_context->ctx->terminal_value_slots;
+    checkpoint.terminal_showdown_batches =
+        observer_context->ctx->terminal_showdown_batches;
     observer->on_checkpoint(&checkpoint, observer->user);
 }
 
@@ -967,6 +1074,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     out_result->joint_mass = joint_mass;
     out_result->terminal_value_batches = ctx.terminal_value_batches;
     out_result->terminal_value_slots = ctx.terminal_value_slots;
+    out_result->terminal_showdown_batches = ctx.terminal_showdown_batches;
 
     pe_solver_destroy(solver);
     pe_betting_vector_game_destroy(&game);

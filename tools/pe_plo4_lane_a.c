@@ -29,7 +29,7 @@
 #include <sys/resource.h>
 #endif
 
-#define PE_LANE_A_MAX_COMBOS 178365u
+#define PE_LANE_A_MAX_COMBOS 194580u
 
 typedef struct
 {
@@ -46,6 +46,7 @@ typedef struct
     double br_gap[2];
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    uint64_t terminal_showdown_batches;
 } lane_checkpoint_t;
 
 typedef struct
@@ -112,6 +113,8 @@ static void lane_history_add(const pe_plo4_cert_checkpoint_t *checkpoint,
         checkpoint->terminal_value_batches;
     history->items[history->count].terminal_value_slots =
         checkpoint->terminal_value_slots;
+    history->items[history->count].terminal_showdown_batches =
+        checkpoint->terminal_showdown_batches;
     ++history->count;
 }
 
@@ -308,7 +311,8 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "Usage: %s [options]\n"
-            "  --board TEXT          five-card board (default Ks9d4c2hTs)\n"
+            "  --board TEXT          four-card turn or five-card river board\n"
+            "                        (default Ks9d4c2hTs)\n"
             "  --pot CHIPS           pot at the root (default 63)\n"
             "  --invested CHIPS      both players' prior investment (default 0)\n"
             "  --stack CHIPS         remaining stack per player (default 68.5)\n"
@@ -352,6 +356,7 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 "\"exploitability_pct_of_pot\":%.17g,"
                 "\"terminal_value_batches\":%llu,"
                 "\"terminal_value_slots\":%llu,"
+                "\"terminal_showdown_batches\":%llu,"
                 "\"br_gap\":[%.17g,%.17g]}",
                 (unsigned long long)checkpoint->iteration,
                 checkpoint->elapsed_seconds, checkpoint->solve_seconds,
@@ -361,6 +366,7 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 exploitability / pot * 100.0,
                 (unsigned long long)checkpoint->terminal_value_batches,
                 (unsigned long long)checkpoint->terminal_value_slots,
+                (unsigned long long)checkpoint->terminal_showdown_batches,
                 checkpoint->br_gap[0] * scale,
                 checkpoint->br_gap[1] * scale);
     }
@@ -410,6 +416,8 @@ static int write_report(const char *path, const options_t *options,
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
     char peak_rss_text[32];
+    mask_t report_board = MASK_EMPTY;
+    int turn_board;
     size_t index;
 
     if (!file)
@@ -417,6 +425,8 @@ static int write_report(const char *path, const options_t *options,
         fprintf(stderr, "pe-plo4-lane-a: cannot write %s\n", path);
         return -1;
     }
+    turn_board = parse_cards(board_text, &report_board) == 0 &&
+                 mask_popcount(report_board) == 4;
     if (history->count > 0u)
         params_iteration = history->items[history->count - 1u].iteration;
     else if (result->iterations > 0u)
@@ -441,7 +451,7 @@ static int write_report(const char *path, const options_t *options,
         last_solve_seconds = history->items[index].solve_seconds;
     }
     fprintf(file,
-            "{\"schema\":\"pe-plo4-lane-a/v3\",\"game\":\"plo4\","
+            "{\"schema\":\"pe-plo4-lane-a/v4\",\"game\":\"plo4\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -450,6 +460,10 @@ static int write_report(const char *path, const options_t *options,
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
             "\"precision\":\"%s\",\"range_mode\":\"%s\","
+            "\"chance\":{\"mode\":\"%s\",\"candidate_outcomes\":%zu,"
+            "\"weight_per_candidate\":%.17g,"
+            "\"legal_outcomes_per_combo_pair\":%zu,"
+            "\"weighting\":\"%s\"},"
             "\"seed\":%llu,\"target_mbb\":%.17g,"
             "\"progress\":{\"iteration\":%llu,\"complete\":%s,"
             "\"target_reached\":%s},"
@@ -459,7 +473,8 @@ static int write_report(const char *path, const options_t *options,
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
             "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
-            "\"terminal_value_slots\":%llu},"
+            "\"terminal_value_slots\":%llu,"
+            "\"terminal_showdown_batches\":%llu},"
             "\"timing\":{\"elapsed_seconds\":%.17g,"
             "\"solve_seconds\":%.17g,\"br_seconds\":%.17g,"
             "\"checkpoints\":%zu},\"peak_rss_bytes\":%s,"
@@ -474,6 +489,14 @@ static int write_report(const char *path, const options_t *options,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
             options->range_enumerated ? "enumerated" : "sampled",
+            turn_board ? "enumerated" : "not_applicable",
+            turn_board ? (size_t)(MODERN_DECK_SIZE - 4u) : 0u,
+            turn_board
+                ? 1.0 / (double)(MODERN_DECK_SIZE - 4u) : 0.0,
+            turn_board ? (size_t)(MODERN_DECK_SIZE - 12u) : 0u,
+            turn_board
+                ? "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+                : "no runout on a river board",
             (unsigned long long)options->seed,
             options->target_mbb,
             (unsigned long long)result->iterations,
@@ -489,6 +512,7 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->storage_memory.total_infosets,
             (unsigned long long)result->terminal_value_batches,
             (unsigned long long)result->terminal_value_slots,
+            (unsigned long long)result->terminal_showdown_batches,
             last_elapsed_seconds, last_solve_seconds, total_br_seconds,
             history->count, peak_rss_text);
     {
@@ -641,9 +665,10 @@ int main(int argc, char **argv)
     }
 
     if (parse_cards(options.board_text, &board) != 0 ||
-        mask_popcount(board) != 5)
+        (mask_popcount(board) != 4 && mask_popcount(board) != 5))
     {
-        fprintf(stderr, "pe-plo4-lane-a: board must hold five distinct cards\n");
+        fprintf(stderr,
+                "pe-plo4-lane-a: board must hold four turn or five river cards\n");
         return 2;
     }
     if (options.combos > pe_omaha_combo_count(board, 4u))

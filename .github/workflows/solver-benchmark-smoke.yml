@@ -84,15 +84,18 @@ jobs:
             --repeat 2 \
             --output build/plo4-river-baseline.json
 
-      - name: Run HS-DCFR time-to-target probe
+      - name: Run PLO4 turn time-to-target smoke
         run: |
           python3 benchmarks/solver/plo4_time_to_target.py \
             --solver build/tools/pe-plo4-lane-a \
-            --targets 1000,500 \
-            --combos 256 \
-            --iterations 100 \
-            --interval 10 \
+            --spot k9_certified_turn \
+            --methods cfr,cfr_plus,cfr_plus_chance,dcfr \
+            --targets 1000 \
+            --combos 64 \
+            --iterations 20 \
+            --interval 20 \
             --seeds 11,23 \
+            --omit-checkpoints \
             --output build/plo4-time-to-target.json
 
       - name: Verify DCFR schedules change the solve

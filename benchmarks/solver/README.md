@@ -497,12 +497,15 @@ The probe labels them `cfr`, `cfr_plus`, `cfr_plus_chance`, `dcfr`, `dcfr_hs15`
 and `dcfr_hs30`, and records which algorithm and which schedule produced each
 row, so a row can never be read as a schedule-only comparison when it is not.
 
-`pe-plo4-lane-a` is the lane A driver: it builds a river game from the selected
-spot and hands it to the v3 vector solver under the requested preset and DCFR
-schedule. Every convergence measurement is the exact best response of the
-vector lane, so the report says `br_mode=exact` and `guarantee=nash`; the
-`--target-mbb` value is expressed in chips per hand and the driver converts it
-to the solver's vector-combo scale internally.
+`pe-plo4-lane-a` is the lane A driver: it builds the selected one-street game
+and hands it to the v3 vector solver under the requested preset and DCFR
+schedule. River spots use the fixed five-card board. Turn spots enumerate the
+48 unseen river candidates inside the terminal payoff; a candidate overlapping
+either four-card hand has zero mass, and each compatible hand pair is
+normalized over its 40 legal rivers. Every convergence measurement is an exact
+best response of the declared game, so the report says `br_mode=exact` and
+`guarantee=nash`; the `--target-mbb` value is expressed in chips per hand and
+the driver converts it to the solver's vector-combo scale internally.
 
 ### The river spots
 
@@ -521,6 +524,45 @@ default is all of them), and the document keeps the geometry of every selected
 spot in `spots`, so a summary row is never separated from the game it measured.
 Each spot is a fixed heads-up river decision with one bet size, 512 combos per
 range by default, and the same 2-chip big blind everywhere.
+
+### PLO4 turn spots (#306)
+
+The probe also carries five four-card turn prefixes. The betting geometry is
+matched to its river baseline; the terminal evaluates the river chance exactly
+for each legal private-hand pair.
+
+| id | turn board | pot | stack | bet | river baseline |
+|---|---|---:|---:|---:|---|
+| `k9_certified_turn` | `Ks9d4c2h` | 63 | 68.5 | 63 | `k9_certified` |
+| `a7_dry_turn` | `As7c5d3h` | 60 | 75 | 45 | `a7_dry` |
+| `qj_wet_turn` | `QhJhTh9c` | 72 | 90 | 72 | `qj_wet` |
+| `77_paired_turn` | `7d7h2c2s` | 55 | 60 | 55 | `77_paired` |
+| `t9_coordinated_turn` | `Ts9s8d7d` | 80 | 100 | 60 | `t9_coordinated` |
+
+Select them with `--spot k9_certified_turn,qj_wet_turn` or include them in
+`--spot all`. `--list-spots` prints each spot's street, geometry, and matching
+river baseline. Each run records `chance.mode=enumerated`, 48 candidates at
+weight `1/48`, and 40 legal runouts per compatible private-hand pair. Turn
+reports also derive `terminal_river_evaluations` from the exact number of
+player-specific showdown sweeps and 48 candidate rivers. Fold terminal batches
+are excluded. These counts make the added terminal work visible alongside the
+terminal batch/slot counts.
+
+The artifact's `turn_river_cost_comparison.ratios` compares solve milliseconds
+per iteration, best-response seconds per certification, and peak RSS with the
+committed river baseline. Each run's best-response time is normalized by its
+`timing.checkpoints` count before the medians are compared, since the campaigns
+use different certification intervals. The per-run measurement counts and
+paired river spot are retained beside each ratio.
+
+The committed turn campaign is
+`benchmarks/baseline/pe_plo4_time_to_target_turn_spots.json`: five turn spots,
+512 sampled combos per range to match the river baseline, 80 iterations, two
+seeds, and the `cfr`, `cfr+`, and `dcfr` runs. `cfr+-chance` is retained in
+`methods.unavailable` with the missing `PE_CAP_DIRECT_CHANCE_SAMPLING`
+capability. This campaign reports `methods_are_inert=false` and
+`seeds_are_inert=false`; checkpoints are omitted while run metrics and turn to
+river ratios remain in the artifact.
 
 ### The algorithm axis
 
@@ -553,11 +595,15 @@ not from the whole process lifetime.
 ### Method availability
 
 A preset is not always applicable to every spot. `cfr+-chance` resolves to the
-`PE_TRAVERSAL_CHANCE_VECTOR` traversal, and the plan validator requires
-`PE_CAP_DIRECT_CHANCE_SAMPLING` for it, which the full-vector traversal does not
-advertise (`full_vector` declares `PE_CAP_ENUMERATED_CHANCE` only). A river
-game has no chance node left to enumerate or sample, so the driver rejects the
-preset with `solve failed` and exit status 1 on every river spot.
+`PE_TRAVERSAL_CHANCE_VECTOR` traversal and requires
+`PE_CAP_DIRECT_CHANCE_SAMPLING`. A river has no chance node left. A turn's
+48-card runout is currently folded into the exact terminal operator, so the
+PLO4 certification adapter exposes no direct chance node to the vector
+traversal. The report records that exact missing capability in
+`methods.unavailable[spot][cfr_plus_chance]`; other turn presets still run
+against the exact runout-weighted terminal values. The chance mode is named in
+every run so deterministic river enumeration is not confused with an inert
+sample stream.
 
 The probe does not abort the campaign and does not silently drop the method. A
 two-iteration preflight runs every (spot, method) pair first; a pair the driver
@@ -627,11 +673,14 @@ not interpolated, so the bracket is the honest resolution of the configured
 interval; the summary also reports the median checkpoint time, its solve/BR
 split, and the iteration to the first below-target measurement.
 
-Each run and checkpoint reports cumulative `terminal_value_batches` and
-`terminal_value_slots`. A batch is one invocation of the PLO4 terminal-value
-adapter; slots count the player/combo values materialized by that invocation.
-The count includes terminal work during solver traversal and exact best-response
-certification, and is scoped to the declared sampled or enumerated ranges.
+Each run and checkpoint reports cumulative `terminal_value_batches`,
+`terminal_value_slots`, and `terminal_showdown_batches`. A terminal batch is one
+invocation of the PLO4 terminal-value adapter; slots count player/combo values
+materialized by that invocation. Showdown batches count player-specific sweeps
+and exclude folds. The counts include terminal work during solver traversal and
+exact best-response certification, and are scoped to the declared sampled or
+enumerated ranges. Turn runs derive river-terminal evaluation counts from actual
+showdown sweeps and their 48-candidate chance enumeration.
 
 The probe writes its per-run solver reports into a temporary directory, so
 pointing `--output` at `benchmarks/baseline/` does not litter the repository

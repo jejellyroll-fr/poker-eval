@@ -1,8 +1,8 @@
 /*
- * pe_plo4_certification.h - heads-up PLO4 river exploitability certificate
+ * pe_plo4_certification.h - heads-up PLO4 turn/river exploitability certificate
  *
  * Issue #283, first tranche.  The module defines a small, fully enumerated
- * heads-up PLO4 river game and measures a fixed strategy against an
+ * heads-up PLO4 one-street game and measures a fixed strategy against an
  * information-set-consistent best response for both players.  It does not
  * implement a new best response: the measurement goes through
  * pe_exploitability_vector(), so the numbers share the vector lane's
@@ -10,7 +10,7 @@
  *
  * Game contract
  * -------------
- * - Five-card board, two weighted four-card ranges.
+ * - Four-card turn or five-card river board, two weighted four-card ranges.
  * - One fixed bet size.  Each decision offers check/bet when nothing is owed
  *   and fold/call when facing the bet.  The resulting tree is
  *
@@ -18,7 +18,12 @@
  *       P0: check -> P1: bet          -> P0: fold | call -> fold | showdown
  *       P0: bet   -> P1: fold | call  -> fold | showdown
  *
- *   which is the standard river value/bluff tree with a single sizing.
+ *   which is the standard one-street value/bluff tree with a single sizing.
+ * - At a turn showdown, all unseen river cards are enumerated with uniform
+ *   chance weight.  Hole-card overlaps have zero mass and the conditional
+ *   payoff is normalized over the legal runouts for each combo pair.  The
+ *   vector traversal sees this as an exact terminal operator, not a sampled
+ *   chance node; chance-sampling presets therefore remain unavailable here.
  * - No rake: the pot is returned exactly to its winners.
  * - The fixed strategy is a callback over four information sets:
  *   PE_PLO4_CERT_INFOSET_OPEN_P0 (P0 with nothing owed),
@@ -118,7 +123,7 @@ typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
 
 typedef struct
 {
-    /* Five-card river board. */
+    /* Four-card turn board or five-card river board. */
     mask_t board;
     /* Two ranges, player 0 first.  They may differ in length; the shorter one
      * is padded with zero-weight combos internally.  A combo with weight zero
@@ -221,6 +226,8 @@ typedef struct
        callback; slots count player/combo values produced by that callback. */
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    /* Player-specific showdown sweeps; fold terminals are excluded. */
+    uint64_t terminal_showdown_batches;
 } pe_plo4_cert_solve_result_t;
 
 /* One exact measurement taken during a solve, before the range scaling the
@@ -237,6 +244,8 @@ typedef struct
     /* Cumulative PLO4 terminal work through this exact checkpoint. */
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    /* Cumulative player-specific showdown sweeps; excludes fold terminals. */
+    uint64_t terminal_showdown_batches;
 } pe_plo4_cert_checkpoint_t;
 
 typedef struct
