@@ -88,7 +88,13 @@ This is partial paired-seed evidence for the declared PLO4 river spots and exact
 best-response evaluator, not coverage of every game or stochastic solver lane.
 The checked-in [K9 pilot](paired_seed_pilot_k9.json) uses four seeds, 64 sampled
 combos per range, and a 20-iteration horizon; it validates report generation,
-not solver convergence or production-strength quality claims.
+not solver convergence or production-strength quality claims. Its PLO4 lane
+declares each registered full-tree preset directly (including CFR-vector,
+LCFR, ECFR, PCFR+, HS-PCFR+15/30, PDCFR+, WOP-CFR and VAD-CFR); external and
+outcome-sampling presets are listed as unavailable in this deterministic
+full-vector lane. The report records per-method preflight failures and exact
+best-response measurements without treating them as one-step oracle fixtures
+or convergence certificates.
 
 The outcome-sampling lane now also has a seeded one-step expectation check with
 an asymmetric target policy. It compares the estimated regrets with direct

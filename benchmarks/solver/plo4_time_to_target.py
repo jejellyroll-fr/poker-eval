@@ -155,9 +155,12 @@ SPOTS: tuple[dict[str, Any], ...] = (
 )
 
 # The compared methods. `schedule` is the DCFR schedule flag and only applies to
-# the DCFR presets; the other presets ignore it.
+# the DCFR presets; the other presets ignore it. Keep every vector-lane update
+# rule used by #339–#341 here so poker-range convergence does not lag behind the
+# production preset registry.
 METHODS: tuple[dict[str, Any], ...] = (
     {"method": "cfr", "algorithm": "cfr", "schedule": None, "role": "reference"},
+    {"method": "cfr_vector", "algorithm": "cfr-vector", "schedule": None, "role": "reference"},
     {"method": "cfr_plus", "algorithm": "cfr+", "schedule": None, "role": "reference"},
     {
         "method": "cfr_plus_chance",
@@ -178,6 +181,44 @@ METHODS: tuple[dict[str, Any], ...] = (
         "schedule": "hs30",
         "role": "scheduled",
     },
+    {"method": "ecfr", "algorithm": "ecfr", "schedule": None, "role": "legacy"},
+    {"method": "lcfr", "algorithm": "lcfr", "schedule": None, "role": "legacy"},
+    {
+        "method": "pcfr_plus",
+        "algorithm": "pcfr+",
+        "schedule": None,
+        "role": "predictive",
+    },
+    {
+        "method": "hs_pcfr_plus_15",
+        "algorithm": "hs-pcfr+-15",
+        "schedule": None,
+        "role": "scheduled_predictive",
+    },
+    {
+        "method": "hs_pcfr_plus_30",
+        "algorithm": "hs-pcfr+-30",
+        "schedule": None,
+        "role": "scheduled_predictive",
+    },
+    {
+        "method": "pdcfr_plus",
+        "algorithm": "pdcfr+",
+        "schedule": None,
+        "role": "predictive_discounted",
+    },
+    {
+        "method": "wop_cfr",
+        "algorithm": "wop-cfr",
+        "schedule": None,
+        "role": "experimental",
+    },
+    {
+        "method": "vad_cfr",
+        "algorithm": "vad-cfr",
+        "schedule": None,
+        "role": "experimental",
+    },
 )
 
 METHOD_LABELS = tuple(entry["method"] for entry in METHODS)
@@ -186,12 +227,57 @@ METHOD_LABELS = tuple(entry["method"] for entry in METHODS)
 # as unsupported so a reader cannot mistake the compared lanes for a survey.
 UNSUPPORTED_METHODS = (
     {
-        "method": "hs_pcfr_plus",
+        "method": "external_mccfr",
         "reason": (
-            "PCFR+ is not implemented in the lane A solver, so its update and "
-            "averaging semantics cannot be matched to the AAAI 2026 "
-            "schedules. It is not a parameter-only change and stays "
-            "unsupported."
+            "Lane A is a deterministic full-vector traversal; external "
+            "sampling has a separate estimator and is validated in its own "
+            "sampling lane."
+        ),
+    },
+    {
+        "method": "outcome_mccfr",
+        "reason": (
+            "Lane A is a deterministic full-vector traversal; outcome "
+            "sampling has a separate estimator and is validated in its own "
+            "sampling lane."
+        ),
+    },
+    {
+        "method": "external_dcfr",
+        "reason": (
+            "Lane A is a deterministic full-vector traversal; external "
+            "sampling has a separate estimator and is validated in its own "
+            "sampling lane."
+        ),
+    },
+    {
+        "method": "external_ecfr",
+        "reason": (
+            "Lane A is a deterministic full-vector traversal; external "
+            "sampling has a separate estimator and is validated in its own "
+            "sampling lane."
+        ),
+    },
+    {
+        "method": "custom",
+        "reason": (
+            "A caller-configured algorithm tuple is not a named preset and "
+            "must be benchmarked with its complete explicit configuration."
+        ),
+    },
+    {
+        "method": "ddcfr",
+        "reason": (
+            "DDCFR's learned schedule is evaluated by the isolated research "
+            "harness, not by the production vector solver; no learned-policy "
+            "adapter is silently substituted here."
+        ),
+    },
+    {
+        "method": "dpcfr_plus",
+        "reason": (
+            "Dynamic PCFR+ requires a learned schedule provider and is not "
+            "the implemented fixed-schedule HS-PCFR+ or PDCFR+."
         ),
     },
     {
@@ -1140,6 +1226,7 @@ def build_document(
     return {
         "schema": SCHEMA,
         "issue": 284,
+        "related_issues": [345],
         "campaign_mode": "fixed-horizon" if fixed_horizon else "time-to-target",
         "spots": [
             {key: spot[key] for key in (
