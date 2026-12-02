@@ -34,17 +34,13 @@ static void range_mt4_log_combo_stats(int player_idx, const range_combo_buffer_t
 {
     if (!range_mt4_combo_stats_enabled() || !buffer)
         return;
-    TRACE_RE("RangeMTv4 combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
+    if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMTv4 combo stats P%d: total=%d playable=%d total_w=%.2f playable_w=%.2f\n",
              player_idx,
              buffer->stats.total_combos,
              buffer->stats.playable_combos,
              buffer->stats.total_weight,
              buffer->stats.playable_weight);
 }
-
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
 
 // Structure pour la génération paresseuse des matchups
 typedef struct {
@@ -248,16 +244,16 @@ int CalculateEquityForRanges_MT_v4(
     int num_threads
 ) {
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
-        TRACE_RE("Error: Invalid number of players: %d\n", num_players);
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
     }
     if (!aggregated_results) {
-        TRACE_RE("Error: aggregated_results pointer is NULL.\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: aggregated_results pointer is NULL.\n");
         return -1;
     }
     for (int i = 0; i < num_players; i++) {
         if (player_ranges[i].count <= 0 || !player_ranges[i].hand_masks) {
-            TRACE_RE("Error: Player %d has an empty or invalid range.\n", i);
+            if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Player %d has an empty or invalid range.\n", i);
             enumResultClear(aggregated_results);
             aggregated_results->nplayers = num_players;
             aggregated_results->game = game;
@@ -277,7 +273,7 @@ int CalculateEquityForRanges_MT_v4(
     {
         if (range_combo_build_buffers(combo_buffers, player_ranges, num_players, board, dead_cards_initial) != 0)
         {
-            TRACE_RE("RangeMTv4: failed to build combo buffers\n");
+            if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "RangeMTv4: failed to build combo buffers\n");
             return -1;
         }
         for (int i = 0; i < num_players; ++i)
@@ -288,7 +284,7 @@ int CalculateEquityForRanges_MT_v4(
         player_ranges, combo_buffers, use_prefilter, num_players, board, dead_cards_initial
     );
     if (!gen) {
-        TRACE_RE("Error: Failed to create matchup generator\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Failed to create matchup generator\n");
         if (use_prefilter)
             range_combo_free_buffers(combo_buffers, num_players);
         return -1;
@@ -354,10 +350,10 @@ int CalculateEquityForRanges_MT_v4(
     aggregated_results->nsamples = total_valid_matchups;
     unsigned int target_samples = weightedAggregationFinalize(&combined_agg, aggregated_results, num_players);
     if (combined_agg.total_weight > 0.0) {
-        TRACE_RE("Info: Evaluated %u valid matchups using %d threads (v4 pool, total matchup weight %.3f, weighted samples %.3f).\n", 
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Info: Evaluated %u valid matchups using %d threads (v4 pool, total matchup weight %.3f, weighted samples %.3f).\n",
                  total_valid_matchups, num_threads, combined_agg.total_weight, combined_agg.total_weighted_samples);
     } else {
-        TRACE_RE("Warning: No weight accumulated across evaluated matchups (v4 pool).\n");
+        if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Warning: No weight accumulated across evaluated matchups (v4 pool).\n");
     }
     if (target_samples > 0) {
         aggregated_results->sampleType = use_montecarlo ? ENUM_SAMPLE : ENUM_EXHAUSTIVE;
