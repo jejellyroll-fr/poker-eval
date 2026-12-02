@@ -89,3 +89,44 @@ The operator used 74,176 resident / 577,536 peak transient bytes at 512 combos
 and 288,448 / 2,305,152 bytes at 2,000. These are operator allocations, not
 whole-process memory. The full paired reports are in
 `benchmarks/baseline/pe_plo4_delta_sweep_best_response_smoke.json`.
+
+## CFR solver reach probe (2026-12-02)
+
+`pe_plo4_cert_solve_with_delta_sweep()` now opts the PLO4 river solve into the
+same terminal operator. Its separately versioned result type keeps the
+existing `pe_plo4_cert_solve_result_t` layout stable. `pe-plo4-certify
+--solve-delta-sweep --preset NAME` uses the solver's actual opponent reach at
+each terminal callback; pair it with `--solve --preset NAME` for the exact
+reference. Supported presets are CFR+, DCFR and HS-PCFR+(30). The JSON reports
+the preset, iteration count, process RSS, update density, rebuilds, pair visits,
+operator memory and exact post-solve best-response measurement. The JSON labels
+the training path (`exact_sweep` or `delta_sweep_experimental`), the exact
+post-solve measurement and `certification: not_claimed`. Delta solve outputs
+remain experimental and do not claim a residual or Nash certificate.
+
+The reproducible campaign compares all three presets at 64 and 512 combos,
+with 16 iterations and three paired repetitions:
+
+```sh
+python3 benchmarks/solver/plo4_cfr_delta_sweep_probe.py \
+  --solver build/local/tools/pe-plo4-certify \
+  --presets cfr+,dcfr,hs-pcfr+-30 --combos 64,512 \
+  --repeats 3 --max-iterations 16 \
+  --output build/plo4-cfr-delta-sweep.json
+```
+
+The corrected campaign's median speedups ranged from 0.98x to 1.00x at 64
+combos and 0.99x to 1.02x at 512. The post-solve exploitability differences
+were at most `1.4e-12` mbb/game at the printed precision. At 512 combos,
+per-player update densities ranged from 49% to 87%, causing dense rebuilds and
+zero compatible-pair visits. At 64 combos, densities ranged from 47% to 87%;
+some operators visited compatible pairs, but runtime remained effectively
+equal to the exact path. These measurements do not show a throughput advantage
+on the tested real solver reaches and are far below the provisional 1.5x
+target. They do not measure full-solver time-to-target across larger ranges.
+
+The paired reports are checked in at
+`benchmarks/baseline/pe_plo4_delta_sweep_real_cfr_smoke.json`. This result is a
+negative/crossover datapoint, not grounds to change solver defaults; real
+trace coverage, adversarial residual validation, restart semantics and
+time-to-target analysis remain open.
