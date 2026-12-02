@@ -390,53 +390,59 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         }
         else if (backend->config.regret_mode == PE_REGRET_VAD)
         {
-            double magnitude = 0.0;
-            double average_weight = 0.0;
-            pe_vad_params_t params;
-            size_t action;
+            size_t combo;
             current = scratch_current + group->offset;
-            if (combos != 1u)
-                goto done;
-            for (action = 0u; action < actions; ++action)
+            for (combo = 0u; combo < combos; ++combo)
             {
-                double delta = batch->soa.deltas[group->offset + action];
-                if (!pe_finite_double(delta))
+                double magnitude = 0.0;
+                double average_weight = 0.0;
+                pe_vad_params_t params;
+                size_t action;
+
+                for (action = 0u; action < actions; ++action)
+                {
+                    size_t slot = group->offset + action * combos + combo;
+                    double delta = batch->soa.deltas[slot];
+                    if (!pe_finite_double(delta))
+                        goto done;
+                    if (fabs(delta) > magnitude)
+                        magnitude = fabs(delta);
+                }
+                if (pe_vad_adaptive_params((size_t)batch->iteration - 1u,
+                                           magnitude, vad_ewma, &params) != 0)
                     goto done;
-                if (fabs(delta) > magnitude)
-                    magnitude = fabs(delta);
-            }
-            if (pe_vad_adaptive_params((size_t)batch->iteration - 1u,
-                                       magnitude, vad_ewma, &params) != 0)
-                goto done;
-            vad_ewma = params.ewma_magnitude;
-            if (pe_vad_policy_vector(regrets,
-                    batch->soa.deltas + group->offset, actions,
-                    (size_t)batch->iteration - 1u, &params, current) != 0)
-                goto done;
-            if (batch->iteration > backend->config.vad_warmup_iterations &&
-                pe_vad_average_weight((size_t)batch->iteration - 1u,
-                                      magnitude, &average_weight) != 0)
-                goto done;
-            for (action = 0u; action < actions; ++action)
-            {
-                double new_regret;
-                double average_delta;
-                if (!pe_finite_double(
-                        batch->soa.average_deltas[group->offset + action]) ||
-                    pe_vad_regret_update(
-                        regrets[action],
-                        batch->soa.deltas[group->offset + action],
-                        &params, &new_regret) != 0)
+                vad_ewma = params.ewma_magnitude;
+                if (pe_vad_policy_vector_combo(
+                        regrets, batch->soa.deltas + group->offset, actions,
+                        combos, combo, (size_t)batch->iteration - 1u,
+                        &params, current) != 0)
                     goto done;
-                average_delta = batch->iteration >
-                        backend->config.vad_warmup_iterations
-                    ? batch->soa.average_deltas[group->offset + action] *
-                        average_weight : 0.0;
-                if (!pe_finite_double(average_delta) ||
-                    !pe_finite_double(average[action] + average_delta))
+                if (batch->iteration > backend->config.vad_warmup_iterations &&
+                    pe_vad_average_weight((size_t)batch->iteration - 1u,
+                                          magnitude, &average_weight) != 0)
                     goto done;
-                regrets[action] = new_regret;
-                average[action] += average_delta;
+                for (action = 0u; action < actions; ++action)
+                {
+                    size_t slot = action * combos + combo;
+                    double new_regret;
+                    double average_delta;
+                    if (!pe_finite_double(
+                            batch->soa.average_deltas[group->offset + slot]) ||
+                        pe_vad_regret_update(
+                            regrets[slot],
+                            batch->soa.deltas[group->offset + slot],
+                            &params, &new_regret) != 0)
+                        goto done;
+                    average_delta = batch->iteration >
+                            backend->config.vad_warmup_iterations
+                        ? batch->soa.average_deltas[group->offset + slot] *
+                            average_weight : 0.0;
+                    if (!pe_finite_double(average_delta) ||
+                        !pe_finite_double(average[slot] + average_delta))
+                        goto done;
+                    regrets[slot] = new_regret;
+                    average[slot] += average_delta;
+                }
             }
             continue;
         }

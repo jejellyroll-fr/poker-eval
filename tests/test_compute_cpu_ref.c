@@ -376,6 +376,93 @@ cleanup:
     storage_ops->destroy(storage);
 }
 
+static void test_vad_updates_all_combos_in_vector_infosets(void)
+{
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t cfg = {
+        .cpu_threads = 1,
+        .deterministic = 1,
+        .storage = storage_ops,
+        .regret_mode = PE_REGRET_VAD,
+        .averaging_mode = PE_AVG_QUADRATIC,
+        .vad_warmup_iterations = 0u
+    };
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *deltas;
+    double *averages;
+    const double *regrets;
+    const double *average;
+    const double *policy;
+    const double *state;
+    double expected_weight_combo0 = 0.5 * sqrt(1.5);
+    double expected_weight_combo1 = 1.0 / (1.0 + pow(2.0, 1.5)) * sqrt(2.0);
+    size_t length = 0u;
+
+    CHECK(storage_ops->create(&storage, 1u) == 0 && storage,
+          "VAD multi-combo storage creation failed");
+    if (!storage)
+        return;
+    cfg.storage_self = storage;
+    id = storage_ops->resolve(storage, 0x51Bu, 2u, 2u, PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "VAD multi-combo infoset resolution failed");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 2u,
+                                          &deltas, &averages) == 0,
+          "VAD multi-combo SoA group creation failed");
+    if (!deltas || !averages)
+        goto cleanup;
+    /* Values use action-major slots: (a0,c0), (a0,c1), (a1,c0), (a1,c1). */
+    deltas[0] = 1.0;
+    deltas[1] = 2.0;
+    deltas[2] = -1.0;
+    deltas[3] = -0.5;
+    averages[0] = 0.25;
+    averages[1] = 0.5;
+    averages[2] = 0.75;
+    averages[3] = 1.0;
+    batch.iteration = 1u;
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "VAD multi-combo reference backend creation failed");
+    if (!backend)
+        goto cleanup;
+    CHECK(ops->apply_update_batch(backend, &batch) == 0,
+          "VAD rejected an infoset with multiple combo lanes");
+    regrets = storage_ops->values_const(storage, id, PE_VALUES_REGRET, &length);
+    average = storage_ops->values_const(storage, id, PE_VALUES_AVERAGE, NULL);
+    policy = storage_ops->values_const(storage, id, PE_VALUES_CURRENT, NULL);
+    state = storage_ops->values_const(storage, id, PE_VALUES_ALGORITHM_STATE, NULL);
+    CHECK(regrets && average && policy && state && length == 4u,
+          "VAD multi-combo outputs are incomplete");
+    if (regrets && average && policy && state)
+    {
+        CHECK(fabs(regrets[0] - 1.1) < 1e-12 &&
+                  fabs(regrets[1] - 2.2) < 1e-12 &&
+                  fabs(regrets[2] + 1.0) < 1e-12 &&
+                  fabs(regrets[3] + 0.5) < 1e-12,
+              "VAD multi-combo signed regret updates are incorrect");
+        CHECK(fabs(policy[0] - 1.0) < 1e-12 && policy[2] == 0.0 &&
+                  fabs(policy[1] - 1.0) < 1e-12 && policy[3] == 0.0,
+              "VAD multi-combo predicted policies were not stored per lane");
+        CHECK(fabs(average[0] - 0.25 * expected_weight_combo0) < 1e-12 &&
+                  fabs(average[2] - 0.75 * expected_weight_combo0) < 1e-12 &&
+                  fabs(average[1] - 0.5 * expected_weight_combo1) < 1e-12 &&
+                  fabs(average[3] - expected_weight_combo1) < 1e-12,
+              "VAD multi-combo average weights did not use each lane's magnitude");
+        CHECK(fabs(state[0] - 2.0) < 1e-12,
+              "VAD did not persist the last combo lane's EWMA");
+    }
+
+cleanup:
+    if (backend)
+        ops->destroy(backend);
+    pe_update_batch_destroy(&batch);
+    storage_ops->destroy(storage);
+}
+
 /*
  * A batch that cannot be applied must leave storage exactly as it was.
  * The failure is placed in the second group so the first has already been
@@ -560,6 +647,7 @@ int main(void)
     test_lcfr_weights_regret_and_average_by_iteration();
     test_soa_update_reaches_storage();
     test_vad_updates_and_persists_global_state();
+    test_vad_updates_all_combos_in_vector_infosets();
     test_failed_batch_leaves_storage_untouched();
     test_exponential_policy();
     test_invalid_parallel_config();
