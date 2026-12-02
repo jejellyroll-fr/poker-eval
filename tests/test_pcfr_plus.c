@@ -160,10 +160,285 @@ static void test_pdcfr_plus_predictor_uses_loss_sign(void)
     storage_ops->destroy(storage);
 }
 
+/* A deliberately scalar test oracle for a synthetic, two-combo infoset.
+   Keep this recurrence independent of the production vector projection. */
+static void scalar_pcfr_policy(const double *regret, const double *prediction,
+                               const double *previous, double *policy,
+                               uint16_t actions, pe_combo_count_t combos)
+{
+    pe_combo_count_t combo;
+    uint16_t action;
+    for (combo = 0u; combo < combos; ++combo)
+    {
+        double predicted_value = 0.0;
+        double positive_sum = 0.0;
+        for (action = 0u; action < actions; ++action)
+        {
+            size_t slot = (size_t)action * combos + combo;
+            predicted_value += prediction[slot] * previous[slot];
+        }
+        for (action = 0u; action < actions; ++action)
+        {
+            size_t slot = (size_t)action * combos + combo;
+            double projected = regret[slot] + predicted_value - prediction[slot];
+            policy[slot] = projected > 0.0 ? projected : 0.0;
+            positive_sum += policy[slot];
+        }
+        for (action = 0u; action < actions; ++action)
+        {
+            size_t slot = (size_t)action * combos + combo;
+            policy[slot] = positive_sum > 0.0
+                               ? policy[slot] / positive_sum
+                               : 1.0 / (double)actions;
+        }
+    }
+}
+
+static void test_pcfr_plus_synthetic_scalar_trajectory(void)
+{
+    enum { ACTIONS = 3, COMBOS = 2, ITERATIONS = 4, SLOTS = ACTIONS * COMBOS };
+    const double deltas[ITERATIONS][SLOTS] = {
+        { 1.0, -0.5, -0.5, 0.25, 0.0, 0.25 },
+        {-0.75, 0.5, 1.0, -0.25, -0.25, -0.25 },
+        { 0.25, 0.0, -0.5, 0.5, 0.25, -0.5 },
+        {-0.5, 0.75, 0.25, -0.25, 0.25, -0.5 }
+    };
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t config = {0};
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *delta = NULL;
+    double *average_delta = NULL;
+    double regret[SLOTS] = {0.0};
+    double prediction[SLOTS] = {0.0};
+    double previous[SLOTS];
+    double policy[SLOTS];
+    double average[SLOTS] = {0.0};
+    const double *actual_regret;
+    const double *actual_prediction;
+    const double *actual_average;
+    size_t slot;
+    unsigned iteration;
+
+    for (slot = 0u; slot < SLOTS; ++slot)
+        previous[slot] = 1.0 / (double)ACTIONS;
+    config.cpu_threads = 1;
+    config.deterministic = 1;
+    config.regret_mode = PE_REGRET_PREDICTIVE_PLUS;
+    config.policy_mode = PE_POLICY_REGRET_MATCHING;
+    config.averaging_mode = PE_AVG_QUADRATIC;
+    config.storage = storage_ops;
+    CHECK(storage_ops->create(&storage, 1u) == 0,
+          "could not create scalar-trajectory storage");
+    if (!storage)
+        return;
+    config.storage_self = storage;
+    id = storage_ops->resolve(storage, 0xC344u, ACTIONS, COMBOS,
+                              PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "could not create scalar-trajectory infoset");
+    CHECK(ops->create(&backend, &config) == 0,
+          "could not create scalar-trajectory CPU adapter");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, ACTIONS, COMBOS,
+                                          &delta, &average_delta) == 0,
+          "could not create scalar-trajectory update group");
+
+    if (batch.soa.group_count == 1u)
+    {
+        for (iteration = 1u; iteration <= ITERATIONS; ++iteration)
+        {
+            double expected_policy[SLOTS];
+            scalar_pcfr_policy(regret, prediction, previous, expected_policy,
+                               ACTIONS, COMBOS);
+            CHECK(pe_regret_predictive_plus_vector(
+                      regret, prediction, previous, policy, ACTIONS, COMBOS) == 0,
+                  "PCFR+ production projection rejected the scalar trajectory");
+            for (slot = 0u; slot < SLOTS; ++slot)
+            {
+                CHECK(fabs(policy[slot] - expected_policy[slot]) < 1e-12,
+                      "PCFR+ policy diverged from independent scalar recurrence");
+                delta[slot] = deltas[iteration - 1u][slot];
+                average_delta[slot] = expected_policy[slot];
+            }
+            batch.iteration = iteration;
+            CHECK(ops->apply_update_batch(backend, &batch) == 0,
+                  "PCFR+ scalar-trajectory update failed");
+            for (slot = 0u; slot < SLOTS; ++slot)
+            {
+                regret[slot] += deltas[iteration - 1u][slot];
+                if (regret[slot] < 0.0)
+                    regret[slot] = 0.0;
+                prediction[slot] = -deltas[iteration - 1u][slot];
+                average[slot] += (double)iteration * (double)iteration *
+                                 expected_policy[slot];
+                previous[slot] = expected_policy[slot];
+            }
+            actual_regret = storage_ops->values_const(
+                storage, id, PE_VALUES_REGRET, NULL);
+            actual_prediction = storage_ops->values_const(
+                storage, id, PE_VALUES_PREDICTION, NULL);
+            actual_average = storage_ops->values_const(
+                storage, id, PE_VALUES_AVERAGE, NULL);
+            for (slot = 0u; slot < SLOTS; ++slot)
+            {
+                CHECK(actual_regret && fabs(actual_regret[slot] - regret[slot]) < 1e-12,
+                      "PCFR+ regret trajectory diverged from scalar oracle");
+                CHECK(actual_prediction &&
+                          fabs(actual_prediction[slot] - prediction[slot]) < 1e-12,
+                      "PCFR+ prediction trajectory diverged from scalar oracle");
+                CHECK(actual_average &&
+                          fabs(actual_average[slot] - average[slot]) < 1e-12,
+                      "PCFR+ average-strategy trajectory diverged from scalar oracle");
+            }
+        }
+    }
+    pe_update_batch_destroy(&batch);
+    if (backend)
+        ops->destroy(backend);
+    storage_ops->destroy(storage);
+}
+
+static void test_pdcfr_plus_synthetic_scalar_trajectory(void)
+{
+    enum { ACTIONS = 2, ITERATIONS = 4, SLOTS = ACTIONS };
+    const double deltas[ITERATIONS][SLOTS] = {
+        { 1.0, -0.5 }, {-0.75, 0.25}, {0.25, -0.5}, {-0.5, 0.75}
+    };
+    const double alpha = 2.3;
+    const double gamma = 3.0;
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t config = {0};
+    pe_update_batch_t batch = {0};
+    void *storage = NULL;
+    void *backend = NULL;
+    pe_infoset_id_t id;
+    double *delta = NULL;
+    double *average_delta = NULL;
+    double regret[SLOTS] = {0.0};
+    double prediction[SLOTS] = {0.0};
+    double previous[SLOTS] = {0.5, 0.5};
+    double average[SLOTS] = {0.0};
+    double policy[SLOTS];
+    const double *actual_regret;
+    const double *actual_prediction;
+    const double *actual_average;
+    unsigned iteration;
+    size_t action;
+
+    config.cpu_threads = 1;
+    config.deterministic = 1;
+    config.regret_mode = PE_REGRET_PREDICTIVE_DISCOUNTED_PLUS;
+    config.policy_mode = PE_POLICY_REGRET_MATCHING;
+    config.averaging_mode = PE_AVG_POWER;
+    config.pdcfr_alpha = alpha;
+    config.pdcfr_gamma = gamma;
+    config.storage = storage_ops;
+    CHECK(storage_ops->create(&storage, 1u) == 0,
+          "could not create PDCFR+ scalar-trajectory storage");
+    if (!storage)
+        return;
+    config.storage_self = storage;
+    id = storage_ops->resolve(storage, 0xC345u, ACTIONS, 1u,
+                              PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "could not create PDCFR+ scalar-trajectory infoset");
+    CHECK(ops->create(&backend, &config) == 0,
+          "could not create PDCFR+ scalar-trajectory CPU adapter");
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, ACTIONS, 1u,
+                                          &delta, &average_delta) == 0,
+          "could not create PDCFR+ scalar-trajectory update group");
+
+    if (batch.soa.group_count == 1u)
+    {
+        for (iteration = 1u; iteration <= ITERATIONS; ++iteration)
+        {
+            double expected_policy[SLOTS];
+            double discount = 0.0;
+            double prior_average_weight = pow(
+                ((double)iteration - 1.0) / (double)iteration, gamma);
+            double predicted_value = 0.0;
+            double positive_sum = 0.0;
+            CHECK(pe_pdcfr_discount_factor(alpha, iteration, &discount) == 0,
+                  "PDCFR+ scalar oracle could not resolve policy discount");
+            for (action = 0u; action < ACTIONS; ++action)
+                predicted_value += prediction[action] * previous[action];
+            for (action = 0u; action < ACTIONS; ++action)
+            {
+                double projected = discount * regret[action] + predicted_value -
+                                   prediction[action];
+                expected_policy[action] = projected > 0.0 ? projected : 0.0;
+                positive_sum += expected_policy[action];
+            }
+            for (action = 0u; action < ACTIONS; ++action)
+                expected_policy[action] = positive_sum > 0.0
+                                              ? expected_policy[action] / positive_sum
+                                              : 1.0 / (double)ACTIONS;
+            CHECK(pe_regret_predictive_discounted_plus_vector(
+                      regret, prediction, previous, alpha, iteration,
+                      policy, ACTIONS, 1u) == 0,
+                  "PDCFR+ production projection rejected the scalar trajectory");
+            for (action = 0u; action < ACTIONS; ++action)
+            {
+                CHECK(fabs(policy[action] - expected_policy[action]) < 1e-12,
+                      "PDCFR+ policy diverged from independent scalar recurrence");
+                delta[action] = deltas[iteration - 1u][action];
+                average_delta[action] = expected_policy[action];
+            }
+            batch.iteration = iteration;
+            CHECK(ops->apply_update_batch(backend, &batch) == 0,
+                  "PDCFR+ scalar-trajectory update failed");
+            {
+                double regret_discount = 0.0;
+                CHECK(pe_pdcfr_discount_factor(alpha, iteration - 1u,
+                                               &regret_discount) == 0,
+                      "PDCFR+ scalar oracle could not resolve regret discount");
+                for (action = 0u; action < ACTIONS; ++action)
+                {
+                    regret[action] = regret[action] * regret_discount +
+                                     deltas[iteration - 1u][action];
+                    if (regret[action] < 0.0)
+                        regret[action] = 0.0;
+                    prediction[action] = -deltas[iteration - 1u][action];
+                    average[action] = average[action] * prior_average_weight +
+                                      expected_policy[action];
+                    previous[action] = expected_policy[action];
+                }
+            }
+            actual_regret = storage_ops->values_const(
+                storage, id, PE_VALUES_REGRET, NULL);
+            actual_prediction = storage_ops->values_const(
+                storage, id, PE_VALUES_PREDICTION, NULL);
+            actual_average = storage_ops->values_const(
+                storage, id, PE_VALUES_AVERAGE, NULL);
+            for (action = 0u; action < ACTIONS; ++action)
+            {
+                CHECK(actual_regret && fabs(actual_regret[action] - regret[action]) < 1e-12,
+                      "PDCFR+ regret trajectory diverged from scalar oracle");
+                CHECK(actual_prediction &&
+                          fabs(actual_prediction[action] - prediction[action]) < 1e-12,
+                      "PDCFR+ prediction trajectory diverged from scalar oracle");
+                CHECK(actual_average &&
+                          fabs(actual_average[action] - average[action]) < 1e-12,
+                      "PDCFR+ average-strategy trajectory diverged from scalar oracle");
+            }
+        }
+    }
+    pe_update_batch_destroy(&batch);
+    if (backend)
+        ops->destroy(backend);
+    storage_ops->destroy(storage);
+}
+
 int main(void)
 {
     test_wide_combo_predictive_update();
     test_pdcfr_plus_predictor_uses_loss_sign();
+    test_pcfr_plus_synthetic_scalar_trajectory();
+    test_pdcfr_plus_synthetic_scalar_trajectory();
     {
         double gamma = 0.0;
         double factor = 0.0;
