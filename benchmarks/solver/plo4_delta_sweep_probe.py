@@ -48,6 +48,7 @@ def run_one(
         "--combos", str(combos),
         "--max-iterations", str(max_iterations),
         "--strategy", strategy,
+        "--probe-metrics",
     ]
     if weighted:
         command.append("--weighted")

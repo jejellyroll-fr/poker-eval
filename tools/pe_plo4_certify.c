@@ -46,6 +46,7 @@ typedef struct
     int weighted;
     int mixed_strategy;
     int delta_sweep;
+    int probe_metrics;
 } options_t;
 
 static void fail(const char *message)
@@ -312,6 +313,7 @@ static void usage(const char *program)
             "  --max-iterations N   BR convergence budget (default 64)\n"
             "  --strategy MODE      uniform or mixed (default uniform)\n"
             "  --delta-sweep        use the non-certified incremental reach path\n"
+            "  --probe-metrics      include runtime fields for issue probes\n"
             "  --weighted           give the generated range a deterministic\n"
             "                       weight pattern instead of uniform weight\n"
             "  --help\n"
@@ -392,6 +394,11 @@ int main(int argc, char **argv)
         if (strcmp(name, "--delta-sweep") == 0)
         {
             options.delta_sweep = 1;
+            continue;
+        }
+        if (strcmp(name, "--probe-metrics") == 0)
+        {
+            options.probe_metrics = 1;
             continue;
         }
         if (!value)
@@ -519,7 +526,8 @@ int main(int argc, char **argv)
     }
 
     board_text(board, board_buffer);
-    peak_rss = peak_rss_bytes();
+    if (options.probe_metrics)
+        peak_rss = peak_rss_bytes();
     printf("{\n");
     printf("  \"schema\": \"%s\",\n",
            options.delta_sweep ? "pe-plo4-certification-delta/v1"
@@ -541,11 +549,14 @@ int main(int argc, char **argv)
     printf("  \"reason\": \"%s\",\n",
            pe_plo4_cert_reason_name(result.reason));
     printf("  \"converged\": %s,\n", result.converged ? "true" : "false");
-    if (peak_rss != 0u)
-        printf("  \"peak_rss_bytes\": %llu,\n",
-               (unsigned long long)peak_rss);
-    else
-        printf("  \"peak_rss_bytes\": null,\n");
+    if (options.probe_metrics)
+    {
+        if (peak_rss != 0u)
+            printf("  \"peak_rss_bytes\": %llu,\n",
+                   (unsigned long long)peak_rss);
+        else
+            printf("  \"peak_rss_bytes\": null,\n");
+    }
     printf("  \"sampled\": false,\n");
     printf("  \"showdown_path\": \"%s\",\n",
            path_name(result.showdown_path));
@@ -559,8 +570,9 @@ int main(int argc, char **argv)
            result.joint_mass);
     printf("  \"br_iterations\": [%u, %u],\n",
            result.br_iterations[0], result.br_iterations[1]);
-    printf("  \"delta_sweep_used\": %s,\n",
-           result.delta_sweep_used ? "true" : "false");
+    if (options.probe_metrics || options.delta_sweep)
+        printf("  \"delta_sweep_used\": %s,\n",
+               result.delta_sweep_used ? "true" : "false");
     if (result.delta_sweep_used)
     {
         uint8_t player;
