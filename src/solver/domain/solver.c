@@ -897,6 +897,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         pe_traversal_ctx_destroy(&traversal);
         return PE_SOLVER_ERR_EXECUTION;
     }
+    traversal.on_terminal_reach = solver->deps.on_terminal_reach;
+    traversal.terminal_reach_user = solver->deps.terminal_reach_user;
     traversal.regret_mode = plan->regret;
     traversal.pdcfr_alpha = solver->config.algorithm.pdcfr_alpha;
 

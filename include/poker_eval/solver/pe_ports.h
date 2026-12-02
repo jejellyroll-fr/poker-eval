@@ -27,6 +27,7 @@
 #include <poker_eval/solver/pe_solver.h>
 #include <poker_eval/solver/pe_storage_port.h>
 #include <poker_eval/solver/pe_telemetry.h>
+#include <poker_eval/solver/pe_traversal.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -59,6 +60,11 @@ struct pe_external_game_t;
 typedef void (*pe_solver_measurement_fn)(
     uint64_t iteration, double elapsed_seconds, double solve_seconds,
     double br_seconds, const pe_metrics_t *metrics, void *user);
+
+/* Optional pass-through for terminal reach traces from the training
+ * traversal. Best-response measurements do not use this hook. */
+typedef pe_traversal_terminal_reach_observer_fn
+    pe_solver_terminal_reach_observer_fn;
 
 /*
  * Completes the tag forward-declared in pe_solver.h.
@@ -108,6 +114,11 @@ struct pe_solver_deps_t {
        NULL keeps the historical silent path. */
     pe_solver_measurement_fn on_measurement;
     void *measurement_user;
+
+    /* Optional terminal reach observer for reproducible solver experiments.
+       Reach arrays and terminal states are borrowed only during the call. */
+    pe_solver_terminal_reach_observer_fn on_terminal_reach;
+    void *terminal_reach_user;
 };
 
 /**

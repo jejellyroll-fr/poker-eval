@@ -30,6 +30,13 @@ typedef const void *(*pe_vector_apply_chance_fn)(const void *state,
                                                   int outcome,
                                                   void *user);
 
+/* Optional passive observation of a terminal's live per-combo reaches. The
+ * state and reach vectors are borrowed for the duration of the callback.
+ * Returning non-zero aborts the traversal. */
+typedef int (*pe_traversal_terminal_reach_observer_fn)(
+    const void *state, const pe_reach_vec_t *reach, uint8_t player_count,
+    double chance_reach, uint64_t iteration, void *user);
+
 /* Return non-zero when two private-combo entries can coexist in `state`.
  * A missing callback means that the combo dimensions are independent and all
  * entries are considered compatible. Combo ids are pe_combo_id_t (VEC-02), so
@@ -134,6 +141,8 @@ struct pe_traversal_ctx_t
     /* Private, thread-local scratch arena owned by the full vector lane. */
     void *arena;
     uint64_t iteration;
+    pe_traversal_terminal_reach_observer_fn on_terminal_reach;
+    void *terminal_reach_user;
     int regret_mode;
     double pdcfr_alpha;
     /* -1 updates every acting player; PCFR+ sets one player per pass. */

@@ -263,11 +263,36 @@ typedef struct
     uint64_t terminal_showdown_batches;
 } pe_plo4_cert_checkpoint_t;
 
+/* A showdown-terminal reach trace from a live CFR traversal. All arrays are
+ * borrowed and player-major arrays use `player * combo_count + combo`. The
+ * callback runs synchronously inside the traversal; copy data that must
+ * outlive the call. */
+typedef struct
+{
+    uint64_t iteration;
+    double chance_reach;
+    double pot;
+    const double *invested;
+    const pe_reach_vec_t *reach;
+    const mask_t *masks;
+    const int64_t *strength;
+    const double *prior;
+    size_t combo_count;
+} pe_plo4_cert_reach_trace_t;
+
+typedef int (*pe_plo4_cert_reach_trace_fn)(
+    const pe_plo4_cert_reach_trace_t *trace, void *user);
+
 typedef struct
 {
     void (*on_checkpoint)(const pe_plo4_cert_checkpoint_t *checkpoint,
                           void *user);
     void *user;
+    /* Optional live CFR trace for showdown terminals. It receives borrowed
+       reaches once per terminal visit; best-response traversals are excluded. */
+    pe_plo4_cert_reach_trace_fn on_showdown_reach;
+    /* If NULL, the trace callback receives `user`. */
+    void *showdown_reach_user;
 } pe_plo4_cert_observer_t;
 
 pe_solver_status_t pe_plo4_cert_solve(
