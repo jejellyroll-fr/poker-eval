@@ -233,6 +233,7 @@ add_unity_test(test_game_variants_coverage unity_tests/test_game_variants_covera
 
 # Section 7.2: Pre-flop/Flop equity tests
 add_unity_test(test_preflop_equity test_preflop_equity.c)
+add_unity_test(test_short_deck_trips test_short_deck_trips.c)
 set(_preflop_timeout 180)
 if(MSVC)
     set(_preflop_timeout 300)
