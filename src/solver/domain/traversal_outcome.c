@@ -171,6 +171,7 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
     double value;
     double sampled_target_probability;
     double sampling_ratio;
+    double average_sampling_factor;
     double child_prefix_weight[PE_SOLVER_MAX_PLAYERS];
     double child_average_prefix_weight;
     double child_suffix_weight = NAN;
@@ -195,7 +196,17 @@ static double outcome_visit(pe_outcome_sampling_ctx_t *ctx,
         if (!pe_finite_double(child_prefix_weight[player]))
             return NAN;
     }
-    child_average_prefix_weight = average_prefix_weight * sampling_ratio;
+    /* The average policy is weighted by the updating player's own reach.
+     * Correct sampled own actions by target/proposal, but remove an
+     * opponent's target reach and retain only inverse proposal probability. */
+    average_sampling_factor = actor == ctx->updating_player
+                                 ? sampling_ratio
+                                 : 1.0 / sampling_probability;
+    if (!pe_finite_double(average_sampling_factor) ||
+        average_sampling_factor < 0.0)
+        return NAN;
+    child_average_prefix_weight =
+        average_prefix_weight * average_sampling_factor;
     if (!pe_finite_double(child_average_prefix_weight))
         return NAN;
     child = game->apply_action(state, (uint16_t)selected, game->user);
