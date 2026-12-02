@@ -2,6 +2,7 @@
 
 #include <poker_eval/solver/pe_strategy_analysis.h>
 
+#include <math.h>
 #include <string.h>
 
 static int valid_sha256_reference(const char *text)
@@ -250,4 +251,186 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
         out->source_to_canonical[source] = (uint16_t)canonical;
     }
     return PE_STRATEGY_ACTION_OK;
+}
+
+static uint32_t count_bits(uint64_t value)
+{
+    uint32_t count = 0u;
+    while (value != 0u)
+    {
+        count += (uint32_t)(value & 1u);
+        value >>= 1u;
+    }
+    return count;
+}
+
+static int actions_are_canonical(
+    const pe_strategy_action_vocabulary_t *actions)
+{
+    const char *source[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    pe_strategy_action_vocabulary_t canonical;
+    if (!actions || actions->count == 0u ||
+        actions->count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return 0;
+    for (size_t i = 0u; i < actions->count; ++i)
+    {
+        if (strnlen(actions->descriptors[i],
+                    PE_STRATEGY_ACTION_DESCRIPTOR_BYTES) >=
+            PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
+            return 0;
+        source[i] = actions->descriptors[i];
+    }
+    if (pe_strategy_action_vocabulary_canonicalize(source, actions->count,
+                                                    &canonical) !=
+        PE_STRATEGY_ACTION_OK)
+        return 0;
+    for (size_t i = 0u; i < actions->count; ++i)
+        if (canonical.source_to_canonical[i] != i ||
+            strcmp(canonical.descriptors[i], actions->descriptors[i]) != 0)
+            return 0;
+    return 1;
+}
+
+static int valid_analysis_row(
+    const pe_strategy_analysis_source_v1_t *source,
+    const pe_strategy_analysis_row_v1_t *row,
+    uint64_t expected_ordinal)
+{
+    const size_t action_count = source->actions->count;
+    double probability_sum = 0.0;
+    if (row->ordinal != expected_ordinal ||
+        !row->action_probabilities || !isfinite(row->reach_weight) ||
+        row->reach_weight < 0.0 ||
+        (row->conditional_action_ev &&
+         source->ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION) ||
+        (row->action_ev_standard_error &&
+         (!row->conditional_action_ev ||
+          !valid_sha256_reference(source->uncertainty_provenance_hash))))
+        return 0;
+    if (source->hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK)
+    {
+        if (row->hand_id == 0u ||
+            (row->hand_id & source->context->board_mask) != 0u ||
+            count_bits(row->hand_id) != source->hand_card_count ||
+            (source->context->deck_card_count < 64u &&
+             (row->hand_id >> source->context->deck_card_count) != 0u))
+            return 0;
+    }
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        double probability = row->action_probabilities[action];
+        if (!isfinite(probability) || probability < 0.0 || probability > 1.0)
+            return 0;
+        probability_sum += probability;
+        if (row->conditional_action_ev &&
+            !isfinite(row->conditional_action_ev[action]))
+            return 0;
+        if (row->action_ev_standard_error &&
+            (!isfinite(row->action_ev_standard_error[action]) ||
+             row->action_ev_standard_error[action] < 0.0))
+            return 0;
+    }
+    return isfinite(probability_sum) && fabs(probability_sum - 1.0) <= 1e-6;
+}
+
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
+    const pe_strategy_analysis_source_v1_t *source,
+    pe_strategy_analysis_consume_batch_v1_fn consume,
+    void *consumer_user_data,
+    pe_strategy_analysis_coverage_v1_t *out_coverage)
+{
+    pe_strategy_analysis_row_v1_t rows[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS];
+    pe_strategy_analysis_coverage_v1_t coverage;
+    if (!out_coverage)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    memset(&coverage, 0, sizeof(coverage));
+    *out_coverage = coverage;
+    if (!source || !consume || source->version != PE_STRATEGY_ANALYSIS_VERSION_1 ||
+        !source->context || !source->actions || !source->read_batch ||
+        !pe_strategy_context_v1_is_complete(source->context) ||
+        !actions_are_canonical(source->actions) ||
+        source->actions->count != source->context->legal_action_count ||
+        source->row_count > PE_STRATEGY_ANALYSIS_MAX_ROWS ||
+        source->batch_rows == 0u ||
+        source->batch_rows > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS ||
+        !valid_sha256_reference(source->hand_mapping_hash) ||
+        !valid_sha256_reference(source->weight_provenance_hash) ||
+        source->weight_kind < PE_STRATEGY_WEIGHT_RANGE_PRIOR ||
+        source->weight_kind > PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        source->ev_kind < PE_STRATEGY_EV_UNKNOWN ||
+        source->ev_kind > PE_STRATEGY_EV_BEST_RESPONSE ||
+        (source->ev_kind != PE_STRATEGY_EV_UNKNOWN &&
+         !valid_sha256_reference(source->ev_provenance_hash)))
+        return source && source->row_count > PE_STRATEGY_ANALYSIS_MAX_ROWS
+            ? PE_STRATEGY_ANALYSIS_ERR_BUDGET
+            : PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    if ((source->hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+         (source->hand_card_count == 0u || source->hand_card_count > 7u)) ||
+        (source->hand_mapping == PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY &&
+         source->hand_card_count != 0u) ||
+        (source->hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+         source->hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY) ||
+        (source->context->deck_card_count < 64u &&
+         (source->context->board_mask >> source->context->deck_card_count) != 0u))
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+
+    coverage.rows_expected = source->row_count;
+    for (uint64_t offset = 0u; offset < source->row_count;)
+    {
+        uint64_t remaining = source->row_count - offset;
+        size_t capacity = remaining < source->batch_rows
+            ? (size_t)remaining : source->batch_rows;
+        size_t count = 0u;
+        memset(rows, 0, capacity * sizeof(rows[0]));
+        if (source->read_batch(source->user_data, offset, rows, capacity,
+                               &count) != 0)
+        {
+            *out_coverage = coverage;
+            return PE_STRATEGY_ANALYSIS_ERR_READ;
+        }
+        if (count != capacity)
+        {
+            *out_coverage = coverage;
+            return PE_STRATEGY_ANALYSIS_ERR_READ;
+        }
+        for (size_t i = 0u; i < count; ++i)
+        {
+            const pe_strategy_analysis_row_v1_t *row = &rows[i];
+            if (!valid_analysis_row(source, row, offset + i))
+            {
+                *out_coverage = coverage;
+                return PE_STRATEGY_ANALYSIS_ERR_INVALID_ROW;
+            }
+            ++coverage.rows_read;
+            if (row->reach_weight > 0.0)
+                ++coverage.rows_positive_reach;
+            else
+                ++coverage.rows_zero_reach;
+            coverage.reach_weight_sum += row->reach_weight;
+            if (row->conditional_action_ev)
+            {
+                ++coverage.rows_with_conditional_ev;
+                coverage.conditional_ev_values += source->actions->count;
+                coverage.conditional_ev_weight_sum += row->reach_weight;
+                if (row->action_ev_standard_error)
+                    ++coverage.rows_with_ev_uncertainty;
+            }
+            if (!isfinite(coverage.reach_weight_sum) ||
+                !isfinite(coverage.conditional_ev_weight_sum))
+            {
+                *out_coverage = coverage;
+                return PE_STRATEGY_ANALYSIS_ERR_INVALID_ROW;
+            }
+        }
+        if (consume(consumer_user_data, source->context, source->actions,
+                    source->hand_mapping, source->weight_kind, source->ev_kind,
+                    rows, count) != 0)
+        {
+            *out_coverage = coverage;
+            return PE_STRATEGY_ANALYSIS_ERR_CONSUMER;
+        }
+        offset += count;
+    }
+    *out_coverage = coverage;
+    return PE_STRATEGY_ANALYSIS_OK;
 }

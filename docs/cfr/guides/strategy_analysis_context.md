@@ -102,3 +102,33 @@ The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly
 mapped, incompatible, and unknown outcomes. Context references must be
 SHA-256-shaped; this verifies encoding, not the external artifacts themselves.
+
+## Bounded streaming row contract
+
+`pe_strategy_analysis_source_v1_t` is an additive solver-domain callback
+contract for producers that can supply decision rows. `pe_strategy_analysis_stream_v1`
+pulls at most 1,024 rows per batch and stops at five million rows. Each source
+declares a complete context, a canonical ordered action vocabulary, a concrete
+hand-mask or abstraction-key mapping with its provenance hash, and a named
+weight definition with a provenance hash. It does not allocate per row.
+
+Rows carry a stable ordinal, a hand or abstraction identity, a nonnegative
+reach weight, and probabilities in the declared canonical action order. The
+adapter rejects action-count mismatches, non-normalized probability vectors,
+duplicate or out-of-order ordinals, invalid concrete masks, negative or
+non-finite weights, and malformed provenance references. Zero-reach rows are
+preserved and counted separately. `UNIT_FALLBACK_UNVERIFIED` is an explicit
+weight kind; it is never described as observed reach.
+
+Conditional action EVs and per-action standard errors are optional on each
+row. Their source and uncertainty provenance are declared separately, missing
+rows are counted as missing, and raw counterfactual or best-response values
+cannot be passed as conditional action EVs. The consumer callback receives a
+borrowed batch synchronously and must finish using its arrays before returning.
+
+This contract lets a producer that already has trustworthy rows stream them
+through the same validation and coverage accounting. It does not create
+concrete-hand reach or conditional action EV from current `.pe_sol` or Monker
+files: those adapters still lack verified row identities and denominators.
+Their provenance and EV coverage remain explicitly unavailable until a source
+adapter can provide the underlying data.
