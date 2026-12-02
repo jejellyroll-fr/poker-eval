@@ -1,0 +1,47 @@
+{
+  "issue": 341,
+  "paper_revision": "2602.16928v3",
+  "paper_url": "https://arxiv.org/abs/2602.16928v3",
+  "protocol": {
+    "iterations": 1000,
+    "warmup_iterations": 500,
+    "average_first_valid_iteration": 501,
+    "cpu_threads": 1,
+    "deterministic": true,
+    "compute": "CPU F64 reference",
+    "policy_value": "independent exhaustive tree enumeration",
+    "nashconv": "exact best-response vector evaluator; raw sum of unilateral gains",
+    "note": "A deterministic integration check of the repository presets, not a reproduction of the paper's full learning curves or convergence claims."
+  },
+  "games": {
+    "kuhn": {
+      "chance_outcomes": 6,
+      "terminal_histories": 30,
+      "results": {
+        "wop_cfr": {
+          "policy_value_player_0": -0.05517591,
+          "nashconv": 0.01549424
+        },
+        "vad_cfr": {
+          "policy_value_player_0": -0.05548762,
+          "nashconv": 0.00998801
+        }
+      }
+    },
+    "leduc": {
+      "private_card_deals": 30,
+      "public_card_outcomes_per_deal": 4,
+      "terminal_histories": 3000,
+      "results": {
+        "wop_cfr": {
+          "policy_value_player_0": -0.22644744,
+          "nashconv": 0.12325414
+        },
+        "vad_cfr": {
+          "policy_value_player_0": -0.22554599,
+          "nashconv": 0.25984748
+        }
+      }
+    }
+  }
+}

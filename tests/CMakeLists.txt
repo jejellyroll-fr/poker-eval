@@ -1926,6 +1926,13 @@ add_game_theory_test(test_vector_vs_scalar  test_vector_vs_scalar.c)
 add_game_theory_test(test_best_response_ii  test_best_response_ii.c)
 add_game_theory_test(test_solver_cross_algorithm_oracle
                      test_solver_cross_algorithm_oracle.c)
+add_game_theory_test(test_wop_vad_exhaustive_games
+                     test_wop_vad_exhaustive_games.c)
+if(TEST test_wop_vad_exhaustive_games)
+    set_tests_properties(test_wop_vad_exhaustive_games PROPERTIES
+        LABELS "solver;solver-v3;game_theory;research-341"
+        TIMEOUT 180)
+endif()
 add_game_theory_test(test_weighted_poker_br_oracles
                      test_weighted_poker_br_oracles.c)
 add_game_theory_test(test_external_br_exact test_external_br_exact.c)

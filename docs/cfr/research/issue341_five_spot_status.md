@@ -1,9 +1,9 @@
 # Issue #341 — five-spot VAD/WOP evaluation
 
-This is a bounded production-lane evaluation of the experimental VAD-CFR and
-WOP-CFR presets, using the five PLO4 HU river fixtures from issue #284. It does
-not complete issue #341: independent iteration-level parity and the paper's
-full game reproduction are still outstanding.
+This is a bounded evaluation of the experimental VAD-CFR and WOP-CFR presets,
+using the five PLO4 HU river fixtures from issue #284. It does not complete
+issue #341: the paper's full game reproduction and learning curves are still
+outstanding.
 The presets follow the pinned [paper revision v3](https://arxiv.org/abs/2602.16928v3);
 this benchmark evaluates the repository implementation, not the paper's full
 18-game reproduction.
@@ -58,6 +58,32 @@ The 499, 500 and 501 campaigns use one seed to exercise the boundary; the
 reproducible through `benchmarks/solver/plo4_time_to_target.py` and the JSON
 artifacts alongside this report.
 
+## Independent recurrence and exhaustive games
+
+Scalar test references independently derive four consecutive WOP-CFR and
+VAD-CFR updates from synthetic regret and average-strategy deltas. They compare
+stored regrets, projected policy, accumulated average policy, and VAD EWMA
+state against the CPU reference compute adapter. Checkpoint round-trip and
+resume continuity remain covered by `test_pe_checkpoint_v2`.
+
+The game-theory integration fixture then runs both default presets for 1,000
+deterministic CPU F64 iterations with their 500-iteration warm-start. Its
+separate recursive enumerator walks all 30 Kuhn terminal histories and all
+3,000 Leduc terminal histories, and independently evaluates the returned
+average policy. The exact best-response evaluator measures NashConv; these
+values are one deterministic endpoint, not the paper's full curves or a
+convergence guarantee.
+
+| Game | Method | Policy value, player 0 | Exact NashConv |
+|---|---|---:|---:|
+| Kuhn | WOP-CFR | -0.05517591 | 0.01549424 |
+| Kuhn | VAD-CFR | -0.05548762 | 0.00998801 |
+| Leduc | WOP-CFR | -0.22644744 | 0.12325414 |
+| Leduc | VAD-CFR | -0.22554599 | 0.25984748 |
+
+Full values and enumeration counts are recorded in
+`issue341_kuhn_leduc_1000.json`.
+
 ## Independent mechanism ablations
 
 The runner exposes separate `no-warmup`, `no-prediction` and `no-discount`
@@ -103,9 +129,7 @@ general convergence claim.
 
 ## Remaining work for #341
 
-- Independent iteration-level parity and exhaustive Kuhn/Leduc coverage are
-  tracked separately in the solver differential validation work.
-- Finish the independent iteration-level parity and exhaustive Kuhn/Leduc
-  validation; the PLO4 artifact is not a substitute for those checks.
+- Reproduce representative paper learning curves with the paper's
+  initialization, horizon, and averaging protocol.
 - Decide separately whether either algorithm merits production support; this
   report makes no such recommendation.
