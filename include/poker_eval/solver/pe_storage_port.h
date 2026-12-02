@@ -202,6 +202,16 @@ typedef struct pe_storage_memory_report_t
     uint64_t evicted_bytes;
     uint64_t remat_calls;
     double remat_time_ms;
+
+    /* Adaptive precision state, zero for non-adaptive storage. Tier counts
+     * describe the current block distribution; transition counts are
+     * cumulative for the lifetime of this storage instance. */
+    uint64_t adaptive_fixed16_blocks;
+    uint64_t adaptive_f32_blocks;
+    uint64_t adaptive_f64_blocks;
+    uint64_t adaptive_promotions;
+    uint64_t adaptive_demotions;
+    double adaptive_max_accumulated_error_bound;
 } pe_storage_memory_report_t;
 
 /**

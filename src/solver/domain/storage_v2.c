@@ -1222,9 +1222,42 @@ void pe_storage_memory_report(const pe_storage_t *s,
         {
             if (s->adaptive_blocks[i])
             {
+                size_t id;
+
                 out->metadata_bytes += s->meta_capacity *
                     sizeof(pe_adaptive_precision_block_t);
                 blocks++;
+                for (id = 0u; id < s->count; ++id)
+                {
+                    const pe_adaptive_precision_block_t *adaptive =
+                        &s->adaptive_blocks[i][id];
+
+                    if (!(adaptive->absolute_error_budget > 0.0))
+                        continue;
+                    if (adaptive->precision == PE_PREC_FIXED16 &&
+                        out->adaptive_fixed16_blocks != UINT64_MAX)
+                        ++out->adaptive_fixed16_blocks;
+                    else if (adaptive->precision == PE_PREC_F32 &&
+                             out->adaptive_f32_blocks != UINT64_MAX)
+                        ++out->adaptive_f32_blocks;
+                    else if (adaptive->precision == PE_PREC_F64 &&
+                             out->adaptive_f64_blocks != UINT64_MAX)
+                        ++out->adaptive_f64_blocks;
+                    if (UINT64_MAX - out->adaptive_promotions >=
+                        adaptive->promotions)
+                        out->adaptive_promotions += adaptive->promotions;
+                    else
+                        out->adaptive_promotions = UINT64_MAX;
+                    if (UINT64_MAX - out->adaptive_demotions >=
+                        adaptive->demotions)
+                        out->adaptive_demotions += adaptive->demotions;
+                    else
+                        out->adaptive_demotions = UINT64_MAX;
+                    if (adaptive->accumulated_error_bound >
+                        out->adaptive_max_accumulated_error_bound)
+                        out->adaptive_max_accumulated_error_bound =
+                            adaptive->accumulated_error_bound;
+                }
             }
             if (s->adaptive_float_values[i])
             {
