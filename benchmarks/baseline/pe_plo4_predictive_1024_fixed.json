@@ -1,0 +1,5722 @@
+{
+  "br_quality": {
+    "guarantee": [
+      "nash"
+    ],
+    "mode": [
+      "exact"
+    ],
+    "note": "Lane A measures exact best responses; the fixed horizon is an iteration count, not a reached target."
+  },
+  "campaign_mode": "fixed-horizon",
+  "chance_contract": {
+    "candidate_outcomes": 48,
+    "legal_outcomes_per_combo_pair": 40,
+    "sampled_chance_preset": "unavailable until the adapter exposes an explicit direct-chance-sampling node",
+    "turn_mode": "enumerated_terminal_exact",
+    "weight_per_candidate": 0.020833333333333332,
+    "weighting": "uniform over cards unseen on the four-card board; a river overlapping either four-card hand has zero mass; compatible runouts are normalized by their exact joint deal mass"
+  },
+  "checkpoints_omitted": true,
+  "diagnostics": {
+    "identical_method_groups": [],
+    "max_process_overhead_seconds": 0.03715116693638265,
+    "methods_are_inert": false,
+    "methods_note": "Methods produced different measurements; the summary is a comparison. `identical_method_groups` lists methods that agreed on every seed, which is expected when two presets share an update rule on a spot without chance nodes.",
+    "seeds_are_inert": false,
+    "seeds_note": "No seed group reported one measurement across a sampled range; an enumerated range is seed-independent and is not flagged.",
+    "stall_note": "No run spent more than 0.5 s of wall clock beyond the solver's own report, so the wall clocks above are method measurements.",
+    "stalled_runs": []
+  },
+  "environment": {
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "machine": "arm64",
+    "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "python": "3.15.2"
+  },
+  "game": {
+    "big_blind": 2.0,
+    "combos": 1024,
+    "exploitability_interval": 10,
+    "first_to_act": 1,
+    "fixed_horizon": true,
+    "game": "plo4",
+    "iterations_cap": 160,
+    "seeds": [
+      11,
+      23,
+      37
+    ],
+    "targets_mbb_per_game": []
+  },
+  "issue": 284,
+  "methods": {
+    "compared": [
+      {
+        "ablation": null,
+        "algorithm": "cfr+",
+        "method": "cfr_plus",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "pcfr+",
+        "method": "pcfr_plus",
+        "role": "predictive",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "hs-pcfr+-15",
+        "method": "hs_pcfr_plus_15",
+        "role": "scheduled_predictive",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "hs-pcfr+-30",
+        "method": "hs_pcfr_plus_30",
+        "role": "scheduled_predictive",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "pdcfr+",
+        "method": "pdcfr_plus",
+        "role": "predictive_discounted",
+        "schedule": null
+      }
+    ],
+    "comparison_baseline": "cfr_plus",
+    "quality_definition": "exploitability_mbb_per_game: exploitability (half the raw NashConv) in mbb per hand of the declared big blind, from the same exact best-response evaluator for every method",
+    "unavailable": {},
+    "unsupported": [
+      {
+        "method": "external_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "outcome_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; outcome sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_dcfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_ecfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "custom",
+        "reason": "A caller-configured algorithm tuple is not a named preset and must be benchmarked with its complete explicit configuration."
+      },
+      {
+        "method": "ddcfr",
+        "reason": "DDCFR's learned schedule is evaluated by the isolated research harness, not by the production vector solver; no learned-policy adapter is silently substituted here."
+      },
+      {
+        "method": "dpcfr_plus",
+        "reason": "Dynamic PCFR+ requires a learned schedule provider and is not the implemented fixed-schedule HS-PCFR+ or PDCFR+."
+      },
+      {
+        "method": "deep_predictive_cfr",
+        "reason": "Neural predictive CFR is not implemented in this lane. Its reported match reward is not a PLO exploitability certificate, and its sampling, replay-buffer and training costs are not comparable with a tabular CFR solve."
+      },
+      {
+        "method": "monker_import",
+        "reason": "Imported commercial-solver strategies are excluded: class mapping, range/board/tree equivalence and quantized action probabilities have not been validated, so they are not a reproduced benchmark."
+      }
+    ]
+  },
+  "paired_seed_uncertainty": {
+    "baseline_method": "cfr_plus",
+    "confidence_level": 0.95,
+    "difference": "candidate minus baseline exploitability in mbb/game",
+    "interval": "two-sided Student-t interval over same-seed differences",
+    "spots": {
+      "77_paired": {
+        "hs_pcfr_plus_15": {
+          "ci95_lower_mbb_per_game": -119.31540554328117,
+          "ci95_upper_mbb_per_game": -40.013741653558576,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -79.66457359841988,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 109.23007228510991,
+              "candidate_exploitability_mbb_per_game": 11.155653907002213,
+              "difference_mbb_per_game": -98.0744183781077,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 77.32288493036657,
+              "candidate_exploitability_mbb_per_game": 7.5980908473218705,
+              "difference_mbb_per_game": -69.7247940830447,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 79.2777364155499,
+              "candidate_exploitability_mbb_per_game": 8.083228081442662,
+              "difference_mbb_per_game": -71.19450833410724,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 15.960319658581188,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "hs_pcfr_plus_30": {
+          "ci95_lower_mbb_per_game": -119.61137887827272,
+          "ci95_upper_mbb_per_game": -40.12955068346713,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -79.87046478086992,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 109.23007228510991,
+              "candidate_exploitability_mbb_per_game": 10.910234070532594,
+              "difference_mbb_per_game": -98.31983821457732,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 77.32288493036657,
+              "candidate_exploitability_mbb_per_game": 7.45558379821685,
+              "difference_mbb_per_game": -69.86730113214972,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 79.2777364155499,
+              "candidate_exploitability_mbb_per_game": 7.85348141966717,
+              "difference_mbb_per_game": -71.42425499588272,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 15.996579678348104,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pcfr_plus": {
+          "ci95_lower_mbb_per_game": -122.1932654479604,
+          "ci95_upper_mbb_per_game": -39.305666202804176,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -80.74946582538229,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 109.23007228510991,
+              "candidate_exploitability_mbb_per_game": 9.234579534833415,
+              "difference_mbb_per_game": -99.9954927502765,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 77.32288493036657,
+              "candidate_exploitability_mbb_per_game": 6.891338917765508,
+              "difference_mbb_per_game": -70.43154601260106,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 79.2777364155499,
+              "candidate_exploitability_mbb_per_game": 7.45637770228059,
+              "difference_mbb_per_game": -71.8213587132693,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 16.68202802812204,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pdcfr_plus": {
+          "ci95_lower_mbb_per_game": -123.68814607237337,
+          "ci95_upper_mbb_per_game": -39.18358656304461,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -81.43586631770899,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 109.23007228510991,
+              "candidate_exploitability_mbb_per_game": 8.170100897721296,
+              "difference_mbb_per_game": -101.05997138738861,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 77.32288493036657,
+              "candidate_exploitability_mbb_per_game": 6.350631139752227,
+              "difference_mbb_per_game": -70.97225379061435,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 79.2777364155499,
+              "candidate_exploitability_mbb_per_game": 7.002362640425906,
+              "difference_mbb_per_game": -72.275373775124,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 17.007458812617376,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "a7_dry": {
+        "hs_pcfr_plus_15": {
+          "ci95_lower_mbb_per_game": -55.08682986438978,
+          "ci95_upper_mbb_per_game": -49.06521231294143,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -52.076021088665605,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 58.45568450827423,
+              "candidate_exploitability_mbb_per_game": 4.9803382866215,
+              "difference_mbb_per_game": -53.47534622165273,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 55.707065581806425,
+              "candidate_exploitability_mbb_per_game": 4.3432303485347825,
+              "difference_mbb_per_game": -51.363835233271644,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.13968871737695,
+              "candidate_exploitability_mbb_per_game": 4.750806906304508,
+              "difference_mbb_per_game": -51.38888181107244,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 1.211915819527891,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "hs_pcfr_plus_30": {
+          "ci95_lower_mbb_per_game": -55.325627767457895,
+          "ci95_upper_mbb_per_game": -49.21938655154543,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -52.272507159501664,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 58.45568450827423,
+              "candidate_exploitability_mbb_per_game": 4.764159525723302,
+              "difference_mbb_per_game": -53.69152498255093,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 55.707065581806425,
+              "candidate_exploitability_mbb_per_game": 4.13393543050968,
+              "difference_mbb_per_game": -51.573130151296745,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.13968871737695,
+              "candidate_exploitability_mbb_per_game": 4.5868223727196265,
+              "difference_mbb_per_game": -51.552866344657325,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 1.228947249504015,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pcfr_plus": {
+          "ci95_lower_mbb_per_game": -54.50630109217421,
+          "ci95_upper_mbb_per_game": -50.37320984768466,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -52.43975546992944,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 58.45568450827423,
+              "candidate_exploitability_mbb_per_game": 5.266460232916307,
+              "difference_mbb_per_game": -53.18922427535792,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 55.707065581806425,
+              "candidate_exploitability_mbb_per_game": 4.162296928168593,
+              "difference_mbb_per_game": -51.54476865363783,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.13968871737695,
+              "candidate_exploitability_mbb_per_game": 3.5544152365843833,
+              "difference_mbb_per_game": -52.585273480792566,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 0.8318294245612339,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pdcfr_plus": {
+          "ci95_lower_mbb_per_game": -55.94366209808446,
+          "ci95_upper_mbb_per_game": -49.639582412780655,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -52.79162225543256,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 58.45568450827423,
+              "candidate_exploitability_mbb_per_game": 4.199965799141969,
+              "difference_mbb_per_game": -54.25571870913226,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 55.707065581806425,
+              "candidate_exploitability_mbb_per_game": 3.601892769717096,
+              "difference_mbb_per_game": -52.10517281208933,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.13968871737695,
+              "candidate_exploitability_mbb_per_game": 4.125713472300863,
+              "difference_mbb_per_game": -52.01397524507608,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 1.26876438646398,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "k9_certified": {
+        "hs_pcfr_plus_15": {
+          "ci95_lower_mbb_per_game": -82.12355584831498,
+          "ci95_upper_mbb_per_game": -64.06927266720079,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -73.09641425775789,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 77.46462454672576,
+              "candidate_exploitability_mbb_per_game": 8.553122954406643,
+              "difference_mbb_per_game": -68.91150159231911,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.03204332798921,
+              "candidate_exploitability_mbb_per_game": 8.104085591465148,
+              "difference_mbb_per_game": -74.92795773652406,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.25048763594161,
+              "candidate_exploitability_mbb_per_game": 7.800704191511113,
+              "difference_mbb_per_game": -75.4497834444305,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.633620237500121,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "hs_pcfr_plus_30": {
+          "ci95_lower_mbb_per_game": -82.47468953289332,
+          "ci95_upper_mbb_per_game": -64.31857575480761,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -73.39663264385047,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 77.46462454672576,
+              "candidate_exploitability_mbb_per_game": 8.273143351880083,
+              "difference_mbb_per_game": -69.19148119484568,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.03204332798921,
+              "candidate_exploitability_mbb_per_game": 7.832969210508658,
+              "difference_mbb_per_game": -75.19907411748056,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.25048763594161,
+              "candidate_exploitability_mbb_per_game": 7.451145016716461,
+              "difference_mbb_per_game": -75.79934261922514,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.6541147492035524,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pcfr_plus": {
+          "ci95_lower_mbb_per_game": -80.86784163949709,
+          "ci95_upper_mbb_per_game": -64.53107508041798,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -72.69945835995753,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 77.46462454672576,
+              "candidate_exploitability_mbb_per_game": 8.555548996281123,
+              "difference_mbb_per_game": -68.90907555044464,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.03204332798921,
+              "candidate_exploitability_mbb_per_game": 8.625470671781951,
+              "difference_mbb_per_game": -74.40657265620726,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.25048763594161,
+              "candidate_exploitability_mbb_per_game": 8.467760762720909,
+              "difference_mbb_per_game": -74.7827268732207,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.2879513957375313,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pdcfr_plus": {
+          "ci95_lower_mbb_per_game": -83.44798598166982,
+          "ci95_upper_mbb_per_game": -65.23975389698442,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -74.34386993932712,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 77.46462454672576,
+              "candidate_exploitability_mbb_per_game": 7.352095374357622,
+              "difference_mbb_per_game": -70.11252917236814,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.03204332798921,
+              "candidate_exploitability_mbb_per_game": 6.606264925153296,
+              "difference_mbb_per_game": -76.42577840283592,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 83.25048763594161,
+              "candidate_exploitability_mbb_per_game": 6.7571853931643195,
+              "difference_mbb_per_game": -76.49330224277729,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.6646041234813933,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "qj_wet": {
+        "hs_pcfr_plus_15": {
+          "ci95_lower_mbb_per_game": -84.06587827167178,
+          "ci95_upper_mbb_per_game": -70.10174737746146,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -77.08381282456662,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 81.63510972741057,
+              "candidate_exploitability_mbb_per_game": 7.140439646005959,
+              "difference_mbb_per_game": -74.4946700814046,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 87.85836596940203,
+              "candidate_exploitability_mbb_per_game": 7.785642049783693,
+              "difference_mbb_per_game": -80.07272391961834,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 82.8493620261613,
+              "candidate_exploitability_mbb_per_game": 6.165317553484395,
+              "difference_mbb_per_game": -76.6840444726769,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 2.8104327437037533,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "hs_pcfr_plus_30": {
+          "ci95_lower_mbb_per_game": -84.58200704826449,
+          "ci95_upper_mbb_per_game": -70.36876304242502,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -77.47538504534475,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 81.63510972741057,
+              "candidate_exploitability_mbb_per_game": 6.748136022745381,
+              "difference_mbb_per_game": -74.88697370466518,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 87.85836596940203,
+              "candidate_exploitability_mbb_per_game": 7.3117123188224635,
+              "difference_mbb_per_game": -80.54665365057957,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 82.8493620261613,
+              "candidate_exploitability_mbb_per_game": 5.856834245371814,
+              "difference_mbb_per_game": -76.99252778078949,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 2.8605694583415944,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pcfr_plus": {
+          "ci95_lower_mbb_per_game": -85.35855100494813,
+          "ci95_upper_mbb_per_game": -69.80144856186728,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -77.5799997834077,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 81.63510972741057,
+              "candidate_exploitability_mbb_per_game": 6.798685075941303,
+              "difference_mbb_per_game": -74.83642465146926,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 87.85836596940203,
+              "candidate_exploitability_mbb_per_game": 6.867466026515423,
+              "difference_mbb_per_game": -80.99089994288661,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 82.8493620261613,
+              "candidate_exploitability_mbb_per_game": 5.936687270294052,
+              "difference_mbb_per_game": -76.91267475586724,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.1310355391552323,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pdcfr_plus": {
+          "ci95_lower_mbb_per_game": -87.19719694639504,
+          "ci95_upper_mbb_per_game": -71.34906822314854,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -79.27313258477179,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 81.63510972741057,
+              "candidate_exploitability_mbb_per_game": 5.181647461885249,
+              "difference_mbb_per_game": -76.45346226552532,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 87.85836596940203,
+              "candidate_exploitability_mbb_per_game": 5.123401158495481,
+              "difference_mbb_per_game": -82.73496481090655,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 82.8493620261613,
+              "candidate_exploitability_mbb_per_game": 4.218391348277784,
+              "difference_mbb_per_game": -78.63097067788351,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.189607733390034,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "t9_coordinated": {
+        "hs_pcfr_plus_15": {
+          "ci95_lower_mbb_per_game": -56.91979008454231,
+          "ci95_upper_mbb_per_game": -39.40339923716685,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -48.16159466085458,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 51.373658836233965,
+              "candidate_exploitability_mbb_per_game": 4.4266050975105244,
+              "difference_mbb_per_game": -46.94705373872344,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.81105541140621,
+              "candidate_exploitability_mbb_per_game": 4.677393700362439,
+              "difference_mbb_per_game": -52.13366171104377,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 50.418908019572186,
+              "candidate_exploitability_mbb_per_game": 5.014839486775658,
+              "difference_mbb_per_game": -45.40406853279653,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.5253635734242112,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "hs_pcfr_plus_30": {
+          "ci95_lower_mbb_per_game": -57.09675371965444,
+          "ci95_upper_mbb_per_game": -39.521109033555724,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -48.30893137660508,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 51.373658836233965,
+              "candidate_exploitability_mbb_per_game": 4.28932476341012,
+              "difference_mbb_per_game": -47.08433407282384,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.81105541140621,
+              "candidate_exploitability_mbb_per_game": 4.515260979562804,
+              "difference_mbb_per_game": -52.295794431843404,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 50.418908019572186,
+              "candidate_exploitability_mbb_per_game": 4.872242394424191,
+              "difference_mbb_per_game": -45.546665625147995,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.537289050906451,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pcfr_plus": {
+          "ci95_lower_mbb_per_game": -55.55257054095395,
+          "ci95_upper_mbb_per_game": -39.11658123830149,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -47.33457588962772,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 51.373658836233965,
+              "candidate_exploitability_mbb_per_game": 5.502049805278593,
+              "difference_mbb_per_game": -45.87160903095537,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.81105541140621,
+              "candidate_exploitability_mbb_per_game": 5.689323066404883,
+              "difference_mbb_per_game": -51.12173234500133,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 50.418908019572186,
+              "candidate_exploitability_mbb_per_game": 5.4085217266457075,
+              "difference_mbb_per_game": -45.010386292926476,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.307921048669838,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "pdcfr_plus": {
+          "ci95_lower_mbb_per_game": -56.909399356209015,
+          "ci95_upper_mbb_per_game": -40.21423391591659,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -48.5618166360628,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 51.373658836233965,
+              "candidate_exploitability_mbb_per_game": 4.103977939158395,
+              "difference_mbb_per_game": -47.26968089707557,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 11
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 56.81105541140621,
+              "candidate_exploitability_mbb_per_game": 4.434898968355847,
+              "difference_mbb_per_game": -52.37615644305036,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 23
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 50.418908019572186,
+              "candidate_exploitability_mbb_per_game": 4.379295451509721,
+              "difference_mbb_per_game": -46.039612568062466,
+              "iteration": 160,
+              "range_mode": "sampled",
+              "seed": 37
+            }
+          ],
+          "paired_seed_count": 3,
+          "paired_seeds": [
+            11,
+            23,
+            37
+          ],
+          "sample_sd_mbb_per_game": 3.3600830563972246,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      }
+    }
+  },
+  "related_issues": [
+    285,
+    306,
+    339,
+    340,
+    345
+  ],
+  "runs": [
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 77.46462454672576,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9486336,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.335893708048388,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.011197998886928,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.328197000082582,
+        "solve_seconds": 8.316999001195654
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 83.03204332798921,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8912896,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.357485875021666,
+      "seed": 23,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.006161000346765,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.34744599997066,
+        "solve_seconds": 8.341284999623895
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 83.25048763594161,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8863744,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.525272249942645,
+      "seed": 37,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.018903999356553,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.515878000063822,
+        "solve_seconds": 8.496974000707269
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.555548996281123,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8978432,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.175889417063445,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0244800008367747,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.16825499990955,
+        "solve_seconds": 13.143774999072775
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.625470671781951,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9584640,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.290301125030965,
+      "seed": 23,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0212919996120036,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.28000000002794,
+        "solve_seconds": 13.258708000415936
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.467760762720909,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8945664,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.296754792099819,
+      "seed": 37,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0083109999541193,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.285462000174448,
+        "solve_seconds": 13.277151000220329
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.553122954406643,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9011200,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 8.946854542009532,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 0.994490000186488,
+        "checkpoints": 16,
+        "elapsed_seconds": 8.939325000159442,
+        "solve_seconds": 7.944834999972954
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.104085591465148,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 8994816,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.538493125000969,
+      "seed": 23,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0082480001728982,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.528622000012547,
+        "solve_seconds": 8.520373999839649
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.800704191511113,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 8978432,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 8.997691541910172,
+      "seed": 37,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0043170000426471,
+        "checkpoints": 16,
+        "elapsed_seconds": 8.98874399997294,
+        "solve_seconds": 7.984426999930292
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.273143351880083,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9666560,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 8.987053249962628,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.017999999690801,
+        "checkpoints": 16,
+        "elapsed_seconds": 8.979246999835595,
+        "solve_seconds": 7.961247000144795
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.832969210508658,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.016007917001843,
+      "seed": 23,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0080859998706728,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.005468999966979,
+        "solve_seconds": 7.997383000096306
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.451145016716461,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9011200,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.061110500013456,
+      "seed": 37,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0039999999571592,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.05140500003472,
+        "solve_seconds": 8.04740500007756
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.352095374357622,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9568256,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 14.414207542082295,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0299849996808916,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.406606999924406,
+        "solve_seconds": 13.376622000243515
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.606264925153296,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 14.131487458012998,
+      "seed": 23,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0096979995723814,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.121852000011131,
+        "solve_seconds": 13.11215400043875
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.7571853931643195,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8978432,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 14.252790875034407,
+      "seed": 37,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0159740003291517,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.243183000013232,
+        "solve_seconds": 13.22720899968408
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 58.45568450827423,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8929280,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.733273084042594,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.068419000133872,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.725249000126496,
+        "solve_seconds": 8.656829999992624
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 55.707065581806425,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9633792,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.472006041090935,
+      "seed": 23,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.0893879996147007,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.459678999846801,
+        "solve_seconds": 8.3702910002321
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 56.13968871737695,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.654853124869987,
+      "seed": 37,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.0782719997223467,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.644999000011012,
+        "solve_seconds": 8.566727000288665
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.266460232916307,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9748480,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.865166167030111,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0639790003187954,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.857259999960661,
+        "solve_seconds": 13.793280999641865
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.162296928168593,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9011200,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.832048708107322,
+      "seed": 23,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0667200002353638,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.821476000128314,
+        "solve_seconds": 13.75475599989295
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 3.5544152365843833,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9043968,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.445208291057497,
+      "seed": 37,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0658059993293136,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.435016999952495,
+        "solve_seconds": 13.369211000623181
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.9803382866215,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9093120,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.278314125025645,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.059237000066787,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.270879000192508,
+        "solve_seconds": 8.211642000125721
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.3432303485347825,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9043968,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 11.17991766706109,
+      "seed": 23,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0755319998133928,
+        "checkpoints": 16,
+        "elapsed_seconds": 11.169676000019535,
+        "solve_seconds": 10.094144000206143
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.750806906304508,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9043968,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.212201040936634,
+      "seed": 37,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0680360000114888,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.20252799987793,
+        "solve_seconds": 8.134491999866441
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.764159525723302,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9748480,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.272331291111186,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.079074999783188,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.264673999976367,
+        "solve_seconds": 8.185599000193179
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.13393543050968,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 8716288,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.6310954161454,
+      "seed": 23,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.074104999192059,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.62036699987948,
+        "solve_seconds": 8.54626200068742
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.5868223727196265,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 8716288,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.670695250155404,
+      "seed": 37,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.103245999198407,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.65913000004366,
+        "solve_seconds": 8.555884000845253
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.199965799141969,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8699904,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 14.946167457848787,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.069758000317961,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.937458000145853,
+        "solve_seconds": 13.867699999827892
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 3.601892769717096,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9355264,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 15.170306582935154,
+      "seed": 23,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0869669998064637,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.160044000018388,
+        "solve_seconds": 14.073077000211924
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.125713472300863,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9011200,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 14.952070417115465,
+      "seed": 37,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0974900000728667,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.941834999946877,
+        "solve_seconds": 13.84434499987401
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 81.63510972741057,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8945664,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 10.01191550004296,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.20092700002715,
+        "checkpoints": 16,
+        "elapsed_seconds": 10.002669000066817,
+        "solve_seconds": 8.801742000039667
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 87.85836596940203,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9601024,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.728519084164873,
+      "seed": 23,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.2134739998728037,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.714261000044644,
+        "solve_seconds": 8.50078700017184
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 82.8493620261613,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.655278833117336,
+      "seed": 37,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.217548999702558,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.645002000033855,
+        "solve_seconds": 8.427453000331298
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.798685075941303,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.873547417111695,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.2056350002530962,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.865294999908656,
+        "solve_seconds": 13.65965999965556
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.867466026515423,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8962048,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 15.356214875122532,
+      "seed": 23,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.1911740000359714,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.345555000007153,
+        "solve_seconds": 14.154380999971181
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.936687270294052,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8994816,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 15.789895416935906,
+      "seed": 37,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.19267400004901,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.77301699994132,
+        "solve_seconds": 14.58034299989231
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.140439646005959,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9175040,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.475566207896918,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1840659996960312,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.466756999958307,
+        "solve_seconds": 8.282691000262275
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.785642049783693,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 8994816,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.449333125026897,
+      "seed": 23,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1823940000031143,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.434638999868184,
+        "solve_seconds": 8.25224499986507
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.165317553484395,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9076736,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.397395582869649,
+      "seed": 37,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1883629998192191,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.38406700012274,
+        "solve_seconds": 8.195704000303522
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.748136022745381,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9027584,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.654679500032216,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1814349996857345,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.64663999993354,
+        "solve_seconds": 8.465205000247806
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.3117123188224635,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9682944,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.635296292137355,
+      "seed": 23,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1943189993035048,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.623102999990806,
+        "solve_seconds": 8.428784000687301
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.856834245371814,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 8994816,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.77157387509942,
+      "seed": 37,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.2514440002851188,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.760839000111446,
+        "solve_seconds": 8.509394999826327
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.181647461885249,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9682944,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 15.249429207993671,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.1921520000323653,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.240392999956384,
+        "solve_seconds": 14.048240999924019
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.123401158495481,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9617408,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 15.38100720802322,
+      "seed": 23,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.1983909998089075,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.369677999988198,
+        "solve_seconds": 14.17128700017929
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.218391348277784,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8683520,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 15.552736333804205,
+      "seed": 37,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.2390540002379566,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.53770300000906,
+        "solve_seconds": 14.298648999771103
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 109.23007228510991,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8519680,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 10.375739166978747,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.057901999913156,
+        "checkpoints": 16,
+        "elapsed_seconds": 10.36505199992098,
+        "solve_seconds": 9.307150000007823
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 77.32288493036657,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8536064,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 10.723426041891798,
+      "seed": 23,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.0173230001237243,
+        "checkpoints": 16,
+        "elapsed_seconds": 10.708634000038728,
+        "solve_seconds": 9.691310999915004
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 79.2777364155499,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8519680,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 10.097951875068247,
+      "seed": 37,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.0306110000237823,
+        "checkpoints": 16,
+        "elapsed_seconds": 10.08503199997358,
+        "solve_seconds": 9.054420999949798
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 9.234579534833415,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8568832,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 15.66949454206042,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.035675999475643,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.659930000081658,
+        "solve_seconds": 14.624254000606015
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.891338917765508,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9142272,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 15.710412666900083,
+      "seed": 23,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.0437259993050247,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.692577000008896,
+        "solve_seconds": 14.648851000703871
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.45637770228059,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 8617984,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 16.21073129097931,
+      "seed": 37,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.059314999729395,
+        "checkpoints": 16,
+        "elapsed_seconds": 16.197657000040635,
+        "solve_seconds": 15.13834200031124
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 11.155653907002213,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9502720,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.195294542005286,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 0.965707000810653,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.186977999983355,
+        "solve_seconds": 8.221270999172702
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.5980908473218705,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9486336,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 12.339899916900322,
+      "seed": 23,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.302850000327453,
+        "checkpoints": 16,
+        "elapsed_seconds": 12.331133000086993,
+        "solve_seconds": 11.02828299975954
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.083228081442662,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9502720,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 13.794227541889995,
+      "seed": 37,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.4550509995315224,
+        "checkpoints": 16,
+        "elapsed_seconds": 13.776932999957353,
+        "solve_seconds": 12.32188200042583
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 10.910234070532594,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9486336,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 14.40352304209955,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.533390000462532,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.391925000119954,
+        "solve_seconds": 12.858534999657422
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.45558379821685,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9486336,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 14.704423292074353,
+      "seed": 23,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.5548910002689809,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.688766000093892,
+        "solve_seconds": 13.133874999824911
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.85348141966717,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9420800,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 16.36301854206249,
+      "seed": 37,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.7590749999508262,
+        "checkpoints": 16,
+        "elapsed_seconds": 16.347451000008732,
+        "solve_seconds": 14.588376000057906
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.170100897721296,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9535488,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 23.720856458880007,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.6740609994158149,
+        "checkpoints": 16,
+        "elapsed_seconds": 23.70474199997261,
+        "solve_seconds": 22.030681000556797
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.350631139752227,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9109504,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 25.651187458075583,
+      "seed": 23,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.8501470007468015,
+        "checkpoints": 16,
+        "elapsed_seconds": 25.627488000085577,
+        "solve_seconds": 23.777340999338776
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.002362640425906,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9158656,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 23.771350166993216,
+      "seed": 37,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.5636890002060682,
+        "checkpoints": 16,
+        "elapsed_seconds": 23.734199000056833,
+        "solve_seconds": 22.170509999850765
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 51.373658836233965,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9535488,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 16.54925995809026,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.8593220002949238,
+        "checkpoints": 16,
+        "elapsed_seconds": 16.533983000088483,
+        "solve_seconds": 14.67466099979356
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 56.81105541140621,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9568256,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 17.227058834163472,
+      "seed": 23,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 2.0324519998393953,
+        "checkpoints": 16,
+        "elapsed_seconds": 17.202679000096396,
+        "solve_seconds": 15.170227000257
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 50.418908019572186,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9551872,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 15.929636042099446,
+      "seed": 37,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 132144,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1824,
+      "terminal_value_batches": 1536,
+      "terminal_value_slots": 3145728,
+      "timing": {
+        "br_seconds": 1.8531019997317344,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.912925999844447,
+        "solve_seconds": 14.059824000112712
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.502049805278593,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9666560,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 23.435498709091917,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.6535159996710718,
+        "checkpoints": 16,
+        "elapsed_seconds": 23.421211999841034,
+        "solve_seconds": 21.767696000169963
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.689323066404883,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9879552,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 15.55075579113327,
+      "seed": 23,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.1327090000268072,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.539763000095263,
+        "solve_seconds": 14.407054000068456
+      }
+    },
+    {
+      "algorithm": "pcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.4085217266457075,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pcfr_plus",
+      "peak_rss_bytes": 9207808,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive",
+      "schedule": null,
+      "seconds": 14.634535832796246,
+      "seed": 37,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.1015630003530532,
+        "checkpoints": 16,
+        "elapsed_seconds": 14.624933999963105,
+        "solve_seconds": 13.523370999610052
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.4266050975105244,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 10027008,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.452731667086482,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.11911900062114,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.444135000230744,
+        "solve_seconds": 8.325015999609604
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.677393700362439,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9224192,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.585363917052746,
+      "seed": 23,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0946839998941869,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.576805999968201,
+        "solve_seconds": 8.482122000074014
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-15",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 5.014839486775658,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_15",
+      "peak_rss_bytes": 9240576,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.412812791997567,
+      "seed": 37,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.0938619999215007,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.404179000062868,
+        "solve_seconds": 8.310317000141367
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.28932476341012,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9191424,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.341951499925926,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.106112000765279,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.332639999920502,
+        "solve_seconds": 8.226527999155223
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.515260979562804,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 10010624,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.589524833019823,
+      "seed": 23,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.099133000941947,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.57835300010629,
+        "solve_seconds": 8.479219999164343
+      }
+    },
+    {
+      "algorithm": "hs-pcfr+-30",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.872242394424191,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "hs_pcfr_plus_30",
+      "peak_rss_bytes": 9191424,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled_predictive",
+      "schedule": null,
+      "seconds": 9.602813416859135,
+      "seed": 37,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 1816,
+      "terminal_value_batches": 1529,
+      "terminal_value_slots": 3131392,
+      "timing": {
+        "br_seconds": 1.1244950003456324,
+        "checkpoints": 16,
+        "elapsed_seconds": 9.589203999843448,
+        "solve_seconds": 8.464708999497816
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.103977939158395,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8814592,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 15.670545749831945,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.19882500031963,
+        "checkpoints": 16,
+        "elapsed_seconds": 15.659519999986514,
+        "solve_seconds": 14.460694999666885
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.434898968355847,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 9601024,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 16.015105874976143,
+      "seed": 23,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.19962799991481,
+        "checkpoints": 16,
+        "elapsed_seconds": 16.00164799997583,
+        "solve_seconds": 14.80202000006102
+      }
+    },
+    {
+      "algorithm": "pdcfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 4.379295451509721,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 160,
+      "measurement_iteration": 160,
+      "method": "pdcfr_plus",
+      "peak_rss_bytes": 8830976,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "predictive_discounted",
+      "schedule": null,
+      "seconds": 16.662313000066206,
+      "seed": 37,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 263248,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 2784,
+      "terminal_value_batches": 2336,
+      "terminal_value_slots": 4784128,
+      "timing": {
+        "br_seconds": 1.2526599999982864,
+        "checkpoints": 16,
+        "elapsed_seconds": 16.646036999998614,
+        "solve_seconds": 15.393377000000328
+      }
+    }
+  ],
+  "schema": "pe-plo4-time-to-target/v11",
+  "spots": [
+    {
+      "bet_size": 63.0,
+      "board": "Ks9d4c2hTs",
+      "id": "k9_certified",
+      "note": "the spot certified by the #283 river oracle and BR work",
+      "pot": 63.0,
+      "stack": 68.5,
+      "street": "river"
+    },
+    {
+      "bet_size": 45.0,
+      "board": "As7c5d3h2s",
+      "id": "a7_dry",
+      "note": "rainbow, no straight or flush possible",
+      "pot": 60.0,
+      "stack": 75.0,
+      "street": "river"
+    },
+    {
+      "bet_size": 72.0,
+      "board": "QhJhTh9c8d",
+      "id": "qj_wet",
+      "note": "four to a straight, three hearts on board",
+      "pot": 72.0,
+      "stack": 90.0,
+      "street": "river"
+    },
+    {
+      "bet_size": 55.0,
+      "board": "7d7h2c2sKd",
+      "id": "77_paired",
+      "note": "double-paired board, few nut combinations",
+      "pot": 55.0,
+      "stack": 60.0,
+      "street": "river"
+    },
+    {
+      "bet_size": 60.0,
+      "board": "Ts9s8d7d6h",
+      "id": "t9_coordinated",
+      "note": "five-card straight on board and two flush suits",
+      "pot": 80.0,
+      "stack": 100.0,
+      "street": "river"
+    }
+  ],
+  "summary": {
+    "77_paired": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 109.23007228510991,
+        "max_seconds": 10.723426041891798,
+        "median_br_seconds": 1.0306110000237823,
+        "median_exploitability_mbb_per_game": 79.2777364155499,
+        "median_final_iteration": 160.0,
+        "median_seconds": 10.375739166978747,
+        "median_solve_ms_per_iteration": 58.169687500048894,
+        "median_solve_seconds": 9.307150000007823,
+        "min_exploitability_mbb_per_game": 77.32288493036657,
+        "min_seconds": 10.097951875068247,
+        "peak_rss_bytes": {
+          "max": 8536064.0,
+          "median": 8519680.0,
+          "min": 8519680.0
+        },
+        "role": "reference",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 132144.0,
+          "median": 132144.0,
+          "min": 132144.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1824.0,
+          "median": 1824.0,
+          "min": 1824.0
+        },
+        "terminal_value_batches": {
+          "max": 1536.0,
+          "median": 1536.0,
+          "min": 1536.0
+        },
+        "terminal_value_slots": {
+          "max": 3145728.0,
+          "median": 3145728.0,
+          "min": 3145728.0
+        }
+      },
+      "hs_pcfr_plus_15": {
+        "algorithm": "hs-pcfr+-15",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 11.155653907002213,
+        "max_seconds": 13.794227541889995,
+        "median_br_seconds": 1.302850000327453,
+        "median_exploitability_mbb_per_game": 8.083228081442662,
+        "median_final_iteration": 160.0,
+        "median_seconds": 12.339899916900322,
+        "median_solve_ms_per_iteration": 68.92676874849712,
+        "median_solve_seconds": 11.02828299975954,
+        "min_exploitability_mbb_per_game": 7.5980908473218705,
+        "min_seconds": 9.195294542005286,
+        "peak_rss_bytes": {
+          "max": 9502720.0,
+          "median": 9502720.0,
+          "min": 9486336.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "hs_pcfr_plus_30": {
+        "algorithm": "hs-pcfr+-30",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 10.910234070532594,
+        "max_seconds": 16.36301854206249,
+        "median_br_seconds": 1.5548910002689809,
+        "median_exploitability_mbb_per_game": 7.85348141966717,
+        "median_final_iteration": 160.0,
+        "median_seconds": 14.704423292074353,
+        "median_solve_ms_per_iteration": 82.0867187489057,
+        "median_solve_seconds": 13.133874999824911,
+        "min_exploitability_mbb_per_game": 7.45558379821685,
+        "min_seconds": 14.40352304209955,
+        "peak_rss_bytes": {
+          "max": 9486336.0,
+          "median": 9486336.0,
+          "min": 9420800.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "pcfr_plus": {
+        "algorithm": "pcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 9.234579534833415,
+        "max_seconds": 16.21073129097931,
+        "median_br_seconds": 1.0437259993050247,
+        "median_exploitability_mbb_per_game": 7.45637770228059,
+        "median_final_iteration": 160.0,
+        "median_seconds": 15.710412666900083,
+        "median_solve_ms_per_iteration": 91.5553187543992,
+        "median_solve_seconds": 14.648851000703871,
+        "min_exploitability_mbb_per_game": 6.891338917765508,
+        "min_seconds": 15.66949454206042,
+        "peak_rss_bytes": {
+          "max": 9142272.0,
+          "median": 8617984.0,
+          "min": 8568832.0
+        },
+        "role": "predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      },
+      "pdcfr_plus": {
+        "algorithm": "pdcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 8.170100897721296,
+        "max_seconds": 25.651187458075583,
+        "median_br_seconds": 1.6740609994158149,
+        "median_exploitability_mbb_per_game": 7.002362640425906,
+        "median_final_iteration": 160.0,
+        "median_seconds": 23.771350166993216,
+        "median_solve_ms_per_iteration": 138.56568749906728,
+        "median_solve_seconds": 22.170509999850765,
+        "min_exploitability_mbb_per_game": 6.350631139752227,
+        "min_seconds": 23.720856458880007,
+        "peak_rss_bytes": {
+          "max": 9535488.0,
+          "median": 9158656.0,
+          "min": 9109504.0
+        },
+        "role": "predictive_discounted",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      }
+    },
+    "a7_dry": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 58.45568450827423,
+        "max_seconds": 9.733273084042594,
+        "median_br_seconds": 1.0782719997223467,
+        "median_exploitability_mbb_per_game": 56.13968871737695,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.654853124869987,
+        "median_solve_ms_per_iteration": 53.54204375180416,
+        "median_solve_seconds": 8.566727000288665,
+        "min_exploitability_mbb_per_game": 55.707065581806425,
+        "min_seconds": 9.472006041090935,
+        "peak_rss_bytes": {
+          "max": 9633792.0,
+          "median": 8962048.0,
+          "min": 8929280.0
+        },
+        "role": "reference",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 132144.0,
+          "median": 132144.0,
+          "min": 132144.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1824.0,
+          "median": 1824.0,
+          "min": 1824.0
+        },
+        "terminal_value_batches": {
+          "max": 1536.0,
+          "median": 1536.0,
+          "min": 1536.0
+        },
+        "terminal_value_slots": {
+          "max": 3145728.0,
+          "median": 3145728.0,
+          "min": 3145728.0
+        }
+      },
+      "hs_pcfr_plus_15": {
+        "algorithm": "hs-pcfr+-15",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 4.9803382866215,
+        "max_seconds": 11.17991766706109,
+        "median_br_seconds": 1.0680360000114888,
+        "median_exploitability_mbb_per_game": 4.750806906304508,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.278314125025645,
+        "median_solve_ms_per_iteration": 51.32276250078576,
+        "median_solve_seconds": 8.211642000125721,
+        "min_exploitability_mbb_per_game": 4.3432303485347825,
+        "min_seconds": 9.212201040936634,
+        "peak_rss_bytes": {
+          "max": 9093120.0,
+          "median": 9043968.0,
+          "min": 9043968.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "hs_pcfr_plus_30": {
+        "algorithm": "hs-pcfr+-30",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 4.764159525723302,
+        "max_seconds": 9.670695250155404,
+        "median_br_seconds": 1.079074999783188,
+        "median_exploitability_mbb_per_game": 4.5868223727196265,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.6310954161454,
+        "median_solve_ms_per_iteration": 53.41413750429638,
+        "median_solve_seconds": 8.54626200068742,
+        "min_exploitability_mbb_per_game": 4.13393543050968,
+        "min_seconds": 9.272331291111186,
+        "peak_rss_bytes": {
+          "max": 9748480.0,
+          "median": 8716288.0,
+          "min": 8716288.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "pcfr_plus": {
+        "algorithm": "pcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 5.266460232916307,
+        "max_seconds": 14.865166167030111,
+        "median_br_seconds": 1.0658059993293136,
+        "median_exploitability_mbb_per_game": 4.162296928168593,
+        "median_final_iteration": 160.0,
+        "median_seconds": 14.832048708107322,
+        "median_solve_ms_per_iteration": 85.96722499933094,
+        "median_solve_seconds": 13.75475599989295,
+        "min_exploitability_mbb_per_game": 3.5544152365843833,
+        "min_seconds": 14.445208291057497,
+        "peak_rss_bytes": {
+          "max": 9748480.0,
+          "median": 9043968.0,
+          "min": 9011200.0
+        },
+        "role": "predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      },
+      "pdcfr_plus": {
+        "algorithm": "pdcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 4.199965799141969,
+        "max_seconds": 15.170306582935154,
+        "median_br_seconds": 1.0869669998064637,
+        "median_exploitability_mbb_per_game": 4.125713472300863,
+        "median_final_iteration": 160.0,
+        "median_seconds": 14.952070417115465,
+        "median_solve_ms_per_iteration": 86.67312499892432,
+        "median_solve_seconds": 13.867699999827892,
+        "min_exploitability_mbb_per_game": 3.601892769717096,
+        "min_seconds": 14.946167457848787,
+        "peak_rss_bytes": {
+          "max": 9355264.0,
+          "median": 9011200.0,
+          "min": 8699904.0
+        },
+        "role": "predictive_discounted",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      }
+    },
+    "k9_certified": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 83.25048763594161,
+        "max_seconds": 9.525272249942645,
+        "median_br_seconds": 1.011197998886928,
+        "median_exploitability_mbb_per_game": 83.03204332798921,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.357485875021666,
+        "median_solve_ms_per_iteration": 52.13303124764934,
+        "median_solve_seconds": 8.341284999623895,
+        "min_exploitability_mbb_per_game": 77.46462454672576,
+        "min_seconds": 9.335893708048388,
+        "peak_rss_bytes": {
+          "max": 9486336.0,
+          "median": 8912896.0,
+          "min": 8863744.0
+        },
+        "role": "reference",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 132144.0,
+          "median": 132144.0,
+          "min": 132144.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1824.0,
+          "median": 1824.0,
+          "min": 1824.0
+        },
+        "terminal_value_batches": {
+          "max": 1536.0,
+          "median": 1536.0,
+          "min": 1536.0
+        },
+        "terminal_value_slots": {
+          "max": 3145728.0,
+          "median": 3145728.0,
+          "min": 3145728.0
+        }
+      },
+      "hs_pcfr_plus_15": {
+        "algorithm": "hs-pcfr+-15",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 8.553122954406643,
+        "max_seconds": 9.538493125000969,
+        "median_br_seconds": 1.0043170000426471,
+        "median_exploitability_mbb_per_game": 8.104085591465148,
+        "median_final_iteration": 160.0,
+        "median_seconds": 8.997691541910172,
+        "median_solve_ms_per_iteration": 49.90266874956433,
+        "median_solve_seconds": 7.984426999930292,
+        "min_exploitability_mbb_per_game": 7.800704191511113,
+        "min_seconds": 8.946854542009532,
+        "peak_rss_bytes": {
+          "max": 9011200.0,
+          "median": 8994816.0,
+          "min": 8978432.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "hs_pcfr_plus_30": {
+        "algorithm": "hs-pcfr+-30",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 8.273143351880083,
+        "max_seconds": 9.061110500013456,
+        "median_br_seconds": 1.0080859998706728,
+        "median_exploitability_mbb_per_game": 7.832969210508658,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.016007917001843,
+        "median_solve_ms_per_iteration": 49.983643750601914,
+        "median_solve_seconds": 7.997383000096306,
+        "min_exploitability_mbb_per_game": 7.451145016716461,
+        "min_seconds": 8.987053249962628,
+        "peak_rss_bytes": {
+          "max": 9666560.0,
+          "median": 9011200.0,
+          "min": 8962048.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "pcfr_plus": {
+        "algorithm": "pcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 8.625470671781951,
+        "max_seconds": 14.296754792099819,
+        "median_br_seconds": 1.0212919996120036,
+        "median_exploitability_mbb_per_game": 8.555548996281123,
+        "median_final_iteration": 160.0,
+        "median_seconds": 14.290301125030965,
+        "median_solve_ms_per_iteration": 82.8669250025996,
+        "median_solve_seconds": 13.258708000415936,
+        "min_exploitability_mbb_per_game": 8.467760762720909,
+        "min_seconds": 14.175889417063445,
+        "peak_rss_bytes": {
+          "max": 9584640.0,
+          "median": 8978432.0,
+          "min": 8945664.0
+        },
+        "role": "predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      },
+      "pdcfr_plus": {
+        "algorithm": "pdcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 7.352095374357622,
+        "max_seconds": 14.414207542082295,
+        "median_br_seconds": 1.0159740003291517,
+        "median_exploitability_mbb_per_game": 6.7571853931643195,
+        "median_final_iteration": 160.0,
+        "median_seconds": 14.252790875034407,
+        "median_solve_ms_per_iteration": 82.6700562480255,
+        "median_solve_seconds": 13.22720899968408,
+        "min_exploitability_mbb_per_game": 6.606264925153296,
+        "min_seconds": 14.131487458012998,
+        "peak_rss_bytes": {
+          "max": 9568256.0,
+          "median": 8978432.0,
+          "min": 8962048.0
+        },
+        "role": "predictive_discounted",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      }
+    },
+    "qj_wet": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 87.85836596940203,
+        "max_seconds": 10.01191550004296,
+        "median_br_seconds": 1.2134739998728037,
+        "median_exploitability_mbb_per_game": 82.8493620261613,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.728519084164873,
+        "median_solve_ms_per_iteration": 53.129918751074,
+        "median_solve_seconds": 8.50078700017184,
+        "min_exploitability_mbb_per_game": 81.63510972741057,
+        "min_seconds": 9.655278833117336,
+        "peak_rss_bytes": {
+          "max": 9601024.0,
+          "median": 8962048.0,
+          "min": 8945664.0
+        },
+        "role": "reference",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 132144.0,
+          "median": 132144.0,
+          "min": 132144.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1824.0,
+          "median": 1824.0,
+          "min": 1824.0
+        },
+        "terminal_value_batches": {
+          "max": 1536.0,
+          "median": 1536.0,
+          "min": 1536.0
+        },
+        "terminal_value_slots": {
+          "max": 3145728.0,
+          "median": 3145728.0,
+          "min": 3145728.0
+        }
+      },
+      "hs_pcfr_plus_15": {
+        "algorithm": "hs-pcfr+-15",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 7.785642049783693,
+        "max_seconds": 9.475566207896918,
+        "median_br_seconds": 1.1840659996960312,
+        "median_exploitability_mbb_per_game": 7.140439646005959,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.449333125026897,
+        "median_solve_ms_per_iteration": 51.57653124915669,
+        "median_solve_seconds": 8.25224499986507,
+        "min_exploitability_mbb_per_game": 6.165317553484395,
+        "min_seconds": 9.397395582869649,
+        "peak_rss_bytes": {
+          "max": 9175040.0,
+          "median": 9076736.0,
+          "min": 8994816.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "hs_pcfr_plus_30": {
+        "algorithm": "hs-pcfr+-30",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 7.3117123188224635,
+        "max_seconds": 9.77157387509942,
+        "median_br_seconds": 1.1943189993035048,
+        "median_exploitability_mbb_per_game": 6.748136022745381,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.654679500032216,
+        "median_solve_ms_per_iteration": 52.90753125154879,
+        "median_solve_seconds": 8.465205000247806,
+        "min_exploitability_mbb_per_game": 5.856834245371814,
+        "min_seconds": 9.635296292137355,
+        "peak_rss_bytes": {
+          "max": 9682944.0,
+          "median": 9027584.0,
+          "min": 8994816.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "pcfr_plus": {
+        "algorithm": "pcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 6.867466026515423,
+        "max_seconds": 15.789895416935906,
+        "median_br_seconds": 1.19267400004901,
+        "median_exploitability_mbb_per_game": 6.798685075941303,
+        "median_final_iteration": 160.0,
+        "median_seconds": 15.356214875122532,
+        "median_solve_ms_per_iteration": 88.46488124981988,
+        "median_solve_seconds": 14.154380999971181,
+        "min_exploitability_mbb_per_game": 5.936687270294052,
+        "min_seconds": 14.873547417111695,
+        "peak_rss_bytes": {
+          "max": 8994816.0,
+          "median": 8962048.0,
+          "min": 8962048.0
+        },
+        "role": "predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      },
+      "pdcfr_plus": {
+        "algorithm": "pdcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 5.181647461885249,
+        "max_seconds": 15.552736333804205,
+        "median_br_seconds": 1.1983909998089075,
+        "median_exploitability_mbb_per_game": 5.123401158495481,
+        "median_final_iteration": 160.0,
+        "median_seconds": 15.38100720802322,
+        "median_solve_ms_per_iteration": 88.57054375112057,
+        "median_solve_seconds": 14.17128700017929,
+        "min_exploitability_mbb_per_game": 4.218391348277784,
+        "min_seconds": 15.249429207993671,
+        "peak_rss_bytes": {
+          "max": 9682944.0,
+          "median": 9617408.0,
+          "min": 8683520.0
+        },
+        "role": "predictive_discounted",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      }
+    },
+    "t9_coordinated": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 56.81105541140621,
+        "max_seconds": 17.227058834163472,
+        "median_br_seconds": 1.8593220002949238,
+        "median_exploitability_mbb_per_game": 51.373658836233965,
+        "median_final_iteration": 160.0,
+        "median_seconds": 16.54925995809026,
+        "median_solve_ms_per_iteration": 91.71663124870975,
+        "median_solve_seconds": 14.67466099979356,
+        "min_exploitability_mbb_per_game": 50.418908019572186,
+        "min_seconds": 15.929636042099446,
+        "peak_rss_bytes": {
+          "max": 9568256.0,
+          "median": 9551872.0,
+          "min": 9535488.0
+        },
+        "role": "reference",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 132144.0,
+          "median": 132144.0,
+          "min": 132144.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1824.0,
+          "median": 1824.0,
+          "min": 1824.0
+        },
+        "terminal_value_batches": {
+          "max": 1536.0,
+          "median": 1536.0,
+          "min": 1536.0
+        },
+        "terminal_value_slots": {
+          "max": 3145728.0,
+          "median": 3145728.0,
+          "min": 3145728.0
+        }
+      },
+      "hs_pcfr_plus_15": {
+        "algorithm": "hs-pcfr+-15",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 5.014839486775658,
+        "max_seconds": 9.585363917052746,
+        "median_br_seconds": 1.0946839998941869,
+        "median_exploitability_mbb_per_game": 4.677393700362439,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.452731667086482,
+        "median_solve_ms_per_iteration": 52.03134999756003,
+        "median_solve_seconds": 8.325015999609604,
+        "min_exploitability_mbb_per_game": 4.4266050975105244,
+        "min_seconds": 9.412812791997567,
+        "peak_rss_bytes": {
+          "max": 10027008.0,
+          "median": 9240576.0,
+          "min": 9224192.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "hs_pcfr_plus_30": {
+        "algorithm": "hs-pcfr+-30",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 4.872242394424191,
+        "max_seconds": 9.602813416859135,
+        "median_br_seconds": 1.106112000765279,
+        "median_exploitability_mbb_per_game": 4.515260979562804,
+        "median_final_iteration": 160.0,
+        "median_seconds": 9.589524833019823,
+        "median_solve_ms_per_iteration": 52.90443124686135,
+        "median_solve_seconds": 8.464708999497816,
+        "min_exploitability_mbb_per_game": 4.28932476341012,
+        "min_seconds": 9.341951499925926,
+        "peak_rss_bytes": {
+          "max": 10010624.0,
+          "median": 9191424.0,
+          "min": 9191424.0
+        },
+        "role": "scheduled_predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 1816.0,
+          "median": 1816.0,
+          "min": 1816.0
+        },
+        "terminal_value_batches": {
+          "max": 1529.0,
+          "median": 1529.0,
+          "min": 1529.0
+        },
+        "terminal_value_slots": {
+          "max": 3131392.0,
+          "median": 3131392.0,
+          "min": 3131392.0
+        }
+      },
+      "pcfr_plus": {
+        "algorithm": "pcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 5.689323066404883,
+        "max_seconds": 23.435498709091917,
+        "median_br_seconds": 1.1327090000268072,
+        "median_exploitability_mbb_per_game": 5.502049805278593,
+        "median_final_iteration": 160.0,
+        "median_seconds": 15.55075579113327,
+        "median_solve_ms_per_iteration": 90.04408750042785,
+        "median_solve_seconds": 14.407054000068456,
+        "min_exploitability_mbb_per_game": 5.4085217266457075,
+        "min_seconds": 14.634535832796246,
+        "peak_rss_bytes": {
+          "max": 9879552.0,
+          "median": 9666560.0,
+          "min": 9207808.0
+        },
+        "role": "predictive",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      },
+      "pdcfr_plus": {
+        "algorithm": "pdcfr+",
+        "all_completed": true,
+        "completed": 3,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 4.434898968355847,
+        "max_seconds": 16.662313000066206,
+        "median_br_seconds": 1.19962799991481,
+        "median_exploitability_mbb_per_game": 4.379295451509721,
+        "median_final_iteration": 160.0,
+        "median_seconds": 16.015105874976143,
+        "median_solve_ms_per_iteration": 92.51262500038138,
+        "median_solve_seconds": 14.80202000006102,
+        "min_exploitability_mbb_per_game": 4.103977939158395,
+        "min_seconds": 15.670545749831945,
+        "peak_rss_bytes": {
+          "max": 9601024.0,
+          "median": 8830976.0,
+          "min": 8814592.0
+        },
+        "role": "predictive_discounted",
+        "runs": 3,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 263248.0,
+          "median": 263248.0,
+          "min": 263248.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 2784.0,
+          "median": 2784.0,
+          "min": 2784.0
+        },
+        "terminal_value_batches": {
+          "max": 2336.0,
+          "median": 2336.0,
+          "min": 2336.0
+        },
+        "terminal_value_slots": {
+          "max": 4784128.0,
+          "median": 4784128.0,
+          "min": 4784128.0
+        }
+      }
+    }
+  },
+  "turn_river_cost_comparison": {
+    "baseline": "benchmarks/baseline/pe_plo4_time_to_target_spots.json",
+    "ratios": {}
+  }
+}
