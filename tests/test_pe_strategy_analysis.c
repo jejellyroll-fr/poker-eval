@@ -23,6 +23,8 @@ static void make_context(pe_strategy_context_v1_t *context)
     context->board_card_count = 3u;
     context->board_mask = UINT64_C(0x7);
     context->legal_action_count = 2u;
+    set_hash(context->decision_context_hash, 13u);
+    set_hash(context->canonical_game_hash, 14u);
     set_hash(context->game_tree_hash, 1u);
     set_hash(context->frozen_policy_hash, 2u);
     set_hash(context->ordered_history_hash, 3u);
@@ -44,6 +46,8 @@ int main(void)
     pe_strategy_action_vocabulary_t vocabulary;
     const char *permuted[] = {"raise_to:6bb", "fold", "call"};
     const char *underspecified[] = {"fold", "bet"};
+    const char *all_in_actions[] = {"all_in_raise_to:100bb:no_reopen", "all_in_call"};
+    const char *incomplete_all_in[] = {"all_in_raise_to:100bb"};
     char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
 
     make_context(&base);
@@ -101,6 +105,12 @@ int main(void)
     assert(vocabulary.source_to_canonical[2] == 0u);
     assert(pe_strategy_action_vocabulary_canonicalize(
                underspecified, 2u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               all_in_actions, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[0], "all_in_call") == 0);
+    assert(strcmp(vocabulary.descriptors[1], "all_in_raise_to:100bb:no_reopen") == 0);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               incomplete_all_in, 1u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
     puts("test_pe_strategy_analysis: OK");
     return 0;
 }

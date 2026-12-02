@@ -19,8 +19,9 @@ one per stored probability, for example `fold|call|raise_to:6bb`. The report
 validates its length and uniqueness, accepts only simple descriptor characters,
 delegates validation and canonical ordering to the solver domain, and moves
 each probability to the matching canonical slot. Supported descriptors include
-`fold`, `check`, `call`, `all_in`, and sized bet/raise actions with explicit
-chips, big-blind, or pot units. Rows with different action vocabularies never
+`fold`, `check`, `call`, `all_in_call`, sized bet/raise actions with explicit
+chips, big-blind, or pot units, and sized all-in bets/raises with an explicit
+`reopens` or `no_reopen` suffix. Rows with different action vocabularies never
 aggregate. Invalid or underspecified explicit metadata is rejected.
 
 `context_id` is an externally supplied immutable identity for the full
@@ -34,13 +35,42 @@ It never interprets missing metadata as a verified board-level context.
 Invalid weights are rejected. A native row with no metadata receives the
 legacy unit weight only with `weight_source: unit_fallback_unverified`. Native
 `.pe_sol` snapshots contain strategy probabilities, not conditional action EVs;
-the report states `conditional_action_ev_available: false`.
+the report states `conditional_action_ev_available: false`. A CSV weight is
+labelled `metadata_weight_unverified`; the metadata format supplies a number but
+does not prove that it is positive reach under a named definition.
 
-The output schema is `pe-solution-report/v3`. Existing v2 report files are
+The output schema is `pe-solution-report/v4`. Existing v2/v3 report files are
 unchanged and remain readable. JSON action frequencies use the same order as
 `action_descriptors`; when descriptors are absent, they are positional and
 `action_semantics_known` is false. Coverage reports expected, available, and
-missing strategy rows separately.
+missing strategy rows separately. A supplied complete context is preserved as
+`decision_context`, including its scalar context fields and source hashes.
+
+## Complete context sidecar
+
+`--contexts FILE` opts into the versioned context contract. The file begins
+with the following schema marker and a fixed CSV header:
+
+```text
+schema,pe-strategy-context/v1
+decision_context_hash,game_id,variant_id,deck_card_count,street_id,acting_seat,seat_count,board_card_count,board_mask,legal_action_count,canonical_game_hash,game_tree_hash,frozen_policy_hash,ordered_history_hash,seat_state_hash,pot_commitments_stacks_hash,rules_hash,payoff_hash,rake_hash,antes_hash,legal_actions_hash,range_provenance_hash,chance_provenance_hash
+```
+
+Each hash column must contain `sha256:` followed by 64 hex digits. The
+`decision_context_hash` joins the row to `context_id` in the legacy metadata
+CSV; its `game_tree_hash` and `frozen_policy_hash` must also match the metadata
+row. `board_mask` accepts a C-style integer (decimal or `0x` hexadecimal) and
+must contain exactly `board_card_count` set bits. The sidecar is bounded to
+16,384 unique contexts. Metadata is capped at 262,144 infosets and indexed by
+sorted key; duplicate keys are rejected. Supplying the sidecar requires
+metadata for every strategy infoset; missing or inconsistent identities fail
+closed. Monker reports are capped at five million class rows.
+
+The named state hashes are caller-produced canonical references. The domain
+validates their encoding and exact equality, but cannot verify that a producer
+hashed the claimed source inputs. Such reports therefore say
+`complete_references_unverified`; a hash-shaped string is not a solver
+certificate.
 
 ## Monker adapter scope
 
@@ -68,7 +98,7 @@ view, context compatibility rules, action-count ceilings, conditional-EV
 provenance and Hold'em/PLO bounded-memory coverage also need a full audit before
 #455 can close.
 
-The solver domain now exposes `pe_strategy_context_v1_t` for the immutable
+The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly
 mapped, incompatible, and unknown outcomes. Context references must be
 SHA-256-shaped; this verifies encoding, not the external artifacts themselves.

@@ -20,9 +20,14 @@ def write_solution(path: Path) -> None:
             solution.write(struct.pack("<HH", *probabilities))
 
 
-def run_report(tool: Path, solution: Path, metadata: Path, output: Path) -> dict:
-    subprocess.run(
-        [
+def run_report(
+    tool: Path,
+    solution: Path,
+    metadata: Path,
+    output: Path,
+    contexts: Path | None = None,
+) -> dict:
+    command = [
             str(tool),
             "--solution",
             str(solution),
@@ -30,12 +35,41 @@ def run_report(tool: Path, solution: Path, metadata: Path, output: Path) -> dict
             str(metadata),
             "--json",
             str(output),
-        ],
-        check=True,
+        ]
+    if contexts is not None:
+        command.extend(["--contexts", str(contexts)])
+    result = subprocess.run(
+        command,
+        check=False,
         capture_output=True,
         text=True,
     )
+    if result.returncode != 0:
+        raise AssertionError(result.stderr)
     return json.loads(output.read_text(encoding="utf-8"))
+
+
+def write_contexts(path: Path) -> tuple[str, str, str]:
+    hashes = [f"sha256:{value:064x}" for value in range(1, 15)]
+    columns = (
+        "decision_context_hash,game_id,variant_id,deck_card_count,street_id,"
+        "acting_seat,seat_count,board_card_count,board_mask,legal_action_count,"
+        "canonical_game_hash,game_tree_hash,frozen_policy_hash,"
+        "ordered_history_hash,seat_state_hash,pot_commitments_stacks_hash,"
+        "rules_hash,payoff_hash,rake_hash,antes_hash,legal_actions_hash,"
+        "range_provenance_hash,chance_provenance_hash"
+    )
+    values = [hashes[0], "1", "2", "52", "1", "0", "2", "3", "0x7", "2"]
+    values.extend(hashes[1:])
+    path.write_text(
+        "schema,pe-strategy-context/v1\n"
+        + columns
+        + "\n"
+        + ",".join(values)
+        + "\n",
+        encoding="utf-8",
+    )
+    return hashes[0], hashes[2], hashes[3]
 
 
 def main() -> int:
@@ -60,7 +94,7 @@ def main() -> int:
             encoding="utf-8",
         )
         report = run_report(tool, solution, metadata, output)
-        assert report["schema"] == "pe-solution-report/v3"
+        assert report["schema"] == "pe-solution-report/v4"
         assert len(report["groups"]) == 1, "permuted equivalent actions should aggregate"
         group = report["groups"][0]
         assert group["action_descriptors"] == ["call", "fold"]
@@ -71,6 +105,7 @@ def main() -> int:
         assert group["strategy_rows_expected"] == 2
         assert group["strategy_rows_available"] == 2
         assert group["missing_strategy_rows"] == 0
+        assert group["weight_source"] == "metadata_weight_unverified"
         assert group["conditional_action_ev_available"] is False
 
         metadata.write_text(
@@ -130,6 +165,80 @@ def main() -> int:
                 text=True,
             )
             assert failed.returncode != 0, "malformed or lossy metadata must fail closed"
+        metadata.write_text(
+            "key,street,board,weight\n"
+            "1,flop,AsKd2c,1.0\n"
+            "1,turn,AsKd2c3d,1.0\n",
+            encoding="utf-8",
+        )
+        failed = subprocess.run(
+            [str(tool), "--solution", str(solution), "--metadata", str(metadata)],
+            capture_output=True,
+            text=True,
+        )
+        assert failed.returncode != 0, "duplicate infoset metadata must fail closed"
+
+        contexts = root / "contexts.csv"
+        context_id, tree_hash, policy_hash = write_contexts(contexts)
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        report = run_report(tool, solution, metadata, output, contexts)
+        assert len(report["groups"]) == 1
+        group = report["groups"][0]
+        assert group["context_identity_status"] == "complete_references_unverified"
+        assert group["decision_context"]["schema"] == "pe-strategy-context/v1"
+        assert group["decision_context"]["decision_context_hash"] == context_id
+        assert group["decision_context"]["acting_seat"] == 0
+        assert group["decision_context"]["seat_count"] == 2
+        assert group["decision_context"]["board_mask"] == "0x0000000000000007"
+        assert group["decision_context"]["hashes"]["game_tree"] == tree_hash
+        assert group["decision_context"]["hashes"]["frozen_policy"] == policy_hash
+
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context_id},{policy_hash},sha256:{'ff' * 32}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        failed = subprocess.run(
+            [
+                str(tool),
+                "--solution",
+                str(solution),
+                "--metadata",
+                str(metadata),
+                "--contexts",
+                str(contexts),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert failed.returncode != 0, "sidecar/tree hash mismatch must fail closed"
+
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        failed = subprocess.run(
+            [
+                str(tool),
+                "--solution",
+                str(solution),
+                "--metadata",
+                str(metadata),
+                "--contexts",
+                str(contexts),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert failed.returncode != 0, "complete contexts require explicit legal action descriptors"
     return 0
 
 

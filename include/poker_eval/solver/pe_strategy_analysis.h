@@ -51,6 +51,8 @@ typedef struct pe_strategy_context_v1_t {
     uint32_t board_card_count;
     uint64_t board_mask;
     uint32_t legal_action_count;
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char canonical_game_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char game_tree_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char frozen_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char ordered_history_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
@@ -98,11 +100,14 @@ typedef struct pe_strategy_action_vocabulary_t {
 /**
  * Validate and lexically canonicalize one ordered legal-action vocabulary.
  *
- * Supported descriptors are fold, check, call, all_in, and sized bet/raise
- * actions such as `bet:0.5pot`, `raise_to:6bb`, or `raise_by:100chips`. Sized
- * actions require a positive concrete size and an explicit chips, bb, pot, or
- * percent-of-pot unit. This operation only aligns actions within a verified
- * shared decision context; it does not assert that two sizes are equivalent.
+ * Supported descriptors are fold, check, call, all_in_call, and sized
+ * bet/raise actions such as `bet:0.5pot`, `raise_to:6bb`, or
+ * `raise_by:100chips`. All-in bets and raises include the concrete size and
+ * `reopens` / `no_reopen` semantics, e.g. `all_in_raise_to:100bb:no_reopen`.
+ * Sized actions require a positive concrete size and an explicit chips, bb,
+ * pot, or percent-of-pot unit. This operation only aligns actions within a
+ * verified shared decision context; it does not assert that two sizes are
+ * equivalent.
  */
 pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     const char *const *source_descriptors,

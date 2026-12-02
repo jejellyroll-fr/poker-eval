@@ -22,6 +22,8 @@
 
 #define PE_REPORT_MAX_ACTIONS 256
 #define PE_REPORT_MAX_GROUPS 16384
+#define PE_REPORT_MAX_CONTEXTS 16384
+#define PE_REPORT_MAX_METADATA_ROWS 262144u
 #define PE_REPORT_MAX_STRATEGY_ROWS 5000000u
 #define PE_REPORT_ACTION_SPEC_BYTES 512
 #define PE_REPORT_ACTION_NAME_BYTES 64
@@ -41,6 +43,10 @@ typedef struct {
 } metadata_row_t;
 
 typedef struct {
+    pe_strategy_context_v1_t value;
+} context_row_t;
+
+typedef struct {
     char name[PE_REPORT_GROUP_NAME_BYTES];
     size_t infosets;
     size_t strategy_rows_expected;
@@ -53,6 +59,8 @@ typedef struct {
     char context_id[128];
     char policy_hash[96];
     char tree_hash[96];
+    int has_context;
+    pe_strategy_context_v1_t context;
     /* 0: supplied metadata, 1: unverified unit fallback, 2: Monker class count. */
     int weight_source;
     size_t missing_strategy_rows;
@@ -61,10 +69,11 @@ typedef struct {
 static void usage(const char *program)
 {
     fprintf(stderr,
-            "Usage: %s --solution FILE [--metadata CSV] [--json FILE] [--html FILE]\n"
+            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--json FILE] [--html FILE]\n"
             "       %s --monker-tree TREE --monker-mkr MKR [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
+            "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Without context_id, native infosets are reported separately by key.\n"
@@ -80,13 +89,20 @@ static void trim(char *text)
         ++start;
     if (start != text)
         memmove(text, start, strlen(start) + 1u);
-    end = text + strnlen(text, 1024u);
+    end = text + strlen(text);
     while (end > text && (end[-1] == ' ' || end[-1] == '\t' ||
                           end[-1] == '\r' || end[-1] == '\n'))
         *--end = '\0';
 }
 
 static int valid_identity_token(const char *text);
+
+static int compare_metadata_keys(const void *left, const void *right)
+{
+    const metadata_row_t *a = (const metadata_row_t *)left;
+    const metadata_row_t *b = (const metadata_row_t *)right;
+    return a->key < b->key ? -1 : (a->key > b->key ? 1 : 0);
+}
 
 static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
 {
@@ -138,7 +154,19 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
         if (used == capacity)
         {
             size_t next = capacity ? capacity * 2u : 64u;
-            metadata_row_t *grown = (metadata_row_t *)realloc(rows, next * sizeof(*rows));
+            metadata_row_t *grown;
+            if (used == PE_REPORT_MAX_METADATA_ROWS)
+            {
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                errno = E2BIG;
+                return -1;
+            }
+            if (next > PE_REPORT_MAX_METADATA_ROWS)
+                next = PE_REPORT_MAX_METADATA_ROWS;
+            grown = (metadata_row_t *)realloc(rows, next * sizeof(*rows));
             if (!grown)
             {
                 for (size_t i = 0u; i < used; ++i)
@@ -243,10 +271,223 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
         }
         ++used;
     }
+    if (ferror(file))
+    {
+        for (size_t i = 0u; i < used; ++i)
+            free(rows[i].action_spec);
+        free(rows);
+        fclose(file);
+        return -1;
+    }
     fclose(file);
+    if (used > 1u)
+        qsort(rows, used, sizeof(*rows), compare_metadata_keys);
+    for (size_t i = 1u; i < used; ++i)
+        if (rows[i - 1u].key == rows[i].key)
+        {
+            for (size_t j = 0u; j < used; ++j)
+                free(rows[j].action_spec);
+            free(rows);
+            return -1;
+        }
     *out = rows;
     *count = used;
     return 0;
+}
+
+static int parse_u32_field(const char *text, uint32_t *out)
+{
+    char *end = NULL;
+    unsigned long long value;
+    errno = 0;
+    value = strtoull(text, &end, 0);
+    if (errno == ERANGE || end == text || *end != '\0' || text[0] == '-' ||
+        value > UINT32_MAX)
+        return -1;
+    *out = (uint32_t)value;
+    return 0;
+}
+
+static int parse_u64_field(const char *text, uint64_t *out)
+{
+    char *end = NULL;
+    unsigned long long value;
+    errno = 0;
+    value = strtoull(text, &end, 0);
+    if (errno == ERANGE || end == text || *end != '\0' || text[0] == '-')
+        return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static int copy_context_hash(char destination[PE_STRATEGY_CONTEXT_HASH_BYTES],
+                             const char *source)
+{
+    size_t length = strlen(source);
+    if (length >= PE_STRATEGY_CONTEXT_HASH_BYTES)
+        return -1;
+    memcpy(destination, source, length + 1u);
+    return 0;
+}
+
+static int compare_context_rows(const void *left, const void *right)
+{
+    const context_row_t *a = (const context_row_t *)left;
+    const context_row_t *b = (const context_row_t *)right;
+    return strcmp(a->value.decision_context_hash,
+                  b->value.decision_context_hash);
+}
+
+static int load_contexts(const char *path, context_row_t **out, size_t *count)
+{
+    static const char columns[] =
+        "decision_context_hash,game_id,variant_id,deck_card_count,street_id,"
+        "acting_seat,seat_count,board_card_count,board_mask,legal_action_count,"
+        "canonical_game_hash,game_tree_hash,frozen_policy_hash,"
+        "ordered_history_hash,seat_state_hash,pot_commitments_stacks_hash,"
+        "rules_hash,payoff_hash,rake_hash,antes_hash,legal_actions_hash,"
+        "range_provenance_hash,chance_provenance_hash";
+    FILE *file;
+    context_row_t *rows = NULL;
+    size_t used = 0u, capacity = 0u;
+    size_t line_number = 0u;
+    char line[4096u];
+    int header_state = 0;
+    *out = NULL;
+    *count = 0u;
+    file = fopen(path, "r");
+    if (!file)
+        return -1;
+    while (fgets(line, sizeof(line), file))
+    {
+        char *fields[23] = {0};
+        int n = 0;
+        ++line_number;
+        if (!strchr(line, '\n') && !feof(file))
+            goto fail;
+        trim(line);
+        if (!line[0] || line[0] == '#')
+            continue;
+        if (header_state == 0)
+        {
+            if (strcmp(line, "schema,pe-strategy-context/v1") != 0)
+                goto fail;
+            header_state = 1;
+            continue;
+        }
+        if (header_state == 1)
+        {
+            if (strcmp(line, columns) != 0)
+                goto fail;
+            header_state = 2;
+            continue;
+        }
+        fields[n++] = line;
+        for (char *cursor = line; *cursor && n < 23; ++cursor)
+            if (*cursor == ',')
+            {
+                *cursor = '\0';
+                fields[n++] = cursor + 1;
+            }
+        if (n != 23 || strchr(fields[22], ',') != NULL)
+            goto fail;
+        if (used == PE_REPORT_MAX_CONTEXTS)
+        {
+            errno = E2BIG;
+            goto fail;
+        }
+        if (used == capacity)
+        {
+            size_t next = capacity ? capacity * 2u : 32u;
+            context_row_t *grown;
+            if (next > PE_REPORT_MAX_CONTEXTS)
+                next = PE_REPORT_MAX_CONTEXTS;
+            grown = (context_row_t *)realloc(rows, next * sizeof(*rows));
+            if (!grown)
+                goto fail;
+            rows = grown;
+            capacity = next;
+        }
+        memset(&rows[used], 0, sizeof(rows[used]));
+        rows[used].value.version = PE_STRATEGY_CONTEXT_VERSION_1;
+        if (parse_u32_field(fields[1], &rows[used].value.game_id) != 0 ||
+            parse_u32_field(fields[2], &rows[used].value.variant_id) != 0 ||
+            parse_u32_field(fields[3], &rows[used].value.deck_card_count) != 0 ||
+            parse_u32_field(fields[4], &rows[used].value.street_id) != 0 ||
+            parse_u32_field(fields[5], &rows[used].value.acting_seat) != 0 ||
+            parse_u32_field(fields[6], &rows[used].value.seat_count) != 0 ||
+            parse_u32_field(fields[7], &rows[used].value.board_card_count) != 0 ||
+            parse_u64_field(fields[8], &rows[used].value.board_mask) != 0 ||
+            parse_u32_field(fields[9], &rows[used].value.legal_action_count) != 0)
+            goto fail;
+        {
+            char *hashes[] = {
+                rows[used].value.decision_context_hash,
+                rows[used].value.canonical_game_hash,
+                rows[used].value.game_tree_hash,
+                rows[used].value.frozen_policy_hash,
+                rows[used].value.ordered_history_hash,
+                rows[used].value.seat_state_hash,
+                rows[used].value.pot_commitments_stacks_hash,
+                rows[used].value.rules_hash,
+                rows[used].value.payoff_hash,
+                rows[used].value.rake_hash,
+                rows[used].value.antes_hash,
+                rows[used].value.legal_actions_hash,
+                rows[used].value.range_provenance_hash,
+                rows[used].value.chance_provenance_hash};
+            const size_t field_index[] = {
+                0u, 10u, 11u, 12u, 13u, 14u, 15u,
+                16u, 17u, 18u, 19u, 20u, 21u, 22u};
+            for (size_t h = 0u; h < sizeof(field_index) / sizeof(field_index[0]); ++h)
+                if (copy_context_hash(hashes[h], fields[field_index[h]]) != 0)
+                    goto fail;
+        }
+        if (!pe_strategy_context_v1_is_complete(&rows[used].value))
+            goto fail;
+        ++used;
+    }
+    if (ferror(file) || header_state != 2 || used == 0u)
+        goto fail;
+    fclose(file);
+    if (used > 1u)
+        qsort(rows, used, sizeof(*rows), compare_context_rows);
+    for (size_t i = 1u; i < used; ++i)
+        if (strcmp(rows[i - 1u].value.decision_context_hash,
+                   rows[i].value.decision_context_hash) == 0)
+        {
+            free(rows);
+            return -1;
+        }
+    *out = rows;
+    *count = used;
+    return 0;
+fail:
+    fprintf(stderr, "Invalid strategy context sidecar at line %zu\n", line_number);
+    free(rows);
+    fclose(file);
+    return -1;
+}
+
+static const pe_strategy_context_v1_t *find_context(
+    const context_row_t *rows, size_t count, const char *decision_context_hash)
+{
+    size_t lo = 0u, hi = count;
+    if (!rows || !decision_context_hash || !decision_context_hash[0])
+        return NULL;
+    while (lo < hi)
+    {
+        size_t mid = lo + (hi - lo) / 2u;
+        int comparison = strcmp(rows[mid].value.decision_context_hash,
+                                decision_context_hash);
+        if (comparison < 0)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return lo < count && strcmp(rows[lo].value.decision_context_hash,
+                                decision_context_hash) == 0
+        ? &rows[lo].value : NULL;
 }
 
 static void free_metadata(metadata_row_t *rows, size_t count)
@@ -319,9 +560,16 @@ static int canonicalize_action_spec(const char *spec, int action_count,
 static const metadata_row_t *find_metadata(const metadata_row_t *rows,
                                            size_t count, uint64_t key)
 {
-    for (size_t i = 0u; i < count; ++i)
-        if (rows[i].key == key) return &rows[i];
-    return NULL;
+    size_t lo = 0u, hi = count;
+    while (lo < hi)
+    {
+        size_t mid = lo + (hi - lo) / 2u;
+        if (rows[mid].key < key)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return lo < count && rows[lo].key == key ? &rows[lo] : NULL;
 }
 
 static int valid_identity_token(const char *text)
@@ -377,10 +625,55 @@ static void html_string(FILE *out, const char *text)
     }
 }
 
+static void write_context_json(FILE *out,
+                               const pe_strategy_context_v1_t *context)
+{
+    fprintf(out,
+            "{\"schema\":\"pe-strategy-context/v1\",\"decision_context_hash\":");
+    json_string(out, context->decision_context_hash);
+    fprintf(out,
+            ",\"game_id\":%" PRIu32 ",\"variant_id\":%" PRIu32
+            ",\"deck_card_count\":%" PRIu32 ",\"street_id\":%" PRIu32
+            ",\"acting_seat\":%" PRIu32 ",\"seat_count\":%" PRIu32
+            ",\"board_card_count\":%" PRIu32 ",\"board_mask\":\"0x%016"
+            PRIx64 "\",\"legal_action_count\":%" PRIu32 ",\"hashes\":{",
+            context->game_id, context->variant_id, context->deck_card_count,
+            context->street_id, context->acting_seat, context->seat_count,
+            context->board_card_count, context->board_mask,
+            context->legal_action_count);
+    fputs("\"canonical_game\":", out);
+    json_string(out, context->canonical_game_hash);
+    fputs(",\"game_tree\":", out);
+    json_string(out, context->game_tree_hash);
+    fputs(",\"frozen_policy\":", out);
+    json_string(out, context->frozen_policy_hash);
+    fputs(",\"ordered_history\":", out);
+    json_string(out, context->ordered_history_hash);
+    fputs(",\"seat_state\":", out);
+    json_string(out, context->seat_state_hash);
+    fputs(",\"pot_commitments_stacks\":", out);
+    json_string(out, context->pot_commitments_stacks_hash);
+    fputs(",\"rules\":", out);
+    json_string(out, context->rules_hash);
+    fputs(",\"payoff\":", out);
+    json_string(out, context->payoff_hash);
+    fputs(",\"rake\":", out);
+    json_string(out, context->rake_hash);
+    fputs(",\"antes\":", out);
+    json_string(out, context->antes_hash);
+    fputs(",\"legal_actions\":", out);
+    json_string(out, context->legal_actions_hash);
+    fputs(",\"range_provenance\":", out);
+    json_string(out, context->range_provenance_hash);
+    fputs(",\"chance_provenance\":", out);
+    json_string(out, context->chance_provenance_hash);
+    fputs("}}", out);
+}
+
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation)
 {
-    fputs("{\"schema\":\"pe-solution-report/v3\",\"aggregation\":", out);
+    fputs("{\"schema\":\"pe-solution-report/v4\",\"aggregation\":", out);
     json_string(out, aggregation);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
@@ -406,12 +699,20 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                 g->action_semantics_known ? "true" : "false",
                 g->weight_source == 1 ? "unit_fallback_unverified" :
                     (g->weight_source == 2 ? "monker_hand_class_unit_weight_unverified" :
-                                             "metadata"),
+                                             "metadata_weight_unverified"),
                 g->missing_strategy_rows,
-                g->context_id[0] && g->policy_hash[0] && g->tree_hash[0]
-                    ? "external_id_unverified" : "incomplete");
-        if (g->context_id[0])
+                g->has_context ? "complete_references_unverified" :
+                (g->context_id[0] && g->policy_hash[0] && g->tree_hash[0]
+                    ? "external_id_unverified" : "incomplete"));
+        if (g->has_context)
+            json_string(out, g->context.decision_context_hash);
+        else if (g->context_id[0])
             json_string(out, g->context_id);
+        else
+            fputs("null", out);
+        fputs(",\"decision_context\":", out);
+        if (g->has_context)
+            write_context_json(out, &g->context);
         else
             fputs("null", out);
         fputs(",\"policy_hash\":", out);
@@ -657,21 +958,25 @@ cleanup:
 
 int main(int argc, char **argv)
 {
-    const char *solution = NULL, *metadata_path = NULL, *json_path = NULL, *html_path = NULL;
+    const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
+    const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
     const char *decode_key_text = NULL;
     const char *aggregation = "board";
     unsigned packed_shift = 0u, packed_cards = 0u;
     int packed_layout = 0;
     metadata_row_t *metadata = NULL;
+    context_row_t *contexts = NULL;
     report_group_t *groups;
     size_t metadata_count = 0u, group_count = 0u;
+    size_t context_count = 0u;
     pe_sol_mmap_t *view = NULL;
     FILE *out;
     for (int i = 1; i < argc; ++i)
     {
         if (strcmp(argv[i], "--solution") == 0 && i + 1 < argc) solution = argv[++i];
         else if (strcmp(argv[i], "--metadata") == 0 && i + 1 < argc) metadata_path = argv[++i];
+        else if (strcmp(argv[i], "--contexts") == 0 && i + 1 < argc) contexts_path = argv[++i];
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) json_path = argv[++i];
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
@@ -725,13 +1030,25 @@ int main(int argc, char **argv)
     }
     if ((!solution && (!monker_tree || !monker_mkr)) ||
         (solution && (monker_tree || monker_mkr)) ||
+        (contexts_path && (!solution || !metadata_path)) ||
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
         free_metadata(metadata, metadata_count); return 1;
     }
+    if (contexts_path && load_contexts(contexts_path, &contexts, &context_count) != 0)
+    {
+        fprintf(stderr, "Invalid or unsupported --contexts sidecar\n");
+        free_metadata(metadata, metadata_count);
+        return 1;
+    }
     groups = (report_group_t *)calloc(PE_REPORT_MAX_GROUPS, sizeof(*groups));
-    if (!groups) { free_metadata(metadata, metadata_count); return 1; }
+    if (!groups)
+    {
+        free(contexts);
+        free_metadata(metadata, metadata_count);
+        return 1;
+    }
     if (monker_tree)
     {
         errno = 0;
@@ -741,13 +1058,13 @@ int main(int argc, char **argv)
             fprintf(stderr, errno == E2BIG
                                 ? "pe-solution-report: group budget exceeded\n"
                                 : "Unable to decode Monker tree/strategy\n");
-            free(groups); return 1;
+            free(contexts); free(groups); return 1;
         }
     }
     else if (pe_sol_open_mmap(solution, &view) != 0)
     {
         fprintf(stderr, "Unable to open solution: %s\n", strerror(errno));
-        free(groups); free_metadata(metadata, metadata_count); return 1;
+        free(contexts); free(groups); free_metadata(metadata, metadata_count); return 1;
     }
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
     {
@@ -759,6 +1076,7 @@ int main(int argc, char **argv)
         char canonical_actions[PE_REPORT_ACTION_SPEC_BYTES];
         int action_semantics_known = 0;
         const metadata_row_t *meta;
+        const pe_strategy_context_v1_t *decision_context = NULL;
         char name[PE_REPORT_GROUP_NAME_BYTES];
         char legacy_context[32];
         const char *context_identity;
@@ -768,11 +1086,41 @@ int main(int argc, char **argv)
         {
             fprintf(stderr, "Missing or invalid native strategy row at index %zu\n", i);
             pe_sol_close_mmap(view);
+            free(contexts);
             free_metadata(metadata, metadata_count);
             free(groups);
             return 1;
         }
         meta = find_metadata(metadata, metadata_count, key);
+        if (contexts_path)
+        {
+            if (!meta || !meta->context_id[0])
+            {
+                fprintf(stderr,
+                        "Missing metadata context reference for infoset 0x%016" PRIx64 "\n",
+                        key);
+                pe_sol_close_mmap(view);
+                free(contexts);
+                free_metadata(metadata, metadata_count);
+                free(groups);
+                return 1;
+            }
+            decision_context = find_context(contexts, context_count,
+                                            meta->context_id);
+            if (!decision_context ||
+                strcmp(meta->tree_hash, decision_context->game_tree_hash) != 0 ||
+                strcmp(meta->policy_hash, decision_context->frozen_policy_hash) != 0)
+            {
+                fprintf(stderr,
+                        "Context sidecar/hash mismatch for infoset 0x%016" PRIx64 "\n",
+                        key);
+                pe_sol_close_mmap(view);
+                free(contexts);
+                free_metadata(metadata, metadata_count);
+                free(groups);
+                return 1;
+            }
+        }
         if (meta && meta->action_spec)
         {
             if (canonicalize_action_spec(meta->action_spec, actions,
@@ -784,16 +1132,32 @@ int main(int argc, char **argv)
                         "; expected %d unique canonical descriptors\n",
                         key, actions);
                 pe_sol_close_mmap(view);
+                free(contexts);
                 free_metadata(metadata, metadata_count);
                 free(groups);
                 return 1;
             }
             action_semantics_known = 1;
         }
+        if (contexts_path &&
+            (!action_semantics_known ||
+             decision_context->legal_action_count != (uint32_t)actions))
+        {
+            fprintf(stderr,
+                    "Context action count or descriptors missing/mismatched for infoset 0x%016" PRIx64 "\n",
+                    key);
+            pe_sol_close_mmap(view);
+            free(contexts);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
         if (meta)
         {
             const char *dimension = meta->board;
-            if (meta->context_id[0])
+            if (decision_context)
+                context_identity = decision_context->decision_context_hash;
+            else if (meta->context_id[0])
                 context_identity = meta->context_id;
             else
             {
@@ -824,6 +1188,7 @@ int main(int argc, char **argv)
         {
             fprintf(stderr, "pe-solution-report: group budget exceeded\n");
             pe_sol_close_mmap(view);
+            free(contexts);
             free_metadata(metadata, metadata_count);
             free(groups);
             return 1;
@@ -843,6 +1208,25 @@ int main(int argc, char **argv)
             snprintf(group->tree_hash, sizeof(group->tree_hash), "%s",
                      meta->tree_hash);
         }
+        if (decision_context)
+        {
+            if (group->has_context &&
+                pe_strategy_context_v1_compare(&group->context,
+                                               decision_context, NULL) !=
+                    PE_STRATEGY_CONTEXT_EXACT_MATCH)
+            {
+                fprintf(stderr,
+                        "Conflicting context contents share identity %s\n",
+                        decision_context->decision_context_hash);
+                pe_sol_close_mmap(view);
+                free(contexts);
+                free_metadata(metadata, metadata_count);
+                free(groups);
+                return 1;
+            }
+            group->context = *decision_context;
+            group->has_context = 1;
+        }
         if (action_semantics_known)
         {
             group->action_count = actions;
@@ -859,6 +1243,7 @@ int main(int argc, char **argv)
         }
     }
     if (solution) pe_sol_close_mmap(view);
+    free(contexts);
     free_metadata(metadata, metadata_count);
     if (json_path)
     {

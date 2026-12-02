@@ -41,7 +41,9 @@ int pe_strategy_context_v1_is_complete(const pe_strategy_context_v1_t *context)
     }
     if (observed_board_cards != context->board_card_count)
         return 0;
-    return valid_sha256_reference(context->game_tree_hash) &&
+    return valid_sha256_reference(context->decision_context_hash) &&
+           valid_sha256_reference(context->canonical_game_hash) &&
+           valid_sha256_reference(context->game_tree_hash) &&
            valid_sha256_reference(context->frozen_policy_hash) &&
            valid_sha256_reference(context->ordered_history_hash) &&
            valid_sha256_reference(context->seat_state_hash) &&
@@ -67,6 +69,9 @@ static int contexts_equal(const pe_strategy_context_v1_t *left,
            left->board_card_count == right->board_card_count &&
            left->board_mask == right->board_mask &&
            left->legal_action_count == right->legal_action_count &&
+           strcmp(left->decision_context_hash,
+                  right->decision_context_hash) == 0 &&
+           strcmp(left->canonical_game_hash, right->canonical_game_hash) == 0 &&
            strcmp(left->game_tree_hash, right->game_tree_hash) == 0 &&
            strcmp(left->frozen_policy_hash, right->frozen_policy_hash) == 0 &&
            strcmp(left->ordered_history_hash, right->ordered_history_hash) == 0 &&
@@ -138,15 +143,32 @@ static int valid_sized_action(const char *descriptor, const char *prefix)
            strcmp(unit, "%pot") == 0;
 }
 
+static int valid_all_in_action(const char *descriptor, const char *prefix)
+{
+    char copy[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
+    const char *suffix = strrchr(descriptor, ':');
+    size_t length = strlen(descriptor);
+    if (!suffix || length >= sizeof(copy) ||
+        (strcmp(suffix + 1u, "reopens") != 0 &&
+         strcmp(suffix + 1u, "no_reopen") != 0))
+        return 0;
+    memcpy(copy, descriptor, length + 1u);
+    copy[suffix - descriptor] = '\0';
+    return valid_sized_action(copy, prefix);
+}
+
 static int valid_action_descriptor(const char *descriptor)
 {
     return strcmp(descriptor, "fold") == 0 ||
            strcmp(descriptor, "check") == 0 ||
            strcmp(descriptor, "call") == 0 ||
-           strcmp(descriptor, "all_in") == 0 ||
+           strcmp(descriptor, "all_in_call") == 0 ||
            valid_sized_action(descriptor, "bet:") ||
            valid_sized_action(descriptor, "raise_to:") ||
-           valid_sized_action(descriptor, "raise_by:");
+           valid_sized_action(descriptor, "raise_by:") ||
+           valid_all_in_action(descriptor, "all_in_bet:") ||
+           valid_all_in_action(descriptor, "all_in_raise_to:") ||
+           valid_all_in_action(descriptor, "all_in_raise_by:");
 }
 
 pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
