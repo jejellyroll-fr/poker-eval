@@ -4,22 +4,18 @@
 #include <poker_eval/equity/batched_montecarlo.h>
 #include <poker_eval/equity/RangeEquity_internal.h>
 #include <poker_eval/equity/range_combo_buffers.h>
-#include <stdio.h>   // For TRACE_RE if not fully optimized out
+#include <stdio.h>
 #include <string.h>  // For memset (though enumResultClear handles most result init)
 #include <stdlib.h>  // For getenv
 
-// Define TRACE_RE if not already defined
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
-static int range_equity_debug_enabled(void)
+int range_equity_trace_enabled(void)
 {
     static int cached = -1;
     if (cached == -1)
     {
-        const char *env = getenv("POKER_DEBUG_RANGE");
-        cached = (env && *env) ? 1 : 0;
+        const char *debug_env = getenv("POKER_DEBUG_RANGE");
+        const char *trace_env = getenv("PE_RANGE_COMBO_TRACE");
+        cached = ((debug_env && *debug_env) || (trace_env && *trace_env)) ? 1 : 0;
     }
     return cached;
 }
@@ -27,7 +23,7 @@ static int range_equity_debug_enabled(void)
 #define RANGE_DEBUG(...)                       \
     do                                         \
     {                                          \
-        if (range_equity_debug_enabled())      \
+        if (range_equity_trace_enabled())       \
             fprintf(stderr, __VA_ARGS__);      \
     } while (0)
 
@@ -39,7 +35,7 @@ static int range_combo_stats_enabled(void)
         const char *env = getenv("PE_RANGE_COMBO_TRACE");
         cached = (env && *env) ? 1 : 0;
     }
-    return cached || range_equity_debug_enabled();
+    return cached || range_equity_trace_enabled();
 }
 
 static void range_combo_log_stats(const char *label,
@@ -537,7 +533,7 @@ int CalculateEquityForRangesStats(
     if (total_skipped_hands > 0) {
         TRACE_RE("Info: Skipped %u hand combinations due to conflicts.\n", total_skipped_hands);
     }
-    if (range_equity_debug_enabled()) {
+    if (range_equity_trace_enabled()) {
         RANGE_DEBUG("RangeEquity: Final EVs:");
         for (int p = 0; p < num_players; ++p) {
             RANGE_DEBUG(" P%d=%.6f", p, aggregated_results->ev[p]);

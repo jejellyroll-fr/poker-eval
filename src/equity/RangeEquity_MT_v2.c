@@ -19,10 +19,6 @@
 #include <stdlib.h>
 #include "poker_eval/utils/omp_compat.h"
 
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
 #if defined(_OPENMP)
 #include "poker_eval/utils/omp_compat.h"
 #endif

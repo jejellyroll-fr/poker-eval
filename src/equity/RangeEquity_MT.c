@@ -17,11 +17,6 @@
 #include <stdlib.h>
 #include "poker_eval/utils/omp_compat.h"
 
-// Define TRACE_RE if not already defined
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
 static int range_mt_debug_enabled(void)
 {
     static int cached = -1;

@@ -18,10 +18,6 @@
 #include <stdlib.h>
 #include "poker_eval/utils/omp_compat.h"
 
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
 // Structure for lazy matchup generation
 typedef struct {
     const PlayerRange *ranges;

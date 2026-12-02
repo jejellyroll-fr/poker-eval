@@ -42,10 +42,6 @@ static void range_mt4_log_combo_stats(int player_idx, const range_combo_buffer_t
              buffer->stats.playable_weight);
 }
 
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
 // Structure pour la génération paresseuse des matchups
 typedef struct {
     const PlayerRange *ranges;

@@ -21,10 +21,6 @@
 #include <stdlib.h>
 #include "poker_eval/utils/omp_compat.h"
 
-#ifndef TRACE_RE
-#define TRACE_RE(...) fprintf(stderr, __VA_ARGS__)
-#endif
-
 static int range_mt_batched_combo_stats_enabled(void)
 {
     static int cached = -1;
