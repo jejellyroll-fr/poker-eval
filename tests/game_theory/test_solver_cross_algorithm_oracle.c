@@ -255,6 +255,8 @@ static int run_fixture(pe_algorithm_preset_t preset, const char *name,
     game.user = &policy;
 
     config.algorithm.preset = preset;
+    if (preset == PE_PRESET_WOP_CFR)
+        config.algorithm.wop_warmup_iterations = 0u;
     if (preset == PE_PRESET_VAD_CFR)
         config.algorithm.vad_warmup_iterations = 0u;
     config.max_iterations = 32u;
