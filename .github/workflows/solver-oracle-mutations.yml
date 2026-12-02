@@ -1,0 +1,40 @@
+name: Solver Oracle Mutations
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/solver-oracle-mutations.yml'
+      - 'scripts/research/test_solver_oracle_mutations.py'
+      - 'src/solver/**'
+      - 'tests/test_pe_solver_api.c'
+      - 'tests/game_theory/test_best_response_ii.c'
+  push:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/solver-oracle-mutations.yml'
+      - 'scripts/research/test_solver_oracle_mutations.py'
+      - 'src/solver/**'
+      - 'tests/test_pe_solver_api.c'
+      - 'tests/game_theory/test_best_response_ii.c'
+  workflow_dispatch:
+
+concurrency:
+  group: solver-oracle-mutations-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-campaign:
+    name: Detect solver oracle mutations
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check campaign syntax
+        run: python3 -m py_compile scripts/research/test_solver_oracle_mutations.py
+
+      - name: Run source mutation campaign
+        run: python3 scripts/research/test_solver_oracle_mutations.py --jobs 2

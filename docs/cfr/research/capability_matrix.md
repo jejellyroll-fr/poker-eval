@@ -88,3 +88,18 @@ The outcome-sampling lane now also has a seeded one-step expectation check with
 an asymmetric target policy. It compares the estimated regrets with direct
 counterfactual values and catches the previous action-indexed baseline error;
 this isolates estimator correctness and does not claim convergence coverage.
+
+Run the source mutation campaign with:
+
+```sh
+python3 scripts/research/test_solver_oracle_mutations.py --jobs 4
+```
+
+The campaign creates an isolated temporary worktree, verifies the baseline
+solver API and independent best-response tests, and then injects four source
+mutations: doubled regret updates, uniformized chance weights, negated terminal
+payoffs, and reversed best-response action mapping. Each mutation must fail its
+analytical oracle; after restoring each source file, its targeted test must pass
+again. The campaign reports a failure if a mutation survives or restoration
+does not return to baseline. It covers these selected regret, chance, payoff,
+and action-mapping paths, not every production solver lane.
