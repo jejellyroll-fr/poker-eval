@@ -94,7 +94,10 @@ LCFR, ECFR, PCFR+, HS-PCFR+15/30, PDCFR+, WOP-CFR and VAD-CFR); external and
 outcome-sampling presets are listed as unavailable in this deterministic
 full-vector lane. The report records per-method preflight failures and exact
 best-response measurements without treating them as one-step oracle fixtures
-or convergence certificates.
+or convergence certificates. In this captured run, 13 methods completed all
+four seeds; CFR+-chance and VAD-CFR are explicitly unavailable on K9. CFR,
+CFR-vector and ECFR are also listed as an identical-output group, so the pilot
+does not claim that their measured policies differ on this spot.
 
 The outcome-sampling lane now also has a seeded one-step expectation check with
 an asymmetric target policy. It compares the estimated regrets with direct
