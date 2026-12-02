@@ -79,7 +79,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v10"
+SCHEMA = "pe-plo4-time-to-target/v11"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -587,11 +587,18 @@ def run_once(
         )
     terminal_batches = metrics.get("terminal_value_batches")
     terminal_slots = metrics.get("terminal_value_slots")
+    terminal_showdowns = metrics.get("terminal_showdown_batches")
     if (not isinstance(terminal_batches, int) or terminal_batches <= 0 or
             not isinstance(terminal_slots, int) or terminal_slots <= 0):
         raise RuntimeError(
             f"the {spot['id']}/{method['method']} run reported no terminal "
             "value counts"
+        )
+    if (not isinstance(terminal_showdowns, int) or terminal_showdowns < 0 or
+            terminal_showdowns > terminal_batches * 2):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run reported invalid "
+            "showdown batch counts"
         )
     turn_spot = spot.get("street") == "turn"
     chance = report.get("chance")
@@ -623,22 +630,28 @@ def run_once(
         }
     progress = report.get("progress", {})
     checkpoints = report.get("checkpoints", [])
-    previous_batches = previous_slots = 0
+    previous_batches = previous_slots = previous_showdowns = 0
     combo_count = report.get("combos")
     for checkpoint in checkpoints:
         batches = checkpoint.get("terminal_value_batches")
         slots = checkpoint.get("terminal_value_slots")
+        showdowns = checkpoint.get("terminal_showdown_batches")
         if (not isinstance(batches, int) or batches < previous_batches or
                 not isinstance(slots, int) or slots < previous_slots or
+                not isinstance(showdowns, int) or
+                showdowns < previous_showdowns or showdowns > batches * 2 or
                 not isinstance(combo_count, int) or
                 slots != batches * 2 * combo_count):
             raise RuntimeError(
                 f"the {spot['id']}/{method['method']} run reported invalid "
                 "checkpoint terminal value counts"
             )
-        previous_batches, previous_slots = batches, slots
+        previous_batches, previous_slots, previous_showdowns = (
+            batches, slots, showdowns
+        )
     if (previous_batches != terminal_batches or
-            previous_slots != terminal_slots):
+            previous_slots != terminal_slots or
+            previous_showdowns != terminal_showdowns):
         raise RuntimeError(
             f"the {spot['id']}/{method['method']} run reported terminal "
             "counts that do not match its last checkpoint"
@@ -658,7 +671,7 @@ def run_once(
         "range_mode": report.get("range_mode"),
         "chance": chance,
         "terminal_river_evaluations": (
-            terminal_batches * 2 * chance["candidate_outcomes"]
+            terminal_showdowns * chance["candidate_outcomes"]
             if turn_spot else 0
         ),
         "seconds": elapsed,
@@ -677,6 +690,7 @@ def run_once(
         "storage_bytes": metrics.get("storage_bytes"),
         "terminal_value_batches": metrics.get("terminal_value_batches"),
         "terminal_value_slots": metrics.get("terminal_value_slots"),
+        "terminal_showdown_batches": terminal_showdowns,
         "peak_rss_bytes": report.get("peak_rss_bytes"),
         "timing": report.get("timing", {}),
         "checkpoints": checkpoints,
@@ -887,10 +901,24 @@ def turn_river_cost_comparison(
                 if run.get("iterations_run")
                 and run.get("timing", {}).get("solve_seconds") is not None
             ]
-            br_seconds = [
+            br_costs = [
                 float(run["timing"]["br_seconds"])
+                / float(run["timing"]["checkpoints"])
                 for run in method_runs
                 if run.get("timing", {}).get("br_seconds") is not None
+                and run.get("timing", {}).get("checkpoints")
+            ]
+            river_runs = [
+                run for run in baseline.get("runs", [])
+                if run.get("spot") == river_id
+                and run.get("method") == method
+            ]
+            river_br_costs = [
+                float(run["timing"]["br_seconds"])
+                / float(run["timing"]["checkpoints"])
+                for run in river_runs
+                if run.get("timing", {}).get("br_seconds") is not None
+                and run.get("timing", {}).get("checkpoints")
             ]
             rss = [
                 float(run["peak_rss_bytes"])
@@ -899,14 +927,14 @@ def turn_river_cost_comparison(
             ]
             turn_values = {
                 "solve_ms_per_iteration": _median(solve_ms),
-                "br_seconds": _median(br_seconds),
+                "br_seconds_per_certification": _median(br_costs),
                 "peak_rss_bytes": _median(rss),
             }
             river_values = {
                 "solve_ms_per_iteration": river.get(
                     "median_solve_ms_per_iteration"
                 ),
-                "br_seconds": river.get("median_br_seconds"),
+                "br_seconds_per_certification": _median(river_br_costs),
                 "peak_rss_bytes": river.get("peak_rss_bytes", {}).get("median"),
             }
             ratios = {}
@@ -920,6 +948,18 @@ def turn_river_cost_comparison(
             spot_report[method] = {
                 "status": "reported",
                 "river_spot": river_id,
+                "br_certification_measurements": {
+                    "turn_runs": [
+                        int(run["timing"]["checkpoints"])
+                        for run in method_runs
+                        if run.get("timing", {}).get("checkpoints")
+                    ],
+                    "river_runs": [
+                        int(run["timing"]["checkpoints"])
+                        for run in river_runs
+                        if run.get("timing", {}).get("checkpoints")
+                    ],
+                },
                 "turn_medians": turn_values,
                 "river_baseline_medians": river_values,
                 "turn_to_river_ratio": ratios,
@@ -1092,6 +1132,9 @@ def _cost_fields(runs: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "terminal_value_slots": _stats(
             [run.get("terminal_value_slots") for run in runs]
+        ),
+        "terminal_showdown_batches": _stats(
+            [run.get("terminal_showdown_batches") for run in runs]
         ),
         "terminal_river_evaluations": _stats(
             [run.get("terminal_river_evaluations") for run in runs]

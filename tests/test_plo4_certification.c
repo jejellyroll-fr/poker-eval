@@ -640,6 +640,9 @@ static void test_turn_matches_phase_a_chance_fixture(void)
           "turn certification evaluates the Phase A fixture");
     CHECK(result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED,
           "turn fixture is exactly certified");
+    CHECK(result.terminal_showdown_batches ==
+              result.terminal_value_batches * 2u,
+          "all-check turn fixture counts both exact showdown sweeps");
     CHECK(strcmp(result.guarantee, "nash") == 0,
           "turn best response covers the enumerated chance space");
     CHECK(fabs(result.policy_value[0] -

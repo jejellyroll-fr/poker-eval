@@ -92,6 +92,7 @@ def fixed_run(method: str, seed: int, seconds: float, solve: float,
             "elapsed_seconds": solve + br_seconds,
             "solve_seconds": solve,
             "br_seconds": br_seconds,
+            "checkpoints": 1,
         },
     })
     return outcome
@@ -310,6 +311,7 @@ class TurnChanceTests(unittest.TestCase):
                     "exploitability_mbb_per_game": 900.0,
                     "terminal_value_batches": 2,
                     "terminal_value_slots": 8,
+                    "terminal_showdown_batches": 3,
                     "br_mode": "exact",
                     "guarantee": "nash",
                 },
@@ -327,12 +329,16 @@ class TurnChanceTests(unittest.TestCase):
                     "iteration": 10,
                     "terminal_value_batches": 2,
                     "terminal_value_slots": 8,
+                    "terminal_showdown_batches": 3,
                     "elapsed_seconds": 1.0,
                     "solve_seconds": 0.8,
                     "br_seconds": 0.2,
                     "exploitability_mbb_per_game": 900.0,
                 }],
-                "timing": {"solve_seconds": 0.8, "br_seconds": 0.2},
+                "timing": {
+                    "solve_seconds": 0.8, "br_seconds": 0.2,
+                    "checkpoints": 1,
+                },
                 "peak_rss_bytes": 4096,
             }), encoding="utf-8")
             return mock.Mock(returncode=0, stderr="")
@@ -349,7 +355,8 @@ class TurnChanceTests(unittest.TestCase):
         self.assertEqual(outcome["chance"]["candidate_outcomes"], 48)
         self.assertEqual(outcome["range_mode"], "sampled")
         self.assertEqual(outcome["guarantee"], "nash")
-        self.assertEqual(outcome["terminal_river_evaluations"], 192)
+        self.assertEqual(outcome["terminal_showdown_batches"], 3)
+        self.assertEqual(outcome["terminal_river_evaluations"], 144)
 
     def test_turn_chance_contract_matches_phase_a_fixture(self) -> None:
         contract = probe.build_document(
@@ -399,7 +406,14 @@ class TurnChanceTests(unittest.TestCase):
         self.assertIsNotNone(
             report["turn_to_river_ratio"]["solve_ms_per_iteration"]
         )
-        self.assertIsNotNone(report["turn_to_river_ratio"]["br_seconds"])
+        self.assertIsNotNone(
+            report["turn_to_river_ratio"]["br_seconds_per_certification"]
+        )
+        self.assertEqual(report["br_certification_measurements"]["turn_runs"], [1])
+        self.assertTrue(
+            all(count == 16 for count in
+                report["br_certification_measurements"]["river_runs"])
+        )
         self.assertIsNotNone(report["turn_to_river_ratio"]["peak_rss_bytes"])
 
 

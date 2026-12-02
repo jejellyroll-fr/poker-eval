@@ -543,14 +543,17 @@ Select them with `--spot k9_certified_turn,qj_wet_turn` or include them in
 `--spot all`. `--list-spots` prints each spot's street, geometry, and matching
 river baseline. Each run records `chance.mode=enumerated`, 48 candidates at
 weight `1/48`, and 40 legal runouts per compatible private-hand pair. Turn
-reports also derive `terminal_river_evaluations` from terminal batches, two
-players, and 48 candidate rivers. These counts make the added terminal work
-visible alongside the terminal batch/slot counts.
+reports also derive `terminal_river_evaluations` from the exact number of
+player-specific showdown sweeps and 48 candidate rivers. Fold terminal batches
+are excluded. These counts make the added terminal work visible alongside the
+terminal batch/slot counts.
 
 The artifact's `turn_river_cost_comparison.ratios` compares solve milliseconds
-per iteration, exact best-response seconds, and peak RSS with the committed
-river baseline. Only methods present in both campaigns get ratios; raw medians
-and the paired river spot are retained beside each ratio.
+per iteration, best-response seconds per certification, and peak RSS with the
+committed river baseline. Each run's best-response time is normalized by its
+`timing.checkpoints` count before the medians are compared, since the campaigns
+use different certification intervals. The per-run measurement counts and
+paired river spot are retained beside each ratio.
 
 The committed turn campaign is
 `benchmarks/baseline/pe_plo4_time_to_target_turn_spots.json`: five turn spots,
@@ -670,13 +673,14 @@ not interpolated, so the bracket is the honest resolution of the configured
 interval; the summary also reports the median checkpoint time, its solve/BR
 split, and the iteration to the first below-target measurement.
 
-Each run and checkpoint reports cumulative `terminal_value_batches` and
-`terminal_value_slots`. A batch is one invocation of the PLO4 terminal-value
-adapter; slots count the player/combo values materialized by that invocation.
-The count includes terminal work during solver traversal and exact best-response
-certification, and is scoped to the declared sampled or enumerated ranges. Turn
-runs additionally report the exact river-terminal evaluation count implied by
-their 48-candidate chance enumeration.
+Each run and checkpoint reports cumulative `terminal_value_batches`,
+`terminal_value_slots`, and `terminal_showdown_batches`. A terminal batch is one
+invocation of the PLO4 terminal-value adapter; slots count player/combo values
+materialized by that invocation. Showdown batches count player-specific sweeps
+and exclude folds. The counts include terminal work during solver traversal and
+exact best-response certification, and are scoped to the declared sampled or
+enumerated ranges. Turn runs derive river-terminal evaluation counts from actual
+showdown sweeps and their 48-candidate chance enumeration.
 
 The probe writes its per-run solver reports into a temporary directory, so
 pointing `--output` at `benchmarks/baseline/` does not litter the repository

@@ -66,6 +66,7 @@ typedef struct
     double *runout_mass;
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    uint64_t terminal_showdown_batches;
     int use_delta_sweep;
     uint64_t delta_access_order;
     plo4_cert_delta_slot_t delta[PE_PLO4_CERT_PLAYERS]
@@ -504,6 +505,9 @@ static int plo4_terminal_values(const pe_betting_state_t *state,
                             state->invested[player], &out_values[player]) !=
             PE_SOLVER_OK)
             return -1;
+        if (ctx->terminal_showdown_batches == UINT64_MAX)
+            return -1;
+        ++ctx->terminal_showdown_batches;
     }
 count_terminal_batch:
     if (ctx->terminal_value_batches == UINT64_MAX ||
@@ -954,6 +958,8 @@ static void pe_plo4_cert_forward_checkpoint(
         observer_context->ctx->terminal_value_batches;
     checkpoint.terminal_value_slots =
         observer_context->ctx->terminal_value_slots;
+    checkpoint.terminal_showdown_batches =
+        observer_context->ctx->terminal_showdown_batches;
     observer->on_checkpoint(&checkpoint, observer->user);
 }
 
@@ -1068,6 +1074,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     out_result->joint_mass = joint_mass;
     out_result->terminal_value_batches = ctx.terminal_value_batches;
     out_result->terminal_value_slots = ctx.terminal_value_slots;
+    out_result->terminal_showdown_batches = ctx.terminal_showdown_batches;
 
     pe_solver_destroy(solver);
     pe_betting_vector_game_destroy(&game);

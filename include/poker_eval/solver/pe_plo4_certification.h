@@ -226,6 +226,8 @@ typedef struct
        callback; slots count player/combo values produced by that callback. */
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    /* Player-specific showdown sweeps; fold terminals are excluded. */
+    uint64_t terminal_showdown_batches;
 } pe_plo4_cert_solve_result_t;
 
 /* One exact measurement taken during a solve, before the range scaling the
@@ -242,6 +244,8 @@ typedef struct
     /* Cumulative PLO4 terminal work through this exact checkpoint. */
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
+    /* Cumulative player-specific showdown sweeps; excludes fold terminals. */
+    uint64_t terminal_showdown_batches;
 } pe_plo4_cert_checkpoint_t;
 
 typedef struct

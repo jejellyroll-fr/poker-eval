@@ -20,7 +20,7 @@
   "checkpoints_omitted": true,
   "diagnostics": {
     "identical_method_groups": [],
-    "max_process_overhead_seconds": 0.03264250000938773,
+    "max_process_overhead_seconds": 0.03519733319990337,
     "methods_are_inert": false,
     "methods_note": "Methods produced different measurements; the summary is a comparison. `identical_method_groups` lists methods that agreed on every seed, which is expected when two presets share an update rule on a spot without chance nodes.",
     "seeds_are_inert": false,
@@ -521,27 +521,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9060352,
+      "peak_rss_bytes": 9011200,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 7.8704534999560565,
+      "seconds": 7.597918041981757,
       "seed": 1,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.7875179999973625,
+        "br_seconds": 0.7625599999446422,
         "checkpoints": 1,
-        "elapsed_seconds": 7.85140599985607,
-        "solve_seconds": 7.063887999858707
+        "elapsed_seconds": 7.580300000030547,
+        "solve_seconds": 6.817740000085905
       }
     },
     {
@@ -563,27 +564,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9043968,
+      "peak_rss_bytes": 8749056,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 7.925295915920287,
+      "seconds": 7.651645582867786,
       "seed": 2,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8134009998757392,
+        "br_seconds": 0.765049000037834,
         "checkpoints": 1,
-        "elapsed_seconds": 7.907266000052914,
-        "solve_seconds": 7.093865000177175
+        "elapsed_seconds": 7.6331629999913275,
+        "solve_seconds": 6.8681139999534935
       }
     },
     {
@@ -605,27 +607,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9076736,
+      "peak_rss_bytes": 9027584,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.248556958977133,
+      "seconds": 8.109549417160451,
       "seed": 1,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8015419999137521,
+        "br_seconds": 0.7657260000705719,
         "checkpoints": 1,
-        "elapsed_seconds": 8.230106999864802,
-        "solve_seconds": 7.42856499995105
+        "elapsed_seconds": 8.092513000126928,
+        "solve_seconds": 7.326787000056356
       }
     },
     {
@@ -647,27 +650,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 8749056,
+      "peak_rss_bytes": 9043968,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.79829966602847,
+      "seconds": 7.994888792047277,
       "seed": 2,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8407839999999851,
+        "br_seconds": 0.7601110001560301,
         "checkpoints": 1,
-        "elapsed_seconds": 8.78031999990344,
-        "solve_seconds": 7.939535999903455
+        "elapsed_seconds": 7.9766100000124425,
+        "solve_seconds": 7.216498999856412
       }
     },
     {
@@ -694,27 +698,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 8749056,
+      "peak_rss_bytes": 8994816,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 10.348605333128944,
+      "seconds": 8.083389959065244,
       "seed": 1,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 1.1082519998308271,
+        "br_seconds": 0.7674600000027567,
         "checkpoints": 1,
-        "elapsed_seconds": 10.328974999953061,
-        "solve_seconds": 9.220723000122234
+        "elapsed_seconds": 8.066160999936983,
+        "solve_seconds": 7.298700999934226
       }
     },
     {
@@ -741,27 +746,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 8732672,
+      "peak_rss_bytes": 9027584,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 10.367915665963665,
+      "seconds": 8.040972833056003,
       "seed": 2,
       "spot": "k9_certified_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.9917600001208484,
+        "br_seconds": 0.7723980001173913,
         "checkpoints": 1,
-        "elapsed_seconds": 10.340450000017881,
-        "solve_seconds": 9.348689999897033
+        "elapsed_seconds": 8.023021999979392,
+        "solve_seconds": 7.250623999862
       }
     },
     {
@@ -783,27 +789,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9125888,
+      "peak_rss_bytes": 9076736,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 9.675106917042285,
+      "seconds": 7.990395208122209,
       "seed": 1,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8492760001681745,
+        "br_seconds": 0.8005910001229495,
         "checkpoints": 1,
-        "elapsed_seconds": 9.653653000015765,
-        "solve_seconds": 8.804376999847591
+        "elapsed_seconds": 7.973360999953002,
+        "solve_seconds": 7.172769999830052
       }
     },
     {
@@ -825,27 +832,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9109504,
+      "peak_rss_bytes": 9060352,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.39206941681914,
+      "seconds": 8.0681927499827,
       "seed": 2,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8387970000039786,
+        "br_seconds": 0.8165319999679923,
         "checkpoints": 1,
-        "elapsed_seconds": 8.372823000187054,
-        "solve_seconds": 7.534026000183076
+        "elapsed_seconds": 8.04980399995111,
+        "solve_seconds": 7.233271999983117
       }
     },
     {
@@ -867,27 +875,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9322496,
+      "peak_rss_bytes": 9060352,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 11.160284375073388,
+      "seconds": 8.641374666942284,
       "seed": 1,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 1.2413500000257045,
+        "br_seconds": 0.8551949998363853,
         "checkpoints": 1,
-        "elapsed_seconds": 11.141967999981716,
-        "solve_seconds": 9.900617999956012
+        "elapsed_seconds": 8.622388999909163,
+        "solve_seconds": 7.767194000072777
       }
     },
     {
@@ -909,27 +918,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 8798208,
+      "peak_rss_bytes": 9076736,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 11.56275170785375,
+      "seconds": 8.414603458018973,
       "seed": 2,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.9702269998379052,
+        "br_seconds": 0.7950870001222938,
         "checkpoints": 1,
-        "elapsed_seconds": 11.535420999862254,
-        "solve_seconds": 10.565194000024348
+        "elapsed_seconds": 8.39512600004673,
+        "solve_seconds": 7.600038999924436
       }
     },
     {
@@ -956,27 +966,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9158656,
+      "peak_rss_bytes": 9256960,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.225156583823264,
+      "seconds": 8.474208041094244,
       "seed": 1,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.7911580000072718,
+        "br_seconds": 0.8407749999314547,
         "checkpoints": 1,
-        "elapsed_seconds": 8.206431000027806,
-        "solve_seconds": 7.415273000020534
+        "elapsed_seconds": 8.456786999944597,
+        "solve_seconds": 7.616012000013143
       }
     },
     {
@@ -1003,27 +1014,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9125888,
+      "peak_rss_bytes": 8765440,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.216397832846269,
+      "seconds": 11.937288583023474,
       "seed": 2,
       "spot": "a7_dry_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.7846760000102222,
+        "br_seconds": 1.2441569999791682,
         "checkpoints": 1,
-        "elapsed_seconds": 8.198725999798626,
-        "solve_seconds": 7.4140499997884035
+        "elapsed_seconds": 11.918491000076756,
+        "solve_seconds": 10.674334000097588
       }
     },
     {
@@ -1045,27 +1057,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 8830976,
+      "peak_rss_bytes": 9076736,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.426268582930788,
+      "seconds": 11.773370542097837,
       "seed": 1,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.884139999980107,
+        "br_seconds": 1.0777460001409054,
         "checkpoints": 1,
-        "elapsed_seconds": 8.408010000130162,
-        "solve_seconds": 7.523870000150055
+        "elapsed_seconds": 11.75021700002253,
+        "solve_seconds": 10.672470999881625
       }
     },
     {
@@ -1093,21 +1106,22 @@
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 9.95932637504302,
+      "seconds": 12.846538292011246,
       "seed": 2,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 1.3737039999105036,
+        "br_seconds": 1.3623740000184625,
         "checkpoints": 1,
-        "elapsed_seconds": 9.938989999936894,
-        "solve_seconds": 8.56528600002639
+        "elapsed_seconds": 12.82436199998483,
+        "solve_seconds": 11.461987999966368
       }
     },
     {
@@ -1129,27 +1143,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 8880128,
+      "peak_rss_bytes": 8765440,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 12.563436500029638,
+      "seconds": 13.652471125125885,
       "seed": 1,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8441139999777079,
+        "br_seconds": 1.2417999999597669,
         "checkpoints": 1,
-        "elapsed_seconds": 12.53079400002025,
-        "solve_seconds": 11.686680000042543
+        "elapsed_seconds": 13.622836000053212,
+        "solve_seconds": 12.381036000093445
       }
     },
     {
@@ -1171,27 +1186,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9109504,
+      "peak_rss_bytes": 9060352,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.747164708096534,
+      "seconds": 9.847275374922901,
       "seed": 2,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8382939998991787,
+        "br_seconds": 0.8706290000118315,
         "checkpoints": 1,
-        "elapsed_seconds": 8.72790199983865,
-        "solve_seconds": 7.8896079999394715
+        "elapsed_seconds": 9.824131999863312,
+        "solve_seconds": 8.95350299985148
       }
     },
     {
@@ -1218,27 +1234,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9109504,
+      "peak_rss_bytes": 9027584,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.931552791967988,
+      "seconds": 11.3318630841095,
       "seed": 1,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8548950001131743,
+        "br_seconds": 1.2455809998791665,
         "checkpoints": 1,
-        "elapsed_seconds": 8.913568000076339,
-        "solve_seconds": 8.058672999963164
+        "elapsed_seconds": 11.313177000032738,
+        "solve_seconds": 10.067596000153571
       }
     },
     {
@@ -1265,27 +1282,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9306112,
+      "peak_rss_bytes": 9322496,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 10.622005416080356,
+      "seconds": 12.309208167018369,
       "seed": 2,
       "spot": "qj_wet_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 1.0869179998990148,
+        "br_seconds": 1.2117969999089837,
         "checkpoints": 1,
-        "elapsed_seconds": 10.603903000010177,
-        "solve_seconds": 9.516985000111163
+        "elapsed_seconds": 12.279237999813631,
+        "solve_seconds": 11.067440999904647
       }
     },
     {
@@ -1307,27 +1325,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9371648,
+      "peak_rss_bytes": 9322496,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 10.067102375207469,
+      "seconds": 8.425456417025998,
       "seed": 1,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 1.0437849999871105,
+        "br_seconds": 0.8783239999320358,
         "checkpoints": 1,
-        "elapsed_seconds": 10.046522000106052,
-        "solve_seconds": 9.002737000118941
+        "elapsed_seconds": 8.408602999988943,
+        "solve_seconds": 7.5302790000569075
       }
     },
     {
@@ -1349,27 +1368,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9322496,
+      "peak_rss_bytes": 9273344,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 9.54722070810385,
+      "seconds": 11.160489875124767,
       "seed": 2,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8347389998380095,
+        "br_seconds": 1.2040430000051856,
         "checkpoints": 1,
-        "elapsed_seconds": 9.528169000055641,
-        "solve_seconds": 8.693430000217631
+        "elapsed_seconds": 11.143023000098765,
+        "solve_seconds": 9.93898000009358
       }
     },
     {
@@ -1391,27 +1411,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9027584,
+      "peak_rss_bytes": 9043968,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.450931957922876,
+      "seconds": 9.114755541086197,
       "seed": 1,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8172490000724792,
+        "br_seconds": 0.9112960000056773,
         "checkpoints": 1,
-        "elapsed_seconds": 8.43467800016515,
-        "solve_seconds": 7.61742900009267
+        "elapsed_seconds": 9.09827800001949,
+        "solve_seconds": 8.186982000013813
       }
     },
     {
@@ -1433,27 +1454,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9043968,
+      "peak_rss_bytes": 8765440,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.331083291210234,
+      "seconds": 11.875130709027871,
       "seed": 2,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8068950001616031,
+        "br_seconds": 1.274574999930337,
         "checkpoints": 1,
-        "elapsed_seconds": 8.314889000030234,
-        "solve_seconds": 7.507993999868631
+        "elapsed_seconds": 11.855514999944717,
+        "solve_seconds": 10.58094000001438
       }
     },
     {
@@ -1480,27 +1502,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9060352,
+      "peak_rss_bytes": 8978432,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.071303457953036,
+      "seconds": 11.507156833074987,
       "seed": 1,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.7749099999200553,
+        "br_seconds": 1.091115000192076,
         "checkpoints": 1,
-        "elapsed_seconds": 8.055332999909297,
-        "solve_seconds": 7.280422999989241
+        "elapsed_seconds": 11.486344000091776,
+        "solve_seconds": 10.3952289998997
       }
     },
     {
@@ -1527,27 +1550,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9060352,
+      "peak_rss_bytes": 9011200,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.197837125044316,
+      "seconds": 10.95762366708368,
       "seed": 2,
       "spot": "77_paired_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.7884259999264032,
+        "br_seconds": 1.0081040000077337,
         "checkpoints": 1,
-        "elapsed_seconds": 8.181023999815807,
-        "solve_seconds": 7.392597999889404
+        "elapsed_seconds": 10.935485000023618,
+        "solve_seconds": 9.927381000015885
       }
     },
     {
@@ -1569,27 +1593,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9289728,
+      "peak_rss_bytes": 8814592,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.315425582928583,
+      "seconds": 10.070488999830559,
       "seed": 1,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8360429999884218,
+        "br_seconds": 1.0589959998615086,
         "checkpoints": 1,
-        "elapsed_seconds": 8.29760399996303,
-        "solve_seconds": 7.461560999974608
+        "elapsed_seconds": 10.048393999924883,
+        "solve_seconds": 8.989398000063375
       }
     },
     {
@@ -1611,27 +1636,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr",
-      "peak_rss_bytes": 9093120,
+      "peak_rss_bytes": 8896512,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.257436665939167,
+      "seconds": 12.923581582959741,
       "seed": 2,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8496799999848008,
+        "br_seconds": 1.3458489999175072,
         "checkpoints": 1,
-        "elapsed_seconds": 8.237775000045076,
-        "solve_seconds": 7.388095000060275
+        "elapsed_seconds": 12.895140999928117,
+        "solve_seconds": 11.54929200001061
       }
     },
     {
@@ -1653,27 +1679,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9093120,
+      "peak_rss_bytes": 8847360,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.661746124969795,
+      "seconds": 14.85220320802182,
       "seed": 1,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.842735999962315,
+        "br_seconds": 1.1775009999983013,
         "checkpoints": 1,
-        "elapsed_seconds": 8.643629000056535,
-        "solve_seconds": 7.80089300009422
+        "elapsed_seconds": 14.821161000058055,
+        "solve_seconds": 13.643660000059754
       }
     },
     {
@@ -1695,27 +1722,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "cfr_plus",
-      "peak_rss_bytes": 9109504,
+      "peak_rss_bytes": 8749056,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "reference",
       "schedule": null,
-      "seconds": 8.629663459025323,
+      "seconds": 12.012988333124667,
       "seed": 2,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8878959999419749,
+        "br_seconds": 1.4015740000177175,
         "checkpoints": 1,
-        "elapsed_seconds": 8.610468999948353,
-        "solve_seconds": 7.722573000006378
+        "elapsed_seconds": 11.977790999924764,
+        "solve_seconds": 10.576216999907047
       }
     },
     {
@@ -1742,27 +1770,28 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9125888,
+      "peak_rss_bytes": 8749056,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.48981387494132,
+      "seconds": 9.364141250029206,
       "seed": 1,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8235379999969155,
+        "br_seconds": 0.8678329999092966,
         "checkpoints": 1,
-        "elapsed_seconds": 8.470464000012726,
-        "solve_seconds": 7.64692600001581
+        "elapsed_seconds": 9.34217799990438,
+        "solve_seconds": 8.474344999995083
       }
     },
     {
@@ -1789,31 +1818,32 @@
       "iterations_run": 80,
       "measurement_iteration": 80,
       "method": "dcfr",
-      "peak_rss_bytes": 9093120,
+      "peak_rss_bytes": 9060352,
       "precision": "f64",
       "range_mode": "sampled",
       "reached": null,
       "role": "control",
       "schedule": "fixed",
-      "seconds": 8.361236209049821,
+      "seconds": 9.349718374898657,
       "seed": 2,
       "spot": "t9_coordinated_turn",
       "stopping_reason": "iteration_budget",
       "storage_bytes": 66608,
       "target_bracket": null,
       "target_mbb": null,
-      "terminal_river_evaluations": 42816,
+      "terminal_river_evaluations": 25632,
+      "terminal_showdown_batches": 534,
       "terminal_value_batches": 446,
       "terminal_value_slots": 456704,
       "timing": {
-        "br_seconds": 0.8120420000050217,
+        "br_seconds": 0.875535000115633,
         "checkpoints": 1,
-        "elapsed_seconds": 8.343334000092,
-        "solve_seconds": 7.531292000086978
+        "elapsed_seconds": 9.331476999912411,
+        "solve_seconds": 8.455941999796778
       }
     }
   ],
-  "schema": "pe-plo4-time-to-target/v10",
+  "schema": "pe-plo4-time-to-target/v11",
   "spots": [
     {
       "bet_size": 63.0,
@@ -1879,19 +1909,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 241.69692433008325,
-        "max_seconds": 10.067102375207469,
-        "median_br_seconds": 0.93926199991256,
+        "max_seconds": 11.160489875124767,
+        "median_br_seconds": 1.0411834999686107,
         "median_exploitability_mbb_per_game": 237.7576940745256,
         "median_final_iteration": 80.0,
-        "median_seconds": 9.80716154165566,
-        "median_solve_ms_per_iteration": 110.60104375210358,
-        "median_solve_seconds": 8.848083500168286,
+        "median_seconds": 9.792973146075383,
+        "median_solve_ms_per_iteration": 109.18286875094054,
+        "median_solve_seconds": 8.734629500075243,
         "min_exploitability_mbb_per_game": 233.81846381896793,
-        "min_seconds": 9.54722070810385,
+        "min_seconds": 8.425456417025998,
         "peak_rss_bytes": {
-          "max": 9371648.0,
-          "median": 9347072.0,
-          "min": 9322496.0
+          "max": 9322496.0,
+          "median": 9297920.0,
+          "min": 9273344.0
         },
         "role": "reference",
         "runs": 2,
@@ -1905,9 +1935,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -1931,19 +1966,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 136.4399224664443,
-        "max_seconds": 8.450931957922876,
-        "median_br_seconds": 0.8120720001170412,
+        "max_seconds": 11.875130709027871,
+        "median_br_seconds": 1.0929354999680072,
         "median_exploitability_mbb_per_game": 134.61479899546754,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.391007624566555,
-        "median_solve_ms_per_iteration": 94.53389374975814,
-        "median_solve_seconds": 7.562711499980651,
+        "median_seconds": 10.494943125057034,
+        "median_solve_ms_per_iteration": 117.2995125001762,
+        "median_solve_seconds": 9.383961000014096,
         "min_exploitability_mbb_per_game": 132.78967552449078,
-        "min_seconds": 8.331083291210234,
+        "min_seconds": 9.114755541086197,
         "peak_rss_bytes": {
           "max": 9043968.0,
-          "median": 9035776.0,
-          "min": 9027584.0
+          "median": 8904704.0,
+          "min": 8765440.0
         },
         "role": "reference",
         "runs": 2,
@@ -1957,9 +1992,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -1987,19 +2027,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 346.7482199790514,
-        "max_seconds": 8.197837125044316,
-        "median_br_seconds": 0.7816679999232292,
+        "max_seconds": 11.507156833074987,
+        "median_br_seconds": 1.0496095000999048,
         "median_exploitability_mbb_per_game": 346.0366261042326,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.134570291498676,
-        "median_solve_ms_per_iteration": 91.70638124924153,
-        "median_solve_seconds": 7.3365104999393225,
+        "median_seconds": 11.232390250079334,
+        "median_solve_ms_per_iteration": 127.0163124994724,
+        "median_solve_seconds": 10.161304999957792,
         "min_exploitability_mbb_per_game": 345.3250322294138,
-        "min_seconds": 8.071303457953036,
+        "min_seconds": 10.95762366708368,
         "peak_rss_bytes": {
-          "max": 9060352.0,
-          "median": 9060352.0,
-          "min": 9060352.0
+          "max": 9011200.0,
+          "median": 8994816.0,
+          "min": 8978432.0
         },
         "role": "control",
         "runs": 2,
@@ -2013,9 +2053,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2041,19 +2086,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 198.79055653198705,
-        "max_seconds": 9.675106917042285,
-        "median_br_seconds": 0.8440365000860766,
+        "max_seconds": 8.0681927499827,
+        "median_br_seconds": 0.8085615000454709,
         "median_exploitability_mbb_per_game": 191.52615659573166,
         "median_final_iteration": 80.0,
-        "median_seconds": 9.033588166930713,
-        "median_solve_ms_per_iteration": 102.11501875019167,
-        "median_solve_seconds": 8.169201500015333,
+        "median_seconds": 8.029293979052454,
+        "median_solve_ms_per_iteration": 90.03776249883231,
+        "median_solve_seconds": 7.203020999906585,
         "min_exploitability_mbb_per_game": 184.2617566594763,
-        "min_seconds": 8.39206941681914,
+        "min_seconds": 7.990395208122209,
         "peak_rss_bytes": {
-          "max": 9125888.0,
-          "median": 9117696.0,
-          "min": 9109504.0
+          "max": 9076736.0,
+          "median": 9068544.0,
+          "min": 9060352.0
         },
         "role": "reference",
         "runs": 2,
@@ -2067,9 +2112,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2093,19 +2143,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 80.64936191165357,
-        "max_seconds": 11.56275170785375,
-        "median_br_seconds": 1.1057884999318048,
+        "max_seconds": 8.641374666942284,
+        "median_br_seconds": 0.8251409999793395,
         "median_exploitability_mbb_per_game": 72.8730339626568,
         "median_final_iteration": 80.0,
-        "median_seconds": 11.361518041463569,
-        "median_solve_ms_per_iteration": 127.91132499987725,
-        "median_solve_seconds": 10.23290599999018,
+        "median_seconds": 8.527989062480628,
+        "median_solve_ms_per_iteration": 96.04520624998258,
+        "median_solve_seconds": 7.683616499998607,
         "min_exploitability_mbb_per_game": 65.09670601366004,
-        "min_seconds": 11.160284375073388,
+        "min_seconds": 8.414603458018973,
         "peak_rss_bytes": {
-          "max": 9322496.0,
-          "median": 9060352.0,
-          "min": 8798208.0
+          "max": 9076736.0,
+          "median": 9068544.0,
+          "min": 9060352.0
         },
         "role": "reference",
         "runs": 2,
@@ -2119,9 +2169,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2149,19 +2204,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 189.3467945251095,
-        "max_seconds": 8.225156583823264,
-        "median_br_seconds": 0.787917000008747,
+        "max_seconds": 11.937288583023474,
+        "median_br_seconds": 1.0424659999553114,
         "median_exploitability_mbb_per_game": 183.58654696875857,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.220777208334766,
-        "median_solve_ms_per_iteration": 92.68326874880586,
-        "median_solve_seconds": 7.414661499904469,
+        "median_seconds": 10.205748312058859,
+        "median_solve_ms_per_iteration": 114.31466250069207,
+        "median_solve_seconds": 9.145173000055365,
         "min_exploitability_mbb_per_game": 177.82629941240762,
-        "min_seconds": 8.216397832846269,
+        "min_seconds": 8.474208041094244,
         "peak_rss_bytes": {
-          "max": 9158656.0,
-          "median": 9142272.0,
-          "min": 9125888.0
+          "max": 9256960.0,
+          "median": 9011200.0,
+          "min": 8765440.0
         },
         "role": "control",
         "runs": 2,
@@ -2175,9 +2230,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2203,19 +2263,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 202.0721129856316,
-        "max_seconds": 7.925295915920287,
-        "median_br_seconds": 0.8004594999365509,
+        "max_seconds": 7.651645582867786,
+        "median_br_seconds": 0.7638044999912381,
         "median_exploitability_mbb_per_game": 199.40401621813214,
         "median_final_iteration": 80.0,
-        "median_seconds": 7.897874707938172,
-        "median_solve_ms_per_iteration": 88.48595625022426,
-        "median_solve_seconds": 7.078876500017941,
+        "median_seconds": 7.6247818124247715,
+        "median_solve_ms_per_iteration": 85.53658750024624,
+        "median_solve_seconds": 6.842927000019699,
         "min_exploitability_mbb_per_game": 196.73591945063265,
-        "min_seconds": 7.8704534999560565,
+        "min_seconds": 7.597918041981757,
         "peak_rss_bytes": {
-          "max": 9060352.0,
-          "median": 9052160.0,
-          "min": 9043968.0
+          "max": 9011200.0,
+          "median": 8880128.0,
+          "min": 8749056.0
         },
         "role": "reference",
         "runs": 2,
@@ -2229,9 +2289,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2255,19 +2320,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 72.71423769363489,
-        "max_seconds": 8.79829966602847,
-        "median_br_seconds": 0.8211629999568686,
+        "max_seconds": 8.109549417160451,
+        "median_br_seconds": 0.762918500113301,
         "median_exploitability_mbb_per_game": 70.4296151666343,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.523428312502801,
-        "median_solve_ms_per_iteration": 96.05063124909066,
-        "median_solve_seconds": 7.6840504999272525,
+        "median_seconds": 8.052219104603864,
+        "median_solve_ms_per_iteration": 90.8955374994548,
+        "median_solve_seconds": 7.271642999956384,
         "min_exploitability_mbb_per_game": 68.14499263963374,
-        "min_seconds": 8.248556958977133,
+        "min_seconds": 7.994888792047277,
         "peak_rss_bytes": {
-          "max": 9076736.0,
-          "median": 8912896.0,
-          "min": 8749056.0
+          "max": 9043968.0,
+          "median": 9035776.0,
+          "min": 9027584.0
         },
         "role": "reference",
         "runs": 2,
@@ -2281,9 +2346,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2311,19 +2381,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 203.0949086104988,
-        "max_seconds": 10.367915665963665,
-        "median_br_seconds": 1.0500059999758378,
+        "max_seconds": 8.083389959065244,
+        "median_br_seconds": 0.769929000060074,
         "median_exploitability_mbb_per_game": 199.76269622576612,
         "median_final_iteration": 80.0,
-        "median_seconds": 10.358260499546304,
-        "median_solve_ms_per_iteration": 116.05883125012042,
-        "median_solve_seconds": 9.284706500009634,
+        "median_seconds": 8.062181396060623,
+        "median_solve_ms_per_iteration": 90.93328124872642,
+        "median_solve_seconds": 7.274662499898113,
         "min_exploitability_mbb_per_game": 196.43048384103344,
-        "min_seconds": 10.348605333128944,
+        "min_seconds": 8.040972833056003,
         "peak_rss_bytes": {
-          "max": 8749056.0,
-          "median": 8740864.0,
-          "min": 8732672.0
+          "max": 9027584.0,
+          "median": 9011200.0,
+          "min": 8994816.0
         },
         "role": "control",
         "runs": 2,
@@ -2337,9 +2407,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2365,18 +2440,18 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 313.54950652629014,
-        "max_seconds": 9.95932637504302,
-        "median_br_seconds": 1.1289219999453053,
+        "max_seconds": 12.846538292011246,
+        "median_br_seconds": 1.220060000079684,
         "median_exploitability_mbb_per_game": 311.1113347839183,
         "median_final_iteration": 80.0,
-        "median_seconds": 9.192797478986904,
-        "median_solve_ms_per_iteration": 100.55722500110278,
-        "median_solve_seconds": 8.044578000088222,
+        "median_seconds": 12.309954417054541,
+        "median_solve_ms_per_iteration": 138.34036874904996,
+        "median_solve_seconds": 11.067229499923997,
         "min_exploitability_mbb_per_game": 308.6731630415465,
-        "min_seconds": 8.426268582930788,
+        "min_seconds": 11.773370542097837,
         "peak_rss_bytes": {
-          "max": 8830976.0,
-          "median": 8806400.0,
+          "max": 9076736.0,
+          "median": 8929280.0,
           "min": 8781824.0
         },
         "role": "reference",
@@ -2391,9 +2466,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2417,19 +2497,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 172.30438555302626,
-        "max_seconds": 12.563436500029638,
-        "median_br_seconds": 0.8412039999384433,
+        "max_seconds": 13.652471125125885,
+        "median_br_seconds": 1.0562144999857992,
         "median_exploitability_mbb_per_game": 167.26958864382038,
         "median_final_iteration": 80.0,
-        "median_seconds": 10.655300604063086,
-        "median_solve_ms_per_iteration": 122.35179999988759,
-        "median_solve_seconds": 9.788143999991007,
+        "median_seconds": 11.749873250024393,
+        "median_solve_ms_per_iteration": 133.34086874965578,
+        "median_solve_seconds": 10.667269499972463,
         "min_exploitability_mbb_per_game": 162.23479173461453,
-        "min_seconds": 8.747164708096534,
+        "min_seconds": 9.847275374922901,
         "peak_rss_bytes": {
-          "max": 9109504.0,
-          "median": 8994816.0,
-          "min": 8880128.0
+          "max": 9060352.0,
+          "median": 8912896.0,
+          "min": 8765440.0
         },
         "role": "reference",
         "runs": 2,
@@ -2443,9 +2523,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2473,19 +2558,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 455.84223539643307,
-        "max_seconds": 10.622005416080356,
-        "median_br_seconds": 0.9709065000060946,
+        "max_seconds": 12.309208167018369,
+        "median_br_seconds": 1.228688999894075,
         "median_exploitability_mbb_per_game": 446.5200003554181,
         "median_final_iteration": 80.0,
-        "median_seconds": 9.776779104024172,
-        "median_solve_ms_per_iteration": 109.84786250046454,
-        "median_solve_seconds": 8.787829000037163,
+        "median_seconds": 11.820535625563934,
+        "median_solve_ms_per_iteration": 132.09398125036387,
+        "median_solve_seconds": 10.56751850002911,
         "min_exploitability_mbb_per_game": 437.1977653144031,
-        "min_seconds": 8.931552791967988,
+        "min_seconds": 11.3318630841095,
         "peak_rss_bytes": {
-          "max": 9306112.0,
-          "median": 9207808.0,
-          "min": 9109504.0
+          "max": 9322496.0,
+          "median": 9175040.0,
+          "min": 9027584.0
         },
         "role": "control",
         "runs": 2,
@@ -2499,9 +2584,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2527,19 +2617,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 204.6708309836132,
-        "max_seconds": 8.315425582928583,
-        "median_br_seconds": 0.8428614999866113,
+        "max_seconds": 12.923581582959741,
+        "median_br_seconds": 1.202422499889508,
         "median_exploitability_mbb_per_game": 201.1545580437794,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.286431124433875,
-        "median_solve_ms_per_iteration": 92.81035000021802,
-        "median_solve_seconds": 7.424828000017442,
+        "median_seconds": 11.49703529139515,
+        "median_solve_ms_per_iteration": 128.3668125004624,
+        "median_solve_seconds": 10.269345000036992,
         "min_exploitability_mbb_per_game": 197.63828510394555,
-        "min_seconds": 8.257436665939167,
+        "min_seconds": 10.070488999830559,
         "peak_rss_bytes": {
-          "max": 9289728.0,
-          "median": 9191424.0,
-          "min": 9093120.0
+          "max": 8896512.0,
+          "median": 8855552.0,
+          "min": 8814592.0
         },
         "role": "reference",
         "runs": 2,
@@ -2553,9 +2643,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2579,19 +2674,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 46.70832908789005,
-        "max_seconds": 8.661746124969795,
-        "median_br_seconds": 0.8653159999521449,
+        "max_seconds": 14.85220320802182,
+        "median_br_seconds": 1.2895375000080094,
         "median_exploitability_mbb_per_game": 45.9190797475813,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.64570479199756,
-        "median_solve_ms_per_iteration": 97.02166250062874,
-        "median_solve_seconds": 7.761733000050299,
+        "median_seconds": 13.432595770573243,
+        "median_solve_ms_per_iteration": 151.3742312497925,
+        "median_solve_seconds": 12.1099384999834,
         "min_exploitability_mbb_per_game": 45.12983040727255,
-        "min_seconds": 8.629663459025323,
+        "min_seconds": 12.012988333124667,
         "peak_rss_bytes": {
-          "max": 9109504.0,
-          "median": 9101312.0,
-          "min": 9093120.0
+          "max": 8847360.0,
+          "median": 8798208.0,
+          "min": 8749056.0
         },
         "role": "reference",
         "runs": 2,
@@ -2605,9 +2700,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2635,19 +2735,19 @@
           "min": 4.0
         },
         "max_exploitability_mbb_per_game": 184.09160646103206,
-        "max_seconds": 8.48981387494132,
-        "median_br_seconds": 0.8177900000009686,
+        "max_seconds": 9.364141250029206,
+        "median_br_seconds": 0.8716840000124648,
         "median_exploitability_mbb_per_game": 182.1184643505742,
         "median_final_iteration": 80.0,
-        "median_seconds": 8.42552504199557,
-        "median_solve_ms_per_iteration": 94.86386250064243,
-        "median_solve_seconds": 7.589109000051394,
+        "median_seconds": 9.356929812463932,
+        "median_solve_ms_per_iteration": 105.81429374869913,
+        "median_solve_seconds": 8.46514349989593,
         "min_exploitability_mbb_per_game": 180.14532224011634,
-        "min_seconds": 8.361236209049821,
+        "min_seconds": 9.349718374898657,
         "peak_rss_bytes": {
-          "max": 9125888.0,
-          "median": 9109504.0,
-          "min": 9093120.0
+          "max": 9060352.0,
+          "median": 8904704.0,
+          "min": 8749056.0
         },
         "role": "control",
         "runs": 2,
@@ -2661,9 +2761,14 @@
           "iteration_budget"
         ],
         "terminal_river_evaluations": {
-          "max": 42816.0,
-          "median": 42816.0,
-          "min": 42816.0
+          "max": 25632.0,
+          "median": 25632.0,
+          "min": 25632.0
+        },
+        "terminal_showdown_batches": {
+          "max": 534.0,
+          "median": 534.0,
+          "min": 534.0
         },
         "terminal_value_batches": {
           "max": 446.0,
@@ -2683,296 +2788,461 @@
     "ratios": {
       "77_paired_turn": {
         "cfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.29486999999789987,
+            "br_seconds_per_certification": 0.01842937499986874,
             "peak_rss_bytes": 3997696.0,
             "solve_ms_per_iteration": 13.108749999992142
           },
           "river_spot": "77_paired",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.93926199991256,
-            "peak_rss_bytes": 9347072.0,
-            "solve_ms_per_iteration": 110.60104375210358
+            "br_seconds_per_certification": 1.0411834999686107,
+            "peak_rss_bytes": 9297920.0,
+            "solve_ms_per_iteration": 109.18286875094054
           },
           "turn_to_river_ratio": {
-            "br_seconds": 3.185342693116457,
-            "peak_rss_bytes": 2.3381147540983607,
-            "solve_ms_per_iteration": 8.437192238174493
+            "br_seconds_per_certification": 56.49586597353552,
+            "peak_rss_bytes": 2.3258196721311477,
+            "solve_ms_per_iteration": 8.329006865719919
           }
         },
         "cfr_plus": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.3005669999984093,
+            "br_seconds_per_certification": 0.01878543749990058,
             "peak_rss_bytes": 3981312.0,
             "solve_ms_per_iteration": 14.172987500023737
           },
           "river_spot": "77_paired",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8120720001170412,
-            "peak_rss_bytes": 9035776.0,
-            "solve_ms_per_iteration": 94.53389374975814
+            "br_seconds_per_certification": 1.0929354999680072,
+            "peak_rss_bytes": 8904704.0,
+            "solve_ms_per_iteration": 117.2995125001762
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.7018002645710903,
-            "peak_rss_bytes": 2.269547325102881,
-            "solve_ms_per_iteration": 6.670004736093912
+            "br_seconds_per_certification": 58.179933258077774,
+            "peak_rss_bytes": 2.236625514403292,
+            "solve_ms_per_iteration": 8.276272909997257
           }
         },
         "dcfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.30380200001673074,
+            "br_seconds_per_certification": 0.01898762500104567,
             "peak_rss_bytes": 3997696.0,
             "solve_ms_per_iteration": 14.170587499938847
           },
           "river_spot": "77_paired",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.7816679999232292,
-            "peak_rss_bytes": 9060352.0,
-            "solve_ms_per_iteration": 91.70638124924153
+            "br_seconds_per_certification": 1.0496095000999048,
+            "peak_rss_bytes": 8994816.0,
+            "solve_ms_per_iteration": 127.0163124994724
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.572952119736479,
-            "peak_rss_bytes": 2.2663934426229506,
-            "solve_ms_per_iteration": 6.471600507010545
+            "br_seconds_per_certification": 55.27860909629833,
+            "peak_rss_bytes": 2.25,
+            "solve_ms_per_iteration": 8.963376606652373
           }
         }
       },
       "a7_dry_turn": {
         "cfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.37030999999842606,
+            "br_seconds_per_certification": 0.02314437499990163,
             "peak_rss_bytes": 4112384.0,
             "solve_ms_per_iteration": 13.939768749969517
           },
           "river_spot": "a7_dry",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8440365000860766,
-            "peak_rss_bytes": 9117696.0,
-            "solve_ms_per_iteration": 102.11501875019167
+            "br_seconds_per_certification": 0.8085615000454709,
+            "peak_rss_bytes": 9068544.0,
+            "solve_ms_per_iteration": 90.03776249883231
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.2792700712637086,
-            "peak_rss_bytes": 2.2171314741035855,
-            "solve_ms_per_iteration": 7.325445678603167
+            "br_seconds_per_certification": 34.93555129697421,
+            "peak_rss_bytes": 2.2051792828685257,
+            "solve_ms_per_iteration": 6.4590571130549925
           }
         },
         "cfr_plus": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.39127200000802986,
+            "br_seconds_per_certification": 0.024454500000501866,
             "peak_rss_bytes": 4096000.0,
             "solve_ms_per_iteration": 15.016631249955026
           },
           "river_spot": "a7_dry",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 1.1057884999318048,
-            "peak_rss_bytes": 9060352.0,
-            "solve_ms_per_iteration": 127.91132499987725
+            "br_seconds_per_certification": 0.8251409999793395,
+            "peak_rss_bytes": 9068544.0,
+            "solve_ms_per_iteration": 96.04520624998258
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.826137571584758,
-            "peak_rss_bytes": 2.212,
-            "solve_ms_per_iteration": 8.517977359286913
+            "br_seconds_per_certification": 33.741887994537024,
+            "peak_rss_bytes": 2.214,
+            "solve_ms_per_iteration": 6.395922271199823
           }
         },
         "dcfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.36717099999805214,
+            "br_seconds_per_certification": 0.02294818749987826,
             "peak_rss_bytes": 4096000.0,
             "solve_ms_per_iteration": 14.376674999994066
           },
           "river_spot": "a7_dry",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.787917000008747,
-            "peak_rss_bytes": 9142272.0,
-            "solve_ms_per_iteration": 92.68326874880586
+            "br_seconds_per_certification": 1.0424659999553114,
+            "peak_rss_bytes": 9011200.0,
+            "solve_ms_per_iteration": 114.31466250069207
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.145912939782627,
-            "peak_rss_bytes": 2.232,
-            "solve_ms_per_iteration": 6.446780548968667
+            "br_seconds_per_certification": 45.42694275793423,
+            "peak_rss_bytes": 2.2,
+            "solve_ms_per_iteration": 7.951397837173007
           }
         }
       },
       "k9_certified_turn": {
         "cfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.3237090000184253,
+            "br_seconds_per_certification": 0.02023181250115158,
             "peak_rss_bytes": 3981312.0,
             "solve_ms_per_iteration": 13.40878124988194
           },
           "river_spot": "k9_certified",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8004594999365509,
-            "peak_rss_bytes": 9052160.0,
-            "solve_ms_per_iteration": 88.48595625022426
+            "br_seconds_per_certification": 0.7638044999912381,
+            "peak_rss_bytes": 8880128.0,
+            "solve_ms_per_iteration": 85.53658750024624
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.472774930233603,
-            "peak_rss_bytes": 2.2736625514403292,
-            "solve_ms_per_iteration": 6.599105064153639
+            "br_seconds_per_certification": 37.75264820923795,
+            "peak_rss_bytes": 2.230452674897119,
+            "solve_ms_per_iteration": 6.3791470608858925
           }
         },
         "cfr_plus": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.321023000011337,
+            "br_seconds_per_certification": 0.020063937500708562,
             "peak_rss_bytes": 3964928.0,
             "solve_ms_per_iteration": 14.108731249916673
           },
           "river_spot": "k9_certified",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8211629999568686,
-            "peak_rss_bytes": 8912896.0,
-            "solve_ms_per_iteration": 96.05063124909066
+            "br_seconds_per_certification": 0.762918500113301,
+            "peak_rss_bytes": 9035776.0,
+            "solve_ms_per_iteration": 90.8955374994548
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.5579569062897956,
-            "peak_rss_bytes": 2.2479338842975207,
-            "solve_ms_per_iteration": 6.8078858082762
+            "br_seconds_per_certification": 38.02436585971016,
+            "peak_rss_bytes": 2.2789256198347108,
+            "solve_ms_per_iteration": 6.44250258151254
           }
         },
         "dcfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.3157770000034361,
+            "br_seconds_per_certification": 0.019736062500214757,
             "peak_rss_bytes": 3997696.0,
             "solve_ms_per_iteration": 14.280243749954025
           },
           "river_spot": "k9_certified",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 1.0500059999758378,
-            "peak_rss_bytes": 8740864.0,
-            "solve_ms_per_iteration": 116.05883125012042
+            "br_seconds_per_certification": 0.769929000060074,
+            "peak_rss_bytes": 9011200.0,
+            "solve_ms_per_iteration": 90.93328124872642
           },
           "turn_to_river_ratio": {
-            "br_seconds": 3.3251503433258667,
-            "peak_rss_bytes": 2.1864754098360657,
-            "solve_ms_per_iteration": 8.127230408829266
+            "br_seconds_per_certification": 39.011276948058715,
+            "peak_rss_bytes": 2.2540983606557377,
+            "solve_ms_per_iteration": 6.3677681446452326
           }
         }
       },
       "qj_wet_turn": {
         "cfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.42563100001279963,
+            "br_seconds_per_certification": 0.026601937500799977,
             "peak_rss_bytes": 4096000.0,
             "solve_ms_per_iteration": 13.965837499927147
           },
           "river_spot": "qj_wet",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 1.1289219999453053,
-            "peak_rss_bytes": 8806400.0,
-            "solve_ms_per_iteration": 100.55722500110278
+            "br_seconds_per_certification": 1.220060000079684,
+            "peak_rss_bytes": 8929280.0,
+            "solve_ms_per_iteration": 138.34036874904996
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.6523491003036814,
-            "peak_rss_bytes": 2.15,
-            "solve_ms_per_iteration": 7.2002287726480665
+            "br_seconds_per_certification": 45.86357666778949,
+            "peak_rss_bytes": 2.18,
+            "solve_ms_per_iteration": 9.905626407995339
           }
         },
         "cfr_plus": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.42152399999758927,
+            "br_seconds_per_certification": 0.02634524999984933,
             "peak_rss_bytes": 4096000.0,
             "solve_ms_per_iteration": 14.538337499925547
           },
           "river_spot": "qj_wet",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8412039999384433,
-            "peak_rss_bytes": 8994816.0,
-            "solve_ms_per_iteration": 122.35179999988759
+            "br_seconds_per_certification": 1.0562144999857992,
+            "peak_rss_bytes": 8912896.0,
+            "solve_ms_per_iteration": 133.34086874965578
           },
           "turn_to_river_ratio": {
-            "br_seconds": 1.9956253972330265,
-            "peak_rss_bytes": 2.196,
-            "solve_ms_per_iteration": 8.415804076670677
+            "br_seconds_per_certification": 40.091268824241176,
+            "peak_rss_bytes": 2.176,
+            "solve_ms_per_iteration": 9.171672397228269
           }
         },
         "dcfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.42488600000797305,
+            "br_seconds_per_certification": 0.026555375000498316,
             "peak_rss_bytes": 4096000.0,
             "solve_ms_per_iteration": 14.5251874999758
           },
           "river_spot": "qj_wet",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.9709065000060946,
-            "peak_rss_bytes": 9207808.0,
-            "solve_ms_per_iteration": 109.84786250046454
+            "br_seconds_per_certification": 1.228688999894075,
+            "peak_rss_bytes": 9175040.0,
+            "solve_ms_per_iteration": 132.09398125036387
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.2850988264802212,
-            "peak_rss_bytes": 2.248,
-            "solve_ms_per_iteration": 7.562577935785514
+            "br_seconds_per_certification": 46.26893801616504,
+            "peak_rss_bytes": 2.24,
+            "solve_ms_per_iteration": 9.094132605901573
           }
         }
       },
       "t9_coordinated_turn": {
         "cfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.4132059999901685,
+            "br_seconds_per_certification": 0.02582537499938553,
             "peak_rss_bytes": 4227072.0,
             "solve_ms_per_iteration": 13.610450000078345
           },
           "river_spot": "t9_coordinated",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8428614999866113,
-            "peak_rss_bytes": 9191424.0,
-            "solve_ms_per_iteration": 92.81035000021802
+            "br_seconds_per_certification": 1.202422499889508,
+            "peak_rss_bytes": 8855552.0,
+            "solve_ms_per_iteration": 128.3668125004624
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.0398094413117565,
-            "peak_rss_bytes": 2.1744186046511627,
-            "solve_ms_per_iteration": 6.819050802852498
+            "br_seconds_per_certification": 46.55973049445041,
+            "peak_rss_bytes": 2.0949612403100777,
+            "solve_ms_per_iteration": 9.431489223333799
           }
         },
         "cfr_plus": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.41974500001379056,
+            "br_seconds_per_certification": 0.02623406250086191,
             "peak_rss_bytes": 4227072.0,
             "solve_ms_per_iteration": 14.730112500046744
           },
           "river_spot": "t9_coordinated",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8653159999521449,
-            "peak_rss_bytes": 9101312.0,
-            "solve_ms_per_iteration": 97.02166250062874
+            "br_seconds_per_certification": 1.2895375000080094,
+            "peak_rss_bytes": 8798208.0,
+            "solve_ms_per_iteration": 151.3742312497925
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.0615278321926773,
-            "peak_rss_bytes": 2.1531007751937983,
-            "solve_ms_per_iteration": 6.586620604582677
+            "br_seconds_per_certification": 49.15508225101019,
+            "peak_rss_bytes": 2.0813953488372094,
+            "solve_ms_per_iteration": 10.276515623985366
           }
         },
         "dcfr": {
+          "br_certification_measurements": {
+            "river_runs": [
+              16,
+              16,
+              16
+            ],
+            "turn_runs": [
+              1,
+              1
+            ]
+          },
           "river_baseline_medians": {
-            "br_seconds": 0.40601399999286514,
+            "br_seconds_per_certification": 0.02537587499955407,
             "peak_rss_bytes": 4210688.0,
             "solve_ms_per_iteration": 14.68096875005358
           },
           "river_spot": "t9_coordinated",
           "status": "reported",
           "turn_medians": {
-            "br_seconds": 0.8177900000009686,
-            "peak_rss_bytes": 9109504.0,
-            "solve_ms_per_iteration": 94.86386250064243
+            "br_seconds_per_certification": 0.8716840000124648,
+            "peak_rss_bytes": 8904704.0,
+            "solve_ms_per_iteration": 105.81429374869913
           },
           "turn_to_river_ratio": {
-            "br_seconds": 2.0141916288978696,
-            "peak_rss_bytes": 2.1634241245136185,
-            "solve_ms_per_iteration": 6.461689559845715
+            "br_seconds_per_certification": 34.35089430523215,
+            "peak_rss_bytes": 2.114785992217899,
+            "solve_ms_per_iteration": 7.20758252062303
           }
         }
       }
