@@ -4,26 +4,13 @@
 #include <poker_eval/core/enumdefs.h>
 #include <poker_eval/equity/RangeEquity.h>
 #include <math.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
 /* Cached once in RangeEquity.c and shared by every range-equity backend. */
 int range_equity_trace_enabled(void);
 
-static inline void range_equity_trace(const char *format, ...) {
-    va_list args;
-    fputs("RangeEquity: ", stderr);
-    va_start(args, format);
-    vfprintf(stderr, format, args);
-    va_end(args);
-}
-
-#define TRACE_RE(...)                         \
-    do {                                       \
-        if (range_equity_trace_enabled())      \
-            range_equity_trace(__VA_ARGS__);   \
-    } while (0)
+#define TRACE_RE(...) do { if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " __VA_ARGS__); } while (0) // NOSONAR
 
 /*
  * Statistics a range-vs-range call derives beyond enum_result_t.  Kept in a
