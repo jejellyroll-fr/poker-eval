@@ -376,6 +376,307 @@ cleanup:
     storage_ops->destroy(storage);
 }
 
+/* Small scalar recurrences below are deliberately written independently of
+   the production domain helpers. They verify the adapter's iteration order,
+   policy projection, averaging and persisted VAD state end to end. */
+static void test_wop_iterations_match_scalar_reference(void)
+{
+    static const double deltas[4][2] = {
+        {1.0, -0.5}, {-0.25, 1.5}, {0.75, -1.0}, {-1.25, 0.5}
+    };
+    static const double average_deltas[4][2] = {
+        {0.4, 0.6}, {0.2, 0.8}, {0.7, 0.3}, {0.5, 0.5}
+    };
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t cfg = {
+        .cpu_threads = 1,
+        .deterministic = 1,
+        .storage = storage_ops,
+        .regret_mode = PE_REGRET_WOP,
+        .averaging_mode = PE_AVG_QUADRATIC,
+        .wop_warmup_iterations = 0u
+    };
+    pe_update_batch_t batch = {0};
+    pe_infoset_id_t id;
+    void *storage = NULL;
+    void *backend = NULL;
+    double *batch_deltas = NULL;
+    double *batch_average_deltas = NULL;
+    double expected_regrets[2] = {2.0, -3.0};
+    double expected_average[2] = {0.0, 0.0};
+    unsigned iteration;
+    size_t action;
+
+    CHECK(storage_ops->create(&storage, 1u) == 0 && storage,
+          "WOP scalar-reference storage creation failed");
+    if (!storage)
+        return;
+    cfg.storage_self = storage;
+    id = storage_ops->resolve(storage, 0xB00Fu, 2u, 1u, PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "WOP scalar-reference infoset resolution failed");
+    if (id == PE_INFOSET_ID_INVALID)
+        goto cleanup;
+    {
+        double *stored = storage_ops->values(storage, id, PE_VALUES_REGRET,
+                                             NULL);
+        CHECK(stored != NULL, "WOP scalar-reference regrets unavailable");
+        if (stored)
+        {
+            stored[0] = expected_regrets[0];
+            stored[1] = expected_regrets[1];
+        }
+    }
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                          &batch_deltas,
+                                          &batch_average_deltas) == 0,
+          "WOP scalar-reference batch allocation failed");
+    CHECK(batch_deltas != NULL && batch_average_deltas != NULL,
+          "WOP scalar-reference batch values unavailable");
+    if (!batch_deltas || !batch_average_deltas)
+        goto cleanup;
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "WOP scalar-reference backend creation failed");
+    if (!backend)
+        goto cleanup;
+
+    for (iteration = 1u; iteration <= 4u; ++iteration)
+    {
+        const double t = (double)iteration;
+        const double positive_power = pow(t, 1.5);
+        const double negative_power = pow(t, -0.1);
+        const double positive_discount = positive_power / (positive_power + 1.0);
+        const double negative_discount = negative_power / (negative_power + 1.0);
+        const double optimism = 1.0 / (1.0 + (t - 1.0) / 100.0);
+        double projected[2];
+        double positive[2];
+        double positive_total = 0.0;
+        const double *stored_regrets;
+        const double *stored_average;
+        const double *stored_policy;
+
+        for (action = 0u; action < 2u; ++action)
+        {
+            const double discount = expected_regrets[action] >= 0.0
+                ? positive_discount : negative_discount;
+            batch_deltas[action] = deltas[iteration - 1u][action];
+            batch_average_deltas[action] =
+                average_deltas[iteration - 1u][action];
+            expected_regrets[action] = discount * expected_regrets[action] +
+                                       batch_deltas[action];
+            projected[action] = (expected_regrets[action] >= 0.0
+                ? positive_discount : negative_discount) *
+                expected_regrets[action] + optimism * batch_deltas[action];
+            positive[action] = pow(fmax(0.0, projected[action]), 1.5);
+            positive_total += positive[action];
+            expected_average[action] += batch_average_deltas[action] * t * t;
+        }
+        batch.iteration = iteration;
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "WOP scalar-reference iteration %u failed", iteration);
+        stored_regrets = storage_ops->values_const(
+            storage, id, PE_VALUES_REGRET, NULL);
+        stored_average = storage_ops->values_const(
+            storage, id, PE_VALUES_AVERAGE, NULL);
+        stored_policy = storage_ops->values_const(
+            storage, id, PE_VALUES_CURRENT, NULL);
+        CHECK(stored_regrets && stored_average && stored_policy,
+              "WOP scalar-reference arrays missing at iteration %u", iteration);
+        if (stored_regrets && stored_average && stored_policy)
+            for (action = 0u; action < 2u; ++action)
+            {
+                const double expected_policy = positive_total > 0.0
+                    ? positive[action] / positive_total : 0.5;
+                CHECK(fabs(stored_regrets[action] - expected_regrets[action]) <
+                          1e-12,
+                      "WOP regret parity failed at iteration %u action %zu",
+                      iteration, action);
+                CHECK(fabs(stored_average[action] - expected_average[action]) <
+                          1e-12,
+                      "WOP average parity failed at iteration %u action %zu",
+                      iteration, action);
+                CHECK(fabs(stored_policy[action] - expected_policy) < 1e-12,
+                      "WOP policy parity failed at iteration %u action %zu",
+                      iteration, action);
+            }
+    }
+
+cleanup:
+    if (backend)
+        ops->destroy(backend);
+    pe_update_batch_destroy(&batch);
+    storage_ops->destroy(storage);
+}
+
+static void test_vad_iterations_match_scalar_reference(void)
+{
+    static const double deltas[4][2] = {
+        {1.0, -0.5}, {-0.25, 1.5}, {0.75, -1.0}, {-1.25, 0.5}
+    };
+    static const double average_deltas[4][2] = {
+        {0.4, 0.6}, {0.2, 0.8}, {0.7, 0.3}, {0.5, 0.5}
+    };
+    const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_compute_config_t cfg = {
+        .cpu_threads = 1,
+        .deterministic = 1,
+        .storage = storage_ops,
+        .regret_mode = PE_REGRET_VAD,
+        .averaging_mode = PE_AVG_QUADRATIC,
+        .vad_warmup_iterations = 0u
+    };
+    pe_update_batch_t batch = {0};
+    pe_infoset_id_t id;
+    void *storage = NULL;
+    void *backend = NULL;
+    double *batch_deltas = NULL;
+    double *batch_average_deltas = NULL;
+    double expected_regrets[2] = {1.0, -2.0};
+    double expected_average[2] = {0.0, 0.0};
+    double expected_ewma = 0.0;
+    unsigned iteration;
+    size_t action;
+
+    CHECK(storage_ops->create(&storage, 1u) == 0 && storage,
+          "VAD scalar-reference storage creation failed");
+    if (!storage)
+        return;
+    cfg.storage_self = storage;
+    id = storage_ops->resolve(storage, 0x7ADu, 2u, 1u, PE_STREET_UNKNOWN);
+    CHECK(id != PE_INFOSET_ID_INVALID,
+          "VAD scalar-reference infoset resolution failed");
+    if (id == PE_INFOSET_ID_INVALID)
+        goto cleanup;
+    {
+        double *stored = storage_ops->values(storage, id, PE_VALUES_REGRET,
+                                             NULL);
+        CHECK(stored != NULL, "VAD scalar-reference regrets unavailable");
+        if (stored)
+        {
+            stored[0] = expected_regrets[0];
+            stored[1] = expected_regrets[1];
+        }
+    }
+    CHECK(pe_update_batch_soa_begin_group(&batch, id, 2u, 1u,
+                                          &batch_deltas,
+                                          &batch_average_deltas) == 0,
+          "VAD scalar-reference batch allocation failed");
+    CHECK(batch_deltas != NULL && batch_average_deltas != NULL,
+          "VAD scalar-reference batch values unavailable");
+    if (!batch_deltas || !batch_average_deltas)
+        goto cleanup;
+    CHECK(ops->create(&backend, &cfg) == 0 && backend,
+          "VAD scalar-reference backend creation failed");
+    if (!backend)
+        goto cleanup;
+
+    for (iteration = 1u; iteration <= 4u; ++iteration)
+    {
+        const size_t index = (size_t)iteration - 1u;
+        double magnitude = 0.0;
+        double volatility;
+        double alpha;
+        double beta;
+        double positive_power;
+        double negative_power;
+        double positive_discount;
+        double negative_discount;
+        double optimism;
+        double gamma;
+        double average_weight;
+        double projected[2];
+        double positive[2];
+        double positive_total = 0.0;
+        const double *stored_regrets;
+        const double *stored_average;
+        const double *stored_policy;
+        const double *stored_state;
+
+        for (action = 0u; action < 2u; ++action)
+        {
+            batch_deltas[action] = deltas[index][action];
+            batch_average_deltas[action] = average_deltas[index][action];
+            if (fabs(batch_deltas[action]) > magnitude)
+                magnitude = fabs(batch_deltas[action]);
+        }
+        expected_ewma = iteration == 1u
+            ? magnitude : 0.1 * magnitude + 0.9 * expected_ewma;
+        volatility = fmin(1.0, expected_ewma / 2.0);
+        alpha = fmax(0.1, 1.5 - 0.5 * volatility);
+        beta = fmin(alpha, -0.1 - 0.5 * volatility);
+        positive_power = pow((double)iteration, alpha);
+        negative_power = pow((double)iteration, beta);
+        positive_discount = positive_power / (positive_power + 1.0);
+        negative_discount = negative_power / (negative_power + 1.0);
+        optimism = 1.0 / (1.0 + (double)index / 100.0) *
+                   fmax(0.0, 1.0 - 0.5 * volatility);
+        gamma = fmin(4.0, 2.0 +
+                     1.5 * fmin(1.0, magnitude / 2.0));
+        average_weight = pow((double)iteration, gamma) /
+                         (1.0 + pow(magnitude, 1.5)) *
+                         fmax(0.1, sqrt(1.0 + magnitude / 2.0));
+
+        for (action = 0u; action < 2u; ++action)
+        {
+            const double old_regret = expected_regrets[action];
+            const double instant = batch_deltas[action] > 0.0
+                ? batch_deltas[action] * 1.1 : batch_deltas[action];
+            const double discount = old_regret >= 0.0
+                ? positive_discount : negative_discount;
+            projected[action] = discount * old_regret + optimism * instant;
+            positive[action] = pow(fmax(0.0, projected[action]), 1.5);
+            positive_total += positive[action];
+            expected_regrets[action] = discount * old_regret + instant;
+            if (expected_regrets[action] < -20.0)
+                expected_regrets[action] = -20.0;
+            expected_average[action] +=
+                batch_average_deltas[action] * average_weight;
+        }
+        batch.iteration = iteration;
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "VAD scalar-reference iteration %u failed", iteration);
+        stored_regrets = storage_ops->values_const(
+            storage, id, PE_VALUES_REGRET, NULL);
+        stored_average = storage_ops->values_const(
+            storage, id, PE_VALUES_AVERAGE, NULL);
+        stored_policy = storage_ops->values_const(
+            storage, id, PE_VALUES_CURRENT, NULL);
+        stored_state = storage_ops->values_const(
+            storage, id, PE_VALUES_ALGORITHM_STATE, NULL);
+        CHECK(stored_regrets && stored_average && stored_policy && stored_state,
+              "VAD scalar-reference arrays missing at iteration %u", iteration);
+        if (stored_regrets && stored_average && stored_policy && stored_state)
+        {
+            CHECK(fabs(stored_state[0] - expected_ewma) < 1e-12,
+                  "VAD EWMA parity failed at iteration %u", iteration);
+            for (action = 0u; action < 2u; ++action)
+            {
+                const double expected_policy = positive_total > 0.0
+                    ? positive[action] / positive_total : 0.5;
+                CHECK(fabs(stored_regrets[action] - expected_regrets[action]) <
+                          1e-12,
+                      "VAD regret parity failed at iteration %u action %zu",
+                      iteration, action);
+                CHECK(fabs(stored_average[action] - expected_average[action]) <
+                          1e-12,
+                      "VAD average parity failed at iteration %u action %zu",
+                      iteration, action);
+                CHECK(fabs(stored_policy[action] - expected_policy) < 1e-12,
+                      "VAD policy parity failed at iteration %u action %zu",
+                      iteration, action);
+            }
+        }
+    }
+
+cleanup:
+    if (backend)
+        ops->destroy(backend);
+    pe_update_batch_destroy(&batch);
+    storage_ops->destroy(storage);
+}
+
 static void test_vad_updates_all_combos_in_vector_infosets(void)
 {
     const pe_compute_ops_t *ops = pe_compute_cpu_ref_ops();
@@ -647,6 +948,8 @@ int main(void)
     test_lcfr_weights_regret_and_average_by_iteration();
     test_soa_update_reaches_storage();
     test_vad_updates_and_persists_global_state();
+    test_wop_iterations_match_scalar_reference();
+    test_vad_iterations_match_scalar_reference();
     test_vad_updates_all_combos_in_vector_infosets();
     test_failed_batch_leaves_storage_untouched();
     test_exponential_policy();
