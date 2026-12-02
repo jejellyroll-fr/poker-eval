@@ -1,0 +1,2576 @@
+{
+  "br_quality": {
+    "guarantee": [
+      "nash"
+    ],
+    "mode": [
+      "exact"
+    ],
+    "note": "Lane A measures exact best responses; the fixed horizon is an iteration count, not a reached target."
+  },
+  "campaign_mode": "fixed-horizon",
+  "checkpoints_omitted": true,
+  "diagnostics": {
+    "identical_method_groups": [],
+    "max_process_overhead_seconds": 0.014499166049063206,
+    "methods_are_inert": false,
+    "methods_note": "Methods produced different measurements; the summary is a comparison. `identical_method_groups` lists methods that agreed on every seed, which is expected when two presets share an update rule on a spot without chance nodes.",
+    "seeds_are_inert": false,
+    "seeds_note": "No seed group reported one measurement across a sampled range; an enumerated range is seed-independent and is not flagged.",
+    "stall_note": "No run spent more than 0.5 s of wall clock beyond the solver's own report, so the wall clocks above are method measurements.",
+    "stalled_runs": []
+  },
+  "environment": {
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "machine": "arm64",
+    "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "python": "3.15.2"
+  },
+  "game": {
+    "big_blind": 2.0,
+    "combos": 64,
+    "exploitability_interval": 500,
+    "first_to_act": 1,
+    "fixed_horizon": true,
+    "game": "plo4",
+    "iterations_cap": 500,
+    "seeds": [
+      11
+    ],
+    "targets_mbb_per_game": []
+  },
+  "issue": 284,
+  "methods": {
+    "compared": [
+      {
+        "algorithm": "cfr",
+        "method": "cfr",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "algorithm": "cfr+",
+        "method": "cfr_plus",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "algorithm": "dcfr",
+        "method": "dcfr",
+        "role": "control",
+        "schedule": "fixed"
+      },
+      {
+        "algorithm": "dcfr",
+        "method": "dcfr_hs15",
+        "role": "scheduled",
+        "schedule": "hs15"
+      },
+      {
+        "algorithm": "dcfr",
+        "method": "dcfr_hs30",
+        "role": "scheduled",
+        "schedule": "hs30"
+      },
+      {
+        "algorithm": "wop-cfr",
+        "method": "wop_cfr",
+        "role": "experimental",
+        "schedule": null
+      },
+      {
+        "algorithm": "vad-cfr",
+        "method": "vad_cfr",
+        "role": "experimental",
+        "schedule": null
+      }
+    ],
+    "quality_definition": "exploitability_mbb_per_game: exploitability (half the raw NashConv) in mbb per hand of the declared big blind, from the same exact best-response evaluator for every method",
+    "unavailable": {
+      "77_paired": {
+        "vad_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy",
+        "wop_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy"
+      },
+      "a7_dry": {
+        "vad_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy",
+        "wop_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy"
+      },
+      "k9_certified": {
+        "vad_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy",
+        "wop_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy"
+      },
+      "qj_wet": {
+        "vad_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy",
+        "wop_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy"
+      },
+      "t9_coordinated": {
+        "vad_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy",
+        "wop_cfr": "requested horizon 500 is below the minimum 501 needed for a valid average policy"
+      }
+    },
+    "unsupported": [
+      {
+        "method": "external_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "outcome_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; outcome sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_dcfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_ecfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "custom",
+        "reason": "A caller-configured algorithm tuple is not a named preset and must be benchmarked with its complete explicit configuration."
+      },
+      {
+        "method": "ddcfr",
+        "reason": "DDCFR's learned schedule is evaluated by the isolated research harness, not by the production vector solver; no learned-policy adapter is silently substituted here."
+      },
+      {
+        "method": "dpcfr_plus",
+        "reason": "Dynamic PCFR+ requires a learned schedule provider and is not the implemented fixed-schedule HS-PCFR+ or PDCFR+."
+      },
+      {
+        "method": "deep_predictive_cfr",
+        "reason": "Neural predictive CFR is not implemented in this lane. Its reported match reward is not a PLO exploitability certificate, and its sampling, replay-buffer and training costs are not comparable with a tabular CFR solve."
+      },
+      {
+        "method": "monker_import",
+        "reason": "Imported commercial-solver strategies are excluded: class mapping, range/board/tree equivalence and quantized action probabilities have not been validated, so they are not a reproduced benchmark."
+      }
+    ]
+  },
+  "paired_seed_uncertainty": {
+    "baseline_method": "cfr",
+    "confidence_level": 0.95,
+    "difference": "candidate minus baseline exploitability in mbb/game",
+    "interval": "two-sided Student-t interval over same-seed differences",
+    "spots": {
+      "77_paired": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -47.07057059254242,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 53.531221632066654,
+              "candidate_exploitability_mbb_per_game": 6.460651039524237,
+              "difference_mbb_per_game": -47.07057059254242,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 6.929314058237914,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 53.531221632066654,
+              "candidate_exploitability_mbb_per_game": 60.46053569030457,
+              "difference_mbb_per_game": 6.929314058237914,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs15": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -2.7267508421404543,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 53.531221632066654,
+              "candidate_exploitability_mbb_per_game": 50.8044707899262,
+              "difference_mbb_per_game": -2.7267508421404543,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs30": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -15.519859251163716,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 53.531221632066654,
+              "candidate_exploitability_mbb_per_game": 38.01136238090294,
+              "difference_mbb_per_game": -15.519859251163716,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "a7_dry": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -29.21291037230861,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 33.170146997688015,
+              "candidate_exploitability_mbb_per_game": 3.9572366253794047,
+              "difference_mbb_per_game": -29.21291037230861,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 11.596211294685673,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 33.170146997688015,
+              "candidate_exploitability_mbb_per_game": 44.76635829237369,
+              "difference_mbb_per_game": 11.596211294685673,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs15": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -2.0515514885807704,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 33.170146997688015,
+              "candidate_exploitability_mbb_per_game": 31.118595509107244,
+              "difference_mbb_per_game": -2.0515514885807704,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs30": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -12.67738898271611,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 33.170146997688015,
+              "candidate_exploitability_mbb_per_game": 20.492758014971905,
+              "difference_mbb_per_game": -12.67738898271611,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "k9_certified": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -54.05119737815507,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 62.96320858501271,
+              "candidate_exploitability_mbb_per_game": 8.912011206857642,
+              "difference_mbb_per_game": -54.05119737815507,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 5.387479663556533,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 62.96320858501271,
+              "candidate_exploitability_mbb_per_game": 68.35068824856924,
+              "difference_mbb_per_game": 5.387479663556533,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs15": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -4.215345688068865,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 62.96320858501271,
+              "candidate_exploitability_mbb_per_game": 58.74786289694384,
+              "difference_mbb_per_game": -4.215345688068865,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs30": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -18.752836750622265,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 62.96320858501271,
+              "candidate_exploitability_mbb_per_game": 44.21037183439044,
+              "difference_mbb_per_game": -18.752836750622265,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "qj_wet": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -53.436289652564874,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 61.30926421665468,
+              "candidate_exploitability_mbb_per_game": 7.872974564089807,
+              "difference_mbb_per_game": -53.436289652564874,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 5.558170569902359,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 61.30926421665468,
+              "candidate_exploitability_mbb_per_game": 66.86743478655704,
+              "difference_mbb_per_game": 5.558170569902359,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs15": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -9.393771040785012,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 61.30926421665468,
+              "candidate_exploitability_mbb_per_game": 51.91549317586967,
+              "difference_mbb_per_game": -9.393771040785012,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs30": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -23.260571156692357,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 61.30926421665468,
+              "candidate_exploitability_mbb_per_game": 38.048693059962325,
+              "difference_mbb_per_game": -23.260571156692357,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "t9_coordinated": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -48.76986388819204,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 55.59528959512525,
+              "candidate_exploitability_mbb_per_game": 6.825425706933207,
+              "difference_mbb_per_game": -48.76986388819204,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 5.290582388819793,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 55.59528959512525,
+              "candidate_exploitability_mbb_per_game": 60.885871983945044,
+              "difference_mbb_per_game": 5.290582388819793,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs15": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -3.4793815038483373,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 55.59528959512525,
+              "candidate_exploitability_mbb_per_game": 52.115908091276914,
+              "difference_mbb_per_game": -3.4793815038483373,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr_hs30": {
+          "ci95_lower_mbb_per_game": null,
+          "ci95_upper_mbb_per_game": null,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -17.28699990274955,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 55.59528959512525,
+              "candidate_exploitability_mbb_per_game": 38.3082896923757,
+              "difference_mbb_per_game": -17.28699990274955,
+              "iteration": 500,
+              "range_mode": "sampled",
+              "seed": 11
+            }
+          ],
+          "paired_seed_count": 1,
+          "paired_seeds": [
+            11
+          ],
+          "sample_sd_mbb_per_game": null,
+          "status": "insufficient_pairs",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      }
+    }
+  },
+  "related_issues": [
+    345
+  ],
+  "runs": [
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 62.96320858501271,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr",
+      "peak_rss_bytes": 7307264,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13506791577674448,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002856999868527055,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12843799986876547,
+        "solve_seconds": 0.12558100000023842
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 8.912011206857642,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13789999997243285,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002753000007942319,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13197400001809,
+        "solve_seconds": 0.1292210000101477
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 68.35068824856924,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 0.14119404088705778,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002812999999150634,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13546099979430437,
+        "solve_seconds": 0.13264799979515374
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 12.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 58.74786289694384,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs15",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs15",
+      "seconds": 0.13746583298780024,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027360001113265753,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.1304109999909997,
+        "solve_seconds": 0.12767499987967312
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 27.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 44.21037183439044,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs30",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs30",
+      "seconds": 0.14215641701593995,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027840000111609697,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13008500006981194,
+        "solve_seconds": 0.12730100005865097
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 33.170146997688015,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr",
+      "peak_rss_bytes": 7274496,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.16178795788437128,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028849998489022255,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.15252799983136356,
+        "solve_seconds": 0.14964299998246133
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 3.9572366253794047,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 7307264,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13651958294212818,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0029380000196397305,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12957800016738474,
+        "solve_seconds": 0.126640000147745
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 44.76635829237369,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 0.14013191685080528,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028529998380690813,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.1337099999655038,
+        "solve_seconds": 0.13085700012743473
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 12.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 31.118595509107244,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs15",
+      "peak_rss_bytes": 7274496,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs15",
+      "seconds": 0.1395798330195248,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002848000032827258,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13142500002868474,
+        "solve_seconds": 0.12857699999585748
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 27.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 20.492758014971905,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs30",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs30",
+      "seconds": 0.13375145895406604,
+      "seed": 11,
+      "spot": "a7_dry",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027990001253783703,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.1273340000770986,
+        "solve_seconds": 0.12453499995172024
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 61.30926421665468,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13616500003263354,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0029430000577121973,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12887699995189905,
+        "solve_seconds": 0.12593399989418685
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 7.872974564089807,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 7340032,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.1346018749754876,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028490000404417515,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12885800004005432,
+        "solve_seconds": 0.12600899999961257
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 66.86743478655704,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 0.13824820797890425,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028650001622736454,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.1321010000538081,
+        "solve_seconds": 0.12923599989153445
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 12.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 51.91549317586967,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs15",
+      "peak_rss_bytes": 7307264,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs15",
+      "seconds": 0.13873245799914002,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028729999903589487,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13092199992388487,
+        "solve_seconds": 0.12804899993352592
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 27.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 38.048693059962325,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs30",
+      "peak_rss_bytes": 7340032,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs30",
+      "seconds": 0.13440254190936685,
+      "seed": 11,
+      "spot": "qj_wet",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002901999978348613,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.1287679998204112,
+        "solve_seconds": 0.1258659998420626
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 53.531221632066654,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13857416599057615,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002764000091701746,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12407499994151294,
+        "solve_seconds": 0.1213109998498112
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.460651039524237,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13899912498891354,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027260000351816416,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12822000007145107,
+        "solve_seconds": 0.12549400003626943
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 60.46053569030457,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 0.13587408419698477,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027830000035464764,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13004099996760488,
+        "solve_seconds": 0.1272579999640584
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 12.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 50.8044707899262,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs15",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs15",
+      "seconds": 0.13183750002644956,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027099999133497477,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12619900004938245,
+        "solve_seconds": 0.1234890001360327
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 27.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 38.01136238090294,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs30",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs30",
+      "seconds": 0.13758808304555714,
+      "seed": 11,
+      "spot": "77_paired",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027389999013394117,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12969399988651276,
+        "solve_seconds": 0.12695499998517334
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 55.59528959512525,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.1344864999409765,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.002853000070899725,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.12887299992144108,
+        "solve_seconds": 0.12601999985054135
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 6.825425706933207,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 7323648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 0.13975870795547962,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027620000764727592,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13216500007547438,
+        "solve_seconds": 0.12940299999900162
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 60.885871983945044,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 0.14234954095445573,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0027890000492334366,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13324099988676608,
+        "solve_seconds": 0.13045199983753264
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 12.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 52.115908091276914,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs15",
+      "peak_rss_bytes": 7340032,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs15",
+      "seconds": 0.13811299996450543,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028200000524520874,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13218800001777709,
+        "solve_seconds": 0.129367999965325
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 2.5,
+        "beta": -2,
+        "gamma": 27.5,
+        "iteration": 500
+      },
+      "exploitability_mbb_per_game": 38.3082896923757,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 500,
+      "measurement_iteration": 500,
+      "method": "dcfr_hs30",
+      "peak_rss_bytes": 7290880,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "scheduled",
+      "schedule": "hs30",
+      "seconds": 0.13933783397078514,
+      "seed": 11,
+      "spot": "t9_coordinated",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 9264,
+      "target_bracket": null,
+      "target_mbb": null,
+      "timing": {
+        "br_seconds": 0.0028520000632852316,
+        "checkpoints": 1,
+        "elapsed_seconds": 0.13384300004690886,
+        "solve_seconds": 0.13099099998362362
+      }
+    }
+  ],
+  "schema": "pe-plo4-time-to-target/v8",
+  "spots": [
+    {
+      "bet_size": 63.0,
+      "board": "Ks9d4c2hTs",
+      "id": "k9_certified",
+      "note": "the spot certified by the #283 river oracle and BR work",
+      "pot": 63.0,
+      "stack": 68.5
+    },
+    {
+      "bet_size": 45.0,
+      "board": "As7c5d3h2s",
+      "id": "a7_dry",
+      "note": "rainbow, no straight or flush possible",
+      "pot": 60.0,
+      "stack": 75.0
+    },
+    {
+      "bet_size": 72.0,
+      "board": "QhJhTh9c8d",
+      "id": "qj_wet",
+      "note": "four to a straight, three hearts on board",
+      "pot": 72.0,
+      "stack": 90.0
+    },
+    {
+      "bet_size": 55.0,
+      "board": "7d7h2c2sKd",
+      "id": "77_paired",
+      "note": "double-paired board, few nut combinations",
+      "pot": 55.0,
+      "stack": 60.0
+    },
+    {
+      "bet_size": 60.0,
+      "board": "Ts9s8d7d6h",
+      "id": "t9_coordinated",
+      "note": "five-card straight on board and two flush suits",
+      "pot": 80.0,
+      "stack": 100.0
+    }
+  ],
+  "summary": {
+    "77_paired": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 53.531221632066654,
+        "max_seconds": 0.13857416599057615,
+        "median_br_seconds": 0.002764000091701746,
+        "median_exploitability_mbb_per_game": 53.531221632066654,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13857416599057615,
+        "median_solve_ms_per_iteration": 0.2426219996996224,
+        "median_solve_seconds": 0.1213109998498112,
+        "min_exploitability_mbb_per_game": 53.531221632066654,
+        "min_seconds": 0.13857416599057615,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 6.460651039524237,
+        "max_seconds": 0.13899912498891354,
+        "median_br_seconds": 0.0027260000351816416,
+        "median_exploitability_mbb_per_game": 6.460651039524237,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13899912498891354,
+        "median_solve_ms_per_iteration": 0.25098800007253885,
+        "median_solve_seconds": 0.12549400003626943,
+        "min_exploitability_mbb_per_game": 6.460651039524237,
+        "min_seconds": 0.13899912498891354,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 60.46053569030457,
+        "max_seconds": 0.13587408419698477,
+        "median_br_seconds": 0.0027830000035464764,
+        "median_exploitability_mbb_per_game": 60.46053569030457,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13587408419698477,
+        "median_solve_ms_per_iteration": 0.2545159999281168,
+        "median_solve_seconds": 0.1272579999640584,
+        "min_exploitability_mbb_per_game": 60.46053569030457,
+        "min_seconds": 0.13587408419698477,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "control",
+        "runs": 1,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs15": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 12.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 50.8044707899262,
+        "max_seconds": 0.13183750002644956,
+        "median_br_seconds": 0.0027099999133497477,
+        "median_exploitability_mbb_per_game": 50.8044707899262,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13183750002644956,
+        "median_solve_ms_per_iteration": 0.24697800027206537,
+        "median_solve_seconds": 0.1234890001360327,
+        "min_exploitability_mbb_per_game": 50.8044707899262,
+        "min_seconds": 0.13183750002644956,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs15",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs30": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 27.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 38.01136238090294,
+        "max_seconds": 0.13758808304555714,
+        "median_br_seconds": 0.0027389999013394117,
+        "median_exploitability_mbb_per_game": 38.01136238090294,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13758808304555714,
+        "median_solve_ms_per_iteration": 0.2539099999703467,
+        "median_solve_seconds": 0.12695499998517334,
+        "min_exploitability_mbb_per_game": 38.01136238090294,
+        "min_seconds": 0.13758808304555714,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs30",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      }
+    },
+    "a7_dry": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 33.170146997688015,
+        "max_seconds": 0.16178795788437128,
+        "median_br_seconds": 0.0028849998489022255,
+        "median_exploitability_mbb_per_game": 33.170146997688015,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.16178795788437128,
+        "median_solve_ms_per_iteration": 0.29928599996492267,
+        "median_solve_seconds": 0.14964299998246133,
+        "min_exploitability_mbb_per_game": 33.170146997688015,
+        "min_seconds": 0.16178795788437128,
+        "peak_rss_bytes": {
+          "max": 7274496.0,
+          "median": 7274496.0,
+          "min": 7274496.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 3.9572366253794047,
+        "max_seconds": 0.13651958294212818,
+        "median_br_seconds": 0.0029380000196397305,
+        "median_exploitability_mbb_per_game": 3.9572366253794047,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13651958294212818,
+        "median_solve_ms_per_iteration": 0.25328000029549,
+        "median_solve_seconds": 0.126640000147745,
+        "min_exploitability_mbb_per_game": 3.9572366253794047,
+        "min_seconds": 0.13651958294212818,
+        "peak_rss_bytes": {
+          "max": 7307264.0,
+          "median": 7307264.0,
+          "min": 7307264.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 44.76635829237369,
+        "max_seconds": 0.14013191685080528,
+        "median_br_seconds": 0.0028529998380690813,
+        "median_exploitability_mbb_per_game": 44.76635829237369,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.14013191685080528,
+        "median_solve_ms_per_iteration": 0.26171400025486946,
+        "median_solve_seconds": 0.13085700012743473,
+        "min_exploitability_mbb_per_game": 44.76635829237369,
+        "min_seconds": 0.14013191685080528,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "control",
+        "runs": 1,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs15": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 12.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 31.118595509107244,
+        "max_seconds": 0.1395798330195248,
+        "median_br_seconds": 0.002848000032827258,
+        "median_exploitability_mbb_per_game": 31.118595509107244,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.1395798330195248,
+        "median_solve_ms_per_iteration": 0.25715399999171495,
+        "median_solve_seconds": 0.12857699999585748,
+        "min_exploitability_mbb_per_game": 31.118595509107244,
+        "min_seconds": 0.1395798330195248,
+        "peak_rss_bytes": {
+          "max": 7274496.0,
+          "median": 7274496.0,
+          "min": 7274496.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs15",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs30": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 27.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 20.492758014971905,
+        "max_seconds": 0.13375145895406604,
+        "median_br_seconds": 0.0027990001253783703,
+        "median_exploitability_mbb_per_game": 20.492758014971905,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13375145895406604,
+        "median_solve_ms_per_iteration": 0.24906999990344048,
+        "median_solve_seconds": 0.12453499995172024,
+        "min_exploitability_mbb_per_game": 20.492758014971905,
+        "min_seconds": 0.13375145895406604,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs30",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      }
+    },
+    "k9_certified": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 62.96320858501271,
+        "max_seconds": 0.13506791577674448,
+        "median_br_seconds": 0.002856999868527055,
+        "median_exploitability_mbb_per_game": 62.96320858501271,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13506791577674448,
+        "median_solve_ms_per_iteration": 0.25116200000047684,
+        "median_solve_seconds": 0.12558100000023842,
+        "min_exploitability_mbb_per_game": 62.96320858501271,
+        "min_seconds": 0.13506791577674448,
+        "peak_rss_bytes": {
+          "max": 7307264.0,
+          "median": 7307264.0,
+          "min": 7307264.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 8.912011206857642,
+        "max_seconds": 0.13789999997243285,
+        "median_br_seconds": 0.002753000007942319,
+        "median_exploitability_mbb_per_game": 8.912011206857642,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13789999997243285,
+        "median_solve_ms_per_iteration": 0.2584420000202954,
+        "median_solve_seconds": 0.1292210000101477,
+        "min_exploitability_mbb_per_game": 8.912011206857642,
+        "min_seconds": 0.13789999997243285,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 68.35068824856924,
+        "max_seconds": 0.14119404088705778,
+        "median_br_seconds": 0.002812999999150634,
+        "median_exploitability_mbb_per_game": 68.35068824856924,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.14119404088705778,
+        "median_solve_ms_per_iteration": 0.2652959995903075,
+        "median_solve_seconds": 0.13264799979515374,
+        "min_exploitability_mbb_per_game": 68.35068824856924,
+        "min_seconds": 0.14119404088705778,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "control",
+        "runs": 1,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs15": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 12.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 58.74786289694384,
+        "max_seconds": 0.13746583298780024,
+        "median_br_seconds": 0.0027360001113265753,
+        "median_exploitability_mbb_per_game": 58.74786289694384,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13746583298780024,
+        "median_solve_ms_per_iteration": 0.25534999975934625,
+        "median_solve_seconds": 0.12767499987967312,
+        "min_exploitability_mbb_per_game": 58.74786289694384,
+        "min_seconds": 0.13746583298780024,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs15",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs30": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 27.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 44.21037183439044,
+        "max_seconds": 0.14215641701593995,
+        "median_br_seconds": 0.0027840000111609697,
+        "median_exploitability_mbb_per_game": 44.21037183439044,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.14215641701593995,
+        "median_solve_ms_per_iteration": 0.25460200011730194,
+        "median_solve_seconds": 0.12730100005865097,
+        "min_exploitability_mbb_per_game": 44.21037183439044,
+        "min_seconds": 0.14215641701593995,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs30",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      }
+    },
+    "qj_wet": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 61.30926421665468,
+        "max_seconds": 0.13616500003263354,
+        "median_br_seconds": 0.0029430000577121973,
+        "median_exploitability_mbb_per_game": 61.30926421665468,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13616500003263354,
+        "median_solve_ms_per_iteration": 0.2518679997883737,
+        "median_solve_seconds": 0.12593399989418685,
+        "min_exploitability_mbb_per_game": 61.30926421665468,
+        "min_seconds": 0.13616500003263354,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 7.872974564089807,
+        "max_seconds": 0.1346018749754876,
+        "median_br_seconds": 0.0028490000404417515,
+        "median_exploitability_mbb_per_game": 7.872974564089807,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.1346018749754876,
+        "median_solve_ms_per_iteration": 0.25201799999922514,
+        "median_solve_seconds": 0.12600899999961257,
+        "min_exploitability_mbb_per_game": 7.872974564089807,
+        "min_seconds": 0.1346018749754876,
+        "peak_rss_bytes": {
+          "max": 7340032.0,
+          "median": 7340032.0,
+          "min": 7340032.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 66.86743478655704,
+        "max_seconds": 0.13824820797890425,
+        "median_br_seconds": 0.0028650001622736454,
+        "median_exploitability_mbb_per_game": 66.86743478655704,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13824820797890425,
+        "median_solve_ms_per_iteration": 0.2584719997830689,
+        "median_solve_seconds": 0.12923599989153445,
+        "min_exploitability_mbb_per_game": 66.86743478655704,
+        "min_seconds": 0.13824820797890425,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "control",
+        "runs": 1,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs15": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 12.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 51.91549317586967,
+        "max_seconds": 0.13873245799914002,
+        "median_br_seconds": 0.0028729999903589487,
+        "median_exploitability_mbb_per_game": 51.91549317586967,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13873245799914002,
+        "median_solve_ms_per_iteration": 0.25609799986705184,
+        "median_solve_seconds": 0.12804899993352592,
+        "min_exploitability_mbb_per_game": 51.91549317586967,
+        "min_seconds": 0.13873245799914002,
+        "peak_rss_bytes": {
+          "max": 7307264.0,
+          "median": 7307264.0,
+          "min": 7307264.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs15",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs30": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 27.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 38.048693059962325,
+        "max_seconds": 0.13440254190936685,
+        "median_br_seconds": 0.002901999978348613,
+        "median_exploitability_mbb_per_game": 38.048693059962325,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13440254190936685,
+        "median_solve_ms_per_iteration": 0.2517319996841252,
+        "median_solve_seconds": 0.1258659998420626,
+        "min_exploitability_mbb_per_game": 38.048693059962325,
+        "min_seconds": 0.13440254190936685,
+        "peak_rss_bytes": {
+          "max": 7340032.0,
+          "median": 7340032.0,
+          "min": 7340032.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs30",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      }
+    },
+    "t9_coordinated": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 55.59528959512525,
+        "max_seconds": 0.1344864999409765,
+        "median_br_seconds": 0.002853000070899725,
+        "median_exploitability_mbb_per_game": 55.59528959512525,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.1344864999409765,
+        "median_solve_ms_per_iteration": 0.2520399997010827,
+        "median_solve_seconds": 0.12601999985054135,
+        "min_exploitability_mbb_per_game": 55.59528959512525,
+        "min_seconds": 0.1344864999409765,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 6.825425706933207,
+        "max_seconds": 0.13975870795547962,
+        "median_br_seconds": 0.0027620000764727592,
+        "median_exploitability_mbb_per_game": 6.825425706933207,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13975870795547962,
+        "median_solve_ms_per_iteration": 0.25880599999800324,
+        "median_solve_seconds": 0.12940299999900162,
+        "min_exploitability_mbb_per_game": 6.825425706933207,
+        "min_seconds": 0.13975870795547962,
+        "peak_rss_bytes": {
+          "max": 7323648.0,
+          "median": 7323648.0,
+          "min": 7323648.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 60.885871983945044,
+        "max_seconds": 0.14234954095445573,
+        "median_br_seconds": 0.0027890000492334366,
+        "median_exploitability_mbb_per_game": 60.885871983945044,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.14234954095445573,
+        "median_solve_ms_per_iteration": 0.2609039996750653,
+        "median_solve_seconds": 0.13045199983753264,
+        "min_exploitability_mbb_per_game": 60.885871983945044,
+        "min_seconds": 0.14234954095445573,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "control",
+        "runs": 1,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs15": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 12.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 52.115908091276914,
+        "max_seconds": 0.13811299996450543,
+        "median_br_seconds": 0.0028200000524520874,
+        "median_exploitability_mbb_per_game": 52.115908091276914,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13811299996450543,
+        "median_solve_ms_per_iteration": 0.25873599993065,
+        "median_solve_seconds": 0.129367999965325,
+        "min_exploitability_mbb_per_game": 52.115908091276914,
+        "min_seconds": 0.13811299996450543,
+        "peak_rss_bytes": {
+          "max": 7340032.0,
+          "median": 7340032.0,
+          "min": 7340032.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs15",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      },
+      "dcfr_hs30": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": {
+          "alpha": 2.5,
+          "beta": -2,
+          "gamma": 27.5
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 38.3082896923757,
+        "max_seconds": 0.13933783397078514,
+        "median_br_seconds": 0.0028520000632852316,
+        "median_exploitability_mbb_per_game": 38.3082896923757,
+        "median_final_iteration": 500.0,
+        "median_seconds": 0.13933783397078514,
+        "median_solve_ms_per_iteration": 0.26198199996724725,
+        "median_solve_seconds": 0.13099099998362362,
+        "min_exploitability_mbb_per_game": 38.3082896923757,
+        "min_seconds": 0.13933783397078514,
+        "peak_rss_bytes": {
+          "max": 7290880.0,
+          "median": 7290880.0,
+          "min": 7290880.0
+        },
+        "role": "scheduled",
+        "runs": 1,
+        "schedule": "hs30",
+        "solver_storage_bytes": {
+          "max": 9264.0,
+          "median": 9264.0,
+          "min": 9264.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ]
+      }
+    }
+  }
+}

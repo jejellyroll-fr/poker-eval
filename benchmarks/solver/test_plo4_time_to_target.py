@@ -240,6 +240,17 @@ class MethodEffectTests(unittest.TestCase):
 
 
 class ParsingTests(unittest.TestCase):
+    def test_methods_are_selectable_and_duplicates_are_rejected(self) -> None:
+        self.assertEqual(
+            probe.parse_methods("vad_cfr, wop_cfr"),
+            ["vad_cfr", "wop_cfr"],
+        )
+        self.assertEqual(probe.parse_methods("all"), list(probe.METHOD_LABELS))
+        with self.assertRaises(Exception):
+            probe.parse_methods("vad_cfr,unknown")
+        with self.assertRaises(Exception):
+            probe.parse_methods("vad_cfr,vad_cfr")
+
     def test_targets_are_sorted_and_positive(self) -> None:
         self.assertEqual(probe.parse_targets("1000,15000,5000"),
                          [15000.0, 5000.0, 1000.0])
@@ -312,49 +323,65 @@ class CommandTests(unittest.TestCase):
         self.assertNotIn("--dcfr-schedule", command)
         self.assertNotIn("--target-mbb", command)
 
-    def test_vad_preflight_runs_through_its_average_warmup(self) -> None:
-        with mock.patch.object(
-            probe, "build_command", wraps=probe.build_command
-        ) as build, mock.patch.object(
-            probe.subprocess, "run", return_value=mock.Mock(returncode=0)
-        ):
-            error = probe.preflight(
-                Path("solver"), probe.spot_by_id(SPOT),
-                self._method("vad_cfr"), Path("scratch"),
-            )
+    def test_experimental_methods_preflight_through_average_warmup(self) -> None:
+        for label in ("vad_cfr", "wop_cfr"):
+            with self.subTest(method=label), mock.patch.object(
+                probe, "build_command", wraps=probe.build_command
+            ) as build, mock.patch.object(
+                probe.subprocess, "run", return_value=mock.Mock(returncode=0)
+            ):
+                error = probe.preflight(
+                    Path("solver"), probe.spot_by_id(SPOT),
+                    self._method(label), Path("scratch"),
+                )
 
-        self.assertIsNone(error)
-        self.assertEqual(build.call_args.kwargs["iterations"], 501)
-        self.assertEqual(build.call_args.kwargs["interval"], 501)
+            self.assertIsNone(error)
+            self.assertEqual(build.call_args.kwargs["iterations"], 501)
+            self.assertEqual(build.call_args.kwargs["interval"], 501)
 
-    def test_vad_is_not_run_when_horizon_precedes_average_warmup(self) -> None:
+    def test_experimental_methods_skip_invalid_average_horizons(self) -> None:
         def fake_run_once(solver, spot, method, seed, target,
                           iterations, interval, combos, workdir):
             return fixed_run(method["method"], seed, 0.1, 0.08, 0.02,
                              VALUES[method["method"]], iterations)
 
-        with tempfile.TemporaryDirectory() as directory:
-            solver = Path(directory) / "solver"
-            solver.write_text("", encoding="utf-8")
-            output = Path(directory) / "report.json"
+        for label in ("vad_cfr", "wop_cfr"):
             with (
-                mock.patch.object(probe, "preflight", return_value=None),
-                mock.patch.object(probe, "run_once", side_effect=fake_run_once),
-                redirect_stdout(io.StringIO()),
-                redirect_stderr(io.StringIO()),
+                self.subTest(method=label),
+                tempfile.TemporaryDirectory() as directory,
             ):
-                status = probe.main([
-                    "probe", "--solver", str(solver), "--fixed-horizon",
-                    "--iterations", "100", "--interval", "10",
-                    "--seeds", "1", "--spot", SPOT,
-                    "--output", str(output),
-                ])
-            self.assertEqual(status, 0)
-            document = json.loads(output.read_text(encoding="utf-8"))
+                solver = Path(directory) / "solver"
+                solver.write_text("", encoding="utf-8")
+                output = Path(directory) / "report.json"
+                with (
+                    mock.patch.object(probe, "preflight", return_value=None),
+                    mock.patch.object(probe, "run_once", side_effect=fake_run_once),
+                    redirect_stdout(io.StringIO()),
+                    redirect_stderr(io.StringIO()),
+                ):
+                    status = probe.main([
+                        "probe", "--solver", str(solver), "--fixed-horizon",
+                        "--iterations", "100", "--interval", "10",
+                        "--seeds", "1", "--spot", SPOT,
+                        "--methods", f"{label},cfr",
+                        "--output", str(output),
+                    ])
+                self.assertEqual(status, 0)
+                document = json.loads(output.read_text(encoding="utf-8"))
+                self.assertEqual(
+                    {
+                        entry["method"]
+                        for entry in document["methods"]["compared"]
+                    },
+                    {label, "cfr"},
+                )
 
-        self.assertIn("vad_cfr", document["methods"]["unavailable"][SPOT])
-        self.assertIn("below the minimum 501", document["methods"]["unavailable"][SPOT]["vad_cfr"])
-        self.assertNotIn("vad_cfr", document["summary"][SPOT])
+            self.assertIn(label, document["methods"]["unavailable"][SPOT])
+            self.assertIn(
+                "below the minimum 501",
+                document["methods"]["unavailable"][SPOT][label],
+            )
+            self.assertNotIn(label, document["summary"][SPOT])
 
 
 class FixedHorizonTests(unittest.TestCase):

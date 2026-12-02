@@ -79,7 +79,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v7"
+SCHEMA = "pe-plo4-time-to-target/v8"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -212,6 +212,10 @@ METHODS: tuple[dict[str, Any], ...] = (
         "algorithm": "wop-cfr",
         "schedule": None,
         "role": "experimental",
+        # WOP average-policy accumulation begins after the same 500-iteration
+        # warm-up as VAD; shorter runs cannot be certified by exact BR.
+        "preflight_iterations": 501,
+        "minimum_iterations": 501,
     },
     {
         "method": "vad_cfr",
@@ -226,6 +230,7 @@ METHODS: tuple[dict[str, Any], ...] = (
 )
 
 METHOD_LABELS = tuple(entry["method"] for entry in METHODS)
+METHODS_BY_LABEL = {entry["method"]: entry for entry in METHODS}
 
 # Methods the lane cannot run under matched game semantics. They are recorded
 # as unsupported so a reader cannot mistake the compared lanes for a survey.
@@ -329,6 +334,24 @@ def parse_spots(text: str) -> list[str]:
                 f"unknown spot {identifier!r}; known: {', '.join(spot_ids())}"
             )
     return identifiers
+
+
+def parse_methods(text: str) -> list[str]:
+    """Parse a comma-separated method selection, preserving caller order."""
+    if text == "all":
+        return list(METHOD_LABELS)
+    labels = [part.strip() for part in text.split(",") if part.strip()]
+    if not labels:
+        raise argparse.ArgumentTypeError("at least one method is required")
+    unknown = [label for label in labels if label not in METHODS_BY_LABEL]
+    if unknown:
+        raise argparse.ArgumentTypeError(
+            f"unknown method(s) {', '.join(unknown)}; "
+            f"known: {', '.join(METHOD_LABELS)}"
+        )
+    if len(set(labels)) != len(labels):
+        raise argparse.ArgumentTypeError("method selection contains duplicates")
+    return labels
 
 
 def build_command(
@@ -534,7 +557,8 @@ def _mib(value: float | None) -> str:
 
 
 def summarize(
-    runs: list[dict[str, Any]], spots: list[str], targets: list[float]
+    runs: list[dict[str, Any]], spots: list[str], targets: list[float],
+    methods: list[str] | None = None,
 ) -> dict[str, Any]:
     """Group runs into per-spot, per-method, per-target medians and spreads.
 
@@ -542,7 +566,7 @@ def summarize(
     reached counts and times are kept so a partial result cannot look complete.
     """
     summary: dict[str, Any] = {}
-    for spot, by_method_runs in _group_runs(runs, spots).items():
+    for spot, by_method_runs in _group_runs(runs, spots, methods).items():
         by_method: dict[str, Any] = {}
         for method, method_runs in by_method_runs.items():
             by_target: dict[str, Any] = {}
@@ -605,7 +629,8 @@ def summarize(
 
 
 def summarize_fixed(
-    runs: list[dict[str, Any]], spots: list[str]
+    runs: list[dict[str, Any]], spots: list[str],
+    methods: list[str] | None = None,
 ) -> dict[str, Any]:
     """Summarize a fixed-horizon campaign per spot and method.
 
@@ -614,7 +639,7 @@ def summarize_fixed(
     best-response cost is kept separate from the per-iteration solve cost.
     """
     summary: dict[str, Any] = {}
-    for spot, by_method_runs in _group_runs(runs, spots).items():
+    for spot, by_method_runs in _group_runs(runs, spots, methods).items():
         by_method: dict[str, Any] = {}
         for method, matching in by_method_runs.items():
             if not matching:
@@ -819,7 +844,8 @@ def paired_seed_uncertainty(
 
 
 def _group_runs(
-    runs: list[dict[str, Any]], spots: list[str]
+    runs: list[dict[str, Any]], spots: list[str],
+    methods: list[str] | None = None,
 ) -> dict[str, dict[str, list[dict[str, Any]]]]:
     """Index runs by spot and method, in the declared order of both."""
     return {
@@ -828,7 +854,7 @@ def _group_runs(
                 run for run in runs
                 if run["spot"] == spot and run["method"] == method
             ]
-            for method in METHOD_LABELS
+            for method in (methods or list(METHOD_LABELS))
         }
         for spot in spots
     }
@@ -1176,7 +1202,9 @@ def campaign(
         workdir = Path(scratch)
         for identifier in spots:
             spot = spot_by_id(identifier)
-            for method in METHODS:
+            for method in (
+                METHODS_BY_LABEL[label] for label in options.methods
+            ):
                 minimum_iterations = int(method.get("minimum_iterations", 1))
                 if options.iterations < minimum_iterations:
                     unavailable.setdefault(identifier, {})[
@@ -1223,8 +1251,8 @@ def build_document(
     the document claims.
     """
     summary = (
-        summarize_fixed(runs, spots) if fixed_horizon
-        else summarize(runs, spots, options.targets)
+        summarize_fixed(runs, spots, options.methods) if fixed_horizon
+        else summarize(runs, spots, options.targets, options.methods)
     )
     paired = (
         paired_seed_uncertainty(runs, spots)
@@ -1283,7 +1311,9 @@ def build_document(
                     "schedule": entry["schedule"],
                     "role": entry["role"],
                 }
-                for entry in METHODS
+                for entry in (
+                    METHODS_BY_LABEL[label] for label in options.methods
+                )
             ],
             "quality_definition": (
                 "exploitability_mbb_per_game: exploitability (half the raw "
@@ -1361,6 +1391,13 @@ def main(argv: list[str]) -> int:
         help=(
             "comma-separated spot ids, or 'all' (default); "
             f"known: {', '.join(spot_ids())}"
+        ),
+    )
+    parser.add_argument(
+        "--methods", type=parse_methods, default=list(METHOD_LABELS),
+        help=(
+            "comma-separated method ids, or 'all' (default); "
+            f"known: {', '.join(METHOD_LABELS)}"
         ),
     )
     parser.add_argument(
