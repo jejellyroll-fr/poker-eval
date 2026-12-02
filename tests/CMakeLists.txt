@@ -958,7 +958,7 @@ add_poker_test(test_pcfr_plus)
 set_tests_properties(test_pcfr_plus PROPERTIES LABELS "solver;solver-v3;pcfr-plus;iss339")
 add_poker_test(test_predictive_kuhn_oracle)
 set_tests_properties(test_predictive_kuhn_oracle PROPERTIES
-    LABELS "solver;solver-v3;pcfr-plus;iss339")
+    LABELS "solver;solver-v3;pcfr-plus;iss339;iss340")
 add_poker_test(test_pe_batch)
 set_tests_properties(test_pe_batch PROPERTIES LABELS "solver;solver-v3;par01")
 add_poker_test(test_pe_compute_cpu_par)
