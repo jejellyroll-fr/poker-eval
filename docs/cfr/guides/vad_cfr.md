@@ -38,8 +38,9 @@ applies them to deterministic update batches; the next policy and EWMA live in
 the storage port's `CURRENT` and `ALGORITHM_STATE` arrays. The ordinary checkpoint
 format serializes both arrays, and the checkpoint config hash includes the
 warm-up setting. The plan rejects non-reference compute/traversal settings.
-The current faithful lane requires one combo per infoset and refuses wider
-combo batches at update time; no vectorized VAD semantics are claimed.
+The reference adapter applies the same domain update independently to every
+combo lane in a vector infoset. Regret, policy and average slots retain the
+solver's action-major layout, while the volatility EWMA is persisted per combo.
 
 The average-policy-valid flag remains false until the first post-warm-up
 contribution. Exact best-response measurements and strategy queries are
