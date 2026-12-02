@@ -12,7 +12,8 @@
     "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 full-vector presets against exact BR/NashConv enumeration)",
     "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)",
     "tests/game_theory/test_sampled_solver_br_oracle.c (external/outcome sampling policies against direct Kuhn BR enumeration)",
-    "tests/game_theory/test_weighted_poker_br_oracles.c (weighted NLHE/PLO4/5/6 river best responses with card removal)"
+    "tests/game_theory/test_weighted_poker_br_oracles.c (weighted NLHE/PLO4/5/6 river best responses with card removal)",
+    "tests/test_external_mccfr.c::main (external-sampling action returns against exact regrets)"
   ],
   "execution_axes": {
     "compute_backend": [
@@ -149,9 +150,9 @@
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr",
-    "independent_best_response": "matching_pennies_exact_normal_form_oracle_for_11_full_vector_presets_plus_weighted_holdem_and_plo4_plo5_plo6_river_oracles_plus_external_and_outcome_sampled_kuhn_oracles; poker_range_cross_algorithm_lanes_pending",
+    "independent_best_response": "matching_pennies_exact_normal_form_oracle_for_11_full_vector_presets; external_and_outcome_sampled_kuhn_best_response_oracles; weighted_holdem_and_plo4_plo5_plo6_river_all_in_best_response_oracles; poker_range_cross_algorithm_convergence_metrics_remain_pending",
     "mutation_coverage": "dedicated_source_mutation_campaign_detects_doubled_regret_updates_uniform_chance_weights_negated_terminal_payoffs_and_reversed_best_response_action_mapping; targeted_tests_pass_after_each_restore; other_lanes_uncovered",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation_plus_external_sampling_exact_action_returns",
     "paired_seed_uncertainty": "fixed_horizon_PLO4_lane_A_pairs_each_available_method_with_CFR_by_shared_range_seed_and_reports_two_sided_Student_t_95_CI_for_exact_BR_exploitability_delta; four_seed_K9_64_combo_20_iteration_pilot_at_paired_seed_pilot_k9.json; other_games_and_stochastic_solver_lanes_pending",
     "production_fixtures": [
       {
@@ -1183,6 +1184,40 @@
         ],
         "status": "targeted_weighted_reference_passed",
         "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main"
+      },
+      {
+        "game": {
+          "actions_per_infoset": 2,
+          "chance": "two equiprobable sampled outcomes converge to the same updating-player state; importance ratio 1",
+          "infosets": 3,
+          "opponent_responses": "two sampled actions per opponent infoset with equal policy; both responses preserve that branch's payoff",
+          "players": 2,
+          "pot_units": "unitless payoff",
+          "private_combos_per_player": 1,
+          "rake": 0.0,
+          "seed": "0x1234",
+          "updating_player_action_values": [
+            1.0,
+            -1.0
+          ],
+          "updating_player_policy": "regret matching from prior accumulated regret; initially uniform"
+        },
+        "id": "external_sampling_exact_regret_v1",
+        "lane": "external-sampling",
+        "methods": [
+          "external-mccfr"
+        ],
+        "oracle": "For each sampled iteration, exact action regret is u(a) minus the policy-weighted node value; average-strategy deltas equal the current target probabilities.",
+        "reference_provenance": [
+          {
+            "url": "https://papers.nips.cc/paper/2009/file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf",
+            "used_for": "external-sampling regret update at the updating player's information set",
+            "work": "Monte Carlo Sampling for Regret Minimization in Extensive Games (Lanctot et al., 2009), Eq. 11"
+          }
+        ],
+        "sample_count": 1000,
+        "status": "targeted_exact_regret_oracle_passed",
+        "test": "tests/test_external_mccfr.c::main"
       }
     ],
     "sequence_form_lp": "bounded_reference_runner_not_executed",
