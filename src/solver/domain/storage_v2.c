@@ -413,13 +413,6 @@ size_t pe_storage_fixed16_rescales(const pe_storage_t *s)
     return s ? s->fixed16_rescales : 0u;
 }
 
-/* The public storage port exposes double spans. F32 and Fixed16 use decoded
- * staging spans for that compatibility boundary; the resident arrays remain
- * compact, and every accessed infoset has its own stable span. */
-static int pe_low_precision_commit_one(pe_storage_t *s,
-                                       pe_value_array_t which,
-                                       pe_infoset_id_t id);
-
 static void pe_low_precision_commit_all(pe_storage_t *s)
 {
     if (!s || (s->precision != PE_PREC_F32 && s->precision != PE_PREC_FIXED16 &&
