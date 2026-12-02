@@ -13,6 +13,7 @@
 
 #include <poker_eval/solver/pe_storage.h>
 #include <poker_eval/solver/pe_storage_port.h>
+#include <poker_eval/solver/pe_adaptive_precision.h>
 #include <poker_eval/engine/solvers/cfr/cfr_storage_legacy_port.h>
 
 #include <math.h>
@@ -217,6 +218,59 @@ static void test_precision_scales_the_report(void)
     pe_storage_destroy(fixed);
 }
 
+static void test_adaptive_precision_accounts_for_each_resident_tier(void)
+{
+    const size_t infosets = 2u;
+    const double budget = 0.01;
+    const double f32_values[] = {1.25, -2.5};
+    const double fixed16_values[] = {1.0, -0.5};
+    pe_storage_t *storage = pe_storage_create_adaptive(infosets, budget);
+    pe_storage_memory_report_t report;
+    pe_adaptive_precision_block_t block = {0};
+    pe_infoset_id_t id;
+
+    CHECK(storage != NULL, "adaptive storage creation failed");
+    if (!storage)
+        return;
+    id = pe_storage_resolve(storage, 0x355u, 2u, 1u, 0);
+    CHECK(id != PE_INFOSET_ID_INVALID, "adaptive infoset resolve failed");
+    if (id == PE_INFOSET_ID_INVALID)
+    {
+        pe_storage_destroy(storage);
+        return;
+    }
+
+    block.precision = PE_PREC_F32;
+    block.absolute_error_budget = budget;
+    CHECK(pe_storage_restore_adaptive_state(storage, id, PE_VALUES_REGRET,
+              f32_values, 2u, &block, 1.0, 0) == 0,
+          "could not materialize adaptive F32 resident values");
+    block.precision = PE_PREC_FIXED16;
+    CHECK(pe_storage_restore_adaptive_state(storage, id, PE_VALUES_AVERAGE,
+              fixed16_values, 2u, &block, 0.5, 0) == 0,
+          "could not materialize adaptive fixed16 resident values");
+    CHECK(pe_storage_values(storage, id, PE_VALUES_REGRET) != NULL &&
+              pe_storage_values(storage, id, PE_VALUES_AVERAGE) != NULL,
+          "adaptive decoded spans were unavailable");
+
+    pe_storage_memory_report(storage, &report);
+    CHECK(report.regret_bytes == 64u * sizeof(int16_t) +
+                                    2u * sizeof(float),
+          "adaptive regret bytes omitted fixed backing or F32 block data");
+    CHECK(report.average_bytes == 64u * sizeof(int16_t),
+          "adaptive average bytes omitted fixed16 resident storage");
+    CHECK(report.metadata_bytes >= infosets * sizeof(pe_infoset_meta_t) +
+              2u * infosets * sizeof(pe_adaptive_precision_block_t),
+          "adaptive controller state was omitted from metadata accounting");
+    CHECK(report.staging_bytes > 0u,
+          "adaptive decoded spans were omitted from staging accounting");
+    CHECK(report.retained_strategy_bytes >= report.regret_bytes +
+              report.average_bytes,
+          "adaptive resident values were omitted from retained strategy bytes");
+    check_consistency(storage, &report, "adaptive mixed precision");
+    pe_storage_destroy(storage);
+}
+
 static void test_optional_arrays_and_port(void)
 {
     const pe_storage_ops_t *ops = pe_storage_ram_ops();
@@ -394,6 +448,7 @@ int main(void)
     test_null_and_empty();
     test_counts_and_categories();
     test_precision_scales_the_report();
+    test_adaptive_precision_accounts_for_each_resident_tier();
     test_optional_arrays_and_port();
     test_drop_flushes_byte_exact();
     test_drop_street_pressure();
