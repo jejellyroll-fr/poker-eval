@@ -70,6 +70,17 @@ typedef enum {
     PE_PRESET_COUNT
 } pe_algorithm_preset_t;
 
+/* Explicit research-only ablations for the experimental VAD/WOP policies.
+   A selected ablation changes exactly one named mechanism and is recorded in
+   the execution plan and checkpoints. */
+typedef enum {
+    PE_EXPERIMENTAL_ABLATION_NONE = 0,
+    PE_EXPERIMENTAL_ABLATION_NO_WARMUP,
+    PE_EXPERIMENTAL_ABLATION_NO_PREDICTION,
+    PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT,
+    PE_EXPERIMENTAL_ABLATION_COUNT
+} pe_experimental_ablation_t;
+
 /* ------------------------------------------------------------------ *
  * Axis: how the tree is walked
  * ------------------------------------------------------------------ */
@@ -265,6 +276,9 @@ typedef struct {
 
     /* VAD-CFR hard warm-start for average-policy accumulation. */
     uint64_t vad_warmup_iterations;
+
+    /* Research-only one-factor ablation. Valid only for WOP-CFR and VAD-CFR. */
+    pe_experimental_ablation_t experimental_ablation;
 } pe_algorithm_config_t;
 
 /* ------------------------------------------------------------------ *

@@ -625,11 +625,34 @@ int main(void)
             PE_PRESET_HS_PCFR_PLUS_30,
             PE_PRESET_PDCFR_PLUS,
             PE_PRESET_WOP_CFR,
+            PE_PRESET_VAD_CFR,
+            PE_PRESET_WOP_CFR,
+            PE_PRESET_WOP_CFR,
+            PE_PRESET_WOP_CFR,
+            PE_PRESET_VAD_CFR,
+            PE_PRESET_VAD_CFR,
             PE_PRESET_VAD_CFR
         };
         static const char *preset_names[] = {
             "PCFR+", "HS-PCFR+15", "HS-PCFR+30", "PDCFR+",
-            "WOP-CFR", "VAD-CFR"
+            "WOP-CFR", "VAD-CFR", "WOP-CFR no-warmup",
+            "WOP-CFR no-prediction", "WOP-CFR no-discount",
+            "VAD-CFR no-warmup", "VAD-CFR no-prediction",
+            "VAD-CFR no-discount"
+        };
+        static const pe_experimental_ablation_t ablations[] = {
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NONE,
+            PE_EXPERIMENTAL_ABLATION_NO_WARMUP,
+            PE_EXPERIMENTAL_ABLATION_NO_PREDICTION,
+            PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT,
+            PE_EXPERIMENTAL_ABLATION_NO_WARMUP,
+            PE_EXPERIMENTAL_ABLATION_NO_PREDICTION,
+            PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
         };
         size_t preset_index;
 
@@ -645,6 +668,7 @@ int main(void)
             pe_solver_t *full = NULL;
             pe_solver_t *prefix = NULL;
             pe_solver_t *continued = NULL;
+            pe_solver_t *mismatched = NULL;
             pe_strategy_query_t query = {0u};
             pe_strategy_view_t full_view = {0};
             pe_strategy_view_t continued_view = {0};
@@ -668,6 +692,8 @@ int main(void)
             game.apply_action = deep_apply;
             game.terminal_values = deep_values;
             full_config.algorithm.preset = presets[preset_index];
+            full_config.algorithm.experimental_ablation =
+                ablations[preset_index];
             full_config.max_iterations = 4u;
             full_config.problem.expected_infosets = 1u;
             full_config.problem.expected_actions = 2u;
@@ -712,6 +738,27 @@ int main(void)
                 CHECK(pe_solver_save(prefix, &target) == PE_SOLVER_OK,
                       "%s checkpoint save failed",
                       preset_names[preset_index]);
+            }
+
+            if (prefix && (presets[preset_index] == PE_PRESET_WOP_CFR ||
+                           presets[preset_index] == PE_PRESET_VAD_CFR))
+            {
+                pe_solver_config_t mismatched_config = prefix_config;
+                mismatched_config.algorithm.experimental_ablation =
+                    ablations[preset_index] ==
+                            PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+                        ? PE_EXPERIMENTAL_ABLATION_NONE
+                        : PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT;
+                mismatched = pe_solver_create(&mismatched_config, &deps);
+                CHECK(mismatched != NULL &&
+                          pe_solver_load(mismatched, &source) != PE_SOLVER_OK,
+                      "%s accepted a checkpoint from another ablation",
+                      preset_names[preset_index]);
+                if (mismatched)
+                {
+                    pe_solver_destroy(mismatched);
+                    mismatched = NULL;
+                }
             }
 
             resumed_config = full_config;
@@ -796,6 +843,8 @@ int main(void)
             }
             if (continued)
                 pe_solver_destroy(continued);
+            if (mismatched)
+                pe_solver_destroy(mismatched);
             if (prefix)
                 pe_solver_destroy(prefix);
             if (full)

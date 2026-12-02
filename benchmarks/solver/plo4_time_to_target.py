@@ -227,6 +227,19 @@ METHODS: tuple[dict[str, Any], ...] = (
         "preflight_iterations": 501,
         "minimum_iterations": 501,
     },
+    *(
+        {
+            "method": f"{algorithm}_{ablation.replace('-', '_')}",
+            "algorithm": algorithm.replace("_", "-"),
+            "schedule": None,
+            "role": "ablation",
+            "ablation": ablation,
+            "preflight_iterations": 2 if ablation == "no-warmup" else 501,
+            "minimum_iterations": 1 if ablation == "no-warmup" else 501,
+        }
+        for algorithm in ("wop_cfr", "vad_cfr")
+        for ablation in ("no-warmup", "no-prediction", "no-discount")
+    ),
 )
 
 METHOD_LABELS = tuple(entry["method"] for entry in METHODS)
@@ -380,6 +393,8 @@ def build_command(
     if target_mbb is not None:
         command += ["--target-mbb", f"{target_mbb:.17g}"]
     command += ["--algorithm", method["algorithm"]]
+    if method.get("ablation") is not None:
+        command += ["--ablation", method["ablation"]]
     if method["schedule"] is not None:
         command += ["--dcfr-schedule", method["schedule"]]
     command += ["--seed", str(seed), "--output", str(output)]
@@ -1310,6 +1325,7 @@ def build_document(
                     "algorithm": entry["algorithm"],
                     "schedule": entry["schedule"],
                     "role": entry["role"],
+                    "ablation": entry.get("ablation"),
                 }
                 for entry in (
                     METHODS_BY_LABEL[label] for label in options.methods

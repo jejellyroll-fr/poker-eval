@@ -42,9 +42,23 @@ int pe_vad_adaptive_params(size_t iteration_index, double magnitude,
 int pe_vad_regret_update(double old_regret, double instantaneous_regret,
                          const pe_vad_params_t *params, double *out)
 {
+    return pe_vad_regret_update_ablation(
+        old_regret, instantaneous_regret, params,
+        PE_EXPERIMENTAL_ABLATION_NONE, out);
+}
+
+int pe_vad_regret_update_ablation(
+    double old_regret, double instantaneous_regret,
+    const pe_vad_params_t *params, pe_experimental_ablation_t ablation,
+    double *out)
+{
     double instantaneous;
+    double positive_discount;
+    double negative_discount;
     double value;
     if (!params || !out || !pe_finite_double(old_regret) ||
+        ablation < PE_EXPERIMENTAL_ABLATION_NONE ||
+        ablation >= PE_EXPERIMENTAL_ABLATION_COUNT ||
         !pe_finite_double(instantaneous_regret) ||
         !pe_finite_double(params->discount_positive) ||
         !pe_finite_double(params->discount_negative) ||
@@ -53,8 +67,12 @@ int pe_vad_regret_update(double old_regret, double instantaneous_regret,
         return -1;
     instantaneous = instantaneous_regret > 0.0
         ? instantaneous_regret * 1.1 : instantaneous_regret;
-    value = (old_regret >= 0.0 ? params->discount_positive
-                                : params->discount_negative) * old_regret +
+    positive_discount = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+        ? 1.0 : params->discount_positive;
+    negative_discount = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+        ? 1.0 : params->discount_negative;
+    value = (old_regret >= 0.0 ? positive_discount
+                                : negative_discount) * old_regret +
             instantaneous;
     if (value < -20.0)
         value = -20.0;
@@ -78,12 +96,27 @@ int pe_vad_policy_vector_combo(const double *old_regrets, const double *deltas,
                                const pe_vad_params_t *params,
                                double *out_policy)
 {
+    return pe_vad_policy_vector_combo_ablation(
+        old_regrets, deltas, action_count, combo_count, combo,
+        iteration_index, params, PE_EXPERIMENTAL_ABLATION_NONE, out_policy);
+}
+
+int pe_vad_policy_vector_combo_ablation(
+    const double *old_regrets, const double *deltas, size_t action_count,
+    size_t combo_count, size_t combo, size_t iteration_index,
+    const pe_vad_params_t *params, pe_experimental_ablation_t ablation,
+    double *out_policy)
+{
     double total = 0.0;
     double optimism;
+    double positive_discount;
+    double negative_discount;
     size_t action;
 
     if (!old_regrets || !deltas || !params || !out_policy ||
         action_count == 0u || combo_count == 0u || combo >= combo_count ||
+        ablation < PE_EXPERIMENTAL_ABLATION_NONE ||
+        ablation >= PE_EXPERIMENTAL_ABLATION_COUNT ||
         !pe_finite_double(params->discount_positive) ||
         !pe_finite_double(params->discount_negative) ||
         !pe_finite_double(params->normalized_volatility) ||
@@ -93,8 +126,14 @@ int pe_vad_policy_vector_combo(const double *old_regrets, const double *deltas,
         params->normalized_volatility > 1.0)
         return -1;
 
-    optimism = (1.0 / (1.0 + (double)iteration_index / 100.0)) *
-        fmax(0.0, 1.0 - 0.5 * params->normalized_volatility);
+    optimism = ablation == PE_EXPERIMENTAL_ABLATION_NO_PREDICTION
+        ? 0.0
+        : (1.0 / (1.0 + (double)iteration_index / 100.0)) *
+            fmax(0.0, 1.0 - 0.5 * params->normalized_volatility);
+    positive_discount = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+        ? 1.0 : params->discount_positive;
+    negative_discount = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+        ? 1.0 : params->discount_negative;
     for (action = 0u; action < action_count; ++action)
     {
         size_t slot = action * combo_count + combo;
@@ -104,8 +143,8 @@ int pe_vad_policy_vector_combo(const double *old_regrets, const double *deltas,
             return -1;
         instant = deltas[slot] > 0.0 ? deltas[slot] * 1.1 : deltas[slot];
         out_policy[slot] = pow(fmax(0.0,
-            (old_regrets[slot] >= 0.0 ? params->discount_positive
-                                      : params->discount_negative) *
+            (old_regrets[slot] >= 0.0 ? positive_discount
+                                      : negative_discount) *
                 old_regrets[slot] + optimism * instant), 1.5);
         if (!pe_finite_double(out_policy[slot]))
             return -1;

@@ -129,6 +129,7 @@ struct pe_execution_plan_t {
     double pdcfr_gamma;
     uint64_t wop_warmup_iterations;
     uint64_t vad_warmup_iterations;
+    pe_experimental_ablation_t experimental_ablation;
 };
 
 /* ------------------------------------------------------------------ *
@@ -143,6 +144,13 @@ int pe_preset_is_experimental(pe_algorithm_preset_t preset);
 
 /** Preset for a CLI name, case-insensitive. PE_PRESET_COUNT when unknown. */
 pe_algorithm_preset_t pe_preset_from_name(const char *name);
+
+/** CLI-facing name of an experimental ablation, or NULL. */
+const char *pe_experimental_ablation_name(pe_experimental_ablation_t ablation);
+
+/** Parse a CLI-facing ablation name; COUNT means unknown. */
+pe_experimental_ablation_t pe_experimental_ablation_from_name(
+    const char *name);
 
 /**
  * Expand a preset into explicit axes.

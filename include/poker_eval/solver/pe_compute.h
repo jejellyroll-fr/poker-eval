@@ -53,6 +53,7 @@ typedef struct pe_compute_config_t
     double pdcfr_gamma;
     uint64_t wop_warmup_iterations;
     uint64_t vad_warmup_iterations;
+    pe_experimental_ablation_t experimental_ablation;
 } pe_compute_config_t;
 
 /*

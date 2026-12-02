@@ -2,8 +2,8 @@
 
 This is a bounded production-lane evaluation of the experimental VAD-CFR and
 WOP-CFR presets, using the five PLO4 HU river fixtures from issue #284. It does
-not complete issue #341: the requested warm-start, optimism/prediction and
-discount ablations are still outstanding.
+not complete issue #341: independent iteration-level parity and the paper's
+full game reproduction are still outstanding.
 The presets follow the pinned [paper revision v3](https://arxiv.org/abs/2602.16928v3);
 this benchmark evaluates the repository implementation, not the paper's full
 18-game reproduction.
@@ -58,18 +58,54 @@ The 499, 500 and 501 campaigns use one seed to exercise the boundary; the
 reproducible through `benchmarks/solver/plo4_time_to_target.py` and the JSON
 artifacts alongside this report.
 
+## Independent mechanism ablations
+
+The runner exposes separate `no-warmup`, `no-prediction` and `no-discount`
+variants for each algorithm. The preset's other mechanisms and constants stay
+unchanged. `no-warmup` makes the average policy valid after iteration 1; the
+other two keep the 500-iteration default warm-up. Checkpoint hashes include the
+selected ablation, so a run cannot resume from a checkpoint created by a
+different variant.
+
+The campaign below used the same five 64-combo range samples and four seeds as
+the reference campaign, 1,000 fixed iterations, and exact BR at the final
+iteration. Values are the median of the five per-spot medians in mbb/game;
+the range shows the smallest and largest per-spot medians. Timing, peak RSS,
+storage bytes, per-seed outputs and paired confidence intervals are in the JSON
+artifact.
+
+| Method | Median | Per-spot range | Median solve ms/iteration | Median peak RSS MiB | Median bytes/infoset |
+|---|---:|---:|---:|---:|---:|
+| CFR | 29.073 | 27.282–42.176 | 0.2644 | 3.02 | 2,316 |
+| WOP-CFR | 3.157 | 2.651–3.804 | 0.2720 | 2.94 | 3,344 |
+| WOP-CFR, no warm-up | 4.079 | 3.603–7.142 | 0.2799 | 2.93 | 3,344 |
+| WOP-CFR, no prediction | 2.867 | 1.812–4.185 | 0.2857 | 2.94 | 3,344 |
+| WOP-CFR, no discount | 31.672 | 22.649–49.321 | 0.2604 | 2.94 | 3,344 |
+| VAD-CFR | 67.034 | 45.786–145.949 | 0.2855 | 2.93 | 4,372 |
+| VAD-CFR, no warm-up | 72.253 | 54.947–144.017 | 0.2886 | 2.95 | 4,372 |
+| VAD-CFR, no prediction | 78.284 | 70.115–85.572 | 0.2878 | 2.94 | 4,372 |
+| VAD-CFR, no discount | 15.767 | 11.403–29.224 | 0.2748 | 2.94 | 4,372 |
+
+On these samples, removing WOP prediction modestly improves the median while
+removing WOP discounting substantially worsens it. VAD's no-discount variant
+improves its median but remains worse than WOP and CFR+ in the earlier report.
+Each ablation adds no per-infoset storage beyond its parent algorithm. These
+are descriptive results from this CPU F64 harness, not paper parity or a
+general convergence claim.
+
 ## Artifacts
 
 - `issue341_warmup_499.json`
 - `issue341_warmup_500.json`
 - `issue341_warmup_501.json`
 - `issue341_five_spot_1000.json`
+- `issue341_ablations_five_spot_1000.json`
 
 ## Remaining work for #341
 
 - Independent iteration-level parity and exhaustive Kuhn/Leduc coverage are
   tracked separately in the solver differential validation work.
-- Ablate warm-start, optimistic prediction and discounting independently,
-  label each modified method, and report costs and quality regressions.
+- Finish the independent iteration-level parity and exhaustive Kuhn/Leduc
+  validation; the PLO4 artifact is not a substitute for those checks.
 - Decide separately whether either algorithm merits production support; this
   report makes no such recommendation.
