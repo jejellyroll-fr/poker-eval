@@ -36,18 +36,22 @@ gamma_30(t) = 30 - 5 * min(t, n) / n
 ```
 
 HS-PCFR+ uses the paper's simultaneous-update convention and applies its
-scheduled discount recursively to the running average, then adds the current
-strategy contribution. The preset reports both schedule and horizon in the
-execution plan. The default horizon is 1000; HS presets reject a zero horizon.
+scheduled discount recursively to the running average with weight
+`(t / (t + 1))^gamma(t)`, then adds the current strategy contribution. The
+preset reports both schedule and horizon in the execution plan. The default
+horizon is 1000; HS presets reject a zero horizon.
 The base PCFR+ preset remains the distinct alternating-update algorithm with
 quadratic `t²` weights.
 
 The two-iteration production API fixture in
-`tests/test_pe_solver_api.c::test_pe_solver_api` now checks PCFR+'s predicted
-loss vector, next policy, clipped cumulative regrets and quadratic average
-against a hand-computed two-action game. Independent Kuhn/Leduc comparisons
-and the matched PLO4 river benchmark campaign from issue #339 remain follow-up
-work. No performance or convergence claim is made here.
+`tests/test_pe_solver_api.c::test_pe_solver_api` checks PCFR+'s predicted loss
+vector, next policy, clipped cumulative regrets and quadratic average against
+a hand-computed two-action game. `tests/test_predictive_kuhn_oracle.c` adds
+independent game-level Kuhn comparisons of regret, prediction, policy and
+average vectors for PCFR+ and both HS-PCFR+ schedules at horizons 1–4. Leduc
+and synthetic-infoset differential coverage, plus the remaining matched PLO4
+acceptance campaign, are still follow-up work. No broader performance or
+convergence claim is made here.
 
 The same API fixture checks both HS-PCFR+ schedules at horizon two. The
 assertions pin the shared predictive regret trajectory and each schedule's
@@ -78,9 +82,11 @@ full-vector solve, no callback-supplied strategy or pruning, F64, and the
 The two-iteration production API fixture in
 `tests/test_pe_solver_api.c::test_pe_solver_api` checks PDCFR+'s discounted
 regrets, predicted loss, policy and recursive average against a hand-computed
-two-action game. Independent Kuhn/Leduc comparisons and the certified PLO4
-benchmark campaign requested in issue #340 remain follow-up work; the
-implementation makes no PLO performance claim.
+two-action game. `tests/test_predictive_kuhn_oracle.c` independently compares
+the game-level Kuhn regret, prediction, policy and average trajectories at
+horizons 1–4. Leduc coverage and the remaining certified PLO4 benchmark
+acceptance criteria requested in issue #340 are still follow-up work; the
+implementation makes no broader PLO performance claim.
 
 ## WOP-CFR
 
