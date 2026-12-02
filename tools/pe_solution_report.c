@@ -3,6 +3,8 @@
 #include <poker_eval/engine/solvers/cfr/mpf_compact_storage.h>
 #include <poker_eval/solver/pe_monker.h>
 #include <poker_eval/solver/pe_monker_key.h>
+#include <poker_eval/solver/pe_monker_strategy.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
 
 #include <errno.h>
 #include <inttypes.h>
@@ -20,6 +22,10 @@
 
 #define PE_REPORT_MAX_ACTIONS 256
 #define PE_REPORT_MAX_GROUPS 16384
+#define PE_REPORT_MAX_STRATEGY_ROWS 5000000u
+#define PE_REPORT_ACTION_SPEC_BYTES 512
+#define PE_REPORT_ACTION_NAME_BYTES 64
+#define PE_REPORT_GROUP_NAME_BYTES 1024
 
 typedef struct {
     uint64_t key;
@@ -27,15 +33,29 @@ typedef struct {
     char board[64];
     char flop[64];
     char runout[64];
+    char context_id[128];
+    char policy_hash[96];
+    char tree_hash[96];
     double weight;
+    char *action_spec;
 } metadata_row_t;
 
 typedef struct {
-    char name[100];
+    char name[PE_REPORT_GROUP_NAME_BYTES];
     size_t infosets;
+    size_t strategy_rows_expected;
+    size_t strategy_rows_available;
     double weight;
     double actions[PE_REPORT_MAX_ACTIONS];
     int action_count;
+    int action_semantics_known;
+    char action_descriptors[PE_REPORT_ACTION_SPEC_BYTES];
+    char context_id[128];
+    char policy_hash[96];
+    char tree_hash[96];
+    /* 0: supplied metadata, 1: unverified unit fallback, 2: Monker class count. */
+    int weight_source;
+    size_t missing_strategy_rows;
 } report_group_t;
 
 static void usage(const char *program)
@@ -44,63 +64,255 @@ static void usage(const char *program)
             "Usage: %s --solution FILE [--metadata CSV] [--json FILE] [--html FILE]\n"
             "       %s --monker-tree TREE --monker-mkr MKR [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
-            "Metadata CSV columns: key,street,board,weight[,flop,runout]\n"
+            "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
+            "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
+            "Use context_id only for an immutable full decision-context identity.\n"
+            "Without context_id, native infosets are reported separately by key.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
             program, program, program);
 }
 
 static void trim(char *text)
 {
+    char *start = text;
     char *end;
-    while (*text == ' ' || *text == '\t' || *text == '\r' || *text == '\n')
-        ++text;
-    end = text + strnlen(text, 512u);
+    while (*start == ' ' || *start == '\t' || *start == '\r' || *start == '\n')
+        ++start;
+    if (start != text)
+        memmove(text, start, strlen(start) + 1u);
+    end = text + strnlen(text, 1024u);
     while (end > text && (end[-1] == ' ' || end[-1] == '\t' ||
                           end[-1] == '\r' || end[-1] == '\n'))
         *--end = '\0';
 }
+
+static int valid_identity_token(const char *text);
 
 static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
 {
     FILE *file;
     metadata_row_t *rows = NULL;
     size_t used = 0u, capacity = 0u;
-    char line[512];
+    char line[1024u];
     if (!path) { *out = NULL; *count = 0u; return 0; }
     file = fopen(path, "r");
     if (!file) return -1;
     while (fgets(line, sizeof(line), file))
     {
-        char *fields[6] = {0};
-        char *field;
-        char *save = NULL;
+        char *fields[10] = {0};
         int n = 0;
+        if (!strchr(line, '\n') && !feof(file))
+        {
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
         trim(line);
         if (!line[0] || line[0] == '#') continue;
-        field = strtok_r(line, ",", &save);
-        while (field && n < 6) { fields[n++] = field; field = strtok_r(NULL, ",", &save); }
-        if (n < 4 || strcmp(fields[0], "key") == 0) continue;
+        fields[n++] = line;
+        for (char *cursor = line; *cursor && n < 10; ++cursor)
+            if (*cursor == ',')
+            {
+                *cursor = '\0';
+                fields[n++] = cursor + 1;
+            }
+        if (n == 10 && strchr(fields[9], ',') != NULL)
+        {
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
+        if (strcmp(fields[0], "key") == 0) continue;
+        if (n < 4)
+        {
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
         if (used == capacity)
         {
             size_t next = capacity ? capacity * 2u : 64u;
             metadata_row_t *grown = (metadata_row_t *)realloc(rows, next * sizeof(*rows));
-            if (!grown) { free(rows); fclose(file); return -1; }
+            if (!grown)
+            {
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                return -1;
+            }
             rows = grown; capacity = next;
         }
         memset(&rows[used], 0, sizeof(rows[used]));
-        rows[used].key = strtoull(fields[0], NULL, 0);
+        {
+            char *end = NULL;
+            errno = 0;
+            rows[used].key = strtoull(fields[0], &end, 0);
+            if (errno == ERANGE || end == fields[0] || *end != '\0' ||
+                fields[0][0] == '-')
+            {
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                return -1;
+            }
+        }
+        if (strlen(fields[1]) >= sizeof(rows[used].street) ||
+            strlen(fields[2]) >= sizeof(rows[used].board) ||
+            (n >= 5 && strlen(fields[4]) >= sizeof(rows[used].flop)) ||
+            (n >= 6 && strlen(fields[5]) >= sizeof(rows[used].runout)))
+        {
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
         snprintf(rows[used].street, sizeof(rows[used].street), "%s", fields[1]);
         snprintf(rows[used].board, sizeof(rows[used].board), "%s", fields[2]);
         if (n >= 5) snprintf(rows[used].flop, sizeof(rows[used].flop), "%s", fields[4]);
         if (n >= 6) snprintf(rows[used].runout, sizeof(rows[used].runout), "%s", fields[5]);
-        rows[used].weight = strtod(fields[3], NULL);
-        if (!pe_finite_double(rows[used].weight) || rows[used].weight < 0.0)
-            rows[used].weight = 1.0;
+        if (n >= 7 && fields[6][0])
+        {
+            size_t action_spec_size = strlen(fields[6]);
+            if (action_spec_size >= PE_REPORT_ACTION_SPEC_BYTES)
+            {
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                return -1;
+            }
+            rows[used].action_spec = (char *)malloc(action_spec_size + 1u);
+            if (!rows[used].action_spec)
+            {
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                return -1;
+            }
+            memcpy(rows[used].action_spec, fields[6], action_spec_size + 1u);
+        }
+        if (n >= 8) snprintf(rows[used].context_id, sizeof(rows[used].context_id), "%s", fields[7]);
+        if (n >= 9) snprintf(rows[used].policy_hash, sizeof(rows[used].policy_hash), "%s", fields[8]);
+        if (n >= 10) snprintf(rows[used].tree_hash, sizeof(rows[used].tree_hash), "%s", fields[9]);
+        if ((n >= 8 && strlen(fields[7]) >= sizeof(rows[used].context_id)) ||
+            (n >= 9 && strlen(fields[8]) >= sizeof(rows[used].policy_hash)) ||
+            (n >= 10 && strlen(fields[9]) >= sizeof(rows[used].tree_hash)))
+        {
+            free(rows[used].action_spec);
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
+        if ((n >= 8 && fields[7][0] && !valid_identity_token(fields[7])) ||
+            (n >= 9 && fields[8][0] && !valid_identity_token(fields[8])) ||
+            (n >= 10 && fields[9][0] && !valid_identity_token(fields[9])))
+        {
+            free(rows[used].action_spec);
+            for (size_t i = 0u; i < used; ++i)
+                free(rows[i].action_spec);
+            free(rows);
+            fclose(file);
+            return -1;
+        }
+        {
+            char *end = NULL;
+            rows[used].weight = strtod(fields[3], &end);
+            if (end == fields[3] || *end != '\0' ||
+                !pe_finite_double(rows[used].weight) ||
+                rows[used].weight < 0.0)
+            {
+                free(rows[used].action_spec);
+                for (size_t i = 0u; i < used; ++i)
+                    free(rows[i].action_spec);
+                free(rows);
+                fclose(file);
+                return -1;
+            }
+        }
         ++used;
     }
     fclose(file);
     *out = rows;
     *count = used;
+    return 0;
+}
+
+static void free_metadata(metadata_row_t *rows, size_t count)
+{
+    if (!rows)
+        return;
+    for (size_t i = 0u; i < count; ++i)
+        free(rows[i].action_spec);
+    free(rows);
+}
+
+/* Parse the serialized list, then delegate action semantics and positional
+ * alignment to the solver domain contract. */
+static int canonicalize_action_spec(const char *spec, int action_count,
+                                    char names[PE_REPORT_MAX_ACTIONS]
+                                                 [PE_REPORT_ACTION_NAME_BYTES],
+                                    int out_index[PE_REPORT_MAX_ACTIONS],
+                                    char canonical[PE_REPORT_ACTION_SPEC_BYTES])
+{
+    char copy[PE_REPORT_ACTION_SPEC_BYTES];
+    char *save = NULL;
+    char *token;
+    const char *source[PE_REPORT_MAX_ACTIONS];
+    size_t count = 0u;
+    size_t written = 0u;
+    pe_strategy_action_vocabulary_t vocabulary;
+
+    if (!spec || action_count <= 0 || action_count > PE_REPORT_MAX_ACTIONS)
+        return -1;
+    if (spec[0] == '|' || spec[strlen(spec) - 1u] == '|' || strstr(spec, "||"))
+        return -1;
+    snprintf(copy, sizeof(copy), "%s", spec);
+    token = strtok_r(copy, "|", &save);
+    while (token)
+    {
+        if (count >= (size_t)action_count ||
+            strlen(token) >= PE_REPORT_ACTION_NAME_BYTES)
+            return -1;
+        snprintf(names[count], PE_REPORT_ACTION_NAME_BYTES, "%s", token);
+        source[count] = names[count];
+        ++count;
+        token = strtok_r(NULL, "|", &save);
+    }
+    if (count != (size_t)action_count ||
+        pe_strategy_action_vocabulary_canonicalize(source, count,
+                                                    &vocabulary) !=
+            PE_STRATEGY_ACTION_OK)
+        return -1;
+    canonical[0] = '\0';
+    for (size_t i = 0u; i < count; ++i)
+    {
+        size_t length = strlen(vocabulary.descriptors[i]);
+        if (i != 0)
+        {
+            if (written + 1u >= PE_REPORT_ACTION_SPEC_BYTES)
+                return -1;
+            canonical[written++] = '|';
+        }
+        if (length >= PE_REPORT_ACTION_SPEC_BYTES - written)
+            return -1;
+        memcpy(canonical + written, vocabulary.descriptors[i], length);
+        written += length;
+        canonical[written] = '\0';
+    }
+    for (size_t i = 0u; i < count; ++i)
+        out_index[i] = (int)vocabulary.source_to_canonical[i];
     return 0;
 }
 
@@ -110,6 +322,19 @@ static const metadata_row_t *find_metadata(const metadata_row_t *rows,
     for (size_t i = 0u; i < count; ++i)
         if (rows[i].key == key) return &rows[i];
     return NULL;
+}
+
+static int valid_identity_token(const char *text)
+{
+    if (!text || !text[0])
+        return 0;
+    for (; *text; ++text)
+        if (!((*text >= 'a' && *text <= 'z') ||
+              (*text >= 'A' && *text <= 'Z') ||
+              (*text >= '0' && *text <= '9')) &&
+            !strchr("_:-+./", *text))
+            return 0;
+    return 1;
 }
 
 static report_group_t *find_group(report_group_t *groups, size_t *count,
@@ -128,15 +353,34 @@ static void json_string(FILE *out, const char *text)
     for (; *text; ++text)
     {
         if (*text == '"' || *text == '\\') fputc('\\', out);
-        fputc(*text, out);
+        if ((unsigned char)*text < 0x20u)
+            fprintf(out, "\\u%04x", (unsigned char)*text);
+        else
+            fputc(*text, out);
     }
     fputc('"', out);
+}
+
+static void html_string(FILE *out, const char *text)
+{
+    for (; *text; ++text)
+    {
+        switch (*text)
+        {
+        case '&': fputs("&amp;", out); break;
+        case '<': fputs("&lt;", out); break;
+        case '>': fputs("&gt;", out); break;
+        case '"': fputs("&quot;", out); break;
+        case '\'': fputs("&#39;", out); break;
+        default: fputc(*text, out); break;
+        }
+    }
 }
 
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation)
 {
-    fputs("{\"schema\":\"pe-solution-report/v2\",\"aggregation\":", out);
+    fputs("{\"schema\":\"pe-solution-report/v3\",\"aggregation\":", out);
     json_string(out, aggregation);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
@@ -151,12 +395,58 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
             }
         if (i) fputc(',', out);
         fprintf(out, "{\"group\":"); json_string(out, g->name);
-        fprintf(out, ",\"infosets\":%zu,\"weight\":%.12g,\"entropy_bits\":%.12g,\"action_frequency\":[",
-                g->infosets, g->weight, entropy);
+        fprintf(out, ",\"infosets\":%zu,\"strategy_rows_expected\":%zu,"
+                     "\"strategy_rows_available\":%zu,\"weight\":%.12g,"
+                     "\"entropy_bits\":%.12g,\"action_semantics_known\":%s,"
+                     "\"weight_source\":\"%s\",\"missing_strategy_rows\":%zu,"
+                     "\"context_identity_status\":\"%s\","
+                     "\"conditional_action_ev_available\":false,\"context_id\":",
+                g->infosets, g->strategy_rows_expected,
+                g->strategy_rows_available, g->weight, entropy,
+                g->action_semantics_known ? "true" : "false",
+                g->weight_source == 1 ? "unit_fallback_unverified" :
+                    (g->weight_source == 2 ? "monker_hand_class_unit_weight_unverified" :
+                                             "metadata"),
+                g->missing_strategy_rows,
+                g->context_id[0] && g->policy_hash[0] && g->tree_hash[0]
+                    ? "external_id_unverified" : "incomplete");
+        if (g->context_id[0])
+            json_string(out, g->context_id);
+        else
+            fputs("null", out);
+        fputs(",\"policy_hash\":", out);
+        if (g->policy_hash[0]) json_string(out, g->policy_hash);
+        else fputs("null", out);
+        fputs(",\"tree_hash\":", out);
+        if (g->tree_hash[0]) json_string(out, g->tree_hash);
+        else fputs("null", out);
+        fputs(",\"action_descriptors\":", out);
+        if (g->action_semantics_known)
+        {
+            char descriptors[PE_REPORT_ACTION_SPEC_BYTES];
+            char *save = NULL;
+            char *token;
+            snprintf(descriptors, sizeof(descriptors), "%s",
+                     g->action_descriptors);
+            fputc('[', out);
+            token = strtok_r(descriptors, "|", &save);
+            while (token)
+            {
+                if (token != descriptors)
+                    fputc(',', out);
+                json_string(out, token);
+                token = strtok_r(NULL, "|", &save);
+            }
+            fputc(']', out);
+        }
+        else
+            fputs("null", out);
+        fputs(",\"action_frequency\":[", out);
         for (int a = 0; a < g->action_count; ++a)
         {
             if (a) fputc(',', out);
-            fprintf(out, "%.12g", g->weight > 0.0 ? g->actions[a] / g->weight : 0.0);
+            fprintf(out, "%.12g",
+                    g->weight > 0.0 ? g->actions[a] / g->weight : 0.0);
         }
         fputs("]}", out);
     }
@@ -174,15 +464,26 @@ static void write_html(FILE *out, const report_group_t *groups, size_t count,
     fputs(aggregation, out);
     fputs("</code></p><label>Filter <input id=\"filter\" placeholder=\"flop, street, node...\"></label>"
           "<table id=\"report\"><thead><tr><th>Group</th><th>Infosets</th>"
+          "<th>Rows available / expected</th><th>Rows missing</th>"
           "<th>Entropy</th><th>Action frequencies</th></tr></thead><tbody>", out);
     for (size_t i = 0u; i < count; ++i)
     {
         const report_group_t *g = &groups[i];
         double entropy = 0.0;
+        char descriptors[PE_REPORT_ACTION_SPEC_BYTES];
+        char *descriptor_save = NULL;
+        char *descriptor = NULL;
+        if (g->action_semantics_known)
+        {
+            snprintf(descriptors, sizeof(descriptors), "%s",
+                     g->action_descriptors);
+            descriptor = strtok_r(descriptors, "|", &descriptor_save);
+        }
         fprintf(out, "<tr><td>");
-        for (const char *p = g->name; *p; ++p)
-            fputs(*p == '<' ? "&lt;" : (*p == '&' ? "&amp;" : (char[2]){*p, 0}), out);
-        fprintf(out, "</td><td>%zu</td><td>", g->infosets);
+        html_string(out, g->name);
+        fprintf(out, "</td><td>%zu</td><td>%zu / %zu</td><td>%zu</td><td>",
+                g->infosets, g->strategy_rows_available,
+                g->strategy_rows_expected, g->missing_strategy_rows);
         if (g->weight > 0.0)
             for (int a = 0; a < g->action_count; ++a)
             {
@@ -193,8 +494,13 @@ static void write_html(FILE *out, const report_group_t *groups, size_t count,
         for (int a = 0; a < g->action_count; ++a)
         {
             double p = g->weight > 0.0 ? g->actions[a] / g->weight : 0.0;
-            fprintf(out, "<span class=bar style=\"width:%.1fpx\" title=\"action %d %.2f%%\"></span>",
-                    p * 160.0, a, p * 100.0);
+            const char *label = descriptor ? descriptor : "action index";
+            fprintf(out, "<span class=bar style=\"width:%.1fpx\" title=\"%s %.2f%%\"></span>",
+                    p * 160.0,
+                    label,
+                    p * 100.0);
+            if (descriptor)
+                descriptor = strtok_r(NULL, "|", &descriptor_save);
         }
         fputs("</td></tr>", out);
     }
@@ -219,11 +525,16 @@ static const char *street_name(mpf_street_t street)
 
 static const char *find_strategy_entry(const pe_monker_mkr_t *archive)
 {
+    const char *found = NULL;
     if (!archive) return NULL;
     for (size_t i = 0u; i < archive->count; ++i)
         if (strstr(archive->entries[i].name, "storedstrategy") != NULL)
-            return archive->entries[i].name;
-    return NULL;
+        {
+            if (found != NULL)
+                return NULL;
+            found = archive->entries[i].name;
+        }
+    return found;
 }
 
 static int load_monker_groups(const char *tree_path, const char *mkr_path,
@@ -233,66 +544,115 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
     mpf_tree_def_t *tree = NULL;
     pe_monker_mkr_t archive;
     pe_monker_mkr_strategy_t strategy;
-    int32_t *node_of_slot = NULL;
+    pe_monker_classes_t *classes = NULL;
+    pe_monker_strategy_t *view = NULL;
     uint32_t class_count = 0u;
+    size_t rows_expected = 0u;
     const char *selected_entry = entry_name;
     pe_monker_status_t tree_status;
     pe_monker_mkr_status_t mkr_status;
+    int result = -1;
     memset(&archive, 0, sizeof(archive));
     memset(&strategy, 0, sizeof(strategy));
     tree_status = pe_monker_tree_load(tree_path, &tree);
-    if (tree_status != PE_MONKER_OK || !tree) return -1;
+    if (tree_status != PE_MONKER_OK || !tree)
+        return -1;
     mkr_status = pe_monker_mkr_read(mkr_path, &archive);
-    if (mkr_status != PE_MONKER_MKR_OK) { mpf_tree_free(tree); return -1; }
+    if (mkr_status != PE_MONKER_MKR_OK)
+        goto cleanup;
     if (!selected_entry) selected_entry = find_strategy_entry(&archive);
     if (!selected_entry || pe_monker_mkr_read_strategy(
             &archive, selected_entry, &strategy) != PE_MONKER_MKR_OK)
+        goto cleanup;
+    if (pe_monker_classes_create(&classes) != PE_MONKER_OK || !classes ||
+        pe_monker_strategy_open(tree, &strategy, classes, &view) != PE_MONKER_OK ||
+        !view)
+        goto cleanup;
+    class_count = pe_monker_strategy_class_count(view);
+    if (class_count == 0u)
     {
-        pe_monker_mkr_free(&archive); mpf_tree_free(tree); return -1;
+        errno = EINVAL;
+        goto cleanup;
     }
-    node_of_slot = (int32_t *)calloc(strategy.slot_count, sizeof(*node_of_slot));
-    if (!node_of_slot || pe_monker_mkr_bind_strategy(
-            tree, &strategy, node_of_slot, strategy.slot_count) != PE_MONKER_MKR_OK ||
-        pe_monker_mkr_strategy_class_count(tree, &strategy, &class_count) != PE_MONKER_MKR_OK)
+
+    /* Report the frozen Monker policy through the strict adapter. It validates
+     * node/slot coverage and normalizes quantized bytes. All-zero class rows
+     * are counted as missing; the adapter's compatibility uniform fallback is
+     * never included in the observed-policy aggregate. */
+    for (int32_t node_index = 0; node_index < tree->node_count; ++node_index)
     {
-        free(node_of_slot); pe_monker_mkr_strategy_free(&strategy);
-        pe_monker_mkr_free(&archive); mpf_tree_free(tree); return -1;
-    }
-    for (uint32_t slot = 0u; slot < strategy.slot_count; ++slot)
-    {
-        const pe_monker_mkr_slot_t *stored = &strategy.slots[slot];
-        int32_t node_index = node_of_slot[slot];
         mpf_tree_node_t *node;
         report_group_t *group;
         char name[100];
-        if (stored->kind != PE_MONKER_SLOT_BYTES || node_index < 0 ||
-            node_index >= tree->node_count)
-            continue;
+        int name_length;
         node = &tree->nodes[node_index];
-        if (node->action_count <= 0 ||
-            stored->count < class_count * (uint32_t)node->action_count)
+        if (node->action_count <= 0)
             continue;
-        snprintf(name, sizeof(name), "%s/%s", street_name(node->street),
-                 node->id ? node->id : "node");
+        if ((size_t)class_count > PE_REPORT_MAX_STRATEGY_ROWS - rows_expected)
+        {
+            errno = E2BIG;
+            goto cleanup;
+        }
+        rows_expected += (size_t)class_count;
+        name_length = snprintf(name, sizeof(name), "%s/%s",
+                               street_name(node->street),
+                               node->id ? node->id : "node");
+        if (name_length < 0 || (size_t)name_length >= sizeof(name))
+        {
+            errno = EINVAL;
+            goto cleanup;
+        }
         group = find_group(groups, group_count, name);
-        if (!group) continue;
-        group->action_count = node->action_count > group->action_count
-            ? node->action_count : group->action_count;
+        if (!group)
+        {
+            errno = E2BIG;
+            goto cleanup;
+        }
+        if (node->action_count > PE_REPORT_MAX_ACTIONS)
+        {
+            errno = E2BIG;
+            goto cleanup;
+        }
+        group->action_count = node->action_count;
+        group->strategy_rows_expected += (size_t)class_count;
+        group->weight_source = 2;
         for (uint32_t class_index = 0u; class_index < class_count; ++class_index)
         {
+            int cards[4];
+            int specified = 0;
+            uint16_t action_count = 0u;
+            double probs[PE_REPORT_MAX_ACTIONS];
+            if (pe_monker_class_representative(classes, class_index, cards) !=
+                    PE_MONKER_OK ||
+                pe_monker_strategy_probs(view, node_index, cards, probs,
+                                         PE_REPORT_MAX_ACTIONS, &action_count,
+                                         &specified) != PE_MONKER_OK ||
+                action_count != (uint16_t)node->action_count)
+            {
+                errno = EINVAL;
+                goto cleanup;
+            }
+            if (!specified)
+            {
+                group->missing_strategy_rows++;
+                continue;
+            }
             group->infosets++;
+            group->strategy_rows_available++;
             group->weight += 1.0;
             for (int action = 0; action < node->action_count; ++action)
-                group->actions[action] +=
-                    (double)stored->bytes[class_index * (uint32_t)node->action_count +
-                                           (uint32_t)action] / 256.0;
+                group->actions[action] += probs[action];
         }
     }
-    free(node_of_slot);
+
+    result = *group_count > 0u ? 0 : -1;
+cleanup:
+    pe_monker_strategy_close(view);
+    pe_monker_classes_destroy(classes);
     pe_monker_mkr_strategy_free(&strategy);
     pe_monker_mkr_free(&archive);
     mpf_tree_free(tree);
-    return *group_count > 0u ? 0 : -1;
+    return result;
 }
 
 int main(int argc, char **argv)
@@ -368,54 +728,138 @@ int main(int argc, char **argv)
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
-        free(metadata); return 1;
+        free_metadata(metadata, metadata_count); return 1;
     }
     groups = (report_group_t *)calloc(PE_REPORT_MAX_GROUPS, sizeof(*groups));
-    if (!groups) { free(metadata); return 1; }
+    if (!groups) { free_metadata(metadata, metadata_count); return 1; }
     if (monker_tree)
     {
+        errno = 0;
         if (load_monker_groups(monker_tree, monker_mkr, monker_entry,
                                groups, &group_count) != 0)
         {
-            fprintf(stderr, "Unable to decode Monker tree/strategy\n");
+            fprintf(stderr, errno == E2BIG
+                                ? "pe-solution-report: group budget exceeded\n"
+                                : "Unable to decode Monker tree/strategy\n");
             free(groups); return 1;
         }
     }
     else if (pe_sol_open_mmap(solution, &view) != 0)
     {
         fprintf(stderr, "Unable to open solution: %s\n", strerror(errno));
-        free(groups); free(metadata); return 1;
+        free(groups); free_metadata(metadata, metadata_count); return 1;
     }
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
     {
         uint64_t key = 0u;
         double probs[PE_REPORT_MAX_ACTIONS];
         int actions = 0;
+        int action_map[PE_REPORT_MAX_ACTIONS];
+        char action_names[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
+        char canonical_actions[PE_REPORT_ACTION_SPEC_BYTES];
+        int action_semantics_known = 0;
         const metadata_row_t *meta;
-        char name[100];
+        char name[PE_REPORT_GROUP_NAME_BYTES];
+        char legacy_context[32];
+        const char *context_identity;
         report_group_t *group;
         if (pe_sol_mmap_get_strategy(view, i, &key, PE_REPORT_MAX_ACTIONS,
-                                     probs, &actions) != 0) continue;
+                                     probs, &actions) != 0)
+        {
+            fprintf(stderr, "Missing or invalid native strategy row at index %zu\n", i);
+            pe_sol_close_mmap(view);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
         meta = find_metadata(metadata, metadata_count, key);
+        if (meta && meta->action_spec)
+        {
+            if (canonicalize_action_spec(meta->action_spec, actions,
+                                         action_names, action_map,
+                                         canonical_actions) != 0)
+            {
+                fprintf(stderr,
+                        "Ambiguous action metadata for infoset 0x%016" PRIx64
+                        "; expected %d unique canonical descriptors\n",
+                        key, actions);
+                pe_sol_close_mmap(view);
+                free_metadata(metadata, metadata_count);
+                free(groups);
+                return 1;
+            }
+            action_semantics_known = 1;
+        }
         if (meta)
         {
             const char *dimension = meta->board;
+            if (meta->context_id[0])
+                context_identity = meta->context_id;
+            else
+            {
+                snprintf(legacy_context, sizeof(legacy_context),
+                         "key-%016" PRIx64, key);
+                context_identity = legacy_context;
+            }
             if (strcmp(aggregation, "flop") == 0 && meta->flop[0])
                 dimension = meta->flop;
             else if (strcmp(aggregation, "runout") == 0 && meta->runout[0])
                 dimension = meta->runout;
-            snprintf(name, sizeof(name), "%s/%s", meta->street, dimension);
+            if (action_semantics_known)
+                snprintf(name, sizeof(name),
+                         "%s/%s/context=%s/policy=%s/tree=%s/actions=%s",
+                         meta->street, dimension, context_identity,
+                         meta->policy_hash[0] ? meta->policy_hash : "unknown",
+                         meta->tree_hash[0] ? meta->tree_hash : "unknown",
+                         canonical_actions);
+            else
+                snprintf(name, sizeof(name), "%s/%s/key=%016" PRIx64,
+                         meta->street, dimension, key);
         }
-        else snprintf(name, sizeof(name), "unknown/unknown");
+        else
+            snprintf(name, sizeof(name), "unknown/unknown/key=%016" PRIx64,
+                     key);
         group = find_group(groups, &group_count, name);
-        if (!group) continue;
+        if (!group)
+        {
+            fprintf(stderr, "pe-solution-report: group budget exceeded\n");
+            pe_sol_close_mmap(view);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
         group->infosets++;
+        group->strategy_rows_expected++;
+        group->strategy_rows_available++;
         group->weight += meta ? meta->weight : 1.0;
-        if (actions > group->action_count) group->action_count = actions;
-        for (int a = 0; a < actions; ++a) group->actions[a] += probs[a] * (meta ? meta->weight : 1.0);
+        group->weight_source = meta == NULL ? 1 : 0;
+        group->action_semantics_known = action_semantics_known;
+        if (meta)
+        {
+            snprintf(group->context_id, sizeof(group->context_id), "%s",
+                     meta->context_id);
+            snprintf(group->policy_hash, sizeof(group->policy_hash), "%s",
+                     meta->policy_hash);
+            snprintf(group->tree_hash, sizeof(group->tree_hash), "%s",
+                     meta->tree_hash);
+        }
+        if (action_semantics_known)
+        {
+            group->action_count = actions;
+            snprintf(group->action_descriptors,
+                     sizeof(group->action_descriptors), "%s",
+                     canonical_actions);
+        }
+        else if (actions > group->action_count)
+            group->action_count = actions;
+        for (int a = 0; a < actions; ++a)
+        {
+            int target = action_semantics_known ? action_map[a] : a;
+            group->actions[target] += probs[a] * (meta ? meta->weight : 1.0);
+        }
     }
     if (solution) pe_sol_close_mmap(view);
-    free(metadata);
+    free_metadata(metadata, metadata_count);
     if (json_path)
     {
         out = fopen(json_path, "w");

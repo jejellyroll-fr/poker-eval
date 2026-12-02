@@ -852,6 +852,9 @@ add_poker_test(test_adaptive_variance_sampling)
 set_tests_properties(test_adaptive_variance_sampling PROPERTIES LABELS "solver;sampling;lane-b")
 add_poker_test(test_pe_hand_features)
 set_tests_properties(test_pe_hand_features PROPERTIES LABELS "solver;analysis;omaha")
+
+add_poker_test(test_pe_strategy_analysis)
+set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysis;strategy;issue455")
 if(TARGET bench_plo_hand_features)
     # Throughput smoke: small enough for CI, and every call must succeed.
     add_test(NAME bench_plo_hand_features_smoke
@@ -2004,6 +2007,18 @@ if(TARGET test_hand_history_parse)
 endif()
 
 add_poker_test(test_pe_sol_format)
+
+if(TARGET pe-solution-report)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_solution_report_semantic_actions
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_pe_solution_report.py
+                --tool $<TARGET_FILE:pe-solution-report>)
+        set_tests_properties(pe_solution_report_semantic_actions PROPERTIES
+            LABELS "analysis;issue455;solution-report")
+    endif()
+endif()
 if(TARGET test_pe_sol_format)
     set_tests_properties(test_pe_sol_format PROPERTIES LABELS "product;import")
 endif()
