@@ -6,14 +6,15 @@
 #include <poker_eval/equity/sidepots.h>
 #include <stdbool.h>    // For bool
 
-// Only define TRACE and ASSERT if NDEBUG is not defined
+/* Range-equity diagnostic traces are disabled by default. Set
+ * POKER_DEBUG_RANGE to send them to stderr; NDEBUG only controls assertions. */
+
+// Assertions remain coupled to NDEBUG; diagnostic traces are configured
+// independently inside the implementation.
 #ifndef NDEBUG
-#include <stdio.h> // For printf in TRACE
 #include <assert.h> // For assert in ASSERT
-#define TRACE_RE(...) do { printf("RangeEquity: "__VA_ARGS__); } while (0)
 #define ASSERT_RE assert
 #else
-#define TRACE_RE(...)
 #define ASSERT_RE(x) ((void)0)
 #endif
 
@@ -73,6 +74,7 @@ Returns:
   Number of valid (non-conflicting) hand matchups evaluated.
   Returns -1 on critical error (e.g., too many players, memory allocation failure).
   Returns 0 if no valid matchups found (e.g., all ranges conflict, or a range is empty).
+  On -1, aggregated_results is not meaningful.
 */
 int CalculateEquityForRanges(
     enum_game_t game,
