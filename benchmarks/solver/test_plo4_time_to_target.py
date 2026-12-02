@@ -23,11 +23,20 @@ ROLES = {
 }
 VALUES = {
     "cfr": 900.0,
+    "cfr_vector": 890.0,
     "cfr_plus": 800.0,
     "cfr_plus_chance": 700.0,
     "dcfr": 850.0,
     "dcfr_hs15": 780.0,
     "dcfr_hs30": 720.0,
+    "ecfr": 760.0,
+    "lcfr": 750.0,
+    "pcfr_plus": 680.0,
+    "hs_pcfr_plus_15": 660.0,
+    "hs_pcfr_plus_30": 640.0,
+    "pdcfr_plus": 620.0,
+    "wop_cfr": 600.0,
+    "vad_cfr": 580.0,
 }
 
 
@@ -657,6 +666,42 @@ class StallGuardTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def test_registered_presets_are_compared_or_explicitly_unavailable(self) -> None:
+        registered = {
+            "cfr", "cfr-vector", "cfr+", "cfr+-chance", "dcfr", "ecfr",
+            "external-dcfr", "external-ecfr", "external-mccfr",
+            "hs-pcfr+-15", "hs-pcfr+-30", "lcfr", "outcome-mccfr",
+            "pcfr+", "pdcfr+", "vad-cfr", "wop-cfr", "custom",
+        }
+        represented = {entry["algorithm"] for entry in probe.METHODS}
+        represented.update(
+            entry["method"].replace("_", "-")
+            for entry in probe.UNSUPPORTED_METHODS
+            if entry["method"].replace("_", "-") in registered
+        )
+        self.assertEqual(represented, registered)
+
+    def test_new_vector_presets_are_compared_without_aliases(self) -> None:
+        expected = {
+            "cfr_vector": "cfr-vector",
+            "ecfr": "ecfr",
+            "lcfr": "lcfr",
+            "pcfr_plus": "pcfr+",
+            "hs_pcfr_plus_15": "hs-pcfr+-15",
+            "hs_pcfr_plus_30": "hs-pcfr+-30",
+            "pdcfr_plus": "pdcfr+",
+            "wop_cfr": "wop-cfr",
+            "vad_cfr": "vad-cfr",
+        }
+        actual = {
+            entry["method"]: entry["algorithm"]
+            for entry in probe.METHODS
+            if entry["method"] in expected
+        }
+        self.assertEqual(actual, expected)
+        unsupported = {entry["method"] for entry in probe.UNSUPPORTED_METHODS}
+        self.assertNotIn("hs_pcfr_plus", unsupported)
+
     def _main(self, exploitability: dict[str, float],
               extra: list[str] | None = None) -> int:
         def fake_run_once(solver, spot, method, seed, target,
@@ -751,6 +796,7 @@ class MainTests(unittest.TestCase):
             document = json.loads(output.read_text(encoding="utf-8"))
 
         self.assertEqual(document["schema"], probe.SCHEMA)
+        self.assertIn(345, document["related_issues"])
         self.assertEqual(
             [spot["id"] for spot in document["spots"]],
             ["k9_certified", "a7_dry"],
@@ -760,7 +806,11 @@ class MainTests(unittest.TestCase):
         )
         self.assertEqual(
             {entry["method"] for entry in document["methods"]["unsupported"]},
-            {"hs_pcfr_plus", "deep_predictive_cfr", "monker_import"},
+            {
+                "external_mccfr", "outcome_mccfr", "external_dcfr",
+                "external_ecfr", "custom", "ddcfr", "dpcfr_plus",
+                "deep_predictive_cfr", "monker_import",
+            },
         )
         self.assertIn("cpu_model", document["environment"])
         self.assertFalse(document["diagnostics"]["seeds_are_inert"])
