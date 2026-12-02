@@ -754,6 +754,25 @@ static void collect_delta_metrics(plo4_cert_ctx_t *ctx,
                 continue;
             summary->update_count += metrics.update_count;
             summary->rebuild_count += metrics.rebuild_count;
+            if (UINT64_MAX - summary->changed_opponents_total >=
+                metrics.changed_opponents_total)
+                summary->changed_opponents_total +=
+                    metrics.changed_opponents_total;
+            else
+                summary->changed_opponents_total = UINT64_MAX;
+            if (UINT64_MAX - summary->compatible_pairs_total >=
+                metrics.compatible_pairs_total)
+                summary->compatible_pairs_total +=
+                    metrics.compatible_pairs_total;
+            else
+                summary->compatible_pairs_total = UINT64_MAX;
+            if (metrics.resident_bytes <=
+                SIZE_MAX - summary->resident_bytes)
+                summary->resident_bytes += metrics.resident_bytes;
+            else
+                summary->resident_bytes = SIZE_MAX;
+            if (metrics.peak_transient_bytes > summary->peak_transient_bytes)
+                summary->peak_transient_bytes = metrics.peak_transient_bytes;
             if (metrics.max_share_error_bound >
                 summary->max_share_error_bound)
                 summary->max_share_error_bound =
