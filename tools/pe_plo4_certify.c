@@ -17,6 +17,7 @@
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_solver_plan.h>
 
 #include <float.h>
 #include <stdint.h>
@@ -46,7 +47,10 @@ typedef struct
     int weighted;
     int mixed_strategy;
     int delta_sweep;
+    int solve;
+    int solve_delta_sweep;
     int probe_metrics;
+    pe_algorithm_preset_t preset;
 } options_t;
 
 static void fail(const char *message)
@@ -314,12 +318,15 @@ static void usage(const char *program)
             "  --strategy MODE      uniform or mixed (default uniform)\n"
             "  --delta-sweep        use the non-certified incremental reach path\n"
             "  --probe-metrics      include runtime fields for issue probes\n"
+            "  --solve              run the configured CFR solver instead of BR\n"
+            "  --solve-delta-sweep  solve with incremental terminal updates\n"
+            "  --preset NAME        cfr_plus, dcfr, or hs_pcfr_plus_30\n"
             "  --weighted           give the generated range a deterministic\n"
             "                       weight pattern instead of uniform weight\n"
             "  --help\n"
             "\n"
-            "Prints pe-plo4-certification/v1 JSON, or the explicitly "
-            "non-certified delta schema when --delta-sweep is selected.\n"
+            "Prints pe-plo4-certification/v1 JSON, or a solver-trace schema "
+            "for --solve / --solve-delta-sweep.\n"
             "Schema reference: docs/cfr/guides/plo4_river_certification.md\n",
             program);
 }
@@ -348,6 +355,54 @@ static uint64_t peak_rss_bytes(void)
 #endif
 }
 
+static int supported_preset(pe_algorithm_preset_t preset)
+{
+    return preset == PE_PRESET_CFR_PLUS || preset == PE_PRESET_DCFR ||
+           preset == PE_PRESET_HS_PCFR_PLUS_30;
+}
+
+static void print_delta_sweep_json(
+    const pe_plo4_cert_delta_metrics_t metrics[2], uint32_t combo_count)
+{
+    uint8_t player;
+
+    printf("  \"delta_sweep\": [\n");
+    for (player = 0u; player < 2u; ++player)
+    {
+        const pe_plo4_cert_delta_metrics_t *entry = &metrics[player];
+        double mean_changed_fraction =
+            combo_count > 0u && entry->update_count > 0u
+                ? (double)entry->changed_opponents_total /
+                      ((double)combo_count * (double)entry->update_count)
+                : 0.0;
+
+        printf("    {\"player\": %u, \"updates\": %llu, "
+               "\"rebuilds\": %llu, \"changed_opponents_total\": %llu, "
+               "\"mean_changed_fraction\": %.17g, "
+               "\"compatible_pairs_total\": %llu, "
+               "\"changed_opponents_last_update\": %llu, "
+               "\"compatible_pairs_last_update\": %llu, "
+               "\"incremental_fraction_threshold\": %.17g, "
+               "\"resident_bytes\": %llu, "
+               "\"peak_transient_bytes\": %llu, "
+               "\"max_share_error_bound\": %.17g, "
+               "\"max_mass_error_bound\": %.17g}%s\n",
+               (unsigned)player, (unsigned long long)entry->update_count,
+               (unsigned long long)entry->rebuild_count,
+               (unsigned long long)entry->changed_opponents_total,
+               mean_changed_fraction,
+               (unsigned long long)entry->compatible_pairs_total,
+               (unsigned long long)entry->changed_opponents_last_update,
+               (unsigned long long)entry->compatible_pairs_last_update,
+               entry->incremental_fraction_threshold,
+               (unsigned long long)entry->resident_bytes,
+               (unsigned long long)entry->peak_transient_bytes,
+               entry->max_share_error_bound, entry->max_mass_error_bound,
+               player == 0u ? "," : "");
+    }
+    printf("  ],\n");
+}
+
 int main(int argc, char **argv)
 {
     options_t options;
@@ -355,7 +410,10 @@ int main(int argc, char **argv)
     pe_omaha_range_t ranges[2];
     pe_plo4_cert_spec_t spec;
     pe_plo4_cert_result_t result;
+    pe_plo4_cert_solve_result_t solve_result;
+    pe_plo4_cert_delta_solve_result_t delta_solve_result;
     pe_best_response_vector_config_t config;
+    pe_solver_config_t solver_config;
     pe_solver_status_t status;
     mask_t board = MASK_EMPTY;
     size_t index;
@@ -375,6 +433,7 @@ int main(int argc, char **argv)
     options.big_blind = 2.0;
     options.combos = PE_CERTIFY_DEFAULT_COMBOS;
     options.max_iterations = PE_CERTIFY_DEFAULT_ITERATIONS;
+    options.preset = PE_PRESET_CFR_PLUS;
 
     for (arg = 1; arg < argc; ++arg)
     {
@@ -399,6 +458,17 @@ int main(int argc, char **argv)
         if (strcmp(name, "--probe-metrics") == 0)
         {
             options.probe_metrics = 1;
+            continue;
+        }
+        if (strcmp(name, "--solve") == 0)
+        {
+            options.solve = 1;
+            continue;
+        }
+        if (strcmp(name, "--solve-delta-sweep") == 0)
+        {
+            options.solve = 1;
+            options.solve_delta_sweep = 1;
             continue;
         }
         if (!value)
@@ -450,6 +520,12 @@ int main(int argc, char **argv)
             else if (strcmp(value, "mixed") == 0)
                 options.mixed_strategy = 1;
             else
+                return usage_error(argv[0]);
+        }
+        else if (strcmp(name, "--preset") == 0)
+        {
+            options.preset = pe_preset_from_name(value);
+            if (!supported_preset(options.preset))
                 return usage_error(argv[0]);
         }
         else
@@ -511,6 +587,84 @@ int main(int argc, char **argv)
     spec.big_blind = options.big_blind;
     spec.strategy = cert_strategy;
     spec.strategy_user = &options.mixed_strategy;
+
+    if (options.solve)
+    {
+        const pe_plo4_cert_solve_result_t *measured;
+        const pe_plo4_cert_delta_metrics_t *delta_metrics = NULL;
+        int delta_used = 0;
+
+        solver_config = pe_solver_config_default();
+        solver_config.algorithm.preset = options.preset;
+        solver_config.max_iterations = options.max_iterations;
+        solver_config.execution.big_blind = spec.big_blind;
+        solver_config.br_mode = PE_BR_EXACT;
+        solver_config.exploitability_interval = options.max_iterations;
+        if (options.solve_delta_sweep)
+        {
+            status = pe_plo4_cert_solve_with_delta_sweep(
+                &spec, &solver_config, &delta_solve_result);
+            measured = &delta_solve_result.solve;
+            delta_used = delta_solve_result.delta_sweep_used;
+            delta_metrics = delta_solve_result.delta_sweep;
+        }
+        else
+        {
+            status = pe_plo4_cert_solve(&spec, &solver_config,
+                                        &solve_result);
+            measured = &solve_result;
+        }
+        if (status != PE_SOLVER_OK)
+        {
+            fprintf(stderr, "pe-plo4-certify: CFR solve failed with status %d\n",
+                    (int)status);
+            goto cleanup;
+        }
+
+        board_text(board, board_buffer);
+        peak_rss = options.probe_metrics ? peak_rss_bytes() : 0u;
+        printf("{\n");
+        printf("  \"schema\": \"pe-plo4-certification-cfr%s/v1\",\n",
+               options.solve_delta_sweep ? "-delta" : "");
+        printf("  \"issue\": 354,\n");
+        printf("  \"reach_trace_source\": \"configured CFR solver terminal opponent reaches\",\n");
+        printf("  \"algorithm_preset\": \"%s\",\n",
+               pe_preset_name(options.preset));
+        printf("  \"board\": \"%s\",\n", board_buffer);
+        printf("  \"combos_per_range\": %zu,\n", options.combos);
+        printf("  \"iterations\": %llu,\n",
+               (unsigned long long)measured->iterations);
+        printf("  \"complete\": %s,\n",
+               measured->complete ? "true" : "false");
+        printf("  \"target_reached\": %s,\n",
+               measured->target_reached ? "true" : "false");
+        printf("  \"exploitability_mbb_per_game\": %.17g,\n",
+               measured->exploitability_mbb_per_game);
+        printf("  \"terminal_value_batches\": %llu,\n",
+               (unsigned long long)measured->terminal_value_batches);
+        printf("  \"terminal_showdown_batches\": %llu,\n",
+               (unsigned long long)measured->terminal_showdown_batches);
+        if (options.probe_metrics)
+        {
+            if (peak_rss != 0u)
+                printf("  \"peak_rss_bytes\": %llu,\n",
+                       (unsigned long long)peak_rss);
+            else
+                printf("  \"peak_rss_bytes\": null,\n");
+        }
+        printf("  \"delta_sweep_used\": %s,\n",
+               delta_used ? "true" : "false");
+        if (delta_used)
+            print_delta_sweep_json(delta_metrics,
+                                   (uint32_t)measured->combo_count);
+        printf("  \"solver_path\": \"%s\",\n",
+               delta_used ? "delta_sweep_experimental" : "exact_sweep");
+        printf("  \"exploitability_measurement\": \"exact_post_solve_best_response\",\n");
+        printf("  \"certification\": \"not_claimed\"\n");
+        printf("}\n");
+        exit_code = 0;
+        goto cleanup;
+    }
 
     config = pe_best_response_vector_config_default();
     config.max_iterations = options.max_iterations;

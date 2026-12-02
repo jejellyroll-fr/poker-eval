@@ -234,6 +234,17 @@ typedef struct
     uint64_t terminal_showdown_batches;
 } pe_plo4_cert_solve_result_t;
 
+/* Result of an explicitly experimental PLO4 river solve that updates the
+ * showdown operator from reaches produced by the configured CFR solver.
+ * Kept separate from pe_plo4_cert_solve_result_t so the established solve
+ * result layout stays ABI-stable. */
+typedef struct
+{
+    pe_plo4_cert_solve_result_t solve;
+    int delta_sweep_used;
+    pe_plo4_cert_delta_metrics_t delta_sweep[2];
+} pe_plo4_cert_delta_solve_result_t;
+
 /* One exact measurement taken during a solve, before the range scaling the
  * public result applies. `metrics` is the solver's raw vector-lane reading;
  * an observer that wants chips per hand must apply the same
@@ -270,6 +281,18 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
     pe_plo4_cert_solve_result_t *out_result);
+
+/* Experimental river-only solve. During CFR traversal, the showdown adapter
+ * incrementally updates from the actual opponent reaches supplied by the
+ * solver. Delta statistics exclude the separate exact best-response
+ * measurement of the completed average policy. This entry point requires a
+ * positive fixed iteration budget and rejects target-based stopping. Results
+ * are not certified; compare against pe_plo4_cert_solve() on the same ranges
+ * and configuration before using this path. */
+pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    pe_plo4_cert_delta_solve_result_t *out_result);
 
 /*
  * Measure the fixed strategy against both best responses.
