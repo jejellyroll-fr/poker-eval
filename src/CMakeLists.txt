@@ -260,10 +260,14 @@ endforeach()
 # memsets the whole game struct in the caller's allocation, so an application
 # built against the smaller layout would have its buffer overrun.  The solver
 # ABI bumps once more: SOVERSION 9.
+# Issue #354: pe_showdown_delta_metrics_t and
+# pe_plo4_cert_delta_metrics_t grew cumulative update and memory fields. The
+# snapshot APIs write these complete public structs, so callers built against
+# the prior layouts must not load this library.
 if(BUILD_SHARED_LIBS)
     set_target_properties(poker_solver PROPERTIES
-        VERSION 9.0.0
-        SOVERSION 9)
+        VERSION 10.0.0
+        SOVERSION 10)
 
     # Issue #236: mpf_config_t and mpf_tree_range_profile_t gained public
     # complete-range fields.  Keep old applications from passing their

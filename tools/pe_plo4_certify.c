@@ -24,6 +24,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if !defined(_WIN32)
+#include <sys/resource.h>
+#endif
+
 #define PE_CERTIFY_DEFAULT_COMBOS 64u
 /* C(47, 4): every legal four-card hand on a five-card river board. */
 #define PE_CERTIFY_MAX_COMBOS 178365u
@@ -41,6 +45,7 @@ typedef struct
     uint32_t max_iterations;
     int weighted;
     int mixed_strategy;
+    int delta_sweep;
 } options_t;
 
 static void fail(const char *message)
@@ -306,11 +311,13 @@ static void usage(const char *program)
             "  --combos N           combos per range up to 178365 (default 64)\n"
             "  --max-iterations N   BR convergence budget (default 64)\n"
             "  --strategy MODE      uniform or mixed (default uniform)\n"
+            "  --delta-sweep        use the non-certified incremental reach path\n"
             "  --weighted           give the generated range a deterministic\n"
             "                       weight pattern instead of uniform weight\n"
             "  --help\n"
             "\n"
-            "Prints a pe-plo4-certification/v1 JSON document on stdout.\n"
+            "Prints pe-plo4-certification/v1 JSON, or the explicitly "
+            "non-certified delta schema when --delta-sweep is selected.\n"
             "Schema reference: docs/cfr/guides/plo4_river_certification.md\n",
             program);
 }
@@ -319,6 +326,24 @@ static int usage_error(const char *program)
 {
     usage(program);
     return 2;
+}
+
+/* Peak resident set in bytes, or zero when the platform does not expose it. */
+static uint64_t peak_rss_bytes(void)
+{
+#if defined(_WIN32)
+    return 0u;
+#else
+    struct rusage usage;
+
+    if (getrusage(RUSAGE_SELF, &usage) != 0)
+        return 0u;
+#if defined(__APPLE__)
+    return (uint64_t)usage.ru_maxrss;
+#else
+    return (uint64_t)usage.ru_maxrss * 1024u;
+#endif
+#endif
 }
 
 int main(int argc, char **argv)
@@ -335,6 +360,7 @@ int main(int argc, char **argv)
     int arg;
     int exit_code = 1;
     char board_buffer[16];
+    uint64_t peak_rss = 0u;
 
     memset(&options, 0, sizeof(options));
     options.board_text = "Ks9d4c2hTs";
@@ -361,6 +387,11 @@ int main(int argc, char **argv)
         if (strcmp(name, "--weighted") == 0)
         {
             options.weighted = 1;
+            continue;
+        }
+        if (strcmp(name, "--delta-sweep") == 0)
+        {
+            options.delta_sweep = 1;
             continue;
         }
         if (!value)
@@ -476,7 +507,10 @@ int main(int argc, char **argv)
 
     config = pe_best_response_vector_config_default();
     config.max_iterations = options.max_iterations;
-    status = pe_plo4_cert_evaluate(&spec, &config, &result);
+    status = options.delta_sweep
+                 ? pe_plo4_cert_evaluate_with_delta_sweep(
+                       &spec, &config, &result)
+                 : pe_plo4_cert_evaluate(&spec, &config, &result);
     if (status != PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-certify: evaluation failed with status %d\n",
@@ -485,10 +519,19 @@ int main(int argc, char **argv)
     }
 
     board_text(board, board_buffer);
+    peak_rss = peak_rss_bytes();
     printf("{\n");
-    printf("  \"schema\": \"pe-plo4-certification/v1\",\n");
+    printf("  \"schema\": \"%s\",\n",
+           options.delta_sweep ? "pe-plo4-certification-delta/v1"
+                               : "pe-plo4-certification/v1");
     printf("  \"generated_by\": \"pe-plo4-certify\",\n");
     printf("  \"issue\": 283,\n");
+    if (options.delta_sweep)
+    {
+        printf("  \"related_issues\": [354],\n");
+        printf("  \"reach_trace_source\": \"best-response fixed-point "
+               "opponent reaches; not a CFR+ / DCFR / HS30 solve\",\n");
+    }
     printf("  \"board\": \"%s\",\n", board_buffer);
     printf("  \"game_scope\": \"%s\",\n", result.game_scope);
     printf("  \"mode\": \"%s\",\n", result.mode);
@@ -498,6 +541,11 @@ int main(int argc, char **argv)
     printf("  \"reason\": \"%s\",\n",
            pe_plo4_cert_reason_name(result.reason));
     printf("  \"converged\": %s,\n", result.converged ? "true" : "false");
+    if (peak_rss != 0u)
+        printf("  \"peak_rss_bytes\": %llu,\n",
+               (unsigned long long)peak_rss);
+    else
+        printf("  \"peak_rss_bytes\": null,\n");
     printf("  \"sampled\": false,\n");
     printf("  \"showdown_path\": \"%s\",\n",
            path_name(result.showdown_path));
@@ -511,6 +559,52 @@ int main(int argc, char **argv)
            result.joint_mass);
     printf("  \"br_iterations\": [%u, %u],\n",
            result.br_iterations[0], result.br_iterations[1]);
+    printf("  \"delta_sweep_used\": %s,\n",
+           result.delta_sweep_used ? "true" : "false");
+    if (result.delta_sweep_used)
+    {
+        uint8_t player;
+
+        printf("  \"delta_sweep\": [\n");
+        for (player = 0u; player < 2u; ++player)
+        {
+            const pe_plo4_cert_delta_metrics_t *metrics =
+                &result.delta_sweep[player];
+            double mean_changed_fraction =
+                result.combo_count > 0u && metrics->update_count > 0u
+                    ? (double)metrics->changed_opponents_total /
+                          ((double)result.combo_count *
+                           (double)metrics->update_count)
+                    : 0.0;
+
+            printf("    {\"player\": %u, \"updates\": %llu, "
+                   "\"rebuilds\": %llu, \"changed_opponents_total\": %llu, "
+                   "\"mean_changed_fraction\": %.17g, "
+                   "\"compatible_pairs_total\": %llu, "
+                   "\"changed_opponents_last_update\": %llu, "
+                   "\"compatible_pairs_last_update\": %llu, "
+                   "\"incremental_fraction_threshold\": %.17g, "
+                   "\"resident_bytes\": %llu, "
+                   "\"peak_transient_bytes\": %llu, "
+                   "\"max_share_error_bound\": %.17g, "
+                   "\"max_mass_error_bound\": %.17g}%s\n",
+                   (unsigned)player,
+                   (unsigned long long)metrics->update_count,
+                   (unsigned long long)metrics->rebuild_count,
+                   (unsigned long long)metrics->changed_opponents_total,
+                   mean_changed_fraction,
+                   (unsigned long long)metrics->compatible_pairs_total,
+                   (unsigned long long)metrics->changed_opponents_last_update,
+                   (unsigned long long)metrics->compatible_pairs_last_update,
+                   metrics->incremental_fraction_threshold,
+                   (unsigned long long)metrics->resident_bytes,
+                   (unsigned long long)metrics->peak_transient_bytes,
+                   metrics->max_share_error_bound,
+                   metrics->max_mass_error_bound,
+                   player + 1u < 2u ? "," : "");
+        }
+        printf("  ],\n");
+    }
     print_value("policy_value", result.policy_value, result.big_blind);
     print_value("br_value", result.br_value, result.big_blind);
     print_value("br_gap", result.br_gap, result.big_blind);

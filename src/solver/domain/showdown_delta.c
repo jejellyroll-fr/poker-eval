@@ -52,6 +52,11 @@ static double roundoff_bound(double left, double right)
     return nextafter(bound, INFINITY);
 }
 
+static uint64_t saturating_add_u64(uint64_t left, uint64_t right)
+{
+    return UINT64_MAX - left < right ? UINT64_MAX : left + right;
+}
+
 static int add_array_bytes(size_t *total, size_t count, size_t element_size)
 {
     size_t bytes;
@@ -484,6 +489,10 @@ pe_solver_status_t pe_showdown_delta_update(
             state->opponent_reach[index] = new_opponent_reach[index];
     }
     ++state->metrics.update_count;
+    state->metrics.changed_opponents_total = saturating_add_u64(
+        state->metrics.changed_opponents_total, (uint64_t)total_changed_count);
+    state->metrics.compatible_pairs_total = saturating_add_u64(
+        state->metrics.compatible_pairs_total, compatible_pairs);
     state->metrics.changed_opponents_last_update = total_changed_count;
     state->metrics.compatible_pairs_last_update = compatible_pairs;
     state->metrics.rebuilt_last_update = rebuild;

@@ -29,6 +29,8 @@ typedef struct
 {
     uint64_t update_count;
     uint64_t rebuild_count;
+    uint64_t changed_opponents_total;
+    uint64_t compatible_pairs_total;
     uint64_t changed_opponents_last_update;
     uint64_t compatible_pairs_last_update;
     int rebuilt_last_update;

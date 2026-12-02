@@ -103,10 +103,14 @@ typedef struct
 {
     uint64_t update_count;
     uint64_t rebuild_count;
+    uint64_t changed_opponents_total;
+    uint64_t compatible_pairs_total;
     uint64_t changed_opponents_last_update;
     uint64_t compatible_pairs_last_update;
     double changed_fraction_last_update;
     double incremental_fraction_threshold;
+    size_t resident_bytes;
+    size_t peak_transient_bytes;
     double max_share_error_bound;
     double max_mass_error_bound;
 } pe_plo4_cert_delta_metrics_t;

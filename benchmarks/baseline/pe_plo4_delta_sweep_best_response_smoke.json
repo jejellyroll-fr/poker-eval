@@ -1,0 +1,1780 @@
+{
+  "cases": [
+    {
+      "combos_per_range": 512,
+      "delta_sweep": {
+        "converged": [
+          true,
+          true,
+          true
+        ],
+        "exploitability_mbb_per_game": {
+          "max": 6757.866283801521,
+          "median": 6757.866283801521,
+          "min": 6757.866283801521
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 5632,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 5.130000000000198e-07,
+              "max_share_error_bound": 0.0010983830000000426,
+              "mean_changed_fraction": 0.44,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 13,
+              "resident_bytes": 74176,
+              "updates": 25
+            },
+            {
+              "changed_opponents_last_update": 512,
+              "changed_opponents_total": 5120,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.5735000000000996e-07,
+              "max_share_error_bound": 0.0005500137500000215,
+              "mean_changed_fraction": 0.4,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 74176,
+              "updates": 25
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 5632,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 5.130000000000198e-07,
+              "max_share_error_bound": 0.0010983830000000426,
+              "mean_changed_fraction": 0.44,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 13,
+              "resident_bytes": 74176,
+              "updates": 25
+            },
+            {
+              "changed_opponents_last_update": 512,
+              "changed_opponents_total": 5120,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.5735000000000996e-07,
+              "max_share_error_bound": 0.0005500137500000215,
+              "mean_changed_fraction": 0.4,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 74176,
+              "updates": 25
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 5632,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 5.130000000000198e-07,
+              "max_share_error_bound": 0.0010983830000000426,
+              "mean_changed_fraction": 0.44,
+              "peak_transient_bytes": 577536,
+              "player": 0,
+              "rebuilds": 13,
+              "resident_bytes": 74176,
+              "updates": 25
+            },
+            {
+              "changed_opponents_last_update": 512,
+              "changed_opponents_total": 5120,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.046875,
+              "max_mass_error_bound": 2.5735000000000996e-07,
+              "max_share_error_bound": 0.0005500137500000215,
+              "mean_changed_fraction": 0.4,
+              "peak_transient_bytes": 577536,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 74176,
+              "updates": 25
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          7438336,
+          7438336,
+          7438336
+        ],
+        "quality_delta_mbb_per_game": 0.0,
+        "runs": [
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 5632,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 5.130000000000198e-07,
+                "max_share_error_bound": 0.0010983830000000426,
+                "mean_changed_fraction": 0.44,
+                "peak_transient_bytes": 577536,
+                "player": 0,
+                "rebuilds": 13,
+                "resident_bytes": 74176,
+                "updates": 25
+              },
+              {
+                "changed_opponents_last_update": 512,
+                "changed_opponents_total": 5120,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 2.5735000000000996e-07,
+                "max_share_error_bound": 0.0005500137500000215,
+                "mean_changed_fraction": 0.4,
+                "peak_transient_bytes": 577536,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 74176,
+                "updates": 25
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7438336,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 5632,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 5.130000000000198e-07,
+                "max_share_error_bound": 0.0010983830000000426,
+                "mean_changed_fraction": 0.44,
+                "peak_transient_bytes": 577536,
+                "player": 0,
+                "rebuilds": 13,
+                "resident_bytes": 74176,
+                "updates": 25
+              },
+              {
+                "changed_opponents_last_update": 512,
+                "changed_opponents_total": 5120,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 2.5735000000000996e-07,
+                "max_share_error_bound": 0.0005500137500000215,
+                "mean_changed_fraction": 0.4,
+                "peak_transient_bytes": 577536,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 74176,
+                "updates": 25
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7438336,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 5632,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 5.130000000000198e-07,
+                "max_share_error_bound": 0.0010983830000000426,
+                "mean_changed_fraction": 0.44,
+                "peak_transient_bytes": 577536,
+                "player": 0,
+                "rebuilds": 13,
+                "resident_bytes": 74176,
+                "updates": 25
+              },
+              {
+                "changed_opponents_last_update": 512,
+                "changed_opponents_total": 5120,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.046875,
+                "max_mass_error_bound": 2.5735000000000996e-07,
+                "max_share_error_bound": 0.0005500137500000215,
+                "mean_changed_fraction": 0.4,
+                "peak_transient_bytes": 577536,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 74176,
+                "updates": 25
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7438336,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.027054957812651992,
+          "median": 0.026845833053812385,
+          "min": 0.02568483306095004
+        }
+      },
+      "median_speedup": 1.2582973969006168,
+      "reference": {
+        "converged": [
+          true,
+          true,
+          true
+        ],
+        "exploitability_mbb_per_game": {
+          "max": 6757.866283801521,
+          "median": 6757.866283801521,
+          "min": 6757.866283801521
+        },
+        "peak_rss_bytes": [
+          7274496,
+          7274496,
+          7290880
+        ],
+        "runs": [
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7274496,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7274496,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.934281819781792,
+                7.581450747821249
+              ],
+              "chips": [
+                11.868563639563584,
+                15.162901495642497
+              ],
+              "mbb_per_game": [
+                5934.281819781792,
+                7581.450747821249
+              ]
+            },
+            "br_iterations": [
+              3,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.7032061140009045,
+                5.8125264536021275
+              ],
+              "chips": [
+                15.406412228001809,
+                11.625052907204255
+              ],
+              "mbb_per_game": [
+                7703.206114000905,
+                5812.526453602128
+              ]
+            },
+            "combos": {
+              "declared": [
+                512,
+                512
+              ],
+              "joint_mass": 181098,
+              "live": [
+                512,
+                512
+              ],
+              "width": 512
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.757866283801521,
+              "chips": 13.515732567603042,
+              "mbb_per_game": 6757.866283801521,
+              "percent_of_reference_pot": 21.453543758100064
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.515732567603042,
+              "chips": 27.031465135206084,
+              "mbb_per_game": 13515.732567603041
+            },
+            "peak_rss_bytes": 7290880,
+            "policy_value": {
+              "bb": [
+                1.7689242942191123,
+                -1.7689242942191212
+              ],
+              "chips": [
+                3.5378485884382247,
+                -3.5378485884382425
+              ],
+              "mbb_per_game": [
+                1768.9242942191124,
+                -1768.9242942191213
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.03436629194766283,
+          "median": 0.03378004184924066,
+          "min": 0.03351775021292269
+        }
+      },
+      "repeats": 3
+    },
+    {
+      "combos_per_range": 2000,
+      "delta_sweep": {
+        "converged": [
+          true,
+          true,
+          true
+        ],
+        "exploitability_mbb_per_game": {
+          "max": 6739.692454998538,
+          "median": 6739.692454998538,
+          "min": 6739.692454998538
+        },
+        "operators": [
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 18000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 2.0010000000003007e-06,
+              "max_share_error_bound": 0.004290143000000648,
+              "mean_changed_fraction": 0.42857142857142855,
+              "peak_transient_bytes": 2305152,
+              "player": 0,
+              "rebuilds": 11,
+              "resident_bytes": 288448,
+              "updates": 21
+            },
+            {
+              "changed_opponents_last_update": 2000,
+              "changed_opponents_total": 20000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 1.0010000000001506e-06,
+              "max_share_error_bound": 0.0021451430000003235,
+              "mean_changed_fraction": 0.47619047619047616,
+              "peak_transient_bytes": 2305152,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 288448,
+              "updates": 21
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 18000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 2.0010000000003007e-06,
+              "max_share_error_bound": 0.004290143000000648,
+              "mean_changed_fraction": 0.42857142857142855,
+              "peak_transient_bytes": 2305152,
+              "player": 0,
+              "rebuilds": 11,
+              "resident_bytes": 288448,
+              "updates": 21
+            },
+            {
+              "changed_opponents_last_update": 2000,
+              "changed_opponents_total": 20000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 1.0010000000001506e-06,
+              "max_share_error_bound": 0.0021451430000003235,
+              "mean_changed_fraction": 0.47619047619047616,
+              "peak_transient_bytes": 2305152,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 288448,
+              "updates": 21
+            }
+          ],
+          [
+            {
+              "changed_opponents_last_update": 0,
+              "changed_opponents_total": 18000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 2.0010000000003007e-06,
+              "max_share_error_bound": 0.004290143000000648,
+              "mean_changed_fraction": 0.42857142857142855,
+              "peak_transient_bytes": 2305152,
+              "player": 0,
+              "rebuilds": 11,
+              "resident_bytes": 288448,
+              "updates": 21
+            },
+            {
+              "changed_opponents_last_update": 2000,
+              "changed_opponents_total": 20000,
+              "compatible_pairs_last_update": 0,
+              "compatible_pairs_total": 0,
+              "incremental_fraction_threshold": 0.012982892142331042,
+              "max_mass_error_bound": 1.0010000000001506e-06,
+              "max_share_error_bound": 0.0021451430000003235,
+              "mean_changed_fraction": 0.47619047619047616,
+              "peak_transient_bytes": 2305152,
+              "player": 1,
+              "rebuilds": 12,
+              "resident_bytes": 288448,
+              "updates": 21
+            }
+          ]
+        ],
+        "peak_rss_bytes": [
+          9273344,
+          9273344,
+          9240576
+        ],
+        "quality_delta_mbb_per_game": 0.0,
+        "runs": [
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 18000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 2.0010000000003007e-06,
+                "max_share_error_bound": 0.004290143000000648,
+                "mean_changed_fraction": 0.42857142857142855,
+                "peak_transient_bytes": 2305152,
+                "player": 0,
+                "rebuilds": 11,
+                "resident_bytes": 288448,
+                "updates": 21
+              },
+              {
+                "changed_opponents_last_update": 2000,
+                "changed_opponents_total": 20000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 1.0010000000001506e-06,
+                "max_share_error_bound": 0.0021451430000003235,
+                "mean_changed_fraction": 0.47619047619047616,
+                "peak_transient_bytes": 2305152,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 288448,
+                "updates": 21
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 9273344,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 18000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 2.0010000000003007e-06,
+                "max_share_error_bound": 0.004290143000000648,
+                "mean_changed_fraction": 0.42857142857142855,
+                "peak_transient_bytes": 2305152,
+                "player": 0,
+                "rebuilds": 11,
+                "resident_bytes": 288448,
+                "updates": 21
+              },
+              {
+                "changed_opponents_last_update": 2000,
+                "changed_opponents_total": 20000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 1.0010000000001506e-06,
+                "max_share_error_bound": 0.0021451430000003235,
+                "mean_changed_fraction": 0.47619047619047616,
+                "peak_transient_bytes": 2305152,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 288448,
+                "updates": 21
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 9273344,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep": [
+              {
+                "changed_opponents_last_update": 0,
+                "changed_opponents_total": 18000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 2.0010000000003007e-06,
+                "max_share_error_bound": 0.004290143000000648,
+                "mean_changed_fraction": 0.42857142857142855,
+                "peak_transient_bytes": 2305152,
+                "player": 0,
+                "rebuilds": 11,
+                "resident_bytes": 288448,
+                "updates": 21
+              },
+              {
+                "changed_opponents_last_update": 2000,
+                "changed_opponents_total": 20000,
+                "compatible_pairs_last_update": 0,
+                "compatible_pairs_total": 0,
+                "incremental_fraction_threshold": 0.012982892142331042,
+                "max_mass_error_bound": 1.0010000000001506e-06,
+                "max_share_error_bound": 0.0021451430000003235,
+                "mean_changed_fraction": 0.47619047619047616,
+                "peak_transient_bytes": 2305152,
+                "player": 1,
+                "rebuilds": 12,
+                "resident_bytes": 288448,
+                "updates": 21
+              }
+            ],
+            "delta_sweep_used": true,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "none",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "not_certified",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 9240576,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reach_trace_source": "best-response fixed-point opponent reaches; not a CFR+ / DCFR / HS30 solve",
+            "reason": "delta_approximation",
+            "related_issues": [
+              354
+            ],
+            "sampled": false,
+            "schema": "pe-plo4-certification-delta/v1",
+            "showdown_path": "plo4",
+            "verdict": "not_certified"
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.08246129215694964,
+          "median": 0.08226929185912013,
+          "min": 0.08224687492474914
+        }
+      },
+      "median_speedup": 1.3094309606879946,
+      "reference": {
+        "converged": [
+          true,
+          true,
+          true
+        ],
+        "exploitability_mbb_per_game": {
+          "max": 6739.692454998538,
+          "median": 6739.692454998538,
+          "min": 6739.692454998538
+        },
+        "peak_rss_bytes": [
+          8568832,
+          8568832,
+          8536064
+        ],
+        "runs": [
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 8568832,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 8568832,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          },
+          {
+            "big_blind": 2,
+            "board": "2h4c9dTsKs",
+            "br_gap": {
+              "bb": [
+                5.948650473346402,
+                7.5307344366506745
+              ],
+              "chips": [
+                11.897300946692804,
+                15.061468873301349
+              ],
+              "mbb_per_game": [
+                5948.650473346402,
+                7530.734436650675
+              ]
+            },
+            "br_iterations": [
+              2,
+              2
+            ],
+            "br_value": {
+              "bb": [
+                7.760604133033318,
+                5.718780776963781
+              ],
+              "chips": [
+                15.521208266066637,
+                11.437561553927562
+              ],
+              "mbb_per_game": [
+                7760.604133033318,
+                5718.780776963781
+              ]
+            },
+            "combos": {
+              "declared": [
+                2000,
+                2000
+              ],
+              "joint_mass": 2768830,
+              "live": [
+                2000,
+                2000
+              ],
+              "width": 2000
+            },
+            "converged": true,
+            "delta_sweep_used": false,
+            "exploitability": {
+              "bb": 6.739692454998538,
+              "chips": 13.479384909997076,
+              "mbb_per_game": 6739.692454998538,
+              "percent_of_reference_pot": 21.395849063487425
+            },
+            "game_scope": "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges",
+            "generated_by": "pe-plo4-certify",
+            "guarantee": "nash",
+            "input": {
+              "bet_size": 40,
+              "invested": [
+                31.5,
+                31.5
+              ],
+              "max_iterations": 24,
+              "pot": 63,
+              "stacks": [
+                40,
+                40
+              ],
+              "strategy": "mixed",
+              "weighted": false
+            },
+            "issue": 283,
+            "mode": "exact",
+            "nashconv": {
+              "bb": 13.479384909997076,
+              "chips": 26.958769819994153,
+              "mbb_per_game": 13479.384909997076
+            },
+            "peak_rss_bytes": 8536064,
+            "policy_value": {
+              "bb": [
+                1.8119536596869168,
+                -1.8119536596868937
+              ],
+              "chips": [
+                3.6239073193738336,
+                -3.6239073193737874
+              ],
+              "mbb_per_game": [
+                1811.9536596869168,
+                -1811.9536596868936
+              ]
+            },
+            "pot_reference": 63,
+            "rake": 0,
+            "reason": "none",
+            "sampled": false,
+            "schema": "pe-plo4-certification/v1",
+            "showdown_path": "plo4",
+            "verdict": "certified"
+          }
+        ],
+        "wall_seconds": {
+          "max": 0.10817774990573525,
+          "median": 0.10772595787420869,
+          "min": 0.10557958390563726
+        }
+      },
+      "repeats": 3
+    }
+  ],
+  "certification": "Reference uses the exact wide sweep. Delta-Sweep reports are always not_certified; quality deltas are observational.",
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2"
+  },
+  "game": {
+    "bet_size": 40.0,
+    "big_blind": 2.0,
+    "board": "Ks9d4c2hTs",
+    "invested": 31.5,
+    "max_br_iterations": 24,
+    "pot": 63.0,
+    "stack": 40.0,
+    "strategy": "mixed",
+    "weighted": false
+  },
+  "issue": 354,
+  "reach_trace_scope": "Fixed-strategy PLO4 best-response iterations from the river certification adapter; not CFR+ / DCFR / HS30 solver traces.",
+  "schema": "pe-plo4-delta-sweep-probe/v1"
+}
