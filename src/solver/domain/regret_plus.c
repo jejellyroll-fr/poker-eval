@@ -175,14 +175,28 @@ static double pe_wop_discount(double iteration, double exponent)
 int pe_wop_regret_update(double old_regret, double instantaneous_regret,
                          uint64_t iteration, double *out_regret)
 {
+    return pe_wop_regret_update_ablation(
+        old_regret, instantaneous_regret, iteration,
+        PE_EXPERIMENTAL_ABLATION_NONE, out_regret);
+}
+
+int pe_wop_regret_update_ablation(
+    double old_regret, double instantaneous_regret, uint64_t iteration,
+    pe_experimental_ablation_t ablation, double *out_regret)
+{
     double t;
     double factor;
     double updated;
-    if (!out_regret || iteration == 0u || !pe_finite_double(old_regret) ||
+    if (!out_regret || iteration == 0u ||
+        ablation < PE_EXPERIMENTAL_ABLATION_NONE ||
+        ablation >= PE_EXPERIMENTAL_ABLATION_COUNT ||
+        !pe_finite_double(old_regret) ||
         !pe_finite_double(instantaneous_regret))
         return -1;
     t = (double)iteration;
-    factor = pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
+    factor = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+        ? 1.0
+        : pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
     updated = factor * old_regret + instantaneous_regret;
     if (!pe_finite_double(factor) || !pe_finite_double(updated))
         return -1;
@@ -194,15 +208,28 @@ int pe_wop_policy_vector(const double *regrets, const double *instantaneous,
                          uint64_t iteration, double *strategy,
                          uint16_t action_count, pe_combo_count_t combo_count)
 {
+    return pe_wop_policy_vector_ablation(
+        regrets, instantaneous, iteration, strategy, action_count,
+        combo_count, PE_EXPERIMENTAL_ABLATION_NONE);
+}
+
+int pe_wop_policy_vector_ablation(
+    const double *regrets, const double *instantaneous, uint64_t iteration,
+    double *strategy, uint16_t action_count, pe_combo_count_t combo_count,
+    pe_experimental_ablation_t ablation)
+{
     uint16_t action;
     pe_combo_id_t combo;
     double t;
     double optimism;
     if (!regrets || !instantaneous || !strategy || iteration == 0u ||
+        ablation < PE_EXPERIMENTAL_ABLATION_NONE ||
+        ablation >= PE_EXPERIMENTAL_ABLATION_COUNT ||
         action_count == 0u || combo_count == 0u)
         return -1;
     t = (double)iteration;
-    optimism = 1.0 / (1.0 + (t - 1.0) / 100.0);
+    optimism = ablation == PE_EXPERIMENTAL_ABLATION_NO_PREDICTION
+        ? 0.0 : 1.0 / (1.0 + (t - 1.0) / 100.0);
     for (combo = 0u; combo < combo_count; ++combo)
     {
         double positive_sum = 0.0;
@@ -216,7 +243,9 @@ int pe_wop_policy_vector(const double *regrets, const double *instantaneous,
             if (!pe_finite_double(old_regret) ||
                 !pe_finite_double(instantaneous_regret))
                 return -1;
-            factor = pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
+            factor = ablation == PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT
+                ? 1.0
+                : pe_wop_discount(t, old_regret >= 0.0 ? 1.5 : -0.1);
             projected = factor * old_regret + optimism * instantaneous_regret;
             if (!pe_finite_double(projected))
                 return -1;

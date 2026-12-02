@@ -294,6 +294,12 @@ static void pe_check_combination(const pe_algorithm_config_t *algo,
          algo->averaging != PE_AVG_QUADRATIC))
         pe_diag_add(diag, PE_VALID_ERROR,
                     "VAD-CFR requires its explicit preset and quadratic averaging");
+
+    if (algo->experimental_ablation != PE_EXPERIMENTAL_ABLATION_NONE &&
+        algo->preset != PE_PRESET_WOP_CFR &&
+        algo->preset != PE_PRESET_VAD_CFR)
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "experimental ablations are only valid with WOP-CFR or VAD-CFR");
 }
 
 static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
@@ -335,6 +341,14 @@ static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
         pe_diag_add(diag, PE_VALID_ERROR,
                     "algorithm pruning mode %d is out of range",
                     (int)algo->pruning);
+    }
+    if ((int)algo->experimental_ablation < 0 ||
+        algo->experimental_ablation >= PE_EXPERIMENTAL_ABLATION_COUNT)
+    {
+        valid = 0;
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "experimental ablation %d is out of range",
+                    (int)algo->experimental_ablation);
     }
     if ((int)cfg->execution.precision < 0 ||
         cfg->execution.precision >= PE_PREC_COUNT)
@@ -599,6 +613,7 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     plan.pdcfr_gamma = algo.pdcfr_gamma;
     plan.wop_warmup_iterations = algo.wop_warmup_iterations;
     plan.vad_warmup_iterations = algo.vad_warmup_iterations;
+    plan.experimental_ablation = algo.experimental_ablation;
     plan.precision = cfg->execution.precision;
     plan.precision_error_budget = cfg->execution.precision_error_budget;
     plan.storage_policy = cfg->execution.storage_policy;
@@ -961,6 +976,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  PDCFR+ gamma    %.6g\n"
                  "  WOP warm-up     %llu\n"
                  "  VAD warm-up     %llu\n"
+                 "  ablation        %s\n"
                  "  pruning         %s\n"
                  "  precision       %s\n"
                  "  precision budget %.9g\n"
@@ -982,6 +998,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  plan->pdcfr_gamma,
                  (unsigned long long)plan->wop_warmup_iterations,
                  (unsigned long long)plan->vad_warmup_iterations,
+                 pe_experimental_ablation_name(plan->experimental_ablation),
                  pe_pruning_name(plan->pruning),
                  pe_precision_name(plan->precision),
                  plan->precision_error_budget,

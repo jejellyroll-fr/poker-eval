@@ -212,6 +212,15 @@ int main(void)
         CHECK(pe_wop_regret_update(-2.0, 0.5, 1u, &wop_regret) == 0 &&
                   fabs(wop_regret + 0.5) < 1e-12,
               "WOP-CFR must asymmetrically discount signed prior regret");
+        CHECK(pe_wop_regret_update_ablation(
+                  -2.0, 0.5, 1u, PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT,
+                  &wop_regret) == 0 && fabs(wop_regret + 1.5) < 1e-12,
+              "WOP no-discount ablation must preserve prior regret");
+        CHECK(pe_wop_policy_vector_ablation(
+                  wop_updated, wop_delta, 501u, wop_policy, 2u, 1u,
+                  PE_EXPERIMENTAL_ABLATION_NO_PREDICTION) == 0 &&
+                  wop_policy[0] > wop_policy[1],
+              "WOP no-prediction ablation must project cumulative regret only");
         CHECK(pe_wop_policy_vector(wop_updated, wop_delta, 501u, wop_policy,
                                    2u, 1u) == 0,
               "WOP-CFR policy projection failed");
@@ -230,6 +239,11 @@ int main(void)
         CHECK(pe_vad_regret_update(0.0, 2.0, &vad_params, &vad_regret) == 0 &&
                   fabs(vad_regret - 2.2) < 1e-12,
               "VAD-CFR positive instantaneous regret boost is incorrect");
+        CHECK(pe_vad_regret_update_ablation(
+                  -2.0, 0.0, &vad_params,
+                  PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT, &vad_regret) == 0 &&
+                  fabs(vad_regret + 2.0) < 1e-12,
+              "VAD no-discount ablation must preserve prior regret");
         {
             const double old_regrets[] = {0.0, 0.0};
             const double deltas[] = {1.0, -1.0};
@@ -237,6 +251,13 @@ int main(void)
                                        &vad_params, vad_policy) == 0 &&
                       vad_policy[0] == 1.0 && vad_policy[1] == 0.0,
                   "VAD-CFR optimistic nonlinear policy projection is incorrect");
+            CHECK(pe_vad_policy_vector_combo_ablation(
+                      old_regrets, deltas, 2u, 1u, 0u, 0u, &vad_params,
+                      PE_EXPERIMENTAL_ABLATION_NO_PREDICTION,
+                      vad_policy) == 0 &&
+                      fabs(vad_policy[0] - 0.5) < 1e-12 &&
+                      fabs(vad_policy[1] - 0.5) < 1e-12,
+                  "VAD no-prediction ablation must use uniform zero-regret policy");
         }
         CHECK(pe_vad_average_weight(0u, 1.0, &vad_weight) == 0 &&
                   fabs(vad_weight - (0.5 * sqrt(1.5))) < 1e-12,

@@ -124,6 +124,7 @@ typedef struct
     uint64_t interval;
     uint64_t seed;
     pe_algorithm_preset_t algorithm;
+    pe_experimental_ablation_t ablation;
     pe_dcfr_schedule_t schedule;
     uint64_t horizon;
     pe_precision_mode_t precision;
@@ -313,6 +314,7 @@ static void usage(const char *program)
             "  --exploitability-interval N   exact-BR measurement period (default 20)\n"
             "  --target-mbb N        stop at N mbb/game, chips per hand (0 = off)\n"
             "  --algorithm NAME      v3 preset (default dcfr)\n"
+            "  --ablation NAME       none, no-warmup, no-prediction or no-discount\n"
             "  --dcfr-schedule NAME  fixed, hs15 or hs30 (default fixed)\n"
             "  --dcfr-horizon N      n in the schedule equations (default 1000)\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
@@ -433,7 +435,8 @@ static int write_report(const char *path, const options_t *options,
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
-            "\"algorithm\":\"%s\",\"dcfr_schedule\":\"%s\","
+            "\"algorithm\":\"%s\",\"algorithm_ablation\":\"%s\","
+            "\"dcfr_schedule\":\"%s\","
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
             "\"precision\":\"%s\",\"range_mode\":\"%s\","
@@ -453,6 +456,7 @@ static int write_report(const char *path, const options_t *options,
             board_text, options->pot, options->stacks[0], options->bet_size,
             options->big_blind, options->combos, options->first_to_act,
             pe_preset_name(options->algorithm),
+            pe_experimental_ablation_name(options->ablation),
             pe_dcfr_schedule_name(options->schedule),
             (unsigned long long)options->horizon,
             (unsigned long long)params_iteration,
@@ -608,6 +612,12 @@ int main(int argc, char **argv)
             if (options.algorithm == PE_PRESET_COUNT)
                 return 2;
         }
+        else if (strcmp(name, "--ablation") == 0 && value)
+        {
+            options.ablation = pe_experimental_ablation_from_name(value);
+            if (options.ablation == PE_EXPERIMENTAL_ABLATION_COUNT)
+                return 2;
+        }
         else
         {
             usage(argv[0]);
@@ -657,6 +667,7 @@ int main(int argc, char **argv)
     spec.first_to_act = (uint8_t)options.first_to_act;
 
     config.algorithm.preset = options.algorithm;
+    config.algorithm.experimental_ablation = options.ablation;
     config.algorithm.dcfr_schedule = options.schedule;
     config.algorithm.dcfr_schedule_horizon = options.horizon;
     config.max_iterations = options.iterations;

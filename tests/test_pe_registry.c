@@ -573,6 +573,29 @@ static void test_pcfr_plus_preset_is_explicit_and_capability_gated(void)
           "PCFR+ should reject an update adapter without validated semantics");
 }
 
+static void test_experimental_ablations_are_vad_wop_only(void)
+{
+    pe_solver_config_t cfg = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diag;
+    CHECK(pe_experimental_ablation_from_name("NO-PREDICTION") ==
+              PE_EXPERIMENTAL_ABLATION_NO_PREDICTION &&
+              strcmp(pe_experimental_ablation_name(
+                         PE_EXPERIMENTAL_ABLATION_NO_DISCOUNT),
+                     "no-discount") == 0,
+          "experimental ablation names must parse and render consistently");
+    cfg.algorithm.preset = PE_PRESET_WOP_CFR;
+    cfg.algorithm.experimental_ablation =
+        PE_EXPERIMENTAL_ABLATION_NO_PREDICTION;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) != PE_VALID_ERROR &&
+              plan.experimental_ablation ==
+                  PE_EXPERIMENTAL_ABLATION_NO_PREDICTION,
+          "WOP-CFR ablations should be represented in the resolved plan");
+    cfg.algorithm.preset = PE_PRESET_DCFR;
+    CHECK(pe_plan_resolve(&cfg, ALL_CAPS, &plan, &diag) == PE_VALID_ERROR,
+          "experimental ablations must not silently affect other presets");
+}
+
 static void test_hs_pcfr_plus_presets_report_their_schedule(void)
 {
     pe_solver_config_t cfg = pe_solver_config_default();
@@ -720,6 +743,7 @@ int main(void)
     test_plan_text();
     test_lcfr_preset_is_explicit_and_capability_gated();
     test_pcfr_plus_preset_is_explicit_and_capability_gated();
+    test_experimental_ablations_are_vad_wop_only();
     test_hs_pcfr_plus_presets_report_their_schedule();
     test_pdcfr_plus_preset_is_explicit_and_cpu_f64_only();
     test_wop_cfr_preset_is_explicit_and_capability_gated();

@@ -956,6 +956,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         solver->config.algorithm.wop_warmup_iterations;
     compute_config.vad_warmup_iterations =
         solver->config.algorithm.vad_warmup_iterations;
+    compute_config.experimental_ablation = plan->experimental_ablation;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -1027,8 +1028,14 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         pe_solver_set_iteration(solver, iteration);
         pe_solver_drop_recomputable(solver);
 
-        if ((plan->regret != PE_REGRET_VAD ||
-             iteration > solver->config.algorithm.vad_warmup_iterations) &&
+        if (((plan->regret != PE_REGRET_VAD &&
+              plan->regret != PE_REGRET_WOP) ||
+             plan->experimental_ablation ==
+                 PE_EXPERIMENTAL_ABLATION_NO_WARMUP ||
+             (plan->regret == PE_REGRET_VAD &&
+              iteration > plan->vad_warmup_iterations) ||
+             (plan->regret == PE_REGRET_WOP &&
+              iteration > plan->wop_warmup_iterations)) &&
             ((solver->config.exploitability_interval > 0u &&
               iteration % solver->config.exploitability_interval == 0u) ||
              (target_enabled && solver->config.max_iterations > 0u &&
@@ -1748,6 +1755,7 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
         solver->config.algorithm.wop_warmup_iterations;
     compute_config.vad_warmup_iterations =
         solver->config.algorithm.vad_warmup_iterations;
+    compute_config.experimental_ablation = plan->experimental_ablation;
     compute_config.storage = solver->storage;
     compute_config.storage_self = solver->storage_self;
     if (pe_compute_kind_is_gpu(plan->stages.update) &&
@@ -2457,9 +2465,14 @@ int pe_solver_average_valid(const pe_solver_t *solver)
     if (pe_solver_resolve_plan(solver, &plan, NULL) == PE_VALID_ERROR)
         return 0;
     pthread_mutex_lock(pe_solver_lifecycle_lock(solver));
-    valid = plan.regret == PE_REGRET_VAD
-        ? solver->iteration > plan.vad_warmup_iterations
-        : solver->iteration > 0u;
+    if (plan.experimental_ablation == PE_EXPERIMENTAL_ABLATION_NO_WARMUP)
+        valid = solver->iteration > 0u;
+    else if (plan.regret == PE_REGRET_VAD)
+        valid = solver->iteration > plan.vad_warmup_iterations;
+    else if (plan.regret == PE_REGRET_WOP)
+        valid = solver->iteration > plan.wop_warmup_iterations;
+    else
+        valid = solver->iteration > 0u;
     pthread_mutex_unlock(pe_solver_lifecycle_lock(solver));
     return valid;
 }

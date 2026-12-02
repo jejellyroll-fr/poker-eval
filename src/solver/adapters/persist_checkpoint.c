@@ -249,6 +249,13 @@ static uint64_t hash_config(const pe_solver_config_t *config)
     if (config->algorithm.regret == PE_REGRET_VAD ||
         config->algorithm.preset == PE_PRESET_VAD_CFR)
         HASH_FIELD(config->algorithm.vad_warmup_iterations);
+    if ((config->algorithm.regret == PE_REGRET_WOP ||
+         config->algorithm.preset == PE_PRESET_WOP_CFR ||
+         config->algorithm.regret == PE_REGRET_VAD ||
+         config->algorithm.preset == PE_PRESET_VAD_CFR) &&
+        config->algorithm.experimental_ablation !=
+            PE_EXPERIMENTAL_ABLATION_NONE)
+        HASH_FIELD(config->algorithm.experimental_ablation);
     HASH_FIELD(config->algorithm.exponential_lambda);
     HASH_FIELD(config->algorithm.averaging_delay);
     HASH_FIELD(config->algorithm.outcome_epsilon);

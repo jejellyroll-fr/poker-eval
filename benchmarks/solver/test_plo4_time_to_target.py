@@ -37,6 +37,12 @@ VALUES = {
     "pdcfr_plus": 620.0,
     "wop_cfr": 600.0,
     "vad_cfr": 580.0,
+    "wop_cfr_no_warmup": 590.0,
+    "wop_cfr_no_prediction": 610.0,
+    "wop_cfr_no_discount": 630.0,
+    "vad_cfr_no_warmup": 570.0,
+    "vad_cfr_no_prediction": 590.0,
+    "vad_cfr_no_discount": 610.0,
 }
 
 
@@ -322,6 +328,23 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(command[command.index("--algorithm") + 1], "cfr+")
         self.assertNotIn("--dcfr-schedule", command)
         self.assertNotIn("--target-mbb", command)
+
+    def test_ablation_method_is_explicit_in_solver_command(self) -> None:
+        command = probe.build_command(
+            Path("solver"), probe.spot_by_id("k9_certified"),
+            self._method("wop_cfr_no_prediction"), 7, None,
+            1000, 100, 512, Path("out.json"),
+        )
+        self.assertEqual(command[command.index("--algorithm") + 1], "wop-cfr")
+        self.assertEqual(command[command.index("--ablation") + 1], "no-prediction")
+
+    def test_only_no_warmup_ablation_bypasses_warmup_preflight(self) -> None:
+        no_warmup = self._method("wop_cfr_no_warmup")
+        no_prediction = self._method("wop_cfr_no_prediction")
+        self.assertEqual(no_warmup["minimum_iterations"], 1)
+        self.assertEqual(no_warmup["preflight_iterations"], 2)
+        self.assertEqual(no_prediction["minimum_iterations"], 501)
+        self.assertEqual(no_prediction["preflight_iterations"], 501)
 
     def test_experimental_methods_preflight_through_average_warmup(self) -> None:
         for label in ("vad_cfr", "wop_cfr"):

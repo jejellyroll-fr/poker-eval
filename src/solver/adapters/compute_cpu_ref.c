@@ -90,8 +90,9 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
         regret *= factor;
     }
     if (config->regret_mode == PE_REGRET_WOP &&
-        pe_wop_regret_update(old_regret, update->delta,
-                             batch->iteration, &regret) != 0)
+        pe_wop_regret_update_ablation(
+            old_regret, update->delta, batch->iteration,
+            config->experimental_ablation, &regret) != 0)
         return -1;
     if (config->regret_mode == PE_REGRET_LINEAR) {
         if (batch->iteration == 0u)
@@ -116,6 +117,8 @@ static int cpu_ref_update_values(const pe_compute_config_t *config,
         if (batch->iteration == 0u)
             return -1;
         if (config->regret_mode == PE_REGRET_WOP &&
+            config->experimental_ablation !=
+                PE_EXPERIMENTAL_ABLATION_NO_WARMUP &&
             batch->iteration <= config->wop_warmup_iterations)
             average_delta = 0.0;
         else
@@ -412,12 +415,15 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                                            magnitude, vad_ewma, &params) != 0)
                     goto done;
                 vad_ewma = params.ewma_magnitude;
-                if (pe_vad_policy_vector_combo(
+                if (pe_vad_policy_vector_combo_ablation(
                         regrets, batch->soa.deltas + group->offset, actions,
                         combos, combo, (size_t)batch->iteration - 1u,
-                        &params, current) != 0)
+                        &params, backend->config.experimental_ablation,
+                        current) != 0)
                     goto done;
-                if (batch->iteration > backend->config.vad_warmup_iterations &&
+                if ((backend->config.experimental_ablation ==
+                         PE_EXPERIMENTAL_ABLATION_NO_WARMUP ||
+                     batch->iteration > backend->config.vad_warmup_iterations) &&
                     pe_vad_average_weight((size_t)batch->iteration - 1u,
                                           magnitude, &average_weight) != 0)
                     goto done;
@@ -428,13 +434,17 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
                     double average_delta;
                     if (!pe_finite_double(
                             batch->soa.average_deltas[group->offset + slot]) ||
-                        pe_vad_regret_update(
+                        pe_vad_regret_update_ablation(
                             regrets[slot],
                             batch->soa.deltas[group->offset + slot],
-                            &params, &new_regret) != 0)
+                            &params, backend->config.experimental_ablation,
+                            &new_regret) != 0)
                         goto done;
-                    average_delta = batch->iteration >
-                            backend->config.vad_warmup_iterations
+                    average_delta =
+                        (backend->config.experimental_ablation ==
+                             PE_EXPERIMENTAL_ABLATION_NO_WARMUP ||
+                         batch->iteration >
+                             backend->config.vad_warmup_iterations)
                         ? batch->soa.average_deltas[group->offset + slot] *
                             average_weight : 0.0;
                     if (!pe_finite_double(average_delta) ||
@@ -612,9 +622,10 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
         if (backend->config.regret_mode == PE_REGRET_WOP)
         {
             current = scratch_current + group->offset;
-            if (pe_wop_policy_vector(
+            if (pe_wop_policy_vector_ablation(
                     regrets, batch->soa.deltas + group->offset,
-                    batch->iteration, current, actions, combos) != 0)
+                    batch->iteration, current, actions, combos,
+                    backend->config.experimental_ablation) != 0)
                 goto done;
         }
     }

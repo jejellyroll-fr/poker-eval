@@ -485,6 +485,34 @@ pe_algorithm_preset_t pe_preset_from_name(const char *name)
     return PE_PRESET_COUNT;
 }
 
+const char *pe_experimental_ablation_name(pe_experimental_ablation_t ablation)
+{
+    static const char *const names[PE_EXPERIMENTAL_ABLATION_COUNT] = {
+        "none", "no-warmup", "no-prediction", "no-discount"
+    };
+    if ((int)ablation < 0 || ablation >= PE_EXPERIMENTAL_ABLATION_COUNT)
+        return NULL;
+    return names[ablation];
+}
+
+pe_experimental_ablation_t pe_experimental_ablation_from_name(
+    const char *name)
+{
+    size_t i;
+    size_t len;
+    if (!name)
+        return PE_EXPERIMENTAL_ABLATION_COUNT;
+    len = strnlen(name, 128u);
+    if (len == 0u)
+        return PE_EXPERIMENTAL_ABLATION_COUNT;
+    for (i = 0u; i < PE_EXPERIMENTAL_ABLATION_COUNT; ++i)
+        if (pe_name_equal_ci(pe_experimental_ablation_name(
+                                 (pe_experimental_ablation_t)i),
+                             name, len))
+            return (pe_experimental_ablation_t)i;
+    return PE_EXPERIMENTAL_ABLATION_COUNT;
+}
+
 int pe_preset_expand(pe_algorithm_preset_t preset, pe_algorithm_config_t *inout)
 {
     const pe_algo_preset_entry_t *e;
