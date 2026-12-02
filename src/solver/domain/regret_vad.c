@@ -68,11 +68,22 @@ int pe_vad_policy_vector(const double *old_regrets, const double *deltas,
                          size_t action_count, size_t iteration_index,
                          const pe_vad_params_t *params, double *out_policy)
 {
+    return pe_vad_policy_vector_combo(old_regrets, deltas, action_count, 1u,
+                                      0u, iteration_index, params, out_policy);
+}
+
+int pe_vad_policy_vector_combo(const double *old_regrets, const double *deltas,
+                               size_t action_count, size_t combo_count,
+                               size_t combo, size_t iteration_index,
+                               const pe_vad_params_t *params,
+                               double *out_policy)
+{
     double total = 0.0;
     double optimism;
     size_t action;
+
     if (!old_regrets || !deltas || !params || !out_policy ||
-        action_count == 0u ||
+        action_count == 0u || combo_count == 0u || combo >= combo_count ||
         !pe_finite_double(params->discount_positive) ||
         !pe_finite_double(params->discount_negative) ||
         !pe_finite_double(params->normalized_volatility) ||
@@ -81,29 +92,33 @@ int pe_vad_policy_vector(const double *old_regrets, const double *deltas,
         params->normalized_volatility < 0.0 ||
         params->normalized_volatility > 1.0)
         return -1;
+
     optimism = (1.0 / (1.0 + (double)iteration_index / 100.0)) *
         fmax(0.0, 1.0 - 0.5 * params->normalized_volatility);
     for (action = 0u; action < action_count; ++action)
     {
+        size_t slot = action * combo_count + combo;
         double instant;
-        if (!pe_finite_double(old_regrets[action]) ||
-            !pe_finite_double(deltas[action]))
+        if (!pe_finite_double(old_regrets[slot]) ||
+            !pe_finite_double(deltas[slot]))
             return -1;
-        instant = deltas[action] > 0.0 ? deltas[action] * 1.1 : deltas[action];
-        out_policy[action] =
-            (old_regrets[action] >= 0.0 ? params->discount_positive
-                                        : params->discount_negative) *
-                old_regrets[action] + optimism * instant;
-        out_policy[action] = pow(fmax(0.0, out_policy[action]), 1.5);
-        if (!pe_finite_double(out_policy[action]))
+        instant = deltas[slot] > 0.0 ? deltas[slot] * 1.1 : deltas[slot];
+        out_policy[slot] = pow(fmax(0.0,
+            (old_regrets[slot] >= 0.0 ? params->discount_positive
+                                      : params->discount_negative) *
+                old_regrets[slot] + optimism * instant), 1.5);
+        if (!pe_finite_double(out_policy[slot]))
             return -1;
-        total += out_policy[action];
+        total += out_policy[slot];
     }
     if (!pe_finite_double(total))
         return -1;
     for (action = 0u; action < action_count; ++action)
-        out_policy[action] = total > 0.0
-            ? out_policy[action] / total : 1.0 / (double)action_count;
+    {
+        size_t slot = action * combo_count + combo;
+        out_policy[slot] = total > 0.0
+            ? out_policy[slot] / total : 1.0 / (double)action_count;
+    }
     return 0;
 }
 

@@ -1508,7 +1508,7 @@
       "experimental_in_registry": true,
       "lane": "full-vector",
       "name": "vad-cfr",
-      "quality_validation": "unavailable_on_bounded_PLO4_K9_spot_pe_plo4_lane_a_solve_failed; no_convergence_result",
+      "quality_validation": "bounded_PLO4_K9_64_combo_1000_iteration_4_seed_exact_BR_campaign; VAD_completed_with_regression_vs_CFR_on_this_spot; not_a_general_convergence_certificate",
       "registered_algorithm_tuple": {
         "averaging": "quadratic",
         "policy": "regret-matching",

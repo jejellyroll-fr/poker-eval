@@ -92,18 +92,24 @@ not solver convergence or production-strength quality claims. Its PLO4 lane
 declares each registered full-tree preset directly (including CFR-vector,
 LCFR, ECFR, PCFR+, HS-PCFR+15/30, PDCFR+, WOP-CFR and VAD-CFR); external and
 outcome-sampling presets are listed as unavailable in this deterministic
-full-vector lane. The report records per-method preflight failures and exact
-best-response measurements without treating them as one-step oracle fixtures
-or convergence certificates. In this captured run, 13 methods completed all
-four seeds; CFR+-chance and VAD-CFR are explicitly unavailable on K9. CFR,
+full-vector lane. The 20-iteration pilot had 13 methods complete all four seeds;
+CFR+-chance was unsupported on this river spot and VAD-CFR had no average policy
+to measure before its 500-iteration warm-up. The 1,000-iteration campaign's
+preflight now runs through that warm-up, then records exact best-response
+measurements without treating them as one-step oracle fixtures or convergence
+certificates. In that campaign, 14 methods completed all four seeds;
+CFR+-chance is unsupported on K9. VAD-CFR completed but regressed against CFR at
+the measured 1,000-iteration horizon. CFR,
 CFR-vector and ECFR are also listed as an identical-output group, so the pilot
 does not claim that their measured policies differ on this spot.
 
 The [K9 1,000-iteration campaign](plo4_cross_algorithm_k9_1000.json) extends
 that fixed-horizon comparison to exact best-response checkpoints every 100
-iterations with the same four seeds and 64 sampled combos. Thirteen methods
-completed all seeds; CFR+-chance and VAD-CFR are explicitly unavailable on this
-spot. It reports paired-seed confidence intervals and resource measurements,
+iterations with the same four seeds and 64 sampled combos. Fourteen methods
+completed all seeds, leaving only CFR+-chance unsupported on this spot.
+VAD-CFR's median exploitability was
+57.060 mbb/game versus CFR's 30.480 mbb/game, a bounded empirical regression.
+The report includes paired-seed confidence intervals and resource measurements,
 but it remains one river spot and is not a general convergence certificate.
 
 The outcome-sampling lane now also has a seeded one-step expectation check with

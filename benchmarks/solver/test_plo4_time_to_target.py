@@ -312,6 +312,21 @@ class CommandTests(unittest.TestCase):
         self.assertNotIn("--dcfr-schedule", command)
         self.assertNotIn("--target-mbb", command)
 
+    def test_vad_preflight_runs_through_its_average_warmup(self) -> None:
+        with mock.patch.object(
+            probe, "build_command", wraps=probe.build_command
+        ) as build, mock.patch.object(
+            probe.subprocess, "run", return_value=mock.Mock(returncode=0)
+        ):
+            error = probe.preflight(
+                Path("solver"), probe.spot_by_id(SPOT),
+                self._method("vad_cfr"), Path("scratch"),
+            )
+
+        self.assertIsNone(error)
+        self.assertEqual(build.call_args.kwargs["iterations"], 501)
+        self.assertEqual(build.call_args.kwargs["interval"], 501)
+
 
 class FixedHorizonTests(unittest.TestCase):
     def _runs(self) -> list[dict]:

@@ -28,6 +28,11 @@ int pe_vad_regret_update(double old_regret, double instantaneous_regret,
 int pe_vad_policy_vector(const double *old_regrets, const double *deltas,
                          size_t action_count, size_t iteration_index,
                          const pe_vad_params_t *params, double *out_policy);
+int pe_vad_policy_vector_combo(const double *old_regrets, const double *deltas,
+                               size_t action_count, size_t combo_count,
+                               size_t combo, size_t iteration_index,
+                               const pe_vad_params_t *params,
+                               double *out_policy);
 int pe_vad_average_weight(size_t iteration_index, double magnitude,
                           double *out_weight);
 

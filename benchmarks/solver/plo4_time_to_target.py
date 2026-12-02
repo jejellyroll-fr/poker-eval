@@ -218,6 +218,9 @@ METHODS: tuple[dict[str, Any], ...] = (
         "algorithm": "vad-cfr",
         "schedule": None,
         "role": "experimental",
+        # The average policy is invalid until after the default 500-iteration
+        # warm-up, so a two-iteration capability probe reports a false failure.
+        "preflight_iterations": 501,
     },
 )
 
@@ -416,14 +419,18 @@ def preflight(
 
     A method is a preset, and a preset can require a game capability the spot
     does not have — chance sampling needs chance nodes, which a river spot has
-    none of. The check runs the driver for a couple of iterations so a
-    structurally unsupported preset is reported instead of aborting the whole
-    campaign halfway through.
+    none of. The check runs the driver for a few iterations (or through a
+    preset's required warm-up) so a structurally unsupported preset is reported
+    instead of aborting the whole campaign halfway through.
     """
     output = workdir / f"preflight-{spot['id']}-{method['method']}.json"
+    iterations = max(
+        PREFLIGHT_ITERATIONS,
+        int(method.get("preflight_iterations", PREFLIGHT_ITERATIONS)),
+    )
     command = build_command(
         solver, spot, method, seed=1, target_mbb=None,
-        iterations=PREFLIGHT_ITERATIONS, interval=PREFLIGHT_ITERATIONS,
+        iterations=iterations, interval=iterations,
         combos=32, output=output,
     )
     completed = subprocess.run(command, capture_output=True, text=True, check=False)
