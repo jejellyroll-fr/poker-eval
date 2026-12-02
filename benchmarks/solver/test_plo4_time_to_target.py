@@ -456,6 +456,25 @@ class FixedHorizonTests(unittest.TestCase):
             entry["ci95_upper_mbb_per_game"], -20.0 + half_width
         )
 
+    def test_paired_seed_uncertainty_accepts_selected_baseline(self) -> None:
+        runs = []
+        for seed, reference, candidate in ((1, 100.0, 80.0), (2, 120.0, 90.0)):
+            runs.extend((
+                fixed_run("cfr", seed, 1.0, 0.8, 0.2, 150.0),
+                fixed_run("cfr_plus", seed, 1.0, 0.8, 0.2, reference),
+                fixed_run("pcfr_plus", seed, 1.0, 0.8, 0.2, candidate),
+            ))
+
+        report = probe.paired_seed_uncertainty(
+            runs, [SPOT], baseline="cfr_plus"
+        )
+        self.assertEqual(report["baseline_method"], "cfr_plus")
+        self.assertEqual(
+            [pair["difference_mbb_per_game"] for pair in
+             report["spots"][SPOT]["pcfr_plus"]["paired_differences"]],
+            [-20.0, -30.0],
+        )
+
     def test_paired_seed_uncertainty_reports_unpaired_and_single_seed(self) -> None:
         runs = [
             fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
@@ -547,6 +566,46 @@ class FixedHorizonTests(unittest.TestCase):
         self.assertTrue(seen)
         self.assertEqual(len(set(seen)), 1)
         self.assertFalse(seen[0].exists())
+
+    def test_cli_records_selected_paired_baseline(self) -> None:
+        values = {"cfr_plus": 100.0, "pcfr_plus": 80.0}
+
+        def fake_run_once(solver, spot, method, seed, target,
+                          iterations, interval, combos, workdir):
+            value = values[method["method"]] - 10.0 * (seed - 1)
+            return fixed_run(method["method"], seed, 0.1, 0.08, 0.02,
+                             value, iterations)
+
+        with tempfile.TemporaryDirectory() as directory:
+            solver = Path(directory) / "solver"
+            solver.write_text("", encoding="utf-8")
+            output = Path(directory) / "report.json"
+            with (
+                mock.patch.object(probe, "preflight", return_value=None),
+                mock.patch.object(probe, "run_once", side_effect=fake_run_once),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()),
+            ):
+                status = probe.main([
+                    "probe", "--solver", str(solver), "--fixed-horizon",
+                    "--iterations", "100", "--interval", "10",
+                    "--seeds", "1,2", "--spot", SPOT,
+                    "--methods", "cfr_plus,pcfr_plus",
+                    "--baseline-method", "cfr_plus", "--output", str(output),
+                ])
+            document = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertEqual(status, 0)
+        self.assertEqual(document["methods"]["comparison_baseline"], "cfr_plus")
+        self.assertEqual(
+            document["paired_seed_uncertainty"]["baseline_method"], "cfr_plus"
+        )
+        self.assertEqual(
+            document["paired_seed_uncertainty"]["spots"][SPOT]["pcfr_plus"][
+                "paired_seed_count"
+            ],
+            2,
+        )
 
     def test_omit_checkpoints_keeps_summary_and_metrics(self) -> None:
         def fake_run_once(solver, spot, method, seed, target,
