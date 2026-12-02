@@ -286,15 +286,121 @@ class ParsingTests(unittest.TestCase):
                 "--interval", "3",
             ])
 
-    def test_spots_declare_five_distinct_cards(self) -> None:
+    def test_spots_declare_street_specific_distinct_cards(self) -> None:
+        turn_spots = [spot for spot in probe.SPOTS
+                      if spot["street"] == "turn"]
+        self.assertEqual(len(turn_spots), 5)
         for spot in probe.SPOTS:
             cards = [
                 spot["board"][index:index + 2]
                 for index in range(0, len(spot["board"]), 2)
             ]
-            self.assertEqual(len(cards), 5, spot["id"])
-            self.assertEqual(len(set(cards)), 5, spot["id"])
+            expected = 4 if spot["street"] == "turn" else 5
+            self.assertEqual(len(cards), expected, spot["id"])
+            self.assertEqual(len(set(cards)), expected, spot["id"])
             self.assertLessEqual(spot["bet_size"], spot["stack"], spot["id"])
+
+
+class TurnChanceTests(unittest.TestCase):
+    def test_run_records_turn_chance_contract_and_river_work(self) -> None:
+        def write_report(command, **kwargs):
+            output = Path(command[command.index("--output") + 1])
+            output.write_text(json.dumps({
+                "metrics": {
+                    "exploitability_mbb_per_game": 900.0,
+                    "terminal_value_batches": 2,
+                    "terminal_value_slots": 8,
+                    "br_mode": "exact",
+                    "guarantee": "nash",
+                },
+                "combos": 2,
+                "range_mode": "sampled",
+                "chance": {
+                    "mode": "enumerated",
+                    "candidate_outcomes": 48,
+                    "weight_per_candidate": 1.0 / 48.0,
+                    "legal_outcomes_per_combo_pair": 40,
+                    "weighting": "uniform candidate rivers; exact compatible mass",
+                },
+                "progress": {"iteration": 10, "complete": True},
+                "checkpoints": [{
+                    "iteration": 10,
+                    "terminal_value_batches": 2,
+                    "terminal_value_slots": 8,
+                    "elapsed_seconds": 1.0,
+                    "solve_seconds": 0.8,
+                    "br_seconds": 0.2,
+                    "exploitability_mbb_per_game": 900.0,
+                }],
+                "timing": {"solve_seconds": 0.8, "br_seconds": 0.2},
+                "peak_rss_bytes": 4096,
+            }), encoding="utf-8")
+            return mock.Mock(returncode=0, stderr="")
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(
+            probe.subprocess, "run", side_effect=write_report
+        ):
+            outcome = probe.run_once(
+                Path("solver"), probe.spot_by_id("k9_certified_turn"),
+                CommandTests._method("cfr"), 7, None, 10, 10, 2,
+                Path(directory),
+            )
+
+        self.assertEqual(outcome["chance"]["candidate_outcomes"], 48)
+        self.assertEqual(outcome["range_mode"], "sampled")
+        self.assertEqual(outcome["guarantee"], "nash")
+        self.assertEqual(outcome["terminal_river_evaluations"], 192)
+
+    def test_turn_chance_contract_matches_phase_a_fixture(self) -> None:
+        contract = probe.build_document(
+            mock.Mock(
+                methods=["cfr", "cfr_plus", "cfr_plus_chance"],
+                baseline_method="cfr",
+                targets=[1000.0],
+                seeds=[1, 2],
+                combos=4,
+                iterations=160,
+                interval=10,
+                omit_checkpoints=True,
+            ),
+            ["k9_certified_turn"],
+            [],
+            {"k9_certified_turn": {
+                "cfr_plus_chance": "PE_CAP_DIRECT_CHANCE_SAMPLING unavailable"
+            }},
+            fixed_horizon=False,
+        )["chance_contract"]
+        self.assertEqual(contract["turn_mode"], "enumerated_terminal_exact")
+        self.assertEqual(contract["candidate_outcomes"], 48)
+        self.assertAlmostEqual(contract["weight_per_candidate"], 1.0 / 48.0)
+        self.assertEqual(contract["legal_outcomes_per_combo_pair"], 40)
+
+    def test_turn_chance_preset_reports_the_missing_capability(self) -> None:
+        reason = probe.preflight(
+            Path("solver"), probe.spot_by_id("k9_certified_turn"),
+            CommandTests._method("cfr_plus_chance"), Path("scratch"),
+        )
+        self.assertIn("PE_CAP_DIRECT_CHANCE_SAMPLING", reason)
+        self.assertIn("48-card turn runout", reason)
+        self.assertIn("no explicit chance", reason)
+
+    def test_turn_to_river_cost_report_includes_all_three_ratios(self) -> None:
+        outcome = fixed_run("cfr", 1, 3.0, 2.0, 1.0, 800.0)
+        outcome.update({
+            "spot": "k9_certified_turn",
+            "iterations_run": 160,
+            "peak_rss_bytes": 1024,
+        })
+        report = probe.turn_river_cost_comparison(
+            [outcome], ["k9_certified_turn"]
+        )["ratios"]["k9_certified_turn"]["cfr"]
+        self.assertEqual(report["status"], "reported")
+        self.assertEqual(report["river_spot"], "k9_certified")
+        self.assertIsNotNone(
+            report["turn_to_river_ratio"]["solve_ms_per_iteration"]
+        )
+        self.assertIsNotNone(report["turn_to_river_ratio"]["br_seconds"])
+        self.assertIsNotNone(report["turn_to_river_ratio"]["peak_rss_bytes"])
 
 
 class CommandTests(unittest.TestCase):

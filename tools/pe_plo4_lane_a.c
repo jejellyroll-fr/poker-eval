@@ -29,7 +29,7 @@
 #include <sys/resource.h>
 #endif
 
-#define PE_LANE_A_MAX_COMBOS 178365u
+#define PE_LANE_A_MAX_COMBOS 194580u
 
 typedef struct
 {
@@ -308,7 +308,8 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "Usage: %s [options]\n"
-            "  --board TEXT          five-card board (default Ks9d4c2hTs)\n"
+            "  --board TEXT          four-card turn or five-card river board\n"
+            "                        (default Ks9d4c2hTs)\n"
             "  --pot CHIPS           pot at the root (default 63)\n"
             "  --invested CHIPS      both players' prior investment (default 0)\n"
             "  --stack CHIPS         remaining stack per player (default 68.5)\n"
@@ -410,6 +411,8 @@ static int write_report(const char *path, const options_t *options,
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
     char peak_rss_text[32];
+    mask_t report_board = MASK_EMPTY;
+    int turn_board;
     size_t index;
 
     if (!file)
@@ -417,6 +420,8 @@ static int write_report(const char *path, const options_t *options,
         fprintf(stderr, "pe-plo4-lane-a: cannot write %s\n", path);
         return -1;
     }
+    turn_board = parse_cards(board_text, &report_board) == 0 &&
+                 mask_popcount(report_board) == 4;
     if (history->count > 0u)
         params_iteration = history->items[history->count - 1u].iteration;
     else if (result->iterations > 0u)
@@ -441,7 +446,7 @@ static int write_report(const char *path, const options_t *options,
         last_solve_seconds = history->items[index].solve_seconds;
     }
     fprintf(file,
-            "{\"schema\":\"pe-plo4-lane-a/v3\",\"game\":\"plo4\","
+            "{\"schema\":\"pe-plo4-lane-a/v4\",\"game\":\"plo4\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -450,6 +455,10 @@ static int write_report(const char *path, const options_t *options,
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
             "\"precision\":\"%s\",\"range_mode\":\"%s\","
+            "\"chance\":{\"mode\":\"%s\",\"candidate_outcomes\":%zu,"
+            "\"weight_per_candidate\":%.17g,"
+            "\"legal_outcomes_per_combo_pair\":%zu,"
+            "\"weighting\":\"%s\"},"
             "\"seed\":%llu,\"target_mbb\":%.17g,"
             "\"progress\":{\"iteration\":%llu,\"complete\":%s,"
             "\"target_reached\":%s},"
@@ -474,6 +483,14 @@ static int write_report(const char *path, const options_t *options,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
             options->range_enumerated ? "enumerated" : "sampled",
+            turn_board ? "enumerated" : "not_applicable",
+            turn_board ? (size_t)(MODERN_DECK_SIZE - 4u) : 0u,
+            turn_board
+                ? 1.0 / (double)(MODERN_DECK_SIZE - 4u) : 0.0,
+            turn_board ? (size_t)(MODERN_DECK_SIZE - 12u) : 0u,
+            turn_board
+                ? "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+                : "no runout on a river board",
             (unsigned long long)options->seed,
             options->target_mbb,
             (unsigned long long)result->iterations,
@@ -641,9 +658,10 @@ int main(int argc, char **argv)
     }
 
     if (parse_cards(options.board_text, &board) != 0 ||
-        mask_popcount(board) != 5)
+        (mask_popcount(board) != 4 && mask_popcount(board) != 5))
     {
-        fprintf(stderr, "pe-plo4-lane-a: board must hold five distinct cards\n");
+        fprintf(stderr,
+                "pe-plo4-lane-a: board must hold four turn or five river cards\n");
         return 2;
     }
     if (options.combos > pe_omaha_combo_count(board, 4u))

@@ -79,7 +79,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v9"
+SCHEMA = "pe-plo4-time-to-target/v10"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -89,6 +89,10 @@ DEFAULT_TARGETS = (1000.0, 500.0, 250.0)
 DEFAULT_ITERATIONS = 300
 DEFAULT_INTERVAL = 10
 PREFLIGHT_ITERATIONS = 2
+RIVER_BASELINE = (
+    Path(__file__).resolve().parents[2]
+    / "benchmarks/baseline/pe_plo4_time_to_target_spots.json"
+)
 
 # Wall-clock seconds a run may spend outside what the solver reports for itself
 # before it is treated as a stall. The published campaigns stayed below 0.02 s;
@@ -109,11 +113,12 @@ BRACKET_KEYS = (
     "exploitability_mbb_per_game",
 )
 
-# Fixed heads-up river spots. Each one declares the whole game: board, pot,
-# stacks, the single bet size and how it was chosen.
+# Fixed heads-up river and turn spots. Each one declares the whole game:
+# board, pot, stacks, the single bet size and how it was chosen.
 SPOTS: tuple[dict[str, Any], ...] = (
     {
         "id": "k9_certified",
+        "street": "river",
         "board": "Ks9d4c2hTs",
         "pot": 63.0,
         "stack": 68.5,
@@ -122,6 +127,7 @@ SPOTS: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "a7_dry",
+        "street": "river",
         "board": "As7c5d3h2s",
         "pot": 60.0,
         "stack": 75.0,
@@ -130,6 +136,7 @@ SPOTS: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "qj_wet",
+        "street": "river",
         "board": "QhJhTh9c8d",
         "pot": 72.0,
         "stack": 90.0,
@@ -138,6 +145,7 @@ SPOTS: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "77_paired",
+        "street": "river",
         "board": "7d7h2c2sKd",
         "pot": 55.0,
         "stack": 60.0,
@@ -146,11 +154,62 @@ SPOTS: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "t9_coordinated",
+        "street": "river",
         "board": "Ts9s8d7d6h",
         "pot": 80.0,
         "stack": 100.0,
         "bet_size": 60.0,
         "note": "five-card straight on board and two flush suits",
+    },
+    {
+        "id": "k9_certified_turn",
+        "street": "turn",
+        "board": "Ks9d4c2h",
+        "pot": 63.0,
+        "stack": 68.5,
+        "bet_size": 63.0,
+        "river_baseline_id": "k9_certified",
+        "note": "four-card prefix of the certified K9 river spot",
+    },
+    {
+        "id": "a7_dry_turn",
+        "street": "turn",
+        "board": "As7c5d3h",
+        "pot": 60.0,
+        "stack": 75.0,
+        "bet_size": 45.0,
+        "river_baseline_id": "a7_dry",
+        "note": "rainbow turn prefix with a dry river baseline",
+    },
+    {
+        "id": "qj_wet_turn",
+        "street": "turn",
+        "board": "QhJhTh9c",
+        "pot": 72.0,
+        "stack": 90.0,
+        "bet_size": 72.0,
+        "river_baseline_id": "qj_wet",
+        "note": "straight and heart draws with all river cards still live",
+    },
+    {
+        "id": "77_paired_turn",
+        "street": "turn",
+        "board": "7d7h2c2s",
+        "pot": 55.0,
+        "stack": 60.0,
+        "bet_size": 55.0,
+        "river_baseline_id": "77_paired",
+        "note": "double-paired turn prefix for the paired river baseline",
+    },
+    {
+        "id": "t9_coordinated_turn",
+        "street": "turn",
+        "board": "Ts9s8d7d",
+        "pot": 80.0,
+        "stack": 100.0,
+        "bet_size": 60.0,
+        "river_baseline_id": "t9_coordinated",
+        "note": "connected turn with two flush suits and a river runout",
     },
 )
 
@@ -456,12 +515,18 @@ def preflight(
 ) -> str | None:
     """Return the driver's error when a method cannot run this spot at all.
 
-    A method is a preset, and a preset can require a game capability the spot
-    does not have — chance sampling needs chance nodes, which a river spot has
-    none of. The check runs the driver for a few iterations (or through a
-    preset's required warm-up) so a structurally unsupported preset is reported
-    instead of aborting the whole campaign halfway through.
+    A method is a preset, and a preset can require a capability the game
+    adapter does not expose. The check runs the driver for a few iterations (or
+    through a preset's required warm-up) so an unsupported spot/method pair is
+    recorded before the campaign starts.
     """
+    if spot.get("street") == "turn" and method["method"] == "cfr_plus_chance":
+        return (
+            "the PLO4 certification adapter enumerates the 48-card turn runout "
+            "inside its exact terminal payoff and exposes no explicit chance "
+            "node to vector traversal; cfr+-chance requires "
+            "PE_CAP_DIRECT_CHANCE_SAMPLING"
+        )
     output = workdir / f"preflight-{spot['id']}-{method['method']}.json"
     iterations = max(
         PREFLIGHT_ITERATIONS,
@@ -528,6 +593,34 @@ def run_once(
             f"the {spot['id']}/{method['method']} run reported no terminal "
             "value counts"
         )
+    turn_spot = spot.get("street") == "turn"
+    chance = report.get("chance")
+    if turn_spot:
+        expected_outcomes = 48
+        expected_legal = 40
+        try:
+            weight = float(chance["weight_per_candidate"])
+        except (TypeError, KeyError, ValueError):
+            weight = -1.0
+        if (
+            not isinstance(chance, dict)
+            or chance.get("mode") != "enumerated"
+            or chance.get("candidate_outcomes") != expected_outcomes
+            or chance.get("legal_outcomes_per_combo_pair") != expected_legal
+            or abs(weight - 1.0 / expected_outcomes) > 1e-12
+        ):
+            raise RuntimeError(
+                f"the {spot['id']}/{method['method']} run reported invalid "
+                "turn chance weights or runout counts"
+            )
+    else:
+        chance = chance or {
+            "mode": "not_applicable",
+            "candidate_outcomes": 0,
+            "weight_per_candidate": 0.0,
+            "legal_outcomes_per_combo_pair": 0,
+            "weighting": "no runout on a river board",
+        }
     progress = report.get("progress", {})
     checkpoints = report.get("checkpoints", [])
     previous_batches = previous_slots = 0
@@ -563,6 +656,11 @@ def run_once(
         "dcfr_params": report.get("dcfr_params") if dcfr else None,
         "precision": report.get("precision"),
         "range_mode": report.get("range_mode"),
+        "chance": chance,
+        "terminal_river_evaluations": (
+            terminal_batches * 2 * chance["candidate_outcomes"]
+            if turn_spot else 0
+        ),
         "seconds": elapsed,
         "complete": bool(progress.get("complete")),
         "reached": (
@@ -753,6 +851,83 @@ def summarize_fixed(
     return summary
 
 
+def turn_river_cost_comparison(
+    runs: list[dict[str, Any]], spots: list[str]
+) -> dict[str, Any]:
+    """Compare turn solve, certification and memory costs with the river baseline."""
+    baseline = json.loads(RIVER_BASELINE.read_text(encoding="utf-8"))
+    river_summary = baseline.get("summary", {})
+    report: dict[str, Any] = {
+        "baseline": str(RIVER_BASELINE.relative_to(Path(__file__).resolve().parents[2])),
+        "ratios": {},
+    }
+    for identifier in spots:
+        spot = spot_by_id(identifier)
+        if spot.get("street") != "turn":
+            continue
+        river_id = spot["river_baseline_id"]
+        river_methods = river_summary.get(river_id, {})
+        turn_methods: dict[str, list[dict[str, Any]]] = {}
+        for run in runs:
+            if run.get("spot") == identifier:
+                turn_methods.setdefault(str(run["method"]), []).append(run)
+        spot_report: dict[str, Any] = {}
+        for method, method_runs in turn_methods.items():
+            river = river_methods.get(method)
+            if river is None:
+                spot_report[method] = {
+                    "status": "no_matching_river_baseline_method",
+                    "river_spot": river_id,
+                }
+                continue
+            solve_ms = [
+                float(run["timing"]["solve_seconds"])
+                / float(run["iterations_run"]) * 1000.0
+                for run in method_runs
+                if run.get("iterations_run")
+                and run.get("timing", {}).get("solve_seconds") is not None
+            ]
+            br_seconds = [
+                float(run["timing"]["br_seconds"])
+                for run in method_runs
+                if run.get("timing", {}).get("br_seconds") is not None
+            ]
+            rss = [
+                float(run["peak_rss_bytes"])
+                for run in method_runs
+                if run.get("peak_rss_bytes") is not None
+            ]
+            turn_values = {
+                "solve_ms_per_iteration": _median(solve_ms),
+                "br_seconds": _median(br_seconds),
+                "peak_rss_bytes": _median(rss),
+            }
+            river_values = {
+                "solve_ms_per_iteration": river.get(
+                    "median_solve_ms_per_iteration"
+                ),
+                "br_seconds": river.get("median_br_seconds"),
+                "peak_rss_bytes": river.get("peak_rss_bytes", {}).get("median"),
+            }
+            ratios = {}
+            for key, value in turn_values.items():
+                reference = river_values[key]
+                ratios[key] = (
+                    float(value) / float(reference)
+                    if value is not None and reference not in (None, 0)
+                    else None
+                )
+            spot_report[method] = {
+                "status": "reported",
+                "river_spot": river_id,
+                "turn_medians": turn_values,
+                "river_baseline_medians": river_values,
+                "turn_to_river_ratio": ratios,
+            }
+        report["ratios"][identifier] = spot_report
+    return report
+
+
 T95 = (
     12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
     2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
@@ -917,6 +1092,9 @@ def _cost_fields(runs: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "terminal_value_slots": _stats(
             [run.get("terminal_value_slots") for run in runs]
+        ),
+        "terminal_river_evaluations": _stats(
+            [run.get("terminal_river_evaluations") for run in runs]
         ),
         "infosets": _stats([run.get("infosets") for run in runs]),
         "stopping_reasons": sorted(
@@ -1315,6 +1493,7 @@ def build_document(
             "spots": {},
         }
     )
+    turn_river_costs = turn_river_cost_comparison(runs, spots)
     inert = methods_are_inert(runs)
     seeds_inert = seeds_are_inert(runs)
     stalled = stalled_runs(runs)
@@ -1325,14 +1504,28 @@ def build_document(
     return {
         "schema": SCHEMA,
         "issue": 284,
-        "related_issues": [339, 340, 345],
+        "related_issues": [285, 306, 339, 340, 345],
         "campaign_mode": "fixed-horizon" if fixed_horizon else "time-to-target",
         "spots": [
             {key: spot[key] for key in (
-                "id", "board", "pot", "stack", "bet_size", "note"
-            )}
+                "id", "street", "board", "pot", "stack", "bet_size",
+                "river_baseline_id", "note"
+            ) if key in spot}
             for spot in (spot_by_id(identifier) for identifier in spots)
         ],
+        "chance_contract": {
+            "turn_mode": "enumerated_terminal_exact",
+            "candidate_outcomes": 48,
+            "weight_per_candidate": 1.0 / 48.0,
+            "legal_outcomes_per_combo_pair": 40,
+            "weighting": (
+                "uniform over cards unseen on the four-card board; a river "
+                "overlapping either four-card hand has zero mass; compatible "
+                "runouts are normalized by their exact joint deal mass"
+            ),
+            "sampled_chance_preset": "unavailable until the adapter exposes "
+            "an explicit direct-chance-sampling node",
+        },
         "game": {
             "game": GAME,
             "big_blind": BIG_BLIND,
@@ -1390,6 +1583,7 @@ def build_document(
             ),
         },
         "paired_seed_uncertainty": paired,
+        "turn_river_cost_comparison": turn_river_costs,
         "diagnostics": {
             "methods_are_inert": inert,
             "seeds_are_inert": seeds_inert,
@@ -1507,8 +1701,10 @@ def main(argv: list[str]) -> int:
     if options.list_spots:
         for spot in SPOTS:
             print(
-                f"{spot['id']:<16} {spot['board']}  pot {spot['pot']:g}  "
+                f"{spot['id']:<24} {spot['street']:<5} {spot['board']}  "
+                f"pot {spot['pot']:g}  "
                 f"stack {spot['stack']:g}  bet {spot['bet_size']:g}  "
+                f"river baseline {spot.get('river_baseline_id', '—')}  "
                 f"({spot['note']})"
             )
         return 0

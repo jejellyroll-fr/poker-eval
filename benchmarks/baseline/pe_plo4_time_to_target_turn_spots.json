@@ -1,0 +1,2981 @@
+{
+  "br_quality": {
+    "guarantee": [
+      "nash"
+    ],
+    "mode": [
+      "exact"
+    ],
+    "note": "Lane A measures exact best responses; the fixed horizon is an iteration count, not a reached target."
+  },
+  "campaign_mode": "fixed-horizon",
+  "chance_contract": {
+    "candidate_outcomes": 48,
+    "legal_outcomes_per_combo_pair": 40,
+    "sampled_chance_preset": "unavailable until the adapter exposes an explicit direct-chance-sampling node",
+    "turn_mode": "enumerated_terminal_exact",
+    "weight_per_candidate": 0.020833333333333332,
+    "weighting": "uniform over cards unseen on the four-card board; a river overlapping either four-card hand has zero mass; compatible runouts are normalized by their exact joint deal mass"
+  },
+  "checkpoints_omitted": true,
+  "diagnostics": {
+    "identical_method_groups": [],
+    "max_process_overhead_seconds": 0.03264250000938773,
+    "methods_are_inert": false,
+    "methods_note": "Methods produced different measurements; the summary is a comparison. `identical_method_groups` lists methods that agreed on every seed, which is expected when two presets share an update rule on a spot without chance nodes.",
+    "seeds_are_inert": false,
+    "seeds_note": "No seed group reported one measurement across a sampled range; an enumerated range is seed-independent and is not flagged.",
+    "stall_note": "No run spent more than 0.5 s of wall clock beyond the solver's own report, so the wall clocks above are method measurements.",
+    "stalled_runs": []
+  },
+  "environment": {
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "machine": "arm64",
+    "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "python": "3.15.2"
+  },
+  "game": {
+    "big_blind": 2.0,
+    "combos": 512,
+    "exploitability_interval": 80,
+    "first_to_act": 1,
+    "fixed_horizon": true,
+    "game": "plo4",
+    "iterations_cap": 80,
+    "seeds": [
+      1,
+      2
+    ],
+    "targets_mbb_per_game": []
+  },
+  "issue": 284,
+  "methods": {
+    "compared": [
+      {
+        "ablation": null,
+        "algorithm": "cfr",
+        "method": "cfr",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "cfr+",
+        "method": "cfr_plus",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "cfr+-chance",
+        "method": "cfr_plus_chance",
+        "role": "reference",
+        "schedule": null
+      },
+      {
+        "ablation": null,
+        "algorithm": "dcfr",
+        "method": "dcfr",
+        "role": "control",
+        "schedule": "fixed"
+      }
+    ],
+    "comparison_baseline": "cfr",
+    "quality_definition": "exploitability_mbb_per_game: exploitability (half the raw NashConv) in mbb per hand of the declared big blind, from the same exact best-response evaluator for every method",
+    "unavailable": {
+      "77_paired_turn": {
+        "cfr_plus_chance": "the PLO4 certification adapter enumerates the 48-card turn runout inside its exact terminal payoff and exposes no explicit chance node to vector traversal; cfr+-chance requires PE_CAP_DIRECT_CHANCE_SAMPLING"
+      },
+      "a7_dry_turn": {
+        "cfr_plus_chance": "the PLO4 certification adapter enumerates the 48-card turn runout inside its exact terminal payoff and exposes no explicit chance node to vector traversal; cfr+-chance requires PE_CAP_DIRECT_CHANCE_SAMPLING"
+      },
+      "k9_certified_turn": {
+        "cfr_plus_chance": "the PLO4 certification adapter enumerates the 48-card turn runout inside its exact terminal payoff and exposes no explicit chance node to vector traversal; cfr+-chance requires PE_CAP_DIRECT_CHANCE_SAMPLING"
+      },
+      "qj_wet_turn": {
+        "cfr_plus_chance": "the PLO4 certification adapter enumerates the 48-card turn runout inside its exact terminal payoff and exposes no explicit chance node to vector traversal; cfr+-chance requires PE_CAP_DIRECT_CHANCE_SAMPLING"
+      },
+      "t9_coordinated_turn": {
+        "cfr_plus_chance": "the PLO4 certification adapter enumerates the 48-card turn runout inside its exact terminal payoff and exposes no explicit chance node to vector traversal; cfr+-chance requires PE_CAP_DIRECT_CHANCE_SAMPLING"
+      }
+    },
+    "unsupported": [
+      {
+        "method": "external_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "outcome_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; outcome sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_dcfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_ecfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "custom",
+        "reason": "A caller-configured algorithm tuple is not a named preset and must be benchmarked with its complete explicit configuration."
+      },
+      {
+        "method": "ddcfr",
+        "reason": "DDCFR's learned schedule is evaluated by the isolated research harness, not by the production vector solver; no learned-policy adapter is silently substituted here."
+      },
+      {
+        "method": "dpcfr_plus",
+        "reason": "Dynamic PCFR+ requires a learned schedule provider and is not the implemented fixed-schedule HS-PCFR+ or PDCFR+."
+      },
+      {
+        "method": "deep_predictive_cfr",
+        "reason": "Neural predictive CFR is not implemented in this lane. Its reported match reward is not a PLO exploitability certificate, and its sampling, replay-buffer and training costs are not comparable with a tabular CFR solve."
+      },
+      {
+        "method": "monker_import",
+        "reason": "Imported commercial-solver strategies are excluded: class mapping, range/board/tree equivalence and quantized action probabilities have not been validated, so they are not a reproduced benchmark."
+      }
+    ]
+  },
+  "paired_seed_uncertainty": {
+    "baseline_method": "cfr",
+    "confidence_level": 0.95,
+    "difference": "candidate minus baseline exploitability in mbb/game",
+    "interval": "two-sided Student-t interval over same-seed differences",
+    "spots": {
+      "77_paired_turn": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": -130.00473588394294,
+          "ci95_upper_mbb_per_game": -76.28105427417317,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -103.14289507905805,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 233.81846381896793,
+              "candidate_exploitability_mbb_per_game": 132.78967552449078,
+              "difference_mbb_per_game": -101.02878829447715,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 241.69692433008325,
+              "candidate_exploitability_mbb_per_game": 136.4399224664443,
+              "difference_mbb_per_game": -105.25700186363895,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 2.989798487059281,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": 67.2685841760389,
+          "ci95_upper_mbb_per_game": 149.28927988337512,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 108.27893202970701,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 233.81846381896793,
+              "candidate_exploitability_mbb_per_game": 345.3250322294138,
+              "difference_mbb_per_game": 111.50656841044588,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 241.69692433008325,
+              "candidate_exploitability_mbb_per_game": 346.7482199790514,
+              "difference_mbb_per_game": 105.05129564896814,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 4.5645671440497235,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "a7_dry_turn": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": -125.15767996296701,
+          "ci95_upper_mbb_per_game": -112.14856530318274,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -118.65312263307487,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 198.79055653198705,
+              "candidate_exploitability_mbb_per_game": 80.64936191165357,
+              "difference_mbb_per_game": -118.14119462033348,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 184.2617566594763,
+              "candidate_exploitability_mbb_per_game": 65.09670601366004,
+              "difference_mbb_per_game": -119.16505064581627,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 0.7239755385775846,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": -27.05136976603893,
+          "ci95_upper_mbb_per_game": 11.172150512092685,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -7.939609626973123,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 198.79055653198705,
+              "candidate_exploitability_mbb_per_game": 189.3467945251095,
+              "difference_mbb_per_game": -9.443762006877563,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 184.2617566594763,
+              "candidate_exploitability_mbb_per_game": 177.82629941240762,
+              "difference_mbb_per_game": -6.435457247068683,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 2.127192695536627,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "k9_certified_turn": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": -133.84682475127698,
+          "ci95_upper_mbb_per_game": -124.10197735171862,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -128.9744010514978,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 202.0721129856316,
+              "candidate_exploitability_mbb_per_game": 72.71423769363489,
+              "difference_mbb_per_game": -129.35787529199672,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 196.73591945063265,
+              "candidate_exploitability_mbb_per_game": 68.14499263963374,
+              "difference_mbb_per_game": -128.5909268109989,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 0.5423144717342846,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": -8.07957302493114,
+          "ci95_upper_mbb_per_game": 8.796933040199125,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 0.35868000763399266,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 202.0721129856316,
+              "candidate_exploitability_mbb_per_game": 203.0949086104988,
+              "difference_mbb_per_game": 1.0227956248672,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 196.73591945063265,
+              "candidate_exploitability_mbb_per_game": 196.43048384103344,
+              "difference_mbb_per_game": -0.3054356095992148,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 0.9392013128749811,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "qj_wet_turn": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": -176.83446550989132,
+          "ci95_upper_mbb_per_game": -110.84902677030456,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -143.84174614009794,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 313.54950652629014,
+              "candidate_exploitability_mbb_per_game": 172.30438555302626,
+              "difference_mbb_per_game": -141.24512097326388,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 308.6731630415465,
+              "candidate_exploitability_mbb_per_game": 162.23479173461453,
+              "difference_mbb_per_game": -146.43837130693197,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 3.6721825273360067,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": 47.93975729893984,
+          "ci95_upper_mbb_per_game": 222.8775738440597,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": 135.40866557149977,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 313.54950652629014,
+              "candidate_exploitability_mbb_per_game": 455.84223539643307,
+              "difference_mbb_per_game": 142.29272887014292,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 308.6731630415465,
+              "candidate_exploitability_mbb_per_game": 437.1977653144031,
+              "difference_mbb_per_game": 128.5246022728566,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 9.735535681176017,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      },
+      "t9_coordinated_turn": {
+        "cfr_plus": {
+          "ci95_lower_mbb_per_game": -189.8850401517638,
+          "ci95_upper_mbb_per_game": -120.58591644063239,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -155.2354782961981,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 204.6708309836132,
+              "candidate_exploitability_mbb_per_game": 46.70832908789005,
+              "difference_mbb_per_game": -157.96250189572316,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 197.63828510394555,
+              "candidate_exploitability_mbb_per_game": 45.12983040727255,
+              "difference_mbb_per_game": -152.508454696673,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 3.856593759359868,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "dcfr": {
+          "ci95_lower_mbb_per_game": -38.64311401125623,
+          "ci95_upper_mbb_per_game": 0.5709266248458782,
+          "incompatible_seeds": [],
+          "mean_difference_mbb_per_game": -19.036093693205174,
+          "paired_differences": [
+            {
+              "baseline_exploitability_mbb_per_game": 204.6708309836132,
+              "candidate_exploitability_mbb_per_game": 184.09160646103206,
+              "difference_mbb_per_game": -20.579224522581143,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 1
+            },
+            {
+              "baseline_exploitability_mbb_per_game": 197.63828510394555,
+              "candidate_exploitability_mbb_per_game": 180.14532224011634,
+              "difference_mbb_per_game": -17.492962863829206,
+              "iteration": 80,
+              "range_mode": "sampled",
+              "seed": 2
+            }
+          ],
+          "paired_seed_count": 2,
+          "paired_seeds": [
+            1,
+            2
+          ],
+          "sample_sd_mbb_per_game": 2.182316547419537,
+          "status": "reported",
+          "unpaired_baseline_seeds": [],
+          "unpaired_candidate_seeds": []
+        },
+        "status": "reported"
+      }
+    }
+  },
+  "related_issues": [
+    285,
+    306,
+    339,
+    340,
+    345
+  ],
+  "runs": [
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 202.0721129856316,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9060352,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 7.8704534999560565,
+      "seed": 1,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.7875179999973625,
+        "checkpoints": 1,
+        "elapsed_seconds": 7.85140599985607,
+        "solve_seconds": 7.063887999858707
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 196.73591945063265,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9043968,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 7.925295915920287,
+      "seed": 2,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8134009998757392,
+        "checkpoints": 1,
+        "elapsed_seconds": 7.907266000052914,
+        "solve_seconds": 7.093865000177175
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 72.71423769363489,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9076736,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.248556958977133,
+      "seed": 1,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8015419999137521,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.230106999864802,
+        "solve_seconds": 7.42856499995105
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 68.14499263963374,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8749056,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.79829966602847,
+      "seed": 2,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8407839999999851,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.78031999990344,
+        "solve_seconds": 7.939535999903455
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 203.0949086104988,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 8749056,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 10.348605333128944,
+      "seed": 1,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 1.1082519998308271,
+        "checkpoints": 1,
+        "elapsed_seconds": 10.328974999953061,
+        "solve_seconds": 9.220723000122234
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 196.43048384103344,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 8732672,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 10.367915665963665,
+      "seed": 2,
+      "spot": "k9_certified_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.9917600001208484,
+        "checkpoints": 1,
+        "elapsed_seconds": 10.340450000017881,
+        "solve_seconds": 9.348689999897033
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 198.79055653198705,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9125888,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.675106917042285,
+      "seed": 1,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8492760001681745,
+        "checkpoints": 1,
+        "elapsed_seconds": 9.653653000015765,
+        "solve_seconds": 8.804376999847591
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 184.2617566594763,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9109504,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.39206941681914,
+      "seed": 2,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8387970000039786,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.372823000187054,
+        "solve_seconds": 7.534026000183076
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 80.64936191165357,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9322496,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 11.160284375073388,
+      "seed": 1,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 1.2413500000257045,
+        "checkpoints": 1,
+        "elapsed_seconds": 11.141967999981716,
+        "solve_seconds": 9.900617999956012
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 65.09670601366004,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8798208,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 11.56275170785375,
+      "seed": 2,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.9702269998379052,
+        "checkpoints": 1,
+        "elapsed_seconds": 11.535420999862254,
+        "solve_seconds": 10.565194000024348
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 189.3467945251095,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9158656,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.225156583823264,
+      "seed": 1,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.7911580000072718,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.206431000027806,
+        "solve_seconds": 7.415273000020534
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 177.82629941240762,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9125888,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.216397832846269,
+      "seed": 2,
+      "spot": "a7_dry_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.7846760000102222,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.198725999798626,
+        "solve_seconds": 7.4140499997884035
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 313.54950652629014,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 8830976,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.426268582930788,
+      "seed": 1,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.884139999980107,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.408010000130162,
+        "solve_seconds": 7.523870000150055
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 308.6731630415465,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 8781824,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.95932637504302,
+      "seed": 2,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 1.3737039999105036,
+        "checkpoints": 1,
+        "elapsed_seconds": 9.938989999936894,
+        "solve_seconds": 8.56528600002639
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 172.30438555302626,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8880128,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 12.563436500029638,
+      "seed": 1,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8441139999777079,
+        "checkpoints": 1,
+        "elapsed_seconds": 12.53079400002025,
+        "solve_seconds": 11.686680000042543
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 162.23479173461453,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9109504,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.747164708096534,
+      "seed": 2,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8382939998991787,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.72790199983865,
+        "solve_seconds": 7.8896079999394715
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 455.84223539643307,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9109504,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.931552791967988,
+      "seed": 1,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8548950001131743,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.913568000076339,
+        "solve_seconds": 8.058672999963164
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 437.1977653144031,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9306112,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 10.622005416080356,
+      "seed": 2,
+      "spot": "qj_wet_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 1.0869179998990148,
+        "checkpoints": 1,
+        "elapsed_seconds": 10.603903000010177,
+        "solve_seconds": 9.516985000111163
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 233.81846381896793,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9371648,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 10.067102375207469,
+      "seed": 1,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 1.0437849999871105,
+        "checkpoints": 1,
+        "elapsed_seconds": 10.046522000106052,
+        "solve_seconds": 9.002737000118941
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 241.69692433008325,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9322496,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 9.54722070810385,
+      "seed": 2,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8347389998380095,
+        "checkpoints": 1,
+        "elapsed_seconds": 9.528169000055641,
+        "solve_seconds": 8.693430000217631
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 132.78967552449078,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9027584,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.450931957922876,
+      "seed": 1,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8172490000724792,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.43467800016515,
+        "solve_seconds": 7.61742900009267
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 136.4399224664443,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9043968,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.331083291210234,
+      "seed": 2,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8068950001616031,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.314889000030234,
+        "solve_seconds": 7.507993999868631
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 345.3250322294138,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9060352,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.071303457953036,
+      "seed": 1,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.7749099999200553,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.055332999909297,
+        "solve_seconds": 7.280422999989241
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 346.7482199790514,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9060352,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.197837125044316,
+      "seed": 2,
+      "spot": "77_paired_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.7884259999264032,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.181023999815807,
+        "solve_seconds": 7.392597999889404
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 204.6708309836132,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9289728,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.315425582928583,
+      "seed": 1,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8360429999884218,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.29760399996303,
+        "solve_seconds": 7.461560999974608
+      }
+    },
+    {
+      "algorithm": "cfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 197.63828510394555,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr",
+      "peak_rss_bytes": 9093120,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.257436665939167,
+      "seed": 2,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8496799999848008,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.237775000045076,
+        "solve_seconds": 7.388095000060275
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 46.70832908789005,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9093120,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.661746124969795,
+      "seed": 1,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.842735999962315,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.643629000056535,
+        "solve_seconds": 7.80089300009422
+      }
+    },
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 45.12983040727255,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 9109504,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 8.629663459025323,
+      "seed": 2,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8878959999419749,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.610468999948353,
+        "solve_seconds": 7.722573000006378
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 184.09160646103206,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9125888,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.48981387494132,
+      "seed": 1,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8235379999969155,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.470464000012726,
+        "solve_seconds": 7.64692600001581
+      }
+    },
+    {
+      "algorithm": "dcfr",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 48,
+        "legal_outcomes_per_combo_pair": 40,
+        "mode": "enumerated",
+        "weight_per_candidate": 0.020833333333333332,
+        "weighting": "uniform over unseen rivers; hole-card overlaps have zero mass and legal runouts are normalized"
+      },
+      "complete": true,
+      "dcfr_params": {
+        "alpha": 1.5,
+        "beta": 0,
+        "gamma": 2,
+        "iteration": 80
+      },
+      "exploitability_mbb_per_game": 180.14532224011634,
+      "guarantee": "nash",
+      "horizon": 1000,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "dcfr",
+      "peak_rss_bytes": 9093120,
+      "precision": "f64",
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "control",
+      "schedule": "fixed",
+      "seconds": 8.361236209049821,
+      "seed": 2,
+      "spot": "t9_coordinated_turn",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 42816,
+      "terminal_value_batches": 446,
+      "terminal_value_slots": 456704,
+      "timing": {
+        "br_seconds": 0.8120420000050217,
+        "checkpoints": 1,
+        "elapsed_seconds": 8.343334000092,
+        "solve_seconds": 7.531292000086978
+      }
+    }
+  ],
+  "schema": "pe-plo4-time-to-target/v10",
+  "spots": [
+    {
+      "bet_size": 63.0,
+      "board": "Ks9d4c2h",
+      "id": "k9_certified_turn",
+      "note": "four-card prefix of the certified K9 river spot",
+      "pot": 63.0,
+      "river_baseline_id": "k9_certified",
+      "stack": 68.5,
+      "street": "turn"
+    },
+    {
+      "bet_size": 45.0,
+      "board": "As7c5d3h",
+      "id": "a7_dry_turn",
+      "note": "rainbow turn prefix with a dry river baseline",
+      "pot": 60.0,
+      "river_baseline_id": "a7_dry",
+      "stack": 75.0,
+      "street": "turn"
+    },
+    {
+      "bet_size": 72.0,
+      "board": "QhJhTh9c",
+      "id": "qj_wet_turn",
+      "note": "straight and heart draws with all river cards still live",
+      "pot": 72.0,
+      "river_baseline_id": "qj_wet",
+      "stack": 90.0,
+      "street": "turn"
+    },
+    {
+      "bet_size": 55.0,
+      "board": "7d7h2c2s",
+      "id": "77_paired_turn",
+      "note": "double-paired turn prefix for the paired river baseline",
+      "pot": 55.0,
+      "river_baseline_id": "77_paired",
+      "stack": 60.0,
+      "street": "turn"
+    },
+    {
+      "bet_size": 60.0,
+      "board": "Ts9s8d7d",
+      "id": "t9_coordinated_turn",
+      "note": "connected turn with two flush suits and a river runout",
+      "pot": 80.0,
+      "river_baseline_id": "t9_coordinated",
+      "stack": 100.0,
+      "street": "turn"
+    }
+  ],
+  "summary": {
+    "77_paired_turn": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 241.69692433008325,
+        "max_seconds": 10.067102375207469,
+        "median_br_seconds": 0.93926199991256,
+        "median_exploitability_mbb_per_game": 237.7576940745256,
+        "median_final_iteration": 80.0,
+        "median_seconds": 9.80716154165566,
+        "median_solve_ms_per_iteration": 110.60104375210358,
+        "median_solve_seconds": 8.848083500168286,
+        "min_exploitability_mbb_per_game": 233.81846381896793,
+        "min_seconds": 9.54722070810385,
+        "peak_rss_bytes": {
+          "max": 9371648.0,
+          "median": 9347072.0,
+          "min": 9322496.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 136.4399224664443,
+        "max_seconds": 8.450931957922876,
+        "median_br_seconds": 0.8120720001170412,
+        "median_exploitability_mbb_per_game": 134.61479899546754,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.391007624566555,
+        "median_solve_ms_per_iteration": 94.53389374975814,
+        "median_solve_seconds": 7.562711499980651,
+        "min_exploitability_mbb_per_game": 132.78967552449078,
+        "min_seconds": 8.331083291210234,
+        "peak_rss_bytes": {
+          "max": 9043968.0,
+          "median": 9035776.0,
+          "min": 9027584.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 346.7482199790514,
+        "max_seconds": 8.197837125044316,
+        "median_br_seconds": 0.7816679999232292,
+        "median_exploitability_mbb_per_game": 346.0366261042326,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.134570291498676,
+        "median_solve_ms_per_iteration": 91.70638124924153,
+        "median_solve_seconds": 7.3365104999393225,
+        "min_exploitability_mbb_per_game": 345.3250322294138,
+        "min_seconds": 8.071303457953036,
+        "peak_rss_bytes": {
+          "max": 9060352.0,
+          "median": 9060352.0,
+          "min": 9060352.0
+        },
+        "role": "control",
+        "runs": 2,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      }
+    },
+    "a7_dry_turn": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 198.79055653198705,
+        "max_seconds": 9.675106917042285,
+        "median_br_seconds": 0.8440365000860766,
+        "median_exploitability_mbb_per_game": 191.52615659573166,
+        "median_final_iteration": 80.0,
+        "median_seconds": 9.033588166930713,
+        "median_solve_ms_per_iteration": 102.11501875019167,
+        "median_solve_seconds": 8.169201500015333,
+        "min_exploitability_mbb_per_game": 184.2617566594763,
+        "min_seconds": 8.39206941681914,
+        "peak_rss_bytes": {
+          "max": 9125888.0,
+          "median": 9117696.0,
+          "min": 9109504.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 80.64936191165357,
+        "max_seconds": 11.56275170785375,
+        "median_br_seconds": 1.1057884999318048,
+        "median_exploitability_mbb_per_game": 72.8730339626568,
+        "median_final_iteration": 80.0,
+        "median_seconds": 11.361518041463569,
+        "median_solve_ms_per_iteration": 127.91132499987725,
+        "median_solve_seconds": 10.23290599999018,
+        "min_exploitability_mbb_per_game": 65.09670601366004,
+        "min_seconds": 11.160284375073388,
+        "peak_rss_bytes": {
+          "max": 9322496.0,
+          "median": 9060352.0,
+          "min": 8798208.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 189.3467945251095,
+        "max_seconds": 8.225156583823264,
+        "median_br_seconds": 0.787917000008747,
+        "median_exploitability_mbb_per_game": 183.58654696875857,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.220777208334766,
+        "median_solve_ms_per_iteration": 92.68326874880586,
+        "median_solve_seconds": 7.414661499904469,
+        "min_exploitability_mbb_per_game": 177.82629941240762,
+        "min_seconds": 8.216397832846269,
+        "peak_rss_bytes": {
+          "max": 9158656.0,
+          "median": 9142272.0,
+          "min": 9125888.0
+        },
+        "role": "control",
+        "runs": 2,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      }
+    },
+    "k9_certified_turn": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 202.0721129856316,
+        "max_seconds": 7.925295915920287,
+        "median_br_seconds": 0.8004594999365509,
+        "median_exploitability_mbb_per_game": 199.40401621813214,
+        "median_final_iteration": 80.0,
+        "median_seconds": 7.897874707938172,
+        "median_solve_ms_per_iteration": 88.48595625022426,
+        "median_solve_seconds": 7.078876500017941,
+        "min_exploitability_mbb_per_game": 196.73591945063265,
+        "min_seconds": 7.8704534999560565,
+        "peak_rss_bytes": {
+          "max": 9060352.0,
+          "median": 9052160.0,
+          "min": 9043968.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 72.71423769363489,
+        "max_seconds": 8.79829966602847,
+        "median_br_seconds": 0.8211629999568686,
+        "median_exploitability_mbb_per_game": 70.4296151666343,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.523428312502801,
+        "median_solve_ms_per_iteration": 96.05063124909066,
+        "median_solve_seconds": 7.6840504999272525,
+        "min_exploitability_mbb_per_game": 68.14499263963374,
+        "min_seconds": 8.248556958977133,
+        "peak_rss_bytes": {
+          "max": 9076736.0,
+          "median": 8912896.0,
+          "min": 8749056.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 203.0949086104988,
+        "max_seconds": 10.367915665963665,
+        "median_br_seconds": 1.0500059999758378,
+        "median_exploitability_mbb_per_game": 199.76269622576612,
+        "median_final_iteration": 80.0,
+        "median_seconds": 10.358260499546304,
+        "median_solve_ms_per_iteration": 116.05883125012042,
+        "median_solve_seconds": 9.284706500009634,
+        "min_exploitability_mbb_per_game": 196.43048384103344,
+        "min_seconds": 10.348605333128944,
+        "peak_rss_bytes": {
+          "max": 8749056.0,
+          "median": 8740864.0,
+          "min": 8732672.0
+        },
+        "role": "control",
+        "runs": 2,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      }
+    },
+    "qj_wet_turn": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 313.54950652629014,
+        "max_seconds": 9.95932637504302,
+        "median_br_seconds": 1.1289219999453053,
+        "median_exploitability_mbb_per_game": 311.1113347839183,
+        "median_final_iteration": 80.0,
+        "median_seconds": 9.192797478986904,
+        "median_solve_ms_per_iteration": 100.55722500110278,
+        "median_solve_seconds": 8.044578000088222,
+        "min_exploitability_mbb_per_game": 308.6731630415465,
+        "min_seconds": 8.426268582930788,
+        "peak_rss_bytes": {
+          "max": 8830976.0,
+          "median": 8806400.0,
+          "min": 8781824.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 172.30438555302626,
+        "max_seconds": 12.563436500029638,
+        "median_br_seconds": 0.8412039999384433,
+        "median_exploitability_mbb_per_game": 167.26958864382038,
+        "median_final_iteration": 80.0,
+        "median_seconds": 10.655300604063086,
+        "median_solve_ms_per_iteration": 122.35179999988759,
+        "median_solve_seconds": 9.788143999991007,
+        "min_exploitability_mbb_per_game": 162.23479173461453,
+        "min_seconds": 8.747164708096534,
+        "peak_rss_bytes": {
+          "max": 9109504.0,
+          "median": 8994816.0,
+          "min": 8880128.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 455.84223539643307,
+        "max_seconds": 10.622005416080356,
+        "median_br_seconds": 0.9709065000060946,
+        "median_exploitability_mbb_per_game": 446.5200003554181,
+        "median_final_iteration": 80.0,
+        "median_seconds": 9.776779104024172,
+        "median_solve_ms_per_iteration": 109.84786250046454,
+        "median_solve_seconds": 8.787829000037163,
+        "min_exploitability_mbb_per_game": 437.1977653144031,
+        "min_seconds": 8.931552791967988,
+        "peak_rss_bytes": {
+          "max": 9306112.0,
+          "median": 9207808.0,
+          "min": 9109504.0
+        },
+        "role": "control",
+        "runs": 2,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      }
+    },
+    "t9_coordinated_turn": {
+      "cfr": {
+        "algorithm": "cfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 204.6708309836132,
+        "max_seconds": 8.315425582928583,
+        "median_br_seconds": 0.8428614999866113,
+        "median_exploitability_mbb_per_game": 201.1545580437794,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.286431124433875,
+        "median_solve_ms_per_iteration": 92.81035000021802,
+        "median_solve_seconds": 7.424828000017442,
+        "min_exploitability_mbb_per_game": 197.63828510394555,
+        "min_seconds": 8.257436665939167,
+        "peak_rss_bytes": {
+          "max": 9289728.0,
+          "median": 9191424.0,
+          "min": 9093120.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 46.70832908789005,
+        "max_seconds": 8.661746124969795,
+        "median_br_seconds": 0.8653159999521449,
+        "median_exploitability_mbb_per_game": 45.9190797475813,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.64570479199756,
+        "median_solve_ms_per_iteration": 97.02166250062874,
+        "median_solve_seconds": 7.761733000050299,
+        "min_exploitability_mbb_per_game": 45.12983040727255,
+        "min_seconds": 8.629663459025323,
+        "peak_rss_bytes": {
+          "max": 9109504.0,
+          "median": 9101312.0,
+          "min": 9093120.0
+        },
+        "role": "reference",
+        "runs": 2,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      },
+      "dcfr": {
+        "algorithm": "dcfr",
+        "all_completed": true,
+        "completed": 2,
+        "final_params": {
+          "alpha": 1.5,
+          "beta": 0,
+          "gamma": 2
+        },
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 184.09160646103206,
+        "max_seconds": 8.48981387494132,
+        "median_br_seconds": 0.8177900000009686,
+        "median_exploitability_mbb_per_game": 182.1184643505742,
+        "median_final_iteration": 80.0,
+        "median_seconds": 8.42552504199557,
+        "median_solve_ms_per_iteration": 94.86386250064243,
+        "median_solve_seconds": 7.589109000051394,
+        "min_exploitability_mbb_per_game": 180.14532224011634,
+        "min_seconds": 8.361236209049821,
+        "peak_rss_bytes": {
+          "max": 9125888.0,
+          "median": 9109504.0,
+          "min": 9093120.0
+        },
+        "role": "control",
+        "runs": 2,
+        "schedule": "fixed",
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 42816.0,
+          "median": 42816.0,
+          "min": 42816.0
+        },
+        "terminal_value_batches": {
+          "max": 446.0,
+          "median": 446.0,
+          "min": 446.0
+        },
+        "terminal_value_slots": {
+          "max": 456704.0,
+          "median": 456704.0,
+          "min": 456704.0
+        }
+      }
+    }
+  },
+  "turn_river_cost_comparison": {
+    "baseline": "benchmarks/baseline/pe_plo4_time_to_target_spots.json",
+    "ratios": {
+      "77_paired_turn": {
+        "cfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.29486999999789987,
+            "peak_rss_bytes": 3997696.0,
+            "solve_ms_per_iteration": 13.108749999992142
+          },
+          "river_spot": "77_paired",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.93926199991256,
+            "peak_rss_bytes": 9347072.0,
+            "solve_ms_per_iteration": 110.60104375210358
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 3.185342693116457,
+            "peak_rss_bytes": 2.3381147540983607,
+            "solve_ms_per_iteration": 8.437192238174493
+          }
+        },
+        "cfr_plus": {
+          "river_baseline_medians": {
+            "br_seconds": 0.3005669999984093,
+            "peak_rss_bytes": 3981312.0,
+            "solve_ms_per_iteration": 14.172987500023737
+          },
+          "river_spot": "77_paired",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8120720001170412,
+            "peak_rss_bytes": 9035776.0,
+            "solve_ms_per_iteration": 94.53389374975814
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.7018002645710903,
+            "peak_rss_bytes": 2.269547325102881,
+            "solve_ms_per_iteration": 6.670004736093912
+          }
+        },
+        "dcfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.30380200001673074,
+            "peak_rss_bytes": 3997696.0,
+            "solve_ms_per_iteration": 14.170587499938847
+          },
+          "river_spot": "77_paired",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.7816679999232292,
+            "peak_rss_bytes": 9060352.0,
+            "solve_ms_per_iteration": 91.70638124924153
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.572952119736479,
+            "peak_rss_bytes": 2.2663934426229506,
+            "solve_ms_per_iteration": 6.471600507010545
+          }
+        }
+      },
+      "a7_dry_turn": {
+        "cfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.37030999999842606,
+            "peak_rss_bytes": 4112384.0,
+            "solve_ms_per_iteration": 13.939768749969517
+          },
+          "river_spot": "a7_dry",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8440365000860766,
+            "peak_rss_bytes": 9117696.0,
+            "solve_ms_per_iteration": 102.11501875019167
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.2792700712637086,
+            "peak_rss_bytes": 2.2171314741035855,
+            "solve_ms_per_iteration": 7.325445678603167
+          }
+        },
+        "cfr_plus": {
+          "river_baseline_medians": {
+            "br_seconds": 0.39127200000802986,
+            "peak_rss_bytes": 4096000.0,
+            "solve_ms_per_iteration": 15.016631249955026
+          },
+          "river_spot": "a7_dry",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 1.1057884999318048,
+            "peak_rss_bytes": 9060352.0,
+            "solve_ms_per_iteration": 127.91132499987725
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.826137571584758,
+            "peak_rss_bytes": 2.212,
+            "solve_ms_per_iteration": 8.517977359286913
+          }
+        },
+        "dcfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.36717099999805214,
+            "peak_rss_bytes": 4096000.0,
+            "solve_ms_per_iteration": 14.376674999994066
+          },
+          "river_spot": "a7_dry",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.787917000008747,
+            "peak_rss_bytes": 9142272.0,
+            "solve_ms_per_iteration": 92.68326874880586
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.145912939782627,
+            "peak_rss_bytes": 2.232,
+            "solve_ms_per_iteration": 6.446780548968667
+          }
+        }
+      },
+      "k9_certified_turn": {
+        "cfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.3237090000184253,
+            "peak_rss_bytes": 3981312.0,
+            "solve_ms_per_iteration": 13.40878124988194
+          },
+          "river_spot": "k9_certified",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8004594999365509,
+            "peak_rss_bytes": 9052160.0,
+            "solve_ms_per_iteration": 88.48595625022426
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.472774930233603,
+            "peak_rss_bytes": 2.2736625514403292,
+            "solve_ms_per_iteration": 6.599105064153639
+          }
+        },
+        "cfr_plus": {
+          "river_baseline_medians": {
+            "br_seconds": 0.321023000011337,
+            "peak_rss_bytes": 3964928.0,
+            "solve_ms_per_iteration": 14.108731249916673
+          },
+          "river_spot": "k9_certified",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8211629999568686,
+            "peak_rss_bytes": 8912896.0,
+            "solve_ms_per_iteration": 96.05063124909066
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.5579569062897956,
+            "peak_rss_bytes": 2.2479338842975207,
+            "solve_ms_per_iteration": 6.8078858082762
+          }
+        },
+        "dcfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.3157770000034361,
+            "peak_rss_bytes": 3997696.0,
+            "solve_ms_per_iteration": 14.280243749954025
+          },
+          "river_spot": "k9_certified",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 1.0500059999758378,
+            "peak_rss_bytes": 8740864.0,
+            "solve_ms_per_iteration": 116.05883125012042
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 3.3251503433258667,
+            "peak_rss_bytes": 2.1864754098360657,
+            "solve_ms_per_iteration": 8.127230408829266
+          }
+        }
+      },
+      "qj_wet_turn": {
+        "cfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.42563100001279963,
+            "peak_rss_bytes": 4096000.0,
+            "solve_ms_per_iteration": 13.965837499927147
+          },
+          "river_spot": "qj_wet",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 1.1289219999453053,
+            "peak_rss_bytes": 8806400.0,
+            "solve_ms_per_iteration": 100.55722500110278
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.6523491003036814,
+            "peak_rss_bytes": 2.15,
+            "solve_ms_per_iteration": 7.2002287726480665
+          }
+        },
+        "cfr_plus": {
+          "river_baseline_medians": {
+            "br_seconds": 0.42152399999758927,
+            "peak_rss_bytes": 4096000.0,
+            "solve_ms_per_iteration": 14.538337499925547
+          },
+          "river_spot": "qj_wet",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8412039999384433,
+            "peak_rss_bytes": 8994816.0,
+            "solve_ms_per_iteration": 122.35179999988759
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 1.9956253972330265,
+            "peak_rss_bytes": 2.196,
+            "solve_ms_per_iteration": 8.415804076670677
+          }
+        },
+        "dcfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.42488600000797305,
+            "peak_rss_bytes": 4096000.0,
+            "solve_ms_per_iteration": 14.5251874999758
+          },
+          "river_spot": "qj_wet",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.9709065000060946,
+            "peak_rss_bytes": 9207808.0,
+            "solve_ms_per_iteration": 109.84786250046454
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.2850988264802212,
+            "peak_rss_bytes": 2.248,
+            "solve_ms_per_iteration": 7.562577935785514
+          }
+        }
+      },
+      "t9_coordinated_turn": {
+        "cfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.4132059999901685,
+            "peak_rss_bytes": 4227072.0,
+            "solve_ms_per_iteration": 13.610450000078345
+          },
+          "river_spot": "t9_coordinated",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8428614999866113,
+            "peak_rss_bytes": 9191424.0,
+            "solve_ms_per_iteration": 92.81035000021802
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.0398094413117565,
+            "peak_rss_bytes": 2.1744186046511627,
+            "solve_ms_per_iteration": 6.819050802852498
+          }
+        },
+        "cfr_plus": {
+          "river_baseline_medians": {
+            "br_seconds": 0.41974500001379056,
+            "peak_rss_bytes": 4227072.0,
+            "solve_ms_per_iteration": 14.730112500046744
+          },
+          "river_spot": "t9_coordinated",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8653159999521449,
+            "peak_rss_bytes": 9101312.0,
+            "solve_ms_per_iteration": 97.02166250062874
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.0615278321926773,
+            "peak_rss_bytes": 2.1531007751937983,
+            "solve_ms_per_iteration": 6.586620604582677
+          }
+        },
+        "dcfr": {
+          "river_baseline_medians": {
+            "br_seconds": 0.40601399999286514,
+            "peak_rss_bytes": 4210688.0,
+            "solve_ms_per_iteration": 14.68096875005358
+          },
+          "river_spot": "t9_coordinated",
+          "status": "reported",
+          "turn_medians": {
+            "br_seconds": 0.8177900000009686,
+            "peak_rss_bytes": 9109504.0,
+            "solve_ms_per_iteration": 94.86386250064243
+          },
+          "turn_to_river_ratio": {
+            "br_seconds": 2.0141916288978696,
+            "peak_rss_bytes": 2.1634241245136185,
+            "solve_ms_per_iteration": 6.461689559845715
+          }
+        }
+      }
+    }
+  }
+}
