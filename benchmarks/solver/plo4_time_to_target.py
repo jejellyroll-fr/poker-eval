@@ -1270,10 +1270,10 @@ def build_document(
         else summarize(runs, spots, options.targets, options.methods)
     )
     paired = (
-        paired_seed_uncertainty(runs, spots)
+        paired_seed_uncertainty(runs, spots, options.baseline_method)
         if fixed_horizon else {
             "status": "not_applicable_time_to_target_runs_have_different_horizons",
-            "baseline_method": "cfr",
+            "baseline_method": options.baseline_method,
             "spots": {},
         }
     )
@@ -1331,6 +1331,7 @@ def build_document(
                     METHODS_BY_LABEL[label] for label in options.methods
                 )
             ],
+            "comparison_baseline": options.baseline_method,
             "quality_definition": (
                 "exploitability_mbb_per_game: exploitability (half the raw "
                 "NashConv) in mbb per hand of the declared big blind, from the "
@@ -1417,6 +1418,13 @@ def main(argv: list[str]) -> int:
         ),
     )
     parser.add_argument(
+        "--baseline-method", default="cfr",
+        help=(
+            "fixed-horizon paired-difference baseline; must also appear in "
+            "--methods (default: cfr)"
+        ),
+    )
+    parser.add_argument(
         "--list-spots", action="store_true",
         help="print the built-in spots and exit",
     )
@@ -1471,6 +1479,16 @@ def main(argv: list[str]) -> int:
     if options.interval <= 0:
         parser.error("--interval must be positive")
     fixed_horizon = options.fixed_horizon
+    if options.baseline_method not in METHODS_BY_LABEL:
+        parser.error(
+            f"unknown baseline method {options.baseline_method!r}; "
+            f"known: {', '.join(METHOD_LABELS)}"
+        )
+    if fixed_horizon and options.baseline_method not in options.methods:
+        parser.error(
+            f"baseline method {options.baseline_method!r} must be included "
+            "in --methods for a paired fixed-horizon comparison"
+        )
     if fixed_horizon and options.iterations % options.interval != 0:
         parser.error(
             "--iterations must be a multiple of --interval in fixed-horizon mode"
