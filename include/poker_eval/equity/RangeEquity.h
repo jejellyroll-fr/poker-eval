@@ -6,6 +6,9 @@
 #include <poker_eval/equity/sidepots.h>
 #include <stdbool.h>    // For bool
 
+/* Range-equity diagnostic traces are disabled by default. Set
+ * POKER_DEBUG_RANGE to send them to stderr; NDEBUG only controls assertions. */
+
 // Assertions remain coupled to NDEBUG; diagnostic traces are configured
 // independently inside the implementation.
 #ifndef NDEBUG

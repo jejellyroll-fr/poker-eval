@@ -10,11 +10,11 @@
 /* Cached once in RangeEquity.c and shared by every range-equity backend. */
 int range_equity_trace_enabled(void);
 
-#define TRACE_RE(...)                                      \
-    do                                                     \
-    {                                                      \
-        if (range_equity_trace_enabled())                  \
-            fprintf(stderr, "RangeEquity: " __VA_ARGS__); \
+#define TRACE_RE(...)                                                                          \
+    do                                                                                         \
+    {                                                                                          \
+        if (range_equity_trace_enabled())                                                      \
+            fprintf(stderr, "RangeEquity: " __VA_ARGS__); /* NOSONAR: internal call sites use literal formats. */ \
     } while (0)
 
 /*

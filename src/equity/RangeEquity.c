@@ -13,9 +13,8 @@ int range_equity_trace_enabled(void)
     static int cached = -1;
     if (cached == -1)
     {
-        const char *debug_env = getenv("POKER_DEBUG_RANGE");
-        const char *trace_env = getenv("PE_RANGE_COMBO_TRACE");
-        cached = ((debug_env && *debug_env) || (trace_env && *trace_env)) ? 1 : 0;
+        const char *env = getenv("POKER_DEBUG_RANGE");
+        cached = (env && *env) ? 1 : 0;
     }
     return cached;
 }
@@ -196,7 +195,7 @@ static void iterate_range_matchups_recursive_legacy(
         if (StdDeck_CardMask_ANY_SET(hand_choice, board_plus_dead)) {
                         // Only show warning once per player to avoid spam
             if (p_total_skipped_hands && *p_total_skipped_hands == 0) {
-                TRACE_RE("RangeEquity: Warning: Some hands from player %d's range conflict with board/dead cards and will be skipped.\n", 
+                TRACE_RE("Warning: Some hands from player %d's range conflict with board/dead cards and will be skipped.\n",
                         current_player_idx);
             }
             if (p_total_skipped_hands) {
