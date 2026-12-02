@@ -286,8 +286,8 @@ int pe_storage_adaptive_snapshot(const pe_storage_t *storage,
        continue from one identical controller state. */
     if (s->staging_spans[which] && s->staging_spans[which][id])
     {
-        memcpy(s->staging_spans[which][id], out_values,
-               count * sizeof(double));
+        for (i = 0u; i < count; ++i)
+            s->staging_spans[which][id][i] = out_values[i];
         s->staging_dirty[which][id] = 0u;
     }
     *out_staging_dirty = 0;
@@ -340,7 +340,8 @@ int pe_storage_restore_adaptive_state(
         new_double = (double *)malloc(count * sizeof(double));
         if (!new_double)
             return -1;
-        memcpy(new_double, decoded_values, count * sizeof(double));
+        for (i = 0u; i < count; ++i)
+            new_double[i] = decoded_values[i];
     }
     else if (block->precision == PE_PREC_F32)
     {
@@ -396,8 +397,8 @@ int pe_storage_restore_adaptive_state(
     s->adaptive_blocks[which][id] = *block;
     if (s->staging_spans[which] && s->staging_spans[which][id])
     {
-        memcpy(s->staging_spans[which][id], decoded_values,
-               count * sizeof(double));
+        for (i = 0u; i < count; ++i)
+            s->staging_spans[which][id][i] = decoded_values[i];
         s->staging_dirty[which][id] = (uint8_t)staging_dirty;
     }
     return 0;
