@@ -1,0 +1,343 @@
+{
+  "br_quality": {
+    "guarantee": [
+      "nash"
+    ],
+    "mode": [
+      "exact"
+    ],
+    "note": "Lane A measures exact best responses; the fixed horizon is an iteration count, not a reached target."
+  },
+  "campaign_mode": "fixed-horizon",
+  "chance_contract": {
+    "candidate_outcomes": 48,
+    "legal_outcomes_per_combo_pair": 40,
+    "sampled_chance_preset": "unavailable until the adapter exposes an explicit direct-chance-sampling node",
+    "turn_mode": "enumerated_terminal_exact",
+    "weight_per_candidate": 0.020833333333333332,
+    "weighting": "uniform over cards unseen on the four-card board; a river overlapping either four-card hand has zero mass; compatible runouts are normalized by their exact joint deal mass"
+  },
+  "checkpoints_omitted": false,
+  "diagnostics": {
+    "identical_method_groups": [],
+    "max_process_overhead_seconds": 0.008208083920180798,
+    "methods_are_inert": false,
+    "methods_note": "Methods produced different measurements; the summary is a comparison. `identical_method_groups` lists methods that agreed on every seed, which is expected when two presets share an update rule on a spot without chance nodes.",
+    "seeds_are_inert": false,
+    "seeds_note": "No seed group reported one measurement across a sampled range; an enumerated range is seed-independent and is not flagged.",
+    "stall_note": "No run spent more than 0.5 s of wall clock beyond the solver's own report, so the wall clocks above are method measurements.",
+    "stalled_runs": []
+  },
+  "environment": {
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "machine": "arm64",
+    "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "python": "3.15.2"
+  },
+  "game": {
+    "big_blind": 2.0,
+    "combos": 512,
+    "exploitability_interval": 20,
+    "first_to_act": 1,
+    "fixed_horizon": true,
+    "game": "plo4",
+    "iterations_cap": 80,
+    "precision": "f64",
+    "precision_error_budget": 1e-06,
+    "seeds": [
+      11
+    ],
+    "targets_mbb_per_game": []
+  },
+  "issue": 284,
+  "methods": {
+    "compared": [
+      {
+        "ablation": null,
+        "algorithm": "cfr+",
+        "method": "cfr_plus",
+        "role": "reference",
+        "schedule": null
+      }
+    ],
+    "comparison_baseline": "cfr_plus",
+    "quality_definition": "exploitability_mbb_per_game: exploitability (half the raw NashConv) in mbb per hand of the declared big blind, from the same exact best-response evaluator for every method",
+    "unavailable": {},
+    "unsupported": [
+      {
+        "method": "external_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "outcome_mccfr",
+        "reason": "Lane A is a deterministic full-vector traversal; outcome sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_dcfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "external_ecfr",
+        "reason": "Lane A is a deterministic full-vector traversal; external sampling has a separate estimator and is validated in its own sampling lane."
+      },
+      {
+        "method": "custom",
+        "reason": "A caller-configured algorithm tuple is not a named preset and must be benchmarked with its complete explicit configuration."
+      },
+      {
+        "method": "ddcfr",
+        "reason": "DDCFR's learned schedule is evaluated by the isolated research harness, not by the production vector solver; no learned-policy adapter is silently substituted here."
+      },
+      {
+        "method": "dpcfr_plus",
+        "reason": "Dynamic PCFR+ requires a learned schedule provider and is not the implemented fixed-schedule HS-PCFR+ or PDCFR+."
+      },
+      {
+        "method": "deep_predictive_cfr",
+        "reason": "Neural predictive CFR is not implemented in this lane. Its reported match reward is not a PLO exploitability certificate, and its sampling, replay-buffer and training costs are not comparable with a tabular CFR solve."
+      },
+      {
+        "method": "monker_import",
+        "reason": "Imported commercial-solver strategies are excluded: class mapping, range/board/tree equivalence and quantized action probabilities have not been validated, so they are not a reproduced benchmark."
+      }
+    ]
+  },
+  "paired_seed_uncertainty": {
+    "baseline_method": "cfr_plus",
+    "confidence_level": 0.95,
+    "difference": "candidate minus baseline exploitability in mbb/game",
+    "interval": "two-sided Student-t interval over same-seed differences",
+    "spots": {
+      "k9_certified": {
+        "status": "reported"
+      }
+    }
+  },
+  "related_issues": [
+    285,
+    306,
+    339,
+    340,
+    345,
+    355
+  ],
+  "runs": [
+    {
+      "algorithm": "cfr+",
+      "br_mode": "exact",
+      "chance": {
+        "candidate_outcomes": 0,
+        "legal_outcomes_per_combo_pair": 0,
+        "mode": "not_applicable",
+        "weight_per_candidate": 0,
+        "weighting": "no runout on a river board"
+      },
+      "checkpoints": [
+        {
+          "alpha": 1.5,
+          "beta": 0,
+          "br_gap": [
+            1.517105805604707,
+            1.7954546460615517
+          ],
+          "br_seconds": 0.09553000004962087,
+          "elapsed_seconds": 1.1074640001170337,
+          "exploitability": 1.6562802258331293,
+          "exploitability_mbb_per_game": 828.1401129165646,
+          "exploitability_pct_of_pot": 2.6290162314811574,
+          "gamma": 2,
+          "iteration": 20,
+          "nash_conv": 3.3125604516662586,
+          "solve_seconds": 1.0119340000674129,
+          "terminal_showdown_batches": 174,
+          "terminal_value_batches": 146,
+          "terminal_value_slots": 149504
+        },
+        {
+          "alpha": 1.5,
+          "beta": 0,
+          "br_gap": [
+            0.8170271769440194,
+            1.15588366721619
+          ],
+          "br_seconds": 0.09649699996225536,
+          "elapsed_seconds": 2.215459000086412,
+          "exploitability": 0.9864554220801047,
+          "exploitability_mbb_per_game": 493.2277110400524,
+          "exploitability_pct_of_pot": 1.5658022572700077,
+          "gamma": 2,
+          "iteration": 40,
+          "nash_conv": 1.9729108441602095,
+          "solve_seconds": 2.0234320000745356,
+          "terminal_showdown_batches": 348,
+          "terminal_value_batches": 292,
+          "terminal_value_slots": 299008
+        },
+        {
+          "alpha": 1.5,
+          "beta": 0,
+          "br_gap": [
+            0.5868021795588266,
+            0.6708871066878197
+          ],
+          "br_seconds": 0.09821199998259544,
+          "elapsed_seconds": 3.3193779999855906,
+          "exploitability": 0.6288446431233231,
+          "exploitability_mbb_per_game": 314.42232156166153,
+          "exploitability_pct_of_pot": 0.998166100195751,
+          "gamma": 2,
+          "iteration": 60,
+          "nash_conv": 1.2576892862466462,
+          "solve_seconds": 3.029138999991119,
+          "terminal_showdown_batches": 522,
+          "terminal_value_batches": 438,
+          "terminal_value_slots": 448512
+        },
+        {
+          "alpha": 1.5,
+          "beta": 0,
+          "br_gap": [
+            0.43393654713056506,
+            0.42297861046789487
+          ],
+          "br_seconds": 0.09695999999530613,
+          "elapsed_seconds": 4.418883000034839,
+          "exploitability": 0.42845757879922997,
+          "exploitability_mbb_per_game": 214.22878939961498,
+          "exploitability_pct_of_pot": 0.6800913949194126,
+          "gamma": 2,
+          "iteration": 80,
+          "nash_conv": 0.8569151575984599,
+          "solve_seconds": 4.031684000045061,
+          "terminal_showdown_batches": 696,
+          "terminal_value_batches": 584,
+          "terminal_value_slots": 598016
+        }
+      ],
+      "complete": true,
+      "dcfr_params": null,
+      "exploitability_mbb_per_game": 214.22878939961498,
+      "guarantee": "nash",
+      "horizon": null,
+      "infosets": 4,
+      "iterations_run": 80,
+      "measurement_iteration": 80,
+      "method": "cfr_plus",
+      "peak_rss_bytes": 8355840,
+      "precision": "f64",
+      "precision_error_budget": 1e-06,
+      "range_mode": "sampled",
+      "reached": null,
+      "role": "reference",
+      "schedule": null,
+      "seconds": 4.42709108395502,
+      "seed": 11,
+      "spot": "k9_certified",
+      "stopping_reason": "iteration_budget",
+      "storage_bytes": 66608,
+      "storage_memory": {
+        "adaptive_demotions": 0,
+        "adaptive_max_accumulated_error_bound": 0,
+        "adaptive_promotions": 0,
+        "adaptive_tier_blocks": {
+          "f32": 0,
+          "f64": 0,
+          "fixed16": 0
+        },
+        "metadata_bytes": 128
+      },
+      "target_bracket": null,
+      "target_mbb": null,
+      "terminal_river_evaluations": 0,
+      "terminal_showdown_batches": 696,
+      "terminal_value_batches": 584,
+      "terminal_value_slots": 598016,
+      "timing": {
+        "br_seconds": 0.3871989999897778,
+        "checkpoints": 4,
+        "elapsed_seconds": 4.418883000034839,
+        "solve_seconds": 4.031684000045061
+      }
+    }
+  ],
+  "schema": "pe-plo4-time-to-target/v12",
+  "spots": [
+    {
+      "bet_size": 63.0,
+      "board": "Ks9d4c2hTs",
+      "id": "k9_certified",
+      "note": "the spot certified by the #283 river oracle and BR work",
+      "pot": 63.0,
+      "stack": 68.5,
+      "street": "river"
+    }
+  ],
+  "summary": {
+    "k9_certified": {
+      "cfr_plus": {
+        "algorithm": "cfr+",
+        "all_completed": true,
+        "completed": 1,
+        "final_params": null,
+        "infosets": {
+          "max": 4.0,
+          "median": 4.0,
+          "min": 4.0
+        },
+        "max_exploitability_mbb_per_game": 214.22878939961498,
+        "max_seconds": 4.42709108395502,
+        "median_br_seconds": 0.3871989999897778,
+        "median_exploitability_mbb_per_game": 214.22878939961498,
+        "median_final_iteration": 80.0,
+        "median_seconds": 4.42709108395502,
+        "median_solve_ms_per_iteration": 50.396050000563264,
+        "median_solve_seconds": 4.031684000045061,
+        "min_exploitability_mbb_per_game": 214.22878939961498,
+        "min_seconds": 4.42709108395502,
+        "peak_rss_bytes": {
+          "max": 8355840.0,
+          "median": 8355840.0,
+          "min": 8355840.0
+        },
+        "role": "reference",
+        "runs": 1,
+        "schedule": null,
+        "solver_storage_bytes": {
+          "max": 66608.0,
+          "median": 66608.0,
+          "min": 66608.0
+        },
+        "stopping_reasons": [
+          "iteration_budget"
+        ],
+        "terminal_river_evaluations": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "terminal_showdown_batches": {
+          "max": 696.0,
+          "median": 696.0,
+          "min": 696.0
+        },
+        "terminal_value_batches": {
+          "max": 584.0,
+          "median": 584.0,
+          "min": 584.0
+        },
+        "terminal_value_slots": {
+          "max": 598016.0,
+          "median": 598016.0,
+          "min": 598016.0
+        }
+      }
+    }
+  },
+  "turn_river_cost_comparison": {
+    "baseline": "benchmarks/baseline/pe_plo4_time_to_target_spots.json",
+    "ratios": {}
+  }
+}

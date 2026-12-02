@@ -137,6 +137,7 @@ typedef struct
     pe_dcfr_schedule_t schedule;
     uint64_t horizon;
     pe_precision_mode_t precision;
+    double precision_error_budget;
     int range_enumerated;
     int first_to_act;
 } options_t;
@@ -327,6 +328,8 @@ static void usage(const char *program)
             "  --ablation NAME       none, no-warmup, no-prediction or no-discount\n"
             "  --dcfr-schedule NAME  fixed, hs15 or hs30 (default fixed)\n"
             "  --dcfr-horizon N      n in the schedule equations (default 1000)\n"
+            "  --precision NAME      f64, f32, mixed, fixed16 or adaptive\n"
+            "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
             "  --help\n",
@@ -451,7 +454,7 @@ static int write_report(const char *path, const options_t *options,
         last_solve_seconds = history->items[index].solve_seconds;
     }
     fprintf(file,
-            "{\"schema\":\"pe-plo4-lane-a/v4\",\"game\":\"plo4\","
+            "{\"schema\":\"pe-plo4-lane-a/v5\",\"game\":\"plo4\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -459,7 +462,8 @@ static int write_report(const char *path, const options_t *options,
             "\"dcfr_schedule\":\"%s\","
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
-            "\"precision\":\"%s\",\"range_mode\":\"%s\","
+            "\"precision\":\"%s\",\"precision_error_budget\":%.17g,"
+            "\"range_mode\":\"%s\","
             "\"chance\":{\"mode\":\"%s\",\"candidate_outcomes\":%zu,"
             "\"weight_per_candidate\":%.17g,"
             "\"legal_outcomes_per_combo_pair\":%zu,"
@@ -472,6 +476,11 @@ static int write_report(const char *path, const options_t *options,
             "\"br_mode\":\"%s\",\"guarantee\":\"%s\","
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
+            "\"storage_memory\":{\"metadata_bytes\":%llu,"
+            "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
+            "\"f32\":%llu,\"f64\":%llu},"
+            "\"adaptive_promotions\":%llu,\"adaptive_demotions\":%llu,"
+            "\"adaptive_max_accumulated_error_bound\":%.17g},"
             "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
             "\"terminal_value_slots\":%llu,"
             "\"terminal_showdown_batches\":%llu},"
@@ -488,6 +497,7 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)params_iteration,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
+            options->precision_error_budget,
             options->range_enumerated ? "enumerated" : "sampled",
             turn_board ? "enumerated" : "not_applicable",
             turn_board ? (size_t)(MODERN_DECK_SIZE - 4u) : 0u,
@@ -509,6 +519,13 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->measurement_iteration,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
+            (unsigned long long)metrics->storage_memory.metadata_bytes,
+            (unsigned long long)metrics->storage_memory.adaptive_fixed16_blocks,
+            (unsigned long long)metrics->storage_memory.adaptive_f32_blocks,
+            (unsigned long long)metrics->storage_memory.adaptive_f64_blocks,
+            (unsigned long long)metrics->storage_memory.adaptive_promotions,
+            (unsigned long long)metrics->storage_memory.adaptive_demotions,
+            metrics->storage_memory.adaptive_max_accumulated_error_bound,
             (unsigned long long)metrics->storage_memory.total_infosets,
             (unsigned long long)result->terminal_value_batches,
             (unsigned long long)result->terminal_value_slots,
@@ -554,6 +571,8 @@ int main(int argc, char **argv)
     options.schedule = PE_DCFR_SCHEDULE_FIXED;
     options.horizon = 1000u;
     options.first_to_act = 1;
+    options.precision = config.execution.precision;
+    options.precision_error_budget = config.execution.precision_error_budget;
 
     arg = 1;
     while (arg < argc)
@@ -649,6 +668,18 @@ int main(int argc, char **argv)
             if (options.algorithm == PE_PRESET_COUNT)
                 return 2;
         }
+        else if (strcmp(name, "--precision") == 0 && value)
+        {
+            options.precision = pe_precision_from_name(value);
+            if (options.precision == PE_PREC_COUNT)
+                return 2;
+        }
+        else if (strcmp(name, "--precision-error-budget") == 0 && value)
+        {
+            if (parse_double(value, &options.precision_error_budget) != 0 ||
+                !(options.precision_error_budget > 0.0))
+                return 2;
+        }
         else if (strcmp(name, "--ablation") == 0 && value)
         {
             options.ablation = pe_experimental_ablation_from_name(value);
@@ -712,7 +743,8 @@ int main(int argc, char **argv)
     config.exploitability_interval = options.interval;
     config.target_exploitability_mbb = options.target_mbb;
     config.seed = options.seed;
-    options.precision = config.execution.precision;
+    config.execution.precision = options.precision;
+    config.execution.precision_error_budget = options.precision_error_budget;
 
     history.schedule = options.schedule;
     history.horizon = options.horizon;

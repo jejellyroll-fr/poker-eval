@@ -19,6 +19,8 @@ Two axes are compared, on every selected spot:
   lane accepts);
 * **DCFR schedule** — fixed exponents (the control) and the training-free
   HS-DCFR(15)/HS-DCFR(30) schedules of Zhang et al. (AAAI 2026).
+* **storage precision** — selected with `--precision`; adaptive runs also
+  record the configured `--precision-error-budget`.
 
 A preset the lane rejects for a spot is recorded as unavailable for that spot,
 with the driver's own error, instead of aborting the campaign. The chance
@@ -79,7 +81,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v11"
+SCHEMA = "pe-plo4-time-to-target/v12"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -436,6 +438,8 @@ def build_command(
     interval: int,
     combos: int,
     output: Path,
+    precision: str = "f64",
+    precision_error_budget: float = 1e-6,
 ) -> list[str]:
     command = [
         str(solver),
@@ -456,6 +460,10 @@ def build_command(
         command += ["--ablation", method["ablation"]]
     if method["schedule"] is not None:
         command += ["--dcfr-schedule", method["schedule"]]
+    if precision != "f64":
+        command += ["--precision", precision]
+    if precision_error_budget != 1e-6:
+        command += ["--precision-error-budget", f"{precision_error_budget:.17g}"]
     command += ["--seed", str(seed), "--output", str(output)]
     return command
 
@@ -511,7 +519,8 @@ def target_bracket(
 
 
 def preflight(
-    solver: Path, spot: dict[str, Any], method: dict[str, Any], workdir: Path
+    solver: Path, spot: dict[str, Any], method: dict[str, Any], workdir: Path,
+    precision: str = "f64", precision_error_budget: float = 1e-6,
 ) -> str | None:
     """Return the driver's error when a method cannot run this spot at all.
 
@@ -536,6 +545,8 @@ def preflight(
         solver, spot, method, seed=1, target_mbb=None,
         iterations=iterations, interval=iterations,
         combos=32, output=output,
+        precision=precision,
+        precision_error_budget=precision_error_budget,
     )
     completed = subprocess.run(command, capture_output=True, text=True, check=False)
     if completed.returncode == 0:
@@ -556,14 +567,17 @@ def run_once(
     interval: int,
     combos: int,
     workdir: Path,
+    precision: str = "f64",
+    precision_error_budget: float = 1e-6,
 ) -> dict[str, Any]:
     label = "fixed" if target_mbb is None else f"{int(target_mbb)}"
+    label += f"-{precision}"
     output = workdir / (
         f"report-{spot['id']}-{method['method']}-{label}-{seed}.json"
     )
     command = build_command(
         solver, spot, method, seed, target_mbb, iterations, interval, combos,
-        output,
+        output, precision, precision_error_budget,
     )
     started = time.perf_counter()
     completed = subprocess.run(
@@ -578,6 +592,27 @@ def run_once(
         )
     with open(output, encoding="utf-8") as report_file:
         report = json.load(report_file)
+    reported_precision = report.get("precision")
+    if reported_precision is None and precision == "adaptive":
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} report omitted the requested "
+            "adaptive precision"
+        )
+    if reported_precision is not None and reported_precision != precision:
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} report used precision "
+            f"{reported_precision!r}, requested {precision!r}"
+        )
+    reported_budget = report.get("precision_error_budget")
+    if precision == "adaptive" and (
+        not isinstance(reported_budget, (int, float)) or
+        abs(float(reported_budget) - precision_error_budget) >
+        max(1e-15, abs(precision_error_budget) * 1e-12)
+    ):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} report did not retain the "
+            "requested adaptive precision error budget"
+        )
 
     metrics = report.get("metrics", {})
     exploitability = metrics.get("exploitability_mbb_per_game")
@@ -668,6 +703,7 @@ def run_once(
         "horizon": report.get("dcfr_horizon") if dcfr else None,
         "dcfr_params": report.get("dcfr_params") if dcfr else None,
         "precision": report.get("precision"),
+        "precision_error_budget": report.get("precision_error_budget"),
         "range_mode": report.get("range_mode"),
         "chance": chance,
         "terminal_river_evaluations": (
@@ -688,6 +724,7 @@ def run_once(
         "guarantee": metrics.get("guarantee"),
         "infosets": metrics.get("infosets"),
         "storage_bytes": metrics.get("storage_bytes"),
+        "storage_memory": metrics.get("storage_memory"),
         "terminal_value_batches": metrics.get("terminal_value_batches"),
         "terminal_value_slots": metrics.get("terminal_value_slots"),
         "terminal_showdown_batches": terminal_showdowns,
@@ -1472,6 +1509,11 @@ def campaign(
     """
     runs: list[dict[str, Any]] = []
     unavailable: dict[str, dict[str, str]] = {}
+    precision_args = (
+        () if options.precision == "f64" and
+        options.precision_error_budget == 1e-6
+        else (options.precision, options.precision_error_budget)
+    )
     with tempfile.TemporaryDirectory(prefix="pe-plo4-ttt-") as scratch:
         workdir = Path(scratch)
         for identifier in spots:
@@ -1489,7 +1531,7 @@ def campaign(
                         "average policy"
                     )
                     continue
-                error = preflight(solver, spot, method, workdir)
+                error = preflight(solver, spot, method, workdir, *precision_args)
                 if error is not None:
                     unavailable.setdefault(identifier, {})[
                         method["method"]
@@ -1505,7 +1547,7 @@ def campaign(
                             run_once(
                                 solver, spot, method, seed, target,
                                 options.iterations, options.interval,
-                                options.combos, workdir,
+                                options.combos, workdir, *precision_args,
                             )
                         )
     return runs, unavailable
@@ -1547,7 +1589,7 @@ def build_document(
     return {
         "schema": SCHEMA,
         "issue": 284,
-        "related_issues": [285, 306, 339, 340, 345],
+        "related_issues": [285, 306, 339, 340, 345, 355],
         "campaign_mode": "fixed-horizon" if fixed_horizon else "time-to-target",
         "spots": [
             {key: spot[key] for key in (
@@ -1579,6 +1621,10 @@ def build_document(
             "exploitability_interval": options.interval,
             "targets_mbb_per_game": [] if fixed_horizon else options.targets,
             "seeds": options.seeds,
+            "precision": getattr(options, "precision", "f64"),
+            "precision_error_budget": getattr(
+                options, "precision_error_budget", 1e-6
+            ),
         },
         "environment": {
             "platform": platform.platform(),
@@ -1725,6 +1771,14 @@ def main(argv: list[str]) -> int:
         help="combos per range (exact enumeration or deterministic sample)",
     )
     parser.add_argument(
+        "--precision", choices=("f64", "f32", "mixed", "fixed16", "adaptive"),
+        default="f64", help="solver storage precision (default: f64)",
+    )
+    parser.add_argument(
+        "--precision-error-budget", type=float, default=1e-6,
+        help="positive finite error budget for adaptive precision",
+    )
+    parser.add_argument(
         "--interval", type=int, default=DEFAULT_INTERVAL,
         help="iterations between exact-BR measurements",
     )
@@ -1755,6 +1809,9 @@ def main(argv: list[str]) -> int:
         parser.error("--iterations must be positive")
     if options.interval <= 0:
         parser.error("--interval must be positive")
+    if not (options.precision_error_budget > 0.0 and
+            options.precision_error_budget < float("inf")):
+        parser.error("--precision-error-budget must be finite and positive")
     fixed_horizon = options.fixed_horizon
     if options.baseline_method not in METHODS_BY_LABEL:
         parser.error(
