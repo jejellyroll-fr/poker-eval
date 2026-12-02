@@ -32,16 +32,148 @@ static int failures;
 typedef enum
 {
     EXHAUSTIVE_KUHN = 0,
-    EXHAUSTIVE_LEDUC = 1
+    EXHAUSTIVE_LEDUC = 1,
+    EXHAUSTIVE_KUHN_MULTIWAY = 2
 } exhaustive_game_kind_t;
 
 typedef struct
 {
     exhaustive_game_kind_t kind;
     const pe_solver_t *solver;
+    uint8_t players;
 } exhaustive_game_user_t;
 
 #define EXHAUSTIVE_ROOT_KEY UINT64_MAX
+
+/* OpenSpiel-compatible N-player Kuhn, held in the test game adapter only. */
+enum
+{
+    KUHN_MP_MAX_PLAYERS = 4,
+    KUHN_MP_CARD_SHIFT = 3,
+    KUHN_MP_HISTORY_SHIFT = 16,
+    KUHN_MP_COUNT_SHIFT = 24,
+    KUHN_MP_DEALT_SHIFT = 27,
+    KUHN_MP_PLAYERS_SHIFT = 28
+};
+
+#define KUHN_MP_INFOSET_MARK (UINT64_C(1) << 60)
+
+static int kuhn_mp_players(uint64_t key)
+{
+    return (int)((key >> KUHN_MP_PLAYERS_SHIFT) & 7u);
+}
+
+static int kuhn_mp_count(uint64_t key)
+{
+    return (int)((key >> KUHN_MP_COUNT_SHIFT) & 7u);
+}
+
+static int kuhn_mp_action(uint64_t key, int index)
+{
+    return (int)((key >> (KUHN_MP_HISTORY_SHIFT + index)) & 1u);
+}
+
+static int kuhn_mp_card(uint64_t key, int player)
+{
+    return (int)((key >> (KUHN_MP_CARD_SHIFT * player)) & 7u);
+}
+
+static int kuhn_mp_first_bettor(uint64_t key)
+{
+    const int count = kuhn_mp_count(key);
+    for (int index = 0; index < count; ++index)
+        if (kuhn_mp_action(key, index) != 0)
+            return index;
+    return -1;
+}
+
+static int kuhn_mp_terminal(uint64_t key)
+{
+    if (((key >> KUHN_MP_DEALT_SHIFT) & 1u) == 0u)
+        return 0;
+    const int players = kuhn_mp_players(key);
+    const int count = kuhn_mp_count(key);
+    const int bettor = kuhn_mp_first_bettor(key);
+    return bettor < 0 ? count == players : count == players + bettor;
+}
+
+static uint64_t kuhn_mp_apply_action(uint64_t key, uint16_t action)
+{
+    const int count = kuhn_mp_count(key);
+    if (action > 1u || kuhn_mp_terminal(key) || count >= 2 * KUHN_MP_MAX_PLAYERS - 1)
+        return 0u;
+    if (action != 0u)
+        key |= UINT64_C(1) << (KUHN_MP_HISTORY_SHIFT + count);
+    key &= ~(UINT64_C(7) << KUHN_MP_COUNT_SHIFT);
+    key |= (uint64_t)(count + 1) << KUHN_MP_COUNT_SHIFT;
+    return key;
+}
+
+static uint64_t kuhn_mp_apply_chance(int players, int outcome)
+{
+    int deck[KUHN_MP_MAX_PLAYERS + 1] = {0, 1, 2, 3, 4};
+    int code = outcome;
+    uint64_t dealt = (UINT64_C(1) << KUHN_MP_DEALT_SHIFT) |
+                     ((uint64_t)players << KUHN_MP_PLAYERS_SHIFT);
+    for (int player = 0; player < players; ++player)
+    {
+        const int remaining = players + 1 - player;
+        const int selected = code % remaining;
+        code /= remaining;
+        dealt |= (uint64_t)deck[selected] << (KUHN_MP_CARD_SHIFT * player);
+        for (int index = selected; index + 1 < remaining; ++index)
+            deck[index] = deck[index + 1];
+    }
+    return dealt;
+}
+
+static double kuhn_mp_utility(uint64_t key, int player)
+{
+    const int players = kuhn_mp_players(key);
+    const int bettor = kuhn_mp_first_bettor(key);
+    int contribution[KUHN_MP_MAX_PLAYERS] = {1, 1, 1, 1};
+    int active[KUHN_MP_MAX_PLAYERS] = {1, 1, 1, 1};
+    int winner = -1;
+    int winning_card = -1;
+    int pot = 0;
+
+    if (bettor >= 0)
+    {
+        memset(active, 0, sizeof(active));
+        for (int index = bettor; index < kuhn_mp_count(key); ++index)
+        {
+            const int actor = index % players;
+            active[actor] = kuhn_mp_action(key, index);
+            if (active[actor])
+                contribution[actor] = 2;
+        }
+    }
+    for (int p = 0; p < players; ++p)
+    {
+        pot += contribution[p];
+        if (active[p] && kuhn_mp_card(key, p) > winning_card)
+        {
+            winning_card = kuhn_mp_card(key, p);
+            winner = p;
+        }
+    }
+    return player == winner ? (double)(pot - contribution[player]) :
+                              -(double)contribution[player];
+}
+
+static uint64_t kuhn_mp_infoset(uint64_t key)
+{
+    const int players = kuhn_mp_players(key);
+    const int count = kuhn_mp_count(key);
+    const int player = count % players;
+    const uint64_t history =
+        (key >> KUHN_MP_HISTORY_SHIFT) &
+        ((UINT64_C(1) << (2 * players - 1)) - UINT64_C(1));
+    return KUHN_MP_INFOSET_MARK | ((uint64_t)players << 56) |
+           ((uint64_t)player << 52) |
+           ((uint64_t)kuhn_mp_card(key, player) << 48) |
+           ((uint64_t)count << 8) | history;
+}
 
 /* Kuhn: J=0 < Q=1 < K=2; phase bits match the independent legacy fixture. */
 enum
@@ -200,6 +332,8 @@ static int is_chance(const void *state, void *user)
     const exhaustive_game_user_t *adapter = user;
     if (key == EXHAUSTIVE_ROOT_KEY)
         return 1;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return 0;
     if (adapter->kind == EXHAUSTIVE_KUHN)
         return 0;
     {
@@ -213,6 +347,10 @@ static uint16_t chance_count(const void *state, void *user)
 {
     const uint64_t key = (uint64_t)(uintptr_t)state;
     const exhaustive_game_user_t *adapter = user;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return key == EXHAUSTIVE_ROOT_KEY
+                   ? (uint16_t)(adapter->players == 3u ? 24u : 120u)
+                   : 0u;
     if (adapter->kind == EXHAUSTIVE_KUHN)
         return key == EXHAUSTIVE_ROOT_KEY ? 6u : 0u;
     if (key == EXHAUSTIVE_ROOT_KEY)
@@ -231,6 +369,14 @@ static const void *apply_chance(const void *state, int outcome, void *user)
 {
     const uint64_t key = (uint64_t)(uintptr_t)state;
     const exhaustive_game_user_t *adapter = user;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+    {
+        if (key != EXHAUSTIVE_ROOT_KEY || outcome < 0 ||
+            outcome >= (int)chance_count(state, user))
+            return NULL;
+        return (const void *)(uintptr_t)kuhn_mp_apply_chance(
+            adapter->players, outcome);
+    }
     if (adapter->kind == EXHAUSTIVE_KUHN)
     {
         static const int pairs[6][2] = {
@@ -284,6 +430,8 @@ static int is_terminal(const void *state, void *user)
     const exhaustive_game_user_t *adapter = user;
     if (key == EXHAUSTIVE_ROOT_KEY)
         return 0;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return kuhn_mp_terminal(key);
     if (adapter->kind == EXHAUSTIVE_KUHN)
         return ((key >> 4) & 7u) >= KUHN_TERMINAL;
     {
@@ -297,6 +445,10 @@ static int acting_player(const void *state, void *user)
 {
     const uint64_t key = (uint64_t)(uintptr_t)state;
     const exhaustive_game_user_t *adapter = user;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return kuhn_mp_terminal(key)
+                   ? -1
+                   : kuhn_mp_count(key) % kuhn_mp_players(key);
     if (adapter->kind == EXHAUSTIVE_KUHN)
     {
         const int phase = (int)((key >> 4) & 7u);
@@ -320,6 +472,8 @@ static uint16_t action_count(const void *state, void *user)
     const exhaustive_game_user_t *adapter = user;
     if (is_terminal(state, user) || is_chance(state, user))
         return 0u;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return 2u;
     if (adapter->kind == EXHAUSTIVE_KUHN)
         return 2u;
     {
@@ -333,6 +487,8 @@ static uint64_t infoset_key(const void *state, void *user)
 {
     const uint64_t key = (uint64_t)(uintptr_t)state;
     const exhaustive_game_user_t *adapter = user;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return kuhn_mp_infoset(key);
     if (adapter->kind == EXHAUSTIVE_KUHN)
     {
         int p0, p1, phase, last;
@@ -364,8 +520,29 @@ static const void *apply_action(const void *state, uint16_t action, void *user)
     const exhaustive_game_user_t *adapter = user;
     if (action >= action_count(state, user))
         return NULL;
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return (const void *)(uintptr_t)kuhn_mp_apply_action(key, action);
     return (const void *)(uintptr_t)(adapter->kind == EXHAUSTIVE_KUHN
         ? kuhn_step(key, action) : leduc_step(key, action));
+}
+
+static double exhaustive_utility(const exhaustive_game_user_t *adapter,
+                                 uint64_t key, uint8_t player)
+{
+    if (adapter->kind == EXHAUSTIVE_KUHN_MULTIWAY)
+        return kuhn_mp_utility(key, player);
+    if (adapter->kind == EXHAUSTIVE_KUHN)
+        return player == 0u ? kuhn_utility_p0(key) : -kuhn_utility_p0(key);
+    {
+        leduc_state_t decoded;
+        int winner;
+        double utility;
+        leduc_decode(key, &decoded);
+        winner = leduc_showdown(decoded.p0, decoded.p1, decoded.public_card);
+        utility = winner > 0 ? (double)decoded.contribution1 :
+                  (winner < 0 ? -(double)decoded.contribution0 : 0.0);
+        return player == 0u ? utility : -utility;
+    }
 }
 
 static int terminal_values(const void *state, const pe_reach_vec_t *reach,
@@ -374,23 +551,15 @@ static int terminal_values(const void *state, const pe_reach_vec_t *reach,
 {
     const uint64_t key = (uint64_t)(uintptr_t)state;
     const exhaustive_game_user_t *adapter = user;
-    double utility;
     (void)reach;
-    if (player_count != 2u || values[0].n != 1u || values[1].n != 1u)
+    if (player_count != adapter->players)
         return -1;
-    if (adapter->kind == EXHAUSTIVE_KUHN)
-        utility = kuhn_utility_p0(key);
-    else
+    for (uint8_t player = 0u; player < player_count; ++player)
     {
-        leduc_state_t decoded;
-        int winner;
-        leduc_decode(key, &decoded);
-        winner = leduc_showdown(decoded.p0, decoded.p1, decoded.public_card);
-        utility = winner > 0 ? (double)decoded.contribution1 :
-                  (winner < 0 ? -(double)decoded.contribution0 : 0.0);
+        if (values[player].n != 1u)
+            return -1;
+        values[player].v[0] = exhaustive_utility(adapter, key, player);
     }
-    values[0].v[0] = utility;
-    values[1].v[0] = -utility;
     return 0;
 }
 
@@ -424,8 +593,8 @@ static int solver_strategy(const void *state, uint64_t key, uint16_t action,
 }
 
 static double enumerate_policy_value(const pe_vector_game_t *game,
-                                     const void *state, size_t *terminals,
-                                     int *error)
+                                     const void *state, uint8_t player,
+                                     size_t *terminals, int *error)
 {
     const uint16_t actions = game->action_count(state, game->user);
     if (game->is_chance(state, game->user))
@@ -441,30 +610,23 @@ static double enumerate_policy_value(const pe_vector_game_t *game,
                 return 0.0;
             }
             result += game->chance_outcome_weight(state, outcome, game->user) *
-                      enumerate_policy_value(game, child, terminals, error);
+                      enumerate_policy_value(game, child, player, terminals,
+                                             error);
         }
         return result;
     }
     if (game->is_terminal(state, game->user))
     {
         ++*terminals;
-        /* The terminal utility formula is re-derived here, outside solver API. */
-        if (((exhaustive_game_user_t *)game->user)->kind == EXHAUSTIVE_KUHN)
-            return kuhn_utility_p0((uint64_t)(uintptr_t)state);
-        {
-            leduc_state_t decoded;
-            int winner;
-            leduc_decode((uint64_t)(uintptr_t)state, &decoded);
-            winner = leduc_showdown(decoded.p0, decoded.p1, decoded.public_card);
-            return winner > 0 ? (double)decoded.contribution1 :
-                   (winner < 0 ? -(double)decoded.contribution0 : 0.0);
-        }
+        /* Re-derived terminal rules are evaluated outside the solver API. */
+        return exhaustive_utility((exhaustive_game_user_t *)game->user,
+                                  (uint64_t)(uintptr_t)state, player);
     }
     {
         const int actor = game->acting_player(state, game->user);
         const uint64_t key = game->infoset_key(state, game->user);
         double value = 0.0;
-        if (actions == 0u || actor < 0 || actor > 1)
+        if (actions == 0u || actor < 0 || actor >= game->player_count)
         {
             *error = 1;
             return 0.0;
@@ -482,7 +644,7 @@ static double enumerate_policy_value(const pe_vector_game_t *game,
                 return 0.0;
             }
             value += probability.v[0] * enumerate_policy_value(
-                game, child, terminals, error);
+                game, child, player, terminals, error);
         }
         return value;
     }
@@ -495,9 +657,10 @@ static void init_game(pe_vector_game_t *game,
     memset(game, 0, sizeof(*game));
     adapter->kind = kind;
     adapter->solver = NULL;
+    adapter->players = kind == EXHAUSTIVE_KUHN_MULTIWAY ? 3u : 2u;
     game->root = (const void *)(uintptr_t)EXHAUSTIVE_ROOT_KEY;
     game->user = adapter;
-    game->player_count = 2u;
+    game->player_count = adapter->players;
     game->combo_count = 1u;
     game->is_chance = is_chance;
     game->chance_outcome_count = chance_count;
@@ -516,7 +679,8 @@ static void check_exhaustive_game(pe_algorithm_preset_t preset,
                                   exhaustive_game_kind_t kind,
                                   const char *game_name,
                                   uint64_t iterations,
-                                  size_t minimum_terminals)
+                                  size_t minimum_terminals,
+                                  int expect_average)
 {
     pe_solver_config_t config = pe_solver_config_default();
     pe_solver_deps_t deps = pe_solver_deps_default();
@@ -558,7 +722,20 @@ static void check_exhaustive_game(pe_algorithm_preset_t preset,
         }
     }
     game.strategy = solver_strategy;
-    independent_value = enumerate_policy_value(&game, game.root, &terminals,
+    CHECK(pe_solver_average_valid(solver) == expect_average,
+          "%s/%s iteration %llu averaging validity mismatch",
+          game_name, algorithm_name, (unsigned long long)iterations);
+    if (!expect_average)
+    {
+        printf("CURVE {\"game\":\"%s\",\"algorithm\":\"%s\","
+               "\"iterations\":%llu,\"average_valid\":false,"
+               "\"exploitability\":null}\n",
+               game_name, algorithm_name, (unsigned long long)iterations);
+        pe_solver_destroy(solver);
+        return;
+    }
+    independent_value = enumerate_policy_value(&game, game.root, 0u,
+                                               &terminals,
                                                &enumeration_error);
     CHECK(!enumeration_error && terminals >= minimum_terminals,
           "%s/%s independent oracle did not enumerate the complete tree "
@@ -578,12 +755,35 @@ static void check_exhaustive_game(pe_algorithm_preset_t preset,
               isfinite(measured.exploitability_raw),
           "%s/%s exact best response produced invalid deviation gains",
           game_name, algorithm_name);
-    CHECK(fabs(measured.policy_value[0] + measured.policy_value[1]) < 1e-10,
-          "%s/%s zero-sum policy values do not cancel", game_name,
-          algorithm_name);
-    printf("  %s/%s: iter=%llu terminals=%zu value=%.8f NashConv=%.8f\n",
+    for (uint8_t player = 1u; player < game.player_count; ++player)
+    {
+        size_t player_terminals = 0u;
+        const double player_value = enumerate_policy_value(
+            &game, game.root, player, &player_terminals, &enumeration_error);
+        CHECK(isfinite(player_value) &&
+                  fabs(measured.policy_value[player] - player_value) < 1e-10,
+              "%s/%s player %u value disagrees with independent enumeration",
+              game_name, algorithm_name, player);
+    }
+    {
+        double value_sum = 0.0;
+        for (uint8_t player = 0u; player < game.player_count; ++player)
+            value_sum += measured.policy_value[player];
+        CHECK(fabs(value_sum) < 1e-10,
+              "%s/%s zero-sum policy values do not cancel", game_name,
+              algorithm_name);
+    }
+    printf("CURVE {\"game\":\"%s\",\"algorithm\":\"%s\","
+           "\"iterations\":%llu,\"average_valid\":true,"
+           "\"terminal_histories\":%zu,\"policy_values\":[",
            game_name, algorithm_name, (unsigned long long)iterations,
-           terminals, independent_value, measured.exploitability_raw);
+           terminals);
+    for (uint8_t player = 0u; player < game.player_count; ++player)
+        printf("%s%.12g", player == 0u ? "" : ",",
+               measured.policy_value[player]);
+    printf("],\"nashconv\":%.12g,\"exploitability\":%.12g}\n",
+           measured.exploitability_raw,
+           measured.exploitability_raw / (double)game.player_count);
     pe_solver_destroy(solver);
 }
 
@@ -597,14 +797,25 @@ int main(void)
         {PE_PRESET_WOP_CFR, "WOP-CFR"},
         {PE_PRESET_VAD_CFR, "VAD-CFR"}
     };
-    puts("Exhaustive WOP/VAD Kuhn and Leduc references:");
+    static const uint64_t horizons[] = {1u, 500u, 501u, 600u, 750u, 1000u};
+    puts("Paper-training learning curves: 3-player Kuhn and 2-player Leduc");
     for (size_t index = 0u; index < sizeof(algorithms) / sizeof(algorithms[0]);
          ++index)
     {
-        check_exhaustive_game(algorithms[index].preset, algorithms[index].name,
-                              EXHAUSTIVE_KUHN, "Kuhn", 1000u, 30u);
-        check_exhaustive_game(algorithms[index].preset, algorithms[index].name,
-                              EXHAUSTIVE_LEDUC, "Leduc", 1000u, 1000u);
+        for (size_t point = 0u; point < sizeof(horizons) / sizeof(horizons[0]);
+             ++point)
+        {
+            const int average_valid = horizons[point] > 500u;
+            check_exhaustive_game(algorithms[index].preset,
+                                  algorithms[index].name,
+                                  EXHAUSTIVE_KUHN_MULTIWAY,
+                                  "3-player Kuhn", horizons[point], 312u,
+                                  average_valid);
+            check_exhaustive_game(algorithms[index].preset,
+                                  algorithms[index].name,
+                                  EXHAUSTIVE_LEDUC, "2-player Leduc",
+                                  horizons[point], 1000u, average_valid);
+        }
     }
     if (failures != 0)
     {

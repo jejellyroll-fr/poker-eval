@@ -1,0 +1,79 @@
+{
+  "issue": 341,
+  "paper_revision": "2602.16928v3",
+  "paper_url": "https://arxiv.org/abs/2602.16928v3",
+  "protocol": {
+    "games": ["3-player Kuhn Poker", "2-player Leduc Poker"],
+    "paper_split": "training games",
+    "initial_policy": "uniform from zero cumulative regret",
+    "horizon": 1000,
+    "reported_iterations": [1, 500, 501, 600, 750, 1000],
+    "warmup_iterations": 500,
+    "average_first_valid_iteration": 501,
+    "cpu_threads": 1,
+    "deterministic": true,
+    "compute": "CPU F64 reference",
+    "policy_value": "independent exhaustive tree enumeration",
+    "best_response": "exact exhaustive unilateral best responses",
+    "exploitability": "paper Expl: raw NashConv divided by player count",
+    "note": "Reproduction of WOP/VAD learning curves on the two poker training games, not the paper's full baselines, test games, or 18-game sweep. Invalid average policies are recorded without a metric."
+  },
+  "curves": [
+    {
+      "game": "3-player Kuhn Poker",
+      "players": 3,
+      "terminal_histories": 312,
+      "algorithm": "WOP-CFR",
+      "points": [
+        {"iteration": 1, "average_valid": false, "exploitability": null},
+        {"iteration": 500, "average_valid": false, "exploitability": null},
+        {"iteration": 501, "average_valid": true, "policy_values": [-0.0394920235237, -0.0371796563761, 0.0766716798998], "nashconv": 0.281095343389, "exploitability": 0.0936984477965},
+        {"iteration": 600, "average_valid": true, "policy_values": [-0.0288260187182, -0.0181311996788, 0.0469572183971], "nashconv": 0.0156940341023, "exploitability": 0.00523134470075},
+        {"iteration": 750, "average_valid": true, "policy_values": [-0.0319266071126, -0.0181675472784, 0.0500941543909], "nashconv": 0.00891202159297, "exploitability": 0.00297067386432},
+        {"iteration": 1000, "average_valid": true, "policy_values": [-0.0308877271914, -0.0188062089842, 0.0496939361755], "nashconv": 0.00589702355998, "exploitability": 0.00196567451999}
+      ]
+    },
+    {
+      "game": "2-player Leduc Poker",
+      "players": 2,
+      "terminal_histories": 3000,
+      "algorithm": "WOP-CFR",
+      "points": [
+        {"iteration": 1, "average_valid": false, "exploitability": null},
+        {"iteration": 500, "average_valid": false, "exploitability": null},
+        {"iteration": 501, "average_valid": true, "policy_values": [-0.233570085534, 0.233570085534], "nashconv": 0.262664752964, "exploitability": 0.131332376482},
+        {"iteration": 600, "average_valid": true, "policy_values": [-0.220058601717, 0.220058601717], "nashconv": 0.112851548834, "exploitability": 0.0564257744168},
+        {"iteration": 750, "average_valid": true, "policy_values": [-0.236678903747, 0.236678903747], "nashconv": 0.078913095534, "exploitability": 0.039456547767},
+        {"iteration": 1000, "average_valid": true, "policy_values": [-0.226447435806, 0.226447435806], "nashconv": 0.123254138636, "exploitability": 0.0616270693179}
+      ]
+    },
+    {
+      "game": "3-player Kuhn Poker",
+      "players": 3,
+      "terminal_histories": 312,
+      "algorithm": "VAD-CFR",
+      "points": [
+        {"iteration": 1, "average_valid": false, "exploitability": null},
+        {"iteration": 500, "average_valid": false, "exploitability": null},
+        {"iteration": 501, "average_valid": true, "policy_values": [-0.0516696625188, -0.0148431876549, 0.0665128501737], "nashconv": 0.292235719683, "exploitability": 0.0974119065609},
+        {"iteration": 600, "average_valid": true, "policy_values": [-0.027946781676, -0.0170457833925, 0.0449925650685], "nashconv": 0.0371132407893, "exploitability": 0.0123710802631},
+        {"iteration": 750, "average_valid": true, "policy_values": [-0.030248467002, -0.0184070761617, 0.0486555431637], "nashconv": 0.016323747181, "exploitability": 0.00544124906033},
+        {"iteration": 1000, "average_valid": true, "policy_values": [-0.0304700847691, -0.0188028929171, 0.0492729776862], "nashconv": 0.00843668744834, "exploitability": 0.00281222914945}
+      ]
+    },
+    {
+      "game": "2-player Leduc Poker",
+      "players": 2,
+      "terminal_histories": 3000,
+      "algorithm": "VAD-CFR",
+      "points": [
+        {"iteration": 1, "average_valid": false, "exploitability": null},
+        {"iteration": 500, "average_valid": false, "exploitability": null},
+        {"iteration": 501, "average_valid": true, "policy_values": [-0.252598271224, 0.252598271224], "nashconv": 0.356240749229, "exploitability": 0.178120374614},
+        {"iteration": 600, "average_valid": true, "policy_values": [-0.231233749679, 0.231233749679], "nashconv": 0.265836317369, "exploitability": 0.132918158685},
+        {"iteration": 750, "average_valid": true, "policy_values": [-0.220116601986, 0.220116601986], "nashconv": 0.349190115834, "exploitability": 0.174595057917},
+        {"iteration": 1000, "average_valid": true, "policy_values": [-0.225545987764, 0.225545987764], "nashconv": 0.259847475048, "exploitability": 0.129923737524}
+      ]
+    }
+  ]
+}
