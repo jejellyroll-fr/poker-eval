@@ -284,3 +284,17 @@ int pe_adaptive_precision_block_commit(
     block->updates++;
     return 0;
 }
+
+int pe_adaptive_precision_block_validate(
+    const pe_adaptive_precision_block_t *block)
+{
+    if (!block || precision_rank(block->precision) < 0 ||
+        !finite_nonnegative(block->absolute_error_budget) ||
+        !(block->absolute_error_budget > 0.0) ||
+        !finite_nonnegative(block->accumulated_error_bound) ||
+        block->accumulated_error_bound > block->absolute_error_budget ||
+        block->demotions > block->updates ||
+        block->promotions > block->updates - block->demotions)
+        return -1;
+    return 0;
+}
