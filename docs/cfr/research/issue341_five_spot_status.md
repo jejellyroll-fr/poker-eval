@@ -2,8 +2,8 @@
 
 This is a bounded evaluation of the experimental VAD-CFR and WOP-CFR presets,
 using the five PLO4 HU river fixtures from issue #284. It does not complete
-issue #341: the paper's full game reproduction and learning curves are still
-outstanding.
+issue #341: learning curves now cover two paper training games, while the
+paper's held-out games and baseline sweep remain outstanding.
 The presets follow the pinned [paper revision v3](https://arxiv.org/abs/2602.16928v3);
 this benchmark evaluates the repository implementation, not the paper's full
 18-game reproduction.
@@ -71,8 +71,8 @@ deterministic CPU F64 iterations with their 500-iteration warm-start. Its
 separate recursive enumerator walks all 30 Kuhn terminal histories and all
 3,000 Leduc terminal histories, and independently evaluates the returned
 average policy. The exact best-response evaluator measures NashConv; these
-values are one deterministic endpoint, not the paper's full curves or a
-convergence guarantee.
+values are one deterministic endpoint and are retained as a two-player
+integration check, not as the paper's full curves or a convergence guarantee.
 
 | Game | Method | Policy value, player 0 | Exact NashConv |
 |---|---|---:|---:|
@@ -83,6 +83,25 @@ convergence guarantee.
 
 Full values and enumeration counts are recorded in
 `issue341_kuhn_leduc_1000.json`.
+
+## Paper training-game learning curves
+
+The deterministic curve runner now uses the paper's training-set poker games:
+3-player Kuhn and 2-player Leduc. Every point is a fresh CPU F64 solve from the
+default zero-regret state (uniform initial policy), with exact exhaustive
+policy evaluation and exact unilateral best responses. The horizon is 1,000;
+the recorded points include the 500/501 warm-up boundary and later progress.
+Reported `exploitability` follows the paper's definition, raw NashConv divided
+by player count. Points at iterations 1 and 500 explicitly carry
+`average_valid=false` and no exploitability value. The source-versioned data,
+per-player policy values, raw NashConv, terminal counts, and all later curve
+points are in `issue341_paper_training_curves.json`.
+
+These are reproducible curves for the two poker training games, not a full
+reproduction of the paper's OpenSpiel experiment suite or its CFR baselines.
+In this run, VAD has lower exploitability than WOP at 1,000 iterations on
+3-player Kuhn, while WOP has lower exploitability on 2-player Leduc. These
+small-game endpoints do not establish which method is preferable for PLO.
 
 ## Independent mechanism ablations
 
@@ -126,10 +145,21 @@ general convergence claim.
 - `issue341_warmup_501.json`
 - `issue341_five_spot_1000.json`
 - `issue341_ablations_five_spot_1000.json`
+- `issue341_paper_training_curves.json`
 
 ## Remaining work for #341
 
-- Reproduce representative paper learning curves with the paper's
-  initialization, horizon, and averaging protocol.
-- Decide separately whether either algorithm merits production support; this
-  report makes no such recommendation.
+- Extend the learning-curve reproduction to the paper's held-out 4-player
+  Kuhn and 3-player Leduc games and report the paper's CFR baselines.
+- The production-support decision is recorded below; keep it separate from
+  empirical reproduction and revisit only if broader evidence changes it.
+
+## Production-support decision
+
+Keep both algorithms experimental and opt-in; promote neither to a production
+default. WOP-CFR improves substantially over vanilla CFR on the five bounded
+PLO4 samples, but loses to CFR+ on every spot and uses more per-infoset memory.
+VAD-CFR regresses against CFR+ on every spot and against vanilla CFR on the
+four-seed median. The tiny poker training-game curves do not overturn those
+PLO findings. This decision is empirical and limited to the tested games,
+implementation, and budgets; it is not a convergence or multiway-game claim.
