@@ -104,19 +104,35 @@ pe_strategy_context_compatibility_t pe_strategy_context_v1_compare(
     return PE_STRATEGY_CONTEXT_INCOMPATIBLE;
 }
 
-static int valid_sized_action(const char *descriptor, const char *prefix)
+static int text_equals(const char *text, size_t text_size,
+                       const char *expected, size_t expected_size)
 {
-    size_t prefix_size = strlen(prefix);
+    if (text_size != expected_size)
+        return 0;
+    for (size_t i = 0u; i < text_size; ++i)
+        if (text[i] != expected[i])
+            return 0;
+    return 1;
+}
+
+static int valid_sized_action(const char *descriptor, size_t descriptor_size,
+                              const char *prefix, size_t prefix_size)
+{
     const char *cursor;
     const char *unit;
-    if (strncmp(descriptor, prefix, prefix_size) != 0)
+    if (descriptor_size <= prefix_size)
         return 0;
+    for (size_t i = 0u; i < prefix_size; ++i)
+        if (descriptor[i] != prefix[i])
+            return 0;
     cursor = descriptor + prefix_size;
+    const char *end = descriptor + descriptor_size;
     {
         size_t digits = 0u;
         int decimal_point = 0;
         int nonzero = 0;
-        while ((*cursor >= '0' && *cursor <= '9') || *cursor == '.')
+        while (cursor < end &&
+               ((*cursor >= '0' && *cursor <= '9') || *cursor == '.'))
         {
             if (*cursor == '.')
             {
@@ -136,39 +152,54 @@ static int valid_sized_action(const char *descriptor, const char *prefix)
             return 0;
     }
     unit = cursor;
-    if (*unit == '\0')
-        return 0;
-    return strcmp(unit, "chips") == 0 || strcmp(unit, "chip") == 0 ||
-           strcmp(unit, "bb") == 0 || strcmp(unit, "pot") == 0 ||
-           strcmp(unit, "%pot") == 0;
+    size_t unit_size = (size_t)(end - unit);
+    return text_equals(unit, unit_size, "chips", sizeof("chips") - 1u) ||
+           text_equals(unit, unit_size, "chip", sizeof("chip") - 1u) ||
+           text_equals(unit, unit_size, "bb", sizeof("bb") - 1u) ||
+           text_equals(unit, unit_size, "pot", sizeof("pot") - 1u) ||
+           text_equals(unit, unit_size, "%pot", sizeof("%pot") - 1u);
 }
 
-static int valid_all_in_action(const char *descriptor, const char *prefix)
+static int valid_all_in_action(const char *descriptor, size_t descriptor_size,
+                               const char *prefix, size_t prefix_size)
 {
     char copy[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
-    const char *suffix = strrchr(descriptor, ':');
-    size_t length = strlen(descriptor);
-    if (!suffix || length >= sizeof(copy) ||
-        (strcmp(suffix + 1u, "reopens") != 0 &&
-         strcmp(suffix + 1u, "no_reopen") != 0))
+    size_t colon = descriptor_size;
+    for (size_t i = 0u; i < descriptor_size; ++i)
+        if (descriptor[i] == ':')
+            colon = i;
+    if (colon == descriptor_size || descriptor_size >= sizeof(copy) ||
+        (!text_equals(descriptor + colon + 1u,
+                      descriptor_size - colon - 1u,
+                      "reopens", sizeof("reopens") - 1u) &&
+         !text_equals(descriptor + colon + 1u,
+                      descriptor_size - colon - 1u,
+                      "no_reopen", sizeof("no_reopen") - 1u)))
         return 0;
-    memcpy(copy, descriptor, length + 1u);
-    copy[suffix - descriptor] = '\0';
-    return valid_sized_action(copy, prefix);
+    for (size_t i = 0u; i < colon; ++i)
+        copy[i] = descriptor[i];
+    copy[colon] = '\0';
+    return valid_sized_action(copy, colon, prefix, prefix_size);
 }
 
-static int valid_action_descriptor(const char *descriptor)
+static int valid_action_descriptor(const char *descriptor, size_t size)
 {
-    return strcmp(descriptor, "fold") == 0 ||
-           strcmp(descriptor, "check") == 0 ||
-           strcmp(descriptor, "call") == 0 ||
-           strcmp(descriptor, "all_in_call") == 0 ||
-           valid_sized_action(descriptor, "bet:") ||
-           valid_sized_action(descriptor, "raise_to:") ||
-           valid_sized_action(descriptor, "raise_by:") ||
-           valid_all_in_action(descriptor, "all_in_bet:") ||
-           valid_all_in_action(descriptor, "all_in_raise_to:") ||
-           valid_all_in_action(descriptor, "all_in_raise_by:");
+    return text_equals(descriptor, size, "fold", sizeof("fold") - 1u) ||
+           text_equals(descriptor, size, "check", sizeof("check") - 1u) ||
+           text_equals(descriptor, size, "call", sizeof("call") - 1u) ||
+           text_equals(descriptor, size, "all_in_call",
+                       sizeof("all_in_call") - 1u) ||
+           valid_sized_action(descriptor, size, "bet:", sizeof("bet:") - 1u) ||
+           valid_sized_action(descriptor, size, "raise_to:",
+                              sizeof("raise_to:") - 1u) ||
+           valid_sized_action(descriptor, size, "raise_by:",
+                              sizeof("raise_by:") - 1u) ||
+           valid_all_in_action(descriptor, size, "all_in_bet:",
+                               sizeof("all_in_bet:") - 1u) ||
+           valid_all_in_action(descriptor, size, "all_in_raise_to:",
+                               sizeof("all_in_raise_to:") - 1u) ||
+           valid_all_in_action(descriptor, size, "all_in_raise_by:",
+                               sizeof("all_in_raise_by:") - 1u);
 }
 
 pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
@@ -189,7 +220,7 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
         length = strnlen(source_descriptors[i],
                          PE_STRATEGY_ACTION_DESCRIPTOR_BYTES);
         if (length == 0u || length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES ||
-            !valid_action_descriptor(source_descriptors[i]))
+            !valid_action_descriptor(source_descriptors[i], length))
             return PE_STRATEGY_ACTION_ERR_INVALID;
         for (size_t j = 0u; j < i; ++j)
             if (strcmp(source_descriptors[j], source_descriptors[i]) == 0)
@@ -212,8 +243,10 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     for (size_t canonical = 0u; canonical < count; ++canonical)
     {
         uint16_t source = order[canonical];
-        memcpy(out->descriptors[canonical], source_descriptors[source],
-               strlen(source_descriptors[source]) + 1u);
+        size_t length = strnlen(source_descriptors[source],
+                                PE_STRATEGY_ACTION_DESCRIPTOR_BYTES);
+        for (size_t i = 0u; i <= length; ++i)
+            out->descriptors[canonical][i] = source_descriptors[source][i];
         out->source_to_canonical[source] = (uint16_t)canonical;
     }
     return PE_STRATEGY_ACTION_OK;

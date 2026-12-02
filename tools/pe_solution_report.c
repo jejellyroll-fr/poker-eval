@@ -40,6 +40,7 @@ typedef struct {
     char tree_hash[96];
     double weight;
     char *action_spec;
+    size_t action_spec_size;
 } metadata_row_t;
 
 typedef struct {
@@ -81,18 +82,96 @@ static void usage(const char *program)
             program, program, program);
 }
 
-static void trim(char *text)
+static size_t bounded_text_length(const char *text, size_t capacity)
 {
-    char *start = text;
-    char *end;
-    while (*start == ' ' || *start == '\t' || *start == '\r' || *start == '\n')
+    size_t length = 0u;
+    while (length < capacity && text[length] != '\0')
+        ++length;
+    return length;
+}
+
+static int copy_text(char *destination, size_t destination_capacity,
+                     const char *source, size_t source_capacity)
+{
+    size_t length;
+    if (!destination || !source || destination_capacity == 0u)
+        return -1;
+    length = bounded_text_length(source, source_capacity);
+    if (length >= destination_capacity || length == source_capacity)
+        return -1;
+    for (size_t i = 0u; i <= length; ++i)
+        destination[i] = source[i];
+    return 0;
+}
+
+static int append_text(char *destination, size_t destination_capacity,
+                       size_t *written, const char *source,
+                       size_t source_capacity)
+{
+    size_t length = bounded_text_length(source, source_capacity);
+    if (length == source_capacity || *written >= destination_capacity ||
+        length >= destination_capacity - *written)
+        return -1;
+    for (size_t i = 0u; i < length; ++i)
+        destination[(*written)++] = source[i];
+    destination[*written] = '\0';
+    return 0;
+}
+
+static int append_hex64(char *destination, size_t destination_capacity,
+                        size_t *written, uint64_t value)
+{
+    static const char digits[] = "0123456789abcdef";
+    if (*written > destination_capacity ||
+        16u >= destination_capacity - *written)
+        return -1;
+    for (size_t i = 0u; i < 16u; ++i)
+    {
+        unsigned shift = (unsigned)((15u - i) * 4u);
+        destination[*written + i] = digits[(value >> shift) & 0x0fu];
+    }
+    *written += 16u;
+    destination[*written] = '\0';
+    return 0;
+}
+
+static void write_u32_json(FILE *out, uint32_t value)
+{
+    char digits[10];
+    size_t count = 0u;
+    do
+    {
+        digits[count++] = (char)('0' + value % 10u);
+        value /= 10u;
+    } while (value != 0u);
+    while (count != 0u)
+        fputc(digits[--count], out);
+}
+
+static void write_hex64_json(FILE *out, uint64_t value)
+{
+    static const char digits[] = "0123456789abcdef";
+    for (size_t i = 0u; i < 16u; ++i)
+    {
+        unsigned shift = (unsigned)((15u - i) * 4u);
+        fputc(digits[(value >> shift) & 0x0fu], out);
+    }
+}
+
+static void trim(char *text, size_t capacity)
+{
+    size_t length = bounded_text_length(text, capacity);
+    size_t start = 0u;
+    size_t end = length;
+    while (start < length && (text[start] == ' ' || text[start] == '\t' ||
+                              text[start] == '\r' || text[start] == '\n'))
         ++start;
-    if (start != text)
-        memmove(text, start, strlen(start) + 1u);
-    end = text + strlen(text);
-    while (end > text && (end[-1] == ' ' || end[-1] == '\t' ||
-                          end[-1] == '\r' || end[-1] == '\n'))
-        *--end = '\0';
+    while (end > start && (text[end - 1u] == ' ' || text[end - 1u] == '\t' ||
+                           text[end - 1u] == '\r' || text[end - 1u] == '\n'))
+        --end;
+    for (size_t i = 0u; i < end - start; ++i)
+        text[i] = text[start + i];
+    text[end - start] = '\0';
 }
 
 static int valid_identity_token(const char *text);
@@ -125,7 +204,7 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
             fclose(file);
             return -1;
         }
-        trim(line);
+        trim(line, sizeof(line));
         if (!line[0] || line[0] == '#') continue;
         fields[n++] = line;
         for (char *cursor = line; *cursor && n < 10; ++cursor)
@@ -192,10 +271,16 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
                 return -1;
             }
         }
-        if (strlen(fields[1]) >= sizeof(rows[used].street) ||
-            strlen(fields[2]) >= sizeof(rows[used].board) ||
-            (n >= 5 && strlen(fields[4]) >= sizeof(rows[used].flop)) ||
-            (n >= 6 && strlen(fields[5]) >= sizeof(rows[used].runout)))
+        if (copy_text(rows[used].street, sizeof(rows[used].street), fields[1],
+                      sizeof(line) - (size_t)(fields[1] - line)) != 0 ||
+            copy_text(rows[used].board, sizeof(rows[used].board), fields[2],
+                      sizeof(line) - (size_t)(fields[2] - line)) != 0 ||
+            (n >= 5 && copy_text(rows[used].flop, sizeof(rows[used].flop),
+                                 fields[4], sizeof(line) -
+                                 (size_t)(fields[4] - line)) != 0) ||
+            (n >= 6 && copy_text(rows[used].runout, sizeof(rows[used].runout),
+                                 fields[5], sizeof(line) -
+                                 (size_t)(fields[5] - line)) != 0))
         {
             for (size_t i = 0u; i < used; ++i)
                 free(rows[i].action_spec);
@@ -203,14 +288,14 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
             fclose(file);
             return -1;
         }
-        snprintf(rows[used].street, sizeof(rows[used].street), "%s", fields[1]);
-        snprintf(rows[used].board, sizeof(rows[used].board), "%s", fields[2]);
-        if (n >= 5) snprintf(rows[used].flop, sizeof(rows[used].flop), "%s", fields[4]);
-        if (n >= 6) snprintf(rows[used].runout, sizeof(rows[used].runout), "%s", fields[5]);
         if (n >= 7 && fields[6][0])
         {
-            size_t action_spec_size = strlen(fields[6]);
-            if (action_spec_size >= PE_REPORT_ACTION_SPEC_BYTES)
+            size_t field_capacity = sizeof(line) -
+                                    (size_t)(fields[6] - line);
+            size_t action_spec_size = bounded_text_length(fields[6],
+                                                           field_capacity);
+            if (action_spec_size == field_capacity ||
+                action_spec_size >= PE_REPORT_ACTION_SPEC_BYTES)
             {
                 for (size_t i = 0u; i < used; ++i)
                     free(rows[i].action_spec);
@@ -227,14 +312,19 @@ static int load_metadata(const char *path, metadata_row_t **out, size_t *count)
                 fclose(file);
                 return -1;
             }
-            memcpy(rows[used].action_spec, fields[6], action_spec_size + 1u);
+            for (size_t i = 0u; i <= action_spec_size; ++i)
+                rows[used].action_spec[i] = fields[6][i];
+            rows[used].action_spec_size = action_spec_size;
         }
-        if (n >= 8) snprintf(rows[used].context_id, sizeof(rows[used].context_id), "%s", fields[7]);
-        if (n >= 9) snprintf(rows[used].policy_hash, sizeof(rows[used].policy_hash), "%s", fields[8]);
-        if (n >= 10) snprintf(rows[used].tree_hash, sizeof(rows[used].tree_hash), "%s", fields[9]);
-        if ((n >= 8 && strlen(fields[7]) >= sizeof(rows[used].context_id)) ||
-            (n >= 9 && strlen(fields[8]) >= sizeof(rows[used].policy_hash)) ||
-            (n >= 10 && strlen(fields[9]) >= sizeof(rows[used].tree_hash)))
+        if ((n >= 8 && copy_text(rows[used].context_id,
+                                 sizeof(rows[used].context_id), fields[7],
+                                 sizeof(line) - (size_t)(fields[7] - line)) != 0) ||
+            (n >= 9 && copy_text(rows[used].policy_hash,
+                                 sizeof(rows[used].policy_hash), fields[8],
+                                 sizeof(line) - (size_t)(fields[8] - line)) != 0) ||
+            (n >= 10 && copy_text(rows[used].tree_hash,
+                                  sizeof(rows[used].tree_hash), fields[9],
+                                  sizeof(line) - (size_t)(fields[9] - line)) != 0))
         {
             free(rows[used].action_spec);
             for (size_t i = 0u; i < used; ++i)
@@ -321,13 +411,10 @@ static int parse_u64_field(const char *text, uint64_t *out)
 }
 
 static int copy_context_hash(char destination[PE_STRATEGY_CONTEXT_HASH_BYTES],
-                             const char *source)
+                             const char *source, size_t source_capacity)
 {
-    size_t length = strlen(source);
-    if (length >= PE_STRATEGY_CONTEXT_HASH_BYTES)
-        return -1;
-    memcpy(destination, source, length + 1u);
-    return 0;
+    return copy_text(destination, PE_STRATEGY_CONTEXT_HASH_BYTES,
+                     source, source_capacity);
 }
 
 static int compare_context_rows(const void *left, const void *right)
@@ -365,7 +452,7 @@ static int load_contexts(const char *path, context_row_t **out, size_t *count)
         ++line_number;
         if (!strchr(line, '\n') && !feof(file))
             goto fail;
-        trim(line);
+        trim(line, sizeof(line));
         if (!line[0] || line[0] == '#')
             continue;
         if (header_state == 0)
@@ -440,7 +527,10 @@ static int load_contexts(const char *path, context_row_t **out, size_t *count)
                 0u, 10u, 11u, 12u, 13u, 14u, 15u,
                 16u, 17u, 18u, 19u, 20u, 21u, 22u};
             for (size_t h = 0u; h < sizeof(field_index) / sizeof(field_index[0]); ++h)
-                if (copy_context_hash(hashes[h], fields[field_index[h]]) != 0)
+                if (copy_context_hash(
+                        hashes[h], fields[field_index[h]],
+                        sizeof(line) -
+                            (size_t)(fields[field_index[h]] - line)) != 0)
                     goto fail;
         }
         if (!pe_strategy_context_v1_is_complete(&rows[used].value))
@@ -501,7 +591,8 @@ static void free_metadata(metadata_row_t *rows, size_t count)
 
 /* Parse the serialized list, then delegate action semantics and positional
  * alignment to the solver domain contract. */
-static int canonicalize_action_spec(const char *spec, int action_count,
+static int canonicalize_action_spec(const char *spec, size_t spec_size,
+                                    int action_count,
                                     char names[PE_REPORT_MAX_ACTIONS]
                                                  [PE_REPORT_ACTION_NAME_BYTES],
                                     int out_index[PE_REPORT_MAX_ACTIONS],
@@ -515,18 +606,27 @@ static int canonicalize_action_spec(const char *spec, int action_count,
     size_t written = 0u;
     pe_strategy_action_vocabulary_t vocabulary;
 
-    if (!spec || action_count <= 0 || action_count > PE_REPORT_MAX_ACTIONS)
+    if (!spec || spec_size == 0u ||
+        spec_size >= PE_REPORT_ACTION_SPEC_BYTES || action_count <= 0 ||
+        action_count > PE_REPORT_MAX_ACTIONS)
         return -1;
-    if (spec[0] == '|' || spec[strlen(spec) - 1u] == '|' || strstr(spec, "||"))
+    if (spec[0] == '|' || spec[spec_size - 1u] == '|')
         return -1;
-    snprintf(copy, sizeof(copy), "%s", spec);
+    for (size_t i = 1u; i < spec_size; ++i)
+        if (spec[i] == '|' && spec[i - 1u] == '|')
+            return -1;
+    if (copy_text(copy, sizeof(copy), spec, spec_size + 1u) != 0)
+        return -1;
     token = strtok_r(copy, "|", &save);
     while (token)
     {
+        size_t token_size = bounded_text_length(token,
+                                                 PE_REPORT_ACTION_NAME_BYTES);
         if (count >= (size_t)action_count ||
-            strlen(token) >= PE_REPORT_ACTION_NAME_BYTES)
+            token_size >= PE_REPORT_ACTION_NAME_BYTES ||
+            copy_text(names[count], PE_REPORT_ACTION_NAME_BYTES, token,
+                      token_size + 1u) != 0)
             return -1;
-        snprintf(names[count], PE_REPORT_ACTION_NAME_BYTES, "%s", token);
         source[count] = names[count];
         ++count;
         token = strtok_r(NULL, "|", &save);
@@ -539,7 +639,10 @@ static int canonicalize_action_spec(const char *spec, int action_count,
     canonical[0] = '\0';
     for (size_t i = 0u; i < count; ++i)
     {
-        size_t length = strlen(vocabulary.descriptors[i]);
+        size_t length = bounded_text_length(
+            vocabulary.descriptors[i], PE_STRATEGY_ACTION_DESCRIPTOR_BYTES);
+        if (length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
+            return -1;
         if (i != 0)
         {
             if (written + 1u >= PE_REPORT_ACTION_SPEC_BYTES)
@@ -548,7 +651,8 @@ static int canonicalize_action_spec(const char *spec, int action_count,
         }
         if (length >= PE_REPORT_ACTION_SPEC_BYTES - written)
             return -1;
-        memcpy(canonical + written, vocabulary.descriptors[i], length);
+        for (size_t j = 0u; j < length; ++j)
+            canonical[written + j] = vocabulary.descriptors[i][j];
         written += length;
         canonical[written] = '\0';
     }
@@ -628,19 +732,20 @@ static void html_string(FILE *out, const char *text)
 static void write_context_json(FILE *out,
                                const pe_strategy_context_v1_t *context)
 {
-    fprintf(out,
-            "{\"schema\":\"pe-strategy-context/v1\",\"decision_context_hash\":");
+    fputs("{\"schema\":\"pe-strategy-context/v1\",\"decision_context_hash\":", out);
     json_string(out, context->decision_context_hash);
-    fprintf(out,
-            ",\"game_id\":%" PRIu32 ",\"variant_id\":%" PRIu32
-            ",\"deck_card_count\":%" PRIu32 ",\"street_id\":%" PRIu32
-            ",\"acting_seat\":%" PRIu32 ",\"seat_count\":%" PRIu32
-            ",\"board_card_count\":%" PRIu32 ",\"board_mask\":\"0x%016"
-            PRIx64 "\",\"legal_action_count\":%" PRIu32 ",\"hashes\":{",
-            context->game_id, context->variant_id, context->deck_card_count,
-            context->street_id, context->acting_seat, context->seat_count,
-            context->board_card_count, context->board_mask,
-            context->legal_action_count);
+    fputs(",\"game_id\":", out); write_u32_json(out, context->game_id);
+    fputs(",\"variant_id\":", out); write_u32_json(out, context->variant_id);
+    fputs(",\"deck_card_count\":", out); write_u32_json(out, context->deck_card_count);
+    fputs(",\"street_id\":", out); write_u32_json(out, context->street_id);
+    fputs(",\"acting_seat\":", out); write_u32_json(out, context->acting_seat);
+    fputs(",\"seat_count\":", out); write_u32_json(out, context->seat_count);
+    fputs(",\"board_card_count\":", out); write_u32_json(out, context->board_card_count);
+    fputs(",\"board_mask\":\"0x", out);
+    write_hex64_json(out, context->board_mask);
+    fputs("\",\"legal_action_count\":", out);
+    write_u32_json(out, context->legal_action_count);
+    fputs(",\"hashes\":{", out);
     fputs("\"canonical_game\":", out);
     json_string(out, context->canonical_game_hash);
     fputs(",\"game_tree\":", out);
@@ -1055,9 +1160,10 @@ int main(int argc, char **argv)
         if (load_monker_groups(monker_tree, monker_mkr, monker_entry,
                                groups, &group_count) != 0)
         {
-            fprintf(stderr, errno == E2BIG
-                                ? "pe-solution-report: group budget exceeded\n"
-                                : "Unable to decode Monker tree/strategy\n");
+            fputs(errno == E2BIG
+                      ? "pe-solution-report: group budget exceeded\n"
+                      : "Unable to decode Monker tree/strategy\n",
+                  stderr);
             free(contexts); free(groups); return 1;
         }
     }
@@ -1123,7 +1229,8 @@ int main(int argc, char **argv)
         }
         if (meta && meta->action_spec)
         {
-            if (canonicalize_action_spec(meta->action_spec, actions,
+            if (canonicalize_action_spec(meta->action_spec,
+                                         meta->action_spec_size, actions,
                                          action_names, action_map,
                                          canonical_actions) != 0)
             {
@@ -1161,28 +1268,77 @@ int main(int argc, char **argv)
                 context_identity = meta->context_id;
             else
             {
-                snprintf(legacy_context, sizeof(legacy_context),
-                         "key-%016" PRIx64, key);
+                size_t written = 0u;
+                legacy_context[0] = '\0';
+                if (append_text(legacy_context, sizeof(legacy_context),
+                                &written, "key-", sizeof("key-")) != 0 ||
+                    append_hex64(legacy_context, sizeof(legacy_context),
+                                 &written, key) != 0)
+                {
+                    pe_sol_close_mmap(view);
+                    free(contexts);
+                    free_metadata(metadata, metadata_count);
+                    free(groups);
+                    return 1;
+                }
                 context_identity = legacy_context;
             }
             if (strcmp(aggregation, "flop") == 0 && meta->flop[0])
                 dimension = meta->flop;
             else if (strcmp(aggregation, "runout") == 0 && meta->runout[0])
                 dimension = meta->runout;
-            if (action_semantics_known)
-                snprintf(name, sizeof(name),
-                         "%s/%s/context=%s/policy=%s/tree=%s/actions=%s",
-                         meta->street, dimension, context_identity,
-                         meta->policy_hash[0] ? meta->policy_hash : "unknown",
-                         meta->tree_hash[0] ? meta->tree_hash : "unknown",
-                         canonical_actions);
-            else
-                snprintf(name, sizeof(name), "%s/%s/key=%016" PRIx64,
-                         meta->street, dimension, key);
+            {
+                size_t written = 0u;
+                const char *policy = meta->policy_hash[0]
+                    ? meta->policy_hash : "unknown";
+                const char *tree_hash = meta->tree_hash[0]
+                    ? meta->tree_hash : "unknown";
+                name[0] = '\0';
+                if (append_text(name, sizeof(name), &written, meta->street,
+                                sizeof(meta->street)) != 0 ||
+                    append_text(name, sizeof(name), &written, "/", 2u) != 0 ||
+                    append_text(name, sizeof(name), &written, dimension,
+                                sizeof(meta->board)) != 0 ||
+                    (action_semantics_known &&
+                     (append_text(name, sizeof(name), &written, "/context=", 10u) != 0 ||
+                      append_text(name, sizeof(name), &written, context_identity,
+                                  PE_STRATEGY_CONTEXT_HASH_BYTES) != 0 ||
+                      append_text(name, sizeof(name), &written, "/policy=", 9u) != 0 ||
+                      append_text(name, sizeof(name), &written, policy,
+                                  sizeof(meta->policy_hash)) != 0 ||
+                      append_text(name, sizeof(name), &written, "/tree=", 7u) != 0 ||
+                      append_text(name, sizeof(name), &written, tree_hash,
+                                  sizeof(meta->tree_hash)) != 0 ||
+                      append_text(name, sizeof(name), &written, "/actions=", 10u) != 0 ||
+                      append_text(name, sizeof(name), &written, canonical_actions,
+                                  sizeof(canonical_actions)) != 0)) ||
+                    (!action_semantics_known &&
+                     (append_text(name, sizeof(name), &written, "/key=", 6u) != 0 ||
+                      append_hex64(name, sizeof(name), &written, key) != 0)))
+                {
+                    pe_sol_close_mmap(view);
+                    free(contexts);
+                    free_metadata(metadata, metadata_count);
+                    free(groups);
+                    return 1;
+                }
+            }
         }
         else
-            snprintf(name, sizeof(name), "unknown/unknown/key=%016" PRIx64,
-                     key);
+        {
+            size_t written = 0u;
+            name[0] = '\0';
+            if (append_text(name, sizeof(name), &written,
+                            "unknown/unknown/key=", 21u) != 0 ||
+                append_hex64(name, sizeof(name), &written, key) != 0)
+            {
+                pe_sol_close_mmap(view);
+                free(contexts);
+                free_metadata(metadata, metadata_count);
+                free(groups);
+                return 1;
+            }
+        }
         group = find_group(groups, &group_count, name);
         if (!group)
         {
