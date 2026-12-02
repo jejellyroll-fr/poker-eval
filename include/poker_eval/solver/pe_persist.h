@@ -69,8 +69,9 @@ const pe_persist_ops_t *pe_persist_checkpoint_ops(void);
  * and migration diagnostics. Version 2 writes the pre-widening flat layout:
  * 16-bit combo counts and no sampler-state section, and it refuses an infoset
  * wider than UINT16_MAX rather than truncating it. The current version writes
- * 32-bit combo counts. Every other version returns NULL, including the packed
- * legacy layout and version 3, which this format's reader does not accept.
+ * 32-bit combo counts. The current version also persists adaptive precision
+ * state. Readers accept versions 2 through the current version; this selector
+ * exposes version 2 and the current writer. Other versions return NULL.
  * The returned table is static.
  */
 const pe_persist_ops_t *pe_persist_checkpoint_ops_versioned(uint32_t version);

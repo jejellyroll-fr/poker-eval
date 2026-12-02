@@ -80,6 +80,15 @@ struct pe_storage_t
     size_t shape_conflicts;
 };
 
+static int pe_ensure_fixed_array(pe_storage_t *s, pe_value_array_t which);
+static int pe_ensure_adaptive_state(pe_storage_t *s, pe_infoset_id_t id,
+                                    pe_value_array_t which, size_t n);
+static int pe_low_precision_commit_one(pe_storage_t *s,
+                                       pe_value_array_t which,
+                                       pe_infoset_id_t id);
+static int pe_ensure_staging(pe_storage_t *s, pe_infoset_id_t id,
+                             pe_value_array_t which, size_t n);
+
 /* ------------------------------------------------------------------ *
  * Hashing
  * ------------------------------------------------------------------ */
@@ -202,6 +211,196 @@ pe_storage_t *pe_storage_create_precision(size_t expected_infosets,
 pe_precision_mode_t pe_storage_precision(const pe_storage_t *s)
 {
     return s ? s->precision : PE_PREC_COUNT;
+}
+
+int pe_storage_adaptive_state(const pe_storage_t *storage,
+                              pe_infoset_id_t id,
+                              pe_value_array_t which,
+                              pe_adaptive_precision_block_t *out_block,
+                              double *out_fixed16_scale)
+{
+    pe_storage_t *s = (pe_storage_t *)(uintptr_t)storage;
+    const pe_infoset_meta_t *meta;
+    if (!s || s->precision != PE_PREC_ADAPTIVE || !out_block ||
+        !out_fixed16_scale || (int)which < 0 || which >= PE_VALUES_COUNT ||
+        (size_t)id >= s->count)
+        return -1;
+    meta = pe_storage_meta(s, id);
+    if (!meta || pe_ensure_fixed_array(s, which) != 0 ||
+        pe_ensure_adaptive_state(s, id, which,
+                                 pe_storage_slab_size(meta)) != 0 ||
+        pe_low_precision_commit_one(s, which, id) != 0 ||
+        pe_adaptive_precision_block_validate(
+            &s->adaptive_blocks[which][id]) != 0)
+        return -1;
+    *out_block = s->adaptive_blocks[which][id];
+    *out_fixed16_scale = s->fixed_scales[which][id];
+    return isfinite(*out_fixed16_scale) && *out_fixed16_scale > 0.0 ? 0 : -1;
+}
+
+int pe_storage_adaptive_snapshot(const pe_storage_t *storage,
+                                 pe_infoset_id_t id,
+                                 pe_value_array_t which,
+                                 double *out_values, size_t count,
+                                 pe_adaptive_precision_block_t *out_block,
+                                 double *out_fixed16_scale,
+                                 int *out_staging_dirty)
+{
+    pe_storage_t *s = (pe_storage_t *)(uintptr_t)storage;
+    const pe_infoset_meta_t *meta;
+    pe_adaptive_precision_block_t *block;
+    size_t i;
+    if (!s || s->precision != PE_PREC_ADAPTIVE || !out_values ||
+        !out_block || !out_fixed16_scale || !out_staging_dirty ||
+        (int)which < 0 ||
+        which >= PE_VALUES_COUNT || (size_t)id >= s->count)
+        return -1;
+    if (!s->adaptive_blocks[which] ||
+        !(s->adaptive_blocks[which][id].absolute_error_budget > 0.0))
+        return 1;
+    meta = pe_storage_meta(s, id);
+    if (!meta || count != pe_storage_slab_size(meta) ||
+        pe_low_precision_commit_one(s, which, id) != 0)
+        return -1;
+    block = &s->adaptive_blocks[which][id];
+    if (pe_adaptive_precision_block_validate(block) != 0)
+        return -1;
+    *out_fixed16_scale = s->fixed_scales[which][id];
+    if (!isfinite(*out_fixed16_scale) || !(*out_fixed16_scale > 0.0))
+        return -1;
+    for (i = 0u; i < count; ++i)
+    {
+        if (block->precision == PE_PREC_F64)
+            out_values[i] = s->adaptive_double_values[which][id][i];
+        else if (block->precision == PE_PREC_F32)
+            out_values[i] = (double)s->adaptive_float_values[which][id][i];
+        else
+            out_values[i] = (double)s->fixed_values[which]
+                [meta->value_offset + i] * s->fixed_scales[which][id];
+        if (!finite_double(out_values[i]))
+            return -1;
+    }
+    *out_block = *block;
+    /* A checkpoint is a quiescent boundary: canonicalize a live decoded span
+       to the committed representation so both the saved copy and the source
+       continue from one identical controller state. */
+    if (s->staging_spans[which] && s->staging_spans[which][id])
+    {
+        memcpy(s->staging_spans[which][id], out_values,
+               count * sizeof(double));
+        s->staging_dirty[which][id] = 0u;
+    }
+    *out_staging_dirty = 0;
+    return 0;
+}
+
+int pe_storage_restore_adaptive_state(
+    pe_storage_t *s, pe_infoset_id_t id, pe_value_array_t which,
+    const double *decoded_values, size_t count,
+    const pe_adaptive_precision_block_t *block, double fixed16_scale,
+    int staging_dirty)
+{
+    const pe_infoset_meta_t *meta;
+    size_t i;
+    double *new_double = NULL;
+    float *new_float = NULL;
+    double *old_double;
+    float *old_float;
+    float stored_scale;
+    if (!s || s->precision != PE_PREC_ADAPTIVE || !decoded_values ||
+        !block || (staging_dirty != 0 && staging_dirty != 1) ||
+        (int)which < 0 || which >= PE_VALUES_COUNT ||
+        (size_t)id >= s->count ||
+        pe_adaptive_precision_block_validate(block) != 0 ||
+        !isfinite(fixed16_scale) || !(fixed16_scale > 0.0))
+        return -1;
+    meta = pe_storage_meta(s, id);
+    if (!meta || count != pe_storage_slab_size(meta) ||
+        memcmp(&block->absolute_error_budget, &s->adaptive_error_budget,
+               sizeof(double)) != 0)
+        return -1;
+    stored_scale = (float)fixed16_scale;
+    {
+        double widened_scale = (double)stored_scale;
+        if (!(stored_scale > 0.0f) || !isfinite(stored_scale) ||
+            memcmp(&widened_scale, &fixed16_scale, sizeof(double)) != 0)
+            return -1;
+    }
+    for (i = 0u; i < count; ++i)
+        if (!finite_double(decoded_values[i]))
+            return -1;
+    if (pe_ensure_fixed_array(s, which) != 0 ||
+        pe_ensure_adaptive_state(s, id, which, count) != 0 ||
+        (staging_dirty && pe_ensure_staging(s, id, which, count) != 0))
+        return -1;
+    old_double = s->adaptive_double_values[which][id];
+    old_float = s->adaptive_float_values[which][id];
+    if (block->precision == PE_PREC_F64)
+    {
+        new_double = (double *)malloc(count * sizeof(double));
+        if (!new_double)
+            return -1;
+        memcpy(new_double, decoded_values, count * sizeof(double));
+    }
+    else if (block->precision == PE_PREC_F32)
+    {
+        new_float = (float *)malloc(count * sizeof(float));
+        if (!new_float)
+            return -1;
+        for (i = 0u; i < count; ++i)
+        {
+            new_float[i] = (float)decoded_values[i];
+            double widened = (double)new_float[i];
+            if (!isfinite(new_float[i]) ||
+                memcmp(&widened, &decoded_values[i], sizeof(double)) != 0)
+            {
+                free(new_float);
+                return -1;
+            }
+        }
+    }
+    else
+    {
+        for (i = 0u; i < count; ++i)
+        {
+            double qreal = decoded_values[i] / (double)stored_scale;
+            long q;
+            if (!isfinite(qreal) || qreal < -32767.5 || qreal > 32767.5)
+                return -1;
+            q = lround(qreal);
+            double widened = (double)(int16_t)q * (double)stored_scale;
+            if (q < -32767L || q > 32767L ||
+                memcmp(&widened, &decoded_values[i], sizeof(double)) != 0)
+                return -1;
+        }
+    }
+    if (block->precision == PE_PREC_FIXED16)
+    {
+        s->fixed_scales[which][id] = stored_scale;
+        for (i = 0u; i < count; ++i)
+            s->fixed_values[which][meta->value_offset + i] =
+                (int16_t)lround(decoded_values[i] / (double)stored_scale);
+    }
+    else if (block->precision == PE_PREC_F32)
+        s->adaptive_float_values[which][id] = new_float;
+    else
+        s->adaptive_double_values[which][id] = new_double;
+    if (block->precision != PE_PREC_F32)
+        s->adaptive_float_values[which][id] = NULL;
+    if (block->precision != PE_PREC_F64)
+        s->adaptive_double_values[which][id] = NULL;
+    if (old_float != s->adaptive_float_values[which][id])
+        free(old_float);
+    if (old_double != s->adaptive_double_values[which][id])
+        free(old_double);
+    s->adaptive_blocks[which][id] = *block;
+    if (s->staging_spans[which] && s->staging_spans[which][id])
+    {
+        memcpy(s->staging_spans[which][id], decoded_values,
+               count * sizeof(double));
+        s->staging_dirty[which][id] = (uint8_t)staging_dirty;
+    }
+    return 0;
 }
 
 pe_storage_policy_t pe_storage_tier(const pe_storage_t *s)

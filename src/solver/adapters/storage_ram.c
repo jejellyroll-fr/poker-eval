@@ -206,6 +206,37 @@ static int ram_get_flags(const void *self, pe_infoset_id_t id, uint8_t *out)
     return 0;
 }
 
+static int ram_adaptive_state(const void *self, pe_infoset_id_t id,
+                              pe_value_array_t which,
+                              pe_adaptive_precision_block_t *out_block,
+                              double *out_fixed16_scale)
+{
+    return pe_storage_adaptive_state((const pe_storage_t *)self, id, which,
+                                     out_block, out_fixed16_scale);
+}
+
+static int ram_adaptive_snapshot(
+    const void *self, pe_infoset_id_t id, pe_value_array_t which,
+    double *out_values, size_t count,
+    pe_adaptive_precision_block_t *out_block, double *out_fixed16_scale,
+    int *out_staging_dirty)
+{
+    return pe_storage_adaptive_snapshot((const pe_storage_t *)self, id, which,
+                                        out_values, count, out_block,
+                                        out_fixed16_scale, out_staging_dirty);
+}
+
+static int ram_restore_adaptive_state(
+    void *self, pe_infoset_id_t id, pe_value_array_t which,
+    const double *decoded_values, size_t count,
+    const pe_adaptive_precision_block_t *block, double fixed16_scale,
+    int staging_dirty)
+{
+    return pe_storage_restore_adaptive_state((pe_storage_t *)self, id, which,
+                                             decoded_values, count, block,
+                                             fixed16_scale, staging_dirty);
+}
+
 static const pe_storage_ops_t k_ram_ops = {
     "ram",
     0,                  /* no width limit: this is the vector lane's storage */
@@ -229,7 +260,10 @@ static const pe_storage_ops_t k_ram_ops = {
     PE_STORAGE_PRECISION_BIT(PE_PREC_F64) |
         PE_STORAGE_PRECISION_BIT(PE_PREC_F32) |
         PE_STORAGE_PRECISION_BIT(PE_PREC_FIXED16) |
-        PE_STORAGE_PRECISION_BIT(PE_PREC_ADAPTIVE)
+        PE_STORAGE_PRECISION_BIT(PE_PREC_ADAPTIVE),
+    ram_adaptive_state,
+    ram_adaptive_snapshot,
+    ram_restore_adaptive_state
 };
 
 const pe_storage_ops_t *pe_storage_ram_ops(void)

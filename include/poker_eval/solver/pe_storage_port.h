@@ -26,6 +26,8 @@
 
 #include <poker_eval/solver/pe_storage_policy.h>
 
+struct pe_adaptive_precision_block_t;
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -341,6 +343,27 @@ typedef struct pe_storage_ops_t
 
     /** Bit set of precision modes accepted by create_configured(). */
     uint32_t precision_modes;
+
+    /** Optional adaptive controller checkpoint boundary. Both callbacks are
+     * required to persist PE_PREC_ADAPTIVE safely; an adapter that omits
+     * either one cannot save or resume that mode. */
+    int (*adaptive_state)(const void *self, pe_infoset_id_t id,
+                          pe_value_array_t which,
+                          struct pe_adaptive_precision_block_t *out_block,
+                          double *out_fixed16_scale);
+    /** Snapshot returns 0 when an array is present, 1 when absent, -1 on
+     * failure. It flushes pending values without dirtying a read cache. */
+    int (*adaptive_snapshot)(const void *self, pe_infoset_id_t id,
+                             pe_value_array_t which, double *out_values,
+                             size_t count,
+                             struct pe_adaptive_precision_block_t *out_block,
+                             double *out_fixed16_scale,
+                             int *out_staging_dirty);
+    int (*restore_adaptive_state)(void *self, pe_infoset_id_t id,
+                                  pe_value_array_t which,
+                                  const double *decoded_values, size_t count,
+                                  const struct pe_adaptive_precision_block_t *block,
+                                  double fixed16_scale, int staging_dirty);
 } pe_storage_ops_t;
 
 /** Whether an adapter advertises a precision mode. */

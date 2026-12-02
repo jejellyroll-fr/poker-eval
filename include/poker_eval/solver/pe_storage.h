@@ -38,6 +38,7 @@
 
 #include <poker_eval/solver/pe_storage_port.h>
 #include <poker_eval/solver/pe_solver_config.h>
+#include <poker_eval/solver/pe_adaptive_precision.h>
 
 #include <stddef.h>
 #include <stdint.h>
@@ -120,6 +121,27 @@ pe_storage_t *pe_storage_create_precision(size_t expected_infosets,
 
 /** Numeric representation selected at creation time. */
 pe_precision_mode_t pe_storage_precision(const pe_storage_t *storage);
+
+/** Read or restore one adaptive controller block. Restore requires decoded
+ * values and the fixed16 scale used to produce them, and preserves both the
+ * exact representation tier and its error certificate. */
+int pe_storage_adaptive_state(const pe_storage_t *storage,
+                              pe_infoset_id_t id,
+                              pe_value_array_t which,
+                              pe_adaptive_precision_block_t *out_block,
+                              double *out_fixed16_scale);
+int pe_storage_adaptive_snapshot(const pe_storage_t *storage,
+                                 pe_infoset_id_t id,
+                                 pe_value_array_t which,
+                                 double *out_values, size_t count,
+                                 pe_adaptive_precision_block_t *out_block,
+                                 double *out_fixed16_scale,
+                                 int *out_staging_dirty);
+int pe_storage_restore_adaptive_state(
+    pe_storage_t *storage, pe_infoset_id_t id, pe_value_array_t which,
+    const double *decoded_values, size_t count,
+    const pe_adaptive_precision_block_t *block, double fixed16_scale,
+    int staging_dirty);
 
 /** Storage tier selected at creation time. */
 pe_storage_policy_t pe_storage_tier(const pe_storage_t *storage);

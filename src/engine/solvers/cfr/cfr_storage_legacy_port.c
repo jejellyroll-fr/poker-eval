@@ -324,7 +324,10 @@ static const pe_storage_ops_t k_legacy_ops = {
      * this adapter. */
     NULL,
     legacy_create_configured,
-    PE_STORAGE_PRECISION_BIT(PE_PREC_F64)
+    PE_STORAGE_PRECISION_BIT(PE_PREC_F64),
+    NULL,
+    NULL,
+    NULL
 };
 
 const pe_storage_ops_t *pe_storage_legacy_ops(void)

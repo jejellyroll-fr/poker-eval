@@ -21,7 +21,7 @@ typedef struct
     double demotion_hysteresis;
 } pe_adaptive_precision_config_t;
 
-typedef struct
+typedef struct pe_adaptive_precision_block_t
 {
     pe_precision_mode_t precision;
     /* Fixed per-block budget supplied at initialization. */
@@ -76,6 +76,10 @@ int pe_adaptive_precision_block_plan(
 int pe_adaptive_precision_block_commit(
     pe_adaptive_precision_block_t *block,
     const pe_adaptive_precision_result_t *result);
+
+/* Validate a serialized controller state before restoring it. */
+int pe_adaptive_precision_block_validate(
+    const pe_adaptive_precision_block_t *block);
 
 #ifdef __cplusplus
 }
