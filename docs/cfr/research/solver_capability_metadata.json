@@ -140,15 +140,17 @@
     "tests/test_pe_checkpoint_v2.c (predictive/adaptive full-run versus resumed trajectories)",
     "tests/game_theory/test_solver_cross_algorithm_oracle.c (11 deterministic full-tree presets (full-scalar CFR plus full-vector CFR and experimental full-tree presets) against exact BR/NashConv enumeration)",
     "tests/test_outcome_mccfr.c::main (asymmetric one-step outcome-sampling regret expectation)",
-    "tests/game_theory/test_sampled_solver_br_oracle.c (external/outcome sampling policies against direct Kuhn BR enumeration and a paired-seed convergence smoke check)"
+    "tests/game_theory/test_sampled_solver_br_oracle.c (external/outcome sampling policies against direct Kuhn BR enumeration and a paired-seed convergence smoke check)",
+    "tests/game_theory/test_weighted_poker_br_oracles.c (weighted NLHE/PLO4/5/6 river best responses with card removal)",
+    "tests/test_external_mccfr.c::main (external-sampling action returns against exact regrets)"
   ],
   "oracle_status": {
     "analytical_fixtures": "four_hand_computed_solver_api_fixtures; full_canonical_poker_reference_pending",
     "canonical_fixture": "shared_kuhn_v1_manifest_for_reference_runners",
     "sequence_form_lp": "bounded_kuhn_leduc_and_weighted_plo4_plo5_plo6_turn_river_runs_passed; report=docs/cfr/research/weighted_sequence_form_reference_runs_2026-12-02.json; exact_BR_exploitability_and_duality_gaps_within_numerical_tolerance",
-    "independent_best_response": "matching_pennies_exact_normal_form_oracle_registered_for_11_full_tree_presets_including_full_scalar_and_full_vector_CFR_plus_external_and_outcome_sampled_kuhn_oracles; poker_range_cross_algorithm_lanes_pending",
-    "weighted_nlhe_plo_fixtures": "missing",
-    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation",
+    "independent_best_response": "matching_pennies_exact_normal_form_oracle_for_11_full_tree_presets; external_and_outcome_sampled_kuhn_best_response_oracles; weighted_holdem_and_plo4_plo5_plo6_river_all_in_best_response_oracles; poker_range_cross_algorithm_convergence_lanes_pending",
+    "weighted_nlhe_plo_fixtures": "weighted_holdem_and_plo4_plo5_plo6_river_all_in_br_fixtures_registered; full_betting_tree_cross_algorithm_comparisons_pending",
+    "one_step_differential_trajectories": "partial_vanilla_cfr_cfr_plus_lcfr_dcfr_hs_dcfr15_hs_dcfr30_pcfr_plus_hs_pcfr_plus_pdcfr_plus_wop_cfr_vad_cfr_exact_chance_weighting_and_outcome_sampling_asymmetric_policy_expectation_plus_external_sampling_exact_action_returns",
     "production_fixtures": [
       {
         "id": "two_action_cfr_regret_v1",
@@ -907,12 +909,319 @@
           "three fixed seeds per sampled lane; no convergence or confidence-interval claim",
           "Kuhn only; sampled poker-range best-response coverage remains pending"
         ]
+      },
+      {
+        "id": "weighted_holdem_river_all_in_br_v1",
+        "manifest": "docs/cfr/research/weighted_holdem_river_br_fixture.json",
+        "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+        "methods": [
+          "exact-best-response"
+        ],
+        "lane": "full-vector-reference",
+        "game": {
+          "name": "NLHE river all-in fold/call subgame",
+          "players": 2,
+          "private_combos_per_player": 2,
+          "chance": "fixed river board; exact weighted private-deal enumeration",
+          "board": [
+            "Ac",
+            "Kd",
+            "Qh",
+            "7s",
+            "2c"
+          ],
+          "range_weights": [
+            [
+              3.0,
+              1.0
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "board_and_hole_cards": "rank+suit strings; card-removal compatibility enforced",
+          "action_tree": "player zero chooses fold or call versus an all-in",
+          "payoffs_player_0_bb": {
+            "fold": -0.5,
+            "call_by_combo_vs_opponent_combo": [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          },
+          "pot_units": "big blinds",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "Exhaustive enumeration of the three legal weighted deals gives joint mass 13, policy value 11/13 for call/call, best-response value 23/26 for call/fold, and NashConv 1/26 BB.",
+        "api_value_normalization": "multiply raw vector API metrics by 2/13 to report BB expectations; the API averages across two player-zero combo slots",
+        "reference_provenance": [
+          {
+            "work": "Manual ranking of the three legal river matchups and direct weighted enumeration; the fourth range pair is removed because both hands contain 9d",
+            "used_for": "policy value, best-response value, and unilateral deviation gain"
+          }
+        ],
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
+        "status": "targeted_weighted_reference_passed",
+        "coverage_limits": [
+          "one-player response subgame, not a full betting tree",
+          "weighted NLHE fixture only; weighted PLO solver fixtures remain pending",
+          "does not claim convergence"
+        ]
+      },
+      {
+        "id": "weighted_plo4_river_all_in_br_v1",
+        "manifest": "docs/cfr/research/weighted_plo4_river_br_fixture.json",
+        "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+        "methods": [
+          "exact-best-response"
+        ],
+        "lane": "full-vector-reference",
+        "game": {
+          "name": "PLO4 river all-in fold/call subgame",
+          "players": 2,
+          "private_combos_per_player": 2,
+          "private_cards_per_combo": 4,
+          "chance": "fixed river board; exact weighted private-deal enumeration",
+          "hand_rule": "exactly two hole cards and exactly three board cards",
+          "board": [
+            "Ah",
+            "Kd",
+            "Qc",
+            "7s",
+            "2h"
+          ],
+          "range_weights": [
+            [
+              3.0,
+              1.0
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "board_and_hole_cards": "rank+suit strings; card-removal compatibility enforced",
+          "action_tree": "player zero chooses fold or call versus an all-in",
+          "payoffs_player_0_bb": {
+            "fold": -0.5,
+            "call_by_combo_vs_opponent_combo": [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          },
+          "pot_units": "big blinds",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "Exhaustive PLO4 enumeration of the three legal weighted deals gives joint mass 13, policy value 11/13 for call/call, best-response value 23/26 for call/fold, and NashConv 1/26 BB.",
+        "api_value_normalization": "multiply raw vector API metrics by 2/13 to report BB expectations; the API averages across two player-zero combo slots",
+        "reference_provenance": [
+          {
+            "work": "Manual PLO ranking with exactly two hole cards and three board cards for each legal deal; the fourth range pair is removed because both hands contain 9d",
+            "used_for": "policy value, best-response value, and unilateral deviation gain"
+          }
+        ],
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
+        "status": "targeted_weighted_reference_passed",
+        "coverage_limits": [
+          "one-player response subgame, not a full betting tree",
+          "PLO4 only; weighted PLO5/PLO6 fixtures remain pending",
+          "does not claim convergence"
+        ]
+      },
+      {
+        "id": "weighted_plo5_river_all_in_br_v1",
+        "manifest": "docs/cfr/research/weighted_plo5_river_br_fixture.json",
+        "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+        "methods": [
+          "exact-best-response"
+        ],
+        "lane": "full-vector-reference",
+        "game": {
+          "name": "PLO5 river all-in fold/call subgame",
+          "players": 2,
+          "private_combos_per_player": 2,
+          "private_cards_per_combo": 5,
+          "chance": "fixed river board; exact weighted private-deal enumeration",
+          "hand_rule": "exactly two hole cards and exactly three board cards",
+          "board": [
+            "Ah",
+            "Kd",
+            "Qc",
+            "7s",
+            "2h"
+          ],
+          "range_weights": [
+            [
+              3.0,
+              1.0
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "board_and_hole_cards": "rank+suit strings; card-removal compatibility enforced",
+          "action_tree": "player zero chooses fold or call versus an all-in",
+          "payoffs_player_0_bb": {
+            "fold": -0.5,
+            "call_by_combo_vs_opponent_combo": [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          },
+          "pot_units": "big blinds",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "Exhaustive PLO5 enumeration of the three legal weighted deals gives joint mass 13, policy value 11/13 for call/call, best-response value 23/26 for call/fold, and NashConv 1/26 BB.",
+        "api_value_normalization": "multiply raw vector API metrics by 2/13 to report BB expectations; the API averages across two player-zero combo slots",
+        "reference_provenance": [
+          {
+            "work": "Manual PLO5 ranking with exactly two hole cards and three board cards for each legal deal; the fourth range pair is removed because both hands contain 9d",
+            "used_for": "policy value, best-response value, and unilateral deviation gain"
+          }
+        ],
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
+        "status": "targeted_weighted_reference_passed",
+        "coverage_limits": [
+          "one-player response subgame, not a full betting tree",
+          "PLO5 only; no full-tree convergence claim"
+        ]
+      },
+      {
+        "id": "weighted_plo6_river_all_in_br_v1",
+        "manifest": "docs/cfr/research/weighted_plo6_river_br_fixture.json",
+        "test": "tests/game_theory/test_weighted_poker_br_oracles.c::main",
+        "methods": [
+          "exact-best-response"
+        ],
+        "lane": "full-vector-reference",
+        "game": {
+          "name": "PLO6 river all-in fold/call subgame",
+          "players": 2,
+          "private_combos_per_player": 2,
+          "private_cards_per_combo": 6,
+          "chance": "fixed river board; exact weighted private-deal enumeration",
+          "hand_rule": "exactly two hole cards and exactly three board cards",
+          "board": [
+            "Ah",
+            "Kd",
+            "Qc",
+            "7s",
+            "2h"
+          ],
+          "range_weights": [
+            [
+              3.0,
+              1.0
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "board_and_hole_cards": "rank+suit strings; card-removal compatibility enforced",
+          "action_tree": "player zero chooses fold or call versus an all-in",
+          "payoffs_player_0_bb": {
+            "fold": -0.5,
+            "call_by_combo_vs_opponent_combo": [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          },
+          "pot_units": "big blinds",
+          "rake": 0.0,
+          "seed": null
+        },
+        "oracle": "Exhaustive PLO6 enumeration of the three legal weighted deals gives joint mass 13, policy value 11/13 for call/call, best-response value 23/26 for call/fold, and NashConv 1/26 BB.",
+        "api_value_normalization": "multiply raw vector API metrics by 2/13 to report BB expectations; the API averages across two player-zero combo slots",
+        "reference_provenance": [
+          {
+            "work": "Manual PLO6 ranking with exactly two hole cards and three board cards for each legal deal; the fourth range pair is removed because both hands contain 9d",
+            "used_for": "policy value, best-response value, and unilateral deviation gain"
+          }
+        ],
+        "metamorphic_checks": [
+          "bijective suit relabeling preserves legal deals, policy value, best-response value, and NashConv"
+        ],
+        "status": "targeted_weighted_reference_passed",
+        "coverage_limits": [
+          "one-player response subgame, not a full betting tree",
+          "PLO6 only; no full-tree convergence claim"
+        ]
+      },
+      {
+        "id": "external_sampling_exact_regret_v1",
+        "test": "tests/test_external_mccfr.c::main",
+        "methods": [
+          "external-mccfr"
+        ],
+        "lane": "external-sampling",
+        "game": {
+          "players": 2,
+          "private_combos_per_player": 1,
+          "infosets": 3,
+          "actions_per_infoset": 2,
+          "chance": "two equiprobable sampled outcomes converge to the same updating-player state; importance ratio 1",
+          "updating_player_action_values": [
+            1.0,
+            -1.0
+          ],
+          "opponent_responses": "two sampled actions per opponent infoset with equal policy; both responses preserve that branch's payoff",
+          "updating_player_policy": "regret matching from prior accumulated regret; initially uniform",
+          "pot_units": "unitless payoff",
+          "rake": 0.0,
+          "seed": "0x1234"
+        },
+        "sample_count": 1000,
+        "oracle": "For each sampled iteration, exact action regret is u(a) minus the policy-weighted node value; average-strategy deltas equal the current target probabilities.",
+        "reference_provenance": [
+          {
+            "work": "Monte Carlo Sampling for Regret Minimization in Extensive Games (Lanctot et al., 2009), Eq. 11",
+            "url": "https://papers.nips.cc/paper/2009/file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf",
+            "used_for": "external-sampling regret update at the updating player's information set"
+          }
+        ],
+        "status": "targeted_exact_regret_oracle_passed"
       }
     ],
     "paired_seed_uncertainty": "fixed_horizon_PLO4_lane_A_pairs_each_available_method_with_CFR_by_shared_range_seed_and_reports_two_sided_Student_t_95_CI_for_exact_BR_exploitability_delta; four_seed_K9_64_combo_20_iteration_pilot_at_paired_seed_pilot_k9.json; other_games_and_stochastic_solver_lanes_pending",
     "mutation_coverage": "dedicated_source_mutation_campaign_detects_doubled_regret_updates_uniform_chance_weights_negated_terminal_payoffs_and_reversed_best_response_action_mapping; targeted_tests_pass_after_each_restore; other_lanes_uncovered",
     "checkpoint_resume_differential": "full_vs_two_iteration_production_checkpoint_resume_parity_for_pcfr_plus_hs_pcfr_plus_15_30_pdcfr_plus_wop_cfr_and_vad_cfr",
-    "sampled_convergence": "three_paired_Kuhn_seeds_at_10000_iterations_check_exact_game_value_and_independently_enumerated_NashConv; not_a_general_or_poker_range_convergence_claim"  },
+    "sampled_convergence": "three_paired_Kuhn_seeds_at_10000_iterations_check_exact_game_value_and_independently_enumerated_NashConv; not_a_general_or_poker_range_convergence_claim"
+  },
   "execution_cross_product": {
     "status": "resolver_generated",
     "dimensions": [
