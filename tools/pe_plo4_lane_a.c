@@ -122,6 +122,7 @@ typedef struct
 {
     const char *board_text;
     const char *output;
+    const char *reach_trace_output;
     double pot;
     double invested[2];
     double stacks[2];
@@ -141,6 +142,115 @@ typedef struct
     int range_enumerated;
     int first_to_act;
 } options_t;
+
+typedef struct
+{
+    FILE *file;
+    const char *board_text;
+    const char *algorithm_name;
+    const char *schedule_name;
+    size_t combo_count;
+    uint64_t seed;
+    uint64_t horizon;
+    uint64_t current_iteration;
+    uint64_t terminal_ordinal;
+    int metadata_written;
+    int failed;
+} reach_trace_writer_t;
+
+static int lane_reach_trace(const pe_plo4_cert_reach_trace_t *trace,
+                            void *user)
+{
+    reach_trace_writer_t *writer = (reach_trace_writer_t *)user;
+    size_t combo;
+    unsigned player;
+
+    if (!writer || !writer->file || !writer->algorithm_name ||
+        !writer->schedule_name || !trace || !trace->reach ||
+        !trace->masks || !trace->strength || !trace->prior ||
+        !trace->invested || trace->combo_count != writer->combo_count ||
+        trace->reach[0].n != trace->combo_count ||
+        trace->reach[1].n != trace->combo_count)
+        return -1;
+
+    if (!writer->metadata_written)
+    {
+        fprintf(writer->file,
+                "{\"kind\":\"meta\",\"schema\":\"pe-plo4-cfr-reaches/v1\","
+                "\"board\":\"%s\",\"algorithm\":\"%s\","
+                "\"dcfr_schedule\":\"%s\",\"dcfr_horizon\":%llu,"
+                "\"combos\":%zu,\"seed\":%llu,\"players\":[",
+                writer->board_text, writer->algorithm_name,
+                writer->schedule_name, (unsigned long long)writer->horizon,
+                writer->combo_count, (unsigned long long)writer->seed);
+        for (player = 0u; player < 2u; ++player)
+        {
+            if (player != 0u)
+                fputc(',', writer->file);
+            fprintf(writer->file, "{\"masks\":[");
+            for (combo = 0u; combo < trace->combo_count; ++combo)
+            {
+                size_t index = (size_t)player * trace->combo_count + combo;
+                if (combo != 0u)
+                    fputc(',', writer->file);
+                fprintf(writer->file, "%llu",
+                        (unsigned long long)trace->masks[index]);
+            }
+            fprintf(writer->file, "],\"strength\":[");
+            for (combo = 0u; combo < trace->combo_count; ++combo)
+            {
+                size_t index = (size_t)player * trace->combo_count + combo;
+                if (combo != 0u)
+                    fputc(',', writer->file);
+                fprintf(writer->file, "%lld",
+                        (long long)trace->strength[index]);
+            }
+            fprintf(writer->file, "],\"prior\":[");
+            for (combo = 0u; combo < trace->combo_count; ++combo)
+            {
+                size_t index = (size_t)player * trace->combo_count + combo;
+                if (combo != 0u)
+                    fputc(',', writer->file);
+                fprintf(writer->file, "%.17g", trace->prior[index]);
+            }
+            fputc(']', writer->file);
+            fputc('}', writer->file);
+        }
+        fprintf(writer->file, "]}\n");
+        writer->metadata_written = 1;
+    }
+
+    if (trace->iteration != writer->current_iteration)
+    {
+        writer->current_iteration = trace->iteration;
+        writer->terminal_ordinal = 0u;
+    }
+    fprintf(writer->file,
+            "{\"kind\":\"terminal\",\"iteration\":%llu,"
+            "\"terminal_ordinal\":%llu,\"chance_reach\":%.17g,"
+            "\"pot\":%.17g,\"invested\":[%.17g,%.17g],\"reach\":[",
+            (unsigned long long)trace->iteration,
+            (unsigned long long)writer->terminal_ordinal,
+            trace->chance_reach, trace->pot, trace->invested[0],
+            trace->invested[1]);
+    for (player = 0u; player < 2u; ++player)
+    {
+        if (player != 0u)
+            fputc(',', writer->file);
+        fputc('[', writer->file);
+        for (combo = 0u; combo < trace->combo_count; ++combo)
+        {
+            if (combo != 0u)
+                fputc(',', writer->file);
+            fprintf(writer->file, "%.17g", trace->reach[player].v[combo]);
+        }
+        fputc(']', writer->file);
+    }
+    fprintf(writer->file, "]}\n");
+    ++writer->terminal_ordinal;
+    writer->failed = ferror(writer->file) != 0;
+    return writer->failed ? -1 : 0;
+}
 
 static int card_value(char rank, char suit)
 {
@@ -332,6 +442,7 @@ static void usage(const char *program)
             "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
+            "  --reach-trace PATH   JSONL live CFR showdown reaches (river only)\n"
             "  --help\n",
             program);
 }
@@ -552,8 +663,10 @@ int main(int argc, char **argv)
     pe_plo4_cert_solve_result_t result;
     lane_history_t history = {0};
     pe_plo4_cert_observer_t observer;
+    reach_trace_writer_t trace_writer = {0};
     pe_omaha_range_t ranges[2];
     pe_omaha_combo_t *combos = NULL;
+    FILE *trace_file = NULL;
     mask_t board = MASK_EMPTY;
     int arg;
 
@@ -589,6 +702,8 @@ int main(int argc, char **argv)
             options.board_text = value;
         else if (strcmp(name, "--output") == 0 && value)
             options.output = value;
+        else if (strcmp(name, "--reach-trace") == 0 && value)
+            options.reach_trace_output = value;
         else if (strcmp(name, "--pot") == 0 && value)
         {
             if (parse_double(value, &options.pot) != 0)
@@ -702,6 +817,12 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: board must hold four turn or five river cards\n");
         return 2;
     }
+    if (options.reach_trace_output && mask_popcount(board) != 5)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --reach-trace requires a five-card river board\n");
+        return 2;
+    }
     if (options.combos > pe_omaha_combo_count(board, 4u))
     {
         fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
@@ -748,12 +869,44 @@ int main(int argc, char **argv)
 
     history.schedule = options.schedule;
     history.horizon = options.horizon;
+    memset(&observer, 0, sizeof(observer));
     observer.on_checkpoint = lane_history_add;
     observer.user = &history;
+    if (options.reach_trace_output)
+    {
+        trace_file = fopen(options.reach_trace_output, "w");
+        if (!trace_file)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot write reach trace %s\n",
+                    options.reach_trace_output);
+            free(combos);
+            return 1;
+        }
+        trace_writer.file = trace_file;
+        trace_writer.board_text = options.board_text;
+        trace_writer.algorithm_name = pe_preset_name(options.algorithm);
+        trace_writer.schedule_name = pe_dcfr_schedule_name(options.schedule);
+        trace_writer.combo_count = options.combos;
+        trace_writer.seed = options.seed;
+        trace_writer.horizon = options.horizon;
+        observer.on_showdown_reach = lane_reach_trace;
+        observer.showdown_reach_user = &trace_writer;
+    }
     if (pe_plo4_cert_solve_observed(&spec, &config, &observer, &result) !=
         PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
+        if (trace_file)
+            fclose(trace_file);
+        free(history.items);
+        free(combos);
+        return 1;
+    }
+    if (trace_file && fclose(trace_file) != 0)
+        trace_writer.failed = 1;
+    if (trace_writer.failed)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: reach trace write failed\n");
         free(history.items);
         free(combos);
         return 1;

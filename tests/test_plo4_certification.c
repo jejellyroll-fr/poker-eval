@@ -782,6 +782,68 @@ static void test_invalid_inputs(void)
           "a range with no live weight must be rejected");
 }
 
+typedef struct
+{
+    size_t calls;
+    size_t combo_count;
+    int invalid;
+} reach_trace_capture_t;
+
+static int capture_training_showdown_reach(
+    const pe_plo4_cert_reach_trace_t *trace, void *user)
+{
+    reach_trace_capture_t *capture = (reach_trace_capture_t *)user;
+
+    if (!capture || !trace || !trace->reach || !trace->invested ||
+        !trace->masks || !trace->strength || !trace->prior ||
+        trace->iteration != 1u || !isfinite(trace->chance_reach) ||
+        trace->chance_reach < 0.0 || !isfinite(trace->pot) ||
+        trace->pot <= 0.0 ||
+        trace->reach[0].n != trace->combo_count ||
+        trace->reach[1].n != trace->combo_count || trace->combo_count == 0u)
+    {
+        if (capture)
+            capture->invalid = 1;
+        return -1;
+    }
+    capture->combo_count = trace->combo_count;
+    ++capture->calls;
+    return 0;
+}
+
+static void test_live_cfr_terminal_reach_observer(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_observer_t observer = {0};
+    pe_plo4_cert_solve_result_t result;
+    reach_trace_capture_t capture = {0u, 0u, 0};
+
+    if (setup_fixture(&fixture, 1) != 0)
+    {
+        CHECK(0, "could not build live-reach fixture");
+        return;
+    }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    config.max_iterations = 1u;
+    config.exploitability_interval = 1u;
+    observer.on_showdown_reach = capture_training_showdown_reach;
+    observer.showdown_reach_user = &capture;
+
+    CHECK(pe_plo4_cert_solve_observed(&spec, &config, &observer, &result) ==
+              PE_SOLVER_OK,
+          "observed one-iteration CFR solve failed");
+    CHECK(capture.calls > 0u,
+          "the solver emitted no live showdown reach traces");
+    CHECK(capture.combo_count == result.combo_count,
+          "trace width differs from solver width");
+    CHECK(!capture.invalid, "the solver emitted an invalid reach trace");
+    CHECK(result.iterations == 1u,
+          "the reach trace solve did not run exactly one iteration");
+}
+
 int main(void)
 {
     test_weighted_fixture();
@@ -790,6 +852,7 @@ int main(void)
     test_uniform_and_weighted_differ();
     test_not_converged_label();
     test_invalid_inputs();
+    test_live_cfr_terminal_reach_observer();
     if (failures)
         fprintf(stderr, "test_plo4_certification: %d failure(s)\n", failures);
     else

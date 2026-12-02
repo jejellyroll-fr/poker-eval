@@ -113,6 +113,38 @@ static int toy_terminal_values(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
+typedef struct
+{
+    unsigned calls;
+    uint64_t expected_iteration;
+    int fail;
+} terminal_trace_probe_t;
+
+static int toy_terminal_reach_observer(
+    const void *state, const pe_reach_vec_t *reach, uint8_t player_count,
+    double chance_reach, uint64_t iteration, void *user)
+{
+    terminal_trace_probe_t *probe = (terminal_trace_probe_t *)user;
+
+    CHECK(state != NULL && reach != NULL && probe != NULL,
+          "terminal reach observer received a null input");
+    if (!state || !reach || !probe)
+        return -1;
+    CHECK(player_count == 2u, "reach observer saw %u players", player_count);
+    CHECK(reach[0].n == 3u && reach[1].n == 3u,
+          "reach observer saw widths %zu and %zu", reach[0].n, reach[1].n);
+    CHECK(fabs(chance_reach - 1.0) < 1e-12,
+          "reach observer saw chance reach %.17g", chance_reach);
+    CHECK(iteration == probe->expected_iteration,
+          "reach observer saw iteration %llu, expected %llu",
+          (unsigned long long)iteration,
+          (unsigned long long)probe->expected_iteration);
+    CHECK(terminal_calls == (int)probe->calls,
+          "reach observer did not run before terminal values");
+    ++probe->calls;
+    return probe->fail ? -1 : 0;
+}
+
 static void test_batch_lifetime(void)
 {
     pe_update_batch_t batch = {0};
@@ -136,6 +168,7 @@ static void test_toy_tree(void)
     pe_update_batch_t batch = {0};
     const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
     const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    terminal_trace_probe_t trace = {0u, 7u, 0};
     void *storage = NULL;
 
     memset(&game, 0, sizeof(game));
@@ -165,6 +198,8 @@ static void test_toy_tree(void)
     }
     CHECK(pe_traversal_ctx_set_storage(&ctx, storage_ops, storage) == 0,
           "storage injection failed");
+    ctx.on_terminal_reach = toy_terminal_reach_observer;
+    ctx.terminal_reach_user = &trace;
 
     terminal_calls = 0;
     CHECK(ops->begin_iteration(&ctx, 7u) == 0, "begin failed");
@@ -174,6 +209,8 @@ static void test_toy_tree(void)
     CHECK(ctx.terminal_nodes == 2u, "visited %zu terminals, expected 2",
           ctx.terminal_nodes);
     CHECK(terminal_calls == 2, "terminal callback called %d times", terminal_calls);
+    CHECK(trace.calls == 2u,
+          "terminal reach observer called %u times, expected 2", trace.calls);
     CHECK(batch.count == 0u && batch.soa.group_count == 1u &&
               batch.soa.value_count == 6u,
           "vector traversal did not emit one SoA infoset group");
@@ -190,6 +227,13 @@ static void test_toy_tree(void)
     CHECK(ops->end_iteration(&ctx, 7u) == 0, "end failed");
     CHECK(ops->end_iteration(&ctx, 8u) != 0,
           "end accepted a mismatched iteration");
+
+    trace.expected_iteration = 9u;
+    trace.fail = 1;
+    CHECK(ops->begin_iteration(&ctx, 9u) == 0,
+          "begin failed before observer-error check");
+    CHECK(ops->run_iteration(&ctx, &batch) != 0,
+          "terminal observer failure did not stop traversal");
 
     pe_update_batch_destroy(&batch);
     pe_traversal_ctx_destroy(&ctx);

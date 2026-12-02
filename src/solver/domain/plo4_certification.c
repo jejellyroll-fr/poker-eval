@@ -1039,6 +1039,41 @@ static void pe_plo4_cert_forward_checkpoint(
     observer->on_checkpoint(&checkpoint, observer->user);
 }
 
+static int pe_plo4_cert_forward_showdown_reach(
+    const void *raw_state, const pe_reach_vec_t *reach,
+    uint8_t player_count, double chance_reach, uint64_t iteration,
+    void *user)
+{
+    const pe_betting_state_t *state = (const pe_betting_state_t *)raw_state;
+    const pe_plo4_cert_observer_context_t *observer_context =
+        (const pe_plo4_cert_observer_context_t *)user;
+    const pe_plo4_cert_observer_t *observer =
+        observer_context ? observer_context->observer : NULL;
+    const plo4_cert_ctx_t *ctx = observer_context ? observer_context->ctx : NULL;
+    pe_plo4_cert_reach_trace_t trace;
+
+    if (!state || !reach || player_count != PE_PLO4_CERT_PLAYERS ||
+        !observer_context || !observer || !ctx)
+        return -1;
+    if (!observer->on_showdown_reach || state->winner >= 0)
+        return 0;
+    if (reach[0].n != ctx->combo_count ||
+        reach[1].n != ctx->combo_count)
+        return -1;
+    trace.iteration = iteration;
+    trace.chance_reach = chance_reach;
+    trace.pot = state->pot;
+    trace.invested = state->invested;
+    trace.reach = reach;
+    trace.masks = ctx->masks;
+    trace.strength = ctx->strength;
+    trace.prior = ctx->prior;
+    trace.combo_count = ctx->combo_count;
+    return observer->on_showdown_reach(
+        &trace, observer->showdown_reach_user
+                   ? observer->showdown_reach_user : observer->user);
+}
+
 static pe_solver_status_t pe_plo4_cert_solve_impl(
     const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
@@ -1117,12 +1152,20 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
 
     deps = pe_solver_deps_default();
     deps.vector_game = &game.vector;
-    if (observer && observer->on_checkpoint)
+    if (observer && (observer->on_checkpoint || observer->on_showdown_reach))
     {
         observer_context.observer = observer;
         observer_context.ctx = &ctx;
-        deps.on_measurement = pe_plo4_cert_forward_checkpoint;
-        deps.measurement_user = &observer_context;
+        if (observer->on_checkpoint)
+        {
+            deps.on_measurement = pe_plo4_cert_forward_checkpoint;
+            deps.measurement_user = &observer_context;
+        }
+        if (observer->on_showdown_reach)
+        {
+            deps.on_terminal_reach = pe_plo4_cert_forward_showdown_reach;
+            deps.terminal_reach_user = &observer_context;
+        }
     }
     solver = pe_solver_create(&cfg, &deps);
     if (!solver)

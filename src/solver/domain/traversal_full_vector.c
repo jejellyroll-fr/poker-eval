@@ -458,6 +458,10 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     ctx->visited_nodes++;
     if (game->is_terminal(state, game->user))
     {
+        if (ctx->on_terminal_reach && ctx->on_terminal_reach(
+                state, reach, game->player_count, chance_reach,
+                ctx->iteration, ctx->terminal_reach_user) != 0)
+            return -1;
         if (game->terminal_values && game->terminal_values(
                 state, reach, out_values, game->player_count, game->user) != 0)
             return -1;

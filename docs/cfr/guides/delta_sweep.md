@@ -59,18 +59,65 @@ python3 benchmarks/solver/plo4_delta_sweep_probe.py \
   --output build/plo4-delta-sweep.json
 ```
 
-The remaining research work is to capture real CFR+ / DCFR / HS30 reaches,
-measure the dense crossover across larger ranges, and stress the error budget
-with stronger adversarial cancellation before describing the output as
-certified.
+The remaining research work is to collect and replay real CFR+ / DCFR / HS30
+reach traces, measure the dense crossover across larger ranges, and stress the
+error budget with stronger adversarial cancellation before describing the
+output as certified.
+
+`pe-plo4-lane-a --reach-trace PATH` collects those traces from
+`pe_plo4_cert_solve_observed()` for a five-card river. Its JSONL metadata line
+contains the exact padded masks, strengths, priors, board, preset, DCFR
+schedule and horizon, combo count and seed; each terminal line contains that
+live CFR iteration's two reach vectors, chance factor, pot, investments and
+deterministic showdown-terminal ordinal. CFR+, DCFR and HS30 are selected with
+the existing `--algorithm` and `--dcfr-schedule` options. Trace collection is
+instrumented and is not suitable for end-to-end timing; replay campaigns must
+report their own kernel and solver timings.
+
+`pe_plo4_cert_solve_observed()` exposes an opt-in `on_showdown_reach`
+callback for each showdown terminal visited by the live training traversal.
+The callback runs before the terminal evaluator and does not change the
+game's values. Best-response measurements do not invoke it. It is a trace
+source; the callback itself does not run or certify Delta-Sweep. A trace
+consumer must copy any vectors it keeps after the callback returns.
+
+`benchmarks/solver/plo4_delta_cfr_trace_probe.py` replays each terminal event
+for both heroes through the optimized `pe_showdown_wide_mass()` baseline and
+the persistent delta operator. It includes initial operator construction,
+reach updates and output materialization, checks every share and compatible
+mass against the full sweep and the operator's reported bounds, and records
+median time, changed density, rebuild/update counts, operator resident bytes,
+peak transient bytes, process peak RSS and maximum observed errors. It starts
+each replay with empty operator state; deterministic restart therefore means
+rebuilding from the first trace reach, with no persisted delta state. It is a
+terminal-kernel comparison, not a full-solver time-to-target measurement.
+
+Reproduce the 512-combo capture and replay from a configured build (use the
+matching shared-library suffix on the host):
+
+```sh
+build/local/tools/pe-plo4-lane-a --board Ks9d4c2hTs --combos 512 --iterations 20 --exploitability-interval 20 --algorithm 'cfr+' --reach-trace build/cfr-plus.jsonl --output build/cfr-plus.json
+build/local/tools/pe-plo4-lane-a --board Ks9d4c2hTs --combos 512 --iterations 20 --exploitability-interval 20 --algorithm dcfr --reach-trace build/dcfr.jsonl --output build/dcfr.json
+build/local/tools/pe-plo4-lane-a --board Ks9d4c2hTs --combos 512 --iterations 20 --exploitability-interval 20 --algorithm dcfr --dcfr-schedule hs30 --reach-trace build/hs30.jsonl --output build/hs30.json
+python3 benchmarks/solver/plo4_delta_cfr_trace_probe.py --library build/local/src/libpoker_solver.dylib --trace build/cfr-plus.jsonl --trace build/dcfr.jsonl --trace build/hs30.jsonl --repeats 7 --output build/delta-cfr-512.json
+```
+
+Repeat with `--combos 2000` and `--combos 10000`; use 20 iterations for 2,000
+and five iterations for 10,000. PLO4 at 50,000 combos is infeasible for this
+full-sweep operator: the existing 2^20 subset table caps each four-card range
+at 32,768 combos. The checked-in replay reports are
+`benchmarks/baseline/pe_plo4_delta_sweep_cfr_trace_512.json`,
+`benchmarks/baseline/pe_plo4_delta_sweep_cfr_trace_2000.json` and
+`benchmarks/baseline/pe_plo4_delta_sweep_cfr_trace_10000.json`.
 
 ## Public ABI
 
 Issue #354 adds cumulative update and memory fields to the public
 `pe_showdown_delta_metrics_t` and `pe_plo4_cert_delta_metrics_t` snapshots.
 Because snapshot calls write these complete structs, the solver shared library
-ABI moves to SOVERSION 10. Applications built against the previous metrics
-layouts must be rebuilt with the updated headers.
+ABI is SOVERSION 11 after adding the optional live terminal-reach observer.
+Applications built against earlier solver public-struct layouts must be
+rebuilt with the updated headers.
 
 ## Best-response reach probe (2026-12-02)
 
@@ -130,3 +177,28 @@ The paired reports are checked in at
 negative/crossover datapoint, not grounds to change solver defaults; real
 trace coverage, adversarial residual validation, restart semantics and
 time-to-target analysis remain open.
+## Real CFR trace results (2026-12-02)
+
+On the K9 river (board `Ks9d4c2hTs`, seed 1), seven replay repetitions per
+trace did not meet the provisional 1.5x target. Across CFR+, DCFR and HS30,
+median delta/full terminal-kernel speedups were 0.918–0.931x at 512 combos
+(20 iterations), 0.923–0.926x at 2,000 (20 iterations), and 0.977–0.988x at
+10,000 (five iterations). The median changed-combo fractions were 49.6–66.6%;
+the 10,000-combo traces were 65.6–66.1%. Most updates took the dense rebuild
+path. Delta and full outputs agreed exactly or within 2.2e-11 gross share and
+1.2e-13 mass on the 512/2,000 traces; the 10,000 traces rebuilt exactly. All
+observed errors stayed inside their reported bounds.
+
+Across the six per-trace operators, resident memory was 222,528 / 865,344 /
+4,321,344 bytes and peak transient memory per operator was 577,536 /
+2,305,152 / 17,817,216 bytes at 512 / 2,000 / 10,000 combos respectively.
+Replay-process peak RSS was 28.1 / 37.5 / 59.6 MB. The data rejects sparse
+Delta-Sweep as a throughput win for these real reaches at the measured sizes;
+it remains opt-in and no default is changed. The 10,000-combo data is a short
+five-iteration run, and the 50,000-combo PLO4 case is not supported by the
+current subset-table limit. The earlier best-response smoke results above are
+retained as a separate trace source.
+
+This does not close #354: a static-cache comparison, more adversarial
+cancellation traces, larger feasible campaigns, and full-solver time-to-target
+plus independent best-response checks under #284/#348 remain outstanding.

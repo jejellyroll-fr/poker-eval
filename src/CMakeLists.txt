@@ -264,10 +264,13 @@ endforeach()
 # pe_plo4_cert_delta_metrics_t grew cumulative update and memory fields. The
 # snapshot APIs write these complete public structs, so callers built against
 # the prior layouts must not load this library.
+# Issue #354 follow-up: the solver dependency, traversal context and PLO4
+# observer grew optional live terminal-reach trace callbacks. The solver ABI
+# moves to 11 so older callers cannot pass undersized public structs.
 if(BUILD_SHARED_LIBS)
     set_target_properties(poker_solver PROPERTIES
-        VERSION 10.0.0
-        SOVERSION 10)
+        VERSION 11.0.0
+        SOVERSION 11)
 
     # Issue #236: mpf_config_t and mpf_tree_range_profile_t gained public
     # complete-range fields.  Keep old applications from passing their
