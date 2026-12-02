@@ -383,6 +383,84 @@ void test_range_equity_omaha(void)
     enumResultFree(&result);
 }
 
+/*
+ * High-only Omaha must award the full pot to the high hand in Monte Carlo.
+ * This flop spot previously treated qualifying low hands as Hi/Lo and biased
+ * both players' equities away from the exhaustive result.
+ */
+void test_range_equity_omaha_monte_carlo_matches_exhaustive(void)
+{
+    static const struct
+    {
+        int hero_ranks[4], hero_suits[4];
+        int villain_ranks[4], villain_suits[4];
+        int board_ranks[4], board_suits[4], board_count;
+        double reference_ev;
+    } cases[] = {
+        {{StdDeck_Rank_ACE, StdDeck_Rank_ACE, StdDeck_Rank_KING, StdDeck_Rank_QUEEN},
+         {StdDeck_Suit_SPADES, StdDeck_Suit_DIAMONDS, StdDeck_Suit_CLUBS, StdDeck_Suit_DIAMONDS},
+         {StdDeck_Rank_7, StdDeck_Rank_8, StdDeck_Rank_9, StdDeck_Rank_TEN},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_CLUBS},
+         {StdDeck_Rank_2, StdDeck_Rank_5, StdDeck_Rank_9, 0},
+         {StdDeck_Suit_SPADES, StdDeck_Suit_SPADES, StdDeck_Suit_HEARTS, 0}, 3, 0.4537},
+        {{StdDeck_Rank_ACE, StdDeck_Rank_KING, StdDeck_Rank_QUEEN, StdDeck_Rank_JACK},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_CLUBS},
+         {StdDeck_Rank_TEN, StdDeck_Rank_9, StdDeck_Rank_8, StdDeck_Rank_7},
+         {StdDeck_Suit_DIAMONDS, StdDeck_Suit_DIAMONDS, StdDeck_Suit_SPADES, StdDeck_Suit_SPADES},
+         {StdDeck_Rank_6, StdDeck_Rank_5, StdDeck_Rank_2, 0},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_DIAMONDS, 0}, 3, 0.4646},
+        {{StdDeck_Rank_KING, StdDeck_Rank_KING, StdDeck_Rank_4, StdDeck_Rank_3},
+         {StdDeck_Suit_DIAMONDS, StdDeck_Suit_CLUBS, StdDeck_Suit_SPADES, StdDeck_Suit_SPADES},
+         {StdDeck_Rank_ACE, StdDeck_Rank_ACE, StdDeck_Rank_QUEEN, StdDeck_Rank_JACK},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_HEARTS, StdDeck_Suit_DIAMONDS},
+         {StdDeck_Rank_KING, StdDeck_Rank_8, StdDeck_Rank_2, StdDeck_Rank_7},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_SPADES, StdDeck_Suit_DIAMONDS}, 4, 0.9500},
+        {{StdDeck_Rank_ACE, StdDeck_Rank_KING, StdDeck_Rank_QUEEN, StdDeck_Rank_JACK},
+         {StdDeck_Suit_SPADES, StdDeck_Suit_SPADES, StdDeck_Suit_DIAMONDS, StdDeck_Suit_DIAMONDS},
+         {StdDeck_Rank_ACE, StdDeck_Rank_ACE, StdDeck_Rank_6, StdDeck_Rank_7},
+         {StdDeck_Suit_HEARTS, StdDeck_Suit_CLUBS, StdDeck_Suit_CLUBS, StdDeck_Suit_CLUBS},
+         {StdDeck_Rank_TEN, StdDeck_Rank_9, StdDeck_Rank_2, 0},
+         {StdDeck_Suit_SPADES, StdDeck_Suit_DIAMONDS, StdDeck_Suit_CLUBS, 0}, 3, 0.5646}
+    };
+
+    for (size_t case_index = 0; case_index < sizeof(cases) / sizeof(cases[0]); ++case_index)
+    {
+        StdDeck_CardMask hero[1], villain[1], board, dead;
+        enum_result_t exhaustive, monte_carlo;
+        StdDeck_CardMask_RESET(hero[0]);
+        StdDeck_CardMask_RESET(villain[0]);
+        StdDeck_CardMask_RESET(board);
+        StdDeck_CardMask_RESET(dead);
+        for (int card = 0; card < 4; ++card)
+        {
+            add_card(&hero[0], cases[case_index].hero_ranks[card], cases[case_index].hero_suits[card]);
+            add_card(&villain[0], cases[case_index].villain_ranks[card], cases[case_index].villain_suits[card]);
+        }
+        for (int card = 0; card < cases[case_index].board_count; ++card)
+            add_card(&board, cases[case_index].board_ranks[card], cases[case_index].board_suits[card]);
+
+        PlayerRange ranges[2] = {
+            { .hand_masks = hero, .count = 1, .weights = NULL, .total_weight = 1.0 },
+            { .hand_masks = villain, .count = 1, .weights = NULL, .total_weight = 1.0 }
+        };
+        enumResultClear(&exhaustive);
+        enumResultClear(&monte_carlo);
+        int cards_to_deal = 5 - cases[case_index].board_count;
+        int exhaustive_matchups = CalculateEquityForRanges(game_omaha, ranges, 2, board, dead,
+                                                            cards_to_deal, 0, 0, 0, &exhaustive);
+        int monte_carlo_matchups = CalculateEquityForRanges(game_omaha, ranges, 2, board, dead,
+                                                             cards_to_deal, 1, 400000, 0, &monte_carlo);
+
+        TEST_ASSERT_GREATER_THAN(0, exhaustive_matchups);
+        TEST_ASSERT_GREATER_THAN(0, monte_carlo_matchups);
+        TEST_ASSERT_DOUBLE_WITHIN(0.005, cases[case_index].reference_ev, exhaustive.ev[0]);
+        TEST_ASSERT_DOUBLE_WITHIN(0.005, exhaustive.ev[0], monte_carlo.ev[0]);
+        TEST_ASSERT_DOUBLE_WITHIN(0.005, exhaustive.ev[1], monte_carlo.ev[1]);
+        enumResultFree(&exhaustive);
+        enumResultFree(&monte_carlo);
+    }
+}
+
 /* ===== 7-STUD RANGE EQUITY TESTS ===== */
 
 /*
@@ -1024,6 +1102,7 @@ int main(void)
 
     /* Multi-game tests */
     RUN_TEST(test_range_equity_omaha);
+    RUN_TEST(test_range_equity_omaha_monte_carlo_matches_exhaustive);
     RUN_TEST(test_range_equity_7stud);
 
     /* MT version consistency tests */
