@@ -271,11 +271,11 @@ void test_zero_weight_hands(void) {
 void test_short_deck_range_equity(void) {
   /* Short deck: 6+ only, no 2-5 */
   StdDeck_CardMask hands1[1];
-  hands1[0] = create_hand(StdDeck_Rank_ACE, StdDeck_Suit_SPADES,
-                          StdDeck_Rank_ACE, StdDeck_Suit_HEARTS);
+  hands1[0] = create_hand(StdDeck_Rank_9, StdDeck_Suit_CLUBS,
+                          StdDeck_Rank_8, StdDeck_Suit_CLUBS);
 
   StdDeck_CardMask hands2[1];
-  hands2[0] = create_hand(StdDeck_Rank_KING, StdDeck_Suit_CLUBS,
+  hands2[0] = create_hand(StdDeck_Rank_ACE, StdDeck_Suit_HEARTS,
                           StdDeck_Rank_KING, StdDeck_Suit_DIAMONDS);
 
   PlayerRange ranges[2];
@@ -289,38 +289,46 @@ void test_short_deck_range_equity(void) {
   ranges[1].count = 1;
   ranges[1].total_weight = 1.0;
 
-  /* Board with 6+ cards */
+  /* The measured issue spot leaves two cards to enumerate from each deck. */
   StdDeck_CardMask board, dead;
   StdDeck_CardMask_RESET(board);
   StdDeck_CardMask_SET(board,
-                       StdDeck_MAKE_CARD(StdDeck_Rank_6, StdDeck_Suit_SPADES));
+                       StdDeck_MAKE_CARD(StdDeck_Rank_7, StdDeck_Suit_CLUBS));
   StdDeck_CardMask_SET(board,
-                       StdDeck_MAKE_CARD(StdDeck_Rank_7, StdDeck_Suit_HEARTS));
+                       StdDeck_MAKE_CARD(StdDeck_Rank_6, StdDeck_Suit_DIAMONDS));
   StdDeck_CardMask_SET(board,
-                       StdDeck_MAKE_CARD(StdDeck_Rank_8, StdDeck_Suit_CLUBS));
-  StdDeck_CardMask_SET(
-      board, StdDeck_MAKE_CARD(StdDeck_Rank_9, StdDeck_Suit_DIAMONDS));
-  StdDeck_CardMask_SET(
-      board, StdDeck_MAKE_CARD(StdDeck_Rank_TEN, StdDeck_Suit_SPADES));
+                       StdDeck_MAKE_CARD(StdDeck_Rank_KING, StdDeck_Suit_HEARTS));
 
   /* Don't add hands to dead - function handles conflicts internally */
   StdDeck_CardMask_RESET(dead);
 
-  enum_result_t result;
+  enum_result_t result, monte_carlo, holdem_result;
   memset(&result, 0, sizeof(result));
+  memset(&monte_carlo, 0, sizeof(monte_carlo));
+  memset(&holdem_result, 0, sizeof(holdem_result));
 
   int matchups = CalculateEquityForRanges(game_sdholdem, ranges, 2, board, dead,
-                                          0, false, 0, 0, &result);
+                                          2, false, 0, 0, &result);
+  int monte_carlo_matchups = CalculateEquityForRanges(
+      game_sdholdem, ranges, 2, board, dead, 2, true, 400000, 0, &monte_carlo);
+  int holdem_matchups = CalculateEquityForRanges(
+      game_holdem, ranges, 2, board, dead, 2, false, 0, 0, &holdem_result);
 
   TEST_ASSERT_EQUAL_INT(1, matchups);
-  /* Both players should have valid EV (verify function executed) */
-  TEST_ASSERT_TRUE(result.ev[0] >= 0.0 && result.ev[0] <= 1.0);
-  TEST_ASSERT_TRUE(result.ev[1] >= 0.0 && result.ev[1] <= 1.0);
+  TEST_ASSERT_EQUAL_INT(1, holdem_matchups);
+  TEST_ASSERT_GREATER_THAN(0, monte_carlo_matchups);
+  TEST_ASSERT_DOUBLE_WITHIN(0.005, 0.4236, result.ev[0]);
+  TEST_ASSERT_DOUBLE_WITHIN(0.02, result.ev[0], monte_carlo.ev[0]);
+  TEST_ASSERT_DOUBLE_WITHIN(0.02, result.ev[1], monte_carlo.ev[1]);
+  /* The 52-card Hold'em path must produce a distinct reference here. */
+  TEST_ASSERT_TRUE(fabs(result.ev[0] - holdem_result.ev[0]) > 0.01);
   /* EV should sum to 1.0 */
   double total = result.ev[0] + result.ev[1];
   TEST_ASSERT_DOUBLE_WITHIN(0.01, 1.0, total);
 
   enumResultFree(&result);
+  enumResultFree(&monte_carlo);
+  enumResultFree(&holdem_result);
 }
 
 /* ============================================================================
