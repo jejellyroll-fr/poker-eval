@@ -251,6 +251,42 @@ static const char *label_for(const trainer_label_t *labels, size_t count,
     return NULL;
 }
 
+static int evidence_actions_match_labels(
+    const pe_trainer_ev_evidence_row_t *evidence,
+    const trainer_label_t *labels, size_t label_count)
+{
+    const char *evidence_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    const char *label_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    pe_strategy_action_vocabulary_t evidence_vocabulary;
+    pe_strategy_action_vocabulary_t label_vocabulary;
+    if (!evidence || evidence->action_count == 0u ||
+        evidence->action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return 0;
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+    {
+        const char *label = label_for(labels, label_count,
+                                      evidence->infoset_key, (int)action);
+        if (!label || !label[0])
+            return 0;
+        evidence_descriptors[action] = evidence->action_descriptors[action];
+        label_descriptors[action] = label;
+    }
+    if (pe_strategy_action_vocabulary_canonicalize(
+            evidence_descriptors, evidence->action_count,
+            &evidence_vocabulary) != PE_STRATEGY_ACTION_OK ||
+        pe_strategy_action_vocabulary_canonicalize(
+            label_descriptors, evidence->action_count,
+            &label_vocabulary) != PE_STRATEGY_ACTION_OK)
+        return 0;
+    /* EV vectors are indexed in source order. Matching only the action set
+     * would silently apply a value to the wrong action when the order differs. */
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+        if (evidence_vocabulary.source_to_canonical[action] !=
+            label_vocabulary.source_to_canonical[action])
+            return 0;
+    return 1;
+}
+
 static const trainer_label_t *spot_for(const trainer_label_t *labels,
                                        size_t count, uint64_t key)
 {
@@ -916,6 +952,18 @@ int main(int argc, char **argv)
         if (evidence_row && evidence_row->action_count != (uint32_t)actions)
         {
             fprintf(stderr, "EV evidence action count mismatch for infoset 0x%016llx\n",
+                    (unsigned long long)key);
+            pe_sol_close_mmap(view);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            free(labels);
+            free(events);
+            return 1;
+        }
+        if (evidence_row && labels_path &&
+            !evidence_actions_match_labels(evidence_row, labels, label_count))
+        {
+            fprintf(stderr,
+                    "EV evidence actions do not match canonical labels for infoset 0x%016llx\n",
                     (unsigned long long)key);
             pe_sol_close_mmap(view);
             pe_trainer_ev_evidence_destroy(&ev_evidence);
