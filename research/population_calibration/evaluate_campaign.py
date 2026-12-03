@@ -195,25 +195,22 @@ def evaluate(campaign_path: Path, calibrator: Path, max_contexts: int,
             input_path, metadata["campaign_id"], metadata["split_method"],
             metadata["seed"], metadata["holdout_fraction"], prior, confidence,
             len(train_contexts), len(validation_contexts), aggregated, matched)
-        child_env = os.environ.copy()
-        child_env["PATH"] = os.pathsep.join(filter(None, (
-            str(calibrator.parent), child_env.get("PATH", ""))))
         try:
             with report_path.open("w", encoding="utf-8") as report_file:
                 if os.name == "nt":
                     completed = subprocess.run(
                         ["pe-population-calibrate.exe", "--evaluate",
                          str(input_path)],
-                        cwd=calibrator.parent, env=child_env,
+                        executable=str(calibrator),
                         stdout=report_file, stderr=subprocess.PIPE, text=True,
-                        check=False)  # nosec B603 -- local executable is validated above; no shell.
+                        check=False)  # nosec B603,B607 -- validated absolute executable; no shell.
                 else:
                     completed = subprocess.run(
                         ["pe-population-calibrate", "--evaluate",
                          str(input_path)],
-                        cwd=calibrator.parent, env=child_env,
+                        executable=str(calibrator),
                         stdout=report_file, stderr=subprocess.PIPE, text=True,
-                        check=False)  # nosec B603 -- local executable is validated above; no shell.
+                        check=False)  # nosec B603,B607 -- validated absolute executable; no shell.
         except OSError as exc:
             fail(f"cannot run population calibration evaluator {calibrator}: {exc}")
         if completed.returncode != 0:
