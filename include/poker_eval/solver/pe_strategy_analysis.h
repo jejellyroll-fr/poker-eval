@@ -280,9 +280,11 @@ typedef enum pe_strategy_decision_score_status_v1_t {
  * Score one legal action against conditional action EVs from the same frozen
  * decision context. A missing EV vector returns EV_UNAVAILABLE; it never
  * derives an economic score from strategy frequency. If standard errors are
- * supplied, the difference uncertainty is the conservative independent-error
- * bound sqrt(se(best)^2 + se(selected)^2). Without standard errors, EV loss
- * is only a point estimate and the classification is UNCERTAIN.
+ * supplied, loss bounds compare the highest plausible action EV against the
+ * selected action's plausible EV, including uncertainty from every legal
+ * action (also when the selected action has the highest point estimate).
+ * Without standard errors, EV loss is only a point estimate and the
+ * classification is UNCERTAIN.
  */
 pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
     const double *conditional_action_ev,
