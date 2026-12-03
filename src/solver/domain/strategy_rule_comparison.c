@@ -12,25 +12,53 @@ static int close_enough(double left, double right)
 static int valid_evaluation(const pe_strategy_rule_result_v1_t *rules,
                             const pe_strategy_rule_evaluation_v1_t *evaluation)
 {
-    return rules && evaluation && rules->complete && evaluation->complete &&
+    return rules && evaluation &&
+           rules->version == PE_STRATEGY_RULES_VERSION_1 &&
+           evaluation->version == PE_STRATEGY_RULES_VERSION_1 &&
+           rules->context.version == PE_STRATEGY_CONTEXT_VERSION_1 &&
+           rules->action_count > 0u &&
+           rules->action_count <= PE_HF_MAX_ACTIONS &&
+           rules->action_count == rules->context.legal_action_count &&
+           rules->candidate_count <= rules->candidate_capacity &&
+           (rules->candidate_count == 0u || rules->candidates != NULL) &&
+           rules->complete && !rules->budget_exhausted && evaluation->complete &&
            evaluation->rows_expected == rules->rows_expected &&
            evaluation->rows_read == rules->rows_read &&
            evaluation->action_count == rules->action_count &&
            evaluation->rows_read == evaluation->rows_expected &&
+           evaluation->rows_covered <= evaluation->rows_read &&
+           evaluation->rows_abstained ==
+               evaluation->rows_read - evaluation->rows_covered &&
+           evaluation->rows_positive_reach <= evaluation->rows_read &&
+           evaluation->rows_positive_reach_covered <=
+               evaluation->rows_positive_reach &&
+           evaluation->rows_with_conditional_ev <= evaluation->rows_read &&
            isfinite(evaluation->total_reach_weight) &&
            evaluation->total_reach_weight > 0.0 &&
            isfinite(evaluation->covered_reach_weight) &&
            evaluation->covered_reach_weight >= 0.0 &&
            evaluation->covered_reach_weight <=
                evaluation->total_reach_weight + 1e-10 &&
+           isfinite(evaluation->abstained_reach_weight) &&
+           evaluation->abstained_reach_weight >= 0.0 &&
+           close_enough(evaluation->covered_reach_weight +
+                            evaluation->abstained_reach_weight,
+                        evaluation->total_reach_weight) &&
+           isfinite(evaluation->conditional_ev_reach_weight) &&
+           evaluation->conditional_ev_reach_weight >= 0.0 &&
+           evaluation->conditional_ev_reach_weight <=
+               evaluation->total_reach_weight + 1e-10 &&
            isfinite(evaluation->conditional_ev_rule_loss_weighted) &&
            isfinite(evaluation->conditional_ev_rule_reach_weight) &&
            evaluation->conditional_ev_rule_rows <= evaluation->rows_read &&
            evaluation->conditional_ev_rule_reach_weight >= 0.0 &&
            evaluation->conditional_ev_rule_reach_weight <=
-               evaluation->total_reach_weight + 1e-10 &&
+               evaluation->conditional_ev_reach_weight + 1e-10 &&
            (!evaluation->conditional_ev_rule_metrics_defined ||
-            evaluation->conditional_ev_rule_loss_weighted >= -1e-10);
+            (rules->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
+             evaluation->conditional_ev_rule_rows > 0u &&
+             evaluation->conditional_ev_rule_reach_weight > 0.0 &&
+             evaluation->conditional_ev_rule_loss_weighted >= -1e-10));
 }
 
 static uint64_t count_qualifying_rules(const pe_strategy_rule_result_v1_t *rules)

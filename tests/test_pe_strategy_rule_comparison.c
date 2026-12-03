@@ -60,6 +60,7 @@ int main(void)
     simple_rules.feature_dimensions = PE_HF_DIM_PAIRS;
     simple_rules.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
     simple_rules.candidate_count = 1u;
+    simple_rules.candidate_capacity = 1u;
     simple_rules.candidates = simple_candidates;
     simple_rules.rows_expected = simple_rules.rows_read = 10u;
     simple_rules.complete = 1u;
@@ -71,8 +72,13 @@ int main(void)
     simple_eval.action_count = 2u;
     simple_eval.rows_expected = simple_eval.rows_read = 10u;
     simple_eval.rows_covered = 5u;
+    simple_eval.rows_abstained = 5u;
+    simple_eval.rows_with_conditional_ev = 10u;
     simple_eval.total_reach_weight = 10.0;
     simple_eval.covered_reach_weight = 5.0;
+    simple_eval.abstained_reach_weight = 5.0;
+    simple_eval.conditional_ev_reach_weight = 5.0;
+    simple_eval.conditional_ev_rule_rows = 5u;
     simple_eval.conditional_ev_rule_metrics_defined = 1u;
     simple_eval.conditional_ev_rule_reach_weight = 5.0;
     simple_eval.conditional_ev_rule_loss_weighted = 0.5;
@@ -103,11 +109,13 @@ int main(void)
     assert(fabs(result.complexer_minus_simpler_ev_loss - 0.08) < 1e-12);
 
     complex_eval.covered_reach_weight = 4.0;
+    complex_eval.abstained_reach_weight = 6.0;
     assert(pe_strategy_rules_compare_v1(&input, &result) ==
            PE_STRATEGY_RULE_OK);
     assert(!result.matched_coverage && !result.matched_tradeoff_comparable);
 
     complex_eval.covered_reach_weight = 5.0;
+    complex_eval.abstained_reach_weight = 5.0;
     complex_rules.context.acting_seat++;
     assert(pe_strategy_rules_compare_v1(&input, &result) ==
            PE_STRATEGY_RULE_ERR_CONTEXT);
