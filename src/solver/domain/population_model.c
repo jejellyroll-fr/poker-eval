@@ -1,0 +1,234 @@
+#include <poker_eval/solver/pe_population_model.h>
+
+#include "finite_double.h"
+
+#include <math.h>
+#include <string.h>
+
+#define PE_POPULATION_MAX_EXACT_COUNT UINT64_C(9007199254740991)
+
+/* Acklam's rational approximation to the inverse standard-normal CDF. */
+static double inverse_normal_cdf(double p)
+{
+    static const double a[] = {
+        -3.969683028665376e+01, 2.209460984245205e+02,
+        -2.759285104469687e+02, 1.383577518672690e+02,
+        -3.066479806614716e+01, 2.506628277459239e+00
+    };
+    static const double b[] = {
+        -5.447609879822406e+01, 1.615858368580409e+02,
+        -1.556989798598866e+02, 6.680131188771972e+01,
+        -1.328068155288572e+01
+    };
+    static const double c[] = {
+        -7.784894002430293e-03, -3.223964580411365e-01,
+        -2.400758277161838e+00, -2.549732539343734e+00,
+        4.374664141464968e+00, 2.938163982698783e+00
+    };
+    static const double d[] = {
+        7.784695709041462e-03, 3.224671290700398e-01,
+        2.445134137142996e+00, 3.754408661907416e+00
+    };
+    const double low = 0.02425;
+    const double high = 1.0 - low;
+    double q;
+    double r;
+    if (p < low)
+    {
+        q = sqrt(-2.0 * log(p));
+        return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q +
+                  c[4]) * q + c[5]) /
+               ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
+    }
+    if (p > high)
+    {
+        q = sqrt(-2.0 * log(1.0 - p));
+        return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q +
+                   c[4]) * q + c[5]) /
+                ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
+    }
+    q = p - 0.5;
+    r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r +
+              a[4]) * r + a[5]) * q /
+           (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r +
+              b[4]) * r + 1.0);
+}
+
+static int valid_hash(const char *hash)
+{
+    size_t length = 0u;
+    if (!hash) return 0;
+    while (length < PE_POPULATION_MODEL_HASH_BYTES && hash[length] != '\0')
+        ++length;
+    if (length != 71u || memcmp(hash, "sha256:", 7u) != 0)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((hash[i] >= '0' && hash[i] <= '9') ||
+              (hash[i] >= 'a' && hash[i] <= 'f') ||
+              (hash[i] >= 'A' && hash[i] <= 'F')))
+            return 0;
+    return 1;
+}
+
+static int equal_hash(const char *left, const char *right)
+{
+    for (size_t i = 0u; i < PE_POPULATION_MODEL_HASH_BYTES - 1u; ++i)
+    {
+        char a = left[i];
+        char b = right[i];
+        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
+        if (a != b) return 0;
+    }
+    return 1;
+}
+
+pe_population_model_status_v1_t pe_population_calibrate_frequencies_v1(
+    const uint64_t *observed_counts, size_t action_count,
+    uint64_t opportunities, double prior_per_action,
+    double confidence_level, pe_population_frequency_v1_t *out)
+{
+    pe_population_frequency_v1_t result;
+    uint64_t observed = 0u;
+    double denominator;
+    double z;
+    if (!observed_counts || !out || action_count == 0u ||
+        action_count > PE_POPULATION_MODEL_MAX_ACTIONS ||
+        !pe_finite_double(prior_per_action) || prior_per_action <= 0.0 ||
+        !pe_finite_double(confidence_level) || confidence_level <= 0.0 ||
+        confidence_level >= 1.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    memset(&result, 0, sizeof(result));
+    for (size_t i = 0u; i < action_count; ++i)
+    {
+        if (UINT64_MAX - observed < observed_counts[i])
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        observed += observed_counts[i];
+    }
+    if (observed > opportunities || opportunities > PE_POPULATION_MAX_EXACT_COUNT)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    z = inverse_normal_cdf(0.5 + confidence_level / 2.0);
+    denominator = (double)observed +
+                  (double)action_count * prior_per_action;
+    if (!pe_finite_double(z) || z <= 0.0 ||
+        !pe_finite_double(denominator) || denominator <= 0.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    result.version = 1u;
+    result.action_count = (uint32_t)action_count;
+    result.opportunities = opportunities;
+    result.observed = observed;
+    result.observation_coverage = opportunities == 0u ? 0.0 :
+        (double)observed / (double)opportunities;
+    result.prior_per_action = prior_per_action;
+    result.confidence_level = confidence_level;
+    result.hand_conditional_policy_identified = 0u;
+    result.selection_bias_corrected = 0u;
+    for (size_t i = 0u; i < action_count; ++i)
+    {
+        result.mean[i] = ((double)observed_counts[i] + prior_per_action) /
+                         denominator;
+        if (observed == 0u)
+        {
+            result.lower[i] = 0.0;
+            result.upper[i] = 1.0;
+        }
+        else
+        {
+            const double n = (double)observed;
+            const double p = (double)observed_counts[i] / n;
+            const double z2 = z * z;
+            const double scale = 1.0 + z2 / n;
+            const double center = (p + z2 / (2.0 * n)) / scale;
+            const double half = z * sqrt((p * (1.0 - p) / n) +
+                                         (z2 / (4.0 * n * n))) / scale;
+            result.lower[i] = fmax(0.0, center - half);
+            result.upper[i] = fmin(1.0, center + half);
+        }
+        if (!pe_finite_double(result.mean[i]) ||
+            !pe_finite_double(result.lower[i]) ||
+            !pe_finite_double(result.upper[i]))
+            return PE_POPULATION_MODEL_ERR_INVALID;
+    }
+    *out = result;
+    return PE_POPULATION_MODEL_OK;
+}
+
+pe_population_model_status_v1_t pe_population_robust_evaluate_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    pe_population_robust_result_v1_t *out)
+{
+    pe_population_robust_result_v1_t result;
+    double weight_sum = 0.0;
+    double worst[PE_POPULATION_MODEL_MAX_ACTIONS];
+    if (!scenarios || !out || scenario_count == 0u ||
+        scenario_count > UINT32_MAX || action_count == 0u ||
+        action_count > PE_POPULATION_MODEL_MAX_ACTIONS ||
+        !pe_finite_double(uncertainty_multiplier) ||
+        uncertainty_multiplier < 0.0 ||
+        !valid_hash(scenarios[0].context_hash) ||
+        !valid_hash(scenarios[0].legal_actions_hash) ||
+        !valid_hash(scenarios[0].scenario_hash))
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    memset(&result, 0, sizeof(result));
+    for (size_t a = 0u; a < action_count; ++a)
+        worst[a] = INFINITY;
+    for (size_t m = 0u; m < scenario_count; ++m)
+    {
+        const pe_population_ev_scenario_v1_t *scenario = &scenarios[m];
+        if (!valid_hash(scenario->context_hash) ||
+            !valid_hash(scenario->legal_actions_hash) ||
+            !valid_hash(scenario->scenario_hash) ||
+            !equal_hash(scenario->context_hash, scenarios[0].context_hash) ||
+            !equal_hash(scenario->legal_actions_hash,
+                        scenarios[0].legal_actions_hash) ||
+            !scenario->action_ev || !pe_finite_double(scenario->weight) ||
+            scenario->weight < 0.0)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t previous = 0u; previous < m; ++previous)
+            if (equal_hash(scenario->scenario_hash,
+                           scenarios[previous].scenario_hash))
+                return PE_POPULATION_MODEL_ERR_INVALID;
+        weight_sum += scenario->weight;
+        if (!pe_finite_double(weight_sum))
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t a = 0u; a < action_count; ++a)
+        {
+            const double ev = scenario->action_ev[a];
+            double lower = ev;
+            if (!pe_finite_double(ev))
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            if (scenario->action_ev_standard_error)
+            {
+                const double se = scenario->action_ev_standard_error[a];
+                if (!pe_finite_double(se) || se < 0.0)
+                    return PE_POPULATION_MODEL_ERR_INVALID;
+                lower -= uncertainty_multiplier * se;
+            }
+            if (!pe_finite_double(lower))
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            result.nominal_ev[a] += scenario->weight * ev;
+            if (lower < worst[a]) worst[a] = lower;
+        }
+    }
+    if (!pe_finite_double(weight_sum) || weight_sum <= 0.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    result.version = 1u;
+    result.action_count = (uint32_t)action_count;
+    result.scenario_count = (uint32_t)scenario_count;
+    result.normalized_weight_sum = weight_sum;
+    result.robust_action = 0u;
+    for (size_t a = 0u; a < action_count; ++a)
+    {
+        result.nominal_ev[a] /= weight_sum;
+        result.worst_case_lower_ev[a] = worst[a];
+        if (!pe_finite_double(result.nominal_ev[a]) ||
+            !pe_finite_double(result.worst_case_lower_ev[a]))
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        if (worst[a] > worst[result.robust_action])
+            result.robust_action = (uint32_t)a;
+    }
+    *out = result;
+    return PE_POPULATION_MODEL_OK;
+}

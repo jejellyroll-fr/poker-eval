@@ -1,0 +1,44 @@
+# Population action calibration primitives (#460)
+
+`pe_population_calibrate_frequencies_v1` turns observed counts for one declared
+decision context into a smoothed aggregate action distribution. The caller
+supplies counts in the same canonical legal-action order as the context and a
+symmetric Dirichlet prior per action. The function also returns marginal
+Wilson score intervals and the fraction of declared opportunities that were
+observed.
+
+For action `a`, the reported point estimate is
+
+```text
+(observed[a] + prior_per_action) /
+(sum(observed) + action_count * prior_per_action)
+```
+
+The interval is calculated from observed counts only; it is not narrowed by
+the prior. With no observed actions, every action has interval `[0, 1]`. The
+intervals are marginal and are not a simultaneous confidence region for the
+whole distribution.
+
+The API deliberately marks `hand_conditional_policy_identified` and
+`selection_bias_corrected` false. Aggregate frequencies cannot identify a
+unique hand-conditional policy, and this calculation does not correct
+showdown selection, opportunity censoring, or sampling-window bias. Callers
+must keep source provenance, context hashes, opportunity definitions, and
+held-out split boundaries with the observations; this value-only domain
+primitive does not load external files.
+
+`pe_population_robust_evaluate_v1` compares action EV vectors for a finite set
+of fully specified opponent scenarios. It requires the same context and legal
+action hashes in every scenario. The nominal EV is the normalized weighted
+mean across scenarios. The robust action maximizes the minimum EV after
+subtracting the configured standard-error multiplier where a scenario supplies
+standard errors. Scenarios with point estimates and no standard errors use
+those point estimates as their lower values, so the caller must label their
+uncertainty status separately.
+
+This is a finite-set maximin primitive. It does not imply robustness to models
+outside the supplied set, an exact best response, or a full-game exploitability
+bound. It does not apply node locks to a solver; callers that want constrained
+solving must pass a separately validated aggregate lock through the existing
+tree adapter. The current issue increment does not yet include a file schema,
+chronological/group split runner, per-lane lock audit, or poker benchmark.

@@ -1,0 +1,96 @@
+/*
+ * pe_population_model.h - bounded population-frequency and finite-model
+ * evaluation primitives (issue #460).
+ *
+ * These functions operate on one already-validated decision context. They do
+ * not infer private-card policies from aggregate action observations and do
+ * not create an equilibrium or exploitability guarantee.
+ */
+
+#ifndef POKER_EVAL_PE_POPULATION_MODEL_H
+#define POKER_EVAL_PE_POPULATION_MODEL_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define PE_POPULATION_MODEL_MAX_ACTIONS 256u
+#define PE_POPULATION_MODEL_HASH_BYTES 72u
+
+typedef enum pe_population_model_status_v1_t {
+    PE_POPULATION_MODEL_OK = 0,
+    PE_POPULATION_MODEL_ERR_INVALID = 1
+} pe_population_model_status_v1_t;
+
+/** Smoothed action frequencies and per-action Wilson intervals. */
+typedef struct pe_population_frequency_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint64_t opportunities;
+    uint64_t observed;
+    double observation_coverage;
+    double prior_per_action;
+    double confidence_level;
+    double mean[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double lower[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double upper[PE_POPULATION_MODEL_MAX_ACTIONS];
+    /* Aggregate observations do not identify hand-conditional policies. */
+    uint8_t hand_conditional_policy_identified;
+    /* Selection and censoring effects are reported as unknown by this API. */
+    uint8_t selection_bias_corrected;
+} pe_population_frequency_v1_t;
+
+/**
+ * Calibrate aggregate action counts for one declared decision context.
+ * `observed_counts` must sum to no more than `opportunities`; omitted
+ * opportunities remain unobserved and are reflected in coverage. Frequencies
+ * use a symmetric Dirichlet prior. Confidence intervals use the Wilson score
+ * interval over observed counts and are descriptive of the observed sample;
+ * this function does not correct selection or showdown bias.
+ */
+pe_population_model_status_v1_t pe_population_calibrate_frequencies_v1(
+    const uint64_t *observed_counts, size_t action_count,
+    uint64_t opportunities, double prior_per_action,
+    double confidence_level, pe_population_frequency_v1_t *out);
+
+/** EVs against one fully specified member of a finite opponent-model set. */
+typedef struct pe_population_ev_scenario_v1_t {
+    const char *context_hash;
+    const char *legal_actions_hash;
+    const char *scenario_hash;
+    double weight;
+    const double *action_ev;
+    /* Optional standard errors; NULL means the scenario has point estimates. */
+    const double *action_ev_standard_error;
+} pe_population_ev_scenario_v1_t;
+
+/** Nominal and worst-case action values over an explicitly finite set. */
+typedef struct pe_population_robust_result_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint32_t scenario_count;
+    uint32_t robust_action;
+    double normalized_weight_sum;
+    double nominal_ev[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double worst_case_lower_ev[PE_POPULATION_MODEL_MAX_ACTIONS];
+} pe_population_robust_result_v1_t;
+
+/**
+ * Evaluate a finite, predeclared opponent-model set. All scenarios must use
+ * the same exact context and legal-action hashes. The robust action maximizes
+ * the minimum uncertainty-adjusted EV across the supplied models only; this
+ * is not a universal best-response or exploitability bound.
+ */
+pe_population_model_status_v1_t pe_population_robust_evaluate_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    pe_population_robust_result_v1_t *out);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* POKER_EVAL_PE_POPULATION_MODEL_H */
