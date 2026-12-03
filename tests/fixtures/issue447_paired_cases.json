@@ -1,0 +1,53 @@
+{
+  "schema": "pe-solver-benchmark-cases/v1",
+  "description": "Synthetic structural control for the PLO4 flop-lead intervention validator.",
+  "defaults": {
+    "players": 2,
+    "ranges": ["CO:100%", "BTN:100%"]
+  },
+  "cases": [
+    {
+      "id": "plo4_co_flop_no_lead_20bb",
+      "game": "plo4",
+      "street": "flop",
+      "effective_stack_bb": 20,
+      "initial_stacks_bb": [20, 20],
+      "seats": ["CO", "BTN"],
+      "blinds_bb": [0.5, 1],
+      "antes_bb": [0, 0],
+      "rake": {"kind": "none", "rate": 0},
+      "payoff": "chip_ev",
+      "tree": "tests/fixtures/issue447_tree_no_flop_lead.json"
+    },
+    {
+      "id": "plo4_co_flop_with_lead_20bb",
+      "game": "plo4",
+      "street": "flop",
+      "effective_stack_bb": 20,
+      "initial_stacks_bb": [20, 20],
+      "seats": ["CO", "BTN"],
+      "blinds_bb": [0.5, 1],
+      "antes_bb": [0, 0],
+      "rake": {"kind": "none", "rate": 0},
+      "payoff": "chip_ev",
+      "tree": "tests/fixtures/issue447_tree_with_flop_lead.json"
+    }
+  ],
+  "paired_tree_controls": [
+    {
+      "id": "plo4_co_flop_lead_20bb",
+      "baseline_case": "plo4_co_flop_no_lead_20bb",
+      "intervention_case": "plo4_co_flop_with_lead_20bb",
+      "intervention": {
+        "node_id": "co_flop_after_limp_iso_call",
+        "action": {"type": "bet", "size_index": 0},
+        "branch_root": "co_lead_response",
+        "required_history": [
+          {"node_id": "co_limp", "action": {"type": "call"}},
+          {"node_id": "btn_iso_node", "action": {"type": "raise", "size_index": 0}},
+          {"node_id": "co_facing_iso", "action": {"type": "call"}}
+        ]
+      }
+    }
+  ]
+}
