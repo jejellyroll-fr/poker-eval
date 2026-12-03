@@ -94,6 +94,74 @@ static void init_fixture(fixture_t *fixture)
     }
 }
 
+static void test_position_threshold_preserves_fold_mass(
+    const pe_strategy_context_v1_t *base_context,
+    const fixture_t *base_fixture,
+    const pe_strategy_rule_source_v1_t *base_source,
+    const pe_strategy_rule_options_v1_t *base_options)
+{
+    const uint32_t positions[] = {0u, 5u}; /* early position and BTN */
+    fixture_t fold_fixture = *base_fixture;
+    pe_strategy_context_v1_t context;
+    pe_strategy_rule_source_v1_t source = *base_source;
+    pe_strategy_rule_options_v1_t options = *base_options;
+    pe_strategy_rule_candidate_v1_t candidates[64];
+    pe_strategy_rule_result_v1_t rules;
+    pe_strategy_rule_evaluation_v1_t evaluation;
+
+    /* In this synthetic legal-action vocabulary, index 1 is fold. */
+    for (size_t row = 0u; row < 3u; ++row)
+    {
+        fold_fixture.probabilities[row][0] = 0.2;
+        fold_fixture.probabilities[row][1] = 0.8;
+    }
+    options.mode = PE_STRATEGY_RULE_DOMINANT_ACTION;
+    options.minimum_weighted_probability = 0.7;
+
+    for (size_t i = 0u; i < sizeof(positions) / sizeof(positions[0]); ++i)
+    {
+        context = *base_context;
+        context.acting_seat = positions[i];
+        set_hash(context.decision_context_hash, 100u + positions[i]);
+        source.context = &context;
+        source.user_data = &fold_fixture;
+
+        assert(pe_strategy_rules_extract_v1(&source, &options, candidates,
+                                            64u, &rules) ==
+               PE_STRATEGY_RULE_OK);
+        assert(rules.complete);
+        assert(fabs(rules.source_action_mass[1] - 1.6) < 1e-12);
+        {
+            int has_fold_rule = 0;
+            for (size_t candidate = 0u; candidate < rules.candidate_count;
+                 ++candidate)
+                if (candidates[candidate].qualifies &&
+                    candidates[candidate].dominant_action == 1)
+                    has_fold_rule = 1;
+            assert(has_fold_rule);
+        }
+
+        options.minimum_weighted_probability = 0.9;
+        assert(pe_strategy_rules_extract_v1(&source, &options, candidates,
+                                            64u, &rules) ==
+               PE_STRATEGY_RULE_OK);
+        assert(rules.complete);
+        assert(fabs(rules.source_action_mass[1] - 1.6) < 1e-12);
+        assert((rules.action_absence_reasons[1] &
+                PE_STRATEGY_RULE_ABSENCE_THRESHOLD) != 0u);
+        for (size_t candidate = 0u; candidate < rules.candidate_count;
+             ++candidate)
+            assert(!candidates[candidate].qualifies);
+        assert(pe_strategy_rules_evaluate_source_v1(&source, &rules,
+                                                    &evaluation) ==
+               PE_STRATEGY_RULE_OK);
+        assert(evaluation.complete && evaluation.rows_abstained == 3u);
+        assert(evaluation.actions[1].recall_defined);
+        assert(fabs(evaluation.actions[1].recall) < 1e-12);
+        options.minimum_weighted_probability = 0.7;
+    }
+}
+
 int main(void)
 {
     pe_strategy_context_v1_t context, incompatible;
@@ -286,6 +354,9 @@ int main(void)
                                         &result) == PE_STRATEGY_RULE_ERR_BUDGET);
     assert(result.budget_exhausted);
     assert(!result.complete);
+
+    test_position_threshold_preserves_fold_mass(&context, &fixture, &source,
+                                                &options);
 
     puts("test_pe_strategy_rules: OK");
     return 0;
