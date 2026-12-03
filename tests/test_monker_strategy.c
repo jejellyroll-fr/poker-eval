@@ -15,6 +15,7 @@
 #include <poker_eval/core/modern_cardmask.h>
 
 #include <math.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -427,7 +428,7 @@ int main(void)
         CHECK(provenance.encoding == PE_MONKER_STRATEGY_ROW_UNSPECIFIED &&
                   provenance.action_count == 2u &&
                   provenance.stored_byte_sum == 0u,
-              "missing row provenance was %d/%u/%u",
+              "missing row provenance was %d/%u/%" PRIu64,
               (int)provenance.encoding, provenance.action_count,
               provenance.stored_byte_sum);
     }
@@ -459,7 +460,7 @@ int main(void)
                   PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED &&
                   provenance.action_count == 2u &&
                   provenance.stored_byte_sum == 257u,
-              "quantized row provenance was %d/%u/%u",
+              "quantized row provenance was %d/%u/%" PRIu64,
               (int)provenance.encoding, provenance.action_count,
               provenance.stored_byte_sum);
     }

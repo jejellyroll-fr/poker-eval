@@ -72,6 +72,12 @@ typedef struct {
     /* 0: supplied metadata, 1: unverified unit fallback, 2: Monker class count. */
     int weight_source;
     size_t missing_strategy_rows;
+    size_t monker_byte_quantized_rows;
+    size_t monker_unspecified_rows;
+    uint64_t monker_stored_byte_sum_min;
+    uint64_t monker_stored_byte_sum_max;
+    uint64_t monker_stored_byte_sum_total;
+    int monker_row_provenance_available;
 } report_group_t;
 
 static void usage(const char *program)
@@ -1033,6 +1039,37 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
         else
             fputs("null", out);
         fputs(",\"status\":\"not_provided_by_source\"}", out);
+        fputs(",\"row_encoding_provenance\":", out);
+        if (g->monker_row_provenance_available)
+        {
+            fputs("{\"source_encoding\":\"byte_quantized\","
+                  "\"byte_quantized_rows\":", out);
+            write_u32_json(out, (uint32_t)g->monker_byte_quantized_rows);
+            fputs(",\"unspecified_rows\":", out);
+            write_u32_json(out, (uint32_t)g->monker_unspecified_rows);
+            fputs(",\"raw_stored_byte_sum\":{\"unit\":\"byte_count\","
+                  "\"min\":", out);
+            if (g->monker_byte_quantized_rows > 0u)
+                fprintf(out, "%" PRIu64, g->monker_stored_byte_sum_min);
+            else
+                fputs("null", out);
+            fputs(",\"max\":", out);
+            if (g->monker_byte_quantized_rows > 0u)
+                fprintf(out, "%" PRIu64, g->monker_stored_byte_sum_max);
+            else
+                fputs("null", out);
+            fputs(",\"mean\":", out);
+            if (g->monker_byte_quantized_rows > 0u)
+                fprintf(out, "%.12g",
+                        (double)g->monker_stored_byte_sum_total /
+                            (double)g->monker_byte_quantized_rows);
+            else
+                fputs("null", out);
+            fputs("},\"probabilities_normalized_from_raw_bytes\":true,"
+                  "\"quantization_error_bound\":null}", out);
+        }
+        else
+            fputs("null", out);
         fputs(",\"decision_context\":", out);
         if (g->has_context)
             write_context_json(out, &g->context);
@@ -1243,24 +1280,38 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
         for (uint32_t class_index = 0u; class_index < class_count; ++class_index)
         {
             int cards[4];
-            int specified = 0;
-            uint16_t action_count = 0u;
             double probs[PE_REPORT_MAX_ACTIONS];
+            pe_monker_strategy_row_provenance_v1_t provenance;
             if (pe_monker_class_representative(classes, class_index, cards) !=
                     PE_MONKER_OK ||
-                pe_monker_strategy_probs(view, node_index, cards, probs,
-                                         PE_REPORT_MAX_ACTIONS, &action_count,
-                                         &specified) != PE_MONKER_OK ||
-                action_count != (uint16_t)node->action_count)
+                pe_monker_strategy_probs_with_provenance_v1(
+                    view, node_index, cards, probs, PE_REPORT_MAX_ACTIONS,
+                    &provenance) != PE_MONKER_OK ||
+                provenance.action_count != (uint16_t)node->action_count)
             {
                 errno = EINVAL;
                 goto cleanup;
             }
-            if (!specified)
+            group->monker_row_provenance_available = 1;
+            if (provenance.encoding == PE_MONKER_STRATEGY_ROW_UNSPECIFIED)
             {
+                group->monker_unspecified_rows++;
                 group->missing_strategy_rows++;
                 continue;
             }
+            if (provenance.encoding != PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED ||
+                provenance.stored_byte_sum == 0u)
+            {
+                errno = EINVAL;
+                goto cleanup;
+            }
+            group->monker_byte_quantized_rows++;
+            if (group->monker_byte_quantized_rows == 1u ||
+                provenance.stored_byte_sum < group->monker_stored_byte_sum_min)
+                group->monker_stored_byte_sum_min = provenance.stored_byte_sum;
+            if (provenance.stored_byte_sum > group->monker_stored_byte_sum_max)
+                group->monker_stored_byte_sum_max = provenance.stored_byte_sum;
+            group->monker_stored_byte_sum_total += provenance.stored_byte_sum;
             group->infosets++;
             group->strategy_rows_available++;
             group->weight += 1.0;
