@@ -124,7 +124,9 @@ validator requires identical game settings and identical common tree nodes;
 the intervention may add only the declared action and its reachable subtree.
 It verifies the CO/BTN actor and street sequence, resolves each native
 `raise` action through that node's bet profile, and records SHA-256 hashes of
-both source trees.
+both source trees. Each case also declares the flop pot and remaining stacks;
+the validator checks the lead-node snapshots against those frozen values, so
+two consistently wrong trees cannot pass as a valid pair.
 
 The checked-in synthetic contract contains paired controls at 20, 30 and 40 BB.
 Each pair preserves its stack-specific flop snapshots and differs only by the

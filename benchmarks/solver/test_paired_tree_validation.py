@@ -123,6 +123,23 @@ class PairedTreeValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "frozen field 'rake'"):
                 validate_manifest_pairs(manifest, root)
 
+    def test_rejects_matching_but_undeclared_flop_snapshots(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest, root = make_scenario(Path(temporary))
+            for filename in ("no-lead.tree.json", "with-lead.tree.json"):
+                path = root / filename
+                tree = json.loads(path.read_text(encoding="utf-8"))
+                lead_node = next(
+                    node for node in tree["nodes"]
+                    if node["id"] == "co_flop_after_limp_iso_call"
+                )
+                lead_node["snapshot"]["pot"] = 6.0
+                path.write_text(json.dumps(tree), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError, "snapshot does not match declared flop_state"
+            ):
+                validate_manifest_pairs(manifest, root)
+
     def test_rejects_changes_to_shared_tree_nodes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             manifest, root = make_scenario(Path(temporary))

@@ -17,6 +17,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [18.0, 17.0]},
       "tree": "tests/fixtures/issue447_tree_no_flop_lead.json"
     },
     {
@@ -30,6 +31,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [18.0, 17.0]},
       "tree": "tests/fixtures/issue447_tree_with_flop_lead.json"
     },
     {
@@ -43,6 +45,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [28.0, 27.0]},
       "tree": "tests/fixtures/issue447_tree_no_flop_lead_30bb.json"
     },
     {
@@ -56,6 +59,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [28.0, 27.0]},
       "tree": "tests/fixtures/issue447_tree_with_flop_lead_30bb.json"
     },
     {
@@ -69,6 +73,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [38.0, 37.0]},
       "tree": "tests/fixtures/issue447_tree_no_flop_lead_40bb.json"
     },
     {
@@ -82,6 +87,7 @@
       "antes_bb": [0, 0],
       "rake": {"kind": "none", "rate": 0},
       "payoff": "chip_ev",
+      "flop_state": {"pot_bb": 5.0, "stacks_bb": [38.0, 37.0]},
       "tree": "tests/fixtures/issue447_tree_with_flop_lead_40bb.json"
     }
   ],
