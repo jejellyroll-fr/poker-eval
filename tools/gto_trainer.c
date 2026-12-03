@@ -2,6 +2,8 @@
 #include <poker_eval/engine/solvers/cfr/mpf_compact_storage.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_strategy_practice.h>
+#include "pe_trainer_ev_evidence.h"
+#include "pe_sha256.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -38,6 +40,8 @@ typedef struct
     double selected_probability;
     double best_probability;
     double estimated_ev_loss;
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char legal_actions_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
 } trainer_event_t;
 
 typedef enum
@@ -76,6 +80,7 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
+                    " [--ev-evidence FILE]"
                     " [--resume-session FILE] [--export-html FILE]\n"
                     "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
                     "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
@@ -493,7 +498,9 @@ static int write_session(const char *path, const char *solution,
                          scoring_mode_t scoring_mode,
                          const char *resumed_from,
                          const trainer_event_t *events, size_t event_count,
-                         const trainer_session_metrics_t *metrics)
+                         const trainer_session_metrics_t *metrics,
+                         const pe_trainer_ev_evidence_t *evidence,
+                         const char *solution_hash)
 {
     FILE *file = fopen(path, "w");
     if (!file || !metrics)
@@ -501,8 +508,25 @@ static int write_session(const char *path, const char *solution,
         if (file) fclose(file);
         return -1;
     }
-    fputs("{\"schema\":\"pe-trainer-session/v2\",\"solution\":", file);
+    fputs("{\"schema\":\"pe-trainer-session/v3\",\"solution\":", file);
     json_string(file, solution);
+    fputs(",\"solution_sha256\":", file);
+    json_string(file, solution_hash ? solution_hash : "");
+    fputs(",\"ev_evidence\":", file);
+    if (evidence)
+    {
+        fputs("{\"schema\":\"pe-trainer-ev-evidence/v1\",\"source_sha256\":", file);
+        json_string(file, evidence->solution_hash);
+        fputs(",\"ev_provenance_sha256\":", file);
+        json_string(file, evidence->ev_provenance_hash);
+        fputs(",\"units\":", file);
+        json_string(file, evidence->units);
+        fprintf(file, ",\"tolerance\":%.17g,\"uncertainty_multiplier\":%.17g,"
+                      "\"rows_loaded\":%zu}", evidence->ev_tolerance,
+                evidence->uncertainty_multiplier, evidence->row_count);
+    }
+    else
+        fputs("null", file);
     fprintf(file, ",\"seed\":%u,\"rounds\":%d,\"answered\":%d,"
                   "\"best_answers\":%d,\"probability_loss\":%.17g,"
                   "\"legacy_probability_loss\":%.17g,"
@@ -590,6 +614,16 @@ static int write_session(const char *path, const char *solution,
         json_string(file, scoring_mode == SCORE_ECONOMIC
             ? economic_classification_name(events[i].economic_classification)
             : "not_requested");
+        fputs(",\"decision_context_hash\":", file);
+        if (events[i].decision_context_hash[0])
+            json_string(file, events[i].decision_context_hash);
+        else
+            fputs("null", file);
+        fputs(",\"legal_actions_hash\":", file);
+        if (events[i].legal_actions_hash[0])
+            json_string(file, events[i].legal_actions_hash);
+        else
+            fputs("null", file);
         fputs(",\"estimated_ev_loss\":", file);
         if (scoring_mode == SCORE_ECONOMIC &&
             events[i].economic_classification !=
@@ -684,6 +718,7 @@ int main(int argc, char **argv)
     const char *session_path = NULL;
     const char *resume_path = NULL;
     const char *export_html = NULL;
+    const char *ev_evidence_path = NULL;
     drill_mode_t drill_mode = DRILL_PROGRESSIVE;
     scoring_mode_t scoring_mode = SCORE_FREQUENCY;
     for (int i = 1; i < argc; ++i)
@@ -710,6 +745,8 @@ int main(int argc, char **argv)
                 return 2;
             }
         }
+        else if (strcmp(argv[i], "--ev-evidence") == 0 && i + 1 < argc)
+            ev_evidence_path = argv[++i];
         else if (strcmp(argv[i], "--session-json") == 0 && i + 1 < argc)
             session_path = argv[++i];
         else if (strcmp(argv[i], "--resume-session") == 0 && i + 1 < argc)
@@ -725,6 +762,11 @@ int main(int argc, char **argv)
     if (!solution || rounds <= 0 || rounds > 10000)
     {
         usage(argv[0]);
+        return 2;
+    }
+    if (ev_evidence_path && scoring_mode != SCORE_ECONOMIC)
+    {
+        fprintf(stderr, "--ev-evidence requires --scoring-mode economic\n");
         return 2;
     }
     if (load_labels(labels_path, &labels, &label_count) != 0)
@@ -766,17 +808,39 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    char solution_hash[PE_STRATEGY_CONTEXT_HASH_BYTES] = {0};
+    pe_trainer_ev_evidence_t ev_evidence = {0};
+    if (pe_sha256_file(solution, solution_hash) != 0)
+    {
+        fprintf(stderr, "Unable to hash solution artifact %s\n", solution);
+        pe_sol_close_mmap(view);
+        free(labels);
+        return 1;
+    }
+    if (ev_evidence_path &&
+        pe_trainer_ev_evidence_load(ev_evidence_path, solution,
+                                    &ev_evidence) != 0)
+    {
+        fprintf(stderr, "Invalid EV evidence or evidence does not match solution %s\n",
+                solution);
+        pe_sol_close_mmap(view);
+        free(labels);
+        return 1;
+    }
+
     if (export_html)
     {
         if (scoring_mode != SCORE_FREQUENCY)
         {
             fprintf(stderr, "--export-html currently supports only frequency practice.\n");
             pe_sol_close_mmap(view);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
             free(labels);
             return 2;
         }
         const int result = write_html_app(export_html, view, labels, label_count);
         pe_sol_close_mmap(view);
+        pe_trainer_ev_evidence_destroy(&ev_evidence);
         free(labels);
         if (result != 0) fprintf(stderr, "Unable to write trainer GUI %s\n", export_html);
         else printf("Wrote local trainer GUI: %s\n", export_html);
@@ -787,6 +851,9 @@ int main(int argc, char **argv)
            count, rounds, drill_mode_name(drill_mode),
            scoring_mode_name(scoring_mode));
     printf("Action labels: %s\n", label_count ? "loaded from metadata" : "numeric fallback");
+    if (ev_evidence_path)
+        printf("Verified conditional EV evidence: %zu rows (%s)\n",
+               ev_evidence.row_count, ev_evidence.units);
     printf("Enter an action number, or q to stop.\n\n");
 
     trainer_event_t *events = NULL;
@@ -830,6 +897,19 @@ int main(int argc, char **argv)
             if (probabilities[action] > probabilities[best])
                 best = action;
 
+        const pe_trainer_ev_evidence_row_t *evidence_row =
+            scoring_mode == SCORE_ECONOMIC
+                ? pe_trainer_ev_evidence_find(&ev_evidence, key) : NULL;
+        if (evidence_row && evidence_row->action_count != (uint32_t)actions)
+        {
+            fprintf(stderr, "EV evidence action count mismatch for infoset 0x%016llx\n",
+                    (unsigned long long)key);
+            pe_sol_close_mmap(view);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            free(labels);
+            free(events);
+            return 1;
+        }
         const trainer_label_t *spot = spot_for(labels, label_count, key);
         const int level = spot_difficulty(probabilities, actions);
         printf("Spot %d/%d  infoset=0x%016llx", round + 1, rounds,
@@ -840,13 +920,18 @@ int main(int argc, char **argv)
         if (spot && spot->runout[0]) printf(" runout=%s", spot->runout);
         if (spot && spot->position[0]) printf(" position=%s", spot->position);
         if (spot && spot->has_pot) printf(" pot=%.2f", spot->pot);
+        if (evidence_row)
+            printf(" context=%s", evidence_row->decision_context_hash);
         printf(" difficulty=%d/5", level);
         putchar('\n');
         printf("Available actions:");
         for (int action = 0; action < actions; ++action)
         {
             const char *label = label_for(labels, label_count, key, action);
-            if (label) printf(" %d=%s", action, label);
+            if (evidence_row)
+                printf(" %d=%s", action,
+                       evidence_row->action_descriptors[action]);
+            else if (label) printf(" %d=%s", action, label);
             else printf(" %d", action);
         }
         printf("\nYour action: ");
@@ -871,12 +956,18 @@ int main(int argc, char **argv)
         if (scoring_mode == SCORE_ECONOMIC)
         {
             if (pe_strategy_decision_score_v1(
-                    NULL, NULL, (size_t)actions, (size_t)selected,
-                    0.0, 1.96, &economic_score) !=
+                    evidence_row ? evidence_row->action_ev : NULL,
+                    evidence_row && evidence_row->has_standard_errors
+                        ? evidence_row->action_ev_standard_error : NULL,
+                    (size_t)actions, (size_t)selected,
+                    ev_evidence_path ? ev_evidence.ev_tolerance : 0.0,
+                    ev_evidence_path ? ev_evidence.uncertainty_multiplier : 1.96,
+                    &economic_score) !=
                 PE_STRATEGY_DECISION_SCORE_OK)
             {
                 fprintf(stderr, "Unable to score decision %zu\n", index);
                 pe_sol_close_mmap(view);
+                pe_trainer_ev_evidence_destroy(&ev_evidence);
                 free(labels);
                 free(events);
                 return 1;
@@ -960,6 +1051,7 @@ int main(int argc, char **argv)
             events = grown;
             event_capacity = next;
         }
+        memset(&events[event_count], 0, sizeof(events[event_count]));
         events[event_count].key = key;
         events[event_count].infoset_index = index;
         events[event_count].action_count = actions;
@@ -971,6 +1063,15 @@ int main(int argc, char **argv)
         events[event_count].selected_probability = probabilities[selected];
         events[event_count].best_probability = probabilities[best];
         events[event_count].estimated_ev_loss = economic_score.estimated_ev_loss;
+        if (evidence_row)
+        {
+            (void)snprintf(events[event_count].decision_context_hash,
+                           sizeof(events[event_count].decision_context_hash),
+                           "%s", evidence_row->decision_context_hash);
+            (void)snprintf(events[event_count].legal_actions_hash,
+                           sizeof(events[event_count].legal_actions_hash),
+                           "%s", evidence_row->legal_actions_hash);
+        }
         ++event_count;
         if (scoring_mode == SCORE_FREQUENCY &&
             drill_mode == DRILL_PROGRESSIVE)
@@ -991,10 +1092,17 @@ int main(int argc, char **argv)
         }
         else if (scoring_mode == SCORE_ECONOMIC)
         {
-            printf("Economic grade unavailable: this .pe_sol row has no conditional action EV.\n");
-            printf("No EV loss inferred from frequency. Chosen frequency %.1f%%; highest frequency action %d (%.1f%%).\n\n",
-                   probabilities[selected] * 100.0, best,
-                   probabilities[best] * 100.0);
+            if (economic_score.classification ==
+                PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+                printf("Economic grade unavailable: no verified conditional action EV evidence for this .pe_sol row.\n"
+                       "No EV loss inferred from frequency. Chosen frequency %.1f%%; highest frequency action %d (%.1f%%).\n\n",
+                       probabilities[selected] * 100.0, best,
+                       probabilities[best] * 100.0);
+            else
+                printf("Economic grade: %s; estimated EV loss %.6g %s (context %s).\n\n",
+                       economic_classification_name(economic_score.classification),
+                       economic_score.estimated_ev_loss, ev_evidence.units,
+                       evidence_row->decision_context_hash);
         }
         else
         {
@@ -1048,9 +1156,12 @@ int main(int argc, char **argv)
                                       answered, correct, probability_loss,
                                       difficulty, drill_mode, scoring_mode,
                                       resume_path, events, event_count,
-                                      &session_metrics) != 0)
+                                      &session_metrics,
+                                      ev_evidence_path ? &ev_evidence : NULL,
+                                      solution_hash) != 0)
         fprintf(stderr, "Unable to write trainer session %s\n", session_path);
     pe_sol_close_mmap(view);
+    pe_trainer_ev_evidence_destroy(&ev_evidence);
     free(labels);
     free(events);
     return 0;
