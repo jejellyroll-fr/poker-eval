@@ -348,6 +348,8 @@ def main() -> int:
         for ordinal, row in enumerate(analysis_rows):
             assert row["schema"] == "pe-strategy-analysis-row/v1"
             assert row["decision_context"]["decision_context_hash"] == context_id
+            assert row["context_identity_status"] == "complete_references_unverified"
+            assert "context_artifact_manifest_sha256" not in row
             assert row["source_sha256"] == computed_hash
             assert row["hand_mapping"] == "abstraction_key"
             assert row["hand_mapping_sha256"] == computed_hash

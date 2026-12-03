@@ -71,6 +71,7 @@ typedef struct {
 typedef struct {
     FILE *out;
     const char *source_sha256;
+    const char *context_artifact_manifest_sha256;
 } analysis_writer_t;
 
 typedef struct {
@@ -1085,6 +1086,15 @@ static int write_analysis_batch(
         fputs("{\"schema\":\"pe-strategy-analysis-row/v1\",\"decision_context\":",
               out);
         write_context_json(out, context);
+        fputs(",\"context_identity_status\":", out);
+        json_string(out, writer->context_artifact_manifest_sha256
+                             ? "component_artifacts_verified"
+                             : "complete_references_unverified");
+        if (writer->context_artifact_manifest_sha256)
+        {
+            fputs(",\"context_artifact_manifest_sha256\":", out);
+            json_string(out, writer->context_artifact_manifest_sha256);
+        }
         fputs(",\"source_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"hand_mapping_sha256\":", out);
@@ -1115,6 +1125,7 @@ static int write_analysis_batch(
 
 static int export_native_analysis_rows(
     const char *path, const char *context_hash, const char *source_sha256,
+    const char *context_artifact_manifest_sha256,
     pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count)
 {
@@ -1238,6 +1249,8 @@ static int export_native_analysis_rows(
     }
     writer.out = out;
     writer.source_sha256 = source_sha256;
+    writer.context_artifact_manifest_sha256 =
+        context_artifact_manifest_sha256;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -1765,7 +1778,10 @@ int main(int argc, char **argv)
         (strcmp(analysis_jsonl_path, solution) == 0 ||
          export_native_analysis_rows(
              analysis_jsonl_path, analysis_context_hash,
-             computed_source_sha256, view, metadata, metadata_count,
+             computed_source_sha256,
+             context_artifacts_path
+                 ? computed_context_artifact_manifest_sha256 : NULL,
+             view, metadata, metadata_count,
              contexts, context_count) != 0))
     {
         fprintf(stderr,

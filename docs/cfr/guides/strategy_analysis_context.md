@@ -69,7 +69,9 @@ missing strategy rows, inconsistent vocabularies, incomplete contexts and
 budget overflow fail the export. Rows are pulled in batches bounded by the
 domain API (at most 1,024), without allocating a row per combo. Each JSONL row
 contains the full context, source artifact digest, infoset key, canonical
-action descriptors and probabilities.
+action descriptors and probabilities, plus an explicit context-verification
+status. If `--context-artifacts` is supplied, every row also carries the
+verified manifest digest; otherwise it says `complete_references_unverified`.
 
 This is an abstraction-row adapter: the infoset key is not a concrete hand
 mask, and the exported weight is explicitly `unit_fallback_unverified`. The
