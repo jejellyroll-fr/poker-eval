@@ -187,6 +187,38 @@ typedef struct pe_strategy_rule_fallback_summary_v1_t {
     double resolved_weighted_total_variation;
 } pe_strategy_rule_fallback_summary_v1_t;
 
+/** Pairwise matched-coverage/complexity comparison for two evaluated rules. */
+typedef struct pe_strategy_rule_comparison_input_v1_t {
+    uint32_t version;
+    const pe_strategy_rule_result_v1_t *simpler_rules;
+    const pe_strategy_rule_evaluation_v1_t *simpler_evaluation;
+    const pe_strategy_rule_result_v1_t *complexer_rules;
+    const pe_strategy_rule_evaluation_v1_t *complexer_evaluation;
+    double coverage_tolerance;
+    /* In the declared conditional-EV unit of both sources. */
+    double ev_loss_tolerance;
+} pe_strategy_rule_comparison_input_v1_t;
+
+typedef struct pe_strategy_rule_comparison_v1_t {
+    uint32_t version;
+    uint64_t simpler_rule_count;
+    uint64_t complexer_rule_count;
+    double simpler_coverage;
+    double complexer_coverage;
+    double coverage_difference;
+    uint8_t matched_coverage;
+    uint8_t matched_complexity;
+    uint8_t economic_metrics_defined;
+    uint8_t economic_equivalent;
+    /* +1: simpler set has lower EV loss; -1: complexer set; 0: within tolerance. */
+    int8_t simpler_economic_advantage;
+    double simpler_mean_conditional_ev_loss;
+    double complexer_mean_conditional_ev_loss;
+    /* complexer loss minus simpler loss; positive favors the simpler set. */
+    double complexer_minus_simpler_ev_loss;
+    uint8_t matched_tradeoff_comparable;
+} pe_strategy_rule_comparison_v1_t;
+
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
     PE_STRATEGY_RULE_ERR_INVALID_INPUT,
@@ -250,6 +282,16 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
     const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
     pe_strategy_rule_fallback_v1_t fallback,
     pe_strategy_rule_fallback_summary_v1_t *out_summary);
+
+/**
+ * Compare two completed rule evaluations on the exact same frozen source.
+ * Coverage uses covered reach / total reach; complexity counts qualifying
+ * rules. Conditional-EV losses are compared only when both summaries have a
+ * nonzero EV denominator. This pairwise diagnostic is not a full-game metric.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
+    const pe_strategy_rule_comparison_input_v1_t *input,
+    pe_strategy_rule_comparison_v1_t *out_comparison);
 
 #ifdef __cplusplus
 }

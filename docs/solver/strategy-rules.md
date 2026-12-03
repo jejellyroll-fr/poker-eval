@@ -95,6 +95,23 @@ histories, map the result into a different game tree, or establish whole-game
 quality. Those require a complete profile adapter and the independent
 original-game evaluator.
 
+## Pairwise matched tradeoff (#458)
+
+`pe_strategy_rules_compare_v1` compares two complete row evaluations only when
+they refer to the exact same frozen context, source provenance, action order,
+and row/reach denominator. It reports covered-reach fractions, qualifying-rule
+counts, whether coverage and rule count are within caller-declared tolerances,
+and mean conditional-EV rule loss when both evaluations have the same positive
+EV reach denominator. The signed loss delta tells whether the simpler or more
+complex set loses less EV; an EV tolerance marks near-equivalent pairs.
+
+This is a pairwise building block for a predeclared coverage/complexity sweep.
+It rejects incomplete evaluations and incompatible contexts, and it does not
+claim comparability when EV evidence or a common denominator is unavailable.
+It neither chooses sweep points nor computes whole-game exploitability. A
+reproducible sweep across thresholds and an independent tradeoff report remain
+open follow-up work for #458.
+
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR
 gaps through the independent vector BR evaluator. The fixture detects the

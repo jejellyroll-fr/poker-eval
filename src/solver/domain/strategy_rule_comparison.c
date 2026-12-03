@@ -1,0 +1,124 @@
+#include <poker_eval/solver/pe_strategy_rules.h>
+
+#include <math.h>
+#include <string.h>
+
+static int close_enough(double left, double right)
+{
+    double scale = fmax(1.0, fmax(fabs(left), fabs(right)));
+    return fabs(left - right) <= 1e-10 * scale;
+}
+
+static int valid_evaluation(const pe_strategy_rule_result_v1_t *rules,
+                            const pe_strategy_rule_evaluation_v1_t *evaluation)
+{
+    return rules && evaluation && rules->complete && evaluation->complete &&
+           evaluation->rows_expected == rules->rows_expected &&
+           evaluation->rows_read == rules->rows_read &&
+           evaluation->action_count == rules->action_count &&
+           evaluation->rows_read == evaluation->rows_expected &&
+           isfinite(evaluation->total_reach_weight) &&
+           evaluation->total_reach_weight > 0.0 &&
+           isfinite(evaluation->covered_reach_weight) &&
+           evaluation->covered_reach_weight >= 0.0 &&
+           evaluation->covered_reach_weight <=
+               evaluation->total_reach_weight + 1e-10 &&
+           isfinite(evaluation->conditional_ev_rule_loss_weighted) &&
+           isfinite(evaluation->conditional_ev_rule_reach_weight) &&
+           evaluation->conditional_ev_rule_rows <= evaluation->rows_read &&
+           evaluation->conditional_ev_rule_reach_weight >= 0.0 &&
+           evaluation->conditional_ev_rule_reach_weight <=
+               evaluation->total_reach_weight + 1e-10 &&
+           (!evaluation->conditional_ev_rule_metrics_defined ||
+            evaluation->conditional_ev_rule_loss_weighted >= -1e-10);
+}
+
+static uint64_t count_qualifying_rules(const pe_strategy_rule_result_v1_t *rules)
+{
+    uint64_t count = 0u;
+    if (!rules->candidates && rules->candidate_count != 0u) return UINT64_MAX;
+    for (size_t i = 0u; i < rules->candidate_count; ++i)
+        if (rules->candidates[i].qualifies) ++count;
+    return count;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
+    const pe_strategy_rule_comparison_input_v1_t *input,
+    pe_strategy_rule_comparison_v1_t *out_comparison)
+{
+    pe_strategy_rule_comparison_v1_t result;
+    const pe_strategy_rule_result_v1_t *simple_rules;
+    const pe_strategy_rule_result_v1_t *complex_rules;
+    const pe_strategy_rule_evaluation_v1_t *simple_eval;
+    const pe_strategy_rule_evaluation_v1_t *complex_eval;
+    double simple_total_ev_reach;
+    double complex_total_ev_reach;
+
+    if (!input || !out_comparison || input->version != PE_STRATEGY_RULES_VERSION_1 ||
+        !isfinite(input->coverage_tolerance) || input->coverage_tolerance < 0.0 ||
+        !isfinite(input->ev_loss_tolerance) || input->ev_loss_tolerance < 0.0)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    simple_rules = input->simpler_rules;
+    complex_rules = input->complexer_rules;
+    simple_eval = input->simpler_evaluation;
+    complex_eval = input->complexer_evaluation;
+    if (!valid_evaluation(simple_rules, simple_eval) ||
+        !valid_evaluation(complex_rules, complex_eval))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    if (pe_strategy_context_v1_compare(&simple_rules->context,
+            &complex_rules->context, NULL) != PE_STRATEGY_CONTEXT_EXACT_MATCH ||
+        simple_rules->action_count != complex_rules->action_count ||
+        simple_rules->feature_dimensions != complex_rules->feature_dimensions ||
+        simple_rules->rows_expected != complex_rules->rows_expected ||
+        simple_rules->rows_read != complex_rules->rows_read ||
+        simple_rules->ev_kind != complex_rules->ev_kind ||
+        strcmp(simple_rules->ev_provenance_hash,
+               complex_rules->ev_provenance_hash) != 0 ||
+        !close_enough(simple_eval->total_reach_weight,
+                      complex_eval->total_reach_weight))
+        return PE_STRATEGY_RULE_ERR_CONTEXT;
+
+    memset(&result, 0, sizeof(result));
+    result.version = PE_STRATEGY_RULES_VERSION_1;
+    result.simpler_rule_count = count_qualifying_rules(simple_rules);
+    result.complexer_rule_count = count_qualifying_rules(complex_rules);
+    if (result.simpler_rule_count == UINT64_MAX ||
+        result.complexer_rule_count == UINT64_MAX)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    result.simpler_coverage = simple_eval->covered_reach_weight /
+                              simple_eval->total_reach_weight;
+    result.complexer_coverage = complex_eval->covered_reach_weight /
+                                complex_eval->total_reach_weight;
+    result.coverage_difference = fabs(result.simpler_coverage -
+                                      result.complexer_coverage);
+    result.matched_coverage = result.coverage_difference <=
+                              input->coverage_tolerance;
+    result.matched_complexity = result.simpler_rule_count ==
+                                result.complexer_rule_count;
+
+    simple_total_ev_reach = simple_eval->conditional_ev_rule_reach_weight;
+    complex_total_ev_reach = complex_eval->conditional_ev_rule_reach_weight;
+    if (simple_eval->conditional_ev_rule_metrics_defined &&
+        complex_eval->conditional_ev_rule_metrics_defined &&
+        simple_total_ev_reach > 0.0 && complex_total_ev_reach > 0.0 &&
+        close_enough(simple_total_ev_reach, complex_total_ev_reach))
+    {
+        result.economic_metrics_defined = 1u;
+        result.simpler_mean_conditional_ev_loss =
+            simple_eval->conditional_ev_rule_loss_weighted / simple_total_ev_reach;
+        result.complexer_mean_conditional_ev_loss =
+            complex_eval->conditional_ev_rule_loss_weighted / complex_total_ev_reach;
+        result.complexer_minus_simpler_ev_loss =
+            result.complexer_mean_conditional_ev_loss -
+            result.simpler_mean_conditional_ev_loss;
+        result.economic_equivalent =
+            fabs(result.complexer_minus_simpler_ev_loss) <=
+            input->ev_loss_tolerance;
+        result.simpler_economic_advantage = result.economic_equivalent ? 0 :
+            result.complexer_minus_simpler_ev_loss > 0.0 ? 1 : -1;
+    }
+    result.matched_tradeoff_comparable = result.matched_coverage &&
+        result.matched_complexity && result.economic_metrics_defined;
+    *out_comparison = result;
+    return PE_STRATEGY_RULE_OK;
+}
