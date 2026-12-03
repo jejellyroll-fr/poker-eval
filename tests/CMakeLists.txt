@@ -2005,7 +2005,11 @@ add_game_theory_test(test_wop_vad_exhaustive_games
                      test_wop_vad_exhaustive_games.c)
 if(TEST test_wop_vad_exhaustive_games)
     set_tests_properties(test_wop_vad_exhaustive_games PROPERTIES
-        LABELS "solver;solver-v3;game_theory;research-341"
+        # This exhaustive research matrix is useful in the normal suite but
+        # exceeds the sanitizer job timeout under ASan/UBSan instrumentation.
+        # Keep its correctness coverage unsanitized; the focused solver tests
+        # remain in the sanitizer suite.
+        LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
         TIMEOUT 180)
 endif()
 add_game_theory_test(test_weighted_poker_br_oracles
