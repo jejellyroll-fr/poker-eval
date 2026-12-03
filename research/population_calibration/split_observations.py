@@ -192,8 +192,14 @@ def main(argv: list[str] | None = None) -> int:
         report = report_for(metadata, records)
         output = json.dumps(report, indent=2, sort_keys=True) + "\n"
         if args.output:
-            if args.output.resolve() == args.campaign.resolve():
-                fail("split report must not overwrite the campaign manifest")
+            output_path = args.output.resolve()
+            protected_paths = {args.campaign.resolve()}
+            protected_paths.update(
+                (args.campaign.resolve().parent / row["manifest"]).resolve()
+                for row in records
+            )
+            if output_path in protected_paths:
+                fail("split report must not overwrite the campaign or a source corpus")
             args.output.write_text(output, encoding="utf-8")
     except (OSError, UnicodeError, ObservationError) as exc:
         print(f"invalid population calibration campaign: {exc}", file=sys.stderr)

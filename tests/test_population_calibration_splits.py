@@ -95,6 +95,20 @@ class PopulationCalibrationSplitTests(unittest.TestCase):
         self.assertFalse(train_groups & validation_groups)
         self.assertEqual(report["group_overlap"], [])
 
+    def test_output_cannot_overwrite_a_source_corpus(self) -> None:
+        campaign = self.write_campaign("grouped", [
+            ("g1", "one.json", 1, 2), ("g2", "two.json", 2, 3),
+        ], 0.5)
+        source_before = (self.directory / "one.json").read_bytes()
+        result = subprocess.run(
+            [sys.executable, str(SPLITTER), str(campaign),
+             "--output", str(self.directory / "one.json")],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("must not overwrite", result.stderr)
+        self.assertEqual((self.directory / "one.json").read_bytes(), source_before)
+
     def test_ordered_history_allows_a_seat_to_act_again(self) -> None:
         dataset = copy.deepcopy(self.dataset)
         observation = dataset["observations"][0]
