@@ -185,8 +185,46 @@ and classification remains `UNCERTAIN`; a missing EV vector returns
 This is a solver-domain primitive only. Callers must first ensure the action
 index and EV vector belong to the same legal vocabulary and exact frozen
 context. The `.pe_sol` reader and Monker report still do not provide
-conditional action EV or its uncertainty, so the existing `gto-trainer` cannot
-yet use economic scoring on those files. Wiring separate frequency, economic,
-and mix-practice modes into the trainer, session versioning/backward
-compatibility, and a verified EV-bearing trainer input remain open work for
-#456.
+conditional action EV or its uncertainty. The trainer therefore accepts an
+optional, strict evidence sidecar rather than inferring EV from probabilities.
+
+## Trainer EV evidence sidecar (#456)
+
+Pass the sidecar only in economic mode:
+
+```sh
+poker-eval-trainer --solution frozen.pe_sol --scoring-mode economic \
+  --ev-evidence frozen-ev.tsv --session-json session.json
+```
+
+The UTF-8 TSV is versioned and has a fixed header followed by one row per
+infoset. Every row contains the infoset key, a complete decision-context
+identity, the frozen-policy hash, the legal-action-vocabulary hash, the
+ordered action descriptors, conditional action EVs, and either a complete
+standard-error vector or `-` when uncertainty is unavailable. Vectors use
+`|` as their separator and preserve `.pe_sol` action order. The metadata keys
+are `solution_sha256`, `units` (`bb`, `chips`, or `percent_pot`),
+`ev_provenance_sha256`, `ev_tolerance`, and `uncertainty_multiplier`.
+`conditional_action_ev` must not contain raw counterfactual or best-response
+values. SHA references use `sha256:` followed by 64 hexadecimal digits.
+
+The trainer computes the solution artifact SHA-256 itself and rejects a
+sidecar bound to different bytes. It also rejects duplicate infoset keys,
+incomplete/malformed hashes, unsupported action descriptors, non-finite EVs,
+negative standard errors, mismatched action-vector lengths, and an action
+count that differs from the selected `.pe_sol` row. When evidence is present,
+the trainer displays its action descriptors in their indexed order and stores
+the context and legal-action hashes in each session event. Missing evidence
+continues to produce `EV_UNAVAILABLE`; a row with point estimates but no
+standard errors is explicitly `UNCERTAIN`.
+
+The sidecar is a provenance-bearing adapter input, not a way to reconstruct
+context or EV from a bare `.pe_sol`. Its producer is responsible for deriving
+the context identity from the complete game/tree/history/seat/rules/payoff/
+range/chance context and for ensuring the action and EV vectors came from that
+same frozen continuation. The trainer verifies the artifact binding and
+cross-field shape; the opaque context/provenance hashes are not signatures and
+do not independently prove their producer's claims. Session schema v3 records
+the source hash, evidence provenance, units, tolerance, coverage, unknown rows,
+per-decision classifications and local EV loss. It makes no global
+equilibrium or exploitability claim. Legacy session summaries remain readable.

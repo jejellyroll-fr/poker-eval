@@ -28,10 +28,124 @@ foreach(mode IN ITEMS frequency economic mix-practice)
             "Trainer failed in ${mode} mode (${trainer_result}): ${trainer_error}${trainer_output}")
     endif()
     file(READ "${session}" report)
-    if(NOT report MATCHES "\\\"schema\\\":\\\"pe-trainer-session/v2\\\"")
-        message(FATAL_ERROR "${mode} session schema is not v2: ${report}")
+    if(NOT report MATCHES "\\\"schema\\\":\\\"pe-trainer-session/v3\\\"")
+        message(FATAL_ERROR "${mode} session schema is not v3: ${report}")
     endif()
 endforeach()
+
+# Verified evidence is tied to both the exact frozen solution bytes and a
+# complete external context/action identity. The trainer must use its EVs.
+file(SHA256 "${solution}" solution_hash)
+set(evidence "${WORK_DIR}/trainer_ev_evidence.tsv")
+file(WRITE "${evidence}"
+    "pe-trainer-ev-evidence/v1\n"
+    "solution_sha256\tsha256:${solution_hash}\n"
+    "units\tbb\n"
+    "ev_provenance_sha256\tsha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "ev_tolerance\t0.01\n"
+    "uncertainty_multiplier\t1.96\n"
+    "columns\trow\tinfoset_key\tdecision_context_hash\tfrozen_policy_hash\tlegal_actions_hash\taction_descriptors\tconditional_action_ev\taction_ev_standard_error\n"
+    "row\t0x1234\tsha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tsha256:${solution_hash}\tsha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\tcall|raise_to:2bb\t0.125|0.125\t0.001|0.001\n")
+set(evidence_session "${WORK_DIR}/trainer_economic_evidence.json")
+set(evidence_answers "${WORK_DIR}/trainer_evidence_answers.txt")
+file(WRITE "${evidence_answers}" "1\n")
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --seed 123
+        --scoring-mode economic
+        --ev-evidence "${evidence}"
+        --session-json "${evidence_session}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE evidence_result
+    OUTPUT_VARIABLE evidence_output
+    ERROR_VARIABLE evidence_error)
+if(NOT evidence_result EQUAL 0)
+    message(FATAL_ERROR
+        "Trainer rejected valid EV evidence (${evidence_result}): ${evidence_error}${evidence_output}")
+endif()
+file(READ "${evidence_session}" evidence_report)
+foreach(expected IN ITEMS
+        "\\\"schema\\\":\\\"pe-trainer-ev-evidence/v1\\\""
+        "\\\"units\\\":\\\"bb\\\""
+        "\\\"conditional_ev_decisions\\\":1"
+        "\\\"within_tolerance\\\":1"
+        "\\\"estimated_ev_loss_sum\\\":0"
+        "\\\"decision_context_hash\\\":\\\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\"")
+    if(NOT evidence_report MATCHES "${expected}")
+        message(FATAL_ERROR "Evidence session missing ${expected}: ${evidence_report}")
+    endif()
+endforeach()
+
+# The 30% action is still economically acceptable when both actions have the
+# same EV. A real EV gap is penalized, and overlapping uncertainty is explicit.
+file(READ "${evidence}" evidence_template)
+string(REPLACE "0.125|0.125" "0.25|0.1" loss_evidence "${evidence_template}")
+set(loss_path "${WORK_DIR}/trainer_ev_loss.tsv")
+file(WRITE "${loss_path}" "${loss_evidence}")
+set(loss_session "${WORK_DIR}/trainer_economic_loss.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
+        --scoring-mode economic --ev-evidence "${loss_path}"
+        --session-json "${loss_session}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE loss_result OUTPUT_QUIET ERROR_VARIABLE loss_error)
+if(NOT loss_result EQUAL 0)
+    message(FATAL_ERROR "Trainer rejected valid EV loss evidence: ${loss_error}")
+endif()
+file(READ "${loss_session}" loss_report)
+foreach(expected IN ITEMS
+        "\\\"materially_worse\\\":1"
+        "\\\"estimated_ev_loss_sum\\\":0\\.149")
+    if(NOT loss_report MATCHES "${expected}")
+        message(FATAL_ERROR "Economic loss report missing ${expected}: ${loss_report}")
+    endif()
+endforeach()
+
+string(REPLACE "0.001|0.001" "0.2|0.2" uncertain_evidence "${loss_evidence}")
+set(uncertain_path "${WORK_DIR}/trainer_ev_uncertain.tsv")
+file(WRITE "${uncertain_path}" "${uncertain_evidence}")
+set(uncertain_session "${WORK_DIR}/trainer_economic_uncertain.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
+        --scoring-mode economic --ev-evidence "${uncertain_path}"
+        --session-json "${uncertain_session}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE uncertain_result OUTPUT_QUIET ERROR_VARIABLE uncertain_error)
+if(NOT uncertain_result EQUAL 0)
+    message(FATAL_ERROR "Trainer rejected valid uncertain EV evidence: ${uncertain_error}")
+endif()
+file(READ "${uncertain_session}" uncertain_report)
+if(NOT uncertain_report MATCHES "\\\"uncertain\\\":1")
+    message(FATAL_ERROR "Uncertain EV classification was not reported: ${uncertain_report}")
+endif()
+
+# A sidecar copied from another solution is rejected before the drill starts.
+file(WRITE "${WORK_DIR}/trainer_mismatch.tsv"
+    "pe-trainer-ev-evidence/v1\n"
+    "solution_sha256\tsha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 1
+        --scoring-mode economic --ev-evidence "${WORK_DIR}/trainer_mismatch.tsv"
+    RESULT_VARIABLE mismatch_result
+    OUTPUT_QUIET ERROR_QUIET)
+if(mismatch_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted EV evidence for a different .pe_sol")
+endif()
+
+string(REPLACE "call|raise_to:2bb\t0.125|0.125\t0.001|0.001"
+    "call\t0.125\t0.001" wrong_actions_evidence "${evidence_template}")
+set(wrong_actions_path "${WORK_DIR}/trainer_ev_wrong_actions.tsv")
+file(WRITE "${wrong_actions_path}" "${wrong_actions_evidence}")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
+        --scoring-mode economic --ev-evidence "${wrong_actions_path}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE wrong_actions_result OUTPUT_QUIET ERROR_QUIET)
+if(wrong_actions_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted EV evidence with a mismatched legal action set")
+endif()
 
 file(READ "${WORK_DIR}/trainer_frequency.json" frequency_report)
 foreach(expected IN ITEMS
@@ -74,3 +188,6 @@ file(REMOVE "${solution}" "${answers}"
     "${WORK_DIR}/trainer_frequency.json"
     "${WORK_DIR}/trainer_economic.json"
     "${WORK_DIR}/trainer_mix-practice.json")
+file(REMOVE "${evidence}" "${evidence_session}" "${evidence_answers}"
+    "${loss_path}" "${loss_session}" "${uncertain_path}" "${uncertain_session}"
+    "${WORK_DIR}/trainer_mismatch.tsv" "${wrong_actions_path}")

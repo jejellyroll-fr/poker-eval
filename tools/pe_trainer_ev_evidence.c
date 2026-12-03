@@ -1,0 +1,288 @@
+#include "pe_trainer_ev_evidence.h"
+
+#include "pe_sha256.h"
+
+#include <errno.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define PE_TRAINER_EV_MAX_ROWS 100000u
+#define PE_TRAINER_EV_LINE_BYTES 65536u
+
+static int compare_rows(const void *left, const void *right)
+{
+    const pe_trainer_ev_evidence_row_t *a =
+        (const pe_trainer_ev_evidence_row_t *)left;
+    const pe_trainer_ev_evidence_row_t *b =
+        (const pe_trainer_ev_evidence_row_t *)right;
+    return a->infoset_key < b->infoset_key ? -1 :
+           a->infoset_key > b->infoset_key ? 1 : 0;
+}
+
+static int valid_hash(const char *value)
+{
+    if (!value || strncmp(value, "sha256:", 7u) != 0 || strlen(value) != 71u)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((value[i] >= '0' && value[i] <= '9') ||
+              (value[i] >= 'a' && value[i] <= 'f') ||
+              (value[i] >= 'A' && value[i] <= 'F')))
+            return 0;
+    return 1;
+}
+
+static int parse_double(const char *text, double *out)
+{
+    char *end = NULL;
+    errno = 0;
+    double value = strtod(text, &end);
+    if (errno != 0 || end == text || *end != '\0' || !isfinite(value))
+        return -1;
+    *out = value;
+    return 0;
+}
+
+static int read_pair(FILE *file, const char *expected, char *value,
+                     size_t capacity)
+{
+    char line[PE_TRAINER_EV_LINE_BYTES];
+    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) return -1;
+    line[strcspn(line, "\r\n")] = '\0';
+    size_t key_length = strlen(expected);
+    if (strncmp(line, expected, key_length) != 0 || line[key_length] != '\t' ||
+        strlen(line + key_length + 1u) >= capacity)
+        return -1;
+    memcpy(value, line + key_length + 1u, strlen(line + key_length + 1u) + 1u);
+    return 0;
+}
+
+static int parse_key(const char *text, uint64_t *out)
+{
+    char *end = NULL;
+    errno = 0;
+    unsigned long long value = strtoull(text, &end, 0);
+    if (errno != 0 || end == text || *end != '\0') return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static int parse_vector(char *text, double *values, size_t count)
+{
+    char *cursor = text;
+    for (size_t i = 0u; i < count; ++i)
+    {
+        char *separator = strchr(cursor, '|');
+        if (separator) *separator = '\0';
+        if (parse_double(cursor, &values[i]) != 0 ||
+            (i + 1u < count && !separator) ||
+            (i + 1u == count && separator))
+            return -1;
+        cursor = separator ? separator + 1u : cursor + strlen(cursor);
+    }
+    return 0;
+}
+
+static int parse_record(char *line, const char *solution_hash,
+                        const char *provenance_hash,
+                        pe_trainer_ev_evidence_row_t *out)
+{
+    char *fields[8];
+    size_t field_count = 0u;
+    char *cursor = line;
+    while (field_count < 8u)
+    {
+        fields[field_count++] = cursor;
+        char *separator = strchr(cursor, '\t');
+        if (!separator) break;
+        *separator = '\0';
+        cursor = separator + 1u;
+        if (field_count == 8u) return -1;
+    }
+    if (field_count != 8u || strchr(fields[7], '\t') ||
+        strcmp(fields[0], "row") != 0 ||
+        parse_key(fields[1], &out->infoset_key) != 0 ||
+        !valid_hash(fields[2]) || !valid_hash(fields[3]) ||
+        !valid_hash(fields[4]) || strcmp(fields[3], solution_hash) != 0)
+        return -1;
+    (void)provenance_hash;
+    memcpy(out->decision_context_hash, fields[2], 72u);
+    memcpy(out->frozen_policy_hash, fields[3], 72u);
+    memcpy(out->legal_actions_hash, fields[4], 72u);
+
+    char *descriptor_cursor = fields[5];
+    size_t action_count = 1u;
+    for (const char *p = fields[5]; *p; ++p)
+        if (*p == '|') ++action_count;
+    if (action_count == 0u || action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return -1;
+    out->action_descriptors = (char (*)[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES])
+        calloc(action_count, sizeof(*out->action_descriptors));
+    out->action_ev = (double *)calloc(action_count, sizeof(*out->action_ev));
+    out->action_ev_standard_error = (double *)calloc(
+        action_count, sizeof(*out->action_ev_standard_error));
+    if (!out->action_descriptors || !out->action_ev ||
+        !out->action_ev_standard_error)
+        return -1;
+    while (out->action_count < action_count)
+    {
+        char *separator = strchr(descriptor_cursor, '|');
+        if (separator) *separator = '\0';
+        if (!*descriptor_cursor ||
+            strlen(descriptor_cursor) >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
+            return -1;
+        memcpy(out->action_descriptors[out->action_count], descriptor_cursor,
+               strlen(descriptor_cursor) + 1u);
+        ++out->action_count;
+        if (!separator) break;
+        descriptor_cursor = separator + 1u;
+    }
+    if (out->action_count != action_count || strchr(descriptor_cursor, '|'))
+        return -1;
+
+    const char *descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    for (size_t i = 0u; i < out->action_count; ++i)
+        descriptors[i] = out->action_descriptors[i];
+    pe_strategy_action_vocabulary_t vocabulary;
+    if (pe_strategy_action_vocabulary_canonicalize(
+            descriptors, out->action_count, &vocabulary) !=
+        PE_STRATEGY_ACTION_OK)
+        return -1;
+
+    if (parse_vector(fields[6], out->action_ev, out->action_count) != 0)
+        return -1;
+    if (strcmp(fields[7], "-") == 0)
+        out->has_standard_errors = 0;
+    else
+    {
+        if (parse_vector(fields[7], out->action_ev_standard_error,
+                         out->action_count) != 0)
+            return -1;
+        for (size_t i = 0u; i < out->action_count; ++i)
+            if (out->action_ev_standard_error[i] < 0.0) return -1;
+        out->has_standard_errors = 1;
+    }
+    return 0;
+}
+
+void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence)
+{
+    if (!evidence) return;
+    for (size_t i = 0u; i < evidence->row_count; ++i)
+    {
+        free(evidence->rows[i].action_descriptors);
+        free(evidence->rows[i].action_ev);
+        free(evidence->rows[i].action_ev_standard_error);
+    }
+    free(evidence->rows);
+    memset(evidence, 0, sizeof(*evidence));
+}
+
+int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+                               pe_trainer_ev_evidence_t *out)
+{
+    FILE *file = NULL;
+    char line[PE_TRAINER_EV_LINE_BYTES];
+    char expected_hash[72];
+    char value[128];
+    pe_trainer_ev_evidence_t result = {0};
+    size_t capacity = 0u;
+    int status = -1;
+    if (!path || !solution_path || !out) return -1;
+    memset(out, 0, sizeof(*out));
+    if (pe_sha256_file(solution_path, expected_hash) != 0) return -1;
+    file = fopen(path, "rb");
+    if (!file) return -1;
+    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) goto done;
+    line[strcspn(line, "\r\n")] = '\0';
+    if (strcmp(line, "pe-trainer-ev-evidence/v1") != 0 ||
+        read_pair(file, "solution_sha256", value, sizeof(value)) != 0 ||
+        !valid_hash(value) || strcmp(value, expected_hash) != 0)
+        goto done;
+    memcpy(result.solution_hash, value, 72u);
+    if (read_pair(file, "units", value, sizeof(value)) != 0 ||
+        (strcmp(value, "bb") != 0 && strcmp(value, "chips") != 0 &&
+         strcmp(value, "percent_pot") != 0))
+        goto done;
+    memcpy(result.units, value, strlen(value) + 1u);
+    if (read_pair(file, "ev_provenance_sha256", value, sizeof(value)) != 0 ||
+        !valid_hash(value))
+        goto done;
+    memcpy(result.ev_provenance_hash, value, 72u);
+    if (read_pair(file, "ev_tolerance", value, sizeof(value)) != 0 ||
+        parse_double(value, &result.ev_tolerance) != 0 ||
+        result.ev_tolerance < 0.0 ||
+        read_pair(file, "uncertainty_multiplier", value, sizeof(value)) != 0 ||
+        parse_double(value, &result.uncertainty_multiplier) != 0 ||
+        result.uncertainty_multiplier <= 0.0)
+        goto done;
+    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) goto done;
+    line[strcspn(line, "\r\n")] = '\0';
+    if (strcmp(line, "columns\trow\tinfoset_key\tdecision_context_hash\t"
+                     "frozen_policy_hash\tlegal_actions_hash\t"
+                     "action_descriptors\tconditional_action_ev\t"
+                     "action_ev_standard_error") != 0)
+        goto done;
+
+    while (fgets(line, sizeof(line), file))
+    {
+        if (!strchr(line, '\n') && !feof(file)) goto done;
+        line[strcspn(line, "\r\n")] = '\0';
+        if (!line[0]) continue;
+        if (result.row_count >= PE_TRAINER_EV_MAX_ROWS) goto done;
+        if (result.row_count == capacity)
+        {
+            size_t next = capacity ? capacity * 2u : 32u;
+            if (next > PE_TRAINER_EV_MAX_ROWS) next = PE_TRAINER_EV_MAX_ROWS;
+            pe_trainer_ev_evidence_row_t *grown = (pe_trainer_ev_evidence_row_t *)
+                realloc(result.rows, next * sizeof(*result.rows));
+            if (!grown) goto done;
+            result.rows = grown;
+            capacity = next;
+        }
+        pe_trainer_ev_evidence_row_t *row = &result.rows[result.row_count];
+        memset(row, 0, sizeof(*row));
+        if (parse_record(line, expected_hash, result.ev_provenance_hash, row) != 0)
+        {
+            free(row->action_descriptors);
+            free(row->action_ev);
+            free(row->action_ev_standard_error);
+            memset(row, 0, sizeof(*row));
+            goto done;
+        }
+        result.row_count++;
+    }
+    if (ferror(file) || result.row_count == 0u) goto done;
+    qsort(result.rows, result.row_count, sizeof(*result.rows), compare_rows);
+    for (size_t i = 1u; i < result.row_count; ++i)
+        if (result.rows[i - 1u].infoset_key == result.rows[i].infoset_key)
+            goto done;
+    *out = result;
+    memset(&result, 0, sizeof(result));
+    status = 0;
+done:
+    if (file) fclose(file);
+    pe_trainer_ev_evidence_destroy(&result);
+    return status;
+}
+
+const pe_trainer_ev_evidence_row_t *pe_trainer_ev_evidence_find(
+    const pe_trainer_ev_evidence_t *evidence, uint64_t infoset_key)
+{
+    if (!evidence) return NULL;
+    size_t low = 0u;
+    size_t high = evidence->row_count;
+    while (low < high)
+    {
+        size_t middle = low + (high - low) / 2u;
+        if (evidence->rows[middle].infoset_key < infoset_key)
+            low = middle + 1u;
+        else
+            high = middle;
+    }
+    if (low < evidence->row_count &&
+        evidence->rows[low].infoset_key == infoset_key)
+        return &evidence->rows[low];
+    return NULL;
+}
