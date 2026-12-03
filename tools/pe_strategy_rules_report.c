@@ -1061,11 +1061,15 @@ static uint64_t qualifying_predicate_dimensions(
     uint64_t dimensions = 0u;
     for (size_t i = 0u; i < rules->candidate_count; ++i)
     {
-        uint64_t count;
+        uint64_t mask;
         if (!rules->candidates[i].qualifies) continue;
-        count = rules->candidates[i].predicate_dimensions;
-        if (count > UINT64_MAX - dimensions) return UINT64_MAX;
-        dimensions += count;
+        mask = rules->candidates[i].predicate_dimensions;
+        while (mask != 0u)
+        {
+            mask &= mask - 1u;
+            if (dimensions == UINT64_MAX) return UINT64_MAX;
+            ++dimensions;
+        }
     }
     return dimensions;
 }
