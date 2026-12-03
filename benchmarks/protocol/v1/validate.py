@@ -194,6 +194,10 @@ def validate_report(report: Any) -> list[str]:
     solver = report.get("solver")
     if not isinstance(solver, dict) or any(not isinstance(solver.get(key), str) or not solver[key] for key in ("name", "version", "commit")):
         errors.append("solver must identify non-empty name, version, and commit")
+    elif "algorithm" in solver and (not isinstance(solver["algorithm"], str) or not solver["algorithm"]):
+        errors.append("solver.algorithm must be a non-empty string when present")
+    elif "parameters" in solver and not isinstance(solver["parameters"], dict):
+        errors.append("solver.parameters must be an object when present")
     if not isinstance(report.get("conditions"), dict):
         errors.append("conditions must be an object containing hardware and run settings")
     verification = report.get("verification")

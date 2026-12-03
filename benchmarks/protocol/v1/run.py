@@ -110,6 +110,15 @@ def run_path(run_dir: Path, name: str) -> Path:
     return path
 
 
+def require_fresh_outputs(paths: tuple[Path, ...]) -> None:
+    existing = [str(path) for path in paths if path.exists() or path.is_symlink()]
+    if existing:
+        raise ValueError(
+            "refusing to overwrite benchmark evidence; choose a fresh run directory: "
+            + ", ".join(existing)
+        )
+
+
 def normalize_abstraction_model(model: dict, payload: dict) -> dict:
     """Normalize pe_abstraction_model_info() metadata for the v1 report."""
     result = dict(model)
@@ -174,6 +183,7 @@ def main() -> int:
                        solver_log, verifier_log)
         if len(set(run_outputs)) != len(run_outputs):
             raise ValueError("report, raw outputs, and command logs must use distinct paths")
+        require_fresh_outputs(run_outputs)
         tree_artifact = (manifest_path.parent /
                          manifest["action_tree"]["artifact"]).resolve()
         inputs = {spec_path, manifest_path, tree_artifact}
@@ -184,10 +194,6 @@ def main() -> int:
             )
         for path in run_outputs:
             path.parent.mkdir(parents=True, exist_ok=True)
-        # A reused run directory must never let a successful no-op producer
-        # inherit evidence from an earlier execution.
-        for path in (output_path, solver_output, artifact_path, verifier_output):
-            path.unlink(missing_ok=True)
         values = {
             "game_manifest": str(manifest_path),
             "solver_output": str(solver_output),
