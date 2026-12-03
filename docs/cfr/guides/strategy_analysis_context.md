@@ -73,10 +73,42 @@ closed. Monker reports are capped at five million class rows.
 
 The named context-component hashes are caller-produced canonical references.
 The domain validates their encoding and exact equality, but cannot verify that
-a producer hashed the claimed game, policy, or state inputs. Such reports
-therefore say `complete_references_unverified`; a hash-shaped string is not a
-solver certificate. The separate `source_artifacts` digests do verify the
-exact bytes of the files read by the report tool.
+a producer hashed the claimed game, policy, or state inputs by itself. Without
+the optional artifact manifest, reports say `complete_references_unverified`;
+a hash-shaped string is not a solver certificate. The separate
+`source_artifacts` digests do verify the exact bytes of the files read by the
+report tool.
+
+For source-backed contexts, `pe-solution-report` can verify each component
+reference against the exact bytes of a canonical source artifact. Supply
+`--context-artifacts FILE` with `--contexts`; the strict TSV has one row for
+each of the 13 component roles of every context:
+
+```text
+schema\tpe-strategy-context-artifacts/v1
+decision_context_hash\trole\tartifact_path
+sha256:...\tcanonical_game\tfixtures/game.json
+sha256:...\tgame_tree\tfixtures/tree.json
+sha256:...\tfrozen_policy\tfixtures/policy.pe_sol
+...
+```
+
+Supported roles are `canonical_game`, `game_tree`, `frozen_policy`,
+`ordered_history`, `seat_state`, `pot_commitments_stacks`, `rules`, `payoff`,
+`rake`, `antes`, `legal_actions`, `range_provenance`, and `chance_provenance`.
+Paths are read relative to the process working directory. Every context must
+have exactly one file for every role. The report hashes each file and rejects
+missing, duplicate, unknown, or mismatching rows. It also hashes the manifest
+itself. These files must use the same canonical bytes that their context hash
+references; verifying the byte digest does not prove that the claimed poker
+semantics are correct.
+
+Reports without this option retain schema `pe-solution-report/v5`. Reports
+that include the verified manifest use `pe-solution-report/v6` and expose
+`context_artifact_verification`; each covered group has
+`context_identity_status: component_artifacts_verified`. The report still
+does not derive the context ID from those component hashes, and it makes no
+solver-quality or exploitability claim.
 
 ## Monker adapter scope
 
@@ -96,17 +128,18 @@ not establish concrete-combo coverage.
 
 ## Remaining work for #455
 
-The context sidecar and domain contract now represent game/rules/payoff details,
+The context sidecar and domain contract represent game/rules/payoff details,
 actor and ordered history, commitments/stacks, range and chance provenance,
 and source hash references. The `.pe_sol` format still does not carry these
-fields, so its report requires a sidecar and can validate reference shape and
-consistency. The tool computes the source-file digest, but it cannot recompute
-the sidecar's game, policy, or state component hashes from the artifact alone.
-Native `.pe_sol` strategy rows still lack concrete hand identities, verified
-reach, and conditional action EV. Monker reports remain representative class
-rows with unverified unit weights and no conditional action EV. A producer that
-can supply these values can use the bounded stream API, but the repository does
-not yet adapt either native format into verified concrete-combo rows.
+fields, so its report requires a sidecar. With `--context-artifacts`, the tool
+can verify component digests against exact supplied canonical source files;
+without that manifest those references remain unverified. These byte checks
+do not establish that the producer's game semantics are correct. Native
+`.pe_sol` strategy rows still lack concrete hand identities, verified reach,
+and conditional action EV. Monker reports remain representative class rows
+with unverified unit weights and no conditional action EV. A producer that can
+supply these values can use the bounded stream API, but the repository does not
+yet adapt either native format into verified concrete-combo rows.
 
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
