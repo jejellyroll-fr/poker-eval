@@ -56,5 +56,21 @@ known 50/50 fold/limp frequencies and 0.90476 coverage for the context with
 100 unobserved opportunities. The domain remains independent of JSON, files
 and sampling metadata.
 
-The issue increment does not yet include a chronological/group split runner,
-per-lane lock audit, or poker benchmark.
+The initial issue increment did not include a chronological/group split
+runner, per-lane lock audit, or poker benchmark.
+
+## Held-out campaign splits
+
+`research/population_calibration/split_observations.py` assigns complete,
+independently validated corpus manifests to train and validation sets. Its
+campaign contract requires each declared UTC window to match the corpus's own
+sampling window, records each source manifest's SHA-256 digest, and supports
+two deterministic modes: chronological holdout of the latest non-overlapping
+windows, or seeded whole-group holdout. Chronological mode rejects a group
+that crosses the boundary; both modes keep every source manifest intact.
+
+This adapter stays in the offline research layer. It does not change domain
+calibration, solver behavior or strategy guarantees. A split report contains
+assignments only; it is not evidence that an adapted policy improves EV. Real
+population data, independent scenario evaluation and the supported solver
+lane/lock audit remain outstanding acceptance work for #460.
