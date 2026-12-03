@@ -2,8 +2,9 @@
 """Validate the frozen synthetic RFI-to-limper scenario corpus for issue #459.
 
 This checks scenario identity, ordered preflop history, reach arithmetic,
-contributions, pot size, legal raise bounds and explicit action translations.
-It does not run a poker solver or claim population frequencies or EV results.
+contributions, pot size, legal raise bounds over the declared stack sweep and
+explicit action translations. It does not run a poker solver or claim
+population frequencies or EV results.
 """
 
 from __future__ import annotations
@@ -172,16 +173,32 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
     if case.get("mapping_hash") != expected_mapping_hash:
         fail(case_id, "mapping_hash must match the canonical variant/action mapping")
 
-    actor_stack = float(stacks[defaults["button_seat"]])
+    stack_sweep = case.get("stack_sweep_bb")
+    if (not isinstance(stack_sweep, list) or not stack_sweep or
+            any(isinstance(v, bool) or not isinstance(v, (int, float)) or
+                not math.isfinite(v) or v <= defaults["big_blind"]
+                for v in stack_sweep) or len(stack_sweep) != len(set(stack_sweep))):
+        fail(case_id, "stack_sweep_bb must contain unique finite effective stacks above the big blind")
+    if set(stack_sweep) != {20, 40, 100}:
+        fail(case_id, "the frozen stack sweep must cover 20, 40 and 100bb")
+    max_swept_stack = max(float(value) for value in stack_sweep)
+    button_seat = defaults["button_seat"]
+    if not close(float(stacks[button_seat]), max_swept_stack):
+        fail(case_id, "stacks[button_seat] must equal the largest declared BTN stack variant")
+    if any(float(stacks[seat]) + TOLERANCE < max_swept_stack
+           for seat in range(seats) if seat != button_seat):
+        fail(case_id, "opponent stacks must cover the largest declared BTN stack variant")
+
     source_pot = defaults["small_blind"] + defaults["big_blind"]
-    validate_raise_sizes(
-        case_id, source, variant, source_pot, to_call, actor_stack,
-        defaults["big_blind"], "source",
-    )
-    validate_raise_sizes(
-        case_id, target, variant, pot, to_call, actor_stack,
-        defaults["big_blind"], "target",
-    )
+    for actor_stack in stack_sweep:
+        validate_raise_sizes(
+            case_id, source, variant, source_pot, to_call, float(actor_stack),
+            defaults["big_blind"], f"source at {actor_stack:g}bb",
+        )
+        validate_raise_sizes(
+            case_id, target, variant, pot, to_call, float(actor_stack),
+            defaults["big_blind"], f"target at {actor_stack:g}bb",
+        )
 
 
 def validate_manifest(path: Path) -> dict[str, Any]:
@@ -210,7 +227,14 @@ def validate_manifest(path: Path) -> dict[str, Any]:
         raise ScenarioError("scenarios must cover Hold'em and PLO4 with 0, 1 and 2 limpers exactly")
     for case in cases:
         validate_case(case, defaults)
-    return {"schema": SCHEMA, "scenario_count": len(cases), "status": "valid"}
+    stack_variants = sum(len(case["stack_sweep_bb"]) for case in cases)
+    return {
+        "schema": SCHEMA,
+        "scenario_count": len(cases),
+        "stack_variant_count": stack_variants,
+        "status": "valid",
+        "scope": "structural_inputs_only",
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

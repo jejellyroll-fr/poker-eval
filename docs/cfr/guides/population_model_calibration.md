@@ -38,8 +38,8 @@ uncertainty status separately.
 
 This is a finite-set maximin primitive. It does not imply robustness to models
 outside the supplied set, an exact best response, or a full-game exploitability
-bound. It does not translate aggregate observations into node locks or apply
-them automatically.
+bound. Aggregate observations do not automatically become node locks or
+identify a hand-conditional policy.
 
 ## Lock contracts by solver lane
 
@@ -60,6 +60,34 @@ that infoset.
 
 The v3 `ram` adapter exposes the required values and flags. Other storage and
 traversal combinations have not been certified by this increment and must not
-be described as supporting locks without their own enforcement tests. The
-schema and held-out split runner are tracked in the separate #460 research
-increments.
+be described as supporting locks without their own enforcement tests.
+
+The external aggregate-input contract is versioned as
+`pe-population-observations/v1` under `research/population_calibration/`.
+Its validator checks context hashes, source/window/selection metadata, legal
+action vocabulary, opportunity denominators and observed counts. A synthetic
+witness shows two different hand-conditional policies with the same aggregate
+frequency, and the fixture keeps private-card and selection-bias limitations
+explicit. The validator does not perform calibration. The offline
+`pe-population-calibrate` adapter now consumes the validator's normalized TSV
+and reports the domain's smoothed means, marginal Wilson intervals and
+opportunity coverage. On the synthetic fixture, the C adapter returned the
+known 50/50 fold/limp frequencies and 0.90476 coverage for the context with
+100 unobserved opportunities. The domain remains independent of JSON, files
+and sampling metadata.
+
+## Held-out campaign splits
+
+`research/population_calibration/split_observations.py` assigns complete,
+independently validated corpus manifests to train and validation sets. Its
+campaign contract requires each declared UTC window to match the corpus's own
+sampling window, records each source manifest's SHA-256 digest, and supports
+two deterministic modes: chronological holdout of the latest non-overlapping
+windows, or seeded whole-group holdout. Chronological mode rejects a group
+that crosses the boundary; both modes keep every source manifest intact.
+
+This adapter stays in the offline research layer. It does not change domain
+calibration, solver behavior or strategy guarantees. A split report contains
+assignments only; it is not evidence that an adapted policy improves EV. Real
+population data, independent scenario evaluation and a complete audit across
+all supported solver lanes remain outstanding acceptance work for #460.

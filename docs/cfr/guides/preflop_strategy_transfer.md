@@ -44,6 +44,13 @@ and one-to-one explicit RFI-to-target action mappings. The probabilities are
 synthetic path weights for exercising the manifest contract; they are not
 population estimates, range-conditioned reach measurements or solver output.
 
+Each structural case declares a BTN stack sweep of 20, 40 and 100 BB against
+opponents with at least 100 BB. The validator requires the declared base BTN
+stack to equal the largest sweep point, requires opponent stacks to cover it,
+and checks source and target raise legality at every point. This describes 18
+parameter variants; it does not execute them, add stack-specific ranges, or
+produce EV observations.
+
 ## Remaining work
 
 The scenario manifest is structural input only. The full #459 benchmark still

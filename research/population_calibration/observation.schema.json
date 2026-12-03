@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.invalid/schemas/pe-population-observations-v1.json",
+  "title": "Poker-eval aggregate population observations v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "dataset_id", "source", "sampling_window", "selection", "uncertainty", "observations"],
+  "properties": {
+    "schema": {"const": "pe-population-observations/v1"},
+    "dataset_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "reference", "artifact_sha256"],
+      "properties": {
+        "kind": {"enum": ["synthetic", "manual_aggregate", "imported_aggregate"]},
+        "reference": {"type": "string", "minLength": 1, "maxLength": 512},
+        "artifact_sha256": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "sampling_window": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start_utc", "end_utc"],
+      "properties": {
+        "start_utc": {"type": "string", "format": "date-time"},
+        "end_utc": {"type": "string", "format": "date-time"}
+      }
+    },
+    "selection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["private_cards_observed", "showdown_only", "censoring", "selection_bias_corrected"],
+      "properties": {
+        "private_cards_observed": {"type": "boolean"},
+        "showdown_only": {"type": "boolean"},
+        "censoring": {"type": "string", "minLength": 1, "maxLength": 1024},
+        "selection_bias_corrected": {"const": false}
+      }
+    },
+    "uncertainty": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "confidence_level", "prior_per_action"],
+      "properties": {
+        "method": {"const": "wilson-marginal-dirichlet-symmetric-v1"},
+        "confidence_level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "prior_per_action": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "observations": {
+      "type": "array", "minItems": 1, "maxItems": 100000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["context", "context_sha256", "opportunity_definition", "opportunities", "legal_actions", "observed_counts"],
+        "properties": {
+          "context": {
+            "type": "object", "additionalProperties": false,
+            "required": ["variant", "stakes_bb", "rake_pct", "rake_cap_bb", "table_size", "actor_position", "ordered_history"],
+            "properties": {
+              "variant": {"enum": ["holdem", "plo4", "plo5", "plo6"]},
+              "stakes_bb": {"type": "number", "exclusiveMinimum": 0},
+              "rake_pct": {"type": "number", "minimum": 0, "maximum": 100},
+              "rake_cap_bb": {"type": "number", "minimum": 0},
+              "table_size": {"type": "integer", "minimum": 2, "maximum": 10},
+              "actor_position": {"type": "string", "minLength": 1, "maxLength": 32},
+              "ordered_history": {
+                "type": "array", "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["seat", "position", "action"],
+                  "properties": {
+                    "seat": {"type": "integer", "minimum": 0},
+                    "position": {"type": "string", "minLength": 1},
+                    "action": {"type": "string", "minLength": 1},
+                    "size_bb": {"type": ["number", "null"], "minimum": 0}
+                  }
+                }
+              }
+            }
+          },
+          "context_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "opportunity_definition": {"type": "string", "minLength": 1, "maxLength": 1024},
+          "opportunities": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+          "legal_actions": {
+            "type": "array", "minItems": 1, "maxItems": 256,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "kind", "size_bb"],
+              "properties": {
+                "id": {"type": "string", "minLength": 1, "maxLength": 96},
+                "kind": {"enum": ["fold", "check", "call", "limp", "raise", "bet", "all_in"]},
+                "size_bb": {"type": ["number", "null"], "minimum": 0}
+              }
+            }
+          },
+          "observed_counts": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}}
+        }
+      }
+    },
+    "non_identifiability_witness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["observation_index", "hand_classes", "latent_policies"],
+      "properties": {
+        "observation_index": {"type": "integer", "minimum": 0},
+        "hand_classes": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "weight"],
+            "properties": {"id": {"type": "string", "minLength": 1}, "weight": {"type": "number", "minimum": 0}}
+          }
+        },
+        "latent_policies": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "by_hand_class"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "by_hand_class": {"type": "object", "minProperties": 2, "additionalProperties": {"type": "object"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

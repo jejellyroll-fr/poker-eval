@@ -196,6 +196,13 @@ int pe_preflop_allin_tree_actor(const pe_preflop_allin_game_t *game,
 void pe_preflop_allin_game_set_storage(pe_preflop_allin_game_t *game,
                                        pe_storage_t *storage);
 
+/* Select the policy exposed by action_probability after a solve.  The
+ * default is regret matching for traversal sampling.  Reports that evaluate
+ * the exported average strategy set this before running frozen-policy
+ * rollouts. */
+void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
+                                              int enabled);
+
 /* Bound the description table to `max_bytes` (0 = unbounded, the default).
  *
  * Descriptions exist only so a report can print human-readable rows, and a

@@ -236,9 +236,21 @@ or Monker source adapter yet performs that binding.
 `pe-preflop-solve` uses this evaluator in its report. `--ev-samples N` selects
 the number of independent continuation samples per legal action (default 8);
 the report prints each action's estimate, standard error, and sample count.
-Use `--ev-samples 0` to omit the estimates. These console rows are not trainer
-evidence: they do not carry the hashes and provenance fields required by the
-sidecar loader.
+Use `--ev-samples 0` to omit the estimates. `--ev-output FILE` writes the
+reported rows as JSONL (`pe-preflop-action-ev/v1`), with action probabilities,
+conditional EVs, standard errors, sample counts, node/hand/board details and a
+summary stating whether the selected report scope was complete. With the
+default row cap, that file may cover only a subset; use `--report-rows 0` to
+export every solver infoset or `--query-board CARDS` to export the complete
+matching-board scope. Rows whose evaluator failed retain explicit unavailable
+values.
+
+This JSONL is a diagnostic export, not trainer evidence. Lane B does not write
+a `.pe_sol`, and its current infoset view does not reconstruct the complete
+context identity or SHA-256-bound frozen-policy artifact required by the
+trainer sidecar. The export marks both facts directly and does not invent the
+missing hashes. A native `.pe_sol` or Monker source adapter that can bind
+conditional EV to those identities remains outstanding.
 
 ## Trainer EV evidence sidecar (#456)
 

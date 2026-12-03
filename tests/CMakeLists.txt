@@ -868,6 +868,15 @@ set_tests_properties(test_pe_strategy_rule_comparison PROPERTIES LABELS "solver;
 
 add_poker_test(test_pe_strategy_practice)
 set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_population_calibration_heldout_splits
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
+    set_tests_properties(pe_population_calibration_heldout_splits PROPERTIES
+        LABELS "research;population;issue460")
+endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
         --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
@@ -880,6 +889,16 @@ add_test(NAME pe_strategy_rules_reference_smoke
 set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
     PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
+    TIMEOUT 30)
+add_test(NAME pe_strategy_rules_cost_sensitive_sweep
+    COMMAND ${CMAKE_COMMAND}
+        -DTOOL=$<TARGET_FILE:pe-strategy-rules>
+        -DCONTEXT_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        -DTRAINING_ROWS=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        -DEVALUATION_ROWS_EV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows_ev.csv
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_strategy_rules_cost_sweep.cmake)
+set_tests_properties(pe_strategy_rules_cost_sensitive_sweep PROPERTIES
+    LABELS "solver;analysis;strategy;issue458"
     TIMEOUT 30)
 add_test(NAME pe_strategy_rules_budget_smoke
     COMMAND ${CMAKE_COMMAND}
@@ -2331,6 +2350,14 @@ if(TARGET pe-preflop-solve)
     set_tests_properties(pe_preflop_solve_smoke PROPERTIES
         LABELS "product;solver;lane-b;preflop"
         PASS_REGULAR_EXPRESSION "STRATEGY REPORT;HAND TABLE;frequencies"
+        TIMEOUT 60)
+    add_test(NAME pe_preflop_solve_ev_jsonl_export
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_ev_export.cmake)
+    set_tests_properties(pe_preflop_solve_ev_jsonl_export PROPERTIES
+        LABELS "product;solver;lane-b;preflop;ev"
         TIMEOUT 60)
     add_test(NAME pe_preflop_solve_external_dcfr_smoke
         COMMAND pe-preflop-solve

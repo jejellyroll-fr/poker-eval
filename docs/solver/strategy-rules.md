@@ -121,6 +121,11 @@ pe-strategy-rules --context-csv context.csv --rows-csv rows.csv \
   --mode dominant --sweep-baseline-dominance-fraction 0.70 \
   --sweep-dominance-fractions 0.50,0.70,0.85,0.95 \
   --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01 \
+  --sweep-weight-ev-loss 1 --sweep-weight-uncovered 1 \
+  --sweep-weight-frequency-tv 1 --sweep-weight-complexity 0.01 \
+  --sweep-min-coverage 0.90 --sweep-max-total-variation 0.25 \
+  --sweep-max-ev-loss 0.02 --sweep-max-rules 12 \
+  --sweep-max-rule-complexity 48 \
   --heldout-rows-csv heldout.csv --heldout-split-id board-fold-1
 ```
 
@@ -131,23 +136,27 @@ legal action order; their row counts may differ. The report hashes both input
 files and records the evaluation split ID. Without a hold-out, the report
 explicitly marks its results `in_sample`.
 
-The machine-readable `pe-strategy-rule-sweep/v1` artifact includes the frozen
+The machine-readable `pe-strategy-rule-sweep/v2` artifact includes the frozen
 decision-context hash, training and evaluation data hashes, split identity,
-threshold, rule count, covered-reach fraction, reach-weighted distribution
-distance, local conditional-EV rule loss and signed source-policy value delta
-for each complete point. Pairwise comparison fields report matched coverage
-and complexity, and leave economic comparison undefined when conditional EV
-evidence is absent or the compared EV reach denominators differ. Thresholds
-and comparison tolerances are explicit; candidate, rule and batch limits
-remain bounded. Sweep output is a descriptive row-level tradeoff curve for
-one frozen context. Its `pareto_front` lists nondominated baseline/sweep points
-while maximizing covered reach and minimizing qualifying rule count. It also
-minimizes local conditional-EV rule loss only when every point has EV and the
-same positive EV reach denominator; otherwise the objective list explicitly
-omits EV. This frontier describes only the evaluated points, not a proof of
-global Pareto optimality or a full-game EV/BR/NashConv result. Sweep mode
-requires `--mode dominant` and caps each of the two simultaneously retained
-candidate buffers at 20,000 entries.
+threshold, rule and predicate complexity, covered-reach fraction,
+reach-weighted distribution distance, local conditional-EV rule loss, signed
+source-policy value delta, feasibility and objective score for each complete
+point. Pairwise comparison fields still report matched coverage and complexity.
+
+The objective minimizes the configured weighted sum of local conditional-EV
+loss, uncovered reach, reach-weighted frequency total variation, and rule
+complexity (qualifying rule count plus predicate dimensions). A point must also
+satisfy the serialized coverage, total-variation, EV-loss, rule-count, and
+predicate-dimension limits. The selected point is the lowest-scoring feasible
+point, with ties resolved by the lower dominance threshold. Economic scoring or
+an EV-loss constraint requires conditional-action EVs for every evaluation
+row and refuses abstentions; without it, the objective is explicitly
+frequency-only. An undefined total-variation value makes a point infeasible.
+The report includes a constrained feasible Pareto set alongside the existing
+domain Pareto front over baseline and sweep points. The frontiers cover only
+these evaluated rows; neither is a certificate of global optimality or a
+full-game EV/BR/NashConv result. Sweep mode requires `--mode dominant` and caps
+each of the two simultaneously retained candidate buffers at 20,000 entries.
 
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR
