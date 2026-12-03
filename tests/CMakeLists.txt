@@ -336,6 +336,7 @@ set(TEST_SOURCES
     test_mpf_tree_parser.c
     test_tree_editor_model.c
     test_pe_analysis_model.c
+    test_pe_population_model.c
 
     # Betting API tests
     test_betting_api.c
