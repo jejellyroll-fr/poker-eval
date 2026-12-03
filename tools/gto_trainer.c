@@ -864,8 +864,14 @@ int main(int argc, char **argv)
                                     ev_source_path,
                                     &ev_evidence) != 0)
     {
-        fprintf(stderr, "Invalid EV evidence or source digest mismatch (solution %s, EV source %s)\n",
-                solution, ev_source_path);
+        if (ev_source_path)
+            fprintf(stderr,
+                    "Invalid EV evidence or source digest mismatch (solution %s, EV source %s)\n",
+                    solution, ev_source_path);
+        else
+            fprintf(stderr,
+                    "Invalid EV evidence or solution digest mismatch (%s)\n",
+                    solution);
         pe_sol_close_mmap(view);
         free(labels);
         return 1;
