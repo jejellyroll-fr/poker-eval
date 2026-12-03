@@ -120,21 +120,29 @@ the pair by qualifying rule count. Results retain the input threshold order:
 pe-strategy-rules --context-csv context.csv --rows-csv rows.csv \
   --mode dominant --sweep-baseline-dominance-fraction 0.70 \
   --sweep-dominance-fractions 0.50,0.70,0.85,0.95 \
-  --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01
+  --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01 \
+  --heldout-rows-csv heldout.csv --heldout-split-id board-fold-1
 ```
 
+When a held-out file and split ID are supplied, extraction uses only
+`--rows-csv`, while the independent evaluator scores each rule set on the
+held-out rows. Both streams must share the exact frozen decision context and
+legal action order; their row counts may differ. The report hashes both input
+files and records the evaluation split ID. Without a hold-out, the report
+explicitly marks its results `in_sample`.
+
 The machine-readable `pe-strategy-rule-sweep/v1` artifact includes the frozen
-decision-context hash, threshold, rule count, covered-reach fraction,
-reach-weighted distribution distance, local conditional-EV rule loss and
-signed source-policy value delta for each complete point. Pairwise comparison
-fields report matched coverage and complexity, and leave economic comparison
-undefined when conditional EV evidence is absent or the compared EV reach
-denominators differ. Thresholds and comparison tolerances are explicit; the
-candidate, rule and batch limits remain bounded. Sweep output is a descriptive
-row-level tradeoff curve for one frozen context. It is not a held-out estimate,
-a Pareto optimality certificate, or a full-game EV/BR/NashConv result. Sweep
-mode requires `--mode dominant` and caps each of the two simultaneously
-retained candidate buffers at 20,000 entries.
+decision-context hash, training and evaluation data hashes, split identity,
+threshold, rule count, covered-reach fraction, reach-weighted distribution
+distance, local conditional-EV rule loss and signed source-policy value delta
+for each complete point. Pairwise comparison fields report matched coverage
+and complexity, and leave economic comparison undefined when conditional EV
+evidence is absent or the compared EV reach denominators differ. Thresholds
+and comparison tolerances are explicit; candidate, rule and batch limits
+remain bounded. Sweep output is a descriptive row-level tradeoff curve for
+one frozen context. It is not a Pareto optimality certificate or a full-game
+EV/BR/NashConv result. Sweep mode requires `--mode dominant` and caps each of
+the two simultaneously retained candidate buffers at 20,000 entries.
 
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR

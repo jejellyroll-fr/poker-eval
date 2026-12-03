@@ -155,6 +155,28 @@ int main(void)
 
     complex_eval.covered_reach_weight = 5.0;
     complex_eval.abstained_reach_weight = 5.0;
+
+    /* A rule set trained on 10 rows may be compared on a separate 3-row
+       evaluation split, provided both candidates use that same split. */
+    simple_eval.rows_expected = simple_eval.rows_read = 3u;
+    simple_eval.rows_covered = 2u;
+    simple_eval.rows_abstained = 1u;
+    simple_eval.rows_positive_reach = 3u;
+    simple_eval.rows_positive_reach_covered = 2u;
+    simple_eval.rows_with_conditional_ev = 3u;
+    simple_eval.total_reach_weight = 3.0;
+    simple_eval.covered_reach_weight = 2.0;
+    simple_eval.abstained_reach_weight = 1.0;
+    simple_eval.conditional_ev_reach_weight = 3.0;
+    simple_eval.conditional_ev_rule_rows = 2u;
+    simple_eval.conditional_ev_rule_reach_weight = 2.0;
+    simple_eval.conditional_ev_rule_loss_weighted = 0.2;
+    complex_eval = simple_eval;
+    assert(pe_strategy_rules_compare_v1(&input, &result) ==
+           PE_STRATEGY_RULE_OK);
+    assert(result.economic_metrics_defined && result.matched_tradeoff_comparable);
+    assert(fabs(result.simpler_mean_conditional_ev_loss - 0.1) < 1e-12);
+
     complex_rules.context.acting_seat++;
     assert(pe_strategy_rules_compare_v1(&input, &result) ==
            PE_STRATEGY_RULE_ERR_CONTEXT);

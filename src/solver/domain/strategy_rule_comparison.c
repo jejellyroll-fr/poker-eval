@@ -24,8 +24,6 @@ static int valid_evaluation(const pe_strategy_rule_result_v1_t *rules,
            rules->candidate_count <= rules->candidate_capacity &&
            (rules->candidate_count == 0u || rules->candidates != NULL) &&
            rules->complete && !rules->budget_exhausted && evaluation->complete &&
-           evaluation->rows_expected == rules->rows_expected &&
-           evaluation->rows_read == rules->rows_read &&
            evaluation->action_count == rules->action_count &&
            evaluation->rows_read == evaluation->rows_expected &&
            evaluation->rows_covered <= evaluation->rows_read &&
@@ -104,6 +102,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
         simple_rules->ev_kind != complex_rules->ev_kind ||
         strcmp(simple_rules->ev_provenance_hash,
                complex_rules->ev_provenance_hash) != 0 ||
+        simple_eval->rows_expected != complex_eval->rows_expected ||
+        simple_eval->rows_read != complex_eval->rows_read ||
         !close_enough(simple_eval->total_reach_weight,
                       complex_eval->total_reach_weight))
         return PE_STRATEGY_RULE_ERR_CONTEXT;
