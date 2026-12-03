@@ -5,7 +5,9 @@
 
 static int close_enough(double left, double right)
 {
-    double scale = fmax(1.0, fmax(fabs(left), fabs(right)));
+    double scale = fmax(fabs(left), fabs(right));
+    if (scale <= 0.0)
+        return 1;
     return fabs(left - right) <= 1e-10 * scale;
 }
 
