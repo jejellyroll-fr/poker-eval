@@ -106,6 +106,30 @@ betting geometry. Hold'em's full-tree case uses its native NLHE example.
 Full multi-street cases use the `large` board abstraction so a qualification
 run has a bounded state space. Single-street cases keep exact boards.
 
+## Paired flop-lead controls (#447)
+
+The runner accepts an optional `paired_tree_controls` array alongside the
+existing `pe-solver-benchmark-cases/v1` cases. Each pair names its baseline and
+intervention cases, the exact flop node, the added bet size, its new branch
+root, and the ordered preflop limp / BTN isolation / CO call path. The
+validator requires identical game settings and identical common tree nodes;
+the intervention may add only the declared action and its reachable subtree.
+It verifies the CO/BTN actor and street sequence, resolves each native
+`raise` action through that node's bet profile, and records SHA-256 hashes of
+both source trees.
+
+The checked-in synthetic contract can be checked with:
+
+```sh
+python3 benchmarks/solver/paired_tree_validation.py \
+  --manifest tests/fixtures/issue447_paired_cases.json \
+  --repo-root . --pair-id plo4_co_flop_lead_20bb
+```
+
+`run_benchmarks.py` validates any pairs in the selected case manifest before
+launching solver runs. The fixture proves structural control validation only;
+it is not a measured PLO4 result or a strategy-quality certificate.
+
 ## Reproducibility contract
 
 The default baseline is intentionally conservative:
