@@ -49,6 +49,9 @@ int main(void)
     pe_strategy_rule_evaluation_v1_t complex_eval = {0};
     pe_strategy_rule_comparison_input_v1_t input = {0};
     pe_strategy_rule_comparison_v1_t result;
+    pe_strategy_rule_tradeoff_point_v1_t points[4] = {{0}};
+    uint8_t frontier[4] = {0};
+    uint32_t objectives = 0u;
 
     make_context(&context);
     simple_candidates[0].qualifies = 1u;
@@ -179,6 +182,44 @@ int main(void)
 
     complex_rules.context.acting_seat++;
     assert(pe_strategy_rules_compare_v1(&input, &result) ==
+           PE_STRATEGY_RULE_ERR_CONTEXT);
+
+    points[0].version = PE_STRATEGY_RULES_VERSION_1;
+    points[0].rule_count = 2u;
+    points[0].covered_reach_weight = 8.0;
+    points[0].total_reach_weight = 10.0;
+    points[0].conditional_ev_reach_weight = 5.0;
+    points[0].conditional_ev_loss_per_reach = 0.10;
+    points[0].conditional_ev_loss_defined = 1u;
+    points[1] = points[0];
+    points[1].rule_count = 1u;
+    points[1].covered_reach_weight = 7.0;
+    points[1].conditional_ev_loss_per_reach = 0.05;
+    points[2] = points[0];
+    points[2].rule_count = 3u;
+    points[2].covered_reach_weight = 6.0;
+    points[2].conditional_ev_loss_per_reach = 0.20;
+    points[3] = points[0]; /* Equal points remain nondominated. */
+    assert(pe_strategy_rules_pareto_front_v1(points, 4u, frontier,
+                                              &objectives) ==
+           PE_STRATEGY_RULE_OK);
+    assert(objectives == (PE_STRATEGY_RULE_PARETO_COVERAGE |
+                          PE_STRATEGY_RULE_PARETO_COMPLEXITY |
+                          PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV));
+    assert(frontier[0] && frontier[1] && !frontier[2] && frontier[3]);
+
+    /* Unequal EV reach makes the economic objective incomparable, so the
+       function reports the explicit coverage/complexity-only frontier. */
+    points[1].conditional_ev_reach_weight = 3.0;
+    assert(pe_strategy_rules_pareto_front_v1(points, 4u, frontier,
+                                              &objectives) ==
+           PE_STRATEGY_RULE_OK);
+    assert(objectives == (PE_STRATEGY_RULE_PARETO_COVERAGE |
+                          PE_STRATEGY_RULE_PARETO_COMPLEXITY));
+    assert(frontier[0] && frontier[1] && !frontier[2] && frontier[3]);
+    points[3].total_reach_weight = 11.0;
+    assert(pe_strategy_rules_pareto_front_v1(points, 4u, frontier,
+                                              &objectives) ==
            PE_STRATEGY_RULE_ERR_CONTEXT);
 
     puts("test_pe_strategy_rule_comparison: OK");

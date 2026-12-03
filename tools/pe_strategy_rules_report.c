@@ -1061,6 +1061,10 @@ static int write_sweep_report(
     pe_strategy_rule_evaluation_v1_t evaluation = {0};
     pe_strategy_rule_comparison_input_v1_t compare_input = {0};
     pe_strategy_rule_comparison_v1_t comparison;
+    pe_strategy_rule_tradeoff_point_v1_t tradeoff_points[
+        RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {{0}};
+    uint8_t pareto_front[RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {0};
+    uint32_t pareto_objectives = 0u;
     int status;
 
     options.minimum_dominant_combo_fraction = cli->sweep_baseline_fraction;
@@ -1074,6 +1078,20 @@ static int write_sweep_report(
         return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
     }
     baseline_rules.candidates = baseline_candidates;
+    tradeoff_points[0].version = PE_STRATEGY_RULES_VERSION_1;
+    tradeoff_points[0].rule_count = qualifying_rule_count(&baseline_rules);
+    tradeoff_points[0].covered_reach_weight = baseline_eval.covered_reach_weight;
+    tradeoff_points[0].total_reach_weight = baseline_eval.total_reach_weight;
+    tradeoff_points[0].conditional_ev_reach_weight =
+        baseline_eval.conditional_ev_rule_reach_weight;
+    if (baseline_eval.conditional_ev_rule_metrics_defined &&
+        baseline_eval.conditional_ev_rule_reach_weight > 0.0)
+    {
+        tradeoff_points[0].conditional_ev_loss_per_reach =
+            baseline_eval.conditional_ev_rule_loss_weighted /
+            baseline_eval.conditional_ev_rule_reach_weight;
+        tradeoff_points[0].conditional_ev_loss_defined = 1u;
+    }
     fprintf(out, "{\"schema\":\"pe-strategy-rule-sweep/v1\","
                  "\"status\":\"complete\",\"scope\":\"frozen_context_rows\","
                  "\"mode\":\"dominant_action\","
@@ -1110,6 +1128,22 @@ static int write_sweep_report(
             return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
         }
         result.candidates = candidates;
+        tradeoff_points[i + 1u].version = PE_STRATEGY_RULES_VERSION_1;
+        tradeoff_points[i + 1u].rule_count = qualifying_rule_count(&result);
+        tradeoff_points[i + 1u].covered_reach_weight =
+            evaluation.covered_reach_weight;
+        tradeoff_points[i + 1u].total_reach_weight =
+            evaluation.total_reach_weight;
+        tradeoff_points[i + 1u].conditional_ev_reach_weight =
+            evaluation.conditional_ev_rule_reach_weight;
+        if (evaluation.conditional_ev_rule_metrics_defined &&
+            evaluation.conditional_ev_rule_reach_weight > 0.0)
+        {
+            tradeoff_points[i + 1u].conditional_ev_loss_per_reach =
+                evaluation.conditional_ev_rule_loss_weighted /
+                evaluation.conditional_ev_rule_reach_weight;
+            tradeoff_points[i + 1u].conditional_ev_loss_defined = 1u;
+        }
         compare_input.version = PE_STRATEGY_RULES_VERSION_1;
         if (qualifying_rule_count(&baseline_rules) <=
             qualifying_rule_count(&result))
@@ -1137,7 +1171,44 @@ static int write_sweep_report(
         if (comparison_status != PE_STRATEGY_RULE_OK)
             return 1;
     }
-    fputs("]}\n", out);
+    if (pe_strategy_rules_pareto_front_v1(tradeoff_points,
+            cli->sweep_count + 1u, pareto_front, &pareto_objectives) !=
+        PE_STRATEGY_RULE_OK)
+        return 1;
+    fputs("],\"pareto_front\":{\"objectives\":[", out);
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COVERAGE)
+        write_json_string(out, "covered_reach_fraction");
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COMPLEXITY)
+    {
+        if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COVERAGE) fputc(',', out);
+        write_json_string(out, "qualifying_rule_count");
+    }
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV)
+    {
+        if (pareto_objectives & (PE_STRATEGY_RULE_PARETO_COVERAGE |
+                                 PE_STRATEGY_RULE_PARETO_COMPLEXITY))
+            fputc(',', out);
+        write_json_string(out, "conditional_ev_rule_loss_per_reach");
+    }
+    fputs("],\"points\":[", out);
+    {
+        int first = 1;
+        for (size_t i = 0u; i <= cli->sweep_count; ++i)
+        {
+            if (!pareto_front[i]) continue;
+            if (!first) fputc(',', out);
+            first = 0;
+            if (i == 0u)
+                fputs("{\"kind\":\"baseline\"}", out);
+            else
+            {
+                fprintf(out, "{\"kind\":\"sweep\",\"index\":%zu,"
+                             "\"dominance_fraction\":%.17g}",
+                        i - 1u, cli->sweep_fractions[i - 1u]);
+            }
+        }
+    }
+    fputs("]}}\n", out);
     return ferror(out) ? 1 : 0;
 }
 
