@@ -23,7 +23,7 @@ CANDIDATE_COMMIT = "2" * 40
 
 def make_report(manifest: dict, commit: str, seed: int, run_id: str,
                 quality: float, wall: float, memory: int,
-                target: float = 1.0) -> dict:
+                target: float = 1.0, replicate_id: str | None = None) -> dict:
     stop_cause = "target_reached" if quality <= target else "iteration_budget"
     return {
         "schema": "pe-benchmark-run/v1",
@@ -44,6 +44,7 @@ def make_report(manifest: dict, commit: str, seed: int, run_id: str,
             "threads": 1,
             "precision": manifest["precision"],
             "seed": seed,
+            **({"replicate_id": replicate_id} if replicate_id is not None else {}),
             "temperature": "cold",
             "environment_sha256": "b" * 64,
         },
@@ -94,7 +95,8 @@ class HistoryComparisonTests(unittest.TestCase):
         document = build_history(entries, BASE_COMMIT)
         self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
         comparison = document["comparisons"][0]
-        self.assertEqual(comparison["matched_seed_count"], 3)
+        self.assertEqual(comparison["pairing_field"], "seed")
+        self.assertEqual(comparison["matched_pair_count"], 3)
         self.assertEqual(comparison["quality_trend"], "regression")
         self.assertEqual(comparison["wall_seconds_trend"], "regression")
         self.assertEqual(comparison["peak_memory_trend"], "regression")
@@ -113,7 +115,7 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
         comparison = document["comparisons"][0]
         self.assertEqual(comparison["quality_trend"], "regression")
-        self.assertIsNone(comparison["per_seed"][0]["wall_seconds_delta"])
+        self.assertIsNone(comparison["per_pair"][0]["wall_seconds_delta"])
         self.assertEqual(comparison["wall_seconds_trend"], "censored_target_unreached")
 
     def test_different_game_manifest_is_not_compared(self) -> None:
@@ -141,6 +143,53 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertEqual(document["comparisons"], [])
         self.assertTrue(any("baseline commit is absent" in row["reason"]
                             for row in document["excluded"]))
+
+    def test_deterministic_replicates_pair_without_fabricated_seeds(self) -> None:
+        entries = []
+        for repeat_id, baseline_wall, candidate_wall in (
+                ("repeat-1", 10.0, 9.0), ("repeat-2", 11.0, 10.0),
+                ("repeat-3", 9.0, 8.0)):
+            entries.append(self.add_entry(make_report(
+                self.manifest, BASE_COMMIT, 0, f"base-{repeat_id}", 0.8,
+                baseline_wall, 1000, replicate_id=repeat_id)))
+            entries.append(self.add_entry(make_report(
+                self.manifest, CANDIDATE_COMMIT, 0, f"candidate-{repeat_id}", 0.8,
+                candidate_wall, 1000, replicate_id=repeat_id)))
+
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
+        comparison = document["comparisons"][0]
+        self.assertEqual(comparison["pairing_field"], "replicate_id")
+        self.assertEqual(comparison["matched_pair_count"], 3)
+        self.assertEqual(comparison["wall_seconds_delta"]["n"], 3)
+        self.assertEqual(comparison["wall_seconds_trend"], "improvement")
+        self.assertTrue(all(row["baseline_seed"] == row["candidate_seed"] == 0
+                            for row in comparison["per_pair"]))
+
+    def test_duplicate_replicate_ids_are_marked_ambiguous(self) -> None:
+        entries = [
+            self.add_entry(make_report(self.manifest, BASE_COMMIT, 0, "base-a", 0.8,
+                                       10.0, 1000, replicate_id="same")),
+            self.add_entry(make_report(self.manifest, BASE_COMMIT, 0, "base-b", 0.8,
+                                       11.0, 1000, replicate_id="same")),
+            self.add_entry(make_report(self.manifest, CANDIDATE_COMMIT, 0, "candidate", 0.8,
+                                       9.0, 900, replicate_id="same")),
+        ]
+        comparison = build_history(entries, BASE_COMMIT)["comparisons"][0]
+        self.assertEqual(comparison["matched_pair_count"], 0)
+        self.assertEqual(comparison["ambiguous_baseline_pairs"], ["same"])
+
+    def test_invalid_replicate_id_is_rejected_by_run_schema(self) -> None:
+        report = make_report(self.manifest, BASE_COMMIT, 0, "bad-id", 0.8,
+                             10.0, 1000, replicate_id="not safe")
+        self.assertTrue(any("replicate_id" in error
+                            for error in validate_document(report, "run-report.schema.json")))
+        spec = load(PROTOCOL / "examples" / "kuhn-pair" / "egt.json")
+        spec["conditions"]["replicate_id"] = "repeat-1"
+        self.assertEqual(validate_document(spec, "command-run-spec.schema.json"), [])
+        spec["conditions"]["replicate_id"] = "not safe"
+        self.assertTrue(any("replicate_id" in error for error in validate_document(
+            spec, "command-run-spec.schema.json")))
 
     def test_runner_refuses_to_overwrite_existing_evidence(self) -> None:
         prior = self.root / "benchmark.json"

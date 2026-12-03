@@ -38,9 +38,29 @@ uncertainty status separately.
 
 This is a finite-set maximin primitive. It does not imply robustness to models
 outside the supplied set, an exact best response, or a full-game exploitability
-bound. It does not apply node locks to a solver; callers that want constrained
-solving must pass a separately validated aggregate lock through the existing
-tree adapter.
+bound. Aggregate observations do not automatically become node locks or
+identify a hand-conditional policy.
+
+## Lock contracts by solver lane
+
+The legacy multiway-postflop tree adapter accepts partial node action
+frequencies: explicit frequencies stay fixed and the residual is distributed
+over the remaining actions using the adapter's documented base weights. An
+infeasible total is rejected. This is a node-level constraint and does not
+identify a hand-conditional policy.
+
+The v3 full-vector traversal enforces `PE_INFOSET_LOCKED` when the storage port
+reports it. `PE_VALUES_LOCKED` must contain one complete distribution per
+private combo in `[action][combo]` order. Every probability must be finite and
+in `[0, 1]`, with each combo's action probabilities summing to one within
+`1e-9`; missing or infeasible arrays stop traversal. Locked policies override
+the game's strategy callback and regret matching. The traversal emits average
+strategy weights for the fixed policy but does not accumulate regret deltas at
+that infoset.
+
+The v3 `ram` adapter exposes the required values and flags. Other storage and
+traversal combinations have not been certified by this increment and must not
+be described as supporting locks without their own enforcement tests.
 
 The external aggregate-input contract is versioned as
 `pe-population-observations/v1` under `research/population_calibration/`.
@@ -56,9 +76,6 @@ known 50/50 fold/limp frequencies and 0.90476 coverage for the context with
 100 unobserved opportunities. The domain remains independent of JSON, files
 and sampling metadata.
 
-The initial issue increment did not include a chronological/group split
-runner, per-lane lock audit, or poker benchmark.
-
 ## Held-out campaign splits
 
 `research/population_calibration/split_observations.py` assigns complete,
@@ -72,5 +89,5 @@ that crosses the boundary; both modes keep every source manifest intact.
 This adapter stays in the offline research layer. It does not change domain
 calibration, solver behavior or strategy guarantees. A split report contains
 assignments only; it is not evidence that an adapted policy improves EV. Real
-population data, independent scenario evaluation and the supported solver
-lane/lock audit remain outstanding acceptance work for #460.
+population data, independent scenario evaluation and a complete audit across
+all supported solver lanes remain outstanding acceptance work for #460.
