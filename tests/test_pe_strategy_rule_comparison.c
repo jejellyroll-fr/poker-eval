@@ -108,6 +108,45 @@ int main(void)
     assert(result.simpler_economic_advantage == 1);
     assert(fabs(result.complexer_minus_simpler_ev_loss - 0.08) < 1e-12);
 
+    /* Denominators must be compared relatively even when reach is tiny. */
+    simple_eval.total_reach_weight = 1e-12;
+    simple_eval.covered_reach_weight = 0.5e-12;
+    simple_eval.abstained_reach_weight = 0.5e-12;
+    simple_eval.conditional_ev_reach_weight = 1e-12;
+    simple_eval.conditional_ev_rule_reach_weight = 0.5e-12;
+    simple_eval.conditional_ev_rule_loss_weighted = 0.05e-12;
+    complex_eval = simple_eval;
+    complex_eval.total_reach_weight = 5e-11;
+    complex_eval.covered_reach_weight = 2.5e-11;
+    complex_eval.abstained_reach_weight = 2.5e-11;
+    complex_eval.conditional_ev_reach_weight = 5e-11;
+    complex_eval.conditional_ev_rule_reach_weight = 2.5e-11;
+    complex_eval.conditional_ev_rule_loss_weighted = 0.25e-11;
+    assert(pe_strategy_rules_compare_v1(&input, &result) ==
+           PE_STRATEGY_RULE_ERR_CONTEXT);
+
+    simple_eval.total_reach_weight = 1.0;
+    simple_eval.covered_reach_weight = 0.5;
+    simple_eval.abstained_reach_weight = 0.5;
+    complex_eval = simple_eval;
+    simple_eval.conditional_ev_reach_weight = 1.0;
+    complex_eval.conditional_ev_reach_weight = 1.0;
+    simple_eval.conditional_ev_rule_reach_weight = 1e-12;
+    complex_eval.conditional_ev_rule_reach_weight = 5e-11;
+    simple_eval.conditional_ev_rule_loss_weighted = 0.5e-13;
+    complex_eval.conditional_ev_rule_loss_weighted = 2.5e-12;
+    assert(pe_strategy_rules_compare_v1(&input, &result) ==
+           PE_STRATEGY_RULE_OK);
+    assert(!result.economic_metrics_defined);
+    assert(!result.matched_tradeoff_comparable);
+
+    simple_eval.total_reach_weight = 10.0;
+    simple_eval.covered_reach_weight = 5.0;
+    simple_eval.abstained_reach_weight = 5.0;
+    simple_eval.conditional_ev_reach_weight = 5.0;
+    simple_eval.conditional_ev_rule_reach_weight = 5.0;
+    simple_eval.conditional_ev_rule_loss_weighted = 0.5;
+    complex_eval = simple_eval;
     complex_eval.covered_reach_weight = 4.0;
     complex_eval.abstained_reach_weight = 6.0;
     assert(pe_strategy_rules_compare_v1(&input, &result) ==
