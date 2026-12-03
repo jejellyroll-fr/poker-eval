@@ -81,7 +81,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v12"
+SCHEMA = "pe-plo4-time-to-target/v13"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
@@ -635,6 +635,29 @@ def run_once(
             f"the {spot['id']}/{method['method']} run reported invalid "
             "showdown batch counts"
         )
+    update_passes = metrics.get("full_vector_update_passes")
+    if (metrics.get("full_vector_update_passes_available") is not True or
+            not isinstance(update_passes, int) or update_passes <= 0):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run omitted its full-vector "
+            "update pass count"
+        )
+    reported_infosets = metrics.get("infosets")
+    storage_bytes = metrics.get("storage_bytes")
+    bytes_per_infoset = metrics.get("bytes_per_infoset")
+    if (not isinstance(reported_infosets, int) or reported_infosets <= 0 or
+            not isinstance(storage_bytes, int) or storage_bytes <= 0 or
+            not isinstance(bytes_per_infoset, (int, float)) or
+            bytes_per_infoset <= 0):
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run omitted storage bytes "
+            "per infoset"
+        )
+    if abs(float(bytes_per_infoset) - storage_bytes / reported_infosets) > 1e-9:
+        raise RuntimeError(
+            f"the {spot['id']}/{method['method']} run reported inconsistent "
+            "storage bytes per infoset"
+        )
     turn_spot = spot.get("street") == "turn"
     chance = report.get("chance")
     if turn_spot:
@@ -724,6 +747,8 @@ def run_once(
         "guarantee": metrics.get("guarantee"),
         "infosets": metrics.get("infosets"),
         "storage_bytes": metrics.get("storage_bytes"),
+        "bytes_per_infoset": metrics.get("bytes_per_infoset"),
+        "full_vector_update_passes": update_passes,
         "storage_memory": metrics.get("storage_memory"),
         "terminal_value_batches": metrics.get("terminal_value_batches"),
         "terminal_value_slots": metrics.get("terminal_value_slots"),
@@ -1177,6 +1202,12 @@ def _cost_fields(runs: list[dict[str, Any]]) -> dict[str, Any]:
             [run.get("terminal_river_evaluations") for run in runs]
         ),
         "infosets": _stats([run.get("infosets") for run in runs]),
+        "bytes_per_infoset": _stats(
+            [run.get("bytes_per_infoset") for run in runs]
+        ),
+        "full_vector_update_passes": _stats(
+            [run.get("full_vector_update_passes") for run in runs]
+        ),
         "stopping_reasons": sorted(
             {run.get("stopping_reason") for run in runs} - {None}
         ),
