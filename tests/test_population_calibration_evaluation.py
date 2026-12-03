@@ -26,6 +26,8 @@ def main() -> int:
             ("train", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"),
             ("validation-match", "2026-01-03T00:00:00Z", "2026-01-04T00:00:00Z"),
             ("validation-shift", "2026-01-03T00:00:00Z", "2026-01-04T00:00:00Z"),
+            ("validation-incompatible-actions", "2026-01-03T00:00:00Z",
+             "2026-01-04T00:00:00Z"),
         ]
         manifests = {}
         for dataset_id, start, end in windows:
@@ -39,6 +41,12 @@ def main() -> int:
                         observation["observed_counts"] = {
                             "fold": 0, "call": 0, "raise_to_5.5bb": 950,
                         }
+            if dataset_id == "validation-incompatible-actions":
+                for observation in dataset["observations"]:
+                    if observation["context"]["variant"] == "plo4":
+                        for action in observation["legal_actions"]:
+                            if action["id"] == "raise_to_5.5bb":
+                                action["size_bb"] += 1.0
             filename = f"{dataset_id}.json"
             (root / filename).write_text(
                 json.dumps(dataset, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -92,6 +100,27 @@ def main() -> int:
             raise AssertionError("matched synthetic data should beat the uniform prediction baseline")
         if not plo4(shifted)["brier_score"] > plo4(shifted)["uniform_brier_score"]:
             raise AssertionError("shifted synthetic data should expose negative transfer")
+
+        incompatible_campaign = {
+            "schema": "pe-population-calibration-campaign/v1",
+            "campaign_id": "synthetic-incompatible-actions",
+            "split_method": "chronological",
+            "holdout_fraction": 0.5,
+            "seed": 7,
+            "datasets": [manifests["train"],
+                         manifests["validation-incompatible-actions"]],
+        }
+        incompatible_path = root / "synthetic-incompatible-actions.json"
+        incompatible_path.write_text(json.dumps(incompatible_campaign),
+                                     encoding="utf-8")
+        rejected = subprocess.run(
+            [sys.executable, str(EVALUATOR), str(incompatible_path),
+             "--calibrator", str(calibrator)],
+            capture_output=True, text=True, timeout=30, check=False)
+        if (rejected.returncode == 0 or
+                "inconsistent variant or legal action definitions" not in
+                rejected.stderr):
+            raise AssertionError("same action IDs with different sizing were not rejected")
     print("test_population_calibration_evaluation: OK")
     return 0
 

@@ -86,6 +86,7 @@ def aggregate_records(campaign_path: Path, records: list[dict[str, Any]],
                 item = {
                     "variant": observation["context"]["variant"],
                     "actions": action_ids,
+                    "legal_actions": actions,
                     "train_present": False,
                     "train_opportunities": 0,
                     "train_counts": {action_id: 0 for action_id in action_ids},
@@ -95,8 +96,9 @@ def aggregate_records(campaign_path: Path, records: list[dict[str, Any]],
                 }
                 contexts[context_hash] = item
             elif (item["variant"] != observation["context"]["variant"] or
-                  item["actions"] != action_ids):
-                fail(f"context {context_hash} has inconsistent variant or legal action vocabulary")
+                  item["actions"] != action_ids or
+                  item["legal_actions"] != actions):
+                fail(f"context {context_hash} has inconsistent variant or legal action definitions")
 
             is_train = record["split"] == "train"
             opp_key = "train_opportunities" if is_train else "validation_opportunities"
