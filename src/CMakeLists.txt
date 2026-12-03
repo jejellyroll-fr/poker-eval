@@ -35,9 +35,9 @@ set(POKER_EVAL_WITH_ZSTD "${POKER_EVAL_WITH_ZSTD}" PARENT_SCOPE)
 add_subdirectory(engine)
 
 # Solver module (architecture v3). The hexagon's domain is declared here rather
-# than through add_subdirectory: it is a single translation unit for now, and
-# CTR-01 is scoped to this file. It deliberately links nothing — the domain
-# depends on ports, never on the engine, the evaluator or a GPU backend.
+# than through add_subdirectory: its sources are declared explicitly so the
+# dependency direction remains reviewable. The domain links no engine,
+# evaluator, or GPU backend; those arrive through driven ports.
 add_library(poker_solver
     solver/domain/actions.c
     solver/domain/betting_state.c

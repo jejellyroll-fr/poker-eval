@@ -138,6 +138,7 @@ int main(void)
                                       &conflict) == PE_STRATEGY_RULE_OK);
     assert(action == 0);
     assert(overlaps > 0u);
+    assert(!conflict);
 
     incompatible = context;
     incompatible.acting_seat++;
@@ -154,6 +155,11 @@ int main(void)
             PE_STRATEGY_RULE_ABSENCE_COMPLEXITY) != 0u);
     for (size_t i = 0u; i < result.candidate_count; ++i)
         assert(!candidates[i].qualifies);
+
+    assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 1u,
+                                        &result) == PE_STRATEGY_RULE_ERR_BUDGET);
+    assert(result.budget_exhausted);
+    assert(!result.complete);
 
     puts("test_pe_strategy_rules: OK");
     return 0;
