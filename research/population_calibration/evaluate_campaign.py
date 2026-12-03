@@ -198,19 +198,21 @@ def evaluate(campaign_path: Path, calibrator: Path, max_contexts: int,
         try:
             with report_path.open("w", encoding="utf-8") as report_file:
                 if os.name == "nt":
-                    completed = subprocess.run(
+                    # The absolute executable was validated in main(); no shell is used.
+                    completed = subprocess.run(  # nosec B603,B607
                         ["pe-population-calibrate.exe", "--evaluate",
                          str(input_path)],
                         executable=str(calibrator),
                         stdout=report_file, stderr=subprocess.PIPE, text=True,
-                        check=False)  # nosec B603,B607 -- validated absolute executable; no shell.
+                        check=False)
                 else:
-                    completed = subprocess.run(
+                    # The absolute executable was validated in main(); no shell is used.
+                    completed = subprocess.run(  # nosec B603,B607
                         ["pe-population-calibrate", "--evaluate",
                          str(input_path)],
                         executable=str(calibrator),
                         stdout=report_file, stderr=subprocess.PIPE, text=True,
-                        check=False)  # nosec B603,B607 -- validated absolute executable; no shell.
+                        check=False)
         except OSError as exc:
             fail(f"cannot run population calibration evaluator {calibrator}: {exc}")
         if completed.returncode != 0:
