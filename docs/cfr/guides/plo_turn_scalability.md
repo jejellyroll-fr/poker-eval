@@ -526,6 +526,55 @@ same sweep and the same allocator.
 So the two variants fail differently: **PLO5/PLO6 are time-bound with flat
 memory, PLO4 is memory-bound only at full range**.
 
+## Strategy and reach memory
+
+The turn terminal benchmark has an opt-in `--strategy-memory` mode. It allocates
+and touches separate `double` arrays for strategy and reach while the measured
+turn runs. The representative shape is four actions on two streets for each
+player, with 8 bytes per value. This synthetic memory probe does not change the
+terminal's poker calculations; the JSON reports each array's bytes separately,
+their sum, and process peak RSS with the arrays resident.
+
+For `n` combos per player and a heads-up node, the added arrays use
+`2 players × n × 4 actions × 2 streets × 2 arrays × 8 bytes = 256 n` bytes.
+The measurements below are paired runs with the same deterministic ranges and
+seed; small RSS differences from the byte sum are allocator and process noise.
+
+| Variant | Combos/player | Base peak RSS | Strategy + reach | Peak RSS with arrays |
+|---|---:|---:|---:|---:|
+| PLO4 | 194,580 | 74.9 MiB | 47.5 MiB | 122.4 MiB |
+| PLO5 | 1,994 | 6.78 MiB | 0.49 MiB | 7.27 MiB |
+| PLO6 | 2,091 | 6.80 MiB | 0.51 MiB | 7.31 MiB |
+
+The values are measured on the documented board with one repetition. For PLO4,
+the full-range run takes 8.85 s without the arrays and 8.73 s with them; both
+produce the same strategy-independent value fingerprint. PLO5 and PLO6 are
+measured at the frontier sizes shown, where each run takes about 1.2–1.3 s.
+
+### Combined 256 MiB budget
+
+Use a 256 MiB process-memory budget, four actions, two streets, two players,
+and 8-byte doubles. For PLO5/PLO6, conservatively budget 6.8 MiB of fixed
+process RSS plus 64 bytes per combo for the two ranges and turn compaction
+buffers, plus 256 bytes per combo for strategy and reach. This gives
+`RSS ≈ 6.8 MiB + 320 n bytes`. The budget admits at most 816,578 combos per
+player. PLO4 uses the measured full-range peak instead, because its PLO4 sweep
+has allocator high-water memory not captured by the PLO5/PLO6 linear model.
+
+| Variant | Full range | Largest range within 256 MiB | RSS at that range | Wall clock at that range |
+|---|---:|---:|---:|---:|
+| PLO4 | 194,580 | 194,580 | 122.4 MiB (measured) | 8.85 s (measured) |
+| PLO5 | 1,712,304 | 816,578 | 256 MiB (modeled) | 65.8 h (fit projection) |
+| PLO6 | 12,271,512 | 816,578 | 256 MiB (modeled) | 47.8 h (fit projection) |
+
+At full range the strategy/reach arrays raise the total PLO5 estimate to about
+529.4 MiB and PLO6 to about 3,751.8 MiB. Both exceed the 256 MiB budget; their
+full-range turn times remain about 11 days and 1.3 years respectively. Full
+range PLO5 and PLO6 are therefore no-go on both memory and time under this
+budget. The ranges at the 256 MiB limit are also time-bound: their fitted turn
+times are still roughly 66 and 48 hours. These PLO5/PLO6 times are projections
+from the measured two-term fits, not runs at 816,578 combos.
+
 ## Feasible range sizes
 
 Fitted from the tables above and the frontier runs, one exact turn node,
@@ -719,6 +768,9 @@ cmake --build build --target pe-omaha-turn-bench --parallel
 ./build/tools/pe-omaha-turn-bench --holes 6 --combos 2091 --profile --repetitions 1
 ./build/tools/pe-omaha-turn-bench --holes 5 --combos 150 --players 3 --profile --repetitions 1
 ./build/tools/pe-omaha-turn-bench --holes 6 --combos 150 --players 3 --profile --repetitions 1
+./build/tools/pe-omaha-turn-bench --holes 4 --combos 194580 --strategy-memory --repetitions 1
+./build/tools/pe-omaha-turn-bench --holes 5 --combos 1994 --strategy-memory --repetitions 1
+./build/tools/pe-omaha-turn-bench --holes 6 --combos 2091 --strategy-memory --repetitions 1
 ```
 
 Each run prints one JSON document (`pe-omaha-turn-bench/v1`) with the wall
@@ -728,3 +780,7 @@ process peak RSS. With `--profile` the document also carries a `profile` object
 with the two phase times, their shares, the combos the filter examined and kept,
 the bytes it copied, the terminal's deal count and the crossing above; without
 it that field is null and the call runs with no counters at all.
+With `--strategy-memory`, the additive `strategy_reach_memory` object records
+the action/street/player dimensions and the strategy, reach, and combined byte
+counts; `peak_rss_bytes` then includes those touched arrays. Without the flag,
+the field is null and the original measured terminal is unchanged.
