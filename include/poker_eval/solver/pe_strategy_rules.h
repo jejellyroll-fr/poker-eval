@@ -20,6 +20,7 @@ extern "C" {
 
 typedef struct pe_strategy_rule_row_v1_t {
     mask_t hand;
+    /* Caller-supplied weight for this single frozen decision context. */
     double reach_weight;
     const double *action_probabilities;
     /* Conditional action EV only; NULL means unavailable for this row. */
@@ -208,7 +209,9 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
 /**
  * Evaluate a complete rule result by streaming every source row and applying
  * the resolved rules. The source must have the same exact context and action
- * order as the rules. Zero-reach rows are validated and counted but add no
+ * order as the rules. Weights retain the source provider's meaning for this
+ * one context; this operation does not infer root reach across other nodes.
+ * Zero-reach rows are validated and counted but add no
  * weighted evidence. A failed/incomplete stream never returns a complete
  * evaluation. No EV or NashConv certificate is inferred from frequency data.
  */

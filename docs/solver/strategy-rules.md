@@ -61,6 +61,8 @@ omitted mass, and action-wise precision/recall. Matched mass is defined as
 A zero source or prediction denominator is marked undefined instead of being
 reported as a zero rate. Overlaps are resolved by the normal application
 ordering before a row counts as covered; uncovered rows count as abstentions.
+Weights keep the source provider's meaning for this one frozen decision
+context; these summaries do not infer root reach across other nodes.
 
 The weighted total-variation distance is reported only over covered reach,
 with abstained reach reported separately. Zero-reach rows are still validated
