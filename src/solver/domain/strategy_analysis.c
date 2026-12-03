@@ -28,6 +28,7 @@ int pe_strategy_context_v1_is_complete(const pe_strategy_context_v1_t *context)
     uint32_t observed_board_cards = 0u;
     if (context == NULL || context->version != PE_STRATEGY_CONTEXT_VERSION_1 ||
         context->game_id == 0u || context->deck_card_count == 0u ||
+        context->deck_card_count > 64u ||
         context->seat_count < 2u || context->seat_count > 8u ||
         context->acting_seat >= context->seat_count ||
         context->board_card_count > 7u ||
@@ -41,6 +42,9 @@ int pe_strategy_context_v1_is_complete(const pe_strategy_context_v1_t *context)
         board >>= 1u;
     }
     if (observed_board_cards != context->board_card_count)
+        return 0;
+    if (context->deck_card_count < 64u &&
+        (context->board_mask >> context->deck_card_count) != 0u)
         return 0;
     return valid_sha256_reference(context->decision_context_hash) &&
            valid_sha256_reference(context->canonical_game_hash) &&

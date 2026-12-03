@@ -33,7 +33,9 @@ typedef enum pe_strategy_context_compatibility_t {
 } pe_strategy_context_compatibility_t;
 
 /**
- * Immutable identity for one frozen strategy decision context.
+ * Immutable identity for one frozen strategy decision context. The card
+ * count cannot exceed 64 because board and concrete-hand identities use
+ * uint64 masks.
  *
  * Hash strings must be `sha256:` followed by 64 hexadecimal digits. The
  * caller computes each hash from its canonical serialization; this contract
