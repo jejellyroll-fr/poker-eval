@@ -91,6 +91,7 @@ static int rule_vector_strategy(const void *state, uint64_t infoset_key,
     source_game = a->source_game;
     action_count = source_game->action_count(state, source_game->user);
     if (action >= action_count || action_count == 0u ||
+        action_count != a->rules->action_count ||
         action_count > PE_HF_MAX_ACTIONS || out->n != source_game->combo_count)
         return 1;
     for (pe_combo_id_t combo = 0u; combo < source_game->combo_count; ++combo)
