@@ -14,7 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404 -- invokes the validated local C adapter without a shell.
 import sys
 import tempfile
 from typing import Any
