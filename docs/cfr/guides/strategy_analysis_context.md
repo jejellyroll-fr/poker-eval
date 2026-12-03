@@ -261,12 +261,14 @@ are `solution_sha256`, `units` (`bb`, `chips`, or `percent_pot`),
 `conditional_action_ev` must not contain raw counterfactual or best-response
 values. SHA references use `sha256:` followed by 64 hexadecimal digits.
 
-The trainer computes the solution artifact SHA-256 and the explicitly selected
-EV source artifact SHA-256 itself. It rejects a sidecar bound to different
-solution or EV source bytes. The EV source path is supplied by the caller so
-the sidecar cannot choose which file is treated as provenance. This verifies
-artifact identity; it does not certify the producer or evaluator. The trainer
-also rejects duplicate infoset keys,
+The trainer computes the solution artifact SHA-256 itself. With `--ev-source`,
+it also computes the explicitly selected EV source artifact SHA-256 and
+rejects a sidecar bound to different bytes. The EV source path is supplied by
+the caller so the sidecar cannot choose which file is treated as provenance.
+This verifies artifact identity; it does not certify the producer or
+evaluator. For compatibility, omitting `--ev-source` still loads v1 evidence,
+but the trainer and session JSON mark its source digest as not independently
+checked. The trainer also rejects duplicate infoset keys,
 incomplete/malformed hashes, unsupported action descriptors, non-finite EVs,
 negative standard errors, mismatched action-vector lengths, and an action
 count that differs from the selected `.pe_sol` row. When evidence is present,
@@ -282,6 +284,7 @@ range/chance context and for ensuring the action and EV vectors came from that
 same frozen continuation. The trainer verifies the artifact binding and
 cross-field shape; the opaque context/provenance hashes are not signatures and
 do not independently prove their producer's claims. Session schema v3 records
-the source hash, evidence provenance, units, tolerance, coverage, unknown rows,
+the source hash, evidence provenance and whether its digest was independently
+checked, units, tolerance, coverage, unknown rows,
 per-decision classifications and local EV loss. It makes no global
 equilibrium or exploitability claim. Legacy session summaries remain readable.

@@ -234,9 +234,11 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     size_t line_length = 0u;
     char *newline = NULL;
     int status = -1;
-    if (!path || !solution_path || !ev_source_path || !out) return -1;
+    if (!path || !solution_path || !out) return -1;
     memset(out, 0, sizeof(*out));
-    if (pe_sha256_file(solution_path, expected_hash) != 0 ||
+    if (pe_sha256_file(solution_path, expected_hash) != 0)
+        return -1;
+    if (ev_source_path &&
         pe_sha256_file(ev_source_path, expected_ev_source_hash) != 0)
         return -1;
     file = fopen(path, "rb");
@@ -265,11 +267,13 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
         goto done;
     if (read_pair(file, "ev_provenance_sha256", value, sizeof(value),
                   line, line_capacity) != 0 ||
-        !hash_matches(value, expected_ev_source_hash))
+        !valid_hash(value) ||
+        (ev_source_path && !hash_matches(value, expected_ev_source_hash)))
         goto done;
     if (copy_text(result.ev_provenance_hash,
                   sizeof(result.ev_provenance_hash), value) != 0)
         goto done;
+    result.ev_source_digest_verified = ev_source_path != NULL;
     if (read_pair(file, "ev_tolerance", value, sizeof(value),
                   line, line_capacity) != 0 ||
         parse_double(value, &result.ev_tolerance) != 0 ||
