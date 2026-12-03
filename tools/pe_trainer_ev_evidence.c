@@ -201,6 +201,8 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     char value[128];
     pe_trainer_ev_evidence_t result = {0};
     size_t capacity = 0u;
+    size_t line_length = 0u;
+    char *newline = NULL;
     int status = -1;
     if (!path || !solution_path || !out) return -1;
     memset(out, 0, sizeof(*out));
@@ -208,8 +210,8 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     file = fopen(path, "rb");
     if (!file) return -1;
     if (!fgets(line, sizeof(line), file)) goto done;
-    size_t line_length = strnlen(line, sizeof(line));
-    char *newline = (char *)memchr(line, '\n', line_length);
+    line_length = strnlen(line, sizeof(line));
+    newline = (char *)memchr(line, '\n', line_length);
     if (!newline) goto done;
     *newline = '\0';
     if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
