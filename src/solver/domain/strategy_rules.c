@@ -620,13 +620,13 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_resolve_policy_v1(
             return PE_STRATEGY_RULE_ERR_INVALID_ROW;
     }
     else if (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY)
-        memcpy(resolved, source_action_probabilities,
-               rules->action_count * sizeof(*resolved));
+        for (uint32_t i = 0u; i < rules->action_count; ++i)
+            resolved[i] = source_action_probabilities[i];
     else
         return PE_STRATEGY_RULE_ERR_UNRESOLVED;
 
-    memcpy(out_action_probabilities, resolved,
-           rules->action_count * sizeof(*resolved));
+    for (uint32_t i = 0u; i < rules->action_count; ++i)
+        out_action_probabilities[i] = resolved[i];
     if (out_rule_applied)
         *out_rule_applied = rule_applied;
     if (out_overlaps)
