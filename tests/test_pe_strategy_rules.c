@@ -166,6 +166,12 @@ int main(void)
     assert(evaluation.actions[1].recall_defined);
     assert(fabs(evaluation.actions[1].recall) < 1e-12);
     assert(fabs(evaluation.actions[1].omitted_source_mass - 0.4) < 1e-12);
+    assert(evaluation.conditional_ev_rule_metrics_defined);
+    assert(evaluation.conditional_ev_rule_rows == 2u);
+    assert(fabs(evaluation.conditional_ev_rule_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 2.0) < 1e-12);
+    assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.4) <
+           1e-12);
 
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
     assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
@@ -208,6 +214,7 @@ int main(void)
     assert(!evaluation.total_variation_defined);
     assert(evaluation.actions[0].recall_defined);
     assert(fabs(evaluation.actions[0].recall) < 1e-12);
+    assert(!evaluation.conditional_ev_rule_metrics_defined);
 
     assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 1u,
                                         &result) == PE_STRATEGY_RULE_ERR_BUDGET);

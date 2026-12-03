@@ -146,6 +146,12 @@ typedef struct pe_strategy_rule_evaluation_v1_t {
     double covered_reach_weight;
     double abstained_reach_weight;
     double conditional_ev_reach_weight;
+    uint64_t conditional_ev_rule_rows;
+    double conditional_ev_rule_reach_weight;
+    double conditional_ev_rule_loss_weighted;
+    /* Signed simplified-rule value minus frozen-source value on matched rows. */
+    double conditional_ev_source_delta_weighted;
+    uint8_t conditional_ev_rule_metrics_defined;
     /* Mean 1/2 L1 distance over covered reach only; undefined if no coverage. */
     double covered_weighted_total_variation;
     uint8_t total_variation_defined;

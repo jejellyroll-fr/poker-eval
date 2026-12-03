@@ -622,6 +622,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
             double predicted[PE_HF_MAX_ACTIONS] = {0.0};
             double probability_sum = 0.0, predicted_sum = 0.0;
             double row_tv = 0.0;
+            double row_best_ev = -INFINITY, row_rule_ev = 0.0;
+            double row_source_ev = 0.0;
             int32_t action = -1;
             size_t overlaps = 0u;
             uint8_t conflict = 0u;
@@ -682,6 +684,42 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
             {
                 status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
                 break;
+            }
+            if (batch[r].conditional_action_ev && predicted_sum > 1e-12)
+            {
+                for (uint32_t a = 0u; a < source->action_count; ++a)
+                {
+                    double ev = batch[r].conditional_action_ev[a];
+                    if (ev > row_best_ev)
+                        row_best_ev = ev;
+                    row_rule_ev += predicted[a] * ev;
+                    row_source_ev += batch[r].action_probabilities[a] * ev;
+                }
+                if (!isfinite(row_best_ev) || !isfinite(row_rule_ev) ||
+                    !isfinite(row_source_ev))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                if (row_rule_ev > row_best_ev + 1e-10)
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                evaluation.conditional_ev_rule_rows++;
+                evaluation.conditional_ev_rule_reach_weight +=
+                    batch[r].reach_weight;
+                evaluation.conditional_ev_rule_loss_weighted +=
+                    batch[r].reach_weight * (row_best_ev - row_rule_ev);
+                evaluation.conditional_ev_source_delta_weighted +=
+                    batch[r].reach_weight * (row_rule_ev - row_source_ev);
+                if (!isfinite(evaluation.conditional_ev_rule_reach_weight) ||
+                    !isfinite(evaluation.conditional_ev_rule_loss_weighted) ||
+                    !isfinite(evaluation.conditional_ev_source_delta_weighted))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
             }
 
             evaluation.rows_read++;
@@ -776,6 +814,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
             evaluation.covered_reach_weight;
         evaluation.total_variation_defined = 1u;
     }
+    evaluation.conditional_ev_rule_metrics_defined =
+        (uint8_t)(evaluation.conditional_ev_rule_reach_weight > 0.0);
     evaluation.complete = (uint8_t)(status == PE_STRATEGY_RULE_OK &&
                                     evaluation.rows_read == source->row_count);
     *out_evaluation = evaluation;

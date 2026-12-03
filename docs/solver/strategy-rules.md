@@ -65,9 +65,16 @@ ordering before a row counts as covered; uncovered rows count as abstentions.
 The weighted total-variation distance is reported only over covered reach,
 with abstained reach reported separately. Zero-reach rows are still validated
 and counted but contribute no weighted evidence. An incomplete read or
-unsupported context cannot produce a complete evaluation. These are local
-frequency and coverage metrics: the API does not infer conditional EV, policy
-value, best-response gaps, or exploitability from frequencies.
+unsupported context cannot produce a complete evaluation. Frequency-only
+input never implies economic evidence, policy value, best-response gaps, or
+exploitability.
+
+When a row supplies provenance-backed conditional action EVs, the evaluator
+also reports local loss to the row's best action and signed value change versus
+the frozen source distribution, both weighted by reach and only on rows where
+a rule actually applies. Missing EVs and abstentions contribute no economic
+evidence; zero-reach rows do not make those metrics defined. These row-local
+quantities are not global policy value or exploitability certificates.
 
 ## Reference reader and report
 
