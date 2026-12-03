@@ -240,6 +240,13 @@ struct pe_metrics_t {
     uint64_t bytes_saved_vs_full;
     /* False while an algorithm has not yet accumulated a reportable average. */
     int average_policy_valid;
+
+    /* Issue #339: successful full-vector update passes represented by this
+       solve. For a resumed full-vector solve this includes the completed
+       iterations restored from its checkpoint. Unavailable for sampled or
+       non-vector execution, or if the counter would overflow. */
+    uint64_t full_vector_update_passes;
+    int full_vector_update_passes_available;
 };
 
 /** Snapshot of lifecycle progress; values are stable for one call. */

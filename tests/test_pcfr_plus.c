@@ -116,6 +116,7 @@ static void test_pdcfr_plus_predictor_uses_loss_sign(void)
     double *delta;
     double *average_delta;
     const double *prediction;
+    const double *average;
 
     config.cpu_threads = 1;
     config.deterministic = 1;
@@ -150,9 +151,13 @@ static void test_pdcfr_plus_predictor_uses_loss_sign(void)
               "PDCFR+ predictor update failed");
         prediction = storage_ops->values_const(
             storage, id, PE_VALUES_PREDICTION, NULL);
+        average = storage_ops->values_const(
+            storage, id, PE_VALUES_AVERAGE, NULL);
         CHECK(prediction && fabs(prediction[0] - 1.0) < 1e-12 &&
                   fabs(prediction[1]) < 1e-12,
               "PDCFR+ must store loss predictions opposite utility advantages");
+        CHECK(average && average[0] == 0.0 && average[1] == 0.0,
+              "zero-reach PDCFR+ updates must not add average-strategy mass");
     }
     pe_update_batch_destroy(&batch);
     if (backend)
@@ -476,6 +481,23 @@ int main(void)
         CHECK(pe_pdcfr_discount_factor(2.3, 2u, &factor) == 0 &&
                   fabs(factor - pow(2.0, 2.3) / (pow(2.0, 2.3) + 1.0)) < 1e-12,
               "PDCFR+ regret discount factor is incorrect");
+        CHECK(pe_pdcfr_discount_factor(2.3, UINT64_MAX, &factor) == 0 &&
+                  factor == 1.0,
+              "PDCFR+ discount must remain finite at the iteration limit");
+        {
+            const double tied_regrets[] = {2.0, 2.0};
+            const double zero_prediction[] = {0.0, 0.0};
+            const double tied_previous[] = {0.5, 0.5};
+            double tied_policy[2] = {0.0};
+            CHECK(pe_regret_predictive_discounted_plus_vector(
+                      tied_regrets, zero_prediction, tied_previous, 2.3, 2u,
+                      tied_policy, 2u, 1u) == 0 &&
+                      fabs(tied_policy[0] - 0.5) < 1e-12 &&
+                      fabs(tied_policy[1] - 0.5) < 1e-12,
+                  "PDCFR+ must split a tied predictive regret projection");
+        }
+        CHECK(pe_pdcfr_discount_factor(2.3, 2u, &factor) == 0,
+              "PDCFR+ policy discount could not be recomputed");
         CHECK(pe_regret_predictive_discounted_plus_vector(
                   pdcfr_regrets, pdcfr_prediction, pdcfr_previous,
                   2.3, 2u, pdcfr_policy, 2u, 1u) == 0 &&

@@ -565,7 +565,7 @@ static int write_report(const char *path, const options_t *options,
         last_solve_seconds = history->items[index].solve_seconds;
     }
     fprintf(file,
-            "{\"schema\":\"pe-plo4-lane-a/v5\",\"game\":\"plo4\","
+            "{\"schema\":\"pe-plo4-lane-a/v6\",\"game\":\"plo4\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -587,6 +587,9 @@ static int write_report(const char *path, const options_t *options,
             "\"br_mode\":\"%s\",\"guarantee\":\"%s\","
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
+            "\"bytes_per_infoset\":%.17g,"
+            "\"full_vector_update_passes\":%llu,"
+            "\"full_vector_update_passes_available\":%s,"
             "\"storage_memory\":{\"metadata_bytes\":%llu,"
             "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
             "\"f32\":%llu,\"f64\":%llu},"
@@ -630,6 +633,9 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->measurement_iteration,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
+            metrics->storage_memory.bytes_per_infoset,
+            (unsigned long long)metrics->full_vector_update_passes,
+            metrics->full_vector_update_passes_available ? "true" : "false",
             (unsigned long long)metrics->storage_memory.metadata_bytes,
             (unsigned long long)metrics->storage_memory.adaptive_fixed16_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f32_blocks,

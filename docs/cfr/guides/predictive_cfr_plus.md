@@ -80,7 +80,17 @@ X_t       = X_(t-1) * ((t-1) / t)^gamma + x_t
 ```
 
 The default exponents are `alpha=2.3` and `gamma=5`, matching the paper's
-PDCFR+ experiments. Both are configurable and shown in the execution plan.
+PDCFR+ experiments and the authors' reference implementation. Both are
+configurable and shown in the execution plan. The paper's convergence bound
+assumes a two-player zero-sum imperfect-information game, both players use
+weighted regret minimizers with the same average-strategy weights, and the
+ratio `tau_t / w_t` stays positive and non-increasing. The paper reports
+`alpha=2.3, gamma=5` as empirically selected parameters, while explicitly
+noting that this practical setting need not satisfy the theorem's weighting
+condition. Therefore this preset and the PLO experiments do not claim that
+the bound certifies convergence for the default parameters. See the
+[IJCAI 2024 paper](https://www.ijcai.org/proceedings/2024/583) and the
+[authors' reference implementation](https://github.com/rpSebastian/PDCFRPlus).
 The solver uses alternating player updates as in the reported experiments.
 Previous instantaneous regret and policy are included in the memory estimate
 and checkpoint compatibility hash. PDCFR+ currently requires a two-player
@@ -92,9 +102,14 @@ The two-iteration production API fixture in
 regrets, predicted loss, policy and recursive average against a hand-computed
 two-action game. `tests/test_predictive_kuhn_oracle.c` independently compares
 the game-level Kuhn regret, prediction, policy and average trajectories at
-horizons 1–4. Leduc coverage and the remaining certified PLO4 benchmark
-acceptance criteria requested in issue #340 are still follow-up work; the
-implementation makes no broader PLO performance claim.
+horizons 1–4. `tests/game_theory/test_leduc_openspiel.c` also compares a
+separate scalar PDCFR+ trajectory against the production solver through
+iteration four, including discounted regret, prediction, previous policy and
+the discounted average. PLO4 river comparisons against CFR+, fixed DCFR,
+HS-DCFR, PCFR+ and HS-PCFR+, plus the 512-combo turn extension, are published
+in `docs/cfr/research/predictive_cfr_5spot.md` and the linked JSON artifacts.
+These are bounded sampled-game results and make no broader PLO performance
+claim.
 
 ## WOP-CFR
 

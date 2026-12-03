@@ -2161,7 +2161,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31971800001338124,
         "solve_seconds": 0.2906700004823506
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -2365,7 +2367,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3228120000567287,
         "solve_seconds": 0.29434799938462675
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -2569,7 +2573,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31657600007019937,
         "solve_seconds": 0.28669000021182
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -2773,7 +2779,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31181500013917685,
         "solve_seconds": 0.2836040002293885
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -2982,7 +2990,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33532000007107854,
         "solve_seconds": 0.30678900028578937
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -3191,7 +3201,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2939319999422878,
         "solve_seconds": 0.26523700007237494
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -3400,7 +3412,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29226500005461276,
         "solve_seconds": 0.2643199998419732
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -3609,7 +3623,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2873189998790622,
         "solve_seconds": 0.2592860001605004
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -3818,7 +3834,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3123759999871254,
         "solve_seconds": 0.2844320002477616
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -4027,7 +4045,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2954369999933988,
         "solve_seconds": 0.26683499990031123
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -4236,7 +4256,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31200999999418855,
         "solve_seconds": 0.283836999675259
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -4445,7 +4467,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2944139998871833,
         "solve_seconds": 0.2661529993638396
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -4654,7 +4678,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2917629999574274,
         "solve_seconds": 0.2631419999524951
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -4863,7 +4889,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29360199999064207,
         "solve_seconds": 0.2654229998588562
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -5072,7 +5100,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31512199994176626,
         "solve_seconds": 0.28709699981845915
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -5281,7 +5311,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30277499998919666,
         "solve_seconds": 0.275605000089854
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "pcfr+",
@@ -5485,7 +5517,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.495860000140965,
         "solve_seconds": 0.4676740001887083
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -5689,7 +5723,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.533599000191316,
         "solve_seconds": 0.5041859999764711
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -5893,7 +5929,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5413039999548346,
         "solve_seconds": 0.5134250002447516
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -6097,7 +6135,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.49901900021359324,
         "solve_seconds": 0.47140300017781556
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -6301,7 +6341,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30041899997740984,
         "solve_seconds": 0.27164699975401163
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -6505,7 +6547,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3322700001299381,
         "solve_seconds": 0.30306999990716577
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -6709,7 +6753,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30515000014565885,
         "solve_seconds": 0.2773970002308488
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -6913,7 +6959,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2900600000284612,
         "solve_seconds": 0.26262900000438094
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -7117,7 +7165,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29327100003138185,
         "solve_seconds": 0.2649059996474534
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -7321,7 +7371,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30786199984140694,
         "solve_seconds": 0.279146000277251
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -7525,7 +7577,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2877440000884235,
         "solve_seconds": 0.25975699932314456
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -7729,7 +7783,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2934699999168515,
         "solve_seconds": 0.2657739999704063
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -7933,7 +7989,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5335119999945164,
         "solve_seconds": 0.5046939996536821
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -8137,7 +8195,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5540610000025481,
         "solve_seconds": 0.5247310001868755
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -8341,7 +8401,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5047219998668879,
         "solve_seconds": 0.47626100038178265
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -8545,7 +8607,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5260270000435412,
         "solve_seconds": 0.4979109999258071
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "cfr+",
@@ -8749,7 +8813,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30182199995033443,
         "solve_seconds": 0.27357999980449677
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -8953,7 +9019,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.317972999997437,
         "solve_seconds": 0.28971699974499643
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -9157,7 +9225,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.297131999861449,
         "solve_seconds": 0.26736899954266846
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -9361,7 +9431,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30567699996754527,
         "solve_seconds": 0.27616999950259924
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -9570,7 +9642,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.309889999916777,
         "solve_seconds": 0.28111100010573864
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -9779,7 +9853,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32097999984398484,
         "solve_seconds": 0.2923789999913424
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -9988,7 +10064,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30374700017273426,
         "solve_seconds": 0.2736670004669577
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -10197,7 +10275,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32680499996058643,
         "solve_seconds": 0.2974700001068413
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -10406,7 +10486,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29041099990718067,
         "solve_seconds": 0.2612309993710369
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -10615,7 +10697,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.292591999983415,
         "solve_seconds": 0.2641020002774894
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -10824,7 +10908,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32562400004826486,
         "solve_seconds": 0.29647099995054305
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -11033,7 +11119,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30631500016897917,
         "solve_seconds": 0.27716799988411367
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -11242,7 +11330,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2946519998367876,
         "solve_seconds": 0.2661200005095452
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -11451,7 +11541,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33343200013041496,
         "solve_seconds": 0.3044299997854978
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -11660,7 +11752,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3011360000818968,
         "solve_seconds": 0.27144100051373243
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -11869,7 +11963,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3397399999666959,
         "solve_seconds": 0.3098200000822544
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "pcfr+",
@@ -12073,7 +12169,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6128379998262972,
         "solve_seconds": 0.581789999967441
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -12277,7 +12375,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.760374000063166,
         "solve_seconds": 0.7251470002811402
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -12481,7 +12581,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.564714000094682,
         "solve_seconds": 0.5305660001467913
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -12685,7 +12787,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5469889999367297,
         "solve_seconds": 0.5164420001674443
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -12889,7 +12993,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2912779999896884,
         "solve_seconds": 0.2625779998488724
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -13093,7 +13199,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3373480001464486,
         "solve_seconds": 0.3075050001498312
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -13297,7 +13405,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3190639999229461,
         "solve_seconds": 0.28921200009062886
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -13501,7 +13611,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3204210000112653,
         "solve_seconds": 0.29052899964153767
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -13705,7 +13817,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2924709999933839,
         "solve_seconds": 0.2638569998089224
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -13909,7 +14023,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31877700006589293,
         "solve_seconds": 0.28914299979805946
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -14113,7 +14229,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31528800004161894,
         "solve_seconds": 0.28542199986986816
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -14317,7 +14435,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30776500003412366,
         "solve_seconds": 0.2780369999818504
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -14521,7 +14641,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5101739999372512,
         "solve_seconds": 0.4816039998549968
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -14725,7 +14847,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5271769999526441,
         "solve_seconds": 0.4985050002578646
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -14929,7 +15053,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5391100000124425,
         "solve_seconds": 0.5087580003309995
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -15133,7 +15259,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6093339999206364,
         "solve_seconds": 0.536029999377206
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "cfr+",
@@ -15337,7 +15465,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.325601999880746,
         "solve_seconds": 0.2949520000256598
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -15541,7 +15671,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33921099989674985,
         "solve_seconds": 0.3073509994428605
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -15745,7 +15877,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3305870001204312,
         "solve_seconds": 0.29886600049212575
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -15949,7 +16083,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2888990000355989,
         "solve_seconds": 0.2601970003452152
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -16158,7 +16294,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29576599993743,
         "solve_seconds": 0.2660449999384582
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -16367,7 +16505,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.34912999998778105,
         "solve_seconds": 0.31467299978248775
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -16576,7 +16716,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.311879999935627,
         "solve_seconds": 0.28134700027294457
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -16785,7 +16927,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33242199989035726,
         "solve_seconds": 0.3022769996896386
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -16994,7 +17138,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3230400001630187,
         "solve_seconds": 0.2929330002516508
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -17203,7 +17349,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3118159999139607,
         "solve_seconds": 0.2801419999450445
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -17412,7 +17560,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30935200001113117,
         "solve_seconds": 0.28001299989409745
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -17621,7 +17771,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30993800004944205,
         "solve_seconds": 0.2801750001963228
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -17830,7 +17982,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33590100007131696,
         "solve_seconds": 0.3051030000206083
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -18039,7 +18193,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32677899999544024,
         "solve_seconds": 0.2946080002002418
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -18248,7 +18404,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3060689999256283,
         "solve_seconds": 0.2762950004544109
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -18457,7 +18615,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29580199997872114,
         "solve_seconds": 0.26670000003650784
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "pcfr+",
@@ -18661,7 +18821,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5562479998916388,
         "solve_seconds": 0.5249570005107671
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -18865,7 +19027,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6432070001028478,
         "solve_seconds": 0.6095790008548647
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -19069,7 +19233,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5950410000514239,
         "solve_seconds": 0.5645260002929717
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -19273,7 +19439,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5624550001230091,
         "solve_seconds": 0.5328640004154295
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -19477,7 +19645,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.34453000011853874,
         "solve_seconds": 0.31074199988506734
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -19681,7 +19851,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.37974900007247925,
         "solve_seconds": 0.33960799989290535
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -19885,7 +20057,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3046669999603182,
         "solve_seconds": 0.2746810005046427
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -20089,7 +20263,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2970579999964684,
         "solve_seconds": 0.26816099998541176
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -20293,7 +20469,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32142699998803437,
         "solve_seconds": 0.29107400053180754
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -20497,7 +20675,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3268630001693964,
         "solve_seconds": 0.2944880002178252
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -20701,7 +20881,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3064439999870956,
         "solve_seconds": 0.276540000224486
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -20905,7 +21087,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3322219999972731,
         "solve_seconds": 0.3020979999564588
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -21109,7 +21293,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.8793790000490844,
         "solve_seconds": 0.8405230001080781
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -21313,7 +21499,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5735080000013113,
         "solve_seconds": 0.5408579998183995
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -21517,7 +21705,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6382800000719726,
         "solve_seconds": 0.60129199991934
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -21721,7 +21911,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.586769999936223,
         "solve_seconds": 0.5570040000602603
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "cfr+",
@@ -21925,7 +22117,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3081519999541342,
         "solve_seconds": 0.27791100018657744
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -22129,7 +22323,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3476549999322742,
         "solve_seconds": 0.31752400007098913
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -22333,7 +22529,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3217480001039803,
         "solve_seconds": 0.2886370001360774
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -22537,7 +22735,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.4076880000066012,
         "solve_seconds": 0.3618880002759397
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -22746,7 +22946,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32921700016595423,
         "solve_seconds": 0.29856399982236326
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -22955,7 +23157,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.4934249999932945,
         "solve_seconds": 0.4239449999295175
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -23164,7 +23368,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3942239999305457,
         "solve_seconds": 0.3616100000217557
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -23373,7 +23579,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2999259999487549,
         "solve_seconds": 0.2700429998803884
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -23582,7 +23790,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.34130099997855723,
         "solve_seconds": 0.3117619997356087
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -23791,7 +24001,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3603519999887794,
         "solve_seconds": 0.33187200082466006
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -24000,7 +24212,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31860500015318394,
         "solve_seconds": 0.2897010000888258
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -24209,7 +24423,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29673700011335313,
         "solve_seconds": 0.2676549998577684
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -24418,7 +24634,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3756309999153018,
         "solve_seconds": 0.3370009995996952
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -24627,7 +24845,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.308930000057444,
         "solve_seconds": 0.280258999671787
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -24836,7 +25056,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3228150000795722,
         "solve_seconds": 0.2903080005198717
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -25045,7 +25267,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31361999991349876,
         "solve_seconds": 0.2847990000154823
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "pcfr+",
@@ -25249,7 +25473,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5026610000059009,
         "solve_seconds": 0.47359499940648675
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -25453,7 +25679,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5207579999696463,
         "solve_seconds": 0.4915430003311485
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -25657,7 +25885,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5834600001107901,
         "solve_seconds": 0.5541199999861419
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -25861,7 +26091,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6647139999549836,
         "solve_seconds": 0.6287389993667603
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -26065,7 +26297,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32339699985459447,
         "solve_seconds": 0.2922320000361651
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -26269,7 +26503,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.34114699997007847,
         "solve_seconds": 0.3094180002808571
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -26473,7 +26709,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3317990000359714,
         "solve_seconds": 0.30244699981994927
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -26677,7 +26915,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33577900007367134,
         "solve_seconds": 0.3022509999573231
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -26881,7 +27121,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3950310000218451,
         "solve_seconds": 0.3586960001848638
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -27085,7 +27327,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3737059999257326,
         "solve_seconds": 0.3435209996532649
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -27289,7 +27533,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3662489999551326,
         "solve_seconds": 0.3298689997754991
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -27493,7 +27739,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3356459999922663,
         "solve_seconds": 0.30547200003638864
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -27697,7 +27945,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5713219998870045,
         "solve_seconds": 0.5380810000933707
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -27901,7 +28151,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5763759999535978,
         "solve_seconds": 0.545943999895826
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -28105,7 +28357,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5144680000375956,
         "solve_seconds": 0.48537099990062416
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -28309,7 +28563,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5513340001925826,
         "solve_seconds": 0.5220050001516938
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "cfr+",
@@ -28513,7 +28769,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3070170001592487,
         "solve_seconds": 0.2770670005120337
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -28717,7 +28975,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30027100001461804,
         "solve_seconds": 0.2707660000305623
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -28921,7 +29181,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31909800018183887,
         "solve_seconds": 0.28919000015594065
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "cfr+",
@@ -29125,7 +29387,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33273599995300174,
         "solve_seconds": 0.30186999938450754
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -29334,7 +29598,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32828200003132224,
         "solve_seconds": 0.2985020005144179
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -29543,7 +29809,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.30431500007398427,
         "solve_seconds": 0.27469800040125847
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -29752,7 +30020,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.2950489998329431,
         "solve_seconds": 0.2651410000398755
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -29961,7 +30231,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5386469999793917,
         "solve_seconds": 0.4932219993788749
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -30170,7 +30442,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32992200017906725,
         "solve_seconds": 0.29883199953474104
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -30379,7 +30653,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31777999992482364,
         "solve_seconds": 0.28829999966546893
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -30588,7 +30864,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32325199991464615,
         "solve_seconds": 0.2929440001025796
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -30797,7 +31075,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3132289999630302,
         "solve_seconds": 0.2819810004439205
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -31006,7 +31286,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.29845499992370605,
         "solve_seconds": 0.2691860001068562
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -31215,7 +31497,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3551189999561757,
         "solve_seconds": 0.3254149998538196
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -31424,7 +31708,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.298374000005424,
         "solve_seconds": 0.2684210001025349
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "dcfr",
@@ -31633,7 +31919,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3146079999860376,
         "solve_seconds": 0.2838130001910031
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 2316.0
     },
     {
       "algorithm": "pcfr+",
@@ -31837,7 +32125,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5483619999140501,
         "solve_seconds": 0.5184919994790107
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -32041,7 +32331,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.833123000105843,
         "solve_seconds": 0.6816160003654659
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -32245,7 +32537,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.6524400000926107,
         "solve_seconds": 0.6194189998786896
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pcfr+",
@@ -32449,7 +32743,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5985249998047948,
         "solve_seconds": 0.5658550004009157
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -32653,7 +32949,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3058960000053048,
         "solve_seconds": 0.2756850002333522
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -32857,7 +33155,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3384630000218749,
         "solve_seconds": 0.3080229992046952
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -33061,7 +33361,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.31211200007237494,
         "solve_seconds": 0.28149899933487177
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -33265,7 +33567,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3212670001666993,
         "solve_seconds": 0.29032100015319884
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -33469,7 +33773,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.33258399995975196,
         "solve_seconds": 0.3012580000795424
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -33673,7 +33979,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.309584999922663,
         "solve_seconds": 0.27966700005345047
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -33877,7 +34185,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.32285499991849065,
         "solve_seconds": 0.29256299999542534
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -34081,7 +34391,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.3630129999946803,
         "solve_seconds": 0.33105000061914325
-      }
+      },
+      "full_vector_update_passes": 1000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -34285,7 +34597,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5360479999799281,
         "solve_seconds": 0.5062540003564209
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -34489,7 +34803,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5966920000500977,
         "solve_seconds": 0.5664959999267012
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -34693,7 +35009,9 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5628309999592602,
         "solve_seconds": 0.5324929996859282
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     },
     {
       "algorithm": "pdcfr+",
@@ -34897,10 +35215,12 @@
         "checkpoints": 10,
         "elapsed_seconds": 0.5942639999557287,
         "solve_seconds": 0.5631450002547354
-      }
+      },
+      "full_vector_update_passes": 2000,
+      "bytes_per_infoset": 4372.0
     }
   ],
-  "schema": "pe-plo4-time-to-target/v8",
+  "schema": "pe-plo4-time-to-target/v13",
   "spots": [
     {
       "bet_size": 63.0,
@@ -34980,7 +35300,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr": {
         "algorithm": "dcfr",
@@ -35021,7 +35351,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs15": {
         "algorithm": "dcfr",
@@ -35062,7 +35402,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs30": {
         "algorithm": "dcfr",
@@ -35103,7 +35453,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "hs_pcfr_plus_15": {
         "algorithm": "hs-pcfr+-15",
@@ -35140,7 +35500,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "hs_pcfr_plus_30": {
         "algorithm": "hs-pcfr+-30",
@@ -35177,7 +35547,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pcfr_plus": {
         "algorithm": "pcfr+",
@@ -35214,7 +35594,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pdcfr_plus": {
         "algorithm": "pdcfr+",
@@ -35251,7 +35641,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       }
     },
     "a7_dry": {
@@ -35290,7 +35690,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr": {
         "algorithm": "dcfr",
@@ -35331,7 +35741,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs15": {
         "algorithm": "dcfr",
@@ -35372,7 +35792,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs30": {
         "algorithm": "dcfr",
@@ -35413,7 +35843,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "hs_pcfr_plus_15": {
         "algorithm": "hs-pcfr+-15",
@@ -35450,7 +35890,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "hs_pcfr_plus_30": {
         "algorithm": "hs-pcfr+-30",
@@ -35487,7 +35937,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pcfr_plus": {
         "algorithm": "pcfr+",
@@ -35524,7 +35984,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pdcfr_plus": {
         "algorithm": "pdcfr+",
@@ -35561,7 +36031,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       }
     },
     "k9_certified": {
@@ -35600,7 +36080,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr": {
         "algorithm": "dcfr",
@@ -35641,7 +36131,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs15": {
         "algorithm": "dcfr",
@@ -35682,7 +36182,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs30": {
         "algorithm": "dcfr",
@@ -35723,7 +36233,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "hs_pcfr_plus_15": {
         "algorithm": "hs-pcfr+-15",
@@ -35760,7 +36280,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "hs_pcfr_plus_30": {
         "algorithm": "hs-pcfr+-30",
@@ -35797,7 +36327,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pcfr_plus": {
         "algorithm": "pcfr+",
@@ -35834,7 +36374,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pdcfr_plus": {
         "algorithm": "pdcfr+",
@@ -35871,7 +36421,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       }
     },
     "qj_wet": {
@@ -35910,7 +36470,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr": {
         "algorithm": "dcfr",
@@ -35951,7 +36521,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs15": {
         "algorithm": "dcfr",
@@ -35992,7 +36572,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs30": {
         "algorithm": "dcfr",
@@ -36033,7 +36623,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "hs_pcfr_plus_15": {
         "algorithm": "hs-pcfr+-15",
@@ -36070,7 +36670,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "hs_pcfr_plus_30": {
         "algorithm": "hs-pcfr+-30",
@@ -36107,7 +36717,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pcfr_plus": {
         "algorithm": "pcfr+",
@@ -36144,7 +36764,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pdcfr_plus": {
         "algorithm": "pdcfr+",
@@ -36181,7 +36811,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       }
     },
     "t9_coordinated": {
@@ -36220,7 +36860,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr": {
         "algorithm": "dcfr",
@@ -36261,7 +36911,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs15": {
         "algorithm": "dcfr",
@@ -36302,7 +36962,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "dcfr_hs30": {
         "algorithm": "dcfr",
@@ -36343,7 +37013,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 2316.0,
+          "min": 2316.0,
+          "max": 2316.0
+        }
       },
       "hs_pcfr_plus_15": {
         "algorithm": "hs-pcfr+-15",
@@ -36380,7 +37060,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "hs_pcfr_plus_30": {
         "algorithm": "hs-pcfr+-30",
@@ -36417,7 +37107,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 1000.0,
+          "min": 1000,
+          "max": 1000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pcfr_plus": {
         "algorithm": "pcfr+",
@@ -36454,7 +37154,17 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
       },
       "pdcfr_plus": {
         "algorithm": "pdcfr+",
@@ -36491,7 +37201,2002 @@
         },
         "stopping_reasons": [
           "iteration_budget"
-        ]
+        ],
+        "full_vector_update_passes": {
+          "median": 2000.0,
+          "min": 2000,
+          "max": 2000
+        },
+        "bytes_per_infoset": {
+          "median": 4372.0,
+          "min": 4372.0,
+          "max": 4372.0
+        }
+      }
+    }
+  },
+  "derived_metrics_note": "Historical solver reports were enriched without rerunning solves: pass counts are exact from stored completed iterations and the recorded deterministic preset schedule; bytes per infoset is storage_bytes divided by the recorded infosets.",
+  "equal_time_quality": {
+    "baseline_method": "cfr_plus",
+    "quality": "exact exploitability in mbb/game at matched elapsed wall time",
+    "budget_rule": "For each spot and seed, use the minimum final reported elapsed time across selected methods; choose each method's last exact-BR checkpoint at or before that budget. This charges solve and BR time and does not interpolate checkpoints.",
+    "confidence_level": 0.95,
+    "interval": "two-sided Student-t interval over same-seed differences",
+    "spots": {
+      "k9_certified": {
+        "status": "reported",
+        "matched_seed_count": 4,
+        "common_time_budget_seconds": {
+          "median": 0.28975350002292544,
+          "min": 0.2873189998790622,
+          "max": 0.29360199999064207
+        },
+        "methods": {
+          "cfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 2.8185647434225167,
+            "median_checkpoint_elapsed_seconds": 0.28596349991858006,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 0.0,
+              "median": 0.0,
+              "ci95_lower": 0.0,
+              "ci95_upper": 0.0,
+              "per_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.28809099993668497,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 3.1763667199746646
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.2912779999896884,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 3.067029720906871
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.28383599990047514,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.470725714851954
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.2833160001318902,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.570099765938163
+              }
+            ]
+          },
+          "dcfr": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 35.765251626538664,
+            "median_checkpoint_elapsed_seconds": 0.26765499997418374,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 33.21404735007815,
+              "median": 32.99637390865925,
+              "ci95_lower": 24.941563247761792,
+              "ci95_upper": 41.4865314523945,
+              "per_seed": [
+                39.38639496603043,
+                30.760289644231275,
+                35.23245817308723,
+                27.477046616963666
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.2701129999477416,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 42.562761686005096
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.26519700000062585,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 33.827319365138145
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.2640400000382215,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 37.70318388793918
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.2873189998790622,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 30.04714638290183
+              }
+            ]
+          },
+          "dcfr_hs15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 29.01423917337016,
+            "median_checkpoint_elapsed_seconds": 0.27400700002908707,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 26.235948981307576,
+              "median": 26.245361455490748,
+              "ci95_lower": 23.061629500043633,
+              "ci95_upper": 29.41026846257152,
+              "per_seed": [
+                28.005574329616657,
+                24.57027419777562,
+                27.920448713205875,
+                24.447498684632155
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.2823940000962466,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 31.181941049591323
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.2666929999832064,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 27.63730391868249
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.28132100007496774,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 30.39117442805783
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.26620099996216595,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 27.01759845057032
+              }
+            ]
+          },
+          "dcfr_hs30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 19.819359304019606,
+            "median_checkpoint_elapsed_seconds": 0.28796799993142486,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 17.08394536923101,
+              "median": 16.946126061063197,
+              "ci95_lower": 14.45056832252731,
+              "ci95_upper": 19.71732241593471,
+              "per_seed": [
+                17.332714493917855,
+                15.241373914337654,
+                19.20215544045999,
+                16.559537628208535
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.2917629999574274,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 20.509081213892518
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.29360199999064207,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 18.308403635244524
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.28417299990542233,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 21.672881155311945
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.27259399998001754,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 19.129637394146698
+              }
+            ]
+          },
+          "pcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.0930932109379197,
+            "median_checkpoint_elapsed_seconds": 0.2615450001321733,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.668829856569349,
+              "median": -1.675784506941493,
+              "ci95_lower": -2.546396828450715,
+              "ci95_upper": -0.7912628846879831,
+              "per_seed": [
+                -2.283823326572799,
+                -1.9393141363969817,
+                -1.412254877486004,
+                -1.0399270858216114
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.25077600008808076,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.8925433934018656
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.26970600010827184,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.1277155845098892
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.2742060001473874,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.05847083736595
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.25338400015607476,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.5301726801165516
+              }
+            ]
+          },
+          "hs_pcfr_plus_15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.9271122667734571,
+            "median_checkpoint_elapsed_seconds": 0.26788149995263666,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.8418785205081072,
+              "median": -1.776416903405217,
+              "ci95_lower": -2.3324705540877777,
+              "ci95_upper": -1.351286486928437,
+              "per_seed": [
+                -1.9526374244534446,
+                -2.2282757103357813,
+                -1.6001963823569896,
+                -1.586404564886213
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.2712909998372197,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.22372929552122
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.2644720000680536,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 0.8387540105710893
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.27380200009793043,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.8705293324949643
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.26139899995177984,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.98369520105195
+              }
+            ]
+          },
+          "hs_pcfr_plus_30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.1891051354217823,
+            "median_checkpoint_elapsed_seconds": 0.2713195000542328,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.4944417532463545,
+              "median": -1.3313076049732762,
+              "ci95_lower": -2.4843582243981013,
+              "ci95_upper": -0.5045252820946077,
+              "per_seed": [
+                -0.9621362334824624,
+                -2.3530155695564035,
+                -1.5406710513711503,
+                -1.1219441585754022
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.26448000012896955,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.214230486492202
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.27776900003664196,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.7140141513504673
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.2877440000884235,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 0.9300546634808036
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.2648700000718236,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.4481556073627608
+              }
+            ]
+          },
+          "pdcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.0899842706044867,
+            "median_checkpoint_elapsed_seconds": 0.26443250000011176,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.7157193513773172,
+              "median": -1.72858047281803,
+              "ci95_lower": -2.325728585708141,
+              "ci95_upper": -1.1057101170464936,
+              "per_seed": [
+                -2.100576865120405,
+                -1.9775719377983112,
+                -1.305139594752804,
+                -1.4795890078377492
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.2917629999574274,
+                "checkpoint_elapsed_seconds": 0.2681559999473393,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.07578985485426
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.29360199999064207,
+                "checkpoint_elapsed_seconds": 0.28171500004827976,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.0894577831085597
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2877440000884235,
+                "checkpoint_elapsed_seconds": 0.2539289998821914,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.16558612009915
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2873189998790622,
+                "checkpoint_elapsed_seconds": 0.2607090000528842,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.0905107581004139
+              }
+            ]
+          }
+        }
+      },
+      "a7_dry": {
+        "status": "reported",
+        "matched_seed_count": 4,
+        "common_time_budget_seconds": {
+          "median": 0.294861999922432,
+          "min": 0.29041099990718067,
+          "max": 0.30567699996754527
+        },
+        "methods": {
+          "cfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 2.0056260904713756,
+            "median_checkpoint_elapsed_seconds": 0.2919904999434948,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 0.0,
+              "median": 0.0,
+              "ci95_lower": 0.0,
+              "ci95_upper": 0.0,
+              "per_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.27362099988386035,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.2955061275195996
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.2868490000255406,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.9488843244471874
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.297131999861449,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 1.7126432660154172
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.30567699996754527,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 2.298608914927334
+              }
+            ]
+          },
+          "dcfr": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 29.551328152622773,
+            "median_checkpoint_elapsed_seconds": 0.2842814999166876,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 27.143251181107704,
+              "median": 27.220564357391474,
+              "ci95_lower": 21.96801706582949,
+              "ci95_upper": 32.318485296385916,
+              "per_seed": [
+                23.087273126322025,
+                27.048771761750633,
+                27.392356953032312,
+                31.04460288332585
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.27920199977234006,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 24.382779253841623
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.28936100006103516,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 29.99765608619782
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.27419300004839897,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 29.105000219047728
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.2944279999937862,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 33.343211798253186
+              }
+            ]
+          },
+          "dcfr_hs15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 21.15100157974196,
+            "median_checkpoint_elapsed_seconds": 0.29150149994529784,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 19.14331364349214,
+              "median": 18.82023778451066,
+              "ci95_lower": 10.998104959680775,
+              "ci95_upper": 27.288522327303504,
+              "per_seed": [
+                13.231386073050867,
+                18.339915757288804,
+                19.300559811732512,
+                25.70139293189637
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.29041099990718067,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 14.526892200570467
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.292591999983415,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 21.288800081735992
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.29387000016868114,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 21.013203077747928
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.2753350001294166,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 28.000001846823704
+              }
+            ]
+          },
+          "dcfr_hs30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 17.237215262113267,
+            "median_checkpoint_elapsed_seconds": 0.26911000011023134,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 14.332989884899533,
+              "median": 14.906451466881965,
+              "ci95_lower": 7.856433565889658,
+              "ci95_upper": 20.809546203909406,
+              "per_seed": [
+                9.204629000927786,
+                16.76430805967236,
+                13.04859487409157,
+                18.314427604906413
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.2653229997958988,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 10.500135128447386
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.2661830000579357,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 19.713192384119548
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.27203700016252697,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 14.761238140106988
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.3030409999191761,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 20.61303651983375
+              }
+            ]
+          },
+          "pcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.1465171132267393,
+            "median_checkpoint_elapsed_seconds": 0.2812534999102354,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.0293981897844793,
+              "median": -1.1061954256327062,
+              "ci95_lower": -1.6650016827348941,
+              "ci95_upper": -0.3937946968340643,
+              "per_seed": [
+                -0.9852741011828974,
+                -1.4141007034657467,
+                -0.49110120440675775,
+                -1.227116750082515
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.280938999960199,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.31023202633670216
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.2447979999706149,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 1.5347836209814407
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.2900600000284612,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.2215420616086594
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.2815679998602718,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.071492164844819
+              }
+            ]
+          },
+          "hs_pcfr_plus_15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.7525212050325557,
+            "median_checkpoint_elapsed_seconds": 0.27646149997599423,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.2700457127944234,
+              "median": -1.0224382741199185,
+              "ci95_lower": -2.1642318675009014,
+              "ci95_upper": -0.37585955808794536,
+              "per_seed": [
+                -0.9981632825578605,
+                -2.109771914715517,
+                -1.0467132656819764,
+                -0.9255343882223399
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.2626579999923706,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.29734284496173913
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.26479899999685585,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 0.8391124097316707
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.2888529999181628,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.6659300003334407
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.2881239999551326,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.3730745267049942
+              }
+            ]
+          },
+          "hs_pcfr_plus_30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.054494158465648,
+            "median_checkpoint_elapsed_seconds": 0.28043150005396456,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -0.9519670532971964,
+              "median": -0.9020452920630144,
+              "ci95_lower": -1.8361183500424025,
+              "ci95_upper": -0.06781575655199046,
+              "per_seed": [
+                -0.9298145732399072,
+                -1.6782632626451868,
+                -0.8742760108861217,
+                -0.32551436641757014
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.2636760000605136,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.36569155427969235
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.2880420000292361,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.2706210618020006
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.28346600010991096,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.8383672551292954
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.27739699999801815,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.973094548509764
+              }
+            ]
+          },
+          "pdcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.0204534297782872,
+            "median_checkpoint_elapsed_seconds": 0.26396399992518127,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.0570187925356878,
+              "median": -0.8037272196183605,
+              "ci95_lower": -2.277262629999324,
+              "ci95_upper": 0.16322504492794843,
+              "per_seed": [
+                -0.8912490074336736,
+                -2.1742451486683563,
+                -0.4463755822376738,
+                -0.7162054318030473
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29041099990718067,
+                "checkpoint_elapsed_seconds": 0.26005799998529255,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.4042571200859259
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.292591999983415,
+                "checkpoint_elapsed_seconds": 0.26001999992877245,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.7746391757788311
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.297131999861449,
+                "checkpoint_elapsed_seconds": 0.27263999986462295,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.2662676837777433
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.30567699996754527,
+                "checkpoint_elapsed_seconds": 0.26786999986507,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.5824034831242868
+              }
+            ]
+          }
+        }
+      },
+      "qj_wet": {
+        "status": "reported",
+        "matched_seed_count": 4,
+        "common_time_budget_seconds": {
+          "median": 0.3002164999488741,
+          "min": 0.2888990000355989,
+          "max": 0.3118159999139607
+        },
+        "methods": {
+          "cfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 3.5317238251645877,
+            "median_checkpoint_elapsed_seconds": 0.29546049993950874,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 0.0,
+              "median": 0.0,
+              "ci95_lower": 0.0,
+              "ci95_upper": 0.0,
+              "per_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.29282199987210333,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.9876153499623928
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.30601599998772144,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 4.075832300366782
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.29809900000691414,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 4.8051024928106125
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2888990000355989,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 2.604491893237123
+              }
+            ]
+          },
+          "dcfr": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 46.14336849093421,
+            "median_checkpoint_elapsed_seconds": 0.28720200003590435,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 39.51492553880207,
+              "median": 41.702901094345506,
+              "ci95_lower": 28.697398791517042,
+              "ci95_upper": 50.33245228608709,
+              "per_seed": [
+                29.603208950117864,
+                41.366708373452084,
+                42.039093815238935,
+                45.050691016399384
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.29576599993743,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 32.59082430008026
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.2923479999881238,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 45.44254067381887
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.2820560000836849,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 46.84419630804955
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2659640000201762,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 47.65518290963651
+              }
+            ]
+          },
+          "dcfr_hs15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 32.23068465440174,
+            "median_checkpoint_elapsed_seconds": 0.28529549995437264,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 29.0484188891657,
+              "median": 28.890522557599784,
+              "ci95_lower": 22.074588879989797,
+              "ci95_upper": 36.0222488983416,
+              "per_seed": [
+                24.210999371440007,
+                26.936825294956748,
+                34.201631070023225,
+                30.84421982024282
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.2908530000131577,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 27.1986147214024
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.3118159999139607,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 31.01265759532353
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.27973799989558756,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 39.00673356283384
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2772999999579042,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 33.448711713479945
+              }
+            ]
+          },
+          "dcfr_hs30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 25.046551619601956,
+            "median_checkpoint_elapsed_seconds": 0.27357749990187585,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 21.57148017361645,
+              "median": 21.706389522800006,
+              "ci95_lower": 18.367293400174546,
+              "ci95_upper": 24.775666947058355,
+              "per_seed": [
+                18.99481512872366,
+                21.414172464091763,
+                23.878326520142135,
+                21.99860658150825
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.2714329999871552,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 21.98243047868605
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.29531800001859665,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 25.490004764458547
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.2757219998165965,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 28.683429012952747
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.26711799995973706,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 24.60309847474537
+              }
+            ]
+          },
+          "pcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 2.065769320138518,
+            "median_checkpoint_elapsed_seconds": 0.2767994999885559,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.7584800641230527,
+              "median": -1.7226637399765836,
+              "ci95_lower": -2.9201683233039972,
+              "ci95_upper": -0.5967918049421084,
+              "per_seed": [
+                -0.9423079135922308,
+                -1.989601096459908,
+                -2.646284862946813,
+                -1.4557263834932592
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.25118299992755055,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 2.045307436370162
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.2775739999487996,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 2.086231203906874
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.2941419999115169,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 2.1588176298637993
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2760250000283122,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.1487655097438636
+              }
+            ]
+          },
+          "hs_pcfr_plus_15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.4507122072476375,
+            "median_checkpoint_elapsed_seconds": 0.2852460000431165,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -2.078889453399563,
+              "median": -1.7121321926602613,
+              "ci95_lower": -3.3766720958394787,
+              "ci95_upper": -0.7811068109596475,
+              "per_seed": [
+                -1.5941509090394643,
+                -1.6489743259942466,
+                -3.2971425192382657,
+                -1.775290059326276
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.28182899998500943,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.3934644409229284
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.2886630001012236,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 2.4268579743725356
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.3046669999603182,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 1.5079599735723466
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2679719999432564,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.8292018339108469
+              }
+            ]
+          },
+          "hs_pcfr_plus_30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 2.132096942500758,
+            "median_checkpoint_elapsed_seconds": 0.282882499974221,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.485199982693115,
+              "median": -1.3976997148631205,
+              "ci95_lower": -2.4250031509057375,
+              "ci95_upper": -0.5453968144804926,
+              "per_seed": [
+                -1.6621668315474383,
+                -1.133232598178803,
+                -2.2346169319360007,
+                -0.9107835691102186
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.2894629999063909,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.3254485184149545
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.2948840002063662,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.9425997021879793
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.2763020000420511,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.5704855608746118
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.27127799997106194,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.6937083241269042
+              }
+            ]
+          },
+          "pdcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.6045357160517506,
+            "median_checkpoint_elapsed_seconds": 0.2543025000486523,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.7408717746064137,
+              "median": -1.5015212751970446,
+              "ci95_lower": -2.97900626697583,
+              "ci95_upper": -0.5027372822369978,
+              "per_seed": [
+                -1.2606013796266782,
+                -2.83801011656223,
+                -1.7424411707674112,
+                -1.122434431469336
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29576599993743,
+                "checkpoint_elapsed_seconds": 0.2554369999561459,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 1.7270139703357146
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.3118159999139607,
+                "checkpoint_elapsed_seconds": 0.29118499998003244,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.2378221838045522
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.3046669999603182,
+                "checkpoint_elapsed_seconds": 0.2531680001411587,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 3.0626613220432013
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.2888990000355989,
+                "checkpoint_elapsed_seconds": 0.2484569998923689,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 1.4820574617677869
+              }
+            ]
+          }
+        }
+      },
+      "77_paired": {
+        "status": "reported",
+        "matched_seed_count": 4,
+        "common_time_budget_seconds": {
+          "median": 0.3085410000057891,
+          "min": 0.29673700011335313,
+          "max": 0.31860500015318394
+        },
+        "methods": {
+          "cfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 2.9539757635288013,
+            "median_checkpoint_elapsed_seconds": 0.2900780000491068,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 0.0,
+              "median": 0.0,
+              "ci95_lower": 0.0,
+              "ci95_upper": 0.0,
+              "per_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.3081519999541342,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 1.8615778125851128
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.28213099995628,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 3.696907503296405
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.2887679999694228,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.2110440237611977
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.29138800012879074,
+                "iteration": 700,
+                "exploitability_mbb_per_game": 3.843642814111261
+              }
+            ]
+          },
+          "dcfr": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 33.63295063616951,
+            "median_checkpoint_elapsed_seconds": 0.28242649999447167,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 34.43312727904945,
+              "median": 31.59663971799636,
+              "ci95_lower": 21.196114073922836,
+              "ci95_upper": 47.670140484176066,
+              "per_seed": [
+                31.116055702084065,
+                46.624273584177814,
+                32.07722373390865,
+                27.914956096027282
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.29915600013919175,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 32.97763351466918
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.2555120000615716,
+                "iteration": 600,
+                "exploitability_mbb_per_game": 50.321181087474216
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.2958110000472516,
+                "iteration": 700,
+                "exploitability_mbb_per_game": 34.28826775766985
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.26904199994169176,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 31.758598910138545
+              }
+            ]
+          },
+          "dcfr_hs15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 26.67863194824588,
+            "median_checkpoint_elapsed_seconds": 0.2933675000676885,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 22.937521220890794,
+              "median": 23.260309820495927,
+              "ci95_lower": 13.162221257928147,
+              "ci95_upper": 32.71282118385344,
+              "per_seed": [
+                28.739554423197788,
+                27.608130794394253,
+                16.489910819373538,
+                18.912488846597597
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.2829699998255819,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 30.601132235782902
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.2899980000220239,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 31.305038297690658
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.31860500015318394,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 18.700954843134735
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.29673700011335313,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 22.75613166070886
+              }
+            ]
+          },
+          "dcfr_hs30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 18.223065951200002,
+            "median_checkpoint_elapsed_seconds": 0.29174649994820356,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 15.41923785335109,
+              "median": 14.45279079249617,
+              "ci95_lower": 9.726246970033467,
+              "ci95_upper": 21.112228736668712,
+              "per_seed": [
+                20.548346409389392,
+                14.552721723995877,
+                12.223023419022631,
+                14.352859860996462
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.29133199993520975,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 22.409924221974507
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.308930000057444,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 18.24962922729228
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.2921609999611974,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 14.434067442783828
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.2820830000564456,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 18.196502675107723
+              }
+            ]
+          },
+          "pcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.9165835178358571,
+            "median_checkpoint_elapsed_seconds": 0.2849325001006946,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.5385072571971612,
+              "median": -1.2074001113988944,
+              "ci95_lower": -2.8681613075303005,
+              "ci95_upper": -0.2088532068640221,
+              "per_seed": [
+                -0.9641321872238352,
+                -2.7750966187670207,
+                -1.2996878726188676,
+                -1.1151123501789213
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.29966500005684793,
+                "iteration": 600,
+                "exploitability_mbb_per_game": 0.8974456253612776
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.2718289999756962,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.9218108845293842
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.28903000010177493,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.91135615114233
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.28083500009961426,
+                "iteration": 300,
+                "exploitability_mbb_per_game": 2.7285304639323398
+              }
+            ]
+          },
+          "hs_pcfr_plus_15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.336954159425269,
+            "median_checkpoint_elapsed_seconds": 0.2931229999521747,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.5596629470240695,
+              "median": -1.6903892595109604,
+              "ci95_lower": -3.6060513233143494,
+              "ci95_upper": 0.4867254292662102,
+              "per_seed": [
+                -0.03889036667455259,
+                -2.8189829023998048,
+                -0.9726389992466851,
+                -2.4081395197752355
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.28748499997891486,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.8226874459105602
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.30758200003765523,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.8779246008966
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.2987609999254346,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.2384050245145126
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.2700200001709163,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.4355032943360253
+              }
+            ]
+          },
+          "hs_pcfr_plus_30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.8080955089264337,
+            "median_checkpoint_elapsed_seconds": 0.2916754998732358,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -0.6749833740787525,
+              "median": -1.2192479100097957,
+              "ci95_lower": -3.5563739239264502,
+              "ci95_upper": 2.206407175768945,
+              "per_seed": [
+                1.8054361896507285,
+                -2.066873865946147,
+                -0.4584961497405846,
+                -1.9799996702790068
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.28918599989265203,
+                "iteration": 700,
+                "exploitability_mbb_per_game": 3.6670140022358413
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.29437400004826486,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.6300336373502582
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.2941649998538196,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.752547874020613
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.27138100005686283,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.8636431438322543
+              }
+            ]
+          },
+          "pdcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.870565259330551,
+            "median_checkpoint_elapsed_seconds": 0.2831744998693466,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.879248511665539,
+              "median": -2.156778159605678,
+              "ci95_lower": -4.268829704431029,
+              "ci95_upper": 0.5103326810999509,
+              "per_seed": [
+                -0.00627996470419534,
+                -3.1971577627466043,
+                -1.3295842221253058,
+                -2.983972097086051
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.3081519999541342,
+                "checkpoint_elapsed_seconds": 0.27854699990712106,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.8552978478809175
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.308930000057444,
+                "checkpoint_elapsed_seconds": 0.2878019998315722,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.4997497405498005
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.31860500015318394,
+                "checkpoint_elapsed_seconds": 0.31163499993272126,
+                "iteration": 600,
+                "exploitability_mbb_per_game": 0.8814598016358918
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.29673700011335313,
+                "checkpoint_elapsed_seconds": 0.2676220000721514,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.8596707170252101
+              }
+            ]
+          }
+        }
+      },
+      "t9_coordinated": {
+        "status": "reported",
+        "matched_seed_count": 4,
+        "common_time_budget_seconds": {
+          "median": 0.29936299996916205,
+          "min": 0.2950489998329431,
+          "max": 0.3132289999630302
+        },
+        "methods": {
+          "cfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.9795987799100656,
+            "median_checkpoint_elapsed_seconds": 0.2937939999392256,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 0.0,
+              "median": 0.0,
+              "ci95_lower": 0.0,
+              "ci95_upper": 0.0,
+              "per_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.273788999998942,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 3.0798755707876677
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.30027100001461804,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 1.7787672751916446
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.2878550000023097,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.4078255382439528
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.29973299987614155,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 2.1804302846284864
+              }
+            ]
+          },
+          "dcfr": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 32.50637498723475,
+            "median_checkpoint_elapsed_seconds": 0.29392799991182983,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 38.868086447476344,
+              "median": 30.077053564245094,
+              "ci95_lower": 3.683822775963826,
+              "ci95_upper": 74.05235011898887,
+              "per_seed": [
+                30.850252180592054,
+                29.303854947898134,
+                23.608792142644816,
+                71.70944651877038
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.29686499992385507,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 33.93012775137972
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.274671999970451,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 31.08262222308978
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.2950489998329431,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 25.016617680888768
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.2928069999907166,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 73.88987680339886
+              }
+            ]
+          },
+          "dcfr_hs15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 21.078705824146567,
+            "median_checkpoint_elapsed_seconds": 0.2881599998800084,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 21.382736462091575,
+              "median": 19.41763041599396,
+              "ci95_lower": 13.588631375510056,
+              "ci95_upper": 29.176841548673096,
+              "per_seed": [
+                28.6185447135579,
+                20.121073785652516,
+                18.7141870463354,
+                18.07714030282049
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.2676040001679212,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 31.698420284345566
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.2862449998501688,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 21.89984106084416
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.290074999909848,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 20.122012584579352
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.3132289999630302,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 20.257570587448974
+              }
+            ]
+          },
+          "dcfr_hs30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 16.16525320850984,
+            "median_checkpoint_elapsed_seconds": 0.2852435000240803,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": 13.801249684159352,
+              "median": 14.110303074046229,
+              "ci95_lower": 10.976068307927681,
+              "ci95_upper": 16.62643106039102,
+              "per_seed": [
+                15.182477647218288,
+                15.333180356325382,
+                11.651212232219569,
+                13.03812850087417
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.29845499992370605,
+                "iteration": 1000,
+                "exploitability_mbb_per_game": 18.262353218005956
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.2866160001140088,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 17.111947631517026
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.26956199994310737,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 13.059037770463522
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.28387099993415177,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 15.218558785502655
+              }
+            ]
+          },
+          "pcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.980866515240707,
+            "median_checkpoint_elapsed_seconds": 0.28691150003578514,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.1105547398241924,
+              "median": -1.2238835131181944,
+              "ci95_lower": -2.1847953259161343,
+              "ci95_upper": -0.036314153732250665,
+              "per_seed": [
+                -1.7798641548831386,
+                -1.0102720047769411,
+                -0.21458777817724228,
+                -1.4374950214594477
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.27892299997620285,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.300011415904529
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.2885090000927448,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.7684952704147036
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.28531399997882545,
+                "iteration": 400,
+                "exploitability_mbb_per_game": 1.1932377600667106
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.30171899986453354,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.7429352631690386
+              }
+            ]
+          },
+          "hs_pcfr_plus_15": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.9971445771524601,
+            "median_checkpoint_elapsed_seconds": 0.2789280000142753,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -0.976344728531547,
+              "median": -1.1121698167715066,
+              "ci95_lower": -1.4905319164847748,
+              "ci95_upper": -0.46215754057831915,
+              "per_seed": [
+                -1.1863664663997042,
+                -1.1250457791589645,
+                -0.49467281418347064,
+                -1.0992938543840485
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.27610499993897974,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.8935091043879635
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.26965500018559396,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 0.6537214960326799
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.2817510000895709,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.9131527240604822
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.29039099998772144,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.081136430244438
+              }
+            ]
+          },
+          "hs_pcfr_plus_30": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 1.6163453885288397,
+            "median_checkpoint_elapsed_seconds": 0.2783969999291003,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -0.3220539434435293,
+              "median": -0.17778252290737984,
+              "ci95_lower": -1.2012720391850797,
+              "ci95_upper": 0.5571641522980211,
+              "per_seed": [
+                0.1432552535087388,
+                -1.0759059814680962,
+                0.03403330258829884,
+                -0.3895983484030585
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.2702790000475943,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 3.2231308242964065
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.2795990000013262,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 0.7028612937235484
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.2917339999694377,
+                "iteration": 900,
+                "exploitability_mbb_per_game": 1.4418588408322517
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.27719499985687435,
+                "iteration": 800,
+                "exploitability_mbb_per_game": 1.790831936225428
+              }
+            ]
+          },
+          "pdcfr_plus": {
+            "matched_seed_count": 4,
+            "median_exploitability_mbb_per_game": 0.8613323209826276,
+            "median_checkpoint_elapsed_seconds": 0.28390300006140023,
+            "paired_difference_vs_baseline_mbb_per_game": {
+              "seed_count": 4,
+              "mean": -1.046336737533895,
+              "median": -1.026508936836656,
+              "ci95_lower": -1.3993628193467917,
+              "ci95_upper": -0.6933106557209983,
+              "per_seed": [
+                -1.1316643999829727,
+                -0.9213534736903394,
+                -0.8171496322977319,
+                -1.3151794441645364
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 11,
+                "common_time_budget_seconds": 0.29845499992370605,
+                "checkpoint_elapsed_seconds": 0.2685690000653267,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 1.948211170804695
+              },
+              {
+                "seed": 23,
+                "common_time_budget_seconds": 0.30027100001461804,
+                "checkpoint_elapsed_seconds": 0.29466600017622113,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.8574138015013052
+              },
+              {
+                "seed": 37,
+                "common_time_budget_seconds": 0.2950489998329431,
+                "checkpoint_elapsed_seconds": 0.27965799998492,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.590675905946221
+              },
+              {
+                "seed": 47,
+                "common_time_budget_seconds": 0.3132289999630302,
+                "checkpoint_elapsed_seconds": 0.28814800013788044,
+                "iteration": 500,
+                "exploitability_mbb_per_game": 0.86525084046395
+              }
+            ]
+          }
+        }
       }
     }
   }

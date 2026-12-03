@@ -115,11 +115,48 @@ The predictive policies use about twice the solver-managed bytes of CFR+ at
 each size. Solve and certification costs grow substantially with range size;
 the benchmark reports those components separately so BR cost is not mistaken
 for solver throughput. Peak RSS is included in each artifact and remains
-machine-specific.
+machine-specific. The current scale artifacts also record the successful
+full-vector update pass count and storage bytes per infoset for every run.
+PCFR+ and PDCFR+ use two alternating player passes per iteration; CFR+ and
+HS-PCFR+ use one simultaneous pass. The count is read from the solver's
+execution loop, while bytes per infoset is taken from the storage memory
+report. The historical 1,024- and 2,000-combo and 64-combo campaign records
+were enriched without rerunning; each JSON names the exact derivation in
+`derived_metrics_note`. The new 512-combo turn extension records both fields
+directly from the solver report.
+
+## Equal-time quality at the 1,000-iteration cap
+
+For each spot and seed, the probe takes the shortest completed wall time among
+the compared methods, including solver and exact-BR work. It then uses each
+method's last exact-BR checkpoint at or before that shared budget; it does not
+interpolate between checkpoints. The table shows the median of the five
+per-spot median exploitabilities and the median paired-seed difference from
+CFR+ across all 20 spot/seed pairs. Negative differences favor the candidate.
+Per-spot values, selected iterations, and two-sided 95% Student-t intervals
+are recorded in the JSON artifact.
+
+| Method | Median exploitability (mbb/game) | Median paired difference vs CFR+ |
+|---|---:|---:|
+| CFR+ | 2.819 | 0.000 |
+| DCFR | 33.633 | 30.947 |
+| HS-DCFR15 | 26.679 | 24.509 |
+| HS-DCFR30 | 18.223 | 15.946 |
+| PCFR+ | 1.093 | -1.356 |
+| HS-PCFR+15 | 0.997 | -1.590 |
+| HS-PCFR+30 | 1.616 | -1.019 |
+| PDCFR+ | 1.020 | -1.310 |
+
+At this small 64-combo range and shared budget (median 0.30 seconds per
+spot/seed), the predictive methods retain lower median exploitability than
+CFR+; this is a bounded sampled-game comparison, not a general speedup claim.
 
 Artifacts: [`512 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_512_fixed.json),
 [`1,024 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_1024_fixed.json),
 and [`2,000 fixed horizon`](../../../benchmarks/baseline/pe_plo4_predictive_2000_fixed.json).
+The 512-combo river-and-turn extension is reported separately in
+[`512 river and turn`](../../../benchmarks/baseline/pe_plo4_predictive_512_all_fixed.json)
+so the river-only 512/1,024/2,000 scale comparison remains like-for-like.
 
 ## Reproduction
 
@@ -150,11 +187,14 @@ and [`plo4_predictive_5spot_time_to_target.json`](plo4_predictive_5spot_time_to_
 
 ## Scope and remaining acceptance work
 
-These runs provide five-spot equal-iteration and equal-quality time-to-target
-evidence. The result is deliberately bounded to the declared small sampled
-river trees. The test-only Kuhn oracle now compares PCFR+, HS-PCFR+(15/30),
-and PDCFR+ regret, prediction, policy and average trajectories at horizons
-1–4. This still does not complete #339/#340: Leduc and synthetic-infoset
-comparisons, broader benchmark acceptance, and interrupted/resumed checkpoint
-evidence remain required. The issue statuses should stay open until those
-criteria are met.
+These runs provide five-spot equal-iteration, equal-quality time-to-target,
+equal-time quality, wall-clock, exact-certification, memory, and full-vector
+pass-count evidence.
+The result is deliberately bounded to the declared sampled river trees; exact
+best response certifies each sampled game, not the full PLO4 range. Independent
+iteration-level trajectory comparisons cover Kuhn, Leduc, and a synthetic
+multi-combo infoset, and checkpoint tests compare resumed predictive solves
+with uninterrupted runs. These satisfy the CPU F64 predictive-policy and
+checkpoint evidence requested by #339. GPU integration remains a separate,
+capability-gated follow-up under #239/#335, and no new solver default is
+claimed by this research report.

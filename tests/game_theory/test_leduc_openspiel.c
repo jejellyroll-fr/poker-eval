@@ -407,6 +407,9 @@ typedef struct {
     double previous[PREDICTIVE_INFO_MAX][2];
     double policy[PREDICTIVE_INFO_MAX][2];
     double average[PREDICTIVE_INFO_MAX][2];
+    int pdcfr_plus;
+    double pdcfr_alpha;
+    double pdcfr_gamma;
 } leduc_predictive_oracle_t;
 
 static const uint64_t leduc_vector_root = 0u;
@@ -580,7 +583,18 @@ static int leduc_oracle_enumerate(leduc_predictive_oracle_t *oracle,
     return 0;
 }
 
-static void leduc_oracle_policy(leduc_predictive_oracle_t *oracle)
+static double leduc_oracle_pdcfr_discount(double alpha, unsigned iteration)
+{
+    double powered;
+
+    if (iteration == 0u)
+        return 0.0;
+    powered = pow((double)iteration, alpha);
+    return powered / (powered + 1.0);
+}
+
+static void leduc_oracle_policy(leduc_predictive_oracle_t *oracle,
+                                unsigned iteration, int update_player)
 {
     size_t info;
     for (info = 0u; info < oracle->count; ++info)
@@ -588,13 +602,21 @@ static void leduc_oracle_policy(leduc_predictive_oracle_t *oracle)
         double predicted_value = 0.0;
         double mass = 0.0;
         uint16_t action;
+        double discount = 1.0;
+        if (oracle->pdcfr_plus)
+        {
+            unsigned policy_iteration = oracle->player[info] < update_player
+                ? iteration : iteration - 1u;
+            discount = leduc_oracle_pdcfr_discount(
+                oracle->pdcfr_alpha, policy_iteration);
+        }
         for (action = 0u; action < oracle->actions[info]; ++action)
             predicted_value += oracle->prediction[info][action] *
                                oracle->previous[info][action];
         for (action = 0u; action < oracle->actions[info]; ++action)
         {
-            double value = oracle->regret[info][action] + predicted_value -
-                           oracle->prediction[info][action];
+            double value = discount * oracle->regret[info][action] +
+                           predicted_value - oracle->prediction[info][action];
             oracle->policy[info][action] = value > 0.0 ? value : 0.0;
             mass += oracle->policy[info][action];
         }
@@ -704,7 +726,7 @@ static int leduc_oracle_step(leduc_predictive_oracle_t *oracle, unsigned t)
         double delta[PREDICTIVE_INFO_MAX][2] = {{0.0}};
         double average_reach[PREDICTIVE_INFO_MAX] = {0.0};
         size_t info;
-        leduc_oracle_policy(oracle);
+        leduc_oracle_policy(oracle, t, player);
         for (info = 0u; info < oracle->count; ++info)
         {
             double action_value[2] = {0.0, 0.0};
@@ -729,11 +751,19 @@ static int leduc_oracle_step(leduc_predictive_oracle_t *oracle, unsigned t)
                 continue;
             for (action = 0u; action < oracle->actions[info]; ++action)
             {
-                double updated = oracle->regret[info][action] +
-                                 delta[info][action];
+                double old_regret = oracle->regret[info][action];
+                double updated = oracle->pdcfr_plus
+                    ? old_regret * leduc_oracle_pdcfr_discount(
+                          oracle->pdcfr_alpha, t - 1u) + delta[info][action]
+                    : old_regret + delta[info][action];
+                double prior_average = oracle->pdcfr_plus
+                    ? pow((double)(t - 1u) / (double)t,
+                          oracle->pdcfr_gamma) : 1.0;
                 oracle->regret[info][action] = updated > 0.0 ? updated : 0.0;
                 oracle->prediction[info][action] = -delta[info][action];
-                oracle->average[info][action] += (double)t * (double)t *
+                oracle->average[info][action] =
+                    oracle->average[info][action] * prior_average +
+                    (oracle->pdcfr_plus ? 1.0 : (double)t * (double)t) *
                     average_reach[info] * oracle->policy[info][action];
                 oracle->previous[info][action] = oracle->policy[info][action];
             }
@@ -742,12 +772,18 @@ static int leduc_oracle_step(leduc_predictive_oracle_t *oracle, unsigned t)
     return 0;
 }
 
-static int test_leduc_predictive_trajectory(void)
+static int test_leduc_predictive_trajectory(int pdcfr_plus)
 {
     leduc_predictive_oracle_t *oracle =
         (leduc_predictive_oracle_t *)calloc(1u, sizeof(*oracle));
     unsigned horizon;
     CHECK(oracle != NULL, "predictive Leduc oracle allocation");
+    if (oracle)
+    {
+        oracle->pdcfr_plus = pdcfr_plus;
+        oracle->pdcfr_alpha = 2.3;
+        oracle->pdcfr_gamma = 5.0;
+    }
     CHECK(leduc_oracle_enumerate(oracle, 0u, 0u) == 0 && oracle->count > 0u,
           "predictive Leduc infoset enumeration");
 
@@ -775,7 +811,10 @@ static int test_leduc_predictive_trajectory(void)
         game.infoset_key = leduc_vector_infoset_key;
         game.apply_action = leduc_vector_apply_action;
         game.terminal_values = leduc_vector_terminal_values;
-        config.algorithm.preset = PE_PRESET_PCFR_PLUS;
+        config.algorithm.preset = pdcfr_plus
+            ? PE_PRESET_PDCFR_PLUS : PE_PRESET_PCFR_PLUS;
+        config.algorithm.pdcfr_alpha = oracle->pdcfr_alpha;
+        config.algorithm.pdcfr_gamma = oracle->pdcfr_gamma;
         config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
         config.max_iterations = horizon;
         config.problem.expected_infosets = oracle->count;
@@ -823,7 +862,8 @@ static int test_leduc_predictive_trajectory(void)
                               fabs(average[action] -
                                    oracle->average[info][action]) <
                                   PREDICTIVE_TOL,
-                                     "PCFR+ Leduc trajectory mismatch at t=%u info=%zu action=%u",
+                                     "%s Leduc trajectory mismatch at t=%u info=%zu action=%u",
+                                     pdcfr_plus ? "PDCFR+" : "PCFR+",
                                      horizon, info, action);
             }
         }
@@ -838,7 +878,8 @@ int main(void)
     printf("Running Leduc Hold'em benchmark (ISSUE-09 #165)...\n");
     int failures = 0;
     failures += test_leduc_solve();
-    failures += test_leduc_predictive_trajectory();
+    failures += test_leduc_predictive_trajectory(0);
+    failures += test_leduc_predictive_trajectory(1);
     if (failures == 0) { printf("All Leduc tests PASSED\n"); return 0; }
     printf("%d Leduc test(s) FAILED\n", failures);
     return 1;

@@ -96,6 +96,8 @@ struct pe_solver_t {
        game. */
     pe_metrics_t metrics;
     int metrics_available;
+    uint64_t full_vector_update_passes;
+    int full_vector_update_passes_available;
 
     /* Resolved dependencies: no member is NULL once creation succeeds, except
        ports whose absence is meaningful (persist, where NULL means "refuse to
@@ -974,6 +976,18 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
 
     pe_solver_set_state(solver, PE_SOLVER_STATE_RUNNING);
     completed_iterations = pe_solver_iteration(solver);
+    update_pass_count = pe_solver_uses_alternating_predictive_updates(plan)
+        ? solver->deps.vector_game->player_count : 1u;
+    solver->full_vector_update_passes = 0u;
+    solver->full_vector_update_passes_available = 1;
+    if (update_pass_count != 0u && completed_iterations != 0u)
+    {
+        if (completed_iterations > UINT64_MAX / update_pass_count)
+            solver->full_vector_update_passes_available = 0;
+        else
+            solver->full_vector_update_passes =
+                completed_iterations * update_pass_count;
+    }
     run_start_seconds = pe_solver_now_seconds();
     for (iteration = completed_iterations;
          (solver->config.max_iterations == 0u ||
@@ -981,8 +995,6 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
          pe_solver_wait_until_running(solver);)
     {
         pe_telemetry_counters_t iteration_counters = {0};
-        update_pass_count = pe_solver_uses_alternating_predictive_updates(plan)
-            ? solver->deps.vector_game->player_count : 1u;
         ++iteration;
         rc = 0;
         for (update_pass = 0u; update_pass < update_pass_count; ++update_pass)
@@ -1003,6 +1015,13 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                 rc = -1;
             if (rc != 0)
                 break;
+            if (solver->full_vector_update_passes_available)
+            {
+                if (solver->full_vector_update_passes == UINT64_MAX)
+                    solver->full_vector_update_passes_available = 0;
+                else
+                    ++solver->full_vector_update_passes;
+            }
             pass_counters = traversal.counters;
             iteration_counters.updates_emitted += pass_counters.updates_emitted;
             iteration_counters.updates_after_reduce +=
@@ -2531,6 +2550,9 @@ pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
     if (solver == NULL || out == NULL)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     *out = solver->metrics;
+    out->full_vector_update_passes = solver->full_vector_update_passes;
+    out->full_vector_update_passes_available =
+        solver->full_vector_update_passes_available;
 
     /* Issue #235 (phase 1): measured at query time so the breakdown always
      * reflects the storage as it stands, not a snapshot taken when the solve

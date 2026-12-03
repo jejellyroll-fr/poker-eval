@@ -1045,7 +1045,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.328197000082582,
         "solve_seconds": 8.316999001195654
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -1088,7 +1090,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.34744599997066,
         "solve_seconds": 8.341284999623895
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -1131,7 +1135,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.515878000063822,
         "solve_seconds": 8.496974000707269
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "pcfr+",
@@ -1174,7 +1180,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.16825499990955,
         "solve_seconds": 13.143774999072775
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -1217,7 +1225,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.28000000002794,
         "solve_seconds": 13.258708000415936
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -1260,7 +1270,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.285462000174448,
         "solve_seconds": 13.277151000220329
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -1303,7 +1315,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 8.939325000159442,
         "solve_seconds": 7.944834999972954
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -1346,7 +1360,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.528622000012547,
         "solve_seconds": 8.520373999839649
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -1389,7 +1405,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 8.98874399997294,
         "solve_seconds": 7.984426999930292
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -1432,7 +1450,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 8.979246999835595,
         "solve_seconds": 7.961247000144795
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -1475,7 +1495,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.005468999966979,
         "solve_seconds": 7.997383000096306
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -1518,7 +1540,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.05140500003472,
         "solve_seconds": 8.04740500007756
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -1561,7 +1585,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.406606999924406,
         "solve_seconds": 13.376622000243515
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -1604,7 +1630,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.121852000011131,
         "solve_seconds": 13.11215400043875
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -1647,7 +1675,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.243183000013232,
         "solve_seconds": 13.22720899968408
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "cfr+",
@@ -1690,7 +1720,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.725249000126496,
         "solve_seconds": 8.656829999992624
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -1733,7 +1765,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.459678999846801,
         "solve_seconds": 8.3702910002321
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -1776,7 +1810,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.644999000011012,
         "solve_seconds": 8.566727000288665
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "pcfr+",
@@ -1819,7 +1855,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.857259999960661,
         "solve_seconds": 13.793280999641865
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -1862,7 +1900,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.821476000128314,
         "solve_seconds": 13.75475599989295
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -1905,7 +1945,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.435016999952495,
         "solve_seconds": 13.369211000623181
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -1948,7 +1990,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.270879000192508,
         "solve_seconds": 8.211642000125721
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -1991,7 +2035,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 11.169676000019535,
         "solve_seconds": 10.094144000206143
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -2034,7 +2080,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.20252799987793,
         "solve_seconds": 8.134491999866441
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2077,7 +2125,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.264673999976367,
         "solve_seconds": 8.185599000193179
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2120,7 +2170,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.62036699987948,
         "solve_seconds": 8.54626200068742
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2163,7 +2215,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.65913000004366,
         "solve_seconds": 8.555884000845253
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2206,7 +2260,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.937458000145853,
         "solve_seconds": 13.867699999827892
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2249,7 +2305,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.160044000018388,
         "solve_seconds": 14.073077000211924
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2292,7 +2350,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.941834999946877,
         "solve_seconds": 13.84434499987401
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "cfr+",
@@ -2335,7 +2395,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 10.002669000066817,
         "solve_seconds": 8.801742000039667
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -2378,7 +2440,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.714261000044644,
         "solve_seconds": 8.50078700017184
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -2421,7 +2485,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.645002000033855,
         "solve_seconds": 8.427453000331298
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "pcfr+",
@@ -2464,7 +2530,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.865294999908656,
         "solve_seconds": 13.65965999965556
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -2507,7 +2575,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.345555000007153,
         "solve_seconds": 14.154380999971181
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -2550,7 +2620,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.77301699994132,
         "solve_seconds": 14.58034299989231
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -2593,7 +2665,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.466756999958307,
         "solve_seconds": 8.282691000262275
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -2636,7 +2710,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.434638999868184,
         "solve_seconds": 8.25224499986507
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -2679,7 +2755,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.38406700012274,
         "solve_seconds": 8.195704000303522
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2722,7 +2800,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.64663999993354,
         "solve_seconds": 8.465205000247806
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2765,7 +2845,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.623102999990806,
         "solve_seconds": 8.428784000687301
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -2808,7 +2890,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.760839000111446,
         "solve_seconds": 8.509394999826327
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2851,7 +2935,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.240392999956384,
         "solve_seconds": 14.048240999924019
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2894,7 +2980,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.369677999988198,
         "solve_seconds": 14.17128700017929
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -2937,7 +3025,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.53770300000906,
         "solve_seconds": 14.298648999771103
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "cfr+",
@@ -2980,7 +3070,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 10.36505199992098,
         "solve_seconds": 9.307150000007823
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -3023,7 +3115,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 10.708634000038728,
         "solve_seconds": 9.691310999915004
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -3066,7 +3160,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 10.08503199997358,
         "solve_seconds": 9.054420999949798
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "pcfr+",
@@ -3109,7 +3205,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.659930000081658,
         "solve_seconds": 14.624254000606015
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -3152,7 +3250,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.692577000008896,
         "solve_seconds": 14.648851000703871
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -3195,7 +3295,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 16.197657000040635,
         "solve_seconds": 15.13834200031124
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3238,7 +3340,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.186977999983355,
         "solve_seconds": 8.221270999172702
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3281,7 +3385,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 12.331133000086993,
         "solve_seconds": 11.02828299975954
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3324,7 +3430,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 13.776932999957353,
         "solve_seconds": 12.32188200042583
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -3367,7 +3475,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.391925000119954,
         "solve_seconds": 12.858534999657422
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -3410,7 +3520,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.688766000093892,
         "solve_seconds": 13.133874999824911
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -3453,7 +3565,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 16.347451000008732,
         "solve_seconds": 14.588376000057906
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -3496,7 +3610,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 23.70474199997261,
         "solve_seconds": 22.030681000556797
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -3539,7 +3655,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 25.627488000085577,
         "solve_seconds": 23.777340999338776
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -3582,7 +3700,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 23.734199000056833,
         "solve_seconds": 22.170509999850765
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "cfr+",
@@ -3625,7 +3745,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 16.533983000088483,
         "solve_seconds": 14.67466099979356
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -3668,7 +3790,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 17.202679000096396,
         "solve_seconds": 15.170227000257
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "cfr+",
@@ -3711,7 +3835,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.912925999844447,
         "solve_seconds": 14.059824000112712
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 33036.0
     },
     {
       "algorithm": "pcfr+",
@@ -3754,7 +3880,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 23.421211999841034,
         "solve_seconds": 21.767696000169963
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -3797,7 +3925,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.539763000095263,
         "solve_seconds": 14.407054000068456
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pcfr+",
@@ -3840,7 +3970,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 14.624933999963105,
         "solve_seconds": 13.523370999610052
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3883,7 +4015,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.444135000230744,
         "solve_seconds": 8.325015999609604
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3926,7 +4060,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.576805999968201,
         "solve_seconds": 8.482122000074014
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-15",
@@ -3969,7 +4105,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.404179000062868,
         "solve_seconds": 8.310317000141367
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -4012,7 +4150,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.332639999920502,
         "solve_seconds": 8.226527999155223
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -4055,7 +4195,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.57835300010629,
         "solve_seconds": 8.479219999164343
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "hs-pcfr+-30",
@@ -4098,7 +4240,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 9.589203999843448,
         "solve_seconds": 8.464708999497816
-      }
+      },
+      "full_vector_update_passes": 160,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -4141,7 +4285,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 15.659519999986514,
         "solve_seconds": 14.460694999666885
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -4184,7 +4330,9 @@
         "checkpoints": 16,
         "elapsed_seconds": 16.00164799997583,
         "solve_seconds": 14.80202000006102
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     },
     {
       "algorithm": "pdcfr+",
@@ -4227,10 +4375,12 @@
         "checkpoints": 16,
         "elapsed_seconds": 16.646036999998614,
         "solve_seconds": 15.393377000000328
-      }
+      },
+      "full_vector_update_passes": 320,
+      "bytes_per_infoset": 65812.0
     }
   ],
-  "schema": "pe-plo4-time-to-target/v11",
+  "schema": "pe-plo4-time-to-target/v13",
   "spots": [
     {
       "bet_size": 63.0,
@@ -4335,6 +4485,16 @@
           "max": 3145728.0,
           "median": 3145728.0,
           "min": 3145728.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 33036.0,
+          "min": 33036.0,
+          "max": 33036.0
         }
       },
       "hs_pcfr_plus_15": {
@@ -4392,6 +4552,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "hs_pcfr_plus_30": {
@@ -4449,6 +4619,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pcfr_plus": {
@@ -4506,6 +4686,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pdcfr_plus": {
@@ -4563,6 +4753,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       }
     },
@@ -4622,6 +4822,16 @@
           "max": 3145728.0,
           "median": 3145728.0,
           "min": 3145728.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 33036.0,
+          "min": 33036.0,
+          "max": 33036.0
         }
       },
       "hs_pcfr_plus_15": {
@@ -4679,6 +4889,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "hs_pcfr_plus_30": {
@@ -4736,6 +4956,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pcfr_plus": {
@@ -4793,6 +5023,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pdcfr_plus": {
@@ -4850,6 +5090,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       }
     },
@@ -4909,6 +5159,16 @@
           "max": 3145728.0,
           "median": 3145728.0,
           "min": 3145728.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 33036.0,
+          "min": 33036.0,
+          "max": 33036.0
         }
       },
       "hs_pcfr_plus_15": {
@@ -4966,6 +5226,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "hs_pcfr_plus_30": {
@@ -5023,6 +5293,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pcfr_plus": {
@@ -5080,6 +5360,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pdcfr_plus": {
@@ -5137,6 +5427,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       }
     },
@@ -5196,6 +5496,16 @@
           "max": 3145728.0,
           "median": 3145728.0,
           "min": 3145728.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 33036.0,
+          "min": 33036.0,
+          "max": 33036.0
         }
       },
       "hs_pcfr_plus_15": {
@@ -5253,6 +5563,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "hs_pcfr_plus_30": {
@@ -5310,6 +5630,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pcfr_plus": {
@@ -5367,6 +5697,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pdcfr_plus": {
@@ -5424,6 +5764,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       }
     },
@@ -5483,6 +5833,16 @@
           "max": 3145728.0,
           "median": 3145728.0,
           "min": 3145728.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 33036.0,
+          "min": 33036.0,
+          "max": 33036.0
         }
       },
       "hs_pcfr_plus_15": {
@@ -5540,6 +5900,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "hs_pcfr_plus_30": {
@@ -5597,6 +5967,16 @@
           "max": 3131392.0,
           "median": 3131392.0,
           "min": 3131392.0
+        },
+        "full_vector_update_passes": {
+          "median": 160,
+          "min": 160,
+          "max": 160
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pcfr_plus": {
@@ -5654,6 +6034,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       },
       "pdcfr_plus": {
@@ -5711,6 +6101,16 @@
           "max": 4784128.0,
           "median": 4784128.0,
           "min": 4784128.0
+        },
+        "full_vector_update_passes": {
+          "median": 320,
+          "min": 320,
+          "max": 320
+        },
+        "bytes_per_infoset": {
+          "median": 65812.0,
+          "min": 65812.0,
+          "max": 65812.0
         }
       }
     }
@@ -5718,5 +6118,6 @@
   "turn_river_cost_comparison": {
     "baseline": "benchmarks/baseline/pe_plo4_time_to_target_spots.json",
     "ratios": {}
-  }
+  },
+  "derived_metrics_note": "Historical solver reports were enriched without rerunning solves: pass counts are exact from stored completed iterations and the recorded deterministic preset schedule; bytes per infoset is storage_bytes divided by the recorded infosets."
 }
