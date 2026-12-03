@@ -62,6 +62,7 @@ add_library(poker_solver
     solver/domain/hand_features.c
     solver/domain/strategy_analysis.c
     solver/domain/strategy_rules.c
+    solver/domain/strategy_practice.c
     solver/domain/pots.c
     solver/domain/solver.c
     solver/domain/registry.c
