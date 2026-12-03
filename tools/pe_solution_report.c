@@ -815,6 +815,15 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
             json_string(out, g->context_id);
         else
             fputs("null", out);
+        fputs(",\"conditional_ev_coverage\":{\"strategy_rows_expected\":", out);
+        fprintf(out, "%zu,\"strategy_rows_available\":%zu,"
+                    "\"rows_with_conditional_ev\":0,\"coverage_rate\":",
+                g->strategy_rows_expected, g->strategy_rows_available);
+        if (g->strategy_rows_available > 0u)
+            fputs("0", out);
+        else
+            fputs("null", out);
+        fputs(",\"status\":\"not_provided_by_source\"}", out);
         fputs(",\"decision_context\":", out);
         if (g->has_context)
             write_context_json(out, &g->context);
@@ -1177,6 +1186,7 @@ int main(int argc, char **argv)
         uint64_t key = 0u;
         double probs[PE_REPORT_MAX_ACTIONS];
         int actions = 0;
+        int strategy_present = 0;
         int action_map[PE_REPORT_MAX_ACTIONS];
         char action_names[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
         char canonical_actions[PE_REPORT_ACTION_SPEC_BYTES];
@@ -1187,8 +1197,9 @@ int main(int argc, char **argv)
         char legacy_context[32];
         const char *context_identity;
         report_group_t *group;
-        if (pe_sol_mmap_get_strategy(view, i, &key, PE_REPORT_MAX_ACTIONS,
-                                     probs, &actions) != 0)
+        if (pe_sol_mmap_get_strategy_with_presence(
+                view, i, &key, PE_REPORT_MAX_ACTIONS,
+                probs, &actions, &strategy_present) != 0)
         {
             fprintf(stderr, "Missing or invalid native strategy row at index %zu\n", i);
             pe_sol_close_mmap(view);
@@ -1351,8 +1362,6 @@ int main(int argc, char **argv)
         }
         group->infosets++;
         group->strategy_rows_expected++;
-        group->strategy_rows_available++;
-        group->weight += meta ? meta->weight : 1.0;
         group->weight_source = meta == NULL ? 1 : 0;
         group->action_semantics_known = action_semantics_known;
         if (meta)
@@ -1392,6 +1401,13 @@ int main(int argc, char **argv)
         }
         else if (actions > group->action_count)
             group->action_count = actions;
+        if (!strategy_present)
+        {
+            group->missing_strategy_rows++;
+            continue;
+        }
+        group->strategy_rows_available++;
+        group->weight += meta ? meta->weight : 1.0;
         for (int a = 0; a < actions; ++a)
         {
             int target = action_semantics_known ? action_map[a] : a;
