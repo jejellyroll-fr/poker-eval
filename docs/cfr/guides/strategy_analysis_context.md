@@ -82,6 +82,13 @@ observed reach, or economic regret evidence. A caller-provided complete
 context sidecar is still a reference; add `--context-artifacts` when its
 component files are available for byte-level verification.
 
+If the metadata `weight` column contains externally computed per-infoset
+weights, `--analysis-weight-kind range_prior|realization_reach|counterfactual_reach`
+streams those values and records the metadata file's SHA-256 as their
+provenance. Their semantics are marked `caller_declared_unverified`: the
+report verifies the exact bytes and context join, not how the caller computed
+the weights. The default remains the explicit unverified unit fallback.
+
 ## Complete context sidecar
 
 `--contexts FILE` opts into the versioned context contract. The file begins

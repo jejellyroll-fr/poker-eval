@@ -61,6 +61,7 @@ typedef struct {
     size_t context_count;
     const pe_strategy_context_v1_t *context;
     const pe_strategy_action_vocabulary_t *actions;
+    pe_strategy_weight_kind_v1_t weight_kind;
     uint64_t scan_index;
     uint64_t emitted;
     double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
@@ -71,8 +72,43 @@ typedef struct {
 typedef struct {
     FILE *out;
     const char *source_sha256;
+    const char *weight_provenance_sha256;
+    pe_strategy_weight_kind_v1_t weight_kind;
     const char *context_artifact_manifest_sha256;
 } analysis_writer_t;
+
+static const char *analysis_weight_kind_name(
+    pe_strategy_weight_kind_v1_t weight_kind)
+{
+    switch (weight_kind)
+    {
+    case PE_STRATEGY_WEIGHT_RANGE_PRIOR: return "range_prior";
+    case PE_STRATEGY_WEIGHT_REALIZATION_REACH: return "realization_reach";
+    case PE_STRATEGY_WEIGHT_COUNTERFACTUAL_REACH:
+        return "counterfactual_reach";
+    case PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED:
+        return "unit_fallback_unverified";
+    default: return NULL;
+    }
+}
+
+static int parse_analysis_weight_kind(const char *text,
+                                     pe_strategy_weight_kind_v1_t *out)
+{
+    if (!text || !out)
+        return -1;
+    if (strcmp(text, "range_prior") == 0)
+        *out = PE_STRATEGY_WEIGHT_RANGE_PRIOR;
+    else if (strcmp(text, "realization_reach") == 0)
+        *out = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    else if (strcmp(text, "counterfactual_reach") == 0)
+        *out = PE_STRATEGY_WEIGHT_COUNTERFACTUAL_REACH;
+    else if (strcmp(text, "unit_fallback_unverified") == 0)
+        *out = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    else
+        return -1;
+    return 0;
+}
 
 typedef struct {
     char name[PE_REPORT_GROUP_NAME_BYTES];
@@ -108,6 +144,7 @@ static void usage(const char *program)
             "Optional source files for every context hash: --context-artifacts TSV\n"
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
+            "Optional --analysis-weight-kind KIND uses metadata weights as caller-declared range_prior, realization_reach, or counterfactual_reach; default is an unverified unit fallback.\n"
             "Without context_id, native infosets are reported separately by key.\n"
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
@@ -1069,7 +1106,10 @@ static int native_analysis_read_batch(void *user_data, uint64_t offset,
         memset(&rows[count], 0, sizeof(rows[count]));
         rows[count].ordinal = offset + count;
         rows[count].hand_id = key;
-        rows[count].reach_weight = 1.0;
+        rows[count].reach_weight =
+            adapter->weight_kind ==
+                    PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                ? 1.0 : meta->weight;
         rows[count].action_probabilities = adapter->probabilities[count];
         ++count;
         ++adapter->emitted;
@@ -1090,7 +1130,7 @@ static int write_analysis_batch(
     FILE *out = writer ? writer->out : NULL;
     if (!out || !context || !actions || !rows ||
         hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY ||
-        weight_kind != PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        weight_kind != writer->weight_kind ||
         ev_kind != PE_STRATEGY_EV_UNKNOWN)
         return -1;
     for (size_t row_index = 0u; row_index < row_count; ++row_index)
@@ -1113,16 +1153,24 @@ static int write_analysis_batch(
         fputs(",\"hand_mapping_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"weight_provenance_sha256\":", out);
-        json_string(out, writer->source_sha256);
+        json_string(out, writer->weight_provenance_sha256);
         fputs(",\"ordinal\":", out);
         write_u64_decimal(out, row->ordinal);
         fputs(",\"hand_mapping\":\"abstraction_key\","
               "\"hand_id\":\"0x", out);
         write_hex64_json(out, row->hand_id);
-        fputs("\",\"weight_kind\":\"unit_fallback_unverified\","
-              "\"reach_weight\":1,\"conditional_action_ev_available\":false,"
-              "\"conditional_action_ev_status\":\"not_provided_by_source\","
-              "\"action_probabilities\":[", out);
+        fputs("\",\"weight_kind\":", out);
+        json_string(out, analysis_weight_kind_name(weight_kind));
+        fputs(",\"weight_semantics_status\":", out);
+        json_string(out, weight_kind ==
+                             PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                         ? "synthetic_unverified_fallback"
+                         : "caller_declared_unverified");
+        fprintf(out, ",\"reach_weight\":%.17g,"
+                     "\"conditional_action_ev_available\":false,"
+                     "\"conditional_action_ev_status\":\"not_provided_by_source\","
+                     "\"action_probabilities\":[",
+                row->reach_weight);
         for (size_t action = 0u; action < actions->count; ++action)
         {
             if (action) fputc(',', out);
@@ -1138,6 +1186,8 @@ static int write_analysis_batch(
 
 static int export_native_analysis_rows(
     const char *path, const char *context_hash, const char *source_sha256,
+    const char *weight_provenance_sha256,
+    pe_strategy_weight_kind_v1_t weight_kind,
     const char *context_artifact_manifest_sha256,
     pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count)
@@ -1156,7 +1206,9 @@ static int export_native_analysis_rows(
     memset(&actions, 0, sizeof(actions));
     context = find_context(contexts, context_count, context_hash);
     if (!context || !pe_strategy_context_v1_is_complete(context) ||
-        !valid_source_hash(source_sha256))
+        !valid_source_hash(source_sha256) ||
+        !valid_source_hash(weight_provenance_sha256) ||
+        !analysis_weight_kind_name(weight_kind))
         return 1;
     for (size_t index = 0u; index < metadata_count; ++index)
         if (strcmp(metadata[index].context_id, context_hash) == 0)
@@ -1258,15 +1310,17 @@ static int export_native_analysis_rows(
     adapter->context_count = context_count;
     adapter->context = context;
     adapter->actions = &actions;
+    adapter->weight_kind = weight_kind;
     source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
     source.context = context;
     source.actions = &actions;
     source.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
     snprintf(source.hand_mapping_hash, sizeof(source.hand_mapping_hash),
              "%s", source_sha256);
-    source.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    source.weight_kind = weight_kind;
     snprintf(source.weight_provenance_hash,
-             sizeof(source.weight_provenance_hash), "%s", source_sha256);
+             sizeof(source.weight_provenance_hash), "%s",
+             weight_provenance_sha256);
     source.ev_kind = PE_STRATEGY_EV_UNKNOWN;
     source.row_count = selected_rows;
     source.batch_rows = PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS;
@@ -1280,6 +1334,8 @@ static int export_native_analysis_rows(
     }
     writer.out = out;
     writer.source_sha256 = source_sha256;
+    writer.weight_provenance_sha256 = weight_provenance_sha256;
+    writer.weight_kind = weight_kind;
     writer.context_artifact_manifest_sha256 =
         context_artifact_manifest_sha256;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
@@ -1618,12 +1674,16 @@ int main(int argc, char **argv)
     const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
     const char *context_artifacts_path = NULL;
     const char *analysis_context_hash = NULL, *analysis_jsonl_path = NULL;
+    pe_strategy_weight_kind_v1_t analysis_weight_kind =
+        PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    int analysis_weight_kind_set = 0;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
     const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
     char computed_source_sha256[72] = {0};
     char computed_tree_sha256[72] = {0};
     char computed_mkr_sha256[72] = {0};
+    char computed_metadata_sha256[72] = {0};
     char computed_context_artifact_manifest_sha256[72] = {0};
     const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
@@ -1649,6 +1709,17 @@ int main(int argc, char **argv)
             analysis_context_hash = argv[++i];
         else if (strcmp(argv[i], "--analysis-jsonl") == 0 && i + 1 < argc)
             analysis_jsonl_path = argv[++i];
+        else if (strcmp(argv[i], "--analysis-weight-kind") == 0 &&
+                 i + 1 < argc)
+        {
+            if (parse_analysis_weight_kind(argv[++i],
+                                           &analysis_weight_kind) != 0)
+            {
+                fprintf(stderr, "Invalid --analysis-weight-kind value\n");
+                return 2;
+            }
+            analysis_weight_kind_set = 1;
+        }
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) json_path = argv[++i];
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
@@ -1729,6 +1800,7 @@ int main(int argc, char **argv)
           (html_path && strcmp(analysis_jsonl_path, html_path) == 0) ||
           (context_artifacts_path &&
            strcmp(analysis_jsonl_path, context_artifacts_path) == 0))) ||
+        (analysis_weight_kind_set && !analysis_jsonl_path) ||
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
@@ -1807,9 +1879,16 @@ int main(int argc, char **argv)
     }
     if (analysis_jsonl_path &&
         (strcmp(analysis_jsonl_path, solution) == 0 ||
+         (analysis_weight_kind !=
+                  PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED &&
+          pe_sha256_file(metadata_path, computed_metadata_sha256) != 0) ||
          export_native_analysis_rows(
              analysis_jsonl_path, analysis_context_hash,
              computed_source_sha256,
+             analysis_weight_kind ==
+                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                 ? computed_source_sha256 : computed_metadata_sha256,
+             analysis_weight_kind,
              context_artifacts_path
                  ? computed_context_artifact_manifest_sha256 : NULL,
              view, metadata, metadata_count,

@@ -71,9 +71,9 @@ def run_analysis_export(
     contexts: Path,
     context_id: str,
     output: Path,
+    weight_kind: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [
+    command = [
             str(tool),
             "--solution",
             str(solution),
@@ -85,7 +85,11 @@ def run_analysis_export(
             context_id,
             "--analysis-jsonl",
             str(output),
-        ],
+        ]
+    if weight_kind is not None:
+        command.extend(["--analysis-weight-kind", weight_kind])
+    return subprocess.run(
+        command,
         check=False,
         capture_output=True,
         text=True,
@@ -356,6 +360,7 @@ def main() -> int:
             assert row["hand_id"] in {"0x0000000000000001", "0x0000000000000002"}
             assert row["ordinal"] == ordinal
             assert row["weight_kind"] == "unit_fallback_unverified"
+            assert row["weight_semantics_status"] == "synthetic_unverified_fallback"
             assert row["weight_provenance_sha256"] == computed_hash
             assert row["reach_weight"] == 1
             assert row["conditional_action_ev_available"] is False
@@ -372,6 +377,30 @@ def main() -> int:
                 ],
             }
             assert row["action_probabilities"] == expected_probabilities[expected_action]
+
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,2.5,AsKd2c,,fold|call,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,0.0,AsKd2c,,call|fold,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        weighted_rows_path = root / "analysis-reach-rows.jsonl"
+        weighted_export = run_analysis_export(
+            tool, solution, metadata, contexts, context_id,
+            weighted_rows_path, "realization_reach"
+        )
+        assert weighted_export.returncode == 0, weighted_export.stderr
+        weighted_rows = [
+            json.loads(line)
+            for line in weighted_rows_path.read_text(encoding="utf-8").splitlines()
+        ]
+        metadata_hash = "sha256:" + hashlib.sha256(metadata.read_bytes()).hexdigest()
+        assert [row["reach_weight"] for row in weighted_rows] == [2.5, 0.0]
+        assert all(row["weight_kind"] == "realization_reach" for row in weighted_rows)
+        assert all(row["weight_semantics_status"] == "caller_declared_unverified"
+                   for row in weighted_rows)
+        assert all(row["weight_provenance_sha256"] == metadata_hash
+                   for row in weighted_rows)
 
         mismatched_actions = root / "analysis-mismatched-actions.jsonl"
         metadata.write_text(
