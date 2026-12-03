@@ -39,6 +39,163 @@ static void make_context(pe_strategy_context_v1_t *context)
     set_hash(context->chance_provenance_hash, 12u);
 }
 
+typedef struct stream_fixture_t {
+    pe_strategy_analysis_row_v1_t rows[3];
+    size_t read_batches;
+    size_t consumed_rows;
+} stream_fixture_t;
+
+static const double row0_probabilities[] = {0.8, 0.2};
+static const double row1_probabilities[] = {0.5, 0.5};
+static const double row2_probabilities[] = {0.1, 0.9};
+static const double invalid_probabilities[] = {0.6, 0.6};
+static const double row0_ev[] = {-2.0, 1.0};
+static const double row2_ev[] = {0.0, 2.0};
+static const double row0_stderr[] = {0.2, 0.2};
+
+static int read_stream_batch(void *user_data, uint64_t offset,
+                             pe_strategy_analysis_row_v1_t *rows,
+                             size_t capacity, size_t *out_count)
+{
+    stream_fixture_t *fixture = (stream_fixture_t *)user_data;
+    if (offset > 3u || capacity > 3u - (size_t)offset)
+        return -1;
+    ++fixture->read_batches;
+    for (size_t i = 0u; i < capacity; ++i)
+        rows[i] = fixture->rows[(size_t)offset + i];
+    *out_count = capacity;
+    return 0;
+}
+
+static int consume_stream_batch(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    stream_fixture_t *fixture = (stream_fixture_t *)user_data;
+    assert(pe_strategy_context_v1_is_complete(context));
+    assert(actions->count == 2u);
+    assert(strcmp(actions->descriptors[0], "call") == 0);
+    assert(strcmp(actions->descriptors[1], "fold") == 0);
+    assert(hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK);
+    assert(weight_kind == PE_STRATEGY_WEIGHT_REALIZATION_REACH);
+    assert(ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION);
+    for (size_t i = 0u; i < row_count; ++i)
+    {
+        assert(rows[i].action_probabilities != NULL);
+        fixture->consumed_rows++;
+    }
+    return 0;
+}
+
+static void set_stream_fixture(stream_fixture_t *fixture)
+{
+    memset(fixture, 0, sizeof(*fixture));
+    fixture->rows[0].ordinal = 0u;
+    fixture->rows[0].hand_id = UINT64_C(0x18);
+    fixture->rows[0].reach_weight = 0.25;
+    fixture->rows[0].action_probabilities = row0_probabilities;
+    fixture->rows[0].conditional_action_ev = row0_ev;
+    fixture->rows[0].action_ev_standard_error = row0_stderr;
+    fixture->rows[1].ordinal = 1u;
+    fixture->rows[1].hand_id = UINT64_C(0x60);
+    fixture->rows[1].reach_weight = 0.0;
+    fixture->rows[1].action_probabilities = row1_probabilities;
+    fixture->rows[2].ordinal = 2u;
+    fixture->rows[2].hand_id = UINT64_C(0x180);
+    fixture->rows[2].reach_weight = 0.75;
+    fixture->rows[2].action_probabilities = row2_probabilities;
+    fixture->rows[2].conditional_action_ev = row2_ev;
+}
+
+static void test_analysis_stream(void)
+{
+    pe_strategy_context_v1_t context;
+    pe_strategy_action_vocabulary_t actions;
+    pe_strategy_analysis_source_v1_t source;
+    pe_strategy_analysis_coverage_v1_t coverage;
+    stream_fixture_t fixture;
+    const char *names[] = {"fold", "call"};
+
+    make_context(&context);
+    assert(pe_strategy_action_vocabulary_canonicalize(names, 2u,
+                                                       &actions) ==
+           PE_STRATEGY_ACTION_OK);
+    set_stream_fixture(&fixture);
+    memset(&source, 0, sizeof(source));
+    source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+    source.context = &context;
+    source.actions = &actions;
+    source.hand_mapping = PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK;
+    source.hand_card_count = 2u;
+    set_hash(source.hand_mapping_hash, 20u);
+    source.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    set_hash(source.weight_provenance_hash, 21u);
+    source.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    set_hash(source.ev_provenance_hash, 22u);
+    set_hash(source.uncertainty_provenance_hash, 23u);
+    source.row_count = 3u;
+    source.batch_rows = 2u;
+    source.read_batch = read_stream_batch;
+    source.user_data = &fixture;
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(fixture.read_batches == 2u && fixture.consumed_rows == 3u);
+    assert(coverage.rows_expected == 3u && coverage.rows_read == 3u);
+    assert(coverage.rows_positive_reach == 2u && coverage.rows_zero_reach == 1u);
+    assert(coverage.rows_with_conditional_ev == 2u);
+    assert(coverage.rows_with_ev_uncertainty == 1u);
+    assert(coverage.conditional_ev_values == 4u);
+    assert(coverage.reach_weight_sum > 0.999999 &&
+           coverage.reach_weight_sum < 1.000001);
+    assert(coverage.conditional_ev_weight_sum > 0.999999 &&
+           coverage.conditional_ev_weight_sum < 1.000001);
+
+    /* A PLO-sized concrete hand uses the same bounded stream contract. */
+    make_context(&context);
+    context.variant_id = 4u;
+    set_stream_fixture(&fixture);
+    fixture.rows[0].hand_id = UINT64_C(0x78);
+    fixture.rows[1].hand_id = UINT64_C(0x780);
+    fixture.rows[2].hand_id = UINT64_C(0x7800);
+    source.context = &context;
+    source.hand_card_count = 4u;
+    source.user_data = &fixture;
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(coverage.rows_read == 3u && coverage.rows_zero_reach == 1u);
+
+    make_context(&context);
+    source.context = &context;
+    source.hand_card_count = 2u;
+    set_stream_fixture(&fixture);
+    source.user_data = &fixture;
+    fixture.rows[1].action_probabilities = invalid_probabilities;
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_ROW);
+    assert(coverage.rows_read == 1u);
+
+    set_stream_fixture(&fixture);
+    source.user_data = &fixture;
+    fixture.rows[0].hand_id |= context.board_mask;
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_ROW);
+
+    set_stream_fixture(&fixture);
+    source.user_data = &fixture;
+    source.weight_provenance_hash[0] = '\0';
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE);
+}
+
 int main(void)
 {
     pe_strategy_context_v1_t base;
@@ -111,6 +268,7 @@ int main(void)
     assert(strcmp(vocabulary.descriptors[1], "all_in_raise_to:100bb:no_reopen") == 0);
     assert(pe_strategy_action_vocabulary_canonicalize(
                incomplete_all_in, 1u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
+    test_analysis_stream();
     puts("test_pe_strategy_analysis: OK");
     return 0;
 }

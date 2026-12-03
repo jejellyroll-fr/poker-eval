@@ -18,9 +18,12 @@ extern "C" {
 #endif
 
 #define PE_STRATEGY_CONTEXT_VERSION_1 1u
+#define PE_STRATEGY_ANALYSIS_VERSION_1 1u
 #define PE_STRATEGY_CONTEXT_HASH_BYTES 72u
 #define PE_STRATEGY_ANALYSIS_MAX_ACTIONS 256u
 #define PE_STRATEGY_ACTION_DESCRIPTOR_BYTES 64u
+#define PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS 1024u
+#define PE_STRATEGY_ANALYSIS_MAX_ROWS 5000000u
 
 typedef enum pe_strategy_context_compatibility_t {
     PE_STRATEGY_CONTEXT_UNKNOWN = 0,
@@ -113,6 +116,112 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     const char *const *source_descriptors,
     size_t count,
     pe_strategy_action_vocabulary_t *out);
+
+typedef enum pe_strategy_hand_mapping_v1_t {
+    PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK = 1,
+    PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY = 2
+} pe_strategy_hand_mapping_v1_t;
+
+typedef enum pe_strategy_weight_kind_v1_t {
+    PE_STRATEGY_WEIGHT_RANGE_PRIOR = 1,
+    PE_STRATEGY_WEIGHT_REALIZATION_REACH = 2,
+    PE_STRATEGY_WEIGHT_COUNTERFACTUAL_REACH = 3,
+    PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED = 4
+} pe_strategy_weight_kind_v1_t;
+
+typedef enum pe_strategy_ev_kind_v1_t {
+    PE_STRATEGY_EV_UNKNOWN = 0,
+    PE_STRATEGY_EV_CONDITIONAL_ACTION = 1,
+    PE_STRATEGY_EV_RAW_COUNTERFACTUAL = 2,
+    PE_STRATEGY_EV_BEST_RESPONSE = 3
+} pe_strategy_ev_kind_v1_t;
+
+typedef enum pe_strategy_analysis_status_v1_t {
+    PE_STRATEGY_ANALYSIS_OK = 0,
+    PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE,
+    PE_STRATEGY_ANALYSIS_ERR_READ,
+    PE_STRATEGY_ANALYSIS_ERR_INVALID_ROW,
+    PE_STRATEGY_ANALYSIS_ERR_CONSUMER,
+    PE_STRATEGY_ANALYSIS_ERR_BUDGET
+} pe_strategy_analysis_status_v1_t;
+
+/** One borrowed row in a source batch; arrays use canonical action order. */
+typedef struct pe_strategy_analysis_row_v1_t {
+    uint64_t ordinal;
+    uint64_t hand_id;
+    double reach_weight;
+    /* Zero-based action ID i corresponds to actions->descriptors[i]. */
+    const double *action_probabilities;
+    /* Conditional action EV only. NULL means unavailable for this row. */
+    const double *conditional_action_ev;
+    /* Optional standard error for each conditional action EV. */
+    const double *action_ev_standard_error;
+} pe_strategy_analysis_row_v1_t;
+
+/**
+ * Read exactly `capacity` rows beginning at `offset` into `rows`. Any array
+ * referenced by a returned row must remain valid until the consumer callback
+ * returns. Return zero on success and nonzero on source failure.
+ */
+typedef int (*pe_strategy_analysis_read_batch_v1_fn)(
+    void *user_data, uint64_t offset,
+    pe_strategy_analysis_row_v1_t *rows, size_t capacity,
+    size_t *out_count);
+
+/** Synchronous borrowed batch consumer; nonzero aborts the stream. */
+typedef int (*pe_strategy_analysis_consume_batch_v1_fn)(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count);
+
+/**
+ * Pull-based, bounded-memory adapter over one frozen strategy. A source must
+ * declare the meaning and hash provenance of its weight values. Unit
+ * fallbacks remain explicit and are never relabeled as observed reach. When
+ * `ev_kind` is CONDITIONAL_ACTION, individual rows may still omit EVs; other
+ * EV kinds are recorded as unavailable conditional action EVs. Concrete
+ * masks use the canonical deck bit positions and may not overlap the board.
+ */
+typedef struct pe_strategy_analysis_source_v1_t {
+    uint32_t version;
+    const pe_strategy_context_v1_t *context;
+    const pe_strategy_action_vocabulary_t *actions;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
+    uint32_t hand_card_count;
+    char hand_mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    pe_strategy_weight_kind_v1_t weight_kind;
+    char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    pe_strategy_ev_kind_v1_t ev_kind;
+    char ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char uncertainty_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    uint64_t row_count;
+    size_t batch_rows;
+    pe_strategy_analysis_read_batch_v1_fn read_batch;
+    void *user_data;
+} pe_strategy_analysis_source_v1_t;
+
+/** Coverage and denominators observed while the source was streamed. */
+typedef struct pe_strategy_analysis_coverage_v1_t {
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_positive_reach;
+    uint64_t rows_zero_reach;
+    uint64_t rows_with_conditional_ev;
+    uint64_t rows_with_ev_uncertainty;
+    uint64_t conditional_ev_values;
+    double reach_weight_sum;
+    double conditional_ev_weight_sum;
+} pe_strategy_analysis_coverage_v1_t;
+
+/** Validate and synchronously stream a source in caller-bounded batches. */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
+    const pe_strategy_analysis_source_v1_t *source,
+    pe_strategy_analysis_consume_batch_v1_fn consume,
+    void *consumer_user_data,
+    pe_strategy_analysis_coverage_v1_t *out_coverage);
 
 #ifdef __cplusplus
 }
