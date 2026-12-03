@@ -1,0 +1,153 @@
+"""Synthetic history-comparison cases for the #351 record protocol."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+PROTOCOL = Path(__file__).resolve().parents[1] / "protocol" / "v1"
+sys.path.insert(0, str(PROTOCOL))
+
+from history import build_history, load_entry  # noqa: E402
+from run import require_fresh_outputs  # noqa: E402
+from validate import canonical_hash, load, validate_document  # noqa: E402
+
+MANIFEST_PATH = PROTOCOL / "examples" / "kuhn-track-a.json"
+BASE_COMMIT = "1" * 40
+CANDIDATE_COMMIT = "2" * 40
+
+
+def make_report(manifest: dict, commit: str, seed: int, run_id: str,
+                quality: float, wall: float, memory: int,
+                target: float = 1.0) -> dict:
+    stop_cause = "target_reached" if quality <= target else "iteration_budget"
+    return {
+        "schema": "pe-benchmark-run/v1",
+        "run_id": run_id,
+        "track": "A",
+        "game_sha256": canonical_hash(manifest),
+        "strategy_artifact_sha256": "a" * 64,
+        "solver": {
+            "name": "poker-eval",
+            "version": "test-build",
+            "commit": commit,
+            "algorithm": "dcfr",
+            "parameters": {"alpha": 1.5, "beta": 0.0, "gamma": 2.0},
+        },
+        "conditions": {
+            "hardware": {"cpu": "synthetic CPU", "gpu": None,
+                         "memory_bytes": 1_000_000, "os": "synthetic OS"},
+            "threads": 1,
+            "precision": manifest["precision"],
+            "seed": seed,
+            "temperature": "cold",
+            "environment_sha256": "b" * 64,
+        },
+        "quality": {"metric": "exploitability", "direction": "lower_is_better",
+                    "estimate": quality, "method": "exact-br", "target": target},
+        "resources": {"wall_seconds": wall, "solver_process_seconds": wall,
+                      "verification_seconds": 0.0, "peak_memory_bytes": memory,
+                      "disk_bytes": 64},
+        "stop_cause": stop_cause,
+        "verification": {"status": "verified", "verifier": "synthetic oracle",
+                         "report_sha256": "c" * 64},
+    }
+
+
+class HistoryComparisonTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.manifest = load(MANIFEST_PATH)
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        tree_source = Path(__file__).resolve().parents[2] / "research" / "fixtures" / "kuhn_poker_v1.json"
+        self.manifest["action_tree"]["artifact"] = "kuhn-tree.json"
+        (self.root / "kuhn-tree.json").write_bytes(tree_source.read_bytes())
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def add_entry(self, report: dict, manifest: dict | None = None):
+        report_path = self.root / f"{report['run_id']}.json"
+        manifest_path = self.root / f"{report['run_id']}-manifest.json"
+        selected = self.manifest if manifest is None else manifest
+        selected = copy.deepcopy(selected)
+        selected["action_tree"]["artifact"] = "kuhn-tree.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        manifest_path.write_text(json.dumps(selected), encoding="utf-8")
+        entry, error = load_entry(report_path, manifest_path)
+        self.assertIsNone(error)
+        return entry
+
+    def test_detects_paired_quality_time_and_memory_regressions(self) -> None:
+        entries = []
+        for seed in (11, 23, 37):
+            entries.append(self.add_entry(make_report(
+                self.manifest, BASE_COMMIT, seed, f"base-{seed}", 0.8, 10.0, 1000)))
+            entries.append(self.add_entry(make_report(
+                self.manifest, CANDIDATE_COMMIT, seed, f"candidate-{seed}",
+                0.9, 12.0, 1200)))
+
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
+        comparison = document["comparisons"][0]
+        self.assertEqual(comparison["matched_seed_count"], 3)
+        self.assertEqual(comparison["quality_trend"], "regression")
+        self.assertEqual(comparison["wall_seconds_trend"], "regression")
+        self.assertEqual(comparison["peak_memory_trend"], "regression")
+        self.assertEqual(comparison["time_to_target_status"], "complete")
+
+    def test_censors_time_when_candidate_misses_quality_target(self) -> None:
+        entries = []
+        for seed in (11, 23):
+            entries.append(self.add_entry(make_report(
+                self.manifest, BASE_COMMIT, seed, f"base-{seed}", 0.8, 10.0, 1000)))
+            entries.append(self.add_entry(make_report(
+                self.manifest, CANDIDATE_COMMIT, seed, f"candidate-{seed}",
+                1.2, 8.0, 900)))
+
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
+        comparison = document["comparisons"][0]
+        self.assertEqual(comparison["quality_trend"], "regression")
+        self.assertIsNone(comparison["per_seed"][0]["wall_seconds_delta"])
+        self.assertEqual(comparison["wall_seconds_trend"], "censored_target_unreached")
+
+    def test_different_game_manifest_is_not_compared(self) -> None:
+        other_manifest = copy.deepcopy(self.manifest)
+        other_manifest["game_id"] = "different-kuhn-fixture"
+        entries = [self.add_entry(make_report(
+            self.manifest, BASE_COMMIT, 11, "base", 0.8, 10.0, 1000))]
+        entries.append(self.add_entry(make_report(
+            other_manifest, CANDIDATE_COMMIT, 11, "candidate", 0.7, 9.0, 900),
+            other_manifest))
+
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(document["comparisons"], [])
+        self.assertTrue(any("baseline commit is absent" in row["reason"]
+                            for row in document["excluded"]))
+
+    def test_different_target_is_not_compared(self) -> None:
+        entries = [self.add_entry(make_report(
+            self.manifest, BASE_COMMIT, 11, "base", 0.8, 10.0, 1000))]
+        entries.append(self.add_entry(make_report(
+            self.manifest, CANDIDATE_COMMIT, 11, "candidate", 0.7, 9.0, 900,
+            target=0.5)))
+
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(document["comparisons"], [])
+        self.assertTrue(any("baseline commit is absent" in row["reason"]
+                            for row in document["excluded"]))
+
+    def test_runner_refuses_to_overwrite_existing_evidence(self) -> None:
+        prior = self.root / "benchmark.json"
+        prior.write_text("immutable", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "refusing to overwrite"):
+            require_fresh_outputs((prior, self.root / "new-output.json"))
+
+
+if __name__ == "__main__":
+    unittest.main()

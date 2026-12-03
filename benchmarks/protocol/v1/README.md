@@ -12,6 +12,8 @@ result can be checked without trusting prose from a submission.
   description.
 - `run-report.schema.json`: machine readable shape of a solver run and its
   independent verification record.
+- `history-comparison.schema.json`: machine readable shape of derived
+  cross-commit history comparisons.
 - `command-run-spec.schema.json`: command contract for the reference execution
   wrapper.
 - `validate.py`: standard-library validator for manifests and result records,
@@ -127,6 +129,16 @@ available model timing metadata). The runner accepts the C model-info field
 names, formats its uint64 fingerprint as 16 lowercase hex digits, and can join
 the separate `abstraction_bucket_distribution` array into the report object.
 
+Each run directory is immutable: `run.py` refuses to overwrite an existing
+report, strategy, verifier output, or command log. Use a fresh directory and a
+unique `run_id` for every repetition so raw artifacts remain available for
+later audit. Solver metadata may include `algorithm` and a JSON `parameters`
+object. Historical comparison requires both fields, the full commit SHA,
+`conditions.hardware.os`, and `conditions.environment_sha256`; the latter must
+cover build flags and runtime details that are not already explicit in the
+conditions. Legacy reports without this identity remain readable but are not
+silently treated as comparable.
+
 ## Legacy data and limits
 
 `benchmarks/solver/cases.json`, its runner output, and `benchmarks/baseline/`
@@ -149,4 +161,32 @@ python3 benchmarks/protocol/v1/validate.py compare left.json right.json \
 
 It does not merge repeated-run distributions. Run repeats and retain every
 record to derive medians, spread, or confidence intervals without discarding
-raw evidence.
+raw evidence. The derived history artifact validates against
+`history-comparison.schema.json`.
+
+The derived history report groups only identical game manifests, solver
+algorithm/parameters, abstraction identity, hardware/OS/build environment,
+threads, precision, cache temperature, and quality definition/target. It pairs
+matching seeds across full solver commits. A different target, abstraction,
+configuration, or environment creates a separate group and cannot contribute
+to a speedup claim. At least two matched seeds are required to estimate a
+bootstrap interval. Quality, time, and peak-memory deltas are reported
+separately; wall-time comparisons are censored whenever either run misses the
+declared quality target or its report does not record `stop_cause` as
+`target_reached` or `quality_target`. The comparison retains source report and
+manifest hashes for every matched seed.
+
+```sh
+python3 benchmarks/protocol/v1/history.py \
+  --baseline-commit <full-commit-sha> \
+  --entry runs/base-11/benchmark.json runs/base-11/game.json \
+  --entry runs/base-23/benchmark.json runs/base-23/game.json \
+  --entry runs/candidate-11/benchmark.json runs/candidate-11/game.json \
+  --entry runs/candidate-23/benchmark.json runs/candidate-23/game.json \
+  --output build/history-comparison.json
+```
+
+This command derives a comparison from immutable #348 records; it does not
+create or mutate a second results database. Ineligible or incompatible records
+are listed with their reasons, while the referenced reports, manifests,
+strategies, and verifier artifacts stay untouched.
