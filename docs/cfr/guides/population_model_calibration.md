@@ -40,5 +40,16 @@ This is a finite-set maximin primitive. It does not imply robustness to models
 outside the supplied set, an exact best response, or a full-game exploitability
 bound. It does not apply node locks to a solver; callers that want constrained
 solving must pass a separately validated aggregate lock through the existing
-tree adapter. The current issue increment does not yet include a file schema,
-chronological/group split runner, per-lane lock audit, or poker benchmark.
+tree adapter.
+
+The external aggregate-input contract is versioned as
+`pe-population-observations/v1` under `research/population_calibration/`.
+Its validator checks context hashes, source/window/selection metadata, legal
+action vocabulary, opportunity denominators and observed counts. A synthetic
+witness shows two different hand-conditional policies with the same aggregate
+frequency, and the fixture keeps private-card and selection-bias limitations
+explicit. The validator does not perform calibration; an adapter still needs
+to pass validated count vectors into the domain C API.
+
+The issue increment does not yet include a chronological/group split runner,
+per-lane lock audit, or poker benchmark.
