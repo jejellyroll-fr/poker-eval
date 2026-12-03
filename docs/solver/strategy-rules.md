@@ -76,6 +76,12 @@ a rule actually applies. Missing EVs and abstentions contribute no economic
 evidence; zero-reach rows do not make those metrics defined. These row-local
 quantities are not global policy value or exploitability certificates.
 
+CI also compares a source mix and its resolved deterministic simplification in
+a manually enumerated one-decision zero-sum game, then checks the exact BR
+gaps through the independent vector BR evaluator. The fixture detects the
+larger deviation gain caused by simplification; it demonstrates the oracle
+path only and does not certify a complete poker profile.
+
 ## Reference reader and report
 
 The `pe-strategy-rules` executable is an adapter around the domain API. It
