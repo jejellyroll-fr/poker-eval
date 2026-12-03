@@ -23,7 +23,8 @@ static int compare_rows(const void *left, const void *right)
 
 static int valid_hash(const char *value)
 {
-    if (!value || strncmp(value, "sha256:", 7u) != 0 || strlen(value) != 71u)
+    if (!value || strnlen(value, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u ||
+        memcmp(value, "sha256:", 7u) != 0)
         return 0;
     for (size_t i = 7u; i < 71u; ++i)
         if (!((value[i] >= '0' && value[i] <= '9') ||
@@ -48,13 +49,18 @@ static int read_pair(FILE *file, const char *expected, char *value,
                      size_t capacity)
 {
     char line[PE_TRAINER_EV_LINE_BYTES];
-    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) return -1;
-    line[strcspn(line, "\r\n")] = '\0';
-    size_t key_length = strlen(expected);
+    if (!fgets(line, sizeof(line), file)) return -1;
+    size_t line_length = strnlen(line, sizeof(line));
+    char *newline = (char *)memchr(line, '\n', line_length);
+    if (!newline) return -1;
+    *newline = '\0';
+    if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
+    size_t key_length = strnlen(expected, sizeof(line));
+    if (key_length >= sizeof(line)) return -1;
     if (strncmp(line, expected, key_length) != 0 || line[key_length] != '\t' ||
-        strlen(line + key_length + 1u) >= capacity)
+        strnlen(line + key_length + 1u, capacity) >= capacity)
         return -1;
-    memcpy(value, line + key_length + 1u, strlen(line + key_length + 1u) + 1u);
+    (void)snprintf(value, capacity, "%s", line + key_length + 1u);
     return 0;
 }
 
@@ -79,7 +85,8 @@ static int parse_vector(char *text, double *values, size_t count)
             (i + 1u < count && !separator) ||
             (i + 1u == count && separator))
             return -1;
-        cursor = separator ? separator + 1u : cursor + strlen(cursor);
+        cursor = separator ? separator + 1u :
+            cursor + strnlen(cursor, PE_TRAINER_EV_LINE_BYTES);
     }
     return 0;
 }
@@ -107,9 +114,12 @@ static int parse_record(char *line, const char *solution_hash,
         !valid_hash(fields[4]) || strcmp(fields[3], solution_hash) != 0)
         return -1;
     (void)provenance_hash;
-    memcpy(out->decision_context_hash, fields[2], 72u);
-    memcpy(out->frozen_policy_hash, fields[3], 72u);
-    memcpy(out->legal_actions_hash, fields[4], 72u);
+    (void)snprintf(out->decision_context_hash,
+                   sizeof(out->decision_context_hash), "%s", fields[2]);
+    (void)snprintf(out->frozen_policy_hash,
+                   sizeof(out->frozen_policy_hash), "%s", fields[3]);
+    (void)snprintf(out->legal_actions_hash,
+                   sizeof(out->legal_actions_hash), "%s", fields[4]);
 
     char *descriptor_cursor = fields[5];
     size_t action_count = 1u;
@@ -129,11 +139,14 @@ static int parse_record(char *line, const char *solution_hash,
     {
         char *separator = strchr(descriptor_cursor, '|');
         if (separator) *separator = '\0';
+        size_t descriptor_length = strnlen(
+            descriptor_cursor, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES);
         if (!*descriptor_cursor ||
-            strlen(descriptor_cursor) >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
+            descriptor_length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
             return -1;
-        memcpy(out->action_descriptors[out->action_count], descriptor_cursor,
-               strlen(descriptor_cursor) + 1u);
+        (void)snprintf(out->action_descriptors[out->action_count],
+                       PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, "%s",
+                       descriptor_cursor);
         ++out->action_count;
         if (!separator) break;
         descriptor_cursor = separator + 1u;
@@ -194,22 +207,27 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     if (pe_sha256_file(solution_path, expected_hash) != 0) return -1;
     file = fopen(path, "rb");
     if (!file) return -1;
-    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) goto done;
-    line[strcspn(line, "\r\n")] = '\0';
+    if (!fgets(line, sizeof(line), file)) goto done;
+    size_t line_length = strnlen(line, sizeof(line));
+    char *newline = (char *)memchr(line, '\n', line_length);
+    if (!newline) goto done;
+    *newline = '\0';
+    if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
     if (strcmp(line, "pe-trainer-ev-evidence/v1") != 0 ||
         read_pair(file, "solution_sha256", value, sizeof(value)) != 0 ||
         !valid_hash(value) || strcmp(value, expected_hash) != 0)
         goto done;
-    memcpy(result.solution_hash, value, 72u);
+    (void)snprintf(result.solution_hash, sizeof(result.solution_hash), "%s", value);
     if (read_pair(file, "units", value, sizeof(value)) != 0 ||
         (strcmp(value, "bb") != 0 && strcmp(value, "chips") != 0 &&
          strcmp(value, "percent_pot") != 0))
         goto done;
-    memcpy(result.units, value, strlen(value) + 1u);
+    (void)snprintf(result.units, sizeof(result.units), "%s", value);
     if (read_pair(file, "ev_provenance_sha256", value, sizeof(value)) != 0 ||
         !valid_hash(value))
         goto done;
-    memcpy(result.ev_provenance_hash, value, 72u);
+    (void)snprintf(result.ev_provenance_hash,
+                   sizeof(result.ev_provenance_hash), "%s", value);
     if (read_pair(file, "ev_tolerance", value, sizeof(value)) != 0 ||
         parse_double(value, &result.ev_tolerance) != 0 ||
         result.ev_tolerance < 0.0 ||
@@ -217,8 +235,12 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
         parse_double(value, &result.uncertainty_multiplier) != 0 ||
         result.uncertainty_multiplier <= 0.0)
         goto done;
-    if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) goto done;
-    line[strcspn(line, "\r\n")] = '\0';
+    if (!fgets(line, sizeof(line), file)) goto done;
+    line_length = strnlen(line, sizeof(line));
+    newline = (char *)memchr(line, '\n', line_length);
+    if (!newline) goto done;
+    *newline = '\0';
+    if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
     if (strcmp(line, "columns\trow\tinfoset_key\tdecision_context_hash\t"
                      "frozen_policy_hash\tlegal_actions_hash\t"
                      "action_descriptors\tconditional_action_ev\t"
@@ -227,8 +249,12 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
 
     while (fgets(line, sizeof(line), file))
     {
-        if (!strchr(line, '\n') && !feof(file)) goto done;
-        line[strcspn(line, "\r\n")] = '\0';
+        line_length = strnlen(line, sizeof(line));
+        newline = (char *)memchr(line, '\n', line_length);
+        if (!newline && line_length == sizeof(line) - 1u && !feof(file))
+            goto done;
+        if (newline) *newline = '\0';
+        if (newline && newline > line && newline[-1] == '\r') newline[-1] = '\0';
         if (!line[0]) continue;
         if (result.row_count >= PE_TRAINER_EV_MAX_ROWS) goto done;
         if (result.row_count == capacity)

@@ -1064,12 +1064,12 @@ int main(int argc, char **argv)
         events[event_count].estimated_ev_loss = economic_score.estimated_ev_loss;
         if (evidence_row)
         {
-            memcpy(events[event_count].decision_context_hash,
-                   evidence_row->decision_context_hash,
-                   sizeof(events[event_count].decision_context_hash));
-            memcpy(events[event_count].legal_actions_hash,
-                   evidence_row->legal_actions_hash,
-                   sizeof(events[event_count].legal_actions_hash));
+            (void)snprintf(events[event_count].decision_context_hash,
+                           sizeof(events[event_count].decision_context_hash),
+                           "%s", evidence_row->decision_context_hash);
+            (void)snprintf(events[event_count].legal_actions_hash,
+                           sizeof(events[event_count].legal_actions_hash),
+                           "%s", evidence_row->legal_actions_hash);
         }
         ++event_count;
         if (scoring_mode == SCORE_FREQUENCY &&
