@@ -53,7 +53,7 @@ static void test_rfi_transfer_to_one_and_two_limpers(void)
     const double target_policy[] = {0.2, 0.5, 0.3};
     const int16_t mapping[] = {0, 2};
     const double ev[] = {0.0, 0.2, 0.5};
-    const double stderr[] = {0.01, 0.02, 0.03};
+    const double ev_standard_error[] = {0.01, 0.02, 0.03};
     char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     set_hash(mapping_hash, 13u);
     make_context(&source_context, 2u, 1u);
@@ -79,7 +79,7 @@ static void test_rfi_transfer_to_one_and_two_limpers(void)
         input.source_to_target_action = mapping;
         input.validated_mapping_hash = mapping_hash;
         input.target_conditional_action_ev = ev;
-        input.target_action_ev_standard_error = stderr;
+        input.target_action_ev_standard_error = ev_standard_error;
         input.uncertainty_multiplier = 1.96;
 
         assert(pe_strategy_transfer_assess_v1(&input, &result) ==
