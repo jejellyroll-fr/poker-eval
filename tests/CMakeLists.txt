@@ -867,6 +867,15 @@ set_tests_properties(test_pe_strategy_rule_comparison PROPERTIES LABELS "solver;
 
 add_poker_test(test_pe_strategy_practice)
 set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_population_calibration_heldout_splits
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
+    set_tests_properties(pe_population_calibration_heldout_splits PROPERTIES
+        LABELS "research;population;issue460")
+endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
         --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
