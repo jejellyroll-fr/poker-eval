@@ -412,6 +412,7 @@ int main(void)
         double p[4] = {0.0, 0.0, 0.0, 0.0};
         uint16_t n = 0u;
         int specified = 1;
+        pe_monker_strategy_row_provenance_v1_t provenance = {0};
         CHECK(pe_monker_strategy_probs(view, tree->root_index, cards, p,
                                        4u, &n, &specified) == PE_MONKER_OK,
               "class 0 could not be read");
@@ -419,6 +420,16 @@ int main(void)
         CHECK(specified == 0, "an all-zero class was reported as specified");
         CHECK(fabs(p[0] - 0.5) < 1e-12 && fabs(p[1] - 0.5) < 1e-12,
               "an unstored class gave %.6f/%.6f, expected uniform", p[0], p[1]);
+        CHECK(pe_monker_strategy_probs_with_provenance_v1(
+                  view, tree->root_index, cards, p, 4u, &provenance) ==
+                  PE_MONKER_OK,
+              "class 0 provenance could not be read");
+        CHECK(provenance.encoding == PE_MONKER_STRATEGY_ROW_UNSPECIFIED &&
+                  provenance.action_count == 2u &&
+                  provenance.stored_byte_sum == 0u,
+              "missing row provenance was %d/%u/%u",
+              (int)provenance.encoding, provenance.action_count,
+              provenance.stored_byte_sum);
     }
 
     /* 2s3s4s6s is class 1: 129/128, which sums to 257 and must still
@@ -429,6 +440,7 @@ int main(void)
         uint16_t n = 0u;
         int specified = 0;
         uint32_t k = 99u;
+        pe_monker_strategy_row_provenance_v1_t provenance = {0};
         CHECK(pe_monker_class_of(classes, cards, &k) == PE_MONKER_OK && k == 1u,
               "2s3s4s6s is class %u, expected 1", k);
         CHECK(pe_monker_strategy_probs(view, tree->root_index, cards, p,
@@ -439,6 +451,17 @@ int main(void)
               "129/128 normalised to %.12f, not 1", p[0] + p[1]);
         CHECK(fabs(p[0] - 129.0 / 257.0) < 1e-12,
               "129 of 257 became %.12f", p[0]);
+        CHECK(pe_monker_strategy_probs_with_provenance_v1(
+                  view, tree->root_index, cards, p, 4u, &provenance) ==
+                  PE_MONKER_OK,
+              "class 1 provenance could not be read");
+        CHECK(provenance.encoding ==
+                  PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED &&
+                  provenance.action_count == 2u &&
+                  provenance.stored_byte_sum == 257u,
+              "quantized row provenance was %d/%u/%u",
+              (int)provenance.encoding, provenance.action_count,
+              provenance.stored_byte_sum);
     }
 
     /* Any other class is 200/56, and suit relabelling must not change it. */

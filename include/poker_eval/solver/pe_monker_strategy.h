@@ -35,6 +35,21 @@ extern "C" {
 
 typedef struct pe_monker_strategy_t pe_monker_strategy_t;
 
+/** How a Monker strategy row was represented in its source archive. */
+typedef enum
+{
+    PE_MONKER_STRATEGY_ROW_UNSPECIFIED = 0,
+    PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED = 1
+} pe_monker_strategy_row_encoding_t;
+
+/** Source metadata for one decoded Monker hand/action row. */
+typedef struct
+{
+    pe_monker_strategy_row_encoding_t encoding;
+    uint16_t action_count;
+    uint64_t stored_byte_sum;
+} pe_monker_strategy_row_provenance_v1_t;
+
 /** Map one vector-lane combo in a game state to a tree node and four cards. */
 typedef int (*pe_monker_combo_decoder_fn)(const void *state,
                                           pe_combo_id_t combo,
@@ -89,6 +104,23 @@ pe_monker_status_t pe_monker_strategy_probs(
     size_t capacity,
     uint16_t *out_action_count,
     int *out_specified);
+
+/**
+ * Read a strategy row and preserve its source encoding metadata.
+ *
+ * The probabilities have the same normalized values and missing-row uniform
+ * fallback as pe_monker_strategy_probs(). `out_provenance` distinguishes an
+ * all-zero/unspecified row from byte-quantized archive data and records the
+ * raw byte sum before normalization. It does not estimate an error bound for
+ * the original pre-quantized probabilities.
+ */
+pe_monker_status_t pe_monker_strategy_probs_with_provenance_v1(
+    const pe_monker_strategy_t *view,
+    int node,
+    const int *cards,
+    double *out_probs,
+    size_t capacity,
+    pe_monker_strategy_row_provenance_v1_t *out_provenance);
 
 /**
  * Wrap a vector game with the imported Monker strategy.
