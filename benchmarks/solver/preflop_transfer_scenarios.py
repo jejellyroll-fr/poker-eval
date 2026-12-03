@@ -225,7 +225,8 @@ def validate_manifest(path: Path) -> dict[str, Any]:
         "schema": SCHEMA,
         "scenario_count": len(cases),
         "stack_variant_count": stack_variants,
-        "status": "valid_structural_inputs_only",
+        "status": "valid",
+        "scope": "structural_inputs_only",
     }
 
 
