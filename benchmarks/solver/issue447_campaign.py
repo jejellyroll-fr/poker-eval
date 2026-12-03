@@ -77,7 +77,6 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int) -> dict[st
         for pair in source_pairs:
             old_baseline = source_cases[pair["baseline_case"]]
             old_intervention = source_cases[pair["intervention_case"]]
-            stack = old_baseline["effective_stack_bb"]
             baseline = dict(old_baseline)
             intervention = dict(old_intervention)
             baseline.update({
@@ -246,8 +245,8 @@ def main() -> int:
                 encoding="utf-8"
             )
             result["decision_rows"] = parse_decisions(stdout)
-            result["decision_rows_file"] = result["case"]["id"] + ".json"
-            (out_dir / "runs" / result["decision_rows_file"]).write_text(
+            result["decision_rows_file"] = f"runs/{result['case']['id']}.json"
+            (out_dir / result["decision_rows_file"]).write_text(
                 json.dumps(result["decision_rows"], indent=2, sort_keys=True) + "\n"
             )
         baseline_frequencies = path_frequencies(baseline["decision_rows"])
@@ -286,6 +285,8 @@ def main() -> int:
             ).stdout.strip(),
             "solver_sha256": hashlib.sha256(args.solver.resolve().read_bytes()).hexdigest(),
             "platform": platform.platform(),
+            "machine": platform.machine(),
+            "processor": platform.processor(),
             "python": platform.python_version(),
         },
         "scope": {
@@ -337,7 +338,7 @@ def main() -> int:
         )
     markdown.extend([
         "",
-        "Each arrow is no-lead → lead. Per-decision strategy probabilities and action EV means/standard errors/sample counts are in the linked JSON decision-row files. The joint path probability is the product of the three conditional policy probabilities for this one fixed combo pair.",
+        "Each arrow is no-lead → lead. Per-decision strategy probabilities and action EV means/standard errors/sample counts are in the JSON decision-row files under `runs/`. The joint path probability is the product of the three conditional policy probabilities for this one fixed combo pair.",
         "",
         "Campaign metadata and sampled BR metrics are in `issue447-campaign-report.json`; per-run solver logs and raw reports are under `runs/`.",
     ])
