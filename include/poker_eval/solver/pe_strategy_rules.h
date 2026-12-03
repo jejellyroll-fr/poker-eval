@@ -284,10 +284,13 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
     pe_strategy_rule_fallback_summary_v1_t *out_summary);
 
 /**
- * Compare two completed rule evaluations on the exact same frozen source.
- * Coverage uses covered reach / total reach; complexity counts qualifying
- * rules. Conditional-EV losses are compared only when both summaries have a
- * nonzero EV denominator. This pairwise diagnostic is not a full-game metric.
+ * Compare two completed rule evaluations on the same evaluation stream.
+ * Either rule set may have been extracted from a different row split, but both
+ * evaluations must use the exact same context, actions and positive-reach
+ * denominator. Coverage uses covered reach / total reach; complexity counts
+ * qualifying rules. Conditional-EV losses are compared only when both
+ * summaries have a nonzero EV denominator. This pairwise diagnostic is not a
+ * full-game metric.
  */
 pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
     const pe_strategy_rule_comparison_input_v1_t *input,

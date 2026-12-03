@@ -25,7 +25,7 @@ add_executable(pe-solution-report pe_solution_report.c pe_sha256.c)
 target_include_directories(pe-solution-report PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-solution-report PRIVATE poker_eval_modular m)
 
-add_executable(pe-strategy-rules pe_strategy_rules_report.c)
+add_executable(pe-strategy-rules pe_strategy_rules_report.c pe_sha256.c)
 target_include_directories(pe-strategy-rules PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-strategy-rules PRIVATE poker_eval_modular m)
 
