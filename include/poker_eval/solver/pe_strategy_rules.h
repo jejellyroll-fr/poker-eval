@@ -219,6 +219,23 @@ typedef struct pe_strategy_rule_comparison_v1_t {
     uint8_t matched_tradeoff_comparable;
 } pe_strategy_rule_comparison_v1_t;
 
+enum {
+    PE_STRATEGY_RULE_PARETO_COVERAGE = 1u << 0,
+    PE_STRATEGY_RULE_PARETO_COMPLEXITY = 1u << 1,
+    PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV = 1u << 2
+};
+
+/** Scalar tradeoff point projected from a complete evaluation. */
+typedef struct pe_strategy_rule_tradeoff_point_v1_t {
+    uint32_t version;
+    uint64_t rule_count;
+    double covered_reach_weight;
+    double total_reach_weight;
+    double conditional_ev_reach_weight;
+    double conditional_ev_loss_per_reach;
+    uint8_t conditional_ev_loss_defined;
+} pe_strategy_rule_tradeoff_point_v1_t;
+
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
     PE_STRATEGY_RULE_ERR_INVALID_INPUT,
@@ -295,6 +312,18 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
 pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
     const pe_strategy_rule_comparison_input_v1_t *input,
     pe_strategy_rule_comparison_v1_t *out_comparison);
+
+/**
+ * Mark nondominated points while maximizing coverage and minimizing rule
+ * count. Conditional EV loss is also minimized only when every point has
+ * finite loss over a common positive EV reach denominator; otherwise the
+ * returned objective mask explicitly describes a fidelity-only frontier.
+ * Equal points remain on the frontier. `out_frontier` has `point_count`
+ * bytes and receives 1 for nondominated points, 0 otherwise.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_pareto_front_v1(
+    const pe_strategy_rule_tradeoff_point_v1_t *points, size_t point_count,
+    uint8_t *out_frontier, uint32_t *out_objectives);
 
 #ifdef __cplusplus
 }

@@ -140,9 +140,14 @@ and complexity, and leave economic comparison undefined when conditional EV
 evidence is absent or the compared EV reach denominators differ. Thresholds
 and comparison tolerances are explicit; candidate, rule and batch limits
 remain bounded. Sweep output is a descriptive row-level tradeoff curve for
-one frozen context. It is not a Pareto optimality certificate or a full-game
-EV/BR/NashConv result. Sweep mode requires `--mode dominant` and caps each of
-the two simultaneously retained candidate buffers at 20,000 entries.
+one frozen context. Its `pareto_front` lists nondominated baseline/sweep points
+while maximizing covered reach and minimizing qualifying rule count. It also
+minimizes local conditional-EV rule loss only when every point has EV and the
+same positive EV reach denominator; otherwise the objective list explicitly
+omits EV. This frontier describes only the evaluated points, not a proof of
+global Pareto optimality or a full-game EV/BR/NashConv result. Sweep mode
+requires `--mode dominant` and caps each of the two simultaneously retained
+candidate buffers at 20,000 entries.
 
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR
