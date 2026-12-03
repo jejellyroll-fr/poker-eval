@@ -356,8 +356,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
                     selected_rules++;
             }
     }
-    memcpy(result.source_action_mass, action_mass,
-           source->action_count * sizeof(*action_mass));
+    for (uint32_t action = 0u; action < source->action_count; ++action)
+        result.source_action_mass[action] = action_mass[action];
     result.complete = (uint8_t)(status == PE_STRATEGY_RULE_OK &&
                                 result.rows_read == source->row_count);
     for (uint32_t action = 0u; action < source->action_count; ++action)
@@ -477,7 +477,9 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
         }
     }
     else if (best->support_weight > 0.0)
-        memcpy(out_action_probabilities, best->mean_action_probability,
-               rules->action_count * sizeof(*out_action_probabilities));
+        for (uint32_t action_index = 0u;
+             action_index < rules->action_count; ++action_index)
+            out_action_probabilities[action_index] =
+                best->mean_action_probability[action_index];
     return PE_STRATEGY_RULE_OK;
 }
