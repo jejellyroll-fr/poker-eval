@@ -811,12 +811,6 @@ int main(int argc, char **argv)
         fprintf(stderr, "--ev-evidence requires --scoring-mode economic; --ev-source requires --ev-evidence\n");
         return 2;
     }
-    if (ev_evidence_path && !labels_path)
-    {
-        fprintf(stderr,
-                "--ev-evidence requires --labels to verify the action vocabulary\n");
-        return 2;
-    }
     if (load_labels(labels_path, &labels, &label_count) != 0)
     {
         fprintf(stderr, "Unable to open labels file\n");
@@ -881,6 +875,15 @@ int main(int argc, char **argv)
         pe_sol_close_mmap(view);
         free(labels);
         return 1;
+    }
+    if (ev_evidence_path && !labels_path)
+    {
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action vocabulary\n");
+        pe_sol_close_mmap(view);
+        pe_trainer_ev_evidence_destroy(&ev_evidence);
+        free(labels);
+        return 2;
     }
 
     if (export_html)
