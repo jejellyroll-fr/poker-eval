@@ -66,6 +66,7 @@ struct pe_preflop_allin_game_t
     pe_preflop_betting_game_t betting_game;
     pe_external_game_t external;
     pe_storage_t *storage;
+    int average_policy;
     EvalContext *eval_ctx;
     /* Descriptions live in fixed-size chunks rather than one array.  A
      * description is ~1.3 KB and a long solve materialises millions of them,
@@ -1378,19 +1379,25 @@ static double preflop_action_probability(const void *state, uint64_t key,
         return 1.0 / (double)count;
     {
         pe_infoset_id_t id = pe_storage_find(game->storage, key);
-        const double *regrets;
-        double positive_sum = 0.0;
+        const double *values;
+        double mass = 0.0;
         if (id == PE_INFOSET_ID_INVALID)
             return 1.0 / (double)count;
-        regrets = pe_storage_values_const(game->storage, id, PE_VALUES_REGRET);
-        if (!regrets)
+        values = pe_storage_values_const(
+            game->storage, id, game->average_policy ? PE_VALUES_AVERAGE
+                                                    : PE_VALUES_REGRET);
+        if (!values)
             return 1.0 / (double)count;
         for (uint16_t i = 0u; i < count; ++i)
-            if (regrets[i] > 0.0)
-                positive_sum += regrets[i];
-        if (positive_sum <= 0.0)
+        {
+            const double value = game->average_policy
+                ? values[i] : (values[i] > 0.0 ? values[i] : 0.0);
+            if (value > 0.0)
+                mass += value;
+        }
+        if (mass <= 0.0)
             return 1.0 / (double)count;
-        return regrets[action] > 0.0 ? regrets[action] / positive_sum : 0.0;
+        return values[action] > 0.0 ? values[action] / mass : 0.0;
     }
 }
 
@@ -1829,6 +1836,13 @@ void pe_preflop_allin_game_set_storage(pe_preflop_allin_game_t *game,
 {
     if (game)
         game->storage = storage;
+}
+
+void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
+                                              int enabled)
+{
+    if (game)
+        game->average_policy = enabled != 0;
 }
 
 void pe_preflop_allin_game_set_desc_limit(pe_preflop_allin_game_t *game,
