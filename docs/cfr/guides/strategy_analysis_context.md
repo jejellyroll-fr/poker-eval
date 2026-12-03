@@ -164,9 +164,10 @@ is `best_action_ev - selected_action_ev`; an optional standard-error vector
 produces the conservative difference uncertainty
 `multiplier * hypot(se(best), se(selected))`. The result classifies the choice
 as within a declared tolerance, materially worse, uncertain, or EV unavailable.
-It rejects out-of-range action indexes and invalid EV/uncertainty inputs. A
-missing EV vector returns `EV_UNAVAILABLE`; action frequency is never used as
-a proxy for economic loss.
+It rejects out-of-range action indexes and invalid EV/uncertainty inputs. When
+EVs exist but standard errors are omitted, the loss is only a point estimate
+and classification remains `UNCERTAIN`; a missing EV vector returns
+`EV_UNAVAILABLE`. Action frequency is never used as a proxy for economic loss.
 
 This is a solver-domain primitive only. Callers must first ensure the action
 index and EV vector belong to the same legal vocabulary and exact frozen

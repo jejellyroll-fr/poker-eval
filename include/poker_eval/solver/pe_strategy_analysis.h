@@ -264,6 +264,7 @@ typedef struct pe_strategy_decision_score_v1_t {
     pe_strategy_decision_classification_v1_t classification;
     uint32_t selected_action;
     uint32_t best_action;
+    uint8_t uncertainty_available;
     double estimated_ev_loss;
     double uncertainty;
     double loss_lower_bound;
@@ -280,7 +281,8 @@ typedef enum pe_strategy_decision_score_status_v1_t {
  * decision context. A missing EV vector returns EV_UNAVAILABLE; it never
  * derives an economic score from strategy frequency. If standard errors are
  * supplied, the difference uncertainty is the conservative independent-error
- * bound sqrt(se(best)^2 + se(selected)^2).
+ * bound sqrt(se(best)^2 + se(selected)^2). Without standard errors, EV loss
+ * is only a point estimate and the classification is UNCERTAIN.
  */
 pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
     const double *conditional_action_ev,
