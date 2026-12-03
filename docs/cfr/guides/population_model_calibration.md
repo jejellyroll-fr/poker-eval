@@ -38,7 +38,28 @@ uncertainty status separately.
 
 This is a finite-set maximin primitive. It does not imply robustness to models
 outside the supplied set, an exact best response, or a full-game exploitability
-bound. It does not apply node locks to a solver; callers that want constrained
-solving must pass a separately validated aggregate lock through the existing
-tree adapter. The current issue increment does not yet include a file schema,
-chronological/group split runner, per-lane lock audit, or poker benchmark.
+bound. It does not translate aggregate observations into node locks or apply
+them automatically.
+
+## Lock contracts by solver lane
+
+The legacy multiway-postflop tree adapter accepts partial node action
+frequencies: explicit frequencies stay fixed and the residual is distributed
+over the remaining actions using the adapter's documented base weights. An
+infeasible total is rejected. This is a node-level constraint and does not
+identify a hand-conditional policy.
+
+The v3 full-vector traversal enforces `PE_INFOSET_LOCKED` when the storage port
+reports it. `PE_VALUES_LOCKED` must contain one complete distribution per
+private combo in `[action][combo]` order. Every probability must be finite and
+in `[0, 1]`, with each combo's action probabilities summing to one within
+`1e-9`; missing or infeasible arrays stop traversal. Locked policies override
+the game's strategy callback and regret matching. The traversal emits average
+strategy weights for the fixed policy but does not accumulate regret deltas at
+that infoset.
+
+The v3 `ram` adapter exposes the required values and flags. Other storage and
+traversal combinations have not been certified by this increment and must not
+be described as supporting locks without their own enforcement tests. The
+schema and held-out split runner are tracked in the separate #460 research
+increments.
