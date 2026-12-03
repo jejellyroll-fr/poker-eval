@@ -6,6 +6,8 @@
 #include <poker_eval/solver/pe_monker_strategy.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 
+#include "pe_sha256.h"
+
 #include <errno.h>
 #include <inttypes.h>
 #include <math.h>
@@ -70,16 +72,47 @@ typedef struct {
 static void usage(const char *program)
 {
     fprintf(stderr,
-            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--json FILE] [--html FILE]\n"
-            "       %s --monker-tree TREE --monker-mkr MKR [--entry NAME]\n"
+            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--source-sha256 HASH] [--json FILE] [--html FILE]\n"
+            "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Without context_id, native infosets are reported separately by key.\n"
+            "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
             program, program, program);
+}
+
+static int valid_source_hash(const char *hash)
+{
+    size_t length = 0u;
+    if (!hash || strncmp(hash, "sha256:", 7u) != 0)
+        return 0;
+    while (length < 72u && hash[length] != '\0')
+        ++length;
+    if (length != 71u)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((hash[i] >= '0' && hash[i] <= '9') ||
+              (hash[i] >= 'a' && hash[i] <= 'f') ||
+              (hash[i] >= 'A' && hash[i] <= 'F')))
+            return 0;
+    return 1;
+}
+
+static int source_hash_matches(const char *expected, const char *actual)
+{
+    for (size_t i = 0u; i < 72u; ++i)
+    {
+        char value = expected[i];
+        if (value >= 'A' && value <= 'F')
+            value = (char)(value - 'A' + 'a');
+        if (value != actual[i])
+            return 0;
+    }
+    return 1;
 }
 
 static size_t bounded_text_length(const char *text, size_t capacity)
@@ -776,10 +809,20 @@ static void write_context_json(FILE *out,
 }
 
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
-                       const char *aggregation)
+                       const char *aggregation, const char *source_sha256,
+                       const char *tree_sha256, const char *mkr_sha256,
+                       const char *hash_status)
 {
-    fputs("{\"schema\":\"pe-solution-report/v4\",\"aggregation\":", out);
+    fputs("{\"schema\":\"pe-solution-report/v5\",\"aggregation\":", out);
     json_string(out, aggregation);
+    fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
+    if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
+    fputs(",\"monker_tree_sha256\":", out);
+    if (tree_sha256) json_string(out, tree_sha256); else fputs("null", out);
+    fputs(",\"monker_mkr_sha256\":", out);
+    if (mkr_sha256) json_string(out, mkr_sha256); else fputs("null", out);
+    fputs("},\"source_hash_status\":", out);
+    json_string(out, hash_status);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -1075,6 +1118,11 @@ int main(int argc, char **argv)
     const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
+    const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
+    char computed_source_sha256[72] = {0};
+    char computed_tree_sha256[72] = {0};
+    char computed_mkr_sha256[72] = {0};
+    const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
     const char *aggregation = "board";
     unsigned packed_shift = 0u, packed_cards = 0u;
@@ -1095,6 +1143,9 @@ int main(int argc, char **argv)
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
         else if (strcmp(argv[i], "--monker-mkr") == 0 && i + 1 < argc) monker_mkr = argv[++i];
+        else if (strcmp(argv[i], "--source-sha256") == 0 && i + 1 < argc) source_sha256 = argv[++i];
+        else if (strcmp(argv[i], "--tree-sha256") == 0 && i + 1 < argc) tree_sha256 = argv[++i];
+        else if (strcmp(argv[i], "--mkr-sha256") == 0 && i + 1 < argc) mkr_sha256 = argv[++i];
         else if (strcmp(argv[i], "--entry") == 0 && i + 1 < argc) monker_entry = argv[++i];
         else if (strcmp(argv[i], "--aggregate") == 0 && i + 1 < argc)
             aggregation = argv[++i];
@@ -1115,6 +1166,17 @@ int main(int argc, char **argv)
         strcmp(aggregation, "runout") != 0)
     {
         usage(argv[0]);
+        return 2;
+    }
+    if ((source_sha256 && !valid_source_hash(source_sha256)) ||
+        (tree_sha256 && !valid_source_hash(tree_sha256)) ||
+        (mkr_sha256 && !valid_source_hash(mkr_sha256)) ||
+        (source_sha256 && (tree_sha256 || mkr_sha256)) ||
+        ((tree_sha256 || mkr_sha256) && !(tree_sha256 && mkr_sha256)) ||
+        (source_sha256 && !solution) ||
+        ((tree_sha256 || mkr_sha256) && (!monker_tree || !monker_mkr)))
+    {
+        fprintf(stderr, "Source hashes must be sha256-prefixed 64-digit hex values; Monker requires both hashes\n");
         return 2;
     }
     if (decode_key_text)
@@ -1149,6 +1211,34 @@ int main(int argc, char **argv)
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
         free_metadata(metadata, metadata_count); return 1;
+    }
+    if (solution)
+    {
+        if (pe_sha256_file(solution, computed_source_sha256) != 0 ||
+            (source_sha256 &&
+             !source_hash_matches(source_sha256, computed_source_sha256)))
+        {
+            fprintf(stderr, "Unable to read solution or source SHA-256 mismatch\n");
+            free_metadata(metadata, metadata_count);
+            return 1;
+        }
+        hash_status = source_sha256 ? "verified_expected" : "computed";
+    }
+    else
+    {
+        if (pe_sha256_file(monker_tree, computed_tree_sha256) != 0 ||
+            pe_sha256_file(monker_mkr, computed_mkr_sha256) != 0 ||
+            (tree_sha256 &&
+             !source_hash_matches(tree_sha256, computed_tree_sha256)) ||
+            (mkr_sha256 &&
+             !source_hash_matches(mkr_sha256, computed_mkr_sha256)))
+        {
+            fprintf(stderr, "Unable to read Monker source or SHA-256 mismatch\n");
+            free_metadata(metadata, metadata_count);
+            return 1;
+        }
+        hash_status = (tree_sha256 || mkr_sha256)
+            ? "verified_expected" : "computed";
     }
     if (contexts_path && load_contexts(contexts_path, &contexts, &context_count) != 0)
     {
@@ -1421,9 +1511,17 @@ int main(int argc, char **argv)
     {
         out = fopen(json_path, "w");
         if (!out) { free(groups); return 1; }
-        write_json(out, groups, group_count, aggregation); fclose(out);
+        write_json(out, groups, group_count, aggregation,
+                   solution ? computed_source_sha256 : NULL,
+                   monker_tree ? computed_tree_sha256 : NULL,
+                   monker_mkr ? computed_mkr_sha256 : NULL,
+                   hash_status); fclose(out);
     }
-    else write_json(stdout, groups, group_count, aggregation);
+    else write_json(stdout, groups, group_count, aggregation,
+                    solution ? computed_source_sha256 : NULL,
+                    monker_tree ? computed_tree_sha256 : NULL,
+                    monker_mkr ? computed_mkr_sha256 : NULL,
+                    hash_status);
     if (html_path)
     {
         out = fopen(html_path, "w");
