@@ -225,6 +225,9 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     pe_best_response_vector_config_t config =
         pe_best_response_vector_config_default();
     pe_exploitability_vector_result_t result = {0};
+    double unresolved[2] = {11.0, 22.0};
+    uint8_t applied = 7u, conflict = 9u;
+    size_t overlaps = 13u;
     const mask_t hand = ((mask_t)1u << 0u) | ((mask_t)1u << 13u) |
                        ((mask_t)1u << 26u) | ((mask_t)1u << 39u);
 
@@ -266,6 +269,15 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     assert(fabs(result.br_gap[0]) < 1e-12);
 
     candidate.qualifies = 0u;
+    state.fallback = PE_STRATEGY_RULE_FALLBACK_ABSTAIN;
+    assert(pe_strategy_rules_resolve_policy_v1(
+               &rules, &state.context, &state.features, state.source_policy,
+               state.fallback, unresolved, 2u, &applied, &overlaps,
+               &conflict) == PE_STRATEGY_RULE_ERR_UNRESOLVED);
+    assert(unresolved[0] == 11.0 && unresolved[1] == 22.0);
+    assert(applied == 7u && overlaps == 13u && conflict == 9u);
+
+    state.fallback = PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY;
     assert(pe_exploitability_vector(&game, &config, &result) == PE_SOLVER_OK);
     assert(fabs(result.policy_value[0] - 2.5) < 1e-12);
     assert(fabs(result.br_gap[0] - 1.5) < 1e-12);
