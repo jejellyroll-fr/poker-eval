@@ -84,7 +84,12 @@ static void usage(const char *program)
 
 static int valid_source_hash(const char *hash)
 {
-    if (!hash || strncmp(hash, "sha256:", 7u) != 0 || strlen(hash) != 71u)
+    size_t length = 0u;
+    if (!hash || strncmp(hash, "sha256:", 7u) != 0)
+        return 0;
+    while (length < 72u && hash[length] != '\0')
+        ++length;
+    if (length != 71u)
         return 0;
     for (size_t i = 7u; i < 71u; ++i)
         if (!((hash[i] >= '0' && hash[i] <= '9') ||
