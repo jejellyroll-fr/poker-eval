@@ -1,0 +1,149 @@
+/*
+ * pe_strategy_rules.h - bounded, context-scoped strategy rule extraction
+ *
+ * The extractor is a solver-domain service. It consumes caller-provided row
+ * batches and writes typed candidates into caller-owned storage; adapters own
+ * files, JSON and command-line concerns.
+ */
+#ifndef POKER_EVAL_PE_STRATEGY_RULES_H
+#define POKER_EVAL_PE_STRATEGY_RULES_H
+
+#include <poker_eval/solver/pe_hand_features.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define PE_STRATEGY_RULES_VERSION_1 1u
+#define PE_STRATEGY_RULES_MAX_CRITERIA 4u
+
+typedef struct pe_strategy_rule_row_v1_t {
+    mask_t hand;
+    double reach_weight;
+    const double *action_probabilities;
+} pe_strategy_rule_row_v1_t;
+
+typedef int (*pe_strategy_rule_read_batch_v1_fn)(
+    void *user_data, uint64_t offset, pe_strategy_rule_row_v1_t *rows,
+    size_t capacity, size_t *out_count);
+
+typedef struct pe_strategy_rule_source_v1_t {
+    uint32_t version;
+    const pe_strategy_context_v1_t *context;
+    uint32_t hand_card_count;
+    uint32_t action_count;
+    uint32_t feature_dimensions;
+    uint64_t row_count;
+    size_t batch_rows;
+    pe_strategy_rule_read_batch_v1_fn read_batch;
+    void *user_data;
+} pe_strategy_rule_source_v1_t;
+
+typedef enum pe_strategy_rule_mode_v1_t {
+    /* Return the measured mixed action distribution for the matching rule. */
+    PE_STRATEGY_RULE_MIXED_DISTRIBUTION = 1,
+    /* Return one action only when the configured dominance criteria qualify. */
+    PE_STRATEGY_RULE_DOMINANT_ACTION = 2
+} pe_strategy_rule_mode_v1_t;
+
+typedef struct pe_strategy_rule_options_v1_t {
+    uint32_t version;
+    uint32_t max_criteria;
+    size_t max_rules;
+    size_t minimum_support_combos;
+    double minimum_support_weight;
+    double minimum_weighted_probability;
+    double minimum_dominant_combo_fraction;
+    double minimum_probability_margin;
+    pe_strategy_rule_mode_v1_t mode;
+} pe_strategy_rule_options_v1_t;
+
+typedef enum pe_strategy_rule_absence_reason_v1_t {
+    PE_STRATEGY_RULE_ABSENCE_NONE = 0,
+    PE_STRATEGY_RULE_ABSENCE_NO_SOURCE_MASS = 1u << 0,
+    PE_STRATEGY_RULE_ABSENCE_NO_CANDIDATE = 1u << 1,
+    PE_STRATEGY_RULE_ABSENCE_SUPPORT = 1u << 2,
+    PE_STRATEGY_RULE_ABSENCE_THRESHOLD = 1u << 3,
+    PE_STRATEGY_RULE_ABSENCE_COMPLEXITY = 1u << 4,
+    PE_STRATEGY_RULE_ABSENCE_BUDGET = 1u << 5,
+    PE_STRATEGY_RULE_ABSENCE_DATA_UNAVAILABLE = 1u << 6
+} pe_strategy_rule_absence_reason_v1_t;
+
+typedef struct pe_strategy_rule_candidate_v1_t {
+    uint32_t predicate_dimensions;
+    uint64_t predicate_key;
+    size_t support_combos;
+    size_t positive_reach_combos;
+    double support_weight;
+    double weighted_action_mass[PE_HF_MAX_ACTIONS];
+    double mean_action_probability[PE_HF_MAX_ACTIONS];
+    double dominant_combo_fraction[PE_HF_MAX_ACTIONS];
+    int32_t dominant_action; /* -1 when no unique dominant action exists */
+    double dominant_probability_margin;
+    uint8_t qualifies;
+} pe_strategy_rule_candidate_v1_t;
+
+typedef struct pe_strategy_rule_result_v1_t {
+    uint32_t version;
+    pe_strategy_rule_mode_v1_t mode;
+    pe_strategy_context_v1_t context;
+    uint32_t action_count;
+    uint32_t feature_dimensions;
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint8_t complete;
+    uint8_t budget_exhausted;
+    uint8_t rules_limited;
+    size_t candidate_count;
+    size_t candidate_capacity;
+    pe_strategy_rule_candidate_v1_t *candidates;
+    double source_action_mass[PE_HF_MAX_ACTIONS];
+    uint32_t action_absence_reasons[PE_HF_MAX_ACTIONS];
+} pe_strategy_rule_result_v1_t;
+
+typedef enum pe_strategy_rule_status_v1_t {
+    PE_STRATEGY_RULE_OK = 0,
+    PE_STRATEGY_RULE_ERR_INVALID_INPUT,
+    PE_STRATEGY_RULE_ERR_INVALID_ROW,
+    PE_STRATEGY_RULE_ERR_READ,
+    PE_STRATEGY_RULE_ERR_BUDGET,
+    PE_STRATEGY_RULE_ERR_CONTEXT
+} pe_strategy_rule_status_v1_t;
+
+/**
+ * Stream all distinct feature conjunctions up to `max_criteria`. Candidate
+ * storage is caller-owned and bounds memory. Rules are sorted by
+ * (predicate_dimensions, predicate_key) and raw candidates are retained even
+ * when thresholds reject them. Zero-reach rows count toward combo support but
+ * never create action mass. A budget result is explicitly incomplete.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
+    const pe_strategy_rule_source_v1_t *source,
+    const pe_strategy_rule_options_v1_t *options,
+    pe_strategy_rule_candidate_v1_t *candidate_storage,
+    size_t candidate_capacity,
+    pe_strategy_rule_result_v1_t *out_result);
+
+/**
+ * Apply candidates only to an identical frozen context. More specific
+ * qualifying predicates win; remaining ties use the sorted candidate order.
+ * `out_overlaps` reports other matching candidates, and `out_conflict` marks
+ * overlapping dominant-action candidates that disagree. In mixed mode no
+ * action is invented when a candidate has no measured reach distribution.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
+    const pe_strategy_rule_result_v1_t *rules,
+    const pe_strategy_context_v1_t *context,
+    const pe_hand_features_t *features,
+    double *out_action_probabilities,
+    size_t action_capacity,
+    int32_t *out_action,
+    size_t *out_overlaps,
+    uint8_t *out_conflict);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* POKER_EVAL_PE_STRATEGY_RULES_H */
