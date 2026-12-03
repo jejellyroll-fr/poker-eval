@@ -23,6 +23,11 @@ typedef struct toy_game_t {
     toy_state_t states[3];
     double policy[2];
     int complete_policy;
+    const pe_strategy_rule_result_v1_t *rules;
+    pe_strategy_context_v1_t context;
+    pe_hand_features_t features;
+    double source_policy[2];
+    pe_strategy_rule_fallback_v1_t fallback;
 } toy_game_t;
 
 static int toy_is_terminal(const void *state, void *user)
@@ -55,9 +60,22 @@ static int toy_strategy(const void *state, uint64_t infoset, uint16_t action,
                         pe_value_vec_t *out, void *user)
 {
     toy_game_t *game = (toy_game_t *)user;
+    double probabilities[2];
     (void)state;
     (void)infoset;
-    if (!game->complete_policy || action >= 2u || !out || out->n != 1u)
+    if (action >= 2u || !out || out->n != 1u)
+        return 1;
+    if (game->rules)
+    {
+        if (pe_strategy_rules_resolve_policy_v1(
+                game->rules, &game->context, &game->features,
+                game->source_policy, game->fallback, probabilities, 2u,
+                NULL, NULL, NULL) != PE_STRATEGY_RULE_OK)
+            return 1;
+        out->v[0] = probabilities[action];
+        return 0;
+    }
+    if (!game->complete_policy)
         return 1;
     out->v[0] = game->policy[action];
     return 0;
@@ -195,6 +213,72 @@ static void make_context(pe_strategy_context_v1_t *context)
     set_hash(context->legal_actions_hash, 12u);
     set_hash(context->range_provenance_hash, 13u);
     set_hash(context->chance_provenance_hash, 14u);
+}
+
+static void check_resolved_profile_with_exact_game_oracle(void)
+{
+    toy_game_t state = {0};
+    pe_strategy_rule_candidate_v1_t candidate = {0};
+    pe_strategy_rule_result_v1_t rules = {0};
+    pe_hf_board_t board;
+    pe_vector_game_t game = {0};
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_exploitability_vector_result_t result = {0};
+    const mask_t hand = ((mask_t)1u << 0u) | ((mask_t)1u << 13u) |
+                       ((mask_t)1u << 26u) | ((mask_t)1u << 39u);
+
+    make_context(&state.context);
+    assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
+    assert(pe_hand_features_compute(&board, hand, &state.features) ==
+           PE_SOLVER_OK);
+    candidate.qualifies = 1u;
+    candidate.support_weight = 1.0;
+    candidate.dominant_action = 1;
+    candidate.mean_action_probability[1] = 1.0;
+    rules.version = PE_STRATEGY_RULES_VERSION_1;
+    rules.mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+    rules.context = state.context;
+    rules.action_count = 2u;
+    rules.complete = 1u;
+    rules.candidate_count = 1u;
+    rules.candidate_capacity = 1u;
+    rules.candidates = &candidate;
+    state.rules = &rules;
+    state.source_policy[0] = 0.5;
+    state.source_policy[1] = 0.5;
+    state.fallback = PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY;
+
+    game.root = &state.states[0];
+    game.user = &state;
+    game.player_count = 2u;
+    game.combo_count = 1u;
+    game.is_terminal = toy_is_terminal;
+    game.acting_player = toy_acting_player;
+    game.action_count = toy_action_count;
+    game.infoset_key = toy_infoset_key;
+    game.strategy = toy_strategy;
+    game.apply_action = toy_apply_action;
+    game.terminal_values = toy_terminal_values;
+
+    assert(pe_exploitability_vector(&game, &config, &result) == PE_SOLVER_OK);
+    assert(fabs(result.policy_value[0] - 4.0) < 1e-12);
+    assert(fabs(result.br_gap[0]) < 1e-12);
+
+    candidate.qualifies = 0u;
+    assert(pe_exploitability_vector(&game, &config, &result) == PE_SOLVER_OK);
+    assert(fabs(result.policy_value[0] - 2.5) < 1e-12);
+    assert(fabs(result.br_gap[0] - 1.5) < 1e-12);
+
+    state.fallback = PE_STRATEGY_RULE_FALLBACK_ABSTAIN;
+    result.policy_value[0] = 123.0;
+    result.br_gap[0] = 456.0;
+    result.exploitability_raw = 789.0;
+    assert(pe_exploitability_vector(&game, &config, &result) ==
+           PE_SOLVER_ERR_INVALID_STATE);
+    assert(result.policy_value[0] == 123.0);
+    assert(result.br_gap[0] == 456.0);
+    assert(result.exploitability_raw == 789.0);
 }
 
 static int read_rows(void *user_data, uint64_t offset,
@@ -480,6 +564,7 @@ int main(void)
     check_rule_simplification_with_exact_game_oracle(
         fixture.probabilities[0], probabilities);
     check_incomplete_profile_cannot_publish_exploitability();
+    check_resolved_profile_with_exact_game_oracle();
 
     incompatible = context;
     incompatible.acting_seat++;

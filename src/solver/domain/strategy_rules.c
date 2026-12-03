@@ -549,6 +549,93 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
     return PE_STRATEGY_RULE_OK;
 }
 
+static int rule_valid_probability_vector(const double *probabilities,
+                                         uint32_t action_count)
+{
+    double sum = 0.0;
+    if (!probabilities || action_count == 0u ||
+        action_count > PE_HF_MAX_ACTIONS)
+        return 0;
+    for (uint32_t action = 0u; action < action_count; ++action)
+    {
+        if (!isfinite(probabilities[action]) ||
+            probabilities[action] < 0.0 || probabilities[action] > 1.0)
+            return 0;
+        sum += probabilities[action];
+    }
+    return isfinite(sum) && fabs(sum - 1.0) <= 1e-8;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_resolve_policy_v1(
+    const pe_strategy_rule_result_v1_t *rules,
+    const pe_strategy_context_v1_t *context,
+    const pe_hand_features_t *features,
+    const double *source_action_probabilities,
+    pe_strategy_rule_fallback_v1_t fallback,
+    double *out_action_probabilities,
+    size_t action_capacity,
+    uint8_t *out_rule_applied,
+    size_t *out_overlaps,
+    uint8_t *out_conflict)
+{
+    double resolved[PE_HF_MAX_ACTIONS] = {0.0};
+    int32_t action = -1;
+    size_t overlaps = 0u;
+    uint8_t conflict = 0u;
+    uint8_t rule_applied = 0u;
+    pe_strategy_rule_status_v1_t status;
+
+    if (!rules || !context || !features || !out_action_probabilities ||
+        fallback < PE_STRATEGY_RULE_FALLBACK_ABSTAIN ||
+        fallback > PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY ||
+        rules->action_count == 0u ||
+        rules->action_count > PE_HF_MAX_ACTIONS ||
+        (rules->mode != PE_STRATEGY_RULE_MIXED_DISTRIBUTION &&
+         rules->mode != PE_STRATEGY_RULE_DOMINANT_ACTION) ||
+        rules->candidate_count > rules->candidate_capacity ||
+        (rules->candidate_count && !rules->candidates) ||
+        action_capacity < rules->action_count ||
+        (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
+         !rule_valid_probability_vector(source_action_probabilities,
+                                        rules->action_count)))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    status = pe_strategy_rules_apply_v1(
+        rules, context, features, resolved, PE_HF_MAX_ACTIONS, &action,
+        &overlaps, &conflict);
+    if (status != PE_STRATEGY_RULE_OK)
+        return status;
+
+    for (size_t i = 0u; i < rules->candidate_count; ++i)
+        if (rules->candidates[i].qualifies &&
+            pe_hf_key_matches(features,
+                              rules->candidates[i].predicate_key))
+        {
+            rule_applied = 1u;
+            break;
+        }
+    if (rule_applied)
+    {
+        if (!rule_valid_probability_vector(resolved, rules->action_count))
+            return PE_STRATEGY_RULE_ERR_INVALID_ROW;
+    }
+    else if (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY)
+        memcpy(resolved, source_action_probabilities,
+               rules->action_count * sizeof(*resolved));
+    else
+        return PE_STRATEGY_RULE_ERR_UNRESOLVED;
+
+    memcpy(out_action_probabilities, resolved,
+           rules->action_count * sizeof(*resolved));
+    if (out_rule_applied)
+        *out_rule_applied = rule_applied;
+    if (out_overlaps)
+        *out_overlaps = overlaps;
+    if (out_conflict)
+        *out_conflict = conflict;
+    return PE_STRATEGY_RULE_OK;
+}
+
 pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
     const pe_strategy_rule_source_v1_t *source,
     const pe_strategy_rule_result_v1_t *rules,

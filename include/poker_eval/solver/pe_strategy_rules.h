@@ -242,7 +242,8 @@ typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_ERR_INVALID_ROW,
     PE_STRATEGY_RULE_ERR_READ,
     PE_STRATEGY_RULE_ERR_BUDGET,
-    PE_STRATEGY_RULE_ERR_CONTEXT
+    PE_STRATEGY_RULE_ERR_CONTEXT,
+    PE_STRATEGY_RULE_ERR_UNRESOLVED
 } pe_strategy_rule_status_v1_t;
 
 /**
@@ -273,6 +274,27 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
     double *out_action_probabilities,
     size_t action_capacity,
     int32_t *out_action,
+    size_t *out_overlaps,
+    uint8_t *out_conflict);
+
+/**
+ * Resolve one concrete hand at one exact decision context into a complete
+ * action distribution. A game adapter may call this from its vector-game
+ * strategy callback for every state/combo. If no qualifying rule applies,
+ * SOURCE_POLICY copies the supplied frozen source distribution; ABSTAIN
+ * returns ERR_UNRESOLVED. Outputs are left untouched on failure. This helper
+ * resolves one row only: complete-game coverage still depends on the caller
+ * visiting every reachable state/combo and failing when any row is unresolved.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_resolve_policy_v1(
+    const pe_strategy_rule_result_v1_t *rules,
+    const pe_strategy_context_v1_t *context,
+    const pe_hand_features_t *features,
+    const double *source_action_probabilities,
+    pe_strategy_rule_fallback_v1_t fallback,
+    double *out_action_probabilities,
+    size_t action_capacity,
+    uint8_t *out_rule_applied,
     size_t *out_overlaps,
     uint8_t *out_conflict);
 
