@@ -849,3 +849,77 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
     *out_evaluation = evaluation;
     return status;
 }
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_complete_profile_v1(
+    const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
+    pe_strategy_rule_fallback_v1_t fallback,
+    pe_strategy_rule_profile_v1_t *out_profile)
+{
+    pe_strategy_rule_profile_v1_t profile;
+    uint64_t expected_rows;
+    double expected_weight;
+    double tv_weighted_sum = 0.0;
+
+    if (!out_profile)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    memset(&profile, 0, sizeof(profile));
+    *out_profile = profile;
+    if (!rule_evaluation || !rule_evaluation->complete ||
+        rule_evaluation->version != PE_STRATEGY_RULES_VERSION_1 ||
+        (fallback != PE_STRATEGY_RULE_FALLBACK_ABSTAIN &&
+         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY) ||
+        rule_evaluation->rows_covered > UINT64_MAX -
+                                             rule_evaluation->rows_abstained ||
+        !isfinite(rule_evaluation->total_reach_weight) ||
+        !isfinite(rule_evaluation->covered_reach_weight) ||
+        !isfinite(rule_evaluation->abstained_reach_weight) ||
+        rule_evaluation->total_reach_weight < 0.0 ||
+        rule_evaluation->covered_reach_weight < 0.0 ||
+        rule_evaluation->abstained_reach_weight < 0.0 ||
+        (rule_evaluation->covered_reach_weight > 0.0 &&
+         !rule_evaluation->total_variation_defined) ||
+        !isfinite(rule_evaluation->covered_weighted_total_variation) ||
+        rule_evaluation->covered_weighted_total_variation < 0.0)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    expected_rows = rule_evaluation->rows_covered +
+                    rule_evaluation->rows_abstained;
+    expected_weight = rule_evaluation->covered_reach_weight +
+                      rule_evaluation->abstained_reach_weight;
+    if (expected_rows != rule_evaluation->rows_read ||
+        !isfinite(expected_weight) ||
+        fabs(expected_weight - rule_evaluation->total_reach_weight) >
+            1e-9 * fmax(1.0, rule_evaluation->total_reach_weight))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    profile.version = PE_STRATEGY_RULES_VERSION_1;
+    profile.fallback = fallback;
+    profile.rows_fallback = fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY
+        ? rule_evaluation->rows_abstained : 0u;
+    profile.fallback_reach_weight = fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY
+        ? rule_evaluation->abstained_reach_weight : 0.0;
+    profile.rows_resolved = rule_evaluation->rows_covered +
+                            profile.rows_fallback;
+    profile.resolved_reach_weight = rule_evaluation->covered_reach_weight +
+                                    profile.fallback_reach_weight;
+    profile.complete = (uint8_t)(fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY ||
+        rule_evaluation->rows_abstained == 0u);
+
+    if (rule_evaluation->covered_reach_weight > 0.0)
+        tv_weighted_sum =
+            rule_evaluation->covered_weighted_total_variation *
+            rule_evaluation->covered_reach_weight;
+    if (!isfinite(tv_weighted_sum))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    if (profile.resolved_reach_weight > 0.0)
+    {
+        profile.resolved_weighted_total_variation =
+            tv_weighted_sum / profile.resolved_reach_weight;
+        profile.total_variation_defined = 1u;
+    }
+    *out_profile = profile;
+    return PE_STRATEGY_RULE_OK;
+}

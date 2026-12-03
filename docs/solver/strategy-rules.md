@@ -78,6 +78,23 @@ a rule actually applies. Missing EVs and abstentions contribute no economic
 evidence; zero-reach rows do not make those metrics defined. These row-local
 quantities are not global policy value or exploitability certificates.
 
+## Explicit fallback when materializing a policy
+
+`pe_strategy_rules_complete_profile_v1` derives a second view from a complete
+row evaluation. With `PE_STRATEGY_RULE_FALLBACK_ABSTAIN`, unmatched rows remain
+unresolved and the profile is incomplete. With
+`PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY`, unmatched rows use the frozen source
+distribution; this is reported separately from heuristic coverage, and the
+fallback contributes zero total variation by construction. The JSON reference
+report includes this second view under `source_policy_fallback_profile` while
+preserving the rule-only coverage and EV metrics above.
+
+This fallback is defined only for the already enumerated rows of that frozen
+decision context. It does not materialize policies for newly reachable
+histories, map the result into a different game tree, or establish whole-game
+quality. Those require a complete profile adapter and the independent
+original-game evaluator.
+
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR
 gaps through the independent vector BR evaluator. The fixture detects the

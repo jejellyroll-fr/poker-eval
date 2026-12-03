@@ -166,6 +166,27 @@ typedef struct pe_strategy_rule_evaluation_v1_t {
     pe_strategy_rule_action_metrics_v1_t actions[PE_HF_MAX_ACTIONS];
 } pe_strategy_rule_evaluation_v1_t;
 
+typedef enum pe_strategy_rule_fallback_v1_t {
+    /* Unmatched rows remain unresolved; the evaluated profile is incomplete. */
+    PE_STRATEGY_RULE_FALLBACK_ABSTAIN = 1,
+    /* Reuse the frozen source policy only for unmatched rows in this stream. */
+    PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY = 2
+} pe_strategy_rule_fallback_v1_t;
+
+/** Profile-level summary derived from an independently completed row pass. */
+typedef struct pe_strategy_rule_profile_v1_t {
+    uint32_t version;
+    pe_strategy_rule_fallback_v1_t fallback;
+    uint8_t complete;
+    uint8_t total_variation_defined;
+    uint64_t rows_resolved;
+    uint64_t rows_fallback;
+    double resolved_reach_weight;
+    double fallback_reach_weight;
+    /* TV over resolved reach; source-policy fallback contributes exactly 0. */
+    double resolved_weighted_total_variation;
+} pe_strategy_rule_profile_v1_t;
+
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
     PE_STRATEGY_RULE_ERR_INVALID_INPUT,
@@ -219,6 +240,16 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
     const pe_strategy_rule_source_v1_t *source,
     const pe_strategy_rule_result_v1_t *rules,
     pe_strategy_rule_evaluation_v1_t *out_evaluation);
+
+/**
+ * Derive a profile-completeness view without changing the rule-coverage
+ * metrics. Source-policy fallback is valid only for the already enumerated
+ * frozen source rows; it makes no claim about newly reachable histories.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_complete_profile_v1(
+    const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
+    pe_strategy_rule_fallback_v1_t fallback,
+    pe_strategy_rule_profile_v1_t *out_profile);
 
 #ifdef __cplusplus
 }
