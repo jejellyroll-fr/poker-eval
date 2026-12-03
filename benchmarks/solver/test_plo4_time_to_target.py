@@ -600,6 +600,51 @@ class FixedHorizonTests(unittest.TestCase):
             [-20.0, -30.0],
         )
 
+    def test_equal_time_quality_uses_latest_checkpoint_before_shared_budget(self) -> None:
+        cfr = fixed_run("cfr", 1, 10.0, 8.0, 2.0, 80.0)
+        cfr["checkpoints"] = [
+            {"iteration": 80, "elapsed_seconds": 4.0,
+             "exploitability_mbb_per_game": 100.0},
+            {"iteration": 160, "elapsed_seconds": 9.0,
+             "exploitability_mbb_per_game": 80.0},
+        ]
+        dcfr = fixed_run("dcfr", 1, 8.0, 7.0, 1.0, 70.0)
+        dcfr["checkpoints"] = [
+            {"iteration": 80, "elapsed_seconds": 3.0,
+             "exploitability_mbb_per_game": 90.0},
+            {"iteration": 160, "elapsed_seconds": 7.0,
+             "exploitability_mbb_per_game": 70.0},
+        ]
+
+        report = probe.equal_time_quality(
+            [cfr, dcfr], [SPOT], ["cfr", "dcfr"], baseline="cfr"
+        )
+        spot = report["spots"][SPOT]
+        self.assertEqual(spot["status"], "reported")
+        self.assertEqual(spot["common_time_budget_seconds"]["median"], 8.0)
+        cfr_row = spot["methods"]["cfr"]["per_seed"][0]
+        dcfr_row = spot["methods"]["dcfr"]["per_seed"][0]
+        self.assertEqual(cfr_row["iteration"], 80)
+        self.assertEqual(cfr_row["exploitability_mbb_per_game"], 100.0)
+        self.assertEqual(dcfr_row["iteration"], 160)
+        self.assertEqual(
+            spot["methods"]["dcfr"][
+                "paired_difference_vs_baseline_mbb_per_game"
+            ]["per_seed"], [-30.0]
+        )
+
+    def test_equal_time_quality_excludes_seed_without_matched_checkpoints(self) -> None:
+        cfr = fixed_run("cfr", 1, 2.0, 1.8, 0.2, 100.0)
+        cfr["checkpoints"][0]["elapsed_seconds"] = 2.5
+        dcfr = fixed_run("dcfr", 1, 4.0, 3.8, 0.2, 90.0)
+
+        spot = probe.equal_time_quality(
+            [cfr, dcfr], [SPOT], ["cfr", "dcfr"], baseline="cfr"
+        )["spots"][SPOT]
+        self.assertEqual(spot["status"], "no_common_completed_checkpoints")
+        self.assertEqual(spot["matched_seed_count"], 0)
+        self.assertEqual(spot["methods"]["dcfr"]["per_seed"], [])
+
     def test_paired_seed_uncertainty_reports_unpaired_and_single_seed(self) -> None:
         runs = [
             fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0),
@@ -1097,6 +1142,10 @@ class MainTests(unittest.TestCase):
         self.assertFalse(document["diagnostics"]["seeds_are_inert"])
         self.assertEqual(
             document["paired_seed_uncertainty"]["status"],
+            "not_applicable_time_to_target_runs_have_different_horizons",
+        )
+        self.assertEqual(
+            document["equal_time_quality"]["status"],
             "not_applicable_time_to_target_runs_have_different_horizons",
         )
 
