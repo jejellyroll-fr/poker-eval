@@ -206,6 +206,7 @@ static void init_fixture(fixture_t *fixture)
     fixture->conditional_evs[1][1] = 6.0;
     for (size_t i = 0u; i < 3u; ++i)
     {
+        /* Source vocabulary: action 0 = raise, action 1 = fold. */
         fixture->probabilities[i][0] = 0.8;
         fixture->probabilities[i][1] = 0.2;
     }
@@ -341,6 +342,8 @@ int main(void)
     assert(fabs(candidates[0].mean_conditional_action_ev[0] - 2.0) < 1e-12);
     assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.5) < 1e-12);
     assert(candidates[0].dominant_action == 0);
+    assert(fabs(candidates[0].mean_action_probability[0] - 0.8) < 1e-12);
+    assert(fabs(candidates[0].dominant_combo_fraction[0] - 1.0) < 1e-12);
 
     assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
                                                 &evaluation) ==
