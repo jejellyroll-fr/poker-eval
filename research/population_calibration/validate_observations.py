@@ -113,6 +113,7 @@ def validate_witness(witness: Any, observation: dict[str, Any], index: int) -> N
         fail("hand-class weights must sum to one")
 
     aggregates: list[dict[str, float]] = []
+    normalized_policies: list[list[float]] = []
     policy_ids: set[str] = set()
     for policy in policies:
         exact_keys(policy, {"id", "by_hand_class"}, {"id", "by_hand_class"}, "latent policy")
@@ -123,6 +124,7 @@ def validate_witness(witness: Any, observation: dict[str, Any], index: int) -> N
         if not isinstance(by_class, dict) or set(by_class) != set(class_ids):
             fail("each latent policy must define every hand class exactly once")
         aggregate = {action: 0.0 for action in actions}
+        normalized_policy: list[float] = []
         for class_id, weight in zip(class_ids, class_weights):
             distribution = by_class[class_id]
             if not isinstance(distribution, dict) or set(distribution) != set(actions):
@@ -132,9 +134,11 @@ def validate_witness(witness: Any, observation: dict[str, Any], index: int) -> N
                 fail("latent policy frequencies must be finite and non-negative")
             if abs(sum(values) - 1.0) > TOLERANCE:
                 fail("each hand-conditional policy must sum to one")
+            normalized_policy.extend(float(value) for value in values)
             for action, value in zip(actions, values):
                 aggregate[action] += weight * float(value)
         aggregates.append(aggregate)
+        normalized_policies.append(normalized_policy)
 
     first = aggregates[0]
     for aggregate in aggregates[1:]:
@@ -148,7 +152,12 @@ def validate_witness(witness: Any, observation: dict[str, Any], index: int) -> N
         observed_frequency = counts[action] / opportunities
         if abs(first[action] - observed_frequency) > TOLERANCE:
             fail("latent aggregate does not match the observed action frequency")
-    if len({json.dumps(p.get("by_hand_class"), sort_keys=True) for p in policies}) < 2:
+    first_policy = normalized_policies[0]
+    if not any(
+        any(abs(value - first_value) > TOLERANCE
+            for value, first_value in zip(policy, first_policy))
+        for policy in normalized_policies[1:]
+    ):
         fail("witness policies must be distinct at the hand-class level")
 
 
@@ -250,9 +259,8 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
             if not {"seat", "position", "action"}.issubset(item) or set(item) - {"seat", "position", "action", "size_bb"}:
                 fail(f"observation[{index}] history records require seat, position and action")
         prior_seats = [item.get("seat") for item in history]
-        if (any(not isinstance(seat, int) or isinstance(seat, bool) or not 0 <= seat < seats for seat in prior_seats)
-                or len(set(prior_seats)) != len(prior_seats)):
-            fail(f"observation[{index}] history seats must be valid and unique")
+        if any(not isinstance(seat, int) or isinstance(seat, bool) or not 0 <= seat < seats for seat in prior_seats):
+            fail(f"observation[{index}] history seats must be valid")
         for item in history:
             if not isinstance(item.get("position"), str) or not item["position"] or not isinstance(item.get("action"), str) or not item["action"]:
                 fail(f"observation[{index}] history positions/actions must be non-empty strings")
