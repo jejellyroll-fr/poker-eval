@@ -188,6 +188,18 @@ context. The `.pe_sol` reader and Monker report still do not provide
 conditional action EV or its uncertainty. The trainer therefore accepts an
 optional, strict evidence sidecar rather than inferring EV from probabilities.
 
+Adapters backed by a `pe_external_game_t` can use
+`pe_external_evaluate_action_values` to force each legal root action and
+sample the continuation under the adapter's behavioral policy. It returns a
+per-action mean and standard error, with deterministic independent seeds and
+bounded sample/depth limits. The caller must keep the policy callback and its
+backing data unchanged for the whole evaluation and bind the result to the
+decision context, action vocabulary, policy artifact, utility units, and
+evaluator provenance before writing trainer evidence. This API produces
+empirical local estimates; it does not certify equilibrium quality or itself
+establish the truth of caller-supplied provenance hashes. No current `.pe_sol`
+or Monker source adapter yet performs that binding.
+
 ## Trainer EV evidence sidecar (#456)
 
 Pass the sidecar only in economic mode:

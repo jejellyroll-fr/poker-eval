@@ -22,6 +22,8 @@ extern "C" {
 #define PE_BR_ERR_TRAVERSAL          (-4) /* depth exceeded or bad policy */
 #define PE_BR_ERR_INFOSET_DEPTH      (-5) /* one infoset spans tree depths */
 #define PE_BR_OK                     0
+#define PE_EXTERNAL_ACTION_EV_MAX_SAMPLES (1u << 20)
+#define PE_EXTERNAL_ACTION_EV_MAX_DEPTH 1024u
 
 typedef struct {
     /* Sampled mode only: trajectory count, depth cap and RNG seed. */
@@ -87,7 +89,51 @@ typedef struct {
     pe_work_priority_stats_t priority;
 } pe_external_br_result_t;
 
+/* Fixed-work estimate of every legal action's value at one decision under
+   the behavioral policy returned by game->action_probability on continuation
+   states. The policy callback and its backing data must remain unchanged for
+   the duration of the call. */
+typedef struct {
+    uint32_t samples_per_action;
+    uint16_t max_depth;
+    uint64_t seed;
+} pe_external_action_ev_config_t;
+
+typedef struct {
+    uint64_t samples;
+    double mean;
+    double standard_error;
+} pe_external_action_ev_t;
+
+typedef struct {
+    uint64_t infoset_key;
+    uint16_t action_count;
+    uint64_t terminal_evaluations;
+    pe_external_action_ev_t actions[PE_EXTERNAL_MAX_ACTIONS];
+} pe_external_action_ev_result_t;
+
 pe_external_br_config_t pe_external_br_config_default(void);
+
+/** Defaults: 256 samples per action, depth cap 256 and seed 1. */
+pe_external_action_ev_config_t pe_external_action_ev_config_default(void);
+
+/*
+ * Estimate every legal action's conditional value from `state` by forcing
+ * that root action and sampling chance plus all later decisions under the
+ * adapter's behavioral policy. Returns a sample mean and standard error for
+ * each action; it is a local empirical estimate, not an exact value, best
+ * response certificate, or equilibrium guarantee.
+ *
+ * `state` must be a nonterminal decision for `player`. The policy callback
+ * and its backing data must remain frozen for the whole call. Every action is
+ * sampled `samples_per_action` times with deterministic per-sample seeds.
+ * @return PE_BR_OK, PE_BR_ERR_INVALID for invalid arguments/configuration, or
+ *         PE_BR_ERR_TRAVERSAL when a continuation cannot be evaluated.
+ */
+int pe_external_evaluate_action_values(
+    const pe_external_game_t *game, const void *state, uint8_t player,
+    const pe_external_action_ev_config_t *config,
+    pe_external_action_ev_result_t *out);
 
 /*
  * Estimate a unilateral one-step-deviation BR against the callbacks'
