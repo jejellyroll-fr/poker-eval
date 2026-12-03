@@ -881,6 +881,16 @@ set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
     PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
     TIMEOUT 30)
+add_test(NAME pe_strategy_rules_cost_sensitive_sweep
+    COMMAND ${CMAKE_COMMAND}
+        -DTOOL=$<TARGET_FILE:pe-strategy-rules>
+        -DCONTEXT_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        -DTRAINING_ROWS=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        -DEVALUATION_ROWS_EV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows_ev.csv
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_strategy_rules_cost_sweep.cmake)
+set_tests_properties(pe_strategy_rules_cost_sensitive_sweep PROPERTIES
+    LABELS "solver;analysis;strategy;issue458"
+    TIMEOUT 30)
 add_test(NAME pe_strategy_rules_budget_smoke
     COMMAND ${CMAKE_COMMAND}
         -DTOOL=$<TARGET_FILE:pe-strategy-rules>
