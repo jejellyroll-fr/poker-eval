@@ -64,6 +64,7 @@ add_library(poker_solver
     solver/domain/strategy_transferability.c
     solver/domain/strategy_rules.c
     solver/domain/strategy_rule_comparison.c
+    solver/domain/population_model.c
     solver/domain/strategy_practice.c
     solver/domain/pots.c
     solver/domain/solver.c
