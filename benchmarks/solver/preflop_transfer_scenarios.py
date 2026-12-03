@@ -181,6 +181,13 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
         fail(case_id, "stack_sweep_bb must contain unique finite effective stacks above the big blind")
     if set(stack_sweep) != {20, 40, 100}:
         fail(case_id, "the frozen stack sweep must cover 20, 40 and 100bb")
+    max_swept_stack = max(float(value) for value in stack_sweep)
+    button_seat = defaults["button_seat"]
+    if not close(float(stacks[button_seat]), max_swept_stack):
+        fail(case_id, "stacks[button_seat] must equal the largest declared BTN stack variant")
+    if any(float(stacks[seat]) + TOLERANCE < max_swept_stack
+           for seat in range(seats) if seat != button_seat):
+        fail(case_id, "opponent stacks must cover the largest declared BTN stack variant")
 
     source_pot = defaults["small_blind"] + defaults["big_blind"]
     for actor_stack in stack_sweep:
