@@ -167,24 +167,32 @@ raw evidence. The derived history artifact validates against
 The derived history report groups only identical game manifests, solver
 algorithm/parameters, abstraction identity, hardware/OS/build environment,
 threads, precision, cache temperature, and quality definition/target. It pairs
-matching seeds across full solver commits. A different target, abstraction,
-configuration, or environment creates a separate group and cannot contribute
-to a speedup claim. At least two matched seeds are required to estimate a
-bootstrap interval. Quality, time, and peak-memory deltas are reported
-separately; wall-time comparisons are censored whenever either run misses the
-declared quality target or its report does not record `stop_cause` as
-`target_reached` or `quality_target`. The comparison retains source report and
-manifest hashes for every matched seed.
+stochastic runs by matching seeds. Deterministic runs can instead set a stable
+`conditions.replicate_id` in each command spec; this identifies the repeated
+measurement without pretending the solver consumed a random seed. The same
+replicate IDs must be used for each compared commit, and duplicates are marked
+ambiguous. A different target, abstraction, configuration, or environment
+creates a separate group and cannot contribute to a speedup claim. At least
+two matched pairs are required to estimate a bootstrap interval. Quality,
+time, and peak-memory deltas are reported separately; wall-time comparisons
+are censored whenever either run misses the declared quality target or its
+report does not record `stop_cause` as `target_reached` or `quality_target`.
+The v2 comparison retains the pairing field plus source report and manifest
+hashes for every matched pair.
 
 ```sh
 python3 benchmarks/protocol/v1/history.py \
   --baseline-commit <full-commit-sha> \
-  --entry runs/base-11/benchmark.json runs/base-11/game.json \
-  --entry runs/base-23/benchmark.json runs/base-23/game.json \
-  --entry runs/candidate-11/benchmark.json runs/candidate-11/game.json \
-  --entry runs/candidate-23/benchmark.json runs/candidate-23/game.json \
+  --entry runs/base-repeat-1/benchmark.json runs/base-repeat-1/game.json \
+  --entry runs/base-repeat-2/benchmark.json runs/base-repeat-2/game.json \
+  --entry runs/candidate-repeat-1/benchmark.json runs/candidate-repeat-1/game.json \
+  --entry runs/candidate-repeat-2/benchmark.json runs/candidate-repeat-2/game.json \
   --output build/history-comparison.json
 ```
+
+For deterministic methods, include the same `conditions.replicate_id` (for
+example `repeat-1`) in the baseline and candidate command specs. For stochastic
+methods, omit `replicate_id`; the run seed remains the pairing key.
 
 This command derives a comparison from immutable #348 records; it does not
 create or mutate a second results database. Ineligible or incompatible records
