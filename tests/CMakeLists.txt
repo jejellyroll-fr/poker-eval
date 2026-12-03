@@ -2331,6 +2331,14 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;lane-b;preflop"
         PASS_REGULAR_EXPRESSION "STRATEGY REPORT;HAND TABLE;frequencies"
         TIMEOUT 60)
+    add_test(NAME pe_preflop_solve_ev_jsonl_export
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_ev_export.cmake)
+    set_tests_properties(pe_preflop_solve_ev_jsonl_export PROPERTIES
+        LABELS "product;solver;lane-b;preflop;ev"
+        TIMEOUT 60)
     add_test(NAME pe_preflop_solve_external_dcfr_smoke
         COMMAND pe-preflop-solve
             --game holdem

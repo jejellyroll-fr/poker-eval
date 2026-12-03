@@ -60,6 +60,7 @@ typedef struct {
     uint64_t iterations;
     int verbose;
     uint32_t ev_samples;
+    const char *ev_output;
     uint64_t max_ram_bytes;
     uint64_t desc_limit_bytes;
     int desc_limit_set;
@@ -226,6 +227,97 @@ static int strategy_has_data(const pe_strategy_view_t *strategy)
     return 0;
 }
 
+static void write_json_string(FILE *file, const char *value)
+{
+    fputc('"', file);
+    for (const unsigned char *p = (const unsigned char *)value; *p; ++p)
+    {
+        if (*p == '"' || *p == '\\')
+            fprintf(file, "\\%c", *p);
+        else if (*p < 0x20u)
+            fprintf(file, "\\u%04x", (unsigned)*p);
+        else
+            fputc(*p, file);
+    }
+    fputc('"', file);
+}
+
+static void write_ev_manifest(FILE *file, const options_t *options,
+                              size_t solver_count, int querying)
+{
+    fputs("{\"record\":\"manifest\",\"schema\":"
+          "\"pe-preflop-action-ev/v1\",\"source_kind\":"
+          "\"in-memory-pe-preflop-solve\",\"trainer_compatible\":false,"
+          "\"context_identity_complete\":false,\"frozen_policy_scope\":"
+          "\"average strategy held fixed during report evaluation\","
+          "\"ev_kind\":\"empirical conditional action value\","
+          "\"units\":\"big_blinds\",\"game\":", file);
+    write_json_string(file, options->game);
+    fprintf(file,
+            ",\"players\":%d,\"algorithm\":\"%s\",\"policy\":\"%s\","
+            "\"seed\":\"%" PRIu64 "\",\"iteration_limit\":\"%" PRIu64 "\","
+            "\"samples_per_action\":%u,\"solver_infosets\":%zu,"
+            "\"scope\":\"%s\",\"report_row_limit\":%zu}\n",
+            options->players, pe_preset_name(options->algorithm),
+            "average_strategy", options->seed, options->iterations,
+            options->ev_samples, solver_count,
+            querying ? "complete-board-query" : "strategy-report",
+            options->report_rows);
+}
+
+static void write_ev_row(FILE *file, uint64_t key,
+                         const pe_preflop_infodesc_view_t *view,
+                         const pe_preflop_betting_state_t *state,
+                         const pe_strategy_view_t *strategy,
+                         const pe_external_action_ev_result_t *result,
+                         int ev_status)
+{
+    char board_text[32] = {0};
+    char compact_board[32] = {0};
+    size_t board_length = 0u;
+    if (mask_popcount(state->board) > 0)
+        (void)mask_to_string(state->board, board_text, sizeof(board_text));
+    for (size_t i = 0u; board_text[i] && board_length + 1u < sizeof(compact_board); ++i)
+        if (board_text[i] != ' ')
+            compact_board[board_length++] = board_text[i];
+    compact_board[board_length] = '\0';
+
+    fprintf(file, "{\"record\":\"decision\",\"infoset_key\":\"0x%016" PRIx64
+                  "\",\"hand\":", key);
+    write_json_string(file, view->hand);
+    fprintf(file, ",\"tree_node_index\":%d,\"actor\":%u,\"board\":",
+            view->tree_node_index, (unsigned)view->actor);
+    if (board_length)
+        write_json_string(file, compact_board);
+    else
+        fputs("null", file);
+    fprintf(file, ",\"pot_bb\":%.17g,\"to_call_bb\":%.17g,\"actions\":[",
+            view->pot, view->to_call);
+    for (uint16_t a = 0u; a < view->action_count; ++a)
+    {
+        if (a) fputc(',', file);
+        fputs("{\"descriptor\":", file);
+        write_json_string(file, view->actions[a]);
+        fprintf(file, ",\"probability\":%.17g,\"ev_bb\":",
+                a < strategy->action_count
+                    ? strategy->values[(size_t)a * strategy->combo_count]
+                    : 0.0);
+        if (ev_status == PE_BR_OK && result->action_count == strategy->action_count &&
+            strategy->action_count == view->action_count && a < result->action_count)
+            fprintf(file, "%.17g,\"standard_error_bb\":%.17g,\"samples\":%llu}",
+                    result->actions[a].mean, result->actions[a].standard_error,
+                    (unsigned long long)result->actions[a].samples);
+        else
+            fputs("null,\"standard_error_bb\":null,\"samples\":0}", file);
+    }
+    fputs("],\"context_identity\":null,\"status\":", file);
+    write_json_string(file, ev_status == PE_BR_OK &&
+                      result->action_count == strategy->action_count
+                      && strategy->action_count == view->action_count
+                          ? "estimated" : "unavailable");
+    fputs("}\n", file);
+}
+
 static int query_board_matches(mask_t a, mask_t b, int level)
 {
     int na = (int)mask_popcount(a);
@@ -242,7 +334,7 @@ static int query_board_matches(mask_t a, mask_t b, int level)
            strcmp(ka, kb) == 0;
 }
 
-static void print_strategy_report(const options_t *options,
+static int print_strategy_report(const options_t *options,
                                   pe_preflop_allin_game_t *game,
                                   pe_solver_t *solver,
                                   const mpf_tree_def_t *tree)
@@ -252,6 +344,7 @@ static void print_strategy_report(const options_t *options,
     const pe_external_game_t *external = pe_preflop_allin_external(game);
     size_t report_rows = options->report_rows;
     size_t emitted = 0u;
+    FILE *ev_file = NULL;
     char grid[13][13][8];
     for (int row = 0; row < 13; ++row)
         for (int col = 0; col < 13; ++col)
@@ -267,7 +360,29 @@ static void print_strategy_report(const options_t *options,
     if (desc_count == 0u || solver_count == 0u)
     {
         printf("No sampled decision infosets were materialised.\n");
-        return;
+        if (options->ev_output)
+        {
+            ev_file = fopen(options->ev_output, "w");
+            if (!ev_file)
+            {
+                fprintf(stderr, "cannot write %s: %s\n", options->ev_output,
+                        strerror(errno));
+                return -1;
+            }
+            write_ev_manifest(ev_file, options, solver_count,
+                              options->query_board != NULL);
+            fputs("{\"record\":\"summary\",\"emitted_rows\":0,"
+                  "\"scope_complete\":true,\"completeness_reason\":"
+                  "\"no sampled decision infosets were materialised\"}\n",
+                  ev_file);
+            if (fclose(ev_file) != 0)
+            {
+                fprintf(stderr, "cannot finish EV output %s: %s\n",
+                        options->ev_output, strerror(errno));
+                return -1;
+            }
+        }
+        return 0;
     }
     printf("DECISION STEPS (tree branches)\n");
     if (tree)
@@ -341,6 +456,10 @@ static void print_strategy_report(const options_t *options,
     }
     fflush(stdout);
     fflush(stdout);
+    /* The step summary above has its own 64-row cap.  Start a fresh count for
+     * the hand table so report-row limits and export summaries count only
+     * decision rows. */
+    emitted = 0u;
     printf("HAND TABLE\nhand\tnode\tactor\tfrequencies\tEV by action\n");
     /* A query walks every infoset and keeps only the matching boards, so the
      * row cap does not apply: the point is to return a board's COMPLETE hand
@@ -355,6 +474,23 @@ static void print_strategy_report(const options_t *options,
                options->query_board,
                options->board_abstraction ? options->board_abstraction : "none");
         fflush(stdout);
+    }
+    if (options->ev_output)
+    {
+        ev_file = fopen(options->ev_output, "w");
+        if (!ev_file)
+        {
+            fprintf(stderr, "cannot write %s: %s\n", options->ev_output,
+                    strerror(errno));
+            return -1;
+        }
+        write_ev_manifest(ev_file, options, solver_count, querying);
+        if (ferror(ev_file))
+        {
+            fprintf(stderr, "cannot write EV manifest to %s\n", options->ev_output);
+            fclose(ev_file);
+            return -1;
+        }
     }
     /* Share the row budget between the tree's decision nodes instead of
      * handing it out first-come-first-served.
@@ -438,7 +574,8 @@ static void print_strategy_report(const options_t *options,
      * regret matching starts from.  Taking the first N by id filled the grid
      * with 50/50 cells that say nothing: at node 7, 165 of 338 rows.  Rows
      * with data are what a reader wants; the rest only fill leftover quota. */
-    for (int sweep = 0; sweep < 2 && (querying || report_rows == 0u ||
+    for (int sweep = 0; sweep < (querying || report_rows == 0u ? 1 : 2) &&
+                                      (querying || report_rows == 0u ||
                                       emitted < report_rows); ++sweep)
     for (size_t id = 0u; id < solver_count &&
                         (querying || report_rows == 0u || emitted < report_rows); ++id)
@@ -537,6 +674,17 @@ static void print_strategy_report(const options_t *options,
         }
         putchar('\n');
         fflush(stdout);
+        if (ev_file)
+        {
+            write_ev_row(ev_file, key, &view, &state, &strategy,
+                         &ev_result, ev_status);
+            if (ferror(ev_file))
+            {
+                fprintf(stderr, "cannot write EV rows to %s\n", options->ev_output);
+                fclose(ev_file);
+                return -1;
+            }
+        }
         if (strcmp(options->game, "holdem") == 0 &&
             strnlen(view.hand, sizeof(view.hand)) >= 4u)
         {
@@ -579,6 +727,27 @@ static void print_strategy_report(const options_t *options,
                report_rows, solver_count);
     printf("report_phase=complete rows=%zu\n", emitted);
     fflush(stdout);
+    if (ev_file)
+    {
+        fprintf(ev_file,
+                "{\"record\":\"summary\",\"emitted_rows\":%zu,"
+                "\"scope_complete\":%s,\"completeness_reason\":\"%s\"}\n",
+                emitted,
+                querying || emitted == solver_count
+                    ? "true" : "false",
+                querying ? "all rows matching the requested board were visited"
+                         : emitted == solver_count
+                             ? "all solver infosets fit the report scope"
+                             : "report row cap may omit solver infosets");
+        int close_status = fclose(ev_file);
+        if (close_status != 0)
+        {
+            fprintf(stderr, "cannot finish EV output %s: %s\n",
+                    options->ev_output, strerror(errno));
+            return -1;
+        }
+    }
+    return 0;
 }
 
 static void usage(FILE *stream)
@@ -609,6 +778,8 @@ static void usage(FILE *stream)
         "                              0 = every sampled infoset)\n"
         "  --ev-samples N              continuation samples per action (default 8,\n"
         "                              0 disables these estimates)\n"
+        "  --ev-output FILE            write conditional action EV estimates as JSONL\n"
+        "                               (not trainer evidence; context is incomplete)\n"
         "  --street NAME               root street: preflop (default), flop, turn or river.\n"
         "                              With a tree, the tree decisions are followed on every\n"
         "                              street the tree declares; other streets roll out.\n"
@@ -1129,6 +1300,7 @@ options->checkpoint_interval =0u;
              strcmp(arg, "--to-act") == 0 ||
              strcmp(arg, "--report-rows") == 0 ||
              strcmp(arg, "--ev-samples") == 0 ||
+             strcmp(arg, "--ev-output") == 0 ||
              strcmp(arg, "--board-abstraction") == 0 ||
              strcmp(arg, "--query-board") == 0 ||
              strcmp(arg, "--checkpoint-interval") == 0) &&
@@ -1260,6 +1432,8 @@ options->checkpoint_interval =0u;
                 samples > PE_EXTERNAL_ACTION_EV_MAX_SAMPLES)
                 return -1;
             options->ev_samples = (uint32_t)samples;
+        } else if (strcmp(arg, "--ev-output") == 0) {
+            options->ev_output = value;
         } else if (strcmp(arg, "--street") == 0) {
             options->street = value;
         } else if (strcmp(arg, "--board") == 0) {
@@ -1355,6 +1529,17 @@ options->checkpoint_interval =0u;
             return -1;
         }
         ++i;
+    }
+    if (options->ev_output && options->ev_samples == 0u)
+    {
+        fprintf(stderr, "--ev-output requires --ev-samples greater than zero\n");
+        return -1;
+    }
+    if (options->ev_output && options->output &&
+        strcmp(options->ev_output, options->output) == 0)
+    {
+        fprintf(stderr, "--ev-output and --output must use different files\n");
+        return -1;
     }
     if (parse_variant(options->game) == (pe_preflop_variant_t)-1 ||
         options->players < 2 || options->players > PE_PREFLOP_ALLIN_MAX_PLAYERS ||
@@ -2209,7 +2394,8 @@ int main(int argc, char **argv)
                (unsigned long long)metrics.storage_memory.recomputable_strategy_bytes,
                (unsigned long long)metrics.recompute_calls,
                (unsigned long long)metrics.bytes_saved_vs_full);
-        print_strategy_report(&options, game, solver, tree);
+        if (print_strategy_report(&options, game, solver, tree) != 0)
+            goto fail;
         /* Serve after an interrupt too.  Stopping a run is the normal way to
          * say "that is enough, let me look at it" -- and with an iteration
          * cap disabled it is the ONLY way a run ever ends, so refusing to
@@ -2242,7 +2428,10 @@ int main(int argc, char **argv)
                 {
                     options_t query_options = options;
                     query_options.query_board = line + 6;
-                    print_strategy_report(&query_options, game, solver, tree);
+                    query_options.ev_output = NULL;
+                    if (print_strategy_report(&query_options, game, solver,
+                                              tree) != 0)
+                        break;
                 }
                 printf("query_done\n");
                 fflush(stdout);
