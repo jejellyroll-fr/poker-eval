@@ -958,6 +958,11 @@ static report_group_t *find_group(report_group_t *groups, size_t *count,
 
 static void json_string(FILE *out, const char *text)
 {
+    if (!text)
+    {
+        fputs("null", out);
+        return;
+    }
     fputc('"', out);
     for (; *text; ++text)
     {
@@ -1153,10 +1158,7 @@ static int write_analysis_batch(
         fputs(",\"hand_mapping_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"weight_provenance_sha256\":", out);
-        if (writer->weight_provenance_sha256)
-            json_string(out, writer->weight_provenance_sha256);
-        else
-            fputs("null", out);
+        json_string(out, writer->weight_provenance_sha256);
         fputs(",\"ordinal\":", out);
         write_u64_decimal(out, row->ordinal);
         fputs(",\"hand_mapping\":\"abstraction_key\","
