@@ -210,7 +210,7 @@ pe_population_model_status_v1_t pe_population_score_frequencies_v1(
             return PE_POPULATION_MODEL_ERR_INVALID;
         result.log_loss_available = 1u;
         for (size_t action = 0u; action < action_count; ++action)
-            if (observed_counts[action] > 0u && predicted_probabilities[action] == 0.0)
+            if (observed_counts[action] > 0u && predicted_probabilities[action] <= 0.0)
                 result.log_loss_available = 0u;
         if (result.log_loss_available)
         {
