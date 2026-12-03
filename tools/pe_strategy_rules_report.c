@@ -1018,6 +1018,29 @@ static void write_sweep_point(
     fputc('}', out);
 }
 
+static void write_pareto_point(FILE *out,
+                               const pe_strategy_rule_tradeoff_point_v1_t *point,
+                               int is_baseline, size_t sweep_index,
+                               double dominance_fraction)
+{
+    if (is_baseline)
+        fputs("{\"kind\":\"baseline\"", out);
+    else
+        fprintf(out, "{\"kind\":\"sweep\",\"index\":%zu,"
+                     "\"dominance_fraction\":%.17g",
+                sweep_index, dominance_fraction);
+    fprintf(out, ",\"covered_reach_fraction\":%.17g,"
+                 "\"qualifying_rule_count\":%llu,"
+                 "\"conditional_ev_rule_loss_per_reach\":",
+            point->covered_reach_weight / point->total_reach_weight,
+            (unsigned long long)point->rule_count);
+    if (point->conditional_ev_loss_defined)
+        fprintf(out, "%.17g", point->conditional_ev_loss_per_reach);
+    else
+        fputs("null", out);
+    fputc('}', out);
+}
+
 static int run_rule_point(const pe_strategy_rule_source_v1_t *training_source,
                           rule_rows_t *training_rows,
                           const pe_strategy_rule_source_v1_t *evaluation_source,
@@ -1198,14 +1221,10 @@ static int write_sweep_report(
             if (!pareto_front[i]) continue;
             if (!first) fputc(',', out);
             first = 0;
-            if (i == 0u)
-                fputs("{\"kind\":\"baseline\"}", out);
-            else
-            {
-                fprintf(out, "{\"kind\":\"sweep\",\"index\":%zu,"
-                             "\"dominance_fraction\":%.17g}",
-                        i - 1u, cli->sweep_fractions[i - 1u]);
-            }
+            write_pareto_point(out, &tradeoff_points[i], i == 0u,
+                i == 0u ? 0u : i - 1u,
+                i == 0u ? cli->sweep_baseline_fraction :
+                          cli->sweep_fractions[i - 1u]);
         }
     }
     fputs("]}}\n", out);
