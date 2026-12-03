@@ -9,6 +9,7 @@ typedef struct fixture_t {
     pe_strategy_rule_row_v1_t rows[3];
     double probabilities[3][2];
     double conditional_evs[2][2];
+    size_t order[3];
 } fixture_t;
 
 static void set_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES], unsigned id)
@@ -56,9 +57,11 @@ static int read_rows(void *user_data, uint64_t offset,
         *out_count = capacity;
     for (size_t i = 0u; i < *out_count; ++i)
     {
-        rows[i] = fixture->rows[(size_t)offset + i];
-        rows[i].action_probabilities =
-            fixture->probabilities[(size_t)offset + i];
+        size_t index = fixture->order[(size_t)offset + i];
+        rows[i] = fixture->rows[index];
+        rows[i].action_probabilities = fixture->probabilities[index];
+        rows[i].conditional_action_ev =
+            index < 2u ? fixture->conditional_evs[index] : NULL;
     }
     return 0;
 }
@@ -66,6 +69,9 @@ static int read_rows(void *user_data, uint64_t offset,
 static void init_fixture(fixture_t *fixture)
 {
     memset(fixture, 0, sizeof(*fixture));
+    fixture->order[0] = 0u;
+    fixture->order[1] = 1u;
+    fixture->order[2] = 2u;
     fixture->rows[0].hand = ((mask_t)1u << 0u) | ((mask_t)1u << 13u) |
                             ((mask_t)1u << 26u) | ((mask_t)1u << 39u);
     fixture->rows[1].hand = ((mask_t)1u << 1u) | ((mask_t)1u << 14u) |
@@ -96,7 +102,11 @@ int main(void)
     pe_strategy_rule_options_v1_t options;
     pe_strategy_rule_candidate_v1_t candidates[64];
     pe_strategy_rule_result_v1_t result;
+    pe_strategy_rule_candidate_v1_t permuted_candidates[64];
+    pe_strategy_rule_result_v1_t permuted_result;
     pe_strategy_rule_evaluation_v1_t evaluation;
+    fixture_t permuted_fixture;
+    pe_strategy_rule_source_v1_t permuted_source;
     pe_hf_board_t board;
     pe_hand_features_t features;
     double probabilities[2];
@@ -172,6 +182,55 @@ int main(void)
     assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 3.0) < 1e-12);
     assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.6) <
            1e-12);
+
+    /* Reordering the stream keeps candidate identities and metrics stable. */
+    permuted_fixture = fixture;
+    permuted_fixture.order[0] = 2u;
+    permuted_fixture.order[1] = 1u;
+    permuted_fixture.order[2] = 0u;
+    permuted_source = source;
+    permuted_source.user_data = &permuted_fixture;
+    assert(pe_strategy_rules_extract_v1(&permuted_source, &options,
+                                        permuted_candidates, 64u,
+                                        &permuted_result) ==
+           PE_STRATEGY_RULE_OK);
+    assert(permuted_result.complete);
+    assert(permuted_result.candidate_count == result.candidate_count);
+    for (size_t i = 0u; i < result.candidate_count; ++i)
+    {
+        assert(permuted_candidates[i].predicate_dimensions ==
+               candidates[i].predicate_dimensions);
+        assert(permuted_candidates[i].predicate_key ==
+               candidates[i].predicate_key);
+        assert(permuted_candidates[i].support_combos ==
+               candidates[i].support_combos);
+        assert(fabs(permuted_candidates[i].support_weight -
+                    candidates[i].support_weight) < 1e-12);
+        for (uint32_t a = 0u; a < source.action_count; ++a)
+            assert(fabs(permuted_candidates[i].mean_action_probability[a] -
+                        candidates[i].mean_action_probability[a]) < 1e-12);
+    }
+
+    options.mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+    assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 64u,
+                                        &result) == PE_STRATEGY_RULE_OK);
+    assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
+    assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
+                                    &features) == PE_SOLVER_OK);
+    assert(pe_strategy_rules_apply_v1(&result, &context, &features,
+                                      probabilities, 2u, &action, &overlaps,
+                                      &conflict) == PE_STRATEGY_RULE_OK);
+    assert(action == -1);
+    assert(fabs(probabilities[0] - 0.8) < 1e-12);
+    assert(fabs(probabilities[1] - 0.2) < 1e-12);
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_covered == 3u);
+    assert(fabs(evaluation.covered_weighted_total_variation) < 1e-12);
+    options.mode = PE_STRATEGY_RULE_DOMINANT_ACTION;
+    assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 64u,
+                                        &result) == PE_STRATEGY_RULE_OK);
 
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
     assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
