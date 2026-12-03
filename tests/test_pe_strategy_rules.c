@@ -78,9 +78,9 @@ static void init_fixture(fixture_t *fixture)
     fixture->rows[0].conditional_action_ev = fixture->conditional_evs[0];
     fixture->rows[1].conditional_action_ev = fixture->conditional_evs[1];
     fixture->conditional_evs[0][0] = 1.0;
-    fixture->conditional_evs[0][1] = 2.0;
+    fixture->conditional_evs[0][1] = 1.0;
     fixture->conditional_evs[1][0] = 3.0;
-    fixture->conditional_evs[1][1] = 4.0;
+    fixture->conditional_evs[1][1] = 6.0;
     for (size_t i = 0u; i < 3u; ++i)
     {
         fixture->probabilities[i][0] = 0.8;
@@ -144,7 +144,7 @@ int main(void)
     assert(candidates[0].positive_reach_combos == 2u);
     assert(candidates[0].conditional_ev_combos == 2u);
     assert(fabs(candidates[0].mean_conditional_action_ev[0] - 2.0) < 1e-12);
-    assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.0) < 1e-12);
+    assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.5) < 1e-12);
     assert(candidates[0].dominant_action == 0);
 
     assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
@@ -169,8 +169,8 @@ int main(void)
     assert(evaluation.conditional_ev_rule_metrics_defined);
     assert(evaluation.conditional_ev_rule_rows == 2u);
     assert(fabs(evaluation.conditional_ev_rule_reach_weight - 2.0) < 1e-12);
-    assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 2.0) < 1e-12);
-    assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.4) <
+    assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 3.0) < 1e-12);
+    assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.6) <
            1e-12);
 
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
