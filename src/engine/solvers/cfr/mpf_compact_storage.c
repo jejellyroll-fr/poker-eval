@@ -741,14 +741,17 @@ size_t pe_sol_mmap_infoset_count(const pe_sol_mmap_t *view)
     return view ? view->infoset_count : 0;
 }
 
-int pe_sol_mmap_get_strategy(const pe_sol_mmap_t *view,
-                             size_t index,
-                             uint64_t *out_key,
-                             int max_actions,
-                             double *out_probs,
-                             int *out_n)
+int pe_sol_mmap_get_strategy_with_presence(const pe_sol_mmap_t *view,
+                                           size_t index,
+                                           uint64_t *out_key,
+                                           int max_actions,
+                                           double *out_probs,
+                                           int *out_n,
+                                           int *out_present)
 {
-    if (!view || !out_probs || index >= view->infoset_count)
+    if (out_present)
+        *out_present = 0;
+    if (!view || !out_probs || !out_present || index >= view->infoset_count)
     {
         errno = EINVAL;
         return -1;
@@ -774,6 +777,7 @@ int pe_sol_mmap_get_strategy(const pe_sol_mmap_t *view,
     double deq_sum = 0.0;
     for (uint32_t i = 0; i < n; ++i)
         deq_sum += pe_dequantize(pe_rd_u16(q + (size_t)i * 2));
+    *out_present = deq_sum > 0.0;
     /* Never write past max_actions even if the caller disagrees with n. */
     uint32_t w = n < (uint32_t)max_actions ? n : (uint32_t)max_actions;
     for (uint32_t i = 0; i < w; ++i)
@@ -784,6 +788,19 @@ int pe_sol_mmap_get_strategy(const pe_sol_mmap_t *view,
         out_probs[i] = pr;
     }
     return 0;
+}
+
+int pe_sol_mmap_get_strategy(const pe_sol_mmap_t *view,
+                             size_t index,
+                             uint64_t *out_key,
+                             int max_actions,
+                             double *out_probs,
+                             int *out_n)
+{
+    int present = 0;
+    return pe_sol_mmap_get_strategy_with_presence(view, index, out_key,
+                                                   max_actions, out_probs,
+                                                   out_n, &present);
 }
 
 void pe_sol_close_mmap(pe_sol_mmap_t *view)

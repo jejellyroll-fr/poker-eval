@@ -11,8 +11,11 @@ import tempfile
 from pathlib import Path
 
 
-def write_solution(path: Path) -> None:
-    rows = ((1, (65535, 0)), (2, (65535, 0)))
+def write_solution(path: Path, include_missing_strategy: bool = False) -> None:
+    rows = ((1, (65535, 0)), (2, (0, 0))) if include_missing_strategy else (
+        (1, (65535, 0)),
+        (2, (65535, 0)),
+    )
     with path.open("wb") as solution:
         solution.write(struct.pack("<8sIIQQ", b"PESOL001", 1, 0, len(rows), 0))
         for key, probabilities in rows:
@@ -107,6 +110,31 @@ def main() -> int:
         assert group["missing_strategy_rows"] == 0
         assert group["weight_source"] == "metadata_weight_unverified"
         assert group["conditional_action_ev_available"] is False
+        assert group["conditional_ev_coverage"] == {
+            "strategy_rows_expected": 2,
+            "strategy_rows_available": 2,
+            "rows_with_conditional_ev": 0,
+            "coverage_rate": 0,
+            "status": "not_provided_by_source",
+        }
+
+        missing_solution = root / "missing_strategy.pe_sol"
+        write_solution(missing_solution, include_missing_strategy=True)
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{context}\n",
+            encoding="utf-8",
+        )
+        report = run_report(tool, missing_solution, metadata, output)
+        assert len(report["groups"]) == 1
+        missing_group = report["groups"][0]
+        assert missing_group["strategy_rows_expected"] == 2
+        assert missing_group["strategy_rows_available"] == 1
+        assert missing_group["missing_strategy_rows"] == 1
+        assert missing_group["weight"] == 1
+        assert missing_group["action_frequency"] == [0, 1]
+        assert missing_group["conditional_ev_coverage"]["coverage_rate"] == 0
 
         metadata.write_text(
             prefix

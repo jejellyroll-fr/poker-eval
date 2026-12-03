@@ -98,6 +98,21 @@ int pe_sol_mmap_get_strategy(const pe_sol_mmap_t *view,
                              int *out_n);
 
 /**
+ * Resolve a normalized strategy and report whether the stored row contains
+ * any non-zero strategy mass. An all-zero quantized row is still returned as
+ * a uniform distribution for compatibility with the legacy reader, but
+ * `out_present` is set to zero so analysis adapters can count it as missing
+ * instead of treating that fallback as observed policy.
+ */
+int pe_sol_mmap_get_strategy_with_presence(const pe_sol_mmap_t *view,
+                                          size_t index,
+                                          uint64_t *out_key,
+                                          int max_actions,
+                                          double *out_probs,
+                                          int *out_n,
+                                          int *out_present);
+
+/**
  * Close a memory-mapped view and release the mapping.
  */
 void pe_sol_close_mmap(pe_sol_mmap_t *view);

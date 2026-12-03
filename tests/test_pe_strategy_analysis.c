@@ -208,6 +208,34 @@ static void test_analysis_stream(void)
            PE_STRATEGY_ANALYSIS_OK);
     assert(coverage.rows_read == 3u && coverage.rows_zero_reach == 1u);
 
+    /* PLO5 and PLO6 rows remain concrete and bounded by the same batches. */
+    for (uint32_t hand_card_count = 5u; hand_card_count <= 6u;
+         ++hand_card_count)
+    {
+        make_context(&context);
+        context.variant_id = hand_card_count;
+        source.context = &context;
+        source.hand_card_count = hand_card_count;
+        set_stream_fixture(&fixture);
+        if (hand_card_count == 5u)
+        {
+            fixture.rows[0].hand_id = UINT64_C(0x1f0);
+            fixture.rows[1].hand_id = UINT64_C(0x3e00);
+            fixture.rows[2].hand_id = UINT64_C(0x7c000);
+        }
+        else
+        {
+            fixture.rows[0].hand_id = UINT64_C(0x3f0);
+            fixture.rows[1].hand_id = UINT64_C(0x7e000);
+            fixture.rows[2].hand_id = UINT64_C(0xfc00000);
+        }
+        source.user_data = &fixture;
+        assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                              &fixture, &coverage) ==
+               PE_STRATEGY_ANALYSIS_OK);
+        assert(coverage.rows_read == 3u && coverage.rows_zero_reach == 1u);
+    }
+
     make_context(&context);
     source.context = &context;
     source.hand_card_count = 2u;
