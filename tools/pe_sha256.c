@@ -98,7 +98,8 @@ static void pe_sha256_init(pe_sha256_ctx_t *ctx)
         UINT32_C(0xa54ff53a), UINT32_C(0x510e527f), UINT32_C(0x9b05688c),
         UINT32_C(0x1f83d9ab), UINT32_C(0x5be0cd19)
     };
-    memcpy(ctx->state, initial_state, sizeof(initial_state));
+    for (size_t i = 0u; i < 8u; ++i)
+        ctx->state[i] = initial_state[i];
     ctx->bit_count = 0u;
     ctx->block_size = 0u;
 }
@@ -168,7 +169,13 @@ int pe_sha256_file(const char *path, char out_hash[72])
     if (fclose(file) != 0)
         return -1;
     pe_sha256_final(&ctx, digest);
-    memcpy(out_hash, "sha256:", 7u);
+    out_hash[0] = 's';
+    out_hash[1] = 'h';
+    out_hash[2] = 'a';
+    out_hash[3] = '2';
+    out_hash[4] = '5';
+    out_hash[5] = '6';
+    out_hash[6] = ':';
     for (size_t i = 0u; i < sizeof(digest); ++i)
     {
         out_hash[7u + i * 2u] = hex[digest[i] >> 4];
