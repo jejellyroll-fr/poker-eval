@@ -27,6 +27,10 @@
 #define PE_REPORT_MAX_CONTEXTS 16384
 #define PE_REPORT_MAX_METADATA_ROWS 262144u
 #define PE_REPORT_MAX_STRATEGY_ROWS 5000000u
+#define PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT 13u
+#define PE_REPORT_MAX_ARTIFACT_PATH_BYTES 4096u
+#define PE_REPORT_MAX_CONTEXT_ARTIFACT_ROWS \
+    (PE_REPORT_MAX_CONTEXTS * PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT)
 #define PE_REPORT_ACTION_SPEC_BYTES 512
 #define PE_REPORT_ACTION_NAME_BYTES 64
 #define PE_REPORT_GROUP_NAME_BYTES 1024
@@ -63,6 +67,7 @@ typedef struct {
     char policy_hash[96];
     char tree_hash[96];
     int has_context;
+    int context_artifacts_verified;
     pe_strategy_context_v1_t context;
     /* 0: supplied metadata, 1: unverified unit fallback, 2: Monker class count. */
     int weight_source;
@@ -73,16 +78,18 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--source-sha256 HASH] [--json FILE] [--html FILE]\n"
+            "       %s --solution FILE --metadata CSV --contexts CSV --context-artifacts TSV\n"
             "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
+            "Optional source files for every context hash: --context-artifacts TSV\n"
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Without context_id, native infosets are reported separately by key.\n"
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
-            program, program, program);
+            program, program, program, program);
 }
 
 static int valid_source_hash(const char *hash)
@@ -613,6 +620,151 @@ static const pe_strategy_context_v1_t *find_context(
         ? &rows[lo].value : NULL;
 }
 
+static int find_context_index(const context_row_t *rows, size_t count,
+                              const char *decision_context_hash,
+                              size_t *out_index)
+{
+    size_t lo = 0u, hi = count;
+    if (!rows || !decision_context_hash || !out_index)
+        return -1;
+    while (lo < hi)
+    {
+        size_t mid = lo + (hi - lo) / 2u;
+        int comparison = strcmp(rows[mid].value.decision_context_hash,
+                                decision_context_hash);
+        if (comparison < 0)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    if (lo >= count || strcmp(rows[lo].value.decision_context_hash,
+                              decision_context_hash) != 0)
+        return -1;
+    *out_index = lo;
+    return 0;
+}
+
+static const char *context_artifact_hash(
+    const pe_strategy_context_v1_t *context, const char *role)
+{
+    if (strcmp(role, "canonical_game") == 0) return context->canonical_game_hash;
+    if (strcmp(role, "game_tree") == 0) return context->game_tree_hash;
+    if (strcmp(role, "frozen_policy") == 0) return context->frozen_policy_hash;
+    if (strcmp(role, "ordered_history") == 0) return context->ordered_history_hash;
+    if (strcmp(role, "seat_state") == 0) return context->seat_state_hash;
+    if (strcmp(role, "pot_commitments_stacks") == 0)
+        return context->pot_commitments_stacks_hash;
+    if (strcmp(role, "rules") == 0) return context->rules_hash;
+    if (strcmp(role, "payoff") == 0) return context->payoff_hash;
+    if (strcmp(role, "rake") == 0) return context->rake_hash;
+    if (strcmp(role, "antes") == 0) return context->antes_hash;
+    if (strcmp(role, "legal_actions") == 0) return context->legal_actions_hash;
+    if (strcmp(role, "range_provenance") == 0)
+        return context->range_provenance_hash;
+    if (strcmp(role, "chance_provenance") == 0)
+        return context->chance_provenance_hash;
+    return NULL;
+}
+
+static int verify_context_artifacts(const char *path,
+                                    const context_row_t *contexts,
+                                    size_t context_count,
+                                    char manifest_sha256[72],
+                                    size_t *out_verified_files)
+{
+    static const char schema[] =
+        "schema\tpe-strategy-context-artifacts/v1";
+    static const char columns[] =
+        "decision_context_hash\trole\tartifact_path";
+    const uint16_t complete_mask =
+        (uint16_t)((1u << PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT) - 1u);
+    uint16_t *seen = NULL;
+    FILE *file = NULL;
+    char line[PE_REPORT_MAX_ARTIFACT_PATH_BYTES + 256u];
+    size_t verified_files = 0u;
+    int header_state = 0;
+    int status = -1;
+    if (!path || !contexts || context_count == 0u || !manifest_sha256 ||
+        !out_verified_files ||
+        context_count > SIZE_MAX / PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT ||
+        pe_sha256_file(path, manifest_sha256) != 0)
+        return -1;
+    seen = (uint16_t *)calloc(context_count, sizeof(*seen));
+    file = fopen(path, "rb");
+    if (!seen || !file) goto done;
+    while (fgets(line, sizeof(line), file))
+    {
+        char *first, *second;
+        size_t context_index = 0u;
+        size_t role_index = PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT;
+        const char *expected_hash;
+        char computed_hash[72];
+        if (!strchr(line, '\n') && !feof(file)) goto done;
+        trim(line, sizeof(line));
+        if (!line[0] || line[0] == '#') continue;
+        if (header_state == 0)
+        {
+            if (strcmp(line, schema) != 0) goto done;
+            header_state = 1;
+            continue;
+        }
+        if (header_state == 1)
+        {
+            if (strcmp(line, columns) != 0) goto done;
+            header_state = 2;
+            continue;
+        }
+        if (++verified_files > PE_REPORT_MAX_CONTEXT_ARTIFACT_ROWS)
+            goto done;
+        first = strchr(line, '\t');
+        if (!first) goto done;
+        *first++ = '\0';
+        second = strchr(first, '\t');
+        if (!second) goto done;
+        *second++ = '\0';
+        if (strchr(second, '\t') || !valid_source_hash(line) ||
+            !first[0] || !second[0] ||
+            bounded_text_length(second, PE_REPORT_MAX_ARTIFACT_PATH_BYTES) >=
+                PE_REPORT_MAX_ARTIFACT_PATH_BYTES ||
+            find_context_index(contexts, context_count, line,
+                               &context_index) != 0)
+            goto done;
+        expected_hash = context_artifact_hash(&contexts[context_index].value,
+                                              first);
+        if (!expected_hash) goto done;
+        if (strcmp(first, "canonical_game") == 0) role_index = 0u;
+        else if (strcmp(first, "game_tree") == 0) role_index = 1u;
+        else if (strcmp(first, "frozen_policy") == 0) role_index = 2u;
+        else if (strcmp(first, "ordered_history") == 0) role_index = 3u;
+        else if (strcmp(first, "seat_state") == 0) role_index = 4u;
+        else if (strcmp(first, "pot_commitments_stacks") == 0) role_index = 5u;
+        else if (strcmp(first, "rules") == 0) role_index = 6u;
+        else if (strcmp(first, "payoff") == 0) role_index = 7u;
+        else if (strcmp(first, "rake") == 0) role_index = 8u;
+        else if (strcmp(first, "antes") == 0) role_index = 9u;
+        else if (strcmp(first, "legal_actions") == 0) role_index = 10u;
+        else if (strcmp(first, "range_provenance") == 0) role_index = 11u;
+        else if (strcmp(first, "chance_provenance") == 0) role_index = 12u;
+        if (role_index >= PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT ||
+            (seen[context_index] & (uint16_t)(1u << role_index)) != 0u ||
+            pe_sha256_file(second, computed_hash) != 0 ||
+            !source_hash_matches(expected_hash, computed_hash))
+            goto done;
+        seen[context_index] |= (uint16_t)(1u << role_index);
+    }
+    if (ferror(file) || header_state != 2 ||
+        verified_files != context_count * PE_REPORT_CONTEXT_ARTIFACT_ROLE_COUNT)
+        goto done;
+    for (size_t i = 0u; i < context_count; ++i)
+        if (seen[i] != complete_mask) goto done;
+    *out_verified_files = verified_files;
+    status = 0;
+done:
+    if (file) fclose(file);
+    free(seen);
+    return status;
+}
+
 static void free_metadata(metadata_row_t *rows, size_t count)
 {
     if (!rows)
@@ -811,9 +963,13 @@ static void write_context_json(FILE *out,
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation, const char *source_sha256,
                        const char *tree_sha256, const char *mkr_sha256,
-                       const char *hash_status)
+                       const char *hash_status,
+                       const char *context_artifact_manifest_sha256,
+                       size_t context_artifacts_verified,
+                       size_t contexts_verified)
 {
-    fputs("{\"schema\":\"pe-solution-report/v5\",\"aggregation\":", out);
+    fprintf(out, "{\"schema\":\"pe-solution-report/v%d\",\"aggregation\":",
+            context_artifact_manifest_sha256 ? 6 : 5);
     json_string(out, aggregation);
     fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
     if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
@@ -823,6 +979,15 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
     if (mkr_sha256) json_string(out, mkr_sha256); else fputs("null", out);
     fputs("},\"source_hash_status\":", out);
     json_string(out, hash_status);
+    if (context_artifact_manifest_sha256)
+    {
+        fputs(",\"context_artifact_verification\":{"
+              "\"status\":\"component_artifacts_verified\","
+              "\"manifest_sha256\":", out);
+        json_string(out, context_artifact_manifest_sha256);
+        fprintf(out, ",\"contexts_verified\":%zu,\"files_verified\":%zu}",
+                contexts_verified, context_artifacts_verified);
+    }
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -849,6 +1014,7 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                     (g->weight_source == 2 ? "monker_hand_class_unit_weight_unverified" :
                                              "metadata_weight_unverified"),
                 g->missing_strategy_rows,
+                g->context_artifacts_verified ? "component_artifacts_verified" :
                 g->has_context ? "complete_references_unverified" :
                 (g->context_id[0] && g->policy_hash[0] && g->tree_hash[0]
                     ? "external_id_unverified" : "incomplete"));
@@ -1116,12 +1282,14 @@ cleanup:
 int main(int argc, char **argv)
 {
     const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
+    const char *context_artifacts_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
     const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
     char computed_source_sha256[72] = {0};
     char computed_tree_sha256[72] = {0};
     char computed_mkr_sha256[72] = {0};
+    char computed_context_artifact_manifest_sha256[72] = {0};
     const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
     const char *aggregation = "board";
@@ -1132,6 +1300,7 @@ int main(int argc, char **argv)
     report_group_t *groups;
     size_t metadata_count = 0u, group_count = 0u;
     size_t context_count = 0u;
+    size_t context_artifacts_verified = 0u, contexts_verified = 0u;
     pe_sol_mmap_t *view = NULL;
     FILE *out;
     for (int i = 1; i < argc; ++i)
@@ -1139,6 +1308,8 @@ int main(int argc, char **argv)
         if (strcmp(argv[i], "--solution") == 0 && i + 1 < argc) solution = argv[++i];
         else if (strcmp(argv[i], "--metadata") == 0 && i + 1 < argc) metadata_path = argv[++i];
         else if (strcmp(argv[i], "--contexts") == 0 && i + 1 < argc) contexts_path = argv[++i];
+        else if (strcmp(argv[i], "--context-artifacts") == 0 && i + 1 < argc)
+            context_artifacts_path = argv[++i];
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) json_path = argv[++i];
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
@@ -1207,6 +1378,7 @@ int main(int argc, char **argv)
     if ((!solution && (!monker_tree || !monker_mkr)) ||
         (solution && (monker_tree || monker_mkr)) ||
         (contexts_path && (!solution || !metadata_path)) ||
+        (context_artifacts_path && (!contexts_path || !solution || !metadata_path)) ||
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
@@ -1246,6 +1418,18 @@ int main(int argc, char **argv)
         free_metadata(metadata, metadata_count);
         return 1;
     }
+    if (context_artifacts_path &&
+        verify_context_artifacts(context_artifacts_path, contexts, context_count,
+                                 computed_context_artifact_manifest_sha256,
+                                 &context_artifacts_verified) != 0)
+    {
+        fprintf(stderr, "Invalid or mismatched --context-artifacts manifest\n");
+        free(contexts);
+        free_metadata(metadata, metadata_count);
+        return 1;
+    }
+    if (context_artifacts_path)
+        contexts_verified = context_count;
     groups = (report_group_t *)calloc(PE_REPORT_MAX_GROUPS, sizeof(*groups));
     if (!groups)
     {
@@ -1481,6 +1665,7 @@ int main(int argc, char **argv)
             }
             group->context = *decision_context;
             group->has_context = 1;
+            group->context_artifacts_verified = context_artifacts_path != NULL;
         }
         if (action_semantics_known)
         {
@@ -1515,13 +1700,19 @@ int main(int argc, char **argv)
                    solution ? computed_source_sha256 : NULL,
                    monker_tree ? computed_tree_sha256 : NULL,
                    monker_mkr ? computed_mkr_sha256 : NULL,
-                   hash_status); fclose(out);
+                   hash_status,
+                   context_artifacts_path
+                       ? computed_context_artifact_manifest_sha256 : NULL,
+                   context_artifacts_verified, contexts_verified); fclose(out);
     }
     else write_json(stdout, groups, group_count, aggregation,
                     solution ? computed_source_sha256 : NULL,
                     monker_tree ? computed_tree_sha256 : NULL,
                     monker_mkr ? computed_mkr_sha256 : NULL,
-                    hash_status);
+                    hash_status,
+                    context_artifacts_path
+                        ? computed_context_artifact_manifest_sha256 : NULL,
+                    context_artifacts_verified, contexts_verified);
     if (html_path)
     {
         out = fopen(html_path, "w");
