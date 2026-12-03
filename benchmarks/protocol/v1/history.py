@@ -78,6 +78,17 @@ def identity(entry: dict[str, Any]) -> dict[str, Any]:
     solver = report["solver"]
     conditions = dict(report["conditions"])
     conditions.pop("seed", None)
+    model = report.get("abstraction_model")
+    abstraction_identity = None
+    if isinstance(model, dict):
+        # Keep model/configuration provenance in the grouping key, but exclude
+        # runtime and footprint measurements so improvements remain comparable.
+        stable_fields = (
+            "schema_version", "policy_id", "training_hand_count", "hole_cards",
+            "bucket_count", "bucket_distribution", "fingerprint_fnv1a64", "seed",
+            "cache_capacity", "lossy", "provenance_available",
+        )
+        abstraction_identity = {key: model[key] for key in stable_fields if key in model}
     return {
         "solver_name": solver["name"],
         "algorithm": solver["algorithm"],
@@ -85,7 +96,7 @@ def identity(entry: dict[str, Any]) -> dict[str, Any]:
         "track": report["track"],
         "game_sha256": report["game_sha256"],
         "conditions": conditions,
-        "abstraction_model": report.get("abstraction_model"),
+        "abstraction_model": abstraction_identity,
         "quality": {key: report["quality"][key]
                     for key in ("metric", "direction", "method", "target")},
     }
@@ -282,6 +293,17 @@ def main() -> int:
     for report_arg, manifest_arg in args.entry:
         report_path, manifest_path = Path(report_arg), Path(manifest_arg)
         input_paths.update((report_path.resolve(), manifest_path.resolve()))
+        # Protect every referenced topology artifact, including when its
+        # report is later excluded from comparison or its hash is invalid.
+        try:
+            manifest = load(manifest_path)
+        except (OSError, json.JSONDecodeError, ValueError):
+            manifest = None
+        if isinstance(manifest, dict):
+            action_tree = manifest.get("action_tree")
+            artifact = action_tree.get("artifact") if isinstance(action_tree, dict) else None
+            if isinstance(artifact, str) and artifact:
+                input_paths.add((manifest_path.parent / artifact).resolve())
         entry, error = load_entry(report_path, manifest_path)
         if error:
             excluded.append({"report": str(report_path), "manifest": str(manifest_path),
@@ -290,7 +312,7 @@ def main() -> int:
             entries.append(entry)
     output_path = args.output.resolve()
     if output_path in input_paths:
-        parser.error("--output must not overwrite an input report or manifest")
+        parser.error("--output must not overwrite an input report, manifest, or action-tree artifact")
     if not entries:
         print("no eligible benchmark reports", file=sys.stderr)
         return 1
