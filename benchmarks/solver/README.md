@@ -126,17 +126,20 @@ It verifies the CO/BTN actor and street sequence, resolves each native
 `raise` action through that node's bet profile, and records SHA-256 hashes of
 both source trees.
 
-The checked-in synthetic contract can be checked with:
+The checked-in synthetic contract contains paired controls at 20, 30 and 40 BB.
+Each pair preserves its stack-specific flop snapshots and differs only by the
+declared lead branch. It can be checked with:
 
 ```sh
 python3 benchmarks/solver/paired_tree_validation.py \
   --manifest tests/fixtures/issue447_paired_cases.json \
-  --repo-root . --pair-id plo4_co_flop_lead_20bb
+  --repo-root .
 ```
 
 `run_benchmarks.py` validates any pairs in the selected case manifest before
-launching solver runs. The fixture proves structural control validation only;
-it is not a measured PLO4 result or a strategy-quality certificate.
+launching solver runs. These are structural fixtures only; they are not
+measured PLO4 results or strategy-quality certificates. The solver campaign,
+concrete ranges and decision-level EV/BR comparisons remain outstanding.
 
 ## Reproducibility contract
 

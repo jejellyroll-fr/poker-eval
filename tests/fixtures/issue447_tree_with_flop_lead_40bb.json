@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "root": "co_limp",
+  "betProfiles": [
+    {"id": "lead_sizes", "sizes": [0.5], "pot_sizing": false},
+    {"id": "preflop_sizes", "sizes": [2.5], "pot_sizing": false}
+  ],
+  "nodes": [
+    {
+      "id": "co_limp",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 0,
+      "bet_profile": "preflop_sizes",
+      "actions": [
+        {"type": "fold", "next": "root_fold"},
+        {"type": "call", "next": "btn_iso_node"},
+        {"type": "raise", "size_index": 0, "next": "co_open_raise"}
+      ]
+    },
+    {"id": "root_fold", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {"id": "co_open_raise", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {
+      "id": "btn_iso_node",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 1,
+      "bet_profile": "preflop_sizes",
+      "actions": [
+        {"type": "call", "next": "btn_limp_call"},
+        {"type": "raise", "size_index": 0, "next": "co_facing_iso"}
+      ]
+    },
+    {"id": "btn_limp_call", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {
+      "id": "co_facing_iso",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 0,
+      "bet_profile": "preflop_sizes",
+      "actions": [
+        {"type": "fold", "next": "co_fold_iso"},
+        {"type": "call", "next": "co_flop_after_limp_iso_call"},
+        {"type": "raise", "size_index": 0, "next": "co_reraise"}
+      ]
+    },
+    {"id": "co_fold_iso", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {"id": "co_reraise", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {
+      "id": "co_flop_after_limp_iso_call",
+      "type": "player",
+      "street": "FLOP",
+      "player": 0,
+      "bet_profile": "lead_sizes",
+      "actions": [
+        {"type": "check", "next": "btn_after_check"},
+        {"type": "raise", "size_index": 0, "next": "co_lead_response"}
+      ],
+      "snapshot": {"pot": 5.0, "stacks": [38.0, 37.0]}
+    },
+    {
+      "id": "btn_after_check",
+      "type": "terminal",
+      "street": "FLOP",
+      "player": -1,
+      "actions": [],
+      "snapshot": {"pot": 5.0, "stacks": [38.0, 37.0]}
+    },
+    {
+      "id": "co_lead_response",
+      "type": "player",
+      "street": "FLOP",
+      "player": 1,
+      "actions": [
+        {"type": "fold", "next": "lead_fold"},
+        {"type": "call", "next": "lead_call"},
+        {"type": "raise", "size_index": 0, "next": "lead_raise"}
+      ],
+      "snapshot": {"pot": 7.5, "stacks": [38.0, 36.5]}
+    },
+    {"id": "lead_fold", "type": "terminal", "street": "FLOP", "player": -1, "actions": []},
+    {"id": "lead_call", "type": "terminal", "street": "FLOP", "player": -1, "actions": []},
+    {"id": "lead_raise", "type": "terminal", "street": "FLOP", "player": -1, "actions": []}
+  ]
+}
