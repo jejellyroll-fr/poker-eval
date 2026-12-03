@@ -69,7 +69,7 @@ class PairedTreeValidationTests(unittest.TestCase):
             self.assertTrue(result["structural_match"])
             self.assertEqual(result["new_branch_nodes"], 4)
             self.assertEqual(result["resolved_lead_size"]["value"], 0.5)
-            self.assertFalse(result["resolved_lead_size"]["pot_sizing"])
+            self.assertTrue(result["resolved_lead_size"]["pot_sizing"])
             self.assertEqual(len(result["baseline_tree_sha256"]), 64)
             self.assertEqual(len(result["intervention_tree_sha256"]), 64)
 
