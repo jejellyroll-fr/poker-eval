@@ -24,14 +24,16 @@ typedef struct pe_trainer_ev_evidence_t {
     char solution_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char units[PE_TRAINER_EV_UNITS_BYTES];
+    int ev_source_digest_verified;
     double ev_tolerance;
     double uncertainty_multiplier;
     size_t row_count;
     pe_trainer_ev_evidence_row_t *rows;
 } pe_trainer_ev_evidence_t;
 
-/* Load strict v1 TSV evidence bound to the exact solution artifact. */
+/* Load strict v1 TSV evidence bound to the solution and optionally an EV source. */
 int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+                               const char *ev_source_path,
                                pe_trainer_ev_evidence_t *out);
 void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence);
 const pe_trainer_ev_evidence_row_t *pe_trainer_ev_evidence_find(

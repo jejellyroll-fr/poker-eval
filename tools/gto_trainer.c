@@ -80,7 +80,7 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
-                    " [--ev-evidence FILE]"
+                    " [--ev-evidence FILE [--ev-source FILE]]"
                     " [--resume-session FILE] [--export-html FILE]\n"
                     "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
                     "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
@@ -249,6 +249,42 @@ static const char *label_for(const trainer_label_t *labels, size_t count,
         if (labels[i].key == key && labels[i].action == action)
             return labels[i].label;
     return NULL;
+}
+
+static int evidence_actions_match_labels(
+    const pe_trainer_ev_evidence_row_t *evidence,
+    const trainer_label_t *labels, size_t label_count)
+{
+    const char *evidence_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    const char *label_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    pe_strategy_action_vocabulary_t evidence_vocabulary;
+    pe_strategy_action_vocabulary_t label_vocabulary;
+    if (!evidence || evidence->action_count == 0u ||
+        evidence->action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return 0;
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+    {
+        const char *label = label_for(labels, label_count,
+                                      evidence->infoset_key, (int)action);
+        if (!label || !label[0])
+            return 0;
+        evidence_descriptors[action] = evidence->action_descriptors[action];
+        label_descriptors[action] = label;
+    }
+    if (pe_strategy_action_vocabulary_canonicalize(
+            evidence_descriptors, evidence->action_count,
+            &evidence_vocabulary) != PE_STRATEGY_ACTION_OK ||
+        pe_strategy_action_vocabulary_canonicalize(
+            label_descriptors, evidence->action_count,
+            &label_vocabulary) != PE_STRATEGY_ACTION_OK)
+        return 0;
+    /* EV vectors are indexed in source order. Matching only the action set
+     * would silently apply a value to the wrong action when the order differs. */
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+        if (evidence_vocabulary.source_to_canonical[action] !=
+            label_vocabulary.source_to_canonical[action])
+            return 0;
+    return 1;
 }
 
 static const trainer_label_t *spot_for(const trainer_label_t *labels,
@@ -519,6 +555,8 @@ static int write_session(const char *path, const char *solution,
         json_string(file, evidence->solution_hash);
         fputs(",\"ev_provenance_sha256\":", file);
         json_string(file, evidence->ev_provenance_hash);
+        fprintf(file, ",\"ev_source_digest_verified\":%s",
+                evidence->ev_source_digest_verified ? "true" : "false");
         fputs(",\"units\":", file);
         json_string(file, evidence->units);
         fprintf(file, ",\"tolerance\":%.17g,\"uncertainty_multiplier\":%.17g,"
@@ -719,6 +757,7 @@ int main(int argc, char **argv)
     const char *resume_path = NULL;
     const char *export_html = NULL;
     const char *ev_evidence_path = NULL;
+    const char *ev_source_path = NULL;
     drill_mode_t drill_mode = DRILL_PROGRESSIVE;
     scoring_mode_t scoring_mode = SCORE_FREQUENCY;
     for (int i = 1; i < argc; ++i)
@@ -747,6 +786,8 @@ int main(int argc, char **argv)
         }
         else if (strcmp(argv[i], "--ev-evidence") == 0 && i + 1 < argc)
             ev_evidence_path = argv[++i];
+        else if (strcmp(argv[i], "--ev-source") == 0 && i + 1 < argc)
+            ev_source_path = argv[++i];
         else if (strcmp(argv[i], "--session-json") == 0 && i + 1 < argc)
             session_path = argv[++i];
         else if (strcmp(argv[i], "--resume-session") == 0 && i + 1 < argc)
@@ -764,9 +805,10 @@ int main(int argc, char **argv)
         usage(argv[0]);
         return 2;
     }
-    if (ev_evidence_path && scoring_mode != SCORE_ECONOMIC)
+    if ((ev_source_path && !ev_evidence_path) ||
+        (ev_evidence_path && scoring_mode != SCORE_ECONOMIC))
     {
-        fprintf(stderr, "--ev-evidence requires --scoring-mode economic\n");
+        fprintf(stderr, "--ev-evidence requires --scoring-mode economic; --ev-source requires --ev-evidence\n");
         return 2;
     }
     if (load_labels(labels_path, &labels, &label_count) != 0)
@@ -819,10 +861,11 @@ int main(int argc, char **argv)
     }
     if (ev_evidence_path &&
         pe_trainer_ev_evidence_load(ev_evidence_path, solution,
+                                    ev_source_path,
                                     &ev_evidence) != 0)
     {
-        fprintf(stderr, "Invalid EV evidence or evidence does not match solution %s\n",
-                solution);
+        fprintf(stderr, "Invalid EV evidence or source digest mismatch (solution %s, EV source %s)\n",
+                solution, ev_source_path);
         pe_sol_close_mmap(view);
         free(labels);
         return 1;
@@ -852,8 +895,14 @@ int main(int argc, char **argv)
            scoring_mode_name(scoring_mode));
     printf("Action labels: %s\n", label_count ? "loaded from metadata" : "numeric fallback");
     if (ev_evidence_path)
-        printf("Verified conditional EV evidence: %zu rows (%s)\n",
-               ev_evidence.row_count, ev_evidence.units);
+    {
+        if (ev_evidence.ev_source_digest_verified)
+            printf("Conditional EV evidence: %zu rows (%s); source digest matched %s\n",
+                   ev_evidence.row_count, ev_evidence.units, ev_source_path);
+        else
+            printf("Conditional EV evidence: %zu rows (%s); EV source digest not independently checked\n",
+                   ev_evidence.row_count, ev_evidence.units);
+    }
     printf("Enter an action number, or q to stop.\n\n");
 
     trainer_event_t *events = NULL;
@@ -903,6 +952,18 @@ int main(int argc, char **argv)
         if (evidence_row && evidence_row->action_count != (uint32_t)actions)
         {
             fprintf(stderr, "EV evidence action count mismatch for infoset 0x%016llx\n",
+                    (unsigned long long)key);
+            pe_sol_close_mmap(view);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            free(labels);
+            free(events);
+            return 1;
+        }
+        if (evidence_row && labels_path &&
+            !evidence_actions_match_labels(evidence_row, labels, label_count))
+        {
+            fprintf(stderr,
+                    "EV evidence actions do not match canonical labels for infoset 0x%016llx\n",
                     (unsigned long long)key);
             pe_sol_close_mmap(view);
             pe_trainer_ev_evidence_destroy(&ev_evidence);

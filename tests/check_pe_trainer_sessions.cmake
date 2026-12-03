@@ -37,11 +37,19 @@ endforeach()
 # complete external context/action identity. The trainer must use its EVs.
 file(SHA256 "${solution}" solution_hash)
 set(evidence "${WORK_DIR}/trainer_ev_evidence.tsv")
+set(ev_source "${WORK_DIR}/trainer_ev_source.json")
+set(action_labels "${WORK_DIR}/trainer_action_labels.csv")
+file(WRITE "${ev_source}" "{\"schema\":\"trainer-test-source/v1\",\"fixture\":\"frozen\"}\n")
+file(SHA256 "${ev_source}" ev_source_hash)
+file(WRITE "${action_labels}"
+    "key,action,label\n"
+    "0x1234,0,call\n"
+    "0x1234,1,raise_to:2bb\n")
 file(WRITE "${evidence}"
     "pe-trainer-ev-evidence/v1\n"
     "solution_sha256\tsha256:${solution_hash}\n"
     "units\tbb\n"
-    "ev_provenance_sha256\tsha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "ev_provenance_sha256\tsha256:${ev_source_hash}\n"
     "ev_tolerance\t0.01\n"
     "uncertainty_multiplier\t1.96\n"
     "columns\trow\tinfoset_key\tdecision_context_hash\tfrozen_policy_hash\tlegal_actions_hash\taction_descriptors\tconditional_action_ev\taction_ev_standard_error\n"
@@ -55,7 +63,9 @@ execute_process(
         --rounds 1
         --seed 123
         --scoring-mode economic
+        --labels "${action_labels}"
         --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
         --session-json "${evidence_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE evidence_result
@@ -87,7 +97,8 @@ file(WRITE "${loss_path}" "${loss_evidence}")
 set(loss_session "${WORK_DIR}/trainer_economic_loss.json")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${loss_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${loss_path}" --ev-source "${ev_source}"
         --session-json "${loss_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE loss_result OUTPUT_QUIET ERROR_VARIABLE loss_error)
@@ -109,7 +120,8 @@ file(WRITE "${uncertain_path}" "${uncertain_evidence}")
 set(uncertain_session "${WORK_DIR}/trainer_economic_uncertain.json")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${uncertain_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${uncertain_path}" --ev-source "${ev_source}"
         --session-json "${uncertain_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE uncertain_result OUTPUT_QUIET ERROR_VARIABLE uncertain_error)
@@ -127,20 +139,23 @@ file(WRITE "${WORK_DIR}/trainer_mismatch.tsv"
     "solution_sha256\tsha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1
-        --scoring-mode economic --ev-evidence "${WORK_DIR}/trainer_mismatch.tsv"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${WORK_DIR}/trainer_mismatch.tsv"
+        --ev-source "${ev_source}"
     RESULT_VARIABLE mismatch_result
     OUTPUT_QUIET ERROR_QUIET)
 if(mismatch_result EQUAL 0)
     message(FATAL_ERROR "Trainer accepted EV evidence for a different .pe_sol")
 endif()
 
-string(REPLACE "call|raise_to:2bb\t0.125|0.125\t0.001|0.001"
-    "call\t0.125\t0.001" wrong_actions_evidence "${evidence_template}")
+string(REPLACE "call|raise_to:2bb" "raise_to:2bb|call"
+    wrong_actions_evidence "${evidence_template}")
 set(wrong_actions_path "${WORK_DIR}/trainer_ev_wrong_actions.tsv")
 file(WRITE "${wrong_actions_path}" "${wrong_actions_evidence}")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${wrong_actions_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${wrong_actions_path}" --ev-source "${ev_source}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE wrong_actions_result OUTPUT_QUIET ERROR_QUIET)
 if(wrong_actions_result EQUAL 0)
@@ -188,6 +203,7 @@ file(REMOVE "${solution}" "${answers}"
     "${WORK_DIR}/trainer_frequency.json"
     "${WORK_DIR}/trainer_economic.json"
     "${WORK_DIR}/trainer_mix-practice.json")
-file(REMOVE "${evidence}" "${evidence_session}" "${evidence_answers}"
+file(REMOVE "${evidence}" "${ev_source}" "${evidence_session}" "${evidence_answers}"
+    "${action_labels}"
     "${loss_path}" "${loss_session}" "${uncertain_path}" "${uncertain_session}"
     "${WORK_DIR}/trainer_mismatch.tsv" "${wrong_actions_path}")

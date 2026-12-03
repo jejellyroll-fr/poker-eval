@@ -34,6 +34,21 @@ static int valid_hash(const char *value)
     return 1;
 }
 
+static int hash_matches(const char *declared, const char *computed)
+{
+    if (!valid_hash(declared) || !valid_hash(computed))
+        return 0;
+    for (size_t i = 0u; i < PE_STRATEGY_CONTEXT_HASH_BYTES - 1u; ++i)
+    {
+        char left = declared[i];
+        char right = computed[i];
+        if (left >= 'A' && left <= 'F') left = (char)(left - 'A' + 'a');
+        if (right >= 'A' && right <= 'F') right = (char)(right - 'A' + 'a');
+        if (left != right) return 0;
+    }
+    return 1;
+}
+
 static int parse_double(const char *text, double *out)
 {
     char *end = NULL;
@@ -106,7 +121,6 @@ static int parse_vector(char *text, double *values, size_t count)
 }
 
 static int parse_record(char *line, const char *solution_hash,
-                        const char *provenance_hash,
                         pe_trainer_ev_evidence_row_t *out)
 {
     char *fields[8];
@@ -125,9 +139,8 @@ static int parse_record(char *line, const char *solution_hash,
         strcmp(fields[0], "row") != 0 ||
         parse_key(fields[1], &out->infoset_key) != 0 ||
         !valid_hash(fields[2]) || !valid_hash(fields[3]) ||
-        !valid_hash(fields[4]) || strcmp(fields[3], solution_hash) != 0)
+        !valid_hash(fields[4]) || !hash_matches(fields[3], solution_hash))
         return -1;
-    (void)provenance_hash;
     (void)snprintf(out->decision_context_hash,
                    sizeof(out->decision_context_hash), "%s", fields[2]);
     (void)snprintf(out->frozen_policy_hash,
@@ -207,12 +220,14 @@ void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence)
 }
 
 int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+                               const char *ev_source_path,
                                pe_trainer_ev_evidence_t *out)
 {
     FILE *file = NULL;
     char *line = NULL;
     const size_t line_capacity = PE_TRAINER_EV_LINE_BYTES;
     char expected_hash[72];
+    char expected_ev_source_hash[72];
     char value[128];
     pe_trainer_ev_evidence_t result = {0};
     size_t capacity = 0u;
@@ -221,7 +236,11 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     int status = -1;
     if (!path || !solution_path || !out) return -1;
     memset(out, 0, sizeof(*out));
-    if (pe_sha256_file(solution_path, expected_hash) != 0) return -1;
+    if (pe_sha256_file(solution_path, expected_hash) != 0)
+        return -1;
+    if (ev_source_path &&
+        pe_sha256_file(ev_source_path, expected_ev_source_hash) != 0)
+        return -1;
     file = fopen(path, "rb");
     if (!file) return -1;
     line = (char *)malloc(line_capacity);
@@ -235,7 +254,7 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     if (strcmp(line, "pe-trainer-ev-evidence/v1") != 0 ||
         read_pair(file, "solution_sha256", value, sizeof(value),
                   line, line_capacity) != 0 ||
-        !valid_hash(value) || strcmp(value, expected_hash) != 0)
+        !hash_matches(value, expected_hash))
         goto done;
     if (copy_text(result.solution_hash, sizeof(result.solution_hash), value) != 0)
         goto done;
@@ -248,11 +267,13 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
         goto done;
     if (read_pair(file, "ev_provenance_sha256", value, sizeof(value),
                   line, line_capacity) != 0 ||
-        !valid_hash(value))
+        !valid_hash(value) ||
+        (ev_source_path && !hash_matches(value, expected_ev_source_hash)))
         goto done;
     if (copy_text(result.ev_provenance_hash,
                   sizeof(result.ev_provenance_hash), value) != 0)
         goto done;
+    result.ev_source_digest_verified = ev_source_path != NULL;
     if (read_pair(file, "ev_tolerance", value, sizeof(value),
                   line, line_capacity) != 0 ||
         parse_double(value, &result.ev_tolerance) != 0 ||
@@ -296,7 +317,7 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
         }
         pe_trainer_ev_evidence_row_t *row = &result.rows[result.row_count];
         memset(row, 0, sizeof(*row));
-        if (parse_record(line, expected_hash, result.ev_provenance_hash, row) != 0)
+        if (parse_record(line, expected_hash, row) != 0)
         {
             free(row->action_descriptors);
             free(row->action_ev);

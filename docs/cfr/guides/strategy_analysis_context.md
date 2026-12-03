@@ -258,7 +258,9 @@ Pass the sidecar only in economic mode:
 
 ```sh
 poker-eval-trainer --solution frozen.pe_sol --scoring-mode economic \
-  --ev-evidence frozen-ev.tsv --session-json session.json
+  --labels frozen-action-labels.csv \
+  --ev-evidence frozen-ev.tsv --ev-source frozen-evaluator-output.json \
+  --session-json session.json
 ```
 
 The UTF-8 TSV is versioned and has a fixed header followed by one row per
@@ -272,8 +274,14 @@ are `solution_sha256`, `units` (`bb`, `chips`, or `percent_pot`),
 `conditional_action_ev` must not contain raw counterfactual or best-response
 values. SHA references use `sha256:` followed by 64 hexadecimal digits.
 
-The trainer computes the solution artifact SHA-256 itself and rejects a
-sidecar bound to different bytes. It also rejects duplicate infoset keys,
+The trainer computes the solution artifact SHA-256 itself. With `--ev-source`,
+it also computes the explicitly selected EV source artifact SHA-256 and
+rejects a sidecar bound to different bytes. The EV source path is supplied by
+the caller so the sidecar cannot choose which file is treated as provenance.
+This verifies artifact identity; it does not certify the producer or
+evaluator. For compatibility, omitting `--ev-source` still loads v1 evidence,
+but the trainer and session JSON mark its source digest as not independently
+checked. The trainer also rejects duplicate infoset keys,
 incomplete/malformed hashes, unsupported action descriptors, non-finite EVs,
 negative standard errors, mismatched action-vector lengths, and an action
 count that differs from the selected `.pe_sol` row. When evidence is present,
@@ -282,6 +290,14 @@ the context and legal-action hashes in each session event. Missing evidence
 continues to produce `EV_UNAVAILABLE`; a row with point estimates but no
 standard errors is explicitly `UNCERTAIN`.
 
+When `--labels` supplies canonical action descriptors for an infoset, the
+trainer checks that every evidence descriptor maps to the same action index
+before it presents the decision or scores an answer. A reordered or different
+action vocabulary is rejected even when its action count matches. The compact
+`.pe_sol` format does not itself contain action labels, so without such a
+labels file the descriptors remain a source-provided assertion bound to the
+solution digest, not an independently reconstructed action mapping.
+
 The sidecar is a provenance-bearing adapter input, not a way to reconstruct
 context or EV from a bare `.pe_sol`. Its producer is responsible for deriving
 the context identity from the complete game/tree/history/seat/rules/payoff/
@@ -289,6 +305,7 @@ range/chance context and for ensuring the action and EV vectors came from that
 same frozen continuation. The trainer verifies the artifact binding and
 cross-field shape; the opaque context/provenance hashes are not signatures and
 do not independently prove their producer's claims. Session schema v3 records
-the source hash, evidence provenance, units, tolerance, coverage, unknown rows,
+the source hash, evidence provenance and whether its digest was independently
+checked, units, tolerance, coverage, unknown rows,
 per-decision classifications and local EV loss. It makes no global
 equilibrium or exploitability claim. Legacy session summaries remain readable.
