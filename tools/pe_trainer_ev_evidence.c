@@ -45,6 +45,18 @@ static int parse_double(const char *text, double *out)
     return 0;
 }
 
+static int copy_text(char *destination, size_t capacity, const char *value)
+{
+    size_t length;
+    if (!destination || !value || capacity == 0u)
+        return -1;
+    length = strnlen(value, capacity);
+    if (length >= capacity)
+        return -1;
+    memcpy(destination, value, length + 1u);
+    return 0;
+}
+
 static int read_pair(FILE *file, const char *expected, char *value,
                      size_t capacity, char *line, size_t line_capacity)
 {
@@ -224,19 +236,22 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
                   line, line_capacity) != 0 ||
         !valid_hash(value) || strcmp(value, expected_hash) != 0)
         goto done;
-    (void)snprintf(result.solution_hash, sizeof(result.solution_hash), "%s", value);
+    if (copy_text(result.solution_hash, sizeof(result.solution_hash), value) != 0)
+        goto done;
     if (read_pair(file, "units", value, sizeof(value),
                   line, line_capacity) != 0 ||
         (strcmp(value, "bb") != 0 && strcmp(value, "chips") != 0 &&
          strcmp(value, "percent_pot") != 0))
         goto done;
-    (void)snprintf(result.units, sizeof(result.units), "%s", value);
+    if (copy_text(result.units, sizeof(result.units), value) != 0)
+        goto done;
     if (read_pair(file, "ev_provenance_sha256", value, sizeof(value),
                   line, line_capacity) != 0 ||
         !valid_hash(value))
         goto done;
-    (void)snprintf(result.ev_provenance_hash,
-                   sizeof(result.ev_provenance_hash), "%s", value);
+    if (copy_text(result.ev_provenance_hash,
+                  sizeof(result.ev_provenance_hash), value) != 0)
+        goto done;
     if (read_pair(file, "ev_tolerance", value, sizeof(value),
                   line, line_capacity) != 0 ||
         parse_double(value, &result.ev_tolerance) != 0 ||
