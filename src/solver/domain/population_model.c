@@ -289,6 +289,7 @@ pe_population_model_status_v1_t pe_population_compare_policies_v1(
     double candidate_br_gap_sum = 0.0;
     double baseline_worst_br_gap = 0.0;
     double candidate_worst_br_gap = 0.0;
+    pe_population_model_status_v1_t status = PE_POPULATION_MODEL_ERR_INVALID;
 
     if (!out || !baseline_policy || !candidate_policy ||
         action_count == 0u || action_count > PE_POPULATION_MODEL_MAX_ACTIONS)
@@ -431,14 +432,14 @@ pe_population_model_status_v1_t pe_population_compare_policies_v1(
         !pe_finite_double(result.weighted_q10_delta_ev))
         goto invalid;
     *out = result;
-    free(paired_deltas);
-    free(candidate_lowers);
-    free(baseline_lowers);
-    return PE_POPULATION_MODEL_OK;
+    status = PE_POPULATION_MODEL_OK;
+    goto cleanup;
 
 invalid:
+    status = PE_POPULATION_MODEL_ERR_INVALID;
+cleanup:
     free(paired_deltas);
     free(candidate_lowers);
     free(baseline_lowers);
-    return PE_POPULATION_MODEL_ERR_INVALID;
+    return status;
 }
