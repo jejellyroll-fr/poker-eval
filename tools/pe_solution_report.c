@@ -220,6 +220,19 @@ static void write_hex64_json(FILE *out, uint64_t value)
     }
 }
 
+static void write_u64_decimal(FILE *out, uint64_t value)
+{
+    char digits[20];
+    size_t count = 0u;
+    do
+    {
+        digits[count++] = (char)('0' + value % 10u);
+        value /= 10u;
+    } while (value != 0u);
+    while (count > 0u)
+        fputc(digits[--count], out);
+}
+
 static void trim(char *text, size_t capacity)
 {
     size_t length = bounded_text_length(text, capacity);
@@ -1102,7 +1115,7 @@ static int write_analysis_batch(
         fputs(",\"weight_provenance_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"ordinal\":", out);
-        fprintf(out, "%llu", (unsigned long long)row->ordinal);
+        write_u64_decimal(out, row->ordinal);
         fputs(",\"hand_mapping\":\"abstraction_key\","
               "\"hand_id\":\"0x", out);
         write_hex64_json(out, row->hand_id);
