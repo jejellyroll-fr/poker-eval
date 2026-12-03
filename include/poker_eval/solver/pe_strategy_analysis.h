@@ -187,8 +187,6 @@ typedef int (*pe_strategy_analysis_consume_batch_v1_fn)(
  */
 typedef struct pe_strategy_analysis_source_v1_t {
     uint32_t version;
-    /* Optional caller-supplied digest of the immutable source artifact. */
-    char source_artifact_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     const pe_strategy_context_v1_t *context;
     const pe_strategy_action_vocabulary_t *actions;
     pe_strategy_hand_mapping_v1_t hand_mapping;

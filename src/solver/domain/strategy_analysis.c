@@ -355,8 +355,6 @@ pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
         source->batch_rows > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS ||
         !valid_sha256_reference(source->hand_mapping_hash) ||
         !valid_sha256_reference(source->weight_provenance_hash) ||
-        (source->source_artifact_hash[0] != '\0' &&
-         !valid_sha256_reference(source->source_artifact_hash)) ||
         source->weight_kind < PE_STRATEGY_WEIGHT_RANGE_PRIOR ||
         source->weight_kind > PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
         source->ev_kind < PE_STRATEGY_EV_UNKNOWN ||
