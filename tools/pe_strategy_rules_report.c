@@ -19,6 +19,7 @@
 #define RULES_TOOL_MAX_CANDIDATES 100000u
 #define RULES_TOOL_MAX_LINE 4096u
 #define RULES_TOOL_BATCH_ROWS 256u
+#define RULES_TOOL_MAX_SWEEP_POINTS 32u
 
 typedef struct rule_rows_t
 {
@@ -44,6 +45,11 @@ typedef struct rule_cli_options_t
     uint32_t feature_dimensions;
     size_t max_candidates;
     pe_strategy_rule_options_v1_t extraction;
+    double sweep_baseline_fraction;
+    double sweep_coverage_tolerance;
+    double sweep_ev_loss_tolerance;
+    double sweep_fractions[RULES_TOOL_MAX_SWEEP_POINTS];
+    size_t sweep_count;
 } rule_cli_options_t;
 
 typedef pe_strategy_rule_evaluation_v1_t rule_application_summary_t;
@@ -59,12 +65,46 @@ static void usage(const char *program)
         "       [--minimum-weighted-probability N]\n"
         "       [--minimum-dominant-combo-fraction N]\n"
         "       [--minimum-probability-margin N]\n"
+        "       [--sweep-dominance-fractions N,N,...]\n"
+        "       [--sweep-baseline-dominance-fraction N]\n"
+        "       [--sweep-coverage-tolerance N] [--sweep-ev-loss-tolerance N]\n"
         "       [--conditional-ev-provenance sha256:HEX]\n"
         "Context CSV: pe-strategy-context/v1 sidecar emitted by pe-solution-report.\n"
         "Rows CSV: pe-strategy-rule-rows/v1; row columns are\n"
         "hand_mask,reach_weight,action_probabilities,conditional_action_ev\n"
         "Vectors use | separators and legal action order from the context.\n",
         program);
+}
+
+static int parse_fraction_list(const char *text, double *values,
+                               size_t capacity, size_t *out_count)
+{
+    const char *cursor = text;
+    size_t count = 0u;
+    if (!text || !values || !out_count || capacity == 0u)
+        return -1;
+    while (*cursor)
+    {
+        char *end = NULL;
+        double value;
+        if (count == capacity)
+            return -1;
+        errno = 0;
+        value = strtod(cursor, &end);
+        if (end == cursor || errno == ERANGE || !isfinite(value) ||
+            value < 0.0 || value > 1.0)
+            return -1;
+        values[count++] = value;
+        if (*end == '\0')
+            break;
+        if (*end != ',' || end[1] == '\0')
+            return -1;
+        cursor = end + 1;
+    }
+    if (count == 0u)
+        return -1;
+    *out_count = count;
+    return 0;
 }
 
 static int trim(char *text, size_t capacity)
@@ -756,6 +796,9 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
     options->extraction.minimum_dominant_combo_fraction = 0.70;
     options->extraction.minimum_probability_margin = 0.10;
     options->extraction.mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+    options->sweep_baseline_fraction = 0.70;
+    options->sweep_coverage_tolerance = 0.02;
+    options->sweep_ev_loss_tolerance = 0.01;
     for (int i = 1; i < argc; ++i)
     {
         const char *value = NULL;
@@ -814,6 +857,28 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         {
             if (parse_double(argv[++i], &options->extraction.minimum_probability_margin) != 0) return 0;
         }
+        else if (strcmp(argv[i], "--sweep-dominance-fractions") == 0 && i + 1 < argc)
+        {
+            if (parse_fraction_list(argv[++i], options->sweep_fractions,
+                                    RULES_TOOL_MAX_SWEEP_POINTS,
+                                    &options->sweep_count) != 0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-baseline-dominance-fraction") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_baseline_fraction) != 0 ||
+                options->sweep_baseline_fraction < 0.0 ||
+                options->sweep_baseline_fraction > 1.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-coverage-tolerance") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_coverage_tolerance) != 0 ||
+                options->sweep_coverage_tolerance < 0.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-ev-loss-tolerance") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_ev_loss_tolerance) != 0 ||
+                options->sweep_ev_loss_tolerance < 0.0) return 0;
+        }
         else if (strcmp(argv[i], "--conditional-ev-provenance") == 0 && i + 1 < argc)
             options->ev_provenance_hash = argv[++i];
         else
@@ -823,7 +888,192 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         options->max_candidates > 0u &&
         options->max_candidates <= RULES_TOOL_MAX_CANDIDATES &&
         options->extraction.max_rules <= options->max_candidates &&
-        options->extraction.max_rules > 0u;
+        options->extraction.max_rules > 0u &&
+        (options->sweep_count == 0u ||
+         (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
+          options->max_candidates <= 20000u));
+}
+
+static int reset_rule_rows(rule_rows_t *rows)
+{
+    char line[RULES_TOOL_MAX_LINE];
+    if (!rows || !rows->file)
+        return -1;
+    rewind(rows->file);
+    if (!fgets(line, sizeof(line), rows->file) ||
+        !fgets(line, sizeof(line), rows->file))
+        return -1;
+    rows->next_offset = 0u;
+    rows->line_number = 2u;
+    return 0;
+}
+
+static size_t qualifying_rule_count(const pe_strategy_rule_result_v1_t *rules)
+{
+    size_t count = 0u;
+    for (size_t i = 0u; i < rules->candidate_count; ++i)
+        if (rules->candidates[i].qualifies) ++count;
+    return count;
+}
+
+static void write_sweep_point(
+    FILE *out, double fraction,
+    const pe_strategy_rule_result_v1_t *rules,
+    const pe_strategy_rule_evaluation_v1_t *evaluation,
+    const pe_strategy_rule_comparison_v1_t *comparison)
+{
+    fputs("{\"minimum_dominant_combo_fraction\":", out);
+    fprintf(out, "%.17g,\"complete\":%s,\"rows_read\":%llu,"
+                 "\"qualifying_rules\":%zu,\"covered_reach_fraction\":",
+            fraction, evaluation && evaluation->complete ? "true" : "false",
+            (unsigned long long)rules->rows_read,
+            qualifying_rule_count(rules));
+    if (evaluation && evaluation->complete &&
+        evaluation->total_reach_weight > 0.0)
+        fprintf(out, "%.17g", evaluation->covered_reach_weight /
+                evaluation->total_reach_weight);
+    else fputs("null", out);
+    fputs(",\"covered_weighted_total_variation\":", out);
+    if (evaluation && evaluation->complete && evaluation->total_variation_defined)
+        fprintf(out, "%.17g", evaluation->covered_weighted_total_variation);
+    else fputs("null", out);
+    fputs(",\"conditional_ev_rule_loss_per_reach\":", out);
+    if (evaluation && evaluation->complete &&
+        evaluation->conditional_ev_rule_metrics_defined &&
+        evaluation->conditional_ev_rule_reach_weight > 0.0)
+        fprintf(out, "%.17g", evaluation->conditional_ev_rule_loss_weighted /
+                evaluation->conditional_ev_rule_reach_weight);
+    else fputs("null", out);
+    fputs(",\"conditional_ev_source_delta_per_reach\":", out);
+    if (evaluation && evaluation->complete &&
+        evaluation->conditional_ev_rule_metrics_defined &&
+        evaluation->conditional_ev_rule_reach_weight > 0.0)
+        fprintf(out, "%.17g", evaluation->conditional_ev_source_delta_weighted /
+                evaluation->conditional_ev_rule_reach_weight);
+    else fputs("null", out);
+    fputs(",\"comparison_to_baseline\":", out);
+    if (comparison)
+    {
+        fprintf(out, "{\"matched_coverage\":%s,\"matched_complexity\":%s,"
+                     "\"economic_metrics_defined\":%s,"
+                     "\"matched_tradeoff_comparable\":%s,"
+                     "\"coverage_difference\":%.17g,"
+                     "\"complexer_minus_simpler_ev_loss\":",
+                comparison->matched_coverage ? "true" : "false",
+                comparison->matched_complexity ? "true" : "false",
+                comparison->economic_metrics_defined ? "true" : "false",
+                comparison->matched_tradeoff_comparable ? "true" : "false",
+                comparison->coverage_difference);
+        if (comparison->economic_metrics_defined)
+            fprintf(out, "%.17g", comparison->complexer_minus_simpler_ev_loss);
+        else fputs("null", out);
+        fprintf(out, ",\"simpler_economic_advantage\":%d}",
+                comparison->simpler_economic_advantage);
+    }
+    else
+        fputs("null", out);
+    fputc('}', out);
+}
+
+static int run_rule_point(const pe_strategy_rule_source_v1_t *source,
+                          rule_rows_t *rows,
+                          pe_strategy_rule_options_v1_t *options,
+                          pe_strategy_rule_candidate_v1_t *candidates,
+                          size_t capacity,
+                          pe_strategy_rule_result_v1_t *result,
+                          pe_strategy_rule_evaluation_v1_t *evaluation)
+{
+    pe_strategy_rule_status_v1_t status;
+    if (reset_rule_rows(rows) != 0)
+        return PE_STRATEGY_RULE_ERR_READ;
+    status = pe_strategy_rules_extract_v1(source, options, candidates,
+                                           capacity, result);
+    if (status != PE_STRATEGY_RULE_OK)
+        return status;
+    if (reset_rule_rows(rows) != 0)
+        return PE_STRATEGY_RULE_ERR_READ;
+    status = pe_strategy_rules_evaluate_source_v1(source, result, evaluation);
+    if (status != PE_STRATEGY_RULE_OK || !evaluation->complete)
+        return status == PE_STRATEGY_RULE_OK ? PE_STRATEGY_RULE_ERR_READ : status;
+    return PE_STRATEGY_RULE_OK;
+}
+
+static int write_sweep_report(
+    FILE *out, const rule_cli_options_t *cli,
+    const pe_strategy_rule_source_v1_t *source, rule_rows_t *rows,
+    pe_strategy_rule_candidate_v1_t *candidates,
+    pe_strategy_rule_candidate_v1_t *baseline_candidates)
+{
+    pe_strategy_rule_options_v1_t options = cli->extraction;
+    pe_strategy_rule_result_v1_t baseline_rules = {0};
+    pe_strategy_rule_evaluation_v1_t baseline_eval = {0};
+    pe_strategy_rule_result_v1_t result = {0};
+    pe_strategy_rule_evaluation_v1_t evaluation = {0};
+    pe_strategy_rule_comparison_input_v1_t compare_input = {0};
+    pe_strategy_rule_comparison_v1_t comparison;
+    int status;
+
+    options.minimum_dominant_combo_fraction = cli->sweep_baseline_fraction;
+    status = run_rule_point(source, rows, &options, baseline_candidates,
+                            cli->max_candidates, &baseline_rules,
+                            &baseline_eval);
+    if (status != PE_STRATEGY_RULE_OK)
+    {
+        fprintf(stderr, "Sweep baseline failed with status %d.\n", status);
+        return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
+    }
+    baseline_rules.candidates = baseline_candidates;
+    fprintf(out, "{\"schema\":\"pe-strategy-rule-sweep/v1\","
+                 "\"scope\":\"frozen_source_rows\",\"mode\":\"dominant_action\","
+                 "\"baseline_dominance_fraction\":%.17g,"
+                 "\"coverage_tolerance\":%.17g,\"ev_loss_tolerance\":%.17g,"
+                 "\"decision_context_hash\":",
+            cli->sweep_baseline_fraction,
+            cli->sweep_coverage_tolerance, cli->sweep_ev_loss_tolerance);
+    write_json_string(out, source->context->decision_context_hash);
+    fprintf(out, ",\"baseline_rule_count\":%zu,\"points\":[",
+            qualifying_rule_count(&baseline_rules));
+    for (size_t i = 0u; i < cli->sweep_count; ++i)
+    {
+        pe_strategy_rule_status_v1_t comparison_status;
+        options.minimum_dominant_combo_fraction = cli->sweep_fractions[i];
+        status = run_rule_point(source, rows, &options, candidates,
+                                cli->max_candidates, &result, &evaluation);
+        if (status != PE_STRATEGY_RULE_OK)
+        {
+            fprintf(stderr, "Sweep point %zu failed with status %d.\n", i, status);
+            return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
+        }
+        result.candidates = candidates;
+        compare_input.version = PE_STRATEGY_RULES_VERSION_1;
+        if (qualifying_rule_count(&baseline_rules) <=
+            qualifying_rule_count(&result))
+        {
+            compare_input.simpler_rules = &baseline_rules;
+            compare_input.simpler_evaluation = &baseline_eval;
+            compare_input.complexer_rules = &result;
+            compare_input.complexer_evaluation = &evaluation;
+        }
+        else
+        {
+            compare_input.simpler_rules = &result;
+            compare_input.simpler_evaluation = &evaluation;
+            compare_input.complexer_rules = &baseline_rules;
+            compare_input.complexer_evaluation = &baseline_eval;
+        }
+        compare_input.coverage_tolerance = cli->sweep_coverage_tolerance;
+        compare_input.ev_loss_tolerance = cli->sweep_ev_loss_tolerance;
+        comparison_status = pe_strategy_rules_compare_v1(&compare_input,
+                                                          &comparison);
+        if (i) fputc(',', out);
+        write_sweep_point(out, cli->sweep_fractions[i], &result, &evaluation,
+                          comparison_status == PE_STRATEGY_RULE_OK
+                              ? &comparison : NULL);
+        if (comparison_status != PE_STRATEGY_RULE_OK)
+            return 1;
+    }
+    fputs("]}\n", out);
+    return ferror(out) ? 1 : 0;
 }
 
 int main(int argc, char **argv)
@@ -928,6 +1178,29 @@ int main(int argc, char **argv)
     source.batch_rows = RULES_TOOL_BATCH_ROWS;
     source.read_batch = read_rows_batch;
     source.user_data = rows;
+    if (cli.sweep_count > 0u)
+    {
+        pe_strategy_rule_candidate_v1_t *baseline_candidates =
+            (pe_strategy_rule_candidate_v1_t *)calloc(
+                cli.max_candidates, sizeof(*baseline_candidates));
+        if (!baseline_candidates)
+        {
+            free(candidates);
+            if (output_owned) fclose(output);
+            fclose(rows->file);
+            free(rows);
+            return 1;
+        }
+        exit_code = write_sweep_report(output, &cli, &source, rows, candidates,
+                                       baseline_candidates);
+        free(baseline_candidates);
+        free(candidates);
+        fclose(rows->file);
+        free(rows);
+        if (output_owned && fclose(output) != 0)
+            exit_code = 1;
+        return exit_code;
+    }
     status = pe_strategy_rules_extract_v1(
         &source, &cli.extraction, candidates, cli.max_candidates, &result);
     if (status != PE_STRATEGY_RULE_OK &&
