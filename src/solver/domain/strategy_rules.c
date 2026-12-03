@@ -594,10 +594,7 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_resolve_policy_v1(
          rules->mode != PE_STRATEGY_RULE_DOMINANT_ACTION) ||
         rules->candidate_count > rules->candidate_capacity ||
         (rules->candidate_count && !rules->candidates) ||
-        action_capacity < rules->action_count ||
-        (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
-         !rule_valid_probability_vector(source_action_probabilities,
-                                        rules->action_count)))
+        action_capacity < rules->action_count)
         return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
 
     status = pe_strategy_rules_apply_v1(
@@ -620,8 +617,13 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_resolve_policy_v1(
             return PE_STRATEGY_RULE_ERR_INVALID_ROW;
     }
     else if (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY)
+    {
+        if (!rule_valid_probability_vector(source_action_probabilities,
+                                           rules->action_count))
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
         for (uint32_t i = 0u; i < rules->action_count; ++i)
             resolved[i] = source_action_probabilities[i];
+    }
     else
         return PE_STRATEGY_RULE_ERR_UNRESOLVED;
 
