@@ -455,7 +455,7 @@ static int write_evaluation_report(FILE *file)
             parse_evaluation_row(line, row) != 0 ||
             (rows > 0u && strcmp(previous_hash, row->context_hash) >= 0))
             goto done;
-        strcpy(previous_hash, row->context_hash);
+        memcpy(previous_hash, row->context_hash, sizeof(previous_hash));
 
         pe_population_frequency_v1_t train_fit, validation_fit;
         pe_population_predictive_score_v1_t calibrated_score, uniform_score;
