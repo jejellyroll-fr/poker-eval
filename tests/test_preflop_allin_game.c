@@ -173,6 +173,47 @@ int main(void)
         assert(storage != NULL);
         assert(pe_storage_count(storage) > 0u);
 
+        /* Frozen report rollouts must follow the exported average policy,
+         * independently of the current regret-matched policy. */
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            int checked = 0;
+            for (size_t i = 0u;
+                 i < pe_preflop_allin_infodesc_count(game) && !checked; ++i)
+            {
+                pe_preflop_infodesc_view_t view;
+                pe_preflop_betting_state_t state;
+                pe_infoset_id_t id;
+                double *regret;
+                double *average;
+                if (pe_preflop_allin_infodesc_view_at(game, i, &view) != 0 ||
+                    view.action_count < 2u ||
+                    pe_preflop_allin_infodesc_state_at(game, i, &state) != 0)
+                    continue;
+                id = pe_storage_find(storage, view.key);
+                if (id == PE_INFOSET_ID_INVALID)
+                    continue;
+                regret = pe_storage_values(storage, id, PE_VALUES_REGRET);
+                average = pe_storage_values(storage, id, PE_VALUES_AVERAGE);
+                if (!regret || !average)
+                    continue;
+                regret[0] = 1.0;
+                regret[1] = 0.0;
+                average[0] = 0.0;
+                average[1] = 4.0;
+                assert(fabs(external->action_probability(
+                                &state, view.key, 0u, external->user) - 1.0) <
+                       1e-12);
+                pe_preflop_allin_game_set_average_policy(game, 1);
+                assert(fabs(external->action_probability(
+                                &state, view.key, 0u, external->user)) < 1e-12);
+                pe_preflop_allin_game_set_average_policy(game, 0);
+                checked = 1;
+            }
+            assert(checked);
+        }
+
         /* Every stored infoset carries a normalised average strategy. */
         for (size_t id = 0u; id < pe_storage_count(storage); ++id)
         {

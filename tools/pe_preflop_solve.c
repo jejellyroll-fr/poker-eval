@@ -270,7 +270,7 @@ static void write_ev_row(FILE *file, uint64_t key,
                          const pe_preflop_betting_state_t *state,
                          const pe_strategy_view_t *strategy,
                          const pe_external_action_ev_result_t *result,
-                         int ev_status)
+                         int ev_status, double big_blind)
 {
     char board_text[32] = {0};
     char compact_board[32] = {0};
@@ -292,7 +292,7 @@ static void write_ev_row(FILE *file, uint64_t key,
     else
         fputs("null", file);
     fprintf(file, ",\"pot_bb\":%.17g,\"to_call_bb\":%.17g,\"actions\":[",
-            view->pot, view->to_call);
+            view->pot / big_blind, view->to_call / big_blind);
     for (uint16_t a = 0u; a < view->action_count; ++a)
     {
         if (a) fputc(',', file);
@@ -305,7 +305,8 @@ static void write_ev_row(FILE *file, uint64_t key,
         if (ev_status == PE_BR_OK && result->action_count == strategy->action_count &&
             strategy->action_count == view->action_count && a < result->action_count)
             fprintf(file, "%.17g,\"standard_error_bb\":%.17g,\"samples\":%llu}",
-                    result->actions[a].mean, result->actions[a].standard_error,
+                    result->actions[a].mean / big_blind,
+                    result->actions[a].standard_error / big_blind,
                     (unsigned long long)result->actions[a].samples);
         else
             fputs("null,\"standard_error_bb\":null,\"samples\":0}", file);
@@ -344,6 +345,7 @@ static int print_strategy_report(const options_t *options,
     const pe_external_game_t *external = pe_preflop_allin_external(game);
     size_t report_rows = options->report_rows;
     size_t emitted = 0u;
+    size_t unknown_scope_rows = 0u;
     FILE *ev_file = NULL;
     char grid[13][13][8];
     for (int row = 0; row < 13; ++row)
@@ -371,10 +373,13 @@ static int print_strategy_report(const options_t *options,
             }
             write_ev_manifest(ev_file, options, solver_count,
                               options->query_board != NULL);
-            fputs("{\"record\":\"summary\",\"emitted_rows\":0,"
-                  "\"scope_complete\":true,\"completeness_reason\":"
-                  "\"no sampled decision infosets were materialised\"}\n",
-                  ev_file);
+            fprintf(ev_file,
+                    "{\"record\":\"summary\",\"emitted_rows\":0,"
+                    "\"scope_complete\":%s,\"completeness_reason\":\"%s\"}\n",
+                    solver_count == 0u ? "true" : "false",
+                    solver_count == 0u
+                        ? "no sampled decision infosets were materialised"
+                        : "solver infosets exist but no descriptions are available; board membership is unknown");
             if (fclose(ev_file) != 0)
             {
                 fprintf(stderr, "cannot finish EV output %s: %s\n",
@@ -475,6 +480,10 @@ static int print_strategy_report(const options_t *options,
                options->board_abstraction ? options->board_abstraction : "none");
         fflush(stdout);
     }
+    /* The displayed policy comes from PE_VALUES_AVERAGE.  Make continuation
+     * rollouts use that same frozen policy instead of the traversal's current
+     * regret-matching policy. */
+    pe_preflop_allin_game_set_average_policy(game, 1);
     if (options->ev_output)
     {
         ev_file = fopen(options->ev_output, "w");
@@ -588,10 +597,16 @@ static int print_strategy_report(const options_t *options,
         pe_preflop_betting_state_t state;
         int row_node;
         if (pe_solver_strategy_key_at(solver, (uint32_t)id, &key) != PE_SOLVER_OK)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         if (pe_preflop_allin_infodesc_find(game, key, &desc_index) != 0 ||
             pe_preflop_allin_infodesc_state_at(game, desc_index, &state) != 0)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         row_node = state.tree_node_index;
         if (row_node < 0 || row_node >= (int)PE_REPORT_MAX_NODES)
             row_node = (int)PE_REPORT_MAX_NODES - 1;
@@ -606,10 +621,16 @@ static int print_strategy_report(const options_t *options,
                                  options->board_texture_level))
             continue;
         if (pe_preflop_allin_infodesc_view_at(game, desc_index, &view) != 0)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         query.infoset = (uint32_t)id;
         if (pe_solver_strategy(solver, &query, &strategy) != PE_SOLVER_OK)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         /* An infoset nobody reached still holds the uniform strategy.  Sweep 0
          * takes everything else, sweep 1 takes these. */
         if (!querying && report_rows > 0u &&
@@ -677,7 +698,7 @@ static int print_strategy_report(const options_t *options,
         if (ev_file)
         {
             write_ev_row(ev_file, key, &view, &state, &strategy,
-                         &ev_result, ev_status);
+                         &ev_result, ev_status, options->big_blind);
             if (ferror(ev_file))
             {
                 fprintf(stderr, "cannot write EV rows to %s\n", options->ev_output);
@@ -733,10 +754,13 @@ static int print_strategy_report(const options_t *options,
                 "{\"record\":\"summary\",\"emitted_rows\":%zu,"
                 "\"scope_complete\":%s,\"completeness_reason\":\"%s\"}\n",
                 emitted,
-                querying || emitted == solver_count
+                (querying ? unknown_scope_rows == 0u
+                          : emitted == solver_count && unknown_scope_rows == 0u)
                     ? "true" : "false",
-                querying ? "all rows matching the requested board were visited"
-                         : emitted == solver_count
+                querying && unknown_scope_rows > 0u
+                    ? "some infosets lack descriptions or readable strategy; board membership is unknown"
+                    : querying ? "all rows matching the requested board were visited"
+                    : emitted == solver_count && unknown_scope_rows == 0u
                              ? "all solver infosets fit the report scope"
                              : "report row cap may omit solver infosets");
         int close_status = fclose(ev_file);
