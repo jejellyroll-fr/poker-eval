@@ -139,6 +139,11 @@ def write_contexts(path: Path) -> tuple[str, str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tool", type=Path, required=True)
+    parser.add_argument(
+        "--monker-archive-supported",
+        choices=("ON", "OFF"),
+        default="ON",
+    )
     args = parser.parse_args()
     tool = args.tool.resolve()
 
@@ -231,44 +236,49 @@ def main() -> int:
             capture_output=True,
             text=True,
         )
-        assert monker_report.returncode == 0, monker_report.stderr
-        monker_document = json.loads(monker_report.stdout)
-        assert monker_document["schema"] == "pe-solution-report/v7"
-        monker_group = monker_document["groups"][0]
-        assert monker_group["source_action_labels"] == ["fold", "all_in"]
-        assert monker_group["source_action_labels_status"] == "source_encoding_only"
-        assert monker_group["strategy_rows_expected"] == 16432
-        assert monker_group["strategy_rows_available"] == 16431
-        assert monker_group["missing_strategy_rows"] == 1
-        provenance = monker_group["row_encoding_provenance"]
-        assert provenance["source_encoding"] == "byte_quantized"
-        assert provenance["byte_quantized_rows"] == 16431
-        assert provenance["unspecified_rows"] == 1
-        assert provenance["raw_stored_byte_sum"]["unit"] == "byte_count"
-        assert provenance["raw_stored_byte_sum"]["min"] == 256
-        assert provenance["raw_stored_byte_sum"]["max"] == 257
-        assert abs(provenance["raw_stored_byte_sum"]["mean"] -
-                   (256 + 1 / 16431)) < 1e-9
-        assert provenance["probabilities_normalized_from_raw_bytes"] is True
-        assert provenance["quantization_error_bound"] is None
+        if args.monker_archive_supported == "ON":
+            assert monker_report.returncode == 0, monker_report.stderr
+            monker_document = json.loads(monker_report.stdout)
+            assert monker_document["schema"] == "pe-solution-report/v7"
+            monker_group = monker_document["groups"][0]
+            assert monker_group["source_action_labels"] == ["fold", "all_in"]
+            assert monker_group["source_action_labels_status"] == "source_encoding_only"
+            assert monker_group["strategy_rows_expected"] == 16432
+            assert monker_group["strategy_rows_available"] == 16431
+            assert monker_group["missing_strategy_rows"] == 1
+            provenance = monker_group["row_encoding_provenance"]
+            assert provenance["source_encoding"] == "byte_quantized"
+            assert provenance["byte_quantized_rows"] == 16431
+            assert provenance["unspecified_rows"] == 1
+            assert provenance["raw_stored_byte_sum"]["unit"] == "byte_count"
+            assert provenance["raw_stored_byte_sum"]["min"] == 256
+            assert provenance["raw_stored_byte_sum"]["max"] == 257
+            assert abs(provenance["raw_stored_byte_sum"]["mean"] -
+                       (256 + 1 / 16431)) < 1e-9
+            assert provenance["probabilities_normalized_from_raw_bytes"] is True
+            assert provenance["quantization_error_bound"] is None
 
-        # Preserve source-level pot fractions without claiming canonical
-        # domain action semantics that require the full betting context.
-        sized_tree = root / "sized.tree"
-        sized_mkr = root / "sized.mkr"
-        write_monker_fixture(sized_tree, sized_mkr, raise_code=40050)
-        sized_report = subprocess.run(
-            [str(tool), "--monker-tree", str(sized_tree), "--monker-mkr",
-             str(sized_mkr)],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        assert sized_report.returncode == 0, sized_report.stderr
-        sized_group = json.loads(sized_report.stdout)["groups"][0]
-        assert sized_group["source_action_labels"] == [
-            "fold", "raise_pot_fraction:0.5"
-        ]
+            # Preserve source-level pot fractions without claiming canonical
+            # domain action semantics that require the full betting context.
+            sized_tree = root / "sized.tree"
+            sized_mkr = root / "sized.mkr"
+            write_monker_fixture(sized_tree, sized_mkr, raise_code=40050)
+            sized_report = subprocess.run(
+                [str(tool), "--monker-tree", str(sized_tree), "--monker-mkr",
+                 str(sized_mkr)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            assert sized_report.returncode == 0, sized_report.stderr
+            sized_group = json.loads(sized_report.stdout)["groups"][0]
+            assert sized_group["source_action_labels"] == [
+                "fold", "raise_pot_fraction:0.5"
+            ]
+        else:
+            assert monker_report.returncode != 0, (
+                "compressed Monker archives must be unavailable without zlib"
+            )
         tree_hash = "sha256:" + hashlib.sha256(monker_tree.read_bytes()).hexdigest()
         mkr_hash = "sha256:" + hashlib.sha256(monker_mkr.read_bytes()).hexdigest()
         monker_mismatch = subprocess.run(
