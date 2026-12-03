@@ -39,12 +39,17 @@ the report states `conditional_action_ev_available: false`. A CSV weight is
 labelled `metadata_weight_unverified`; the metadata format supplies a number but
 does not prove that it is positive reach under a named definition.
 
-The output schema is `pe-solution-report/v4`. Existing v2/v3 report files are
+The output schema is `pe-solution-report/v5`. Existing v2/v3/v4 report files are
 unchanged and remain readable. JSON action frequencies use the same order as
 `action_descriptors`; when descriptors are absent, they are positional and
 `action_semantics_known` is false. Coverage reports expected, available, and
 missing strategy rows separately. A supplied complete context is preserved as
-`decision_context`, including its scalar context fields and source hashes.
+`decision_context`, including its scalar context fields and source hashes. The
+report also computes SHA-256 over each input artifact (`.pe_sol`, or both the
+Monker tree and `.mkr`) and emits those digests under `source_artifacts`. The
+optional `--source-sha256`, `--tree-sha256`, and `--mkr-sha256` flags assert
+expected digests; a mismatch fails before report generation. The report marks
+digests as `computed` or `verified_expected`.
 
 ## Complete context sidecar
 
@@ -66,11 +71,12 @@ sorted key; duplicate keys are rejected. Supplying the sidecar requires
 metadata for every strategy infoset; missing or inconsistent identities fail
 closed. Monker reports are capped at five million class rows.
 
-The named state hashes are caller-produced canonical references. The domain
-validates their encoding and exact equality, but cannot verify that a producer
-hashed the claimed source inputs. Such reports therefore say
-`complete_references_unverified`; a hash-shaped string is not a solver
-certificate.
+The named context-component hashes are caller-produced canonical references.
+The domain validates their encoding and exact equality, but cannot verify that
+a producer hashed the claimed game, policy, or state inputs. Such reports
+therefore say `complete_references_unverified`; a hash-shaped string is not a
+solver certificate. The separate `source_artifacts` digests do verify the
+exact bytes of the files read by the report tool.
 
 ## Monker adapter scope
 
@@ -93,8 +99,9 @@ not establish concrete-combo coverage.
 The context sidecar and domain contract now represent game/rules/payoff details,
 actor and ordered history, commitments/stacks, range and chance provenance,
 and source hash references. The `.pe_sol` format still does not carry these
-fields, so its report requires a sidecar and can only validate reference shape
-and consistency, not recompute the hashes from unavailable source artifacts.
+fields, so its report requires a sidecar and can validate reference shape and
+consistency. The tool computes the source-file digest, but it cannot recompute
+the sidecar's game, policy, or state component hashes from the artifact alone.
 Native `.pe_sol` strategy rows still lack concrete hand identities, verified
 reach, and conditional action EV. Monker reports remain representative class
 rows with unverified unit weights and no conditional action EV. A producer that
@@ -109,9 +116,9 @@ outside the EV denominator and are counted in coverage. These are local,
 context-specific summaries, not a whole-game exploitability certificate.
 
 Hold'em and PLO4 end-to-end source coverage, PLO5/PLO6 bounded-memory checks,
-source-backed context hash verification, and verified reach/EV adapters remain
-open acceptance work; #455 must stay open until those data paths are audited
-and supported or explicitly documented as unsupported.
+source-backed verification of context-component hashes, and verified reach/EV
+adapters remain open acceptance work; #455 must stay open until those data
+paths are audited and supported or explicitly documented as unsupported.
 
 The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly
