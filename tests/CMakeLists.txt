@@ -858,6 +858,9 @@ set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysi
 
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457")
+
+add_poker_test(test_pe_strategy_practice)
+set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
 if(TARGET bench_plo_hand_features)
     # Throughput smoke: small enough for CI, and every call must succeed.
     add_test(NAME bench_plo_hand_features_smoke

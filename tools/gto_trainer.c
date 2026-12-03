@@ -1,5 +1,7 @@
 /* gto_trainer.c - lightweight interactive trainer for a compact .pe_sol */
 #include <poker_eval/engine/solvers/cfr/mpf_compact_storage.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
+#include <poker_eval/solver/pe_strategy_practice.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -27,10 +29,15 @@ typedef struct trainer_label_t
 typedef struct
 {
     uint64_t key;
+    size_t infoset_index;
+    int action_count;
     int selected;
     int best;
+    int target_sampled_action;
+    pe_strategy_decision_classification_v1_t economic_classification;
     double selected_probability;
     double best_probability;
+    double estimated_ev_loss;
 } trainer_event_t;
 
 typedef enum
@@ -40,10 +47,35 @@ typedef enum
     DRILL_REVIEW
 } drill_mode_t;
 
+typedef enum
+{
+    SCORE_FREQUENCY = 0,
+    SCORE_ECONOMIC,
+    SCORE_MIX_PRACTICE
+} scoring_mode_t;
+
+typedef struct trainer_session_metrics_t
+{
+    size_t frequency_contexts;
+    size_t frequency_unavailable_contexts;
+    size_t frequency_repeated_contexts;
+    size_t frequency_single_sample_contexts;
+    double frequency_total_variation_sum;
+    size_t conditional_ev_decisions;
+    size_t ev_unavailable_decisions;
+    size_t within_tolerance_decisions;
+    size_t materially_worse_decisions;
+    size_t uncertain_decisions;
+    double estimated_ev_loss_sum;
+    size_t mix_sampled_actions;
+    size_t mix_matched_actions;
+} trainer_session_metrics_t;
+
 static void usage(const char *program)
 {
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
+                    " [--scoring-mode frequency|economic|mix-practice]"
                     " [--resume-session FILE] [--export-html FILE]\n"
                     "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
                     "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
@@ -258,6 +290,38 @@ static int parse_drill_mode(const char *text, drill_mode_t *out)
     return 1;
 }
 
+static const char *scoring_mode_name(scoring_mode_t mode)
+{
+    switch (mode) {
+    case SCORE_ECONOMIC: return "economic";
+    case SCORE_MIX_PRACTICE: return "mix-practice";
+    case SCORE_FREQUENCY:
+    default: return "frequency";
+    }
+}
+
+static const char *economic_classification_name(
+    pe_strategy_decision_classification_v1_t classification)
+{
+    switch (classification) {
+    case PE_STRATEGY_DECISION_WITHIN_TOLERANCE: return "within_tolerance";
+    case PE_STRATEGY_DECISION_MATERIALLY_WORSE: return "materially_worse";
+    case PE_STRATEGY_DECISION_UNCERTAIN: return "uncertain";
+    case PE_STRATEGY_DECISION_EV_UNAVAILABLE: return "ev_unavailable";
+    default: return "invalid";
+    }
+}
+
+static int parse_scoring_mode(const char *text, scoring_mode_t *out)
+{
+    if (!text || !out) return 0;
+    if (strcmp(text, "frequency") == 0) *out = SCORE_FREQUENCY;
+    else if (strcmp(text, "economic") == 0) *out = SCORE_ECONOMIC;
+    else if (strcmp(text, "mix-practice") == 0) *out = SCORE_MIX_PRACTICE;
+    else return 0;
+    return 1;
+}
+
 static int spot_difficulty(const double *probabilities, int actions)
 {
     double entropy = 0.0;
@@ -299,37 +363,214 @@ static size_t choose_spot(pe_sol_mmap_t *view, size_t count,
     return count ? (size_t)(next_random(random_state) % (unsigned)count) : SIZE_MAX;
 }
 
+static int compare_event_key(const void *left, const void *right)
+{
+    const trainer_event_t *a = *(const trainer_event_t *const *)left;
+    const trainer_event_t *b = *(const trainer_event_t *const *)right;
+    if (a->key < b->key) return -1;
+    if (a->key > b->key) return 1;
+    return 0;
+}
+
+static int frequency_fidelity_summary(
+    pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
+    size_t *out_contexts, size_t *out_single_sample_contexts,
+    size_t *out_repeated_contexts, size_t *out_unavailable,
+    double *out_tv_sum)
+{
+    const trainer_event_t **ordered = NULL;
+    *out_contexts = 0u;
+    *out_single_sample_contexts = 0u;
+    *out_repeated_contexts = 0u;
+    *out_unavailable = 0u;
+    *out_tv_sum = 0.0;
+    if (event_count == 0u) return 0;
+    if (event_count > SIZE_MAX / sizeof(*ordered)) return -1;
+    ordered = (const trainer_event_t **)malloc(event_count * sizeof(*ordered));
+    if (!ordered) return -1;
+    for (size_t i = 0u; i < event_count; ++i)
+        ordered[i] = &events[i];
+    qsort(ordered, event_count, sizeof(*ordered), compare_event_key);
+    for (size_t begin = 0u; begin < event_count;)
+    {
+        size_t end = begin + 1u;
+        while (end < event_count && ordered[end]->key == ordered[begin]->key)
+            ++end;
+        double target[PE_STRATEGY_PRACTICE_MAX_ACTIONS];
+        size_t observed[PE_STRATEGY_PRACTICE_MAX_ACTIONS] = {0u};
+        uint64_t key = 0u;
+        int actions = 0;
+        const trainer_event_t *first = ordered[begin];
+        int valid = first->action_count > 0 &&
+            first->action_count <= (int)PE_STRATEGY_PRACTICE_MAX_ACTIONS &&
+            pe_sol_mmap_get_strategy(view, first->infoset_index, &key,
+                                     PE_STRATEGY_PRACTICE_MAX_ACTIONS,
+                                     target, &actions) == 0 &&
+            key == first->key && actions == first->action_count;
+        if (valid)
+        {
+            for (size_t i = begin; i < end; ++i)
+            {
+                if (ordered[i]->action_count != actions ||
+                    ordered[i]->selected < 0 || ordered[i]->selected >= actions)
+                {
+                    valid = 0;
+                    break;
+                }
+                observed[ordered[i]->selected]++;
+            }
+        }
+        if (valid)
+        {
+            double distance = 0.0;
+            size_t trials = 0u;
+            if (pe_strategy_frequency_fidelity_v1(target, observed,
+                    (size_t)actions, &distance, &trials) ==
+                PE_STRATEGY_PRACTICE_OK && trials > 0u)
+            {
+                *out_tv_sum += distance;
+                (*out_contexts)++;
+                if (trials == 1u)
+                    (*out_single_sample_contexts)++;
+                else
+                    (*out_repeated_contexts)++;
+            }
+            else
+                (*out_unavailable)++;
+        }
+        else
+            (*out_unavailable)++;
+        begin = end;
+    }
+    free(ordered);
+    return 0;
+}
+
+static void adapt_progressive_difficulty(
+    pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
+    uint64_t key, int *difficulty)
+{
+    size_t observed[PE_STRATEGY_PRACTICE_MAX_ACTIONS] = {0u};
+    double target[PE_STRATEGY_PRACTICE_MAX_ACTIONS];
+    size_t trials = 0u;
+    uint64_t stored_key = 0u;
+    int actions = 0;
+    if (!difficulty || event_count < 10u ||
+        pe_sol_mmap_get_strategy(view, events[event_count - 1u].infoset_index,
+                                 &stored_key,
+                                 PE_STRATEGY_PRACTICE_MAX_ACTIONS,
+                                 target, &actions) != 0 ||
+        stored_key != key || actions <= 0 ||
+        actions > (int)PE_STRATEGY_PRACTICE_MAX_ACTIONS)
+        return;
+    for (size_t i = 0u; i < event_count; ++i)
+    {
+        if (events[i].key != key) continue;
+        if (events[i].action_count != actions || events[i].selected < 0 ||
+            events[i].selected >= actions)
+            return;
+        observed[events[i].selected]++;
+        trials++;
+    }
+    if (trials < 10u || trials % 10u != 0u) return;
+    double distance = 0.0;
+    size_t validated_trials = 0u;
+    if (pe_strategy_frequency_fidelity_v1(
+            target, observed, (size_t)actions, &distance, &validated_trials) !=
+            PE_STRATEGY_PRACTICE_OK ||
+        validated_trials != trials)
+        return;
+    if (distance <= 0.15 && *difficulty < 5)
+        ++*difficulty;
+    else if (distance >= 0.40 && *difficulty > 1)
+        --*difficulty;
+}
+
 static int write_session(const char *path, const char *solution,
                          unsigned seed, int rounds, int answered, int correct,
                          double probability_loss, int difficulty,
                          drill_mode_t drill_mode,
+                         scoring_mode_t scoring_mode,
                          const char *resumed_from,
-                         const trainer_event_t *events, size_t event_count)
+                         const trainer_event_t *events, size_t event_count,
+                         const trainer_session_metrics_t *metrics)
 {
     FILE *file = fopen(path, "w");
-    if (!file) return -1;
-    fprintf(file, "{\"schema\":\"pe-trainer-session/v1\",\"solution\":\"");
-    for (const char *p = solution; *p; ++p)
+    if (!file || !metrics)
     {
-        if (*p == '"' || *p == '\\') fputc('\\', file);
-        fputc(*p, file);
+        if (file) fclose(file);
+        return -1;
     }
-    fprintf(file, "\",\"seed\":%u,\"rounds\":%d,\"answered\":%d,"
+    fputs("{\"schema\":\"pe-trainer-session/v2\",\"solution\":", file);
+    json_string(file, solution);
+    fprintf(file, ",\"seed\":%u,\"rounds\":%d,\"answered\":%d,"
                   "\"best_answers\":%d,\"probability_loss\":%.17g,"
+                  "\"legacy_probability_loss\":%.17g,"
                   "\"difficulty\":%d,\"drill_mode\":",
-            seed, rounds, answered, correct, probability_loss, difficulty);
+            seed, rounds, answered, correct, probability_loss, probability_loss,
+            difficulty);
     json_string(file, drill_mode_name(drill_mode));
+    fputs(",\"scoring_mode\":", file);
+    json_string(file, scoring_mode_name(scoring_mode));
     fputs(",\"resumed_from\":", file);
     json_string(file, resumed_from ? resumed_from : "");
+    fprintf(file,
+            ",\"frequency_fidelity\":{\"contexts\":%zu,"
+            "\"single_sample_contexts\":%zu,\"repeated_contexts\":%zu,"
+            "\"unavailable_contexts\":%zu,\"mean_total_variation\":",
+            metrics->frequency_contexts,
+            metrics->frequency_single_sample_contexts,
+            metrics->frequency_repeated_contexts,
+            metrics->frequency_unavailable_contexts);
+    if (metrics->frequency_contexts > 0u)
+        fprintf(file, "%.17g", metrics->frequency_total_variation_sum /
+                    (double)metrics->frequency_contexts);
+    else
+        fputs("null", file);
+    fputs(",\"scope\":\"this_invocation\"},", file);
+    fprintf(file,
+            "\"economic_scoring\":{\"enabled\":%s,"
+            "\"conditional_ev_decisions\":%zu,\"ev_unavailable_decisions\":%zu,"
+            "\"within_tolerance\":%zu,\"materially_worse\":%zu,"
+            "\"uncertain\":%zu,\"estimated_ev_loss_sum\":",
+            scoring_mode == SCORE_ECONOMIC ? "true" : "false",
+            metrics->conditional_ev_decisions,
+            metrics->ev_unavailable_decisions,
+            metrics->within_tolerance_decisions,
+            metrics->materially_worse_decisions,
+            metrics->uncertain_decisions);
+    if (metrics->conditional_ev_decisions > 0u)
+        fprintf(file, "%.17g", metrics->estimated_ev_loss_sum);
+    else
+        fputs("null", file);
+    fprintf(file,
+            ",\"scope\":\"this_invocation\"},"
+            "\"mix_practice\":{\"sampled_target_actions\":%zu,"
+            "\"matched_sampled_actions\":%zu,\"scope\":\"this_invocation\"}",
+            metrics->mix_sampled_actions, metrics->mix_matched_actions);
     fputs(",\"events\":[", file);
     for (size_t i = 0u; i < event_count; ++i)
     {
         if (i) fputc(',', file);
-        fprintf(file, "{\"key\":\"0x%016llx\",\"selected\":%d,\"best\":%d,"
-                      "\"selected_probability\":%.17g,\"best_probability\":%.17g}",
+                fprintf(file, "{\"key\":\"0x%016llx\",\"selected\":%d,\"best\":%d,"
+                      "\"action_count\":%d,\"target_sampled_action\":%d,"
+                              "\"economic_classification\":",
                 (unsigned long long)events[i].key, events[i].selected,
-                events[i].best, events[i].selected_probability,
-                events[i].best_probability);
+                events[i].best, events[i].action_count,
+                events[i].target_sampled_action);
+        json_string(file, scoring_mode == SCORE_ECONOMIC
+            ? economic_classification_name(events[i].economic_classification)
+            : "not_requested");
+        fputs(",\"estimated_ev_loss\":", file);
+        if (scoring_mode == SCORE_ECONOMIC &&
+            events[i].economic_classification !=
+                PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+            fprintf(file, "%.17g", events[i].estimated_ev_loss);
+        else
+            fputs("null", file);
+        fprintf(file,
+                ",\"selected_probability\":%.17g,\"best_probability\":%.17g}",
+                events[i].selected_probability, events[i].best_probability);
     }
     fputs("]}\n", file);
     return fclose(file) == 0 ? 0 : -1;
@@ -342,16 +583,17 @@ static int write_html_app(const char *path, pe_sol_mmap_t *view,
 {
     FILE *file = fopen(path, "w");
     const size_t count = pe_sol_mmap_infoset_count(view);
+    size_t emitted_spots = 0u;
     if (!file) return -1;
     fputs("<!doctype html><html><head><meta charset='utf-8'><title>poker-eval trainer</title>"
           "<style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;"
           "background:#10131a;color:#eef}button{margin:.35rem;padding:.7rem 1rem;border:0;"
           "border-radius:.4rem;background:#385b9b;color:white;cursor:pointer}.card{background:#191e29;"
           "padding:1rem;border-radius:.6rem;margin:1rem 0}.muted{color:#9aa}</style></head><body>"
-          "<h1>poker-eval trainer</h1><p class='muted'>Local adaptive play-vs-solution session</p>"
+          "<h1>poker-eval trainer</h1><p class='muted'>Local mixed-strategy frequency practice</p>"
           "<div class='card'><div id='spot'></div><div id='actions'></div><div id='feedback'></div></div>"
-          "<p>Score: <span id='score'>0</span> / <span id='seen'>0</span> · Difficulty: "
-          "<span id='difficulty'>1</span></p><button onclick='nextSpot()'>Next spot</button>"
+          "<p>Choices recorded: <span id='seen'>0</span> · Context total variation: "
+          "<span id='fidelity'>—</span> (lower is closer)</p><button onclick='nextSpot()'>Next spot</button>"
           "<script>const spots=[", file);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -359,7 +601,8 @@ static int write_html_app(const char *path, pe_sol_mmap_t *view,
         double probabilities[256];
         int actions = 0;
         if (pe_sol_mmap_get_strategy(view, i, &key, 256, probabilities, &actions) != 0) continue;
-        if (i != 0u) fputc(',', file);
+        if (emitted_spots != 0u) fputc(',', file);
+        emitted_spots++;
         fprintf(file, "{key:\"0x%016llx\",actions:[", (unsigned long long)key);
         for (int action = 0; action < actions; ++action)
         {
@@ -385,20 +628,19 @@ static int write_html_app(const char *path, pe_sol_mmap_t *view,
         }
         fputc('}', file);
     }
-    fputs("];let current=null,score=0,seen=0,streak=0,difficulty=1;"
-          "function choose(){let pool=spots;if(difficulty>1){let h=spots.filter(s=>s.actions.some(a=>a.p<.5));"
-          "if(h.length)pool=h;}return pool[Math.floor(Math.random()*pool.length)];}"
+    fputs("];let current=null,seen=0,samples=Object.create(null);"
+          "function choose(){return spots[Math.floor(Math.random()*spots.length)];}"
           "function nextSpot(){current=choose();render();}function render(){if(!current)return;"
           "let m=[current.street,current.board,current.runout,current.position].filter(Boolean).join(' · ');"
           "document.getElementById('spot').innerHTML='<b>'+current.key+'</b> '+m;let box=document.getElementById('actions');"
           "box.innerHTML='';current.actions.forEach(a=>{let b=document.createElement('button');b.textContent=a.label+' ('+(100*a.p).toFixed(1)+'%)';"
           "b.onclick=()=>answer(a);box.appendChild(b);});document.getElementById('feedback').textContent='Choose your action.';}"
-          "function answer(a){let best=current.actions.reduce((x,y)=>y.p>x.p?y:x);seen++;if(a.p>=best.p){score++;streak++;"
-          "document.getElementById('feedback').textContent='Correct — highest-frequency action.';}else{streak=0;"
-          "document.getElementById('feedback').textContent='Review: '+best.label+' is '+(100*best.p).toFixed(1)+'%.';}"
-          "if(streak>=3)difficulty=Math.min(5,difficulty+1);if(!streak)difficulty=Math.max(1,difficulty-1);"
-          "document.getElementById('score').textContent=score;document.getElementById('seen').textContent=seen;"
-          "document.getElementById('difficulty').textContent=difficulty;setTimeout(nextSpot,700);}nextSpot();</script></body></html>\n", file);
+          "function answer(a){seen++;let s=samples[current.key];if(!s){s={counts:current.actions.map(()=>0),"
+          "probabilities:current.actions.map(x=>x.p),trials:0};samples[current.key]=s;}"
+          "s.counts[a.n]++;s.trials++;let tv=0;s.counts.forEach((n,i)=>{tv+=Math.abs(n/s.trials-s.probabilities[i]);});tv/=2;"
+          "document.getElementById('feedback').textContent='Recorded. Repeated choices in this context have total variation '+tv.toFixed(3)+'.';"
+          "document.getElementById('seen').textContent=seen;document.getElementById('fidelity').textContent=tv.toFixed(3);"
+          "setTimeout(nextSpot,700);}nextSpot();</script></body></html>\n", file);
     return fclose(file) == 0 ? 0 : -1;
 }
 
@@ -414,6 +656,7 @@ int main(int argc, char **argv)
     const char *resume_path = NULL;
     const char *export_html = NULL;
     drill_mode_t drill_mode = DRILL_PROGRESSIVE;
+    scoring_mode_t scoring_mode = SCORE_FREQUENCY;
     for (int i = 1; i < argc; ++i)
     {
         if (strcmp(argv[i], "--solution") == 0 && i + 1 < argc)
@@ -431,6 +674,13 @@ int main(int argc, char **argv)
                 return 2;
             }
         }
+        else if (strcmp(argv[i], "--scoring-mode") == 0 && i + 1 < argc)
+        {
+            if (!parse_scoring_mode(argv[++i], &scoring_mode)) {
+                usage(argv[0]);
+                return 2;
+            }
+        }
         else if (strcmp(argv[i], "--session-json") == 0 && i + 1 < argc)
             session_path = argv[++i];
         else if (strcmp(argv[i], "--resume-session") == 0 && i + 1 < argc)
@@ -443,7 +693,7 @@ int main(int argc, char **argv)
             return 2;
         }
     }
-    if (!solution || rounds <= 0)
+    if (!solution || rounds <= 0 || rounds > 10000)
     {
         usage(argv[0]);
         return 2;
@@ -456,9 +706,9 @@ int main(int argc, char **argv)
 
     int answered = 0;
     int correct = 0;
-    int streak = 0;
     int difficulty = 1;
     double probability_loss = 0.0;
+    trainer_session_metrics_t session_metrics = {0};
     if (resume_path && load_session_summary(resume_path, &answered, &correct,
                                             &probability_loss) != 0)
     {
@@ -489,6 +739,13 @@ int main(int argc, char **argv)
 
     if (export_html)
     {
+        if (scoring_mode != SCORE_FREQUENCY)
+        {
+            fprintf(stderr, "--export-html currently supports only frequency practice.\n");
+            pe_sol_close_mmap(view);
+            free(labels);
+            return 2;
+        }
         const int result = write_html_app(export_html, view, labels, label_count);
         pe_sol_close_mmap(view);
         free(labels);
@@ -497,8 +754,9 @@ int main(int argc, char **argv)
         return result == 0 ? 0 : 1;
     }
 
-    printf("GTO trainer: %zu infosets, %d rounds (mode: %s)\n", count, rounds,
-           drill_mode_name(drill_mode));
+    printf("GTO trainer: %zu infosets, %d rounds (drill: %s, scoring: %s)\n",
+           count, rounds, drill_mode_name(drill_mode),
+           scoring_mode_name(scoring_mode));
     printf("Action labels: %s\n", label_count ? "loaded from metadata" : "numeric fallback");
     printf("Enter an action number, or q to stop.\n\n");
 
@@ -576,6 +834,53 @@ int main(int argc, char **argv)
             continue;
         }
         ++answered;
+        const int frequency_best = probabilities[selected] >= probabilities[best];
+        int target_sampled_action = -1;
+        pe_strategy_decision_score_v1_t economic_score;
+        memset(&economic_score, 0, sizeof(economic_score));
+        economic_score.classification = PE_STRATEGY_DECISION_EV_UNAVAILABLE;
+        if (scoring_mode == SCORE_ECONOMIC)
+        {
+            if (pe_strategy_decision_score_v1(
+                    NULL, NULL, (size_t)actions, (size_t)selected,
+                    0.0, 1.96, &economic_score) !=
+                PE_STRATEGY_DECISION_SCORE_OK)
+            {
+                fprintf(stderr, "Unable to score decision %zu\n", index);
+                pe_sol_close_mmap(view);
+                free(labels);
+                free(events);
+                return 1;
+            }
+            if (economic_score.classification ==
+                PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+                session_metrics.ev_unavailable_decisions++;
+        }
+        else if (scoring_mode == SCORE_MIX_PRACTICE)
+        {
+            unsigned random_value = next_random(&random_state);
+            double draw = (double)random_value /
+                          ((double)UINT_MAX + 1.0);
+            size_t sampled = 0u;
+            if (pe_strategy_mix_sample_v1(probabilities, (size_t)actions,
+                                           draw, &sampled) !=
+                PE_STRATEGY_PRACTICE_OK)
+            {
+                fprintf(stderr, "Invalid strategy distribution at infoset %zu\n", index);
+                pe_sol_close_mmap(view);
+                free(labels);
+                free(events);
+                return 1;
+            }
+            target_sampled_action = (int)sampled;
+            session_metrics.mix_sampled_actions++;
+            if (target_sampled_action == (int)selected)
+                session_metrics.mix_matched_actions++;
+        }
+        if (frequency_best)
+            ++correct;
+        else
+            probability_loss += probabilities[best] - probabilities[selected];
         if (event_count == event_capacity)
         {
             size_t next = event_capacity ? event_capacity * 2u : 16u;
@@ -592,11 +897,21 @@ int main(int argc, char **argv)
             event_capacity = next;
         }
         events[event_count].key = key;
+        events[event_count].infoset_index = index;
+        events[event_count].action_count = actions;
         events[event_count].selected = (int)selected;
         events[event_count].best = best;
+        events[event_count].target_sampled_action = target_sampled_action;
+        events[event_count].economic_classification =
+            economic_score.classification;
         events[event_count].selected_probability = probabilities[selected];
         events[event_count].best_probability = probabilities[best];
+        events[event_count].estimated_ev_loss = economic_score.estimated_ev_loss;
         ++event_count;
+        if (scoring_mode == SCORE_FREQUENCY &&
+            drill_mode == DRILL_PROGRESSIVE)
+            adapt_progressive_difficulty(view, events, event_count, key,
+                                         &difficulty);
         printf("Solved strategy:\n");
         for (int action = 0; action < actions; ++action)
         {
@@ -604,38 +919,65 @@ int main(int argc, char **argv)
             printf("  action %d%s%s%s: %.1f%%\n", action, label ? " (" : "",
                    label ? label : "", label ? ")" : "", probabilities[action] * 100.0);
         }
-        if (probabilities[selected] >= probabilities[best])
+        if (scoring_mode == SCORE_FREQUENCY)
         {
-            ++correct;
-            ++streak;
-            if (streak >= 3 && difficulty < 5) ++difficulty;
-            printf("Correct: action %ld has the highest solved frequency.\n\n",
-                   selected);
+            printf("Frequency practice: recorded action %ld at target frequency %.1f%%; "
+                   "evaluate repeated choices by distribution fidelity, not as a single-hand EV grade.\n\n",
+                   selected, probabilities[selected] * 100.0);
+        }
+        else if (scoring_mode == SCORE_ECONOMIC)
+        {
+            printf("Economic grade unavailable: this .pe_sol row has no conditional action EV.\n");
+            printf("No EV loss inferred from frequency. Chosen frequency %.1f%%; highest frequency action %d (%.1f%%).\n\n",
+                   probabilities[selected] * 100.0, best,
+                   probabilities[best] * 100.0);
         }
         else
         {
-            streak = 0;
-            review_index = index;
-            if (difficulty > 1) --difficulty;
-            probability_loss += probabilities[best] - probabilities[selected];
-            printf("Best action: %d (%.1f%%).\n\n", best, probabilities[best] * 100.0);
+            printf("Mix practice target: action %d from the solved distribution. ",
+                   target_sampled_action);
+            if (target_sampled_action == (int)selected)
+                printf("Your action %ld matched this draw. This is not an EV grade.\n\n",
+                       selected);
+            else
+                printf("Your action %ld did not match this draw. This is not an EV grade.\n\n",
+                       selected);
         }
         {
             const trainer_label_t *transition = transition_for(
                 labels, label_count, key, (int)selected);
             path_key = transition ? transition->next_key : 0u;
         }
-        if (probabilities[selected] >= probabilities[best] &&
-            drill_mode == DRILL_REVIEW)
-            review_index = SIZE_MAX;
+        if (drill_mode == DRILL_REVIEW)
+            review_index = index;
     }
-    printf("Session: %d answered, %d best-action answers (%.1f%%)\n",
-           answered, correct, answered ? 100.0 * (double)correct / answered : 0.0);
-    printf("Cumulative strategy-probability loss: %.4f\n", probability_loss);
+    printf("Session: %zu choices recorded in this invocation.\n", event_count);
+    if (scoring_mode == SCORE_MIX_PRACTICE)
+        printf("Mix practice: %zu/%zu sampled target actions matched.\n",
+               session_metrics.mix_matched_actions,
+               session_metrics.mix_sampled_actions);
+    printf("Legacy highest-frequency picks: %d/%d; legacy strategy-probability loss: %.4f\n",
+           correct, answered, probability_loss);
+    if (frequency_fidelity_summary(view, events, event_count,
+            &session_metrics.frequency_contexts,
+            &session_metrics.frequency_single_sample_contexts,
+            &session_metrics.frequency_repeated_contexts,
+            &session_metrics.frequency_unavailable_contexts,
+            &session_metrics.frequency_total_variation_sum) != 0)
+        fprintf(stderr, "Unable to summarize frequency fidelity\n");
+    if (session_metrics.frequency_contexts > 0u)
+        printf("Frequency fidelity: mean per-context total variation %.4f across %zu spots.\n",
+               session_metrics.frequency_total_variation_sum /
+                   (double)session_metrics.frequency_contexts,
+               session_metrics.frequency_contexts);
+    if (scoring_mode == SCORE_ECONOMIC)
+        printf("Economic scoring: %zu EV-unavailable decisions; no conditional EV input was supplied by this solution reader.\n",
+               session_metrics.ev_unavailable_decisions);
     if (session_path && write_session(session_path, solution, seed, rounds,
                                       answered, correct, probability_loss,
-                                      difficulty, drill_mode, resume_path,
-                                      events, event_count) != 0)
+                                      difficulty, drill_mode, scoring_mode,
+                                      resume_path, events, event_count,
+                                      &session_metrics) != 0)
         fprintf(stderr, "Unable to write trainer session %s\n", session_path);
     pe_sol_close_mmap(view);
     free(labels);
