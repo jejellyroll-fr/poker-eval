@@ -214,15 +214,18 @@ static void json_string(FILE *out, const char *text)
 
 static int write_report(FILE *file, const input_metadata_t *metadata)
 {
-    char line[INPUT_LINE_BYTES];
+    char *line = (char *)malloc(INPUT_LINE_BYTES);
+    input_row_t *row = (input_row_t *)malloc(sizeof(*row));
     input_metadata_t parsed_metadata = {0};
     size_t row_count = 0u;
+    int status = -1;
+    if (!line || !row) goto done;
     if (fseek(file, 0, SEEK_SET) != 0 ||
         read_metadata(file, line, &parsed_metadata) != 0 ||
         strcmp(parsed_metadata.dataset_id, metadata->dataset_id) != 0 ||
         fabs(parsed_metadata.prior - metadata->prior) > 1e-14 ||
         fabs(parsed_metadata.confidence - metadata->confidence) > 1e-14)
-        return -1;
+        goto done;
     fputs("{\"schema\":\"pe-population-calibration-report/v1\",\"dataset_id\":", stdout);
     json_string(stdout, metadata->dataset_id);
     fprintf(stdout,
@@ -231,87 +234,102 @@ static int write_report(FILE *file, const input_metadata_t *metadata)
             "\"hand_conditional_policy_identified\":false,"
             "\"selection_bias_corrected\":false,\"contexts\":[",
             metadata->prior, metadata->confidence);
-    while (read_line(file, line, sizeof(line)) == 1)
+    while (1)
     {
-        input_row_t row = {0};
-        if (parse_row(line, &parsed_metadata, &row) != 0)
-            return -1;
+        int read_status = read_line(file, line, INPUT_LINE_BYTES);
+        if (read_status == 0) break;
+        memset(row, 0, sizeof(*row));
+        if (read_status < 0 || parse_row(line, &parsed_metadata, row) != 0)
+            goto done;
         pe_population_frequency_v1_t result;
         if (pe_population_calibrate_frequencies_v1(
-                row.counts, row.action_count, row.opportunities, parsed_metadata.prior,
-                parsed_metadata.confidence, &result) != PE_POPULATION_MODEL_OK)
-            return -1;
+                row->counts, row->action_count, row->opportunities,
+                parsed_metadata.prior, parsed_metadata.confidence, &result) !=
+            PE_POPULATION_MODEL_OK)
+            goto done;
         if (row_count++) fputc(',', stdout);
         fputs("{\"context_sha256\":", stdout);
-        json_string(stdout, row.context_hash);
+        json_string(stdout, row->context_hash);
         fputs(",\"variant\":", stdout);
-        json_string(stdout, row.variant);
+        json_string(stdout, row->variant);
         fprintf(stdout,
                 ",\"opportunities\":%" PRIu64 ",\"observed\":%" PRIu64
                 ",\"coverage\":%.17g,\"actions\":[",
                 result.opportunities, result.observed, result.observation_coverage);
-        for (size_t action = 0u; action < row.action_count; ++action)
+        for (size_t action = 0u; action < row->action_count; ++action)
         {
             if (action) fputc(',', stdout);
             fputs("{\"id\":", stdout);
-            json_string(stdout, row.actions[action]);
+            json_string(stdout, row->actions[action]);
             fprintf(stdout,
                     ",\"observed\":%" PRIu64 ",\"mean\":%.17g,"
                     "\"lower\":%.17g,\"upper\":%.17g}",
-                    row.counts[action], result.mean[action],
+                    row->counts[action], result.mean[action],
                     result.lower[action], result.upper[action]);
         }
         fputs("]}", stdout);
-        if (row_count > MAX_CONTEXTS) return -1;
+        if (row_count > MAX_CONTEXTS) goto done;
     }
-    if (ferror(file) || row_count == 0u) return -1;
+    if (ferror(file) || row_count == 0u) goto done;
     fputs("]}\n", stdout);
-    return 0;
+    status = 0;
+done:
+    free(row);
+    free(line);
+    return status;
 }
 
 int main(int argc, char **argv)
 {
-    FILE *file;
-    char line[INPUT_LINE_BYTES];
+    FILE *file = NULL;
+    char *line = (char *)malloc(INPUT_LINE_BYTES);
+    input_row_t *row = (input_row_t *)malloc(sizeof(*row));
     input_metadata_t metadata = {0};
     size_t rows = 0u;
+    int exit_status = 2;
     if (argc != 2)
     {
         fprintf(stderr, "usage: pe-population-calibrate normalized-input.tsv\n");
-        return 2;
+        goto done;
+    }
+    if (!line || !row)
+    {
+        fprintf(stderr, "could not allocate bounded population input buffers\n");
+        goto done;
     }
     file = fopen(argv[1], "rb");
     if (!file)
     {
         fprintf(stderr, "cannot open %s\n", argv[1]);
-        return 2;
+        goto done;
     }
     if (read_metadata(file, line, &metadata) != 0)
     {
-        fclose(file);
         fprintf(stderr, "invalid population calibration input header\n");
-        return 2;
+        goto done;
     }
     while (1)
     {
-        int status = read_line(file, line, sizeof(line));
+        int status = read_line(file, line, INPUT_LINE_BYTES);
         if (status == 0) break;
-        input_row_t row = {0};
+        memset(row, 0, sizeof(*row));
         if (status < 0 || rows >= MAX_CONTEXTS ||
-            parse_row(line, &metadata, &row) != 0)
+            parse_row(line, &metadata, row) != 0)
         {
-            fclose(file);
             fprintf(stderr, "invalid population calibration row %zu\n", rows + 1u);
-            return 2;
+            goto done;
         }
         ++rows;
     }
     if (rows == 0u || ferror(file) || write_report(file, &metadata) != 0)
     {
-        fclose(file);
         fprintf(stderr, "could not produce population calibration report\n");
-        return 2;
+        goto done;
     }
-    fclose(file);
-    return 0;
+    exit_status = 0;
+done:
+    if (file) fclose(file);
+    free(row);
+    free(line);
+    return exit_status;
 }
