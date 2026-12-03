@@ -169,7 +169,7 @@ int pe_external_evaluate_action_values(
         !game->terminal_value || player >= game->player_count)
         return PE_BR_ERR_INVALID;
     resolved = *config;
-    if (resolved.samples_per_action == 0u ||
+    if (resolved.samples_per_action < 2u ||
         resolved.max_depth == 0u ||
         resolved.max_depth > PE_EXTERNAL_ACTION_EV_MAX_DEPTH)
         return PE_BR_ERR_INVALID;

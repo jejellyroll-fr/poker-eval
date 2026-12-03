@@ -200,6 +200,13 @@ empirical local estimates; it does not certify equilibrium quality or itself
 establish the truth of caller-supplied provenance hashes. No current `.pe_sol`
 or Monker source adapter yet performs that binding.
 
+`pe-preflop-solve` uses this evaluator in its report. `--ev-samples N` selects
+the number of independent continuation samples per legal action (default 8);
+the report prints each action's estimate, standard error, and sample count.
+Use `--ev-samples 0` to omit the estimates. These console rows are not trainer
+evidence: they do not carry the hashes and provenance fields required by the
+sidecar loader.
+
 ## Trainer EV evidence sidecar (#456)
 
 Pass the sidecar only in economic mode:

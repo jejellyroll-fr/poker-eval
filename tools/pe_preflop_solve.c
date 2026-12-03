@@ -59,6 +59,7 @@ typedef struct {
     int players;
     uint64_t iterations;
     int verbose;
+    uint32_t ev_samples;
     uint64_t max_ram_bytes;
     uint64_t desc_limit_bytes;
     int desc_limit_set;
@@ -206,101 +207,6 @@ static void report_tree_action_label(const mpf_tree_node_t *node, int index,
         snprintf(out, capacity, "ACTION");
 }
 
-/* A result EV is measured by replaying the sampled deal from the decision,
- * following the current regret-matching policy and sampling future chance.
- * It is deliberately labelled empirical: Lane B does not enumerate the full
- * game tree. */
-static double rollout_value(const pe_external_game_t *external,
-                            const void *state, int player, pe_rng_t *rng,
-                            int depth)
-{
-    int actor;
-    uint16_t count;
-    if (!external || !state || !rng || depth > 48)
-        return 0.0;
-    if (external->is_terminal(state, external->user))
-        return external->terminal_value(state, player, external->user);
-    actor = external->acting_player(state, external->user);
-    if (actor < 0)
-    {
-        pe_chance_sample_t sample;
-        const void *child = external->sample_chance_child
-            ? external->sample_chance_child(state, rng, &sample, external->user)
-            : NULL;
-        double value = child ? rollout_value(external, child, player, rng, depth + 1) : 0.0;
-        if (child && external->release_state)
-            external->release_state(child, external->user);
-        return value * (child ? sample.importance_ratio : 0.0);
-    }
-    count = external->action_count(state, external->user);
-    if (count == 0u)
-        return external->terminal_value(state, player, external->user);
-    {
-        double total = 0.0;
-        double draw;
-        uint16_t selected = 0u;
-        for (uint16_t action = 0u; action < count; ++action)
-        {
-            double probability = external->action_probability
-                ? external->action_probability(state,
-                                               external->infoset_key(state, external->user),
-                                               action, external->user)
-                : 1.0 / (double)count;
-            if (probability > 0.0 && pe_finite_double(probability))
-                total += probability;
-        }
-        if (!(total > 0.0))
-            total = (double)count;
-        draw = pe_rng_uniform01(rng) * total;
-        for (uint16_t action = 0u; action < count; ++action)
-        {
-            double probability = external->action_probability
-                ? external->action_probability(state,
-                                               external->infoset_key(state, external->user),
-                                               action, external->user)
-                : 1.0 / (double)count;
-            if (!(probability > 0.0) || !pe_finite_double(probability))
-                probability = 0.0;
-            draw -= probability;
-            if (draw <= 0.0) { selected = action; break; }
-        }
-        {
-            const void *child = external->apply_action(state, selected, external->user);
-            double value = child ? rollout_value(external, child, player, rng, depth + 1) : 0.0;
-            if (child && external->release_state)
-                external->release_state(child, external->user);
-            return value;
-        }
-    }
-}
-
-static double action_ev(const pe_external_game_t *external,
-                        const pe_preflop_betting_state_t *state,
-                        uint16_t action, int player, uint64_t seed)
-{
-    const void *child;
-    double total = 0.0;
-    /* Per-row EV is a display estimate.  Keep it cheap so report
-     * materialisation cannot hide the strategy table for minutes after the
-     * solver has reached its stop condition. */
-    const int samples = 1;
-    if (!external || !state)
-        return 0.0;
-    child = external->apply_action(state, action, external->user);
-    if (!child)
-        return 0.0;
-    for (int sample = 0; sample < samples; ++sample)
-    {
-        pe_rng_t rng;
-        pe_rng_seed(&rng, pe_rng_derive(seed, (uint64_t)sample +
-                                         ((uint64_t)state->tree_node_index << 16) + action));
-        total += rollout_value(external, child, player, &rng, 0);
-    }
-    if (external->release_state)
-        external->release_state(child, external->user);
-    return total / (double)samples;
-}
-
 /* Do two boards name the same spot, under the rule this run keyed its
  * infosets with?  Exact suit isomorphism normally; the texture id when a
  * board abstraction is on, so a query reads the solve the same way the solve
@@ -351,8 +257,12 @@ static void print_strategy_report(const options_t *options,
         for (int col = 0; col < 13; ++col)
             snprintf(grid[row][col], sizeof(grid[row][col]), "--");
     printf("report_phase=starting rows=%zu infosets=%zu\n", solver_count, desc_count);
-    printf("STRATEGY REPORT variant=%s rows=%zu/%zu ev=empirical-rollout samples=1\n",
+    printf("STRATEGY REPORT variant=%s rows=%zu/%zu ev=",
            options->game, solver_count, desc_count);
+    if (options->ev_samples > 0u)
+        printf("frozen-policy-conditional samples=%u\n", options->ev_samples);
+    else
+        printf("unavailable (disabled by --ev-samples 0)\n");
     fflush(stdout);
     if (desc_count == 0u || solver_count == 0u)
     {
@@ -605,10 +515,26 @@ static void print_strategy_report(const options_t *options,
         fflush(stdout);
         printf("ev_update\t%s\t%d\tP%d\t", view.hand,
                view.tree_node_index, view.actor + 1);
+        pe_external_action_ev_config_t ev_config =
+            pe_external_action_ev_config_default();
+        pe_external_action_ev_result_t ev_result;
+        ev_config.samples_per_action = options->ev_samples;
+        ev_config.seed = options->seed;
+        int ev_status = options->ev_samples > 0u
+            ? pe_external_evaluate_action_values(
+                  external, &state, (uint8_t)view.actor, &ev_config, &ev_result)
+            : PE_BR_ERR_INVALID;
         for (uint16_t a = 0u; a < strategy.action_count; ++a)
-            printf("%s%s=%.2f", a ? "," : "",
-                   a < view.action_count ? view.actions[a] : "action",
-                   action_ev(external, &state, a, view.actor, options->seed));
+        {
+            printf("%s%s=", a ? "," : "",
+                   a < view.action_count ? view.actions[a] : "action");
+            if (ev_status == PE_BR_OK && ev_result.action_count == strategy.action_count)
+                printf("%.3f+/-%.3f[n=%llu]", ev_result.actions[a].mean,
+                       ev_result.actions[a].standard_error,
+                       (unsigned long long)ev_result.actions[a].samples);
+            else
+                printf("unavailable");
+        }
         putchar('\n');
         fflush(stdout);
         if (strcmp(options->game, "holdem") == 0 &&
@@ -681,6 +607,8 @@ static void usage(FILE *stream)
         "                              the texture id when --board-abstraction is set).\n"
         "  --report-rows N             hand rows printed in the report (default 2000,\n"
         "                              0 = every sampled infoset)\n"
+        "  --ev-samples N              continuation samples per action (default 8,\n"
+        "                              0 disables these estimates)\n"
         "  --street NAME               root street: preflop (default), flop, turn or river.\n"
         "                              With a tree, the tree decisions are followed on every\n"
         "                              street the tree declares; other streets roll out.\n"
@@ -1119,6 +1047,7 @@ static int parse_options(int argc, char **argv, options_t *options)
     options->players = 2;
     options->iterations = DEFAULT_ITERATIONS;
     options->verbose = 0;
+    options->ev_samples = 8u;
     options->max_ram_bytes = default_ram_budget_bytes();
     options->desc_limit_bytes = 0u;
     options->desc_limit_set = 0;
@@ -1199,6 +1128,7 @@ options->checkpoint_interval =0u;
              strcmp(arg, "--pot") == 0 ||
              strcmp(arg, "--to-act") == 0 ||
              strcmp(arg, "--report-rows") == 0 ||
+             strcmp(arg, "--ev-samples") == 0 ||
              strcmp(arg, "--board-abstraction") == 0 ||
              strcmp(arg, "--query-board") == 0 ||
              strcmp(arg, "--checkpoint-interval") == 0) &&
@@ -1323,6 +1253,13 @@ options->checkpoint_interval =0u;
             uint64_t rows;
             if (parse_u64_allow_zero(value, &rows) != 0) return -1;
             options->report_rows = (size_t)rows;
+        } else if (strcmp(arg, "--ev-samples") == 0) {
+            uint64_t samples;
+            if (parse_u64(value, &samples) != 0 ||
+                (samples > 0u && samples < 2u) ||
+                samples > PE_EXTERNAL_ACTION_EV_MAX_SAMPLES)
+                return -1;
+            options->ev_samples = (uint32_t)samples;
         } else if (strcmp(arg, "--street") == 0) {
             options->street = value;
         } else if (strcmp(arg, "--board") == 0) {
