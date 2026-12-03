@@ -33,11 +33,11 @@ def write_single_action_solution(path: Path) -> None:
             solution.write(struct.pack("<H", 65535))
 
 
-def write_monker_fixture(tree: Path, mkr: Path) -> None:
+def write_monker_fixture(tree: Path, mkr: Path, raise_code: int = 3) -> None:
     tree_bytes = bytearray(4)
     for value in (33487, 1, 2, 0, 1, 0, 10000, 10000):
         tree_bytes.extend(struct.pack(">I", value))
-    tree_bytes.extend(struct.pack(">HHHHH", 2, 0, 0, 3, 0))
+    tree_bytes.extend(struct.pack(">HHHHH", 2, 0, 0, raise_code, 0))
     tree_bytes.append(0)  # No ranges.
     tree.write_bytes(tree_bytes)
 
@@ -232,7 +232,11 @@ def main() -> int:
             text=True,
         )
         assert monker_report.returncode == 0, monker_report.stderr
-        monker_group = json.loads(monker_report.stdout)["groups"][0]
+        monker_document = json.loads(monker_report.stdout)
+        assert monker_document["schema"] == "pe-solution-report/v7"
+        monker_group = monker_document["groups"][0]
+        assert monker_group["source_action_labels"] == ["fold", "all_in"]
+        assert monker_group["source_action_labels_status"] == "source_encoding_only"
         assert monker_group["strategy_rows_expected"] == 16432
         assert monker_group["strategy_rows_available"] == 16431
         assert monker_group["missing_strategy_rows"] == 1
@@ -247,6 +251,24 @@ def main() -> int:
                    (256 + 1 / 16431)) < 1e-9
         assert provenance["probabilities_normalized_from_raw_bytes"] is True
         assert provenance["quantization_error_bound"] is None
+
+        # Preserve source-level pot fractions without claiming canonical
+        # domain action semantics that require the full betting context.
+        sized_tree = root / "sized.tree"
+        sized_mkr = root / "sized.mkr"
+        write_monker_fixture(sized_tree, sized_mkr, raise_code=40050)
+        sized_report = subprocess.run(
+            [str(tool), "--monker-tree", str(sized_tree), "--monker-mkr",
+             str(sized_mkr)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert sized_report.returncode == 0, sized_report.stderr
+        sized_group = json.loads(sized_report.stdout)["groups"][0]
+        assert sized_group["source_action_labels"] == [
+            "fold", "raise_pot_fraction:0.5"
+        ]
         tree_hash = "sha256:" + hashlib.sha256(monker_tree.read_bytes()).hexdigest()
         mkr_hash = "sha256:" + hashlib.sha256(monker_mkr.read_bytes()).hexdigest()
         monker_mismatch = subprocess.run(
