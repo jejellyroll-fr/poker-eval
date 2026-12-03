@@ -504,7 +504,7 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "Usage: %s --holes 4|5|6 --combos N [--players N] "
-            "[--threads N] [--repetitions N] [--seed N]\n"
+            "[--threads N] [--repetitions N] [--seed N] [--strategy-memory]\n"
             "       [--profile] [--frozen-strength] [--hilo]\n"
             "\n"
             "Emits a pe-omaha-turn-bench/v1 JSON document on stdout.\n"
@@ -529,7 +529,10 @@ static void usage(const char *program)
             "--hilo prices every river with the Hi/Lo payoff; the expansion,\n"
             "the filter and the reduction are the high-only ones.  With\n"
             "--frozen-strength the probe fills the low table in a pass of its\n"
-            "own and reports it as low_precompute_seconds.\n",
+            "own and reports it as low_precompute_seconds.\n"
+            "--strategy-memory allocates and touches strategy and reach arrays\n"
+            "for every combo, action (4), street (2) and player at 8 bytes\n"
+            "per value; peak RSS then includes this added memory.\n",
             program);
 }
 
@@ -538,6 +541,12 @@ int main(int argc, char **argv)
     bench_config_t config;
     EvalConfig eval_config = eval_config_holdem();
     EvalContext *context = NULL;
+    double *strategy_reach_storage = NULL;
+    size_t strategy_actions = 4u;
+    size_t strategy_streets = 2u;
+    size_t strategy_values = 0u;
+    size_t strategy_array_bytes = 0u;
+    int measure_strategy_memory = 0;
     pe_omaha_combo_t *storage[PE_OMAHA_TURN_PLAYERS_MAX] = {0};
     pe_omaha_combo_t *filtered_storage[PE_OMAHA_TURN_PLAYERS_MAX] = {0};
     pe_omaha_range_t ranges[PE_OMAHA_TURN_PLAYERS_MAX];
@@ -693,6 +702,11 @@ int main(int argc, char **argv)
             config.profile = 1;
             continue;
         }
+        if (strcmp(argv[arg], "--strategy-memory") == 0)
+        {
+            measure_strategy_memory = 1;
+            continue;
+        }
         if (strcmp(argv[arg], "--frozen-strength") == 0)
         {
             config.frozen_strength = 1;
@@ -803,6 +817,44 @@ int main(int argc, char **argv)
         }
         ranges[player].combos = storage[player];
         ranges[player].count = config.combos;
+    }
+
+    if (measure_strategy_memory)
+    {
+        size_t values_per_player = config.combos;
+        const size_t page_doubles = 512u; /* touch at least one slot per 4 KiB */
+        volatile double *touched;
+        if (values_per_player > SIZE_MAX / strategy_actions ||
+            values_per_player * strategy_actions > SIZE_MAX / strategy_streets ||
+            values_per_player * strategy_actions * strategy_streets >
+                SIZE_MAX / config.players)
+        {
+            bench_fail("strategy/reach memory size overflow");
+            goto cleanup;
+        }
+        strategy_values = values_per_player * strategy_actions *
+                          strategy_streets * config.players;
+        if (strategy_values > SIZE_MAX / (2u * sizeof(double)))
+        {
+            bench_fail("strategy/reach memory size overflow");
+            goto cleanup;
+        }
+        strategy_array_bytes = strategy_values * sizeof(double);
+        strategy_reach_storage = (double *)calloc(
+            strategy_values * 2u, sizeof(*strategy_reach_storage));
+        if (!strategy_reach_storage)
+        {
+            bench_fail("strategy/reach memory allocation failed");
+            goto cleanup;
+        }
+        touched = (volatile double *)strategy_reach_storage;
+        for (size_t index = 0u; index < strategy_values; index += page_doubles)
+        {
+            touched[index] = 0.5;
+            touched[strategy_values + index] = 0.25;
+        }
+        touched[strategy_values - 1u] = 1.0;
+        touched[strategy_values * 2u - 1u] = 1.0;
     }
 
     memset(&state, 0, sizeof(state));
@@ -1278,6 +1330,16 @@ int main(int argc, char **argv)
     printf("  \"combo_bytes\": %zu,\n", sizeof(pe_omaha_combo_t));
     printf("  \"range_bytes\": %zu,\n",
            (size_t)config.players * config.combos * sizeof(pe_omaha_combo_t));
+    if (measure_strategy_memory)
+        printf("  \"strategy_reach_memory\": {\"actions_per_street\": %zu, "
+               "\"streets\": %zu, \"players\": %u, "
+               "\"strategy_bytes\": %zu, \"reach_bytes\": %zu, "
+               "\"combined_bytes\": %zu},\n",
+               strategy_actions, strategy_streets, (unsigned)config.players,
+               strategy_array_bytes, strategy_array_bytes,
+               strategy_array_bytes * 2u);
+    else
+        printf("  \"strategy_reach_memory\": null,\n");
     printf("  \"peak_rss_bytes\": %llu,\n",
            (unsigned long long)peak_rss_bytes());
     printf("  \"values\": [");
@@ -1305,6 +1367,7 @@ int main(int argc, char **argv)
     printf("}\n");
 
 cleanup:
+    free(strategy_reach_storage);
     if (lanes)
     {
         size_t lane_index;
