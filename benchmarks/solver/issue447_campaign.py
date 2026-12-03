@@ -300,6 +300,12 @@ def main() -> int:
             "iterations_per_case": args.iterations,
             "br_samples_requested": args.br_samples,
             "ev_samples_per_action": args.ev_samples,
+            "action_ev_convention": (
+                "conditional rollout terminal_value after forcing an action, "
+                "then following the solver's frozen average policy; values "
+                "retain prior contributions (the root fold is -0.5 BB), "
+                "so they are not node-incremental and fold is not normalized to zero"
+            ),
             "continuation_scope": "simplified checked-in tree fixtures",
             "certificate_status": "exploratory empirical estimates; not certified",
             "limitations": [

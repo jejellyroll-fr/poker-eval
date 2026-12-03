@@ -157,8 +157,12 @@ uses one explicit PLO4 combo per player, and records the solver/backend,
 iteration, BR and action-EV sampling settings. The decision report includes
 per-row action probabilities and conditional EV estimates with standard
 errors, plus the conditional limp / isolation / fold frequencies and their
-product for this single-combo fixture. That product is a fixture-level path
-probability, not a population-weighted estimate. Results are marked empirical
+product for this single-combo fixture. The action EVs force an action, then
+roll out the solver's frozen average policy to terminal utility; they retain
+prior contributions (root fold is −0.5 BB here), so they are not node-
+incremental and fold is not normalized to zero. The joint probability is a
+fixture-level path probability, not a population-weighted estimate. Results
+are marked empirical
 and exploratory: this tree is a simplified continuation ending at the declared
 flop branches, and the run does not provide an independent oracle comparison,
 a common-game strategy lift or a deterministic Nash certificate. It cannot
