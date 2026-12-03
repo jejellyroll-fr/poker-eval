@@ -155,3 +155,24 @@ frozen-policy regret only on rows that contain a complete conditional EV
 vector. It retains no per-row storage and carries the stream's coverage
 denominators into the result. The summary describes one decision context and
 does not certify full-game strategy quality.
+
+## Decision scoring primitive (#456)
+
+`pe_strategy_decision_score_v1` scores a selected legal-action index against
+conditional action EVs in one already-validated decision context. Its EV loss
+is `best_action_ev - selected_action_ev`; an optional standard-error vector
+produces the conservative difference uncertainty
+`multiplier * hypot(se(best), se(selected))`. The result classifies the choice
+as within a declared tolerance, materially worse, uncertain, or EV unavailable.
+It rejects out-of-range action indexes and invalid EV/uncertainty inputs. A
+missing EV vector returns `EV_UNAVAILABLE`; action frequency is never used as
+a proxy for economic loss.
+
+This is a solver-domain primitive only. Callers must first ensure the action
+index and EV vector belong to the same legal vocabulary and exact frozen
+context. The `.pe_sol` reader and Monker report still do not provide
+conditional action EV or its uncertainty, so the existing `gto-trainer` cannot
+yet use economic scoring on those files. Wiring separate frequency, economic,
+and mix-practice modes into the trainer, session versioning/backward
+compatibility, and a verified EV-bearing trainer input remain open work for
+#456.

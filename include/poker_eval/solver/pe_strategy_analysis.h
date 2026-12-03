@@ -253,6 +253,44 @@ pe_strategy_analysis_status_v1_t pe_strategy_analysis_summarize_v1(
     const pe_strategy_analysis_source_v1_t *source,
     pe_strategy_analysis_summary_v1_t *out_summary);
 
+typedef enum pe_strategy_decision_classification_v1_t {
+    PE_STRATEGY_DECISION_EV_UNAVAILABLE = 0,
+    PE_STRATEGY_DECISION_WITHIN_TOLERANCE,
+    PE_STRATEGY_DECISION_MATERIALLY_WORSE,
+    PE_STRATEGY_DECISION_UNCERTAIN
+} pe_strategy_decision_classification_v1_t;
+
+typedef struct pe_strategy_decision_score_v1_t {
+    pe_strategy_decision_classification_v1_t classification;
+    uint32_t selected_action;
+    uint32_t best_action;
+    double estimated_ev_loss;
+    double uncertainty;
+    double loss_lower_bound;
+    double loss_upper_bound;
+} pe_strategy_decision_score_v1_t;
+
+typedef enum pe_strategy_decision_score_status_v1_t {
+    PE_STRATEGY_DECISION_SCORE_OK = 0,
+    PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT
+} pe_strategy_decision_score_status_v1_t;
+
+/**
+ * Score one legal action against conditional action EVs from the same frozen
+ * decision context. A missing EV vector returns EV_UNAVAILABLE; it never
+ * derives an economic score from strategy frequency. If standard errors are
+ * supplied, the difference uncertainty is the conservative independent-error
+ * bound sqrt(se(best)^2 + se(selected)^2).
+ */
+pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
+    const double *conditional_action_ev,
+    const double *action_ev_standard_error,
+    size_t action_count,
+    size_t selected_action,
+    double ev_tolerance,
+    double uncertainty_multiplier,
+    pe_strategy_decision_score_v1_t *out_score);
+
 #ifdef __cplusplus
 }
 #endif
