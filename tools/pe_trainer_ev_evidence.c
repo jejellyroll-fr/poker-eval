@@ -46,17 +46,18 @@ static int parse_double(const char *text, double *out)
 }
 
 static int read_pair(FILE *file, const char *expected, char *value,
-                     size_t capacity)
+                     size_t capacity, char *line, size_t line_capacity)
 {
-    char line[PE_TRAINER_EV_LINE_BYTES];
-    if (!fgets(line, sizeof(line), file)) return -1;
-    size_t line_length = strnlen(line, sizeof(line));
+    if (!line || line_capacity == 0u ||
+        !fgets(line, (int)line_capacity, file))
+        return -1;
+    size_t line_length = strnlen(line, line_capacity);
     char *newline = (char *)memchr(line, '\n', line_length);
     if (!newline) return -1;
     *newline = '\0';
     if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
-    size_t key_length = strnlen(expected, sizeof(line));
-    if (key_length >= sizeof(line)) return -1;
+    size_t key_length = strnlen(expected, line_capacity);
+    if (key_length >= line_capacity) return -1;
     if (strncmp(line, expected, key_length) != 0 || line[key_length] != '\t' ||
         strnlen(line + key_length + 1u, capacity) >= capacity)
         return -1;
@@ -196,7 +197,8 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
                                pe_trainer_ev_evidence_t *out)
 {
     FILE *file = NULL;
-    char line[PE_TRAINER_EV_LINE_BYTES];
+    char *line = NULL;
+    const size_t line_capacity = PE_TRAINER_EV_LINE_BYTES;
     char expected_hash[72];
     char value[128];
     pe_trainer_ev_evidence_t result = {0};
@@ -209,36 +211,43 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     if (pe_sha256_file(solution_path, expected_hash) != 0) return -1;
     file = fopen(path, "rb");
     if (!file) return -1;
-    if (!fgets(line, sizeof(line), file)) goto done;
-    line_length = strnlen(line, sizeof(line));
+    line = (char *)malloc(line_capacity);
+    if (!line) goto done;
+    if (!fgets(line, (int)line_capacity, file)) goto done;
+    line_length = strnlen(line, line_capacity);
     newline = (char *)memchr(line, '\n', line_length);
     if (!newline) goto done;
     *newline = '\0';
     if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
     if (strcmp(line, "pe-trainer-ev-evidence/v1") != 0 ||
-        read_pair(file, "solution_sha256", value, sizeof(value)) != 0 ||
+        read_pair(file, "solution_sha256", value, sizeof(value),
+                  line, line_capacity) != 0 ||
         !valid_hash(value) || strcmp(value, expected_hash) != 0)
         goto done;
     (void)snprintf(result.solution_hash, sizeof(result.solution_hash), "%s", value);
-    if (read_pair(file, "units", value, sizeof(value)) != 0 ||
+    if (read_pair(file, "units", value, sizeof(value),
+                  line, line_capacity) != 0 ||
         (strcmp(value, "bb") != 0 && strcmp(value, "chips") != 0 &&
          strcmp(value, "percent_pot") != 0))
         goto done;
     (void)snprintf(result.units, sizeof(result.units), "%s", value);
-    if (read_pair(file, "ev_provenance_sha256", value, sizeof(value)) != 0 ||
+    if (read_pair(file, "ev_provenance_sha256", value, sizeof(value),
+                  line, line_capacity) != 0 ||
         !valid_hash(value))
         goto done;
     (void)snprintf(result.ev_provenance_hash,
                    sizeof(result.ev_provenance_hash), "%s", value);
-    if (read_pair(file, "ev_tolerance", value, sizeof(value)) != 0 ||
+    if (read_pair(file, "ev_tolerance", value, sizeof(value),
+                  line, line_capacity) != 0 ||
         parse_double(value, &result.ev_tolerance) != 0 ||
         result.ev_tolerance < 0.0 ||
-        read_pair(file, "uncertainty_multiplier", value, sizeof(value)) != 0 ||
+        read_pair(file, "uncertainty_multiplier", value, sizeof(value),
+                  line, line_capacity) != 0 ||
         parse_double(value, &result.uncertainty_multiplier) != 0 ||
         result.uncertainty_multiplier <= 0.0)
         goto done;
-    if (!fgets(line, sizeof(line), file)) goto done;
-    line_length = strnlen(line, sizeof(line));
+    if (!fgets(line, (int)line_capacity, file)) goto done;
+    line_length = strnlen(line, line_capacity);
     newline = (char *)memchr(line, '\n', line_length);
     if (!newline) goto done;
     *newline = '\0';
@@ -249,11 +258,11 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
                      "action_ev_standard_error") != 0)
         goto done;
 
-    while (fgets(line, sizeof(line), file))
+    while (fgets(line, (int)line_capacity, file))
     {
-        line_length = strnlen(line, sizeof(line));
+        line_length = strnlen(line, line_capacity);
         newline = (char *)memchr(line, '\n', line_length);
-        if (!newline && line_length == sizeof(line) - 1u && !feof(file))
+        if (!newline && line_length == line_capacity - 1u && !feof(file))
             goto done;
         if (newline) *newline = '\0';
         if (newline && newline > line && newline[-1] == '\r') newline[-1] = '\0';
@@ -291,6 +300,7 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     status = 0;
 done:
     if (file) fclose(file);
+    free(line);
     pe_trainer_ev_evidence_destroy(&result);
     return status;
 }
