@@ -171,6 +171,34 @@ def main() -> int:
         )
         assert mismatch.returncode != 0, "an incorrect source hash must be rejected"
 
+        # Monker's two input hashes are a pair and are checked before parsing.
+        monker_tree = root / "fixture.tree"
+        monker_mkr = root / "fixture.mkr"
+        monker_tree.write_bytes(b"Monker tree hash fixture")
+        monker_mkr.write_bytes(b"Monker strategy hash fixture")
+        tree_hash = "sha256:" + hashlib.sha256(monker_tree.read_bytes()).hexdigest()
+        mkr_hash = "sha256:" + hashlib.sha256(monker_mkr.read_bytes()).hexdigest()
+        monker_mismatch = subprocess.run(
+            [str(tool), "--monker-tree", str(monker_tree), "--monker-mkr",
+             str(monker_mkr), "--tree-sha256", source_hash, "--mkr-sha256",
+             mkr_hash],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert monker_mismatch.returncode != 0
+        assert "SHA-256 mismatch" in monker_mismatch.stderr
+        monker_unpaired = subprocess.run(
+            [str(tool), "--monker-tree", str(monker_tree), "--monker-mkr",
+             str(monker_mkr), "--tree-sha256", tree_hash],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert monker_unpaired.returncode == 2, (
+            "Monker source hash expectations must be supplied as a pair"
+        )
+
         missing_solution = root / "missing_strategy.pe_sol"
         write_solution(missing_solution, include_missing_strategy=True)
         metadata.write_text(
