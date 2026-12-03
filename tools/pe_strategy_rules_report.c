@@ -552,7 +552,7 @@ static void write_application(FILE *out,
                               const rule_application_summary_t *summary,
                               uint32_t action_count)
 {
-    pe_strategy_rule_profile_v1_t fallback_profile;
+    pe_strategy_rule_fallback_summary_v1_t fallback_summary;
     fputs("{\"status\":\"complete\",\"rows_total\":", out);
     fprintf(out, "%llu,\"rows_covered\":%llu,"
                  "\"rows_uncovered\":%llu,\"rows_positive_reach\":%llu,"
@@ -636,22 +636,22 @@ static void write_application(FILE *out,
             summary->conditional_ev_rule_metrics_defined ? "true" : "false");
     fputs(",\"source_policy_fallback_profile\":{"
           "\"scope\":\"frozen_source_rows\",\"complete\":", out);
-    if (pe_strategy_rules_complete_profile_v1(
+    if (pe_strategy_rules_summarize_fallback_v1(
             summary, PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
-            &fallback_profile) == PE_STRATEGY_RULE_OK)
+            &fallback_summary) == PE_STRATEGY_RULE_OK)
     {
         fprintf(out, "%s,\"rows_resolved\":%llu,\"rows_fallback\":%llu,"
                      "\"reach_weight_resolved\":%.17g,"
                      "\"reach_weight_fallback\":%.17g,"
                      "\"total_variation\":",
-                fallback_profile.complete ? "true" : "false",
-                (unsigned long long)fallback_profile.rows_resolved,
-                (unsigned long long)fallback_profile.rows_fallback,
-                fallback_profile.resolved_reach_weight,
-                fallback_profile.fallback_reach_weight);
-        if (fallback_profile.total_variation_defined)
+                fallback_summary.complete ? "true" : "false",
+                (unsigned long long)fallback_summary.rows_resolved,
+                (unsigned long long)fallback_summary.rows_fallback,
+                fallback_summary.resolved_reach_weight,
+                fallback_summary.fallback_reach_weight);
+        if (fallback_summary.total_variation_defined)
             fprintf(out, "%.17g",
-                    fallback_profile.resolved_weighted_total_variation);
+                    fallback_summary.resolved_weighted_total_variation);
         else
             fputs("null", out);
     }

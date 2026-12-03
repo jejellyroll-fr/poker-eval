@@ -291,7 +291,7 @@ int main(void)
     pe_strategy_rule_candidate_v1_t permuted_candidates[64];
     pe_strategy_rule_result_v1_t permuted_result;
     pe_strategy_rule_evaluation_v1_t evaluation;
-    pe_strategy_rule_profile_v1_t profile;
+    pe_strategy_rule_fallback_summary_v1_t fallback_summary;
     fixture_t permuted_fixture;
     pe_strategy_rule_source_v1_t permuted_source;
     pe_hf_board_t board;
@@ -481,21 +481,24 @@ int main(void)
     assert(evaluation.actions[0].recall_defined);
     assert(fabs(evaluation.actions[0].recall) < 1e-12);
     assert(!evaluation.conditional_ev_rule_metrics_defined);
-    assert(pe_strategy_rules_complete_profile_v1(
-               &evaluation, PE_STRATEGY_RULE_FALLBACK_ABSTAIN, &profile) ==
+    assert(pe_strategy_rules_summarize_fallback_v1(
+               &evaluation, PE_STRATEGY_RULE_FALLBACK_ABSTAIN,
+               &fallback_summary) ==
            PE_STRATEGY_RULE_OK);
-    assert(!profile.complete);
-    assert(profile.rows_resolved == 0u && profile.rows_fallback == 0u);
-    assert(!profile.total_variation_defined);
-    assert(pe_strategy_rules_complete_profile_v1(
+    assert(!fallback_summary.complete);
+    assert(fallback_summary.rows_resolved == 0u &&
+           fallback_summary.rows_fallback == 0u);
+    assert(!fallback_summary.total_variation_defined);
+    assert(pe_strategy_rules_summarize_fallback_v1(
                &evaluation, PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
-               &profile) == PE_STRATEGY_RULE_OK);
-    assert(profile.complete);
-    assert(profile.rows_resolved == 3u && profile.rows_fallback == 3u);
-    assert(fabs(profile.resolved_reach_weight - 2.0) < 1e-12);
-    assert(fabs(profile.fallback_reach_weight - 2.0) < 1e-12);
-    assert(profile.total_variation_defined);
-    assert(fabs(profile.resolved_weighted_total_variation) < 1e-12);
+               &fallback_summary) == PE_STRATEGY_RULE_OK);
+    assert(fallback_summary.complete);
+    assert(fallback_summary.rows_resolved == 3u &&
+           fallback_summary.rows_fallback == 3u);
+    assert(fabs(fallback_summary.resolved_reach_weight - 2.0) < 1e-12);
+    assert(fabs(fallback_summary.fallback_reach_weight - 2.0) < 1e-12);
+    assert(fallback_summary.total_variation_defined);
+    assert(fabs(fallback_summary.resolved_weighted_total_variation) < 1e-12);
 
     assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 1u,
                                         &result) == PE_STRATEGY_RULE_ERR_BUDGET);

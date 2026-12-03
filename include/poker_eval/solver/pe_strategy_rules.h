@@ -174,7 +174,7 @@ typedef enum pe_strategy_rule_fallback_v1_t {
 } pe_strategy_rule_fallback_v1_t;
 
 /** Profile-level summary derived from an independently completed row pass. */
-typedef struct pe_strategy_rule_profile_v1_t {
+typedef struct pe_strategy_rule_fallback_summary_v1_t {
     uint32_t version;
     pe_strategy_rule_fallback_v1_t fallback;
     uint8_t complete;
@@ -185,7 +185,7 @@ typedef struct pe_strategy_rule_profile_v1_t {
     double fallback_reach_weight;
     /* TV over resolved reach; source-policy fallback contributes exactly 0. */
     double resolved_weighted_total_variation;
-} pe_strategy_rule_profile_v1_t;
+} pe_strategy_rule_fallback_summary_v1_t;
 
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
@@ -246,10 +246,10 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
  * metrics. Source-policy fallback is valid only for the already enumerated
  * frozen source rows; it makes no claim about newly reachable histories.
  */
-pe_strategy_rule_status_v1_t pe_strategy_rules_complete_profile_v1(
+pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
     const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
     pe_strategy_rule_fallback_v1_t fallback,
-    pe_strategy_rule_profile_v1_t *out_profile);
+    pe_strategy_rule_fallback_summary_v1_t *out_summary);
 
 #ifdef __cplusplus
 }

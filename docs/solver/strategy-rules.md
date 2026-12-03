@@ -80,7 +80,7 @@ quantities are not global policy value or exploitability certificates.
 
 ## Explicit fallback when materializing a policy
 
-`pe_strategy_rules_complete_profile_v1` derives a second view from a complete
+`pe_strategy_rules_summarize_fallback_v1` derives a second view from a complete
 row evaluation. With `PE_STRATEGY_RULE_FALLBACK_ABSTAIN`, unmatched rows remain
 unresolved and the profile is incomplete. With
 `PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY`, unmatched rows use the frozen source
