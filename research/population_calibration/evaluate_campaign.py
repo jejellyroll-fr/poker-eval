@@ -199,7 +199,7 @@ def evaluate(campaign_path: Path, calibrator: Path, max_contexts: int,
             with report_path.open("w", encoding="utf-8") as report_file:
                 if os.name == "nt":
                     # The absolute executable was validated in main(); no shell is used.
-                    completed = subprocess.run(  # nosec B603,B607
+                    completed = subprocess.run(  # nosec B603, B607
                         ["pe-population-calibrate.exe", "--evaluate",
                          str(input_path)],
                         executable=str(calibrator),
@@ -207,7 +207,7 @@ def evaluate(campaign_path: Path, calibrator: Path, max_contexts: int,
                         check=False)
                 else:
                     # The absolute executable was validated in main(); no shell is used.
-                    completed = subprocess.run(  # nosec B603,B607
+                    completed = subprocess.run(  # nosec B603, B607
                         ["pe-population-calibrate", "--evaluate",
                          str(input_path)],
                         executable=str(calibrator),
