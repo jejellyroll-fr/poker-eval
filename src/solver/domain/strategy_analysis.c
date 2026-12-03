@@ -545,6 +545,8 @@ pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
     pe_strategy_decision_score_v1_t *out_score)
 {
     size_t best_action = 0u;
+    double lower_best_value = 0.0;
+    double upper_best_value = 0.0;
     if (!out_score)
         return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
     memset(out_score, 0, sizeof(*out_score));
@@ -586,14 +588,31 @@ pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
         return PE_STRATEGY_DECISION_SCORE_OK;
     }
     out_score->uncertainty_available = 1u;
-    if (best_action != selected_action)
-        out_score->uncertainty = uncertainty_multiplier *
-            hypot(action_ev_standard_error[best_action],
-                  action_ev_standard_error[selected_action]);
-    out_score->loss_lower_bound = out_score->estimated_ev_loss -
-                                  out_score->uncertainty;
-    out_score->loss_upper_bound = out_score->estimated_ev_loss +
-                                  out_score->uncertainty;
+    lower_best_value = conditional_action_ev[0] -
+        uncertainty_multiplier * action_ev_standard_error[0];
+    upper_best_value = conditional_action_ev[0] +
+        uncertainty_multiplier * action_ev_standard_error[0];
+    for (size_t action = 1u; action < action_count; ++action)
+    {
+        double lower = conditional_action_ev[action] -
+            uncertainty_multiplier * action_ev_standard_error[action];
+        double upper = conditional_action_ev[action] +
+            uncertainty_multiplier * action_ev_standard_error[action];
+        if (lower > lower_best_value)
+            lower_best_value = lower;
+        if (upper > upper_best_value)
+            upper_best_value = upper;
+    }
+    out_score->loss_lower_bound = fmax(
+        0.0, lower_best_value - conditional_action_ev[selected_action] -
+                 uncertainty_multiplier *
+                     action_ev_standard_error[selected_action]);
+    out_score->loss_upper_bound = fmax(
+        0.0, upper_best_value - conditional_action_ev[selected_action] +
+                 uncertainty_multiplier *
+                     action_ev_standard_error[selected_action]);
+    out_score->uncertainty = out_score->loss_upper_bound -
+                             out_score->loss_lower_bound;
     if (!isfinite(out_score->uncertainty) ||
         !isfinite(out_score->loss_lower_bound) ||
         !isfinite(out_score->loss_upper_bound))
