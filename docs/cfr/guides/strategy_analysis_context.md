@@ -246,7 +246,8 @@ Pass the sidecar only in economic mode:
 
 ```sh
 poker-eval-trainer --solution frozen.pe_sol --scoring-mode economic \
-  --ev-evidence frozen-ev.tsv --session-json session.json
+  --ev-evidence frozen-ev.tsv --ev-source frozen-evaluator-output.json \
+  --session-json session.json
 ```
 
 The UTF-8 TSV is versioned and has a fixed header followed by one row per
@@ -260,8 +261,12 @@ are `solution_sha256`, `units` (`bb`, `chips`, or `percent_pot`),
 `conditional_action_ev` must not contain raw counterfactual or best-response
 values. SHA references use `sha256:` followed by 64 hexadecimal digits.
 
-The trainer computes the solution artifact SHA-256 itself and rejects a
-sidecar bound to different bytes. It also rejects duplicate infoset keys,
+The trainer computes the solution artifact SHA-256 and the explicitly selected
+EV source artifact SHA-256 itself. It rejects a sidecar bound to different
+solution or EV source bytes. The EV source path is supplied by the caller so
+the sidecar cannot choose which file is treated as provenance. This verifies
+artifact identity; it does not certify the producer or evaluator. The trainer
+also rejects duplicate infoset keys,
 incomplete/malformed hashes, unsupported action descriptors, non-finite EVs,
 negative standard errors, mismatched action-vector lengths, and an action
 count that differs from the selected `.pe_sol` row. When evidence is present,

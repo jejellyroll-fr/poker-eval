@@ -30,8 +30,9 @@ typedef struct pe_trainer_ev_evidence_t {
     pe_trainer_ev_evidence_row_t *rows;
 } pe_trainer_ev_evidence_t;
 
-/* Load strict v1 TSV evidence bound to the exact solution artifact. */
+/* Load strict v1 TSV evidence bound to the exact solution and EV source bytes. */
 int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+                               const char *ev_source_path,
                                pe_trainer_ev_evidence_t *out);
 void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence);
 const pe_trainer_ev_evidence_row_t *pe_trainer_ev_evidence_find(

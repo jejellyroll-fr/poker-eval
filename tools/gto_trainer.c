@@ -80,7 +80,7 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
-                    " [--ev-evidence FILE]"
+                    " [--ev-evidence FILE --ev-source FILE]"
                     " [--resume-session FILE] [--export-html FILE]\n"
                     "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
                     "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
@@ -719,6 +719,7 @@ int main(int argc, char **argv)
     const char *resume_path = NULL;
     const char *export_html = NULL;
     const char *ev_evidence_path = NULL;
+    const char *ev_source_path = NULL;
     drill_mode_t drill_mode = DRILL_PROGRESSIVE;
     scoring_mode_t scoring_mode = SCORE_FREQUENCY;
     for (int i = 1; i < argc; ++i)
@@ -747,6 +748,8 @@ int main(int argc, char **argv)
         }
         else if (strcmp(argv[i], "--ev-evidence") == 0 && i + 1 < argc)
             ev_evidence_path = argv[++i];
+        else if (strcmp(argv[i], "--ev-source") == 0 && i + 1 < argc)
+            ev_source_path = argv[++i];
         else if (strcmp(argv[i], "--session-json") == 0 && i + 1 < argc)
             session_path = argv[++i];
         else if (strcmp(argv[i], "--resume-session") == 0 && i + 1 < argc)
@@ -764,9 +767,11 @@ int main(int argc, char **argv)
         usage(argv[0]);
         return 2;
     }
-    if (ev_evidence_path && scoring_mode != SCORE_ECONOMIC)
+    if ((ev_evidence_path || ev_source_path) &&
+        (!ev_evidence_path || !ev_source_path ||
+         scoring_mode != SCORE_ECONOMIC))
     {
-        fprintf(stderr, "--ev-evidence requires --scoring-mode economic\n");
+        fprintf(stderr, "--ev-evidence and --ev-source must be used together with --scoring-mode economic\n");
         return 2;
     }
     if (load_labels(labels_path, &labels, &label_count) != 0)
@@ -819,10 +824,11 @@ int main(int argc, char **argv)
     }
     if (ev_evidence_path &&
         pe_trainer_ev_evidence_load(ev_evidence_path, solution,
+                                    ev_source_path,
                                     &ev_evidence) != 0)
     {
-        fprintf(stderr, "Invalid EV evidence or evidence does not match solution %s\n",
-                solution);
+        fprintf(stderr, "Invalid EV evidence or source digest mismatch (solution %s, EV source %s)\n",
+                solution, ev_source_path);
         pe_sol_close_mmap(view);
         free(labels);
         return 1;
@@ -852,8 +858,8 @@ int main(int argc, char **argv)
            scoring_mode_name(scoring_mode));
     printf("Action labels: %s\n", label_count ? "loaded from metadata" : "numeric fallback");
     if (ev_evidence_path)
-        printf("Verified conditional EV evidence: %zu rows (%s)\n",
-               ev_evidence.row_count, ev_evidence.units);
+        printf("Conditional EV evidence: %zu rows (%s); source digest matched %s\n",
+               ev_evidence.row_count, ev_evidence.units, ev_source_path);
     printf("Enter an action number, or q to stop.\n\n");
 
     trainer_event_t *events = NULL;
