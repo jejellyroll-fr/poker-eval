@@ -27,6 +27,14 @@ typedef struct {
     uint64_t counts[PE_POPULATION_MODEL_MAX_ACTIONS];
 } input_row_t;
 
+static size_t bounded_length(const char *text, size_t capacity)
+{
+    size_t length = 0u;
+    if (!text) return 0u;
+    while (length < capacity && text[length] != '\0') ++length;
+    return length;
+}
+
 static int split_fields(char *line, char **fields, size_t capacity,
                         size_t *out_count)
 {
@@ -69,7 +77,7 @@ static int parse_double(const char *text, double *out)
 
 static int valid_hash(const char *text)
 {
-    if (!text || strlen(text) != 71u || memcmp(text, "sha256:", 7u) != 0)
+    if (!text || bounded_length(text, 72u) != 71u || memcmp(text, "sha256:", 7u) != 0)
         return 0;
     for (size_t i = 7u; i < 71u; ++i)
         if (!((text[i] >= '0' && text[i] <= '9') ||
@@ -82,9 +90,10 @@ static int copy_field(char *out, size_t capacity, const char *value)
 {
     size_t length;
     if (!out || !value || capacity == 0u) return -1;
-    length = strlen(value);
+    length = bounded_length(value, capacity);
     if (length == 0u || length >= capacity) return -1;
-    memcpy(out, value, length + 1u);
+    for (size_t i = 0u; i <= length; ++i)
+        out[i] = value[i];
     return 0;
 }
 
@@ -148,11 +157,11 @@ static int read_line(FILE *file, char *line, size_t capacity)
     size_t length;
     char *newline;
     if (!fgets(line, (int)capacity, file)) return feof(file) ? 0 : -1;
-    length = strlen(line);
+    length = bounded_length(line, capacity);
     newline = (char *)memchr(line, '\n', length);
     if (!newline && length == capacity - 1u && !feof(file)) return -1;
     if (newline) *newline = '\0';
-    length = strlen(line);
+    length = bounded_length(line, capacity);
     if (length > 0u && line[length - 1u] == '\r') line[length - 1u] = '\0';
     return 1;
 }
