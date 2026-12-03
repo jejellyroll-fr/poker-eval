@@ -22,6 +22,7 @@ typedef struct toy_state_t {
 typedef struct toy_game_t {
     toy_state_t states[3];
     double policy[2];
+    int complete_policy;
 } toy_game_t;
 
 static int toy_is_terminal(const void *state, void *user)
@@ -56,7 +57,7 @@ static int toy_strategy(const void *state, uint64_t infoset, uint16_t action,
     toy_game_t *game = (toy_game_t *)user;
     (void)state;
     (void)infoset;
-    if (action >= 2u || !out || out->n != 1u)
+    if (!game->complete_policy || action >= 2u || !out || out->n != 1u)
         return 1;
     out->v[0] = game->policy[action];
     return 0;
@@ -102,6 +103,7 @@ static void check_rule_simplification_with_exact_game_oracle(
     memset(&state, 0, sizeof(state));
     state.policy[0] = source_policy[0];
     state.policy[1] = source_policy[1];
+    state.complete_policy = 1;
     memset(&game, 0, sizeof(game));
     game.root = &state.states[0];
     game.user = &state;
@@ -127,6 +129,39 @@ static void check_rule_simplification_with_exact_game_oracle(
     assert(fabs(simplified_result.policy_value[0] - 1.0) < 1e-12);
     assert(fabs(simplified_result.br_gap[0] - 3.0) < 1e-12);
     assert(simplified_result.br_gap[0] > source_result.br_gap[0]);
+}
+
+static void check_incomplete_profile_cannot_publish_exploitability(void)
+{
+    toy_game_t state = {0};
+    pe_vector_game_t game = {0};
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_exploitability_vector_result_t result = {0};
+
+    state.policy[0] = 0.5;
+    state.policy[1] = 0.5;
+    state.complete_policy = 0;
+    game.root = &state.states[0];
+    game.user = &state;
+    game.player_count = 2u;
+    game.combo_count = 1u;
+    game.is_terminal = toy_is_terminal;
+    game.acting_player = toy_acting_player;
+    game.action_count = toy_action_count;
+    game.infoset_key = toy_infoset_key;
+    game.strategy = toy_strategy;
+    game.apply_action = toy_apply_action;
+    game.terminal_values = toy_terminal_values;
+    result.policy_value[0] = 123.0;
+    result.br_gap[0] = 456.0;
+    result.exploitability_raw = 789.0;
+
+    assert(pe_exploitability_vector(&game, &config, &result) ==
+           PE_SOLVER_ERR_INVALID_STATE);
+    assert(result.policy_value[0] == 123.0);
+    assert(result.br_gap[0] == 456.0);
+    assert(result.exploitability_raw == 789.0);
 }
 
 static void set_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES], unsigned id)
@@ -444,6 +479,7 @@ int main(void)
     assert(!conflict);
     check_rule_simplification_with_exact_game_oracle(
         fixture.probabilities[0], probabilities);
+    check_incomplete_profile_cannot_publish_exploitability();
 
     incompatible = context;
     incompatible.acting_seat++;

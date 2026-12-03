@@ -1097,6 +1097,7 @@ pe_solver_status_t pe_exploitability_vector(
     pe_exploitability_vector_result_t *out_result)
 {
     pe_policy_ctx_t policy;
+    pe_exploitability_vector_result_t result = {0};
     pe_reach_vec_t root_reach[PE_TRAVERSAL_MAX_PLAYERS] = {{0}};
     double policy_values[PE_SOLVER_MAX_PLAYERS] = {0.0};
     uint8_t player;
@@ -1107,7 +1108,6 @@ pe_solver_status_t pe_exploitability_vector(
     if (game->player_count == 0u ||
         game->player_count > PE_SOLVER_MAX_PLAYERS)
         return PE_SOLVER_ERR_INVALID_CONFIG;
-    memset(out_result, 0, sizeof(*out_result));
     memset(&policy, 0, sizeof(policy));
     policy.game = game;
     policy.combo_count = game->combo_count;
@@ -1136,18 +1136,19 @@ pe_solver_status_t pe_exploitability_vector(
             game, player, config, &br);
         if (status != PE_SOLVER_OK)
             return status;
-        out_result->policy_value[player] = policy_values[player];
-        out_result->br_value[player] = br.value;
-        out_result->br_iterations[player] = br.iterations;
+        result.policy_value[player] = policy_values[player];
+        result.br_value[player] = br.value;
+        result.br_iterations[player] = br.iterations;
         if (!br.converged)
             all_converged = 0;
         gap = br.value - policy_values[player];
         /* A finite best-response iteration can lose only round-off against
            the policy it is replacing. Keep the public metric non-negative. */
-        out_result->br_gap[player] = gap > 0.0 ? gap : 0.0;
-        out_result->exploitability_raw += out_result->br_gap[player];
+        result.br_gap[player] = gap > 0.0 ? gap : 0.0;
+        result.exploitability_raw += result.br_gap[player];
     }
-    out_result->converged = all_converged;
+    result.converged = all_converged;
+    *out_result = result;
     return PE_SOLVER_OK;
 }
 

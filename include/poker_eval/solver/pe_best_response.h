@@ -70,6 +70,8 @@ pe_solver_status_t pe_best_response_vector(
  * When the game declares `combo_prior`, the root reach starts from those
  * per-combo weights and both values share that range prior. Terminal values
  * stay conditional on the hero's own combo, exactly as without a prior.
+ * The output is written only after policy evaluation and all player best
+ * responses complete successfully; incomplete profiles leave it unchanged.
  */
 pe_solver_status_t pe_exploitability_vector(
     const struct pe_vector_game_t *game,
