@@ -95,6 +95,47 @@ histories, map the result into a different game tree, or establish whole-game
 quality. Those require a complete profile adapter and the independent
 original-game evaluator.
 
+## Pairwise matched tradeoff (#458)
+
+`pe_strategy_rules_compare_v1` compares two complete row evaluations only when
+they refer to the exact same frozen context, source provenance, action order,
+and row/reach denominator. It reports covered-reach fractions, qualifying-rule
+counts, whether coverage and rule count are within caller-declared tolerances,
+and mean conditional-EV rule loss when both evaluations have the same positive
+EV reach denominator. The signed loss delta tells whether the simpler or more
+complex set loses less EV; an EV tolerance marks near-equivalent pairs.
+
+This is a pairwise building block for a predeclared coverage/complexity sweep.
+It rejects incomplete evaluations and incompatible contexts, and it does not
+claim comparability when EV evidence or a common denominator is unavailable.
+It neither chooses sweep points nor computes whole-game exploitability. The
+reference CLI also emits a bounded deterministic sweep over the per-combo
+dominance threshold. It reruns extraction and the independent source-row
+evaluator for each listed threshold, using the same source, feature set,
+support constraints, candidate budget and rule limit. A separately configured
+baseline is evaluated once; each point is compared against it after ordering
+the pair by qualifying rule count. Results retain the input threshold order:
+
+```sh
+pe-strategy-rules --context-csv context.csv --rows-csv rows.csv \
+  --mode dominant --sweep-baseline-dominance-fraction 0.70 \
+  --sweep-dominance-fractions 0.50,0.70,0.85,0.95 \
+  --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01
+```
+
+The machine-readable `pe-strategy-rule-sweep/v1` artifact includes the frozen
+decision-context hash, threshold, rule count, covered-reach fraction,
+reach-weighted distribution distance, local conditional-EV rule loss and
+signed source-policy value delta for each complete point. Pairwise comparison
+fields report matched coverage and complexity, and leave economic comparison
+undefined when conditional EV evidence is absent or the compared EV reach
+denominators differ. Thresholds and comparison tolerances are explicit; the
+candidate, rule and batch limits remain bounded. Sweep output is a descriptive
+row-level tradeoff curve for one frozen context. It is not a held-out estimate,
+a Pareto optimality certificate, or a full-game EV/BR/NashConv result. Sweep
+mode requires `--mode dominant` and caps each of the two simultaneously
+retained candidate buffers at 20,000 entries.
+
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR
 gaps through the independent vector BR evaluator. The fixture detects the

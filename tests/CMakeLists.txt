@@ -862,6 +862,9 @@ set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457;issue458")
 
+add_poker_test(test_pe_strategy_rule_comparison)
+set_tests_properties(test_pe_strategy_rule_comparison PROPERTIES LABELS "solver;analysis;strategy;issue458")
+
 add_poker_test(test_pe_strategy_practice)
 set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
 add_test(NAME pe_strategy_rules_reference_smoke
