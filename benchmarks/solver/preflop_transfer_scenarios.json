@@ -1,6 +1,6 @@
 {
   "schema": "pe-preflop-transfer-scenarios/v1",
-  "description": "Synthetic six-seat BTN scenarios for validating RFI transfer context and reach arithmetic; not population or solver results.",
+  "description": "Synthetic six-seat BTN scenarios and 20/40/100bb stack variants for validating RFI transfer context and reach arithmetic; not population or solver results.",
   "blind_unit": "bb",
   "defaults": {
     "seat_order_before_button": [2, 3, 4],
@@ -14,6 +14,7 @@
       "id": "holdem_btn_0_limpers",
       "variant": "holdem",
       "limper_count": 0,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "fold", "probability": 0.85},
@@ -33,6 +34,7 @@
       "id": "holdem_btn_1_limper",
       "variant": "holdem",
       "limper_count": 1,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "fold", "probability": 0.85},
@@ -52,6 +54,7 @@
       "id": "holdem_btn_2_limpers",
       "variant": "holdem",
       "limper_count": 2,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "limp", "amount": 1, "probability": 0.1},
@@ -71,6 +74,7 @@
       "id": "plo4_btn_0_limpers",
       "variant": "plo4",
       "limper_count": 0,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "fold", "probability": 0.85},
@@ -90,6 +94,7 @@
       "id": "plo4_btn_1_limper",
       "variant": "plo4",
       "limper_count": 1,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "fold", "probability": 0.85},
@@ -109,6 +114,7 @@
       "id": "plo4_btn_2_limpers",
       "variant": "plo4",
       "limper_count": 2,
+      "stack_sweep_bb": [20, 40, 100],
       "history": [
         {"seat": 2, "action": "fold", "probability": 0.8},
         {"seat": 3, "action": "limp", "amount": 1, "probability": 0.1},
