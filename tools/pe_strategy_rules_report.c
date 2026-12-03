@@ -81,10 +81,14 @@ static void usage(const char *program)
         program);
 }
 
-static void trim(char *text)
+static int trim(char *text, size_t capacity)
 {
-    size_t length = strlen(text);
+    size_t length = 0u;
     size_t begin = 0u;
+    while (length < capacity && text[length] != '\0')
+        ++length;
+    if (length == capacity)
+        return -1;
     while (begin < length &&
            (text[begin] == ' ' || text[begin] == '\t' ||
             text[begin] == '\r' || text[begin] == '\n'))
@@ -96,13 +100,18 @@ static void trim(char *text)
     if (begin != 0u)
         memmove(text, text + begin, length - begin);
     text[length - begin] = '\0';
+    return 0;
 }
 
-static int split_csv(char *line, char **fields, size_t expected)
+static int split_csv(char *line, size_t capacity, char **fields,
+                     size_t expected)
 {
     size_t count = 1u;
     fields[0] = line;
-    for (char *cursor = line; *cursor; ++cursor)
+    for (size_t offset = 0u; offset < capacity && line[offset] != '\0';
+         ++offset)
+    {
+        char *cursor = line + offset;
         if (*cursor == ',')
         {
             *cursor = '\0';
@@ -110,10 +119,15 @@ static int split_csv(char *line, char **fields, size_t expected)
                 return -1;
             fields[count++] = cursor + 1;
         }
+    }
     if (count != expected)
         return -1;
     for (size_t i = 0u; i < count; ++i)
-        trim(fields[i]);
+    {
+        size_t offset = (size_t)(fields[i] - line);
+        if (offset >= capacity || trim(fields[i], capacity - offset) != 0)
+            return -1;
+    }
     return 0;
 }
 
@@ -164,7 +178,7 @@ static int parse_double(const char *text, double *out)
 }
 
 static int parse_vector(char *text, uint32_t action_count, double *out,
-                        int allow_empty)
+                        size_t capacity, int allow_empty)
 {
     char *cursor = text;
     size_t count = 0u;
@@ -172,13 +186,20 @@ static int parse_vector(char *text, uint32_t action_count, double *out,
         return 0;
     for (;;)
     {
-        char *separator = strchr(cursor, '|');
-        char *token_end = separator ? separator : cursor + strlen(cursor);
+        size_t length = 0u;
+        while (length < capacity && cursor[length] != '\0' &&
+               cursor[length] != '|')
+            ++length;
+        if (length == capacity)
+            return -1;
+        char *token_end = cursor + length;
+        char *separator = *token_end == '|' ? token_end : NULL;
         char saved = *token_end;
         *token_end = '\0';
         if (count >= action_count)
             return -1;
-        trim(cursor);
+        if (trim(cursor, length + 1u) != 0)
+            return -1;
         if (parse_double(cursor, &out[count]) != 0)
             return -1;
         ++count;
@@ -194,15 +215,22 @@ static int parse_vector(char *text, uint32_t action_count, double *out,
 
 static int parse_hash(const char *text, char out[PE_STRATEGY_CONTEXT_HASH_BYTES])
 {
-    if (!text || strlen(text) != PE_STRATEGY_CONTEXT_HASH_BYTES - 1u ||
-        strncmp(text, "sha256:", 7u) != 0)
+    if (!text || strncmp(text, "sha256:", 7u) != 0)
         return -1;
     for (size_t i = 7u; i < PE_STRATEGY_CONTEXT_HASH_BYTES - 1u; ++i)
-        if (!((text[i] >= '0' && text[i] <= '9') ||
-              (text[i] >= 'a' && text[i] <= 'f') ||
-              (text[i] >= 'A' && text[i] <= 'F')))
+    {
+        char value = text[i];
+        if (!value || !((value >= '0' && value <= '9') ||
+                        (value >= 'a' && value <= 'f') ||
+                        (value >= 'A' && value <= 'F')))
             return -1;
-    memcpy(out, text, PE_STRATEGY_CONTEXT_HASH_BYTES);
+        out[i] = value;
+    }
+    if (text[PE_STRATEGY_CONTEXT_HASH_BYTES - 1u] != '\0')
+        return -1;
+    for (size_t i = 0u; i < 7u; ++i)
+        out[i] = text[i];
+    out[PE_STRATEGY_CONTEXT_HASH_BYTES - 1u] = '\0';
     return 0;
 }
 
@@ -232,7 +260,8 @@ static int read_context(const char *path, pe_strategy_context_v1_t *out)
         ++line_number;
         if (!strchr(line, '\n') && !feof(file))
             goto fail;
-        trim(line);
+        if (trim(line, sizeof(line)) != 0)
+            goto fail;
         if (!line[0] || line[0] == '#')
             continue;
         if (line_number == 1u)
@@ -247,7 +276,8 @@ static int read_context(const char *path, pe_strategy_context_v1_t *out)
                 goto fail;
             continue;
         }
-        if (++data_rows != 1 || split_csv(line, fields, 23u) != 0)
+        if (++data_rows != 1 ||
+            split_csv(line, sizeof(line), fields, 23u) != 0)
             goto fail;
         out->version = PE_STRATEGY_CONTEXT_VERSION_1;
         if (parse_u32(fields[1], &out->game_id) != 0 ||
@@ -289,9 +319,9 @@ fail:
     return -1;
 }
 
-static int rule_row_line(char *line, char **fields)
+static int rule_row_line(char *line, size_t capacity, char **fields)
 {
-    return split_csv(line, fields, 4u);
+    return split_csv(line, capacity, fields, 4u);
 }
 
 static int count_rows(FILE *file, uint64_t *out_count)
@@ -309,7 +339,8 @@ static int count_rows(FILE *file, uint64_t *out_count)
         ++line_number;
         if (!strchr(line, '\n') && !feof(file))
             return -1;
-        trim(line);
+        if (trim(line, sizeof(line)) != 0)
+            return -1;
         if (!line[0] || line[0] == '#')
             continue;
         if (line_number == 1u)
@@ -358,14 +389,15 @@ static int read_rows_batch(void *user_data, uint64_t offset,
         source->line_number++;
         if (!strchr(line, '\n') && !feof(source->file))
             return -1;
-        trim(line);
+        if (trim(line, sizeof(line)) != 0)
+            return -1;
         if (!line[0] || line[0] == '#')
             continue;
         if (source->next_offset == 0u)
         {
             /* The callback starts immediately after the two version rows. */
         }
-        if (rule_row_line(line, fields) != 0 ||
+        if (rule_row_line(line, sizeof(line), fields) != 0 ||
             parse_u64(fields[0], &hand) != 0 ||
             parse_double(fields[1], &weight) != 0 || weight < 0.0)
             return -1;
@@ -374,11 +406,16 @@ static int read_rows_batch(void *user_data, uint64_t offset,
             double *probabilities = &source->probabilities[
                 slot * PE_HF_MAX_ACTIONS];
             double *evs = &source->conditional_evs[slot * PE_HF_MAX_ACTIONS];
+            size_t probabilities_capacity = sizeof(line) -
+                (size_t)(fields[2] - line);
+            size_t ev_capacity = sizeof(line) -
+                (size_t)(fields[3] - line);
             int parsed = parse_vector(fields[2], source->action_count,
-                                      probabilities, 0);
+                                      probabilities, probabilities_capacity, 0);
             if (parsed != 1)
                 return -1;
-            has_ev = parse_vector(fields[3], source->action_count, evs, 1);
+            has_ev = parse_vector(fields[3], source->action_count, evs,
+                                  ev_capacity, 1);
             if (has_ev < 0)
                 return -1;
             source->hands[slot] = hand;
@@ -811,6 +848,7 @@ int main(int argc, char **argv)
 {
     rule_cli_options_t cli;
     pe_strategy_context_v1_t context;
+    char checked_ev_provenance[PE_STRATEGY_CONTEXT_HASH_BYTES] = {0};
     rule_rows_t *rows;
     pe_strategy_rule_source_v1_t source;
     pe_strategy_rule_candidate_v1_t *candidates;
@@ -864,8 +902,7 @@ int main(int argc, char **argv)
     }
     if (cli.ev_provenance_hash)
     {
-        char checked_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
-        if (parse_hash(cli.ev_provenance_hash, checked_hash) != 0)
+        if (parse_hash(cli.ev_provenance_hash, checked_ev_provenance) != 0)
         {
             fprintf(stderr, "Conditional EV provenance must be a SHA-256 reference.\n");
             fclose(rows->file);
@@ -903,8 +940,8 @@ int main(int argc, char **argv)
     source.ev_kind = cli.ev_provenance_hash
         ? PE_STRATEGY_EV_CONDITIONAL_ACTION : PE_STRATEGY_EV_UNKNOWN;
     if (cli.ev_provenance_hash)
-        memcpy(source.ev_provenance_hash, cli.ev_provenance_hash,
-               PE_STRATEGY_CONTEXT_HASH_BYTES);
+        for (size_t i = 0u; i < PE_STRATEGY_CONTEXT_HASH_BYTES; ++i)
+            source.ev_provenance_hash[i] = checked_ev_provenance[i];
     source.row_count = rows->row_count;
     source.batch_rows = RULES_TOOL_BATCH_ROWS;
     source.read_batch = read_rows_batch;
