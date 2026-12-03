@@ -24,8 +24,6 @@ static int valid_evaluation(const pe_strategy_rule_result_v1_t *rules,
            rules->candidate_count <= rules->candidate_capacity &&
            (rules->candidate_count == 0u || rules->candidates != NULL) &&
            rules->complete && !rules->budget_exhausted && evaluation->complete &&
-           evaluation->rows_expected == rules->rows_expected &&
-           evaluation->rows_read == rules->rows_read &&
            evaluation->action_count == rules->action_count &&
            evaluation->rows_read == evaluation->rows_expected &&
            evaluation->rows_covered <= evaluation->rows_read &&
@@ -104,6 +102,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
         simple_rules->ev_kind != complex_rules->ev_kind ||
         strcmp(simple_rules->ev_provenance_hash,
                complex_rules->ev_provenance_hash) != 0 ||
+        simple_eval->rows_expected != complex_eval->rows_expected ||
+        simple_eval->rows_read != complex_eval->rows_read ||
         !close_enough(simple_eval->total_reach_weight,
                       complex_eval->total_reach_weight))
         return PE_STRATEGY_RULE_ERR_CONTEXT;
@@ -150,5 +150,80 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_compare_v1(
     result.matched_tradeoff_comparable = result.matched_coverage &&
         result.matched_complexity && result.economic_metrics_defined;
     *out_comparison = result;
+    return PE_STRATEGY_RULE_OK;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_pareto_front_v1(
+    const pe_strategy_rule_tradeoff_point_v1_t *points, size_t point_count,
+    uint8_t *out_frontier, uint32_t *out_objectives)
+{
+    uint32_t objectives = PE_STRATEGY_RULE_PARETO_COVERAGE |
+                          PE_STRATEGY_RULE_PARETO_COMPLEXITY;
+    int common_ev_denominator = 1;
+
+    if (!points || point_count == 0u || !out_frontier || !out_objectives)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    for (size_t i = 0u; i < point_count; ++i)
+    {
+        const pe_strategy_rule_tradeoff_point_v1_t *point = &points[i];
+        if (point->version != PE_STRATEGY_RULES_VERSION_1 ||
+            !isfinite(point->covered_reach_weight) ||
+            !isfinite(point->total_reach_weight) ||
+            point->total_reach_weight <= 0.0 ||
+            point->covered_reach_weight < 0.0 ||
+            point->covered_reach_weight > point->total_reach_weight + 1e-10 ||
+            !isfinite(point->conditional_ev_reach_weight) ||
+            point->conditional_ev_reach_weight < 0.0 ||
+            point->conditional_ev_reach_weight > point->total_reach_weight + 1e-10 ||
+            point->conditional_ev_loss_defined > 1u ||
+            (point->conditional_ev_loss_defined &&
+             (!isfinite(point->conditional_ev_loss_per_reach) ||
+              point->conditional_ev_loss_per_reach < -1e-10 ||
+              point->conditional_ev_reach_weight <= 0.0)))
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+        if (i > 0u &&
+            !close_enough(point->total_reach_weight,
+                          points[0].total_reach_weight))
+            return PE_STRATEGY_RULE_ERR_CONTEXT;
+        if (!point->conditional_ev_loss_defined ||
+            point->conditional_ev_reach_weight <= 0.0 ||
+            (i > 0u && !close_enough(point->conditional_ev_reach_weight,
+                                     points[0].conditional_ev_reach_weight)))
+            common_ev_denominator = 0;
+    }
+    if (common_ev_denominator)
+        objectives |= PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV;
+
+    for (size_t i = 0u; i < point_count; ++i)
+    {
+        double coverage_i = points[i].covered_reach_weight /
+                            points[i].total_reach_weight;
+        int dominated = 0;
+        for (size_t j = 0u; j < point_count && !dominated; ++j)
+        {
+            double coverage_j;
+            int no_worse;
+            int strictly_better;
+            if (i == j) continue;
+            coverage_j = points[j].covered_reach_weight /
+                         points[j].total_reach_weight;
+            no_worse = coverage_j >= coverage_i &&
+                       points[j].rule_count <= points[i].rule_count;
+            strictly_better = coverage_j > coverage_i ||
+                              points[j].rule_count < points[i].rule_count;
+            if (objectives & PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV)
+            {
+                no_worse = no_worse &&
+                    points[j].conditional_ev_loss_per_reach <=
+                    points[i].conditional_ev_loss_per_reach;
+                strictly_better = strictly_better ||
+                    points[j].conditional_ev_loss_per_reach <
+                    points[i].conditional_ev_loss_per_reach;
+            }
+            if (no_worse && strictly_better) dominated = 1;
+        }
+        out_frontier[i] = (uint8_t)!dominated;
+    }
+    *out_objectives = objectives;
     return PE_STRATEGY_RULE_OK;
 }
