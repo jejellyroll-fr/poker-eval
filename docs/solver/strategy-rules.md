@@ -51,6 +51,56 @@ Overlapping
 rules are not summed: application picks the most specific qualifying rule
 and reports the overlap count and distribution conflict flag.
 
+## Source-row evaluation
+
+`pe_strategy_rules_evaluate_source_v1` performs a separate bounded streaming
+pass over the frozen source rows after extraction. It applies the resolved
+rules row by row and reports source and predicted action mass, matched and
+omitted mass, and action-wise precision/recall. Matched mass is defined as
+`reach * min(source_probability, predicted_probability)` per row and action.
+A zero source or prediction denominator is marked undefined instead of being
+reported as a zero rate. Overlaps are resolved by the normal application
+ordering before a row counts as covered; uncovered rows count as abstentions.
+Weights keep the source provider's meaning for this one frozen decision
+context; these summaries do not infer root reach across other nodes.
+
+The weighted total-variation distance is reported only over covered reach,
+with abstained reach reported separately. Zero-reach rows are still validated
+and counted but contribute no weighted evidence. An incomplete read or
+unsupported context cannot produce a complete evaluation. Frequency-only
+input never implies economic evidence, policy value, best-response gaps, or
+exploitability.
+
+When a row supplies provenance-backed conditional action EVs, the evaluator
+also reports local loss to the row's best action and signed value change versus
+the frozen source distribution, both weighted by reach and only on rows where
+a rule actually applies. Missing EVs and abstentions contribute no economic
+evidence; zero-reach rows do not make those metrics defined. These row-local
+quantities are not global policy value or exploitability certificates.
+
+## Explicit fallback when materializing a policy
+
+`pe_strategy_rules_summarize_fallback_v1` derives a second view from a complete
+row evaluation. With `PE_STRATEGY_RULE_FALLBACK_ABSTAIN`, unmatched rows remain
+unresolved and the profile is incomplete. With
+`PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY`, unmatched rows use the frozen source
+distribution; this is reported separately from heuristic coverage, and the
+fallback contributes zero total variation by construction. The JSON reference
+report includes this second view under `source_policy_fallback_profile` while
+preserving the rule-only coverage and EV metrics above.
+
+This fallback is defined only for the already enumerated rows of that frozen
+decision context. It does not materialize policies for newly reachable
+histories, map the result into a different game tree, or establish whole-game
+quality. Those require a complete profile adapter and the independent
+original-game evaluator.
+
+CI also compares a source mix and its resolved deterministic simplification in
+a manually enumerated one-decision zero-sum game, then checks the exact BR
+gaps through the independent vector BR evaluator. The fixture detects the
+larger deviation gain caused by simplification; it demonstrates the oracle
+path only and does not certify a complete poker profile.
+
 ## Reference reader and report
 
 The `pe-strategy-rules` executable is an adapter around the domain API. It

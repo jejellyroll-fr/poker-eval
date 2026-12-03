@@ -1,4 +1,6 @@
 #include <poker_eval/solver/pe_strategy_rules.h>
+#include <poker_eval/solver/pe_best_response.h>
+#include <poker_eval/solver/pe_traversal.h>
 
 #include <assert.h>
 #include <math.h>
@@ -9,7 +11,123 @@ typedef struct fixture_t {
     pe_strategy_rule_row_v1_t rows[3];
     double probabilities[3][2];
     double conditional_evs[2][2];
+    size_t order[3];
 } fixture_t;
+
+typedef struct toy_state_t {
+    uint8_t terminal;
+    uint16_t action;
+} toy_state_t;
+
+typedef struct toy_game_t {
+    toy_state_t states[3];
+    double policy[2];
+} toy_game_t;
+
+static int toy_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return ((const toy_state_t *)state)->terminal;
+}
+
+static int toy_acting_player(const void *state, void *user)
+{
+    (void)state;
+    (void)user;
+    return 0;
+}
+
+static uint16_t toy_action_count(const void *state, void *user)
+{
+    (void)user;
+    return ((const toy_state_t *)state)->terminal ? 0u : 2u;
+}
+
+static uint64_t toy_infoset_key(const void *state, void *user)
+{
+    (void)state;
+    (void)user;
+    return 1u;
+}
+
+static int toy_strategy(const void *state, uint64_t infoset, uint16_t action,
+                        pe_value_vec_t *out, void *user)
+{
+    toy_game_t *game = (toy_game_t *)user;
+    (void)state;
+    (void)infoset;
+    if (action >= 2u || !out || out->n != 1u)
+        return 1;
+    out->v[0] = game->policy[action];
+    return 0;
+}
+
+static const void *toy_apply_action(const void *state, uint16_t action,
+                                    void *user)
+{
+    toy_game_t *game = (toy_game_t *)user;
+    (void)state;
+    if (action >= 2u)
+        return NULL;
+    game->states[action + 1u].terminal = 1u;
+    game->states[action + 1u].action = action;
+    return &game->states[action + 1u];
+}
+
+static int toy_terminal_values(const void *state, const pe_reach_vec_t *reach,
+                               pe_value_vec_t *out, uint8_t players,
+                               void *user)
+{
+    const toy_state_t *terminal = (const toy_state_t *)state;
+    const double payoff[] = {1.0, 4.0};
+    (void)reach;
+    (void)user;
+    if (!terminal->terminal || players != 2u || out[0].n != 1u ||
+        out[1].n != 1u || terminal->action >= 2u)
+        return 1;
+    out[0].v[0] = payoff[terminal->action];
+    out[1].v[0] = -payoff[terminal->action];
+    return 0;
+}
+
+static void check_rule_simplification_with_exact_game_oracle(
+    const double source_policy[2], const double simplified_policy[2])
+{
+    toy_game_t state;
+    pe_vector_game_t game;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_exploitability_vector_result_t source_result, simplified_result;
+
+    memset(&state, 0, sizeof(state));
+    state.policy[0] = source_policy[0];
+    state.policy[1] = source_policy[1];
+    memset(&game, 0, sizeof(game));
+    game.root = &state.states[0];
+    game.user = &state;
+    game.player_count = 2u;
+    game.combo_count = 1u;
+    game.is_terminal = toy_is_terminal;
+    game.acting_player = toy_acting_player;
+    game.action_count = toy_action_count;
+    game.infoset_key = toy_infoset_key;
+    game.strategy = toy_strategy;
+    game.apply_action = toy_apply_action;
+    game.terminal_values = toy_terminal_values;
+
+    assert(pe_exploitability_vector(&game, &config, &source_result) ==
+           PE_SOLVER_OK);
+    assert(fabs(source_result.policy_value[0] - 1.6) < 1e-12);
+    assert(fabs(source_result.br_gap[0] - 2.4) < 1e-12);
+
+    state.policy[0] = simplified_policy[0];
+    state.policy[1] = simplified_policy[1];
+    assert(pe_exploitability_vector(&game, &config, &simplified_result) ==
+           PE_SOLVER_OK);
+    assert(fabs(simplified_result.policy_value[0] - 1.0) < 1e-12);
+    assert(fabs(simplified_result.br_gap[0] - 3.0) < 1e-12);
+    assert(simplified_result.br_gap[0] > source_result.br_gap[0]);
+}
 
 static void set_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES], unsigned id)
 {
@@ -56,9 +174,11 @@ static int read_rows(void *user_data, uint64_t offset,
         *out_count = capacity;
     for (size_t i = 0u; i < *out_count; ++i)
     {
-        rows[i] = fixture->rows[(size_t)offset + i];
-        rows[i].action_probabilities =
-            fixture->probabilities[(size_t)offset + i];
+        size_t index = fixture->order[(size_t)offset + i];
+        rows[i] = fixture->rows[index];
+        rows[i].action_probabilities = fixture->probabilities[index];
+        rows[i].conditional_action_ev =
+            index < 2u ? fixture->conditional_evs[index] : NULL;
     }
     return 0;
 }
@@ -66,6 +186,9 @@ static int read_rows(void *user_data, uint64_t offset,
 static void init_fixture(fixture_t *fixture)
 {
     memset(fixture, 0, sizeof(*fixture));
+    fixture->order[0] = 0u;
+    fixture->order[1] = 1u;
+    fixture->order[2] = 2u;
     fixture->rows[0].hand = ((mask_t)1u << 0u) | ((mask_t)1u << 13u) |
                             ((mask_t)1u << 26u) | ((mask_t)1u << 39u);
     fixture->rows[1].hand = ((mask_t)1u << 1u) | ((mask_t)1u << 14u) |
@@ -78,13 +201,82 @@ static void init_fixture(fixture_t *fixture)
     fixture->rows[0].conditional_action_ev = fixture->conditional_evs[0];
     fixture->rows[1].conditional_action_ev = fixture->conditional_evs[1];
     fixture->conditional_evs[0][0] = 1.0;
-    fixture->conditional_evs[0][1] = 2.0;
+    fixture->conditional_evs[0][1] = 1.0;
     fixture->conditional_evs[1][0] = 3.0;
-    fixture->conditional_evs[1][1] = 4.0;
+    fixture->conditional_evs[1][1] = 6.0;
     for (size_t i = 0u; i < 3u; ++i)
     {
+        /* Source vocabulary: action 0 = raise, action 1 = fold. */
         fixture->probabilities[i][0] = 0.8;
         fixture->probabilities[i][1] = 0.2;
+    }
+}
+
+static void test_position_threshold_preserves_fold_mass(
+    const pe_strategy_context_v1_t *base_context,
+    const fixture_t *base_fixture,
+    const pe_strategy_rule_source_v1_t *base_source,
+    const pe_strategy_rule_options_v1_t *base_options)
+{
+    const uint32_t positions[] = {0u, 5u}; /* early position and BTN */
+    fixture_t fold_fixture = *base_fixture;
+    pe_strategy_context_v1_t context;
+    pe_strategy_rule_source_v1_t source = *base_source;
+    pe_strategy_rule_options_v1_t options = *base_options;
+    pe_strategy_rule_candidate_v1_t candidates[64];
+    pe_strategy_rule_result_v1_t rules;
+    pe_strategy_rule_evaluation_v1_t evaluation;
+
+    /* In this synthetic legal-action vocabulary, index 1 is fold. */
+    for (size_t row = 0u; row < 3u; ++row)
+    {
+        fold_fixture.probabilities[row][0] = 0.2;
+        fold_fixture.probabilities[row][1] = 0.8;
+    }
+    options.mode = PE_STRATEGY_RULE_DOMINANT_ACTION;
+    options.minimum_weighted_probability = 0.7;
+
+    for (size_t i = 0u; i < sizeof(positions) / sizeof(positions[0]); ++i)
+    {
+        context = *base_context;
+        context.acting_seat = positions[i];
+        set_hash(context.decision_context_hash, 100u + positions[i]);
+        source.context = &context;
+        source.user_data = &fold_fixture;
+
+        assert(pe_strategy_rules_extract_v1(&source, &options, candidates,
+                                            64u, &rules) ==
+               PE_STRATEGY_RULE_OK);
+        assert(rules.complete);
+        assert(fabs(rules.source_action_mass[1] - 1.6) < 1e-12);
+        {
+            int has_fold_rule = 0;
+            for (size_t candidate = 0u; candidate < rules.candidate_count;
+                 ++candidate)
+                if (candidates[candidate].qualifies &&
+                    candidates[candidate].dominant_action == 1)
+                    has_fold_rule = 1;
+            assert(has_fold_rule);
+        }
+
+        options.minimum_weighted_probability = 0.9;
+        assert(pe_strategy_rules_extract_v1(&source, &options, candidates,
+                                            64u, &rules) ==
+               PE_STRATEGY_RULE_OK);
+        assert(rules.complete);
+        assert(fabs(rules.source_action_mass[1] - 1.6) < 1e-12);
+        assert((rules.action_absence_reasons[1] &
+                PE_STRATEGY_RULE_ABSENCE_THRESHOLD) != 0u);
+        for (size_t candidate = 0u; candidate < rules.candidate_count;
+             ++candidate)
+            assert(!candidates[candidate].qualifies);
+        assert(pe_strategy_rules_evaluate_source_v1(&source, &rules,
+                                                    &evaluation) ==
+               PE_STRATEGY_RULE_OK);
+        assert(evaluation.complete && evaluation.rows_abstained == 3u);
+        assert(evaluation.actions[1].recall_defined);
+        assert(fabs(evaluation.actions[1].recall) < 1e-12);
+        options.minimum_weighted_probability = 0.7;
     }
 }
 
@@ -96,6 +288,12 @@ int main(void)
     pe_strategy_rule_options_v1_t options;
     pe_strategy_rule_candidate_v1_t candidates[64];
     pe_strategy_rule_result_v1_t result;
+    pe_strategy_rule_candidate_v1_t permuted_candidates[64];
+    pe_strategy_rule_result_v1_t permuted_result;
+    pe_strategy_rule_evaluation_v1_t evaluation;
+    pe_strategy_rule_fallback_summary_v1_t fallback_summary;
+    fixture_t permuted_fixture;
+    pe_strategy_rule_source_v1_t permuted_source;
     pe_hf_board_t board;
     pe_hand_features_t features;
     double probabilities[2];
@@ -143,8 +341,97 @@ int main(void)
     assert(candidates[0].positive_reach_combos == 2u);
     assert(candidates[0].conditional_ev_combos == 2u);
     assert(fabs(candidates[0].mean_conditional_action_ev[0] - 2.0) < 1e-12);
-    assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.0) < 1e-12);
+    assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.5) < 1e-12);
     assert(candidates[0].dominant_action == 0);
+    assert(fabs(candidates[0].mean_action_probability[0] - 0.8) < 1e-12);
+    assert(fabs(candidates[0].dominant_combo_fraction[0] - 1.0) < 1e-12);
+
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_read == 3u);
+    assert(evaluation.rows_covered == 3u);
+    assert(evaluation.rows_abstained == 0u);
+    assert(evaluation.rows_positive_reach == 2u);
+    assert(evaluation.rows_positive_reach_covered == 2u);
+    assert(evaluation.rows_with_overlap == 3u);
+    assert(evaluation.overlap_matches > 0u);
+    assert(fabs(evaluation.covered_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.source_action_mass_covered[0] - 1.6) < 1e-12);
+    assert(fabs(evaluation.source_action_mass_covered[1] - 0.4) < 1e-12);
+    assert(fabs(evaluation.abstained_reach_weight) < 1e-12);
+    assert(evaluation.total_variation_defined);
+    assert(fabs(evaluation.covered_weighted_total_variation - 0.2) < 1e-12);
+    assert(evaluation.actions[0].precision_defined);
+    assert(evaluation.actions[0].recall_defined);
+    assert(fabs(evaluation.actions[0].precision - 0.8) < 1e-12);
+    assert(fabs(evaluation.actions[0].recall - 1.0) < 1e-12);
+    assert(evaluation.actions[1].precision_defined == 0u);
+    assert(evaluation.actions[1].recall_defined);
+    assert(fabs(evaluation.actions[1].recall) < 1e-12);
+    assert(fabs(evaluation.actions[1].omitted_source_mass - 0.4) < 1e-12);
+    assert(evaluation.conditional_ev_rule_metrics_defined);
+    assert(evaluation.conditional_ev_rule_rows == 2u);
+    assert(fabs(evaluation.conditional_ev_rule_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 3.0) < 1e-12);
+    assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.6) <
+           1e-12);
+
+    source.row_count = 4u; /* Reader deliberately has only three source rows. */
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_ERR_READ);
+    assert(!evaluation.complete && evaluation.rows_read == 3u);
+    source.row_count = 3u;
+
+    /* Reordering the stream keeps candidate identities and metrics stable. */
+    permuted_fixture = fixture;
+    permuted_fixture.order[0] = 2u;
+    permuted_fixture.order[1] = 1u;
+    permuted_fixture.order[2] = 0u;
+    permuted_source = source;
+    permuted_source.user_data = &permuted_fixture;
+    assert(pe_strategy_rules_extract_v1(&permuted_source, &options,
+                                        permuted_candidates, 64u,
+                                        &permuted_result) ==
+           PE_STRATEGY_RULE_OK);
+    assert(permuted_result.complete);
+    assert(permuted_result.candidate_count == result.candidate_count);
+    for (size_t i = 0u; i < result.candidate_count; ++i)
+    {
+        assert(permuted_candidates[i].predicate_dimensions ==
+               candidates[i].predicate_dimensions);
+        assert(permuted_candidates[i].predicate_key ==
+               candidates[i].predicate_key);
+        assert(permuted_candidates[i].support_combos ==
+               candidates[i].support_combos);
+        assert(fabs(permuted_candidates[i].support_weight -
+                    candidates[i].support_weight) < 1e-12);
+        for (uint32_t a = 0u; a < source.action_count; ++a)
+            assert(fabs(permuted_candidates[i].mean_action_probability[a] -
+                        candidates[i].mean_action_probability[a]) < 1e-12);
+    }
+
+    options.mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+    assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 64u,
+                                        &result) == PE_STRATEGY_RULE_OK);
+    assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
+    assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
+                                    &features) == PE_SOLVER_OK);
+    assert(pe_strategy_rules_apply_v1(&result, &context, &features,
+                                      probabilities, 2u, &action, &overlaps,
+                                      &conflict) == PE_STRATEGY_RULE_OK);
+    assert(action == -1);
+    assert(fabs(probabilities[0] - 0.8) < 1e-12);
+    assert(fabs(probabilities[1] - 0.2) < 1e-12);
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_covered == 3u);
+    assert(fabs(evaluation.covered_weighted_total_variation) < 1e-12);
+    options.mode = PE_STRATEGY_RULE_DOMINANT_ACTION;
+    assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 64u,
+                                        &result) == PE_STRATEGY_RULE_OK);
 
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
     assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
@@ -155,6 +442,8 @@ int main(void)
     assert(action == 0);
     assert(overlaps > 0u);
     assert(!conflict);
+    check_rule_simplification_with_exact_game_oracle(
+        fixture.probabilities[0], probabilities);
 
     incompatible = context;
     incompatible.acting_seat++;
@@ -177,10 +466,47 @@ int main(void)
     for (size_t i = 0u; i < result.candidate_count; ++i)
         assert(!candidates[i].qualifies);
 
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_covered == 0u);
+    assert(evaluation.rows_abstained == 3u);
+    assert(fabs(evaluation.actions[0].uncovered_source_action_mass - 1.6) <
+           1e-12);
+    assert(fabs(evaluation.actions[1].uncovered_source_action_mass - 0.4) <
+           1e-12);
+    assert(fabs(evaluation.total_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.abstained_reach_weight - 2.0) < 1e-12);
+    assert(!evaluation.total_variation_defined);
+    assert(evaluation.actions[0].recall_defined);
+    assert(fabs(evaluation.actions[0].recall) < 1e-12);
+    assert(!evaluation.conditional_ev_rule_metrics_defined);
+    assert(pe_strategy_rules_summarize_fallback_v1(
+               &evaluation, PE_STRATEGY_RULE_FALLBACK_ABSTAIN,
+               &fallback_summary) ==
+           PE_STRATEGY_RULE_OK);
+    assert(!fallback_summary.complete);
+    assert(fallback_summary.rows_resolved == 0u &&
+           fallback_summary.rows_fallback == 0u);
+    assert(!fallback_summary.total_variation_defined);
+    assert(pe_strategy_rules_summarize_fallback_v1(
+               &evaluation, PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
+               &fallback_summary) == PE_STRATEGY_RULE_OK);
+    assert(fallback_summary.complete);
+    assert(fallback_summary.rows_resolved == 3u &&
+           fallback_summary.rows_fallback == 3u);
+    assert(fabs(fallback_summary.resolved_reach_weight - 2.0) < 1e-12);
+    assert(fabs(fallback_summary.fallback_reach_weight - 2.0) < 1e-12);
+    assert(fallback_summary.total_variation_defined);
+    assert(fabs(fallback_summary.resolved_weighted_total_variation) < 1e-12);
+
     assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 1u,
                                         &result) == PE_STRATEGY_RULE_ERR_BUDGET);
     assert(result.budget_exhausted);
     assert(!result.complete);
+
+    test_position_threshold_preserves_fold_mass(&context, &fixture, &source,
+                                                &options);
 
     puts("test_pe_strategy_rules: OK");
     return 0;

@@ -20,6 +20,7 @@ extern "C" {
 
 typedef struct pe_strategy_rule_row_v1_t {
     mask_t hand;
+    /* Caller-supplied weight for this single frozen decision context. */
     double reach_weight;
     const double *action_probabilities;
     /* Conditional action EV only; NULL means unavailable for this row. */
@@ -113,6 +114,79 @@ typedef struct pe_strategy_rule_result_v1_t {
     uint32_t action_absence_reasons[PE_HF_MAX_ACTIONS];
 } pe_strategy_rule_result_v1_t;
 
+/** Per-action fidelity metrics, weighted by the source reach. */
+typedef struct pe_strategy_rule_action_metrics_v1_t {
+    double source_action_mass;
+    double predicted_action_mass;
+    /* Sum of reach * min(source probability, predicted probability). */
+    double matched_action_mass;
+    double omitted_source_mass;
+    double uncovered_source_action_mass;
+    double covered_source_action_mass;
+    double precision;
+    double recall;
+    uint8_t precision_defined;
+    uint8_t recall_defined;
+} pe_strategy_rule_action_metrics_v1_t;
+
+/**
+ * Independent, row-wise evaluation of a complete resolved rule set against
+ * the full frozen source stream. Fidelity and coverage are kept separate:
+ * the total-variation score is conditional on covered reach, while abstained
+ * reach is reported explicitly. This API evaluates no game EV or exploitability.
+ */
+typedef struct pe_strategy_rule_evaluation_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_covered;
+    uint64_t rows_abstained;
+    uint64_t rows_positive_reach;
+    uint64_t rows_positive_reach_covered;
+    uint64_t rows_with_overlap;
+    uint64_t overlap_matches;
+    uint64_t rows_with_conflict;
+    uint64_t rows_with_conditional_ev;
+    double total_reach_weight;
+    double covered_reach_weight;
+    double abstained_reach_weight;
+    double conditional_ev_reach_weight;
+    uint64_t conditional_ev_rule_rows;
+    double conditional_ev_rule_reach_weight;
+    double conditional_ev_rule_loss_weighted;
+    /* Signed simplified-rule value minus frozen-source value on matched rows. */
+    double conditional_ev_source_delta_weighted;
+    uint8_t conditional_ev_rule_metrics_defined;
+    /* Mean 1/2 L1 distance over covered reach only; undefined if no coverage. */
+    double covered_weighted_total_variation;
+    uint8_t total_variation_defined;
+    uint8_t complete;
+    double source_action_mass_covered[PE_HF_MAX_ACTIONS];
+    pe_strategy_rule_action_metrics_v1_t actions[PE_HF_MAX_ACTIONS];
+} pe_strategy_rule_evaluation_v1_t;
+
+typedef enum pe_strategy_rule_fallback_v1_t {
+    /* Unmatched rows remain unresolved; the evaluated profile is incomplete. */
+    PE_STRATEGY_RULE_FALLBACK_ABSTAIN = 1,
+    /* Reuse the frozen source policy only for unmatched rows in this stream. */
+    PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY = 2
+} pe_strategy_rule_fallback_v1_t;
+
+/** Profile-level summary derived from an independently completed row pass. */
+typedef struct pe_strategy_rule_fallback_summary_v1_t {
+    uint32_t version;
+    pe_strategy_rule_fallback_v1_t fallback;
+    uint8_t complete;
+    uint8_t total_variation_defined;
+    uint64_t rows_resolved;
+    uint64_t rows_fallback;
+    double resolved_reach_weight;
+    double fallback_reach_weight;
+    /* TV over resolved reach; source-policy fallback contributes exactly 0. */
+    double resolved_weighted_total_variation;
+} pe_strategy_rule_fallback_summary_v1_t;
+
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
     PE_STRATEGY_RULE_ERR_INVALID_INPUT,
@@ -152,6 +226,30 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
     int32_t *out_action,
     size_t *out_overlaps,
     uint8_t *out_conflict);
+
+/**
+ * Evaluate a complete rule result by streaming every source row and applying
+ * the resolved rules. The source must have the same exact context and action
+ * order as the rules. Weights retain the source provider's meaning for this
+ * one context; this operation does not infer root reach across other nodes.
+ * Zero-reach rows are validated and counted but add no
+ * weighted evidence. A failed/incomplete stream never returns a complete
+ * evaluation. No EV or NashConv certificate is inferred from frequency data.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
+    const pe_strategy_rule_source_v1_t *source,
+    const pe_strategy_rule_result_v1_t *rules,
+    pe_strategy_rule_evaluation_v1_t *out_evaluation);
+
+/**
+ * Derive a profile-completeness view without changing the rule-coverage
+ * metrics. Source-policy fallback is valid only for the already enumerated
+ * frozen source rows; it makes no claim about newly reachable histories.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
+    const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
+    pe_strategy_rule_fallback_v1_t fallback,
+    pe_strategy_rule_fallback_summary_v1_t *out_summary);
 
 #ifdef __cplusplus
 }

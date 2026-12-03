@@ -548,3 +548,379 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
                 best->mean_action_probability[action_index];
     return PE_STRATEGY_RULE_OK;
 }
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
+    const pe_strategy_rule_source_v1_t *source,
+    const pe_strategy_rule_result_v1_t *rules,
+    pe_strategy_rule_evaluation_v1_t *out_evaluation)
+{
+    pe_strategy_rule_evaluation_v1_t evaluation;
+    pe_strategy_rule_row_v1_t *batch = NULL;
+    pe_hf_board_t board;
+    uint64_t offset = 0u;
+    pe_strategy_rule_status_v1_t status = PE_STRATEGY_RULE_OK;
+
+    if (!out_evaluation)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    memset(&evaluation, 0, sizeof(evaluation));
+    *out_evaluation = evaluation;
+    if (!source || !rules || source->version != PE_STRATEGY_RULES_VERSION_1 ||
+        rules->version != PE_STRATEGY_RULES_VERSION_1 || !rules->complete ||
+        (rules->candidate_count && !rules->candidates) ||
+        rules->candidate_count > rules->candidate_capacity ||
+        rules->action_count == 0u ||
+        rules->action_count > PE_HF_MAX_ACTIONS ||
+        rules->mode < PE_STRATEGY_RULE_MIXED_DISTRIBUTION ||
+        rules->mode > PE_STRATEGY_RULE_DOMINANT_ACTION ||
+        !source->context || !source->read_batch ||
+        !pe_strategy_context_v1_is_complete(source->context) ||
+        source->row_count > PE_STRATEGY_ANALYSIS_MAX_ROWS ||
+        source->batch_rows == 0u ||
+        source->batch_rows > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS ||
+        source->action_count == 0u ||
+        source->action_count > PE_HF_MAX_ACTIONS ||
+        source->action_count != rules->action_count ||
+        source->context->legal_action_count != source->action_count ||
+        source->hand_card_count < PE_HF_MIN_HOLE ||
+        source->hand_card_count > PE_HF_MAX_HOLE ||
+        pe_strategy_context_v1_compare(&rules->context, source->context,
+                                       NULL) !=
+            PE_STRATEGY_CONTEXT_EXACT_MATCH)
+        return PE_STRATEGY_RULE_ERR_CONTEXT;
+    if (source->ev_kind > PE_STRATEGY_EV_BEST_RESPONSE ||
+        (source->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
+         !rule_valid_sha256(source->ev_provenance_hash)))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    if (pe_hf_board_prepare((mask_t)source->context->board_mask, &board) !=
+        PE_SOLVER_OK)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    if (source->batch_rows > SIZE_MAX / sizeof(*batch))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    evaluation.version = PE_STRATEGY_RULES_VERSION_1;
+    evaluation.action_count = source->action_count;
+    evaluation.rows_expected = source->row_count;
+    batch = (pe_strategy_rule_row_v1_t *)malloc(
+        source->batch_rows * sizeof(*batch));
+    if (!batch)
+        return PE_STRATEGY_RULE_ERR_BUDGET;
+
+    while (offset < source->row_count)
+    {
+        size_t count = 0u;
+        if (source->read_batch(source->user_data, offset, batch,
+                               source->batch_rows, &count) != 0 ||
+            count == 0u || count > source->batch_rows ||
+            count > source->row_count - offset)
+        {
+            status = PE_STRATEGY_RULE_ERR_READ;
+            break;
+        }
+        for (size_t r = 0u; r < count; ++r)
+        {
+            pe_hand_features_t features;
+            double predicted[PE_HF_MAX_ACTIONS] = {0.0};
+            double probability_sum = 0.0, predicted_sum = 0.0;
+            double row_tv = 0.0;
+            double row_best_ev = -INFINITY, row_rule_ev = 0.0;
+            double row_source_ev = 0.0;
+            int32_t action = -1;
+            size_t overlaps = 0u;
+            uint8_t conflict = 0u;
+            if (!batch[r].action_probabilities ||
+                !isfinite(batch[r].reach_weight) ||
+                batch[r].reach_weight < 0.0 ||
+                (batch[r].conditional_action_ev &&
+                 source->ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION) ||
+                pe_hand_features_compute(&board, batch[r].hand, &features) !=
+                    PE_SOLVER_OK ||
+                features.hole_count != source->hand_card_count)
+            {
+                status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                break;
+            }
+            for (uint32_t a = 0u; a < source->action_count; ++a)
+            {
+                double probability = batch[r].action_probabilities[a];
+                if (!isfinite(probability) || probability < 0.0 ||
+                    probability > 1.0 ||
+                    (batch[r].conditional_action_ev &&
+                     !isfinite(batch[r].conditional_action_ev[a])))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                probability_sum += probability;
+            }
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+            if (!isfinite(probability_sum) ||
+                fabs(probability_sum - 1.0) > 1e-8)
+            {
+                status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                break;
+            }
+            status = pe_strategy_rules_apply_v1(
+                rules, source->context, &features, predicted,
+                PE_HF_MAX_ACTIONS, &action, &overlaps, &conflict);
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+            for (uint32_t a = 0u; a < source->action_count; ++a)
+            {
+                if (!isfinite(predicted[a]) || predicted[a] < 0.0 ||
+                    predicted[a] > 1.0)
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                predicted_sum += predicted[a];
+                row_tv += fabs(batch[r].action_probabilities[a] -
+                               predicted[a]);
+            }
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+            if (!isfinite(predicted_sum) ||
+                (predicted_sum > 1e-12 && fabs(predicted_sum - 1.0) > 1e-8))
+            {
+                status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                break;
+            }
+            if (batch[r].conditional_action_ev && predicted_sum > 1e-12)
+            {
+                for (uint32_t a = 0u; a < source->action_count; ++a)
+                {
+                    double ev = batch[r].conditional_action_ev[a];
+                    if (ev > row_best_ev)
+                        row_best_ev = ev;
+                    row_rule_ev += predicted[a] * ev;
+                    row_source_ev += batch[r].action_probabilities[a] * ev;
+                }
+                if (!isfinite(row_best_ev) || !isfinite(row_rule_ev) ||
+                    !isfinite(row_source_ev))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                if (row_rule_ev > row_best_ev + 1e-10)
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                evaluation.conditional_ev_rule_rows++;
+                evaluation.conditional_ev_rule_reach_weight +=
+                    batch[r].reach_weight;
+                evaluation.conditional_ev_rule_loss_weighted +=
+                    batch[r].reach_weight * (row_best_ev - row_rule_ev);
+                evaluation.conditional_ev_source_delta_weighted +=
+                    batch[r].reach_weight * (row_rule_ev - row_source_ev);
+                if (!isfinite(evaluation.conditional_ev_rule_reach_weight) ||
+                    !isfinite(evaluation.conditional_ev_rule_loss_weighted) ||
+                    !isfinite(evaluation.conditional_ev_source_delta_weighted))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+            }
+
+            evaluation.rows_read++;
+            evaluation.total_reach_weight += batch[r].reach_weight;
+            if (batch[r].conditional_action_ev)
+            {
+                evaluation.rows_with_conditional_ev++;
+                evaluation.conditional_ev_reach_weight +=
+                    batch[r].reach_weight;
+            }
+            if (overlaps > 0u)
+            {
+                evaluation.rows_with_overlap++;
+                if (overlaps > UINT64_MAX - evaluation.overlap_matches)
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                evaluation.overlap_matches += overlaps;
+            }
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+            if (batch[r].reach_weight > 0.0)
+                evaluation.rows_positive_reach++;
+            if (conflict)
+                evaluation.rows_with_conflict++;
+            if (predicted_sum <= 1e-12)
+            {
+                evaluation.rows_abstained++;
+                evaluation.abstained_reach_weight += batch[r].reach_weight;
+            }
+            else
+            {
+                evaluation.rows_covered++;
+                if (batch[r].reach_weight > 0.0)
+                    evaluation.rows_positive_reach_covered++;
+                evaluation.covered_reach_weight += batch[r].reach_weight;
+                for (uint32_t a = 0u; a < source->action_count; ++a)
+                {
+                    evaluation.actions[a].covered_source_action_mass +=
+                        batch[r].reach_weight *
+                        batch[r].action_probabilities[a];
+                    evaluation.actions[a].predicted_action_mass +=
+                        batch[r].reach_weight * predicted[a];
+                    evaluation.actions[a].matched_action_mass +=
+                        batch[r].reach_weight *
+                        fmin(batch[r].action_probabilities[a], predicted[a]);
+                }
+                row_tv *= 0.5;
+                evaluation.covered_weighted_total_variation +=
+                    batch[r].reach_weight * row_tv;
+            }
+            for (uint32_t a = 0u; a < source->action_count; ++a)
+            {
+                evaluation.actions[a].source_action_mass +=
+                    batch[r].reach_weight * batch[r].action_probabilities[a];
+                if (predicted_sum <= 1e-12)
+                    evaluation.actions[a].uncovered_source_action_mass +=
+                        batch[r].reach_weight *
+                        batch[r].action_probabilities[a];
+                evaluation.source_action_mass_covered[a] =
+                    evaluation.actions[a].covered_source_action_mass;
+                if (!isfinite(evaluation.actions[a].source_action_mass) ||
+                    !isfinite(evaluation.actions[a].predicted_action_mass) ||
+                    !isfinite(evaluation.actions[a].matched_action_mass) ||
+                    !isfinite(
+                        evaluation.actions[a].covered_source_action_mass) ||
+                    !isfinite(
+                        evaluation.actions[a].uncovered_source_action_mass))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+            }
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+
+            if (!isfinite(evaluation.total_reach_weight) ||
+                !isfinite(evaluation.covered_reach_weight) ||
+                !isfinite(evaluation.abstained_reach_weight) ||
+                !isfinite(evaluation.conditional_ev_reach_weight) ||
+            !isfinite(evaluation.conditional_ev_rule_reach_weight) ||
+                !isfinite(evaluation.covered_weighted_total_variation))
+            {
+                status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                break;
+            }
+        }
+        if (status != PE_STRATEGY_RULE_OK)
+            break;
+        offset += count;
+    }
+    free(batch);
+
+    for (uint32_t a = 0u; a < source->action_count; ++a)
+    {
+        pe_strategy_rule_action_metrics_v1_t *metrics =
+            &evaluation.actions[a];
+        metrics->omitted_source_mass = metrics->source_action_mass -
+                                       metrics->matched_action_mass;
+        if (metrics->omitted_source_mass < 0.0 &&
+            metrics->omitted_source_mass > -1e-12)
+            metrics->omitted_source_mass = 0.0;
+        if (metrics->predicted_action_mass > 0.0)
+        {
+            metrics->precision = metrics->matched_action_mass /
+                                 metrics->predicted_action_mass;
+            metrics->precision_defined = 1u;
+        }
+        if (metrics->source_action_mass > 0.0)
+        {
+            metrics->recall = metrics->matched_action_mass /
+                              metrics->source_action_mass;
+            metrics->recall_defined = 1u;
+        }
+    }
+    if (evaluation.covered_reach_weight > 0.0)
+    {
+        evaluation.covered_weighted_total_variation /=
+            evaluation.covered_reach_weight;
+        evaluation.total_variation_defined = 1u;
+    }
+    evaluation.conditional_ev_rule_metrics_defined =
+        (uint8_t)(evaluation.conditional_ev_rule_reach_weight > 0.0);
+    evaluation.complete = (uint8_t)(status == PE_STRATEGY_RULE_OK &&
+                                    evaluation.rows_read == source->row_count);
+    *out_evaluation = evaluation;
+    return status;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_rules_summarize_fallback_v1(
+    const pe_strategy_rule_evaluation_v1_t *rule_evaluation,
+    pe_strategy_rule_fallback_v1_t fallback,
+    pe_strategy_rule_fallback_summary_v1_t *out_summary)
+{
+    pe_strategy_rule_fallback_summary_v1_t summary;
+    uint64_t expected_rows;
+    double expected_weight;
+    double tv_weighted_sum = 0.0;
+
+    if (!out_summary)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    memset(&summary, 0, sizeof(summary));
+    *out_summary = summary;
+    if (!rule_evaluation || !rule_evaluation->complete ||
+        rule_evaluation->version != PE_STRATEGY_RULES_VERSION_1 ||
+        (fallback != PE_STRATEGY_RULE_FALLBACK_ABSTAIN &&
+         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY) ||
+        rule_evaluation->rows_covered > UINT64_MAX -
+                                             rule_evaluation->rows_abstained ||
+        !isfinite(rule_evaluation->total_reach_weight) ||
+        !isfinite(rule_evaluation->covered_reach_weight) ||
+        !isfinite(rule_evaluation->abstained_reach_weight) ||
+        rule_evaluation->total_reach_weight < 0.0 ||
+        rule_evaluation->covered_reach_weight < 0.0 ||
+        rule_evaluation->abstained_reach_weight < 0.0 ||
+        (rule_evaluation->covered_reach_weight > 0.0 &&
+         !rule_evaluation->total_variation_defined) ||
+        !isfinite(rule_evaluation->covered_weighted_total_variation) ||
+        rule_evaluation->covered_weighted_total_variation < 0.0)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    expected_rows = rule_evaluation->rows_covered +
+                    rule_evaluation->rows_abstained;
+    expected_weight = rule_evaluation->covered_reach_weight +
+                      rule_evaluation->abstained_reach_weight;
+    if (expected_rows != rule_evaluation->rows_read ||
+        rule_evaluation->rows_read != rule_evaluation->rows_expected ||
+        !isfinite(expected_weight) ||
+        fabs(expected_weight - rule_evaluation->total_reach_weight) >
+            1e-9 * fmax(1.0, rule_evaluation->total_reach_weight))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    summary.version = PE_STRATEGY_RULES_VERSION_1;
+    summary.fallback = fallback;
+    summary.rows_fallback = fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY
+        ? rule_evaluation->rows_abstained : 0u;
+    summary.fallback_reach_weight = fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY
+        ? rule_evaluation->abstained_reach_weight : 0.0;
+    summary.rows_resolved = rule_evaluation->rows_covered +
+                            summary.rows_fallback;
+    summary.resolved_reach_weight = rule_evaluation->covered_reach_weight +
+                                    summary.fallback_reach_weight;
+    summary.complete = (uint8_t)(fallback ==
+            PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY ||
+        rule_evaluation->rows_abstained == 0u);
+
+    if (rule_evaluation->covered_reach_weight > 0.0)
+        tv_weighted_sum =
+            rule_evaluation->covered_weighted_total_variation *
+            rule_evaluation->covered_reach_weight;
+    if (!isfinite(tv_weighted_sum))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    if (summary.resolved_reach_weight > 0.0)
+    {
+        summary.resolved_weighted_total_variation =
+            tv_weighted_sum / summary.resolved_reach_weight;
+        summary.total_variation_defined = 1u;
+    }
+    *out_summary = summary;
+    return PE_STRATEGY_RULE_OK;
+}
