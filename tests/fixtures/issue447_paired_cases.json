@@ -40,7 +40,7 @@
       "intervention_case": "plo4_co_flop_with_lead_20bb",
       "intervention": {
         "node_id": "co_flop_after_limp_iso_call",
-        "action": {"type": "bet", "size_index": 0},
+        "action": {"type": "raise", "size_index": 0},
         "branch_root": "co_lead_response",
         "required_history": [
           {"node_id": "co_limp", "action": {"type": "call"}},

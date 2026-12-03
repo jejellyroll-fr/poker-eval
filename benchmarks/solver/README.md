@@ -114,7 +114,9 @@ intervention cases, the exact flop node, the added bet size, its new branch
 root, and the ordered preflop limp / BTN isolation / CO call path. The
 validator requires identical game settings and identical common tree nodes;
 the intervention may add only the declared action and its reachable subtree.
-It also records SHA-256 hashes of both source trees.
+It verifies the CO/BTN actor and street sequence, resolves each native
+`raise` action through that node's bet profile, and records SHA-256 hashes of
+both source trees.
 
 The checked-in synthetic contract can be checked with:
 

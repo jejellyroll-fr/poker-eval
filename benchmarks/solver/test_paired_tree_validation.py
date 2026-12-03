@@ -45,8 +45,53 @@ class PairedTreeValidationTests(unittest.TestCase):
             result = validate_manifest_pairs(manifest, root)[0]
             self.assertTrue(result["structural_match"])
             self.assertEqual(result["new_branch_nodes"], 4)
+            self.assertEqual(result["resolved_lead_size"]["value"], 0.5)
+            self.assertFalse(result["resolved_lead_size"]["pot_sizing"])
             self.assertEqual(len(result["baseline_tree_sha256"]), 64)
             self.assertEqual(len(result["intervention_tree_sha256"]), 64)
+
+    def test_rejects_wrong_preflop_actor_even_when_both_trees_match(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest, root = make_scenario(Path(temporary))
+            for filename in ("no-lead.tree.json", "with-lead.tree.json"):
+                path = root / filename
+                tree = json.loads(path.read_text(encoding="utf-8"))
+                node = next(node for node in tree["nodes"] if node["id"] == "btn_iso_node")
+                node["player"] = 0
+                path.write_text(json.dumps(tree), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "history step 2"):
+                validate_manifest_pairs(manifest, root)
+
+    def test_rejects_wrong_lead_actor_and_street_even_when_trees_match(self) -> None:
+        for field, value in (("player", 1), ("street", "TURN")):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
+                manifest, root = make_scenario(Path(temporary))
+                for filename in ("no-lead.tree.json", "with-lead.tree.json"):
+                    path = root / filename
+                    tree = json.loads(path.read_text(encoding="utf-8"))
+                    node = next(
+                        node for node in tree["nodes"]
+                        if node["id"] == "co_flop_after_limp_iso_call"
+                    )
+                    node[field] = value
+                    path.write_text(json.dumps(tree), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "CO player node on the flop"):
+                    validate_manifest_pairs(manifest, root)
+
+    def test_rejects_unresolvable_native_lead_size(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest, root = make_scenario(Path(temporary))
+            for filename in ("no-lead.tree.json", "with-lead.tree.json"):
+                path = root / filename
+                tree = json.loads(path.read_text(encoding="utf-8"))
+                profile = next(
+                    profile for profile in tree["betProfiles"]
+                    if profile["id"] == "lead_sizes"
+                )
+                profile["sizes"] = []
+                path.write_text(json.dumps(tree), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "outside its bet profile"):
+                validate_manifest_pairs(manifest, root)
 
     def test_rejects_changed_game_settings(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

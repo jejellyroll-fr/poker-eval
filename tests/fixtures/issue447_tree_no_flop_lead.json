@@ -2,7 +2,8 @@
   "version": 1,
   "root": "co_limp",
   "betProfiles": [
-    {"id": "lead_sizes", "sizes": [0.5], "pot_sizing": false}
+    {"id": "lead_sizes", "sizes": [0.5], "pot_sizing": false},
+    {"id": "preflop_sizes", "sizes": [2.5], "pot_sizing": false}
   ],
   "nodes": [
     {
@@ -10,6 +11,7 @@
       "type": "player",
       "street": "PREFLOP",
       "player": 0,
+      "bet_profile": "preflop_sizes",
       "actions": [
         {"type": "fold", "next": "root_fold"},
         {"type": "call", "next": "btn_iso_node"},
@@ -23,6 +25,7 @@
       "type": "player",
       "street": "PREFLOP",
       "player": 1,
+      "bet_profile": "preflop_sizes",
       "actions": [
         {"type": "call", "next": "btn_limp_call"},
         {"type": "raise", "size_index": 0, "next": "co_facing_iso"}
@@ -34,6 +37,7 @@
       "type": "player",
       "street": "PREFLOP",
       "player": 0,
+      "bet_profile": "preflop_sizes",
       "actions": [
         {"type": "fold", "next": "co_fold_iso"},
         {"type": "call", "next": "co_flop_after_limp_iso_call"},
@@ -47,6 +51,7 @@
       "type": "player",
       "street": "FLOP",
       "player": 0,
+      "bet_profile": "lead_sizes",
       "actions": [
         {"type": "check", "next": "btn_after_check"}
       ],
