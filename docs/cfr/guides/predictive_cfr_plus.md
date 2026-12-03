@@ -49,9 +49,17 @@ vector, next policy, clipped cumulative regrets and quadratic average against
 a hand-computed two-action game. `tests/test_predictive_kuhn_oracle.c` adds
 independent game-level Kuhn comparisons of regret, prediction, policy and
 average vectors for PCFR+ and both HS-PCFR+ schedules at horizons 1–4. Leduc
-and synthetic-infoset differential coverage, plus the remaining matched PLO4
-acceptance campaign, are still follow-up work. No broader performance or
-convergence claim is made here.
+coverage is provided by `tests/game_theory/test_leduc_openspiel.c`: a separate
+scalar tree walk compares every stored PCFR+ regret, prediction, policy and
+average vector through iteration four on the two-round Leduc tree. Its
+predictive adapter uses seat-specific infosets; it does not inherit the legacy
+fixture's cross-seat information-set abstraction. Synthetic-infoset scalar
+trajectories are checked by `tests/test_pcfr_plus.c`. Checkpoint/restart
+round-trips for PCFR+ and HS-PCFR+(15/30), including every persisted value
+array, are checked by `tests/test_pe_checkpoint_v2.c`. The matched PLO4
+campaigns and their declared sampled-game scope are summarized below and in
+`benchmarks/solver/README.md`. These checks do not establish a broader
+performance or convergence claim.
 
 The same API fixture checks both HS-PCFR+ schedules at horizon two. The
 assertions pin the shared predictive regret trajectory and each schedule's

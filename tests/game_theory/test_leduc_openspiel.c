@@ -19,6 +19,11 @@
  */
 
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <poker_eval/solver/pe_solver.h>
+#include <poker_eval/solver/pe_solver_config.h>
+#include <poker_eval/solver/pe_ports.h>
+#include <poker_eval/solver/pe_storage.h>
+#include <poker_eval/solver/pe_traversal.h>
 
 #include "analytical_oracles.h"
 
@@ -373,11 +378,467 @@ static int test_leduc_solve(void)
     return 0;
 }
 
+/* A second, independently written scalar walk checks the production
+ * architecture-v3 PCFR+ adapter on the same small Leduc tree. It deliberately
+ * keeps strategy, counterfactual reach, regret and averaging calculations out
+ * of the production solver; only the game callbacks above are shared. */
+#define PREDICTIVE_INFO_MAX 8192u
+#define PREDICTIVE_TOL 2e-8
+#define PREDICTIVE_CHECK(condition, ...)                              \
+    do                                                                \
+    {                                                                 \
+        if (!(condition))                                             \
+        {                                                             \
+            fprintf(stderr, "FAIL: %s (%s:%d): ", #condition,       \
+                    __FILE__, __LINE__);                              \
+            fprintf(stderr, __VA_ARGS__);                             \
+            fputc('\n', stderr);                                       \
+            return 1;                                                 \
+        }                                                             \
+    } while (0)
+
+typedef struct {
+    uint64_t key[PREDICTIVE_INFO_MAX];
+    uint8_t player[PREDICTIVE_INFO_MAX];
+    uint16_t actions[PREDICTIVE_INFO_MAX];
+    size_t count;
+    double regret[PREDICTIVE_INFO_MAX][2];
+    double prediction[PREDICTIVE_INFO_MAX][2];
+    double previous[PREDICTIVE_INFO_MAX][2];
+    double policy[PREDICTIVE_INFO_MAX][2];
+    double average[PREDICTIVE_INFO_MAX][2];
+} leduc_predictive_oracle_t;
+
+static const uint64_t leduc_vector_root = 0u;
+
+static uint64_t leduc_predictive_infoset_key(uint64_t state)
+{
+    int player = leduc_current_player(NULL, state, NULL);
+    uint64_t key = leduc_infoset_key((const void *)(uintptr_t)state);
+    /* The legacy fixture's abstraction intentionally omits player identity;
+       the public vector solver uses a seat-specific infoset for this oracle. */
+    return player == 1 ? key | (UINT64_C(1) << 59) : key;
+}
+
+static uint64_t leduc_vector_key(const void *state)
+{
+    return state == &leduc_vector_root ? 0u : (uint64_t)(uintptr_t)state;
+}
+
+static int leduc_vector_is_chance(const void *state, void *user)
+{
+    (void)user;
+    return leduc_is_chance(NULL, leduc_vector_key(state), NULL);
+}
+
+static uint16_t leduc_vector_chance_count(const void *state, void *user)
+{
+    int count;
+    (void)user;
+    count = leduc_chance_outcomes(NULL, leduc_vector_key(state), NULL);
+    return count > 0 ? (uint16_t)count : 0u;
+}
+
+static double leduc_vector_chance_weight(const void *state, uint16_t outcome,
+                                         void *user)
+{
+    uint16_t count = leduc_vector_chance_count(state, user);
+    (void)outcome;
+    return count > 0u ? 1.0 / (double)count : 0.0;
+}
+
+static const void *leduc_vector_apply_chance(const void *state, int outcome,
+                                              void *user)
+{
+    uint64_t next;
+    (void)user;
+    next = leduc_apply_chance(NULL, leduc_vector_key(state), outcome, NULL);
+    return next == 0u ? &leduc_vector_root : (const void *)(uintptr_t)next;
+}
+
+static int leduc_vector_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return leduc_is_terminal(NULL, leduc_vector_key(state), NULL);
+}
+
+static int leduc_vector_actor(const void *state, void *user)
+{
+    (void)user;
+    return leduc_current_player(NULL, leduc_vector_key(state), NULL);
+}
+
+static uint16_t leduc_vector_action_count(const void *state, void *user)
+{
+    int actions[2];
+    int count;
+    (void)user;
+    count = leduc_get_actions(NULL, leduc_vector_key(state), actions, 2, NULL);
+    return count > 0 ? (uint16_t)count : 0u;
+}
+
+static uint64_t leduc_vector_infoset_key(const void *state, void *user)
+{
+    (void)user;
+    return leduc_predictive_infoset_key(leduc_vector_key(state));
+}
+
+static const void *leduc_vector_apply_action(const void *state,
+                                              uint16_t action, void *user)
+{
+    uint64_t next;
+    (void)user;
+    next = leduc_apply_action(NULL, leduc_vector_key(state), (int)action, NULL);
+    return (const void *)(uintptr_t)next;
+}
+
+static int leduc_vector_terminal_values(const void *state,
+                                        const pe_reach_vec_t *reach,
+                                        pe_value_vec_t *out_values,
+                                        uint8_t players, void *user)
+{
+    size_t combo;
+    uint64_t key = leduc_vector_key(state);
+    (void)reach;
+    (void)user;
+    if (players != 2u || !out_values || out_values[0].n != out_values[1].n)
+        return -1;
+    for (combo = 0u; combo < out_values[0].n; ++combo)
+    {
+        double value = leduc_get_utility(NULL, key, 0, NULL);
+        out_values[0].v[combo] = value;
+        out_values[1].v[combo] = -value;
+    }
+    return 0;
+}
+
+static int leduc_oracle_index(const leduc_predictive_oracle_t *oracle,
+                              uint64_t key)
+{
+    size_t index;
+    for (index = 0u; index < oracle->count; ++index)
+        if (oracle->key[index] == key)
+            return (int)index;
+    return -1;
+}
+
+static int leduc_oracle_register(leduc_predictive_oracle_t *oracle,
+                                 uint64_t key, uint8_t player,
+                                 uint16_t actions)
+{
+    int index = leduc_oracle_index(oracle, key);
+    if (index >= 0)
+        return oracle->player[index] == player &&
+                       oracle->actions[index] == actions
+                   ? index : -1;
+    if (oracle->count >= PREDICTIVE_INFO_MAX || actions == 0u || actions > 2u)
+        return -1;
+    index = (int)oracle->count++;
+    oracle->key[index] = key;
+    oracle->player[index] = player;
+    oracle->actions[index] = actions;
+    oracle->policy[index][0] = 1.0 / (double)actions;
+    oracle->policy[index][1] = actions > 1u ? 1.0 / (double)actions : 0.0;
+    oracle->previous[index][0] = oracle->policy[index][0];
+    oracle->previous[index][1] = oracle->policy[index][1];
+    return index;
+}
+
+static int leduc_oracle_enumerate(leduc_predictive_oracle_t *oracle,
+                                  uint64_t state, unsigned depth)
+{
+    if (depth > 32u)
+        return -1;
+    if (leduc_is_chance(NULL, state, NULL))
+    {
+        int outcomes = leduc_chance_outcomes(NULL, state, NULL);
+        int outcome;
+        for (outcome = 0; outcome < outcomes; ++outcome)
+            if (leduc_oracle_enumerate(
+                    oracle, leduc_apply_chance(NULL, state, outcome, NULL),
+                    depth + 1u) != 0)
+                return -1;
+        return 0;
+    }
+    if (leduc_is_terminal(NULL, state, NULL))
+        return 0;
+    {
+        int actions[2];
+        int count = leduc_get_actions(NULL, state, actions, 2, NULL);
+        uint8_t player = (uint8_t)leduc_current_player(NULL, state, NULL);
+        uint64_t key = leduc_predictive_infoset_key(state);
+        int action;
+        if (count < 1 || leduc_oracle_register(oracle, key, player,
+                                               (uint16_t)count) < 0)
+            return -1;
+        for (action = 0; action < count; ++action)
+            if (leduc_oracle_enumerate(
+                    oracle, leduc_apply_action(NULL, state, actions[action],
+                                               NULL), depth + 1u) != 0)
+                return -1;
+    }
+    return 0;
+}
+
+static void leduc_oracle_policy(leduc_predictive_oracle_t *oracle)
+{
+    size_t info;
+    for (info = 0u; info < oracle->count; ++info)
+    {
+        double predicted_value = 0.0;
+        double mass = 0.0;
+        uint16_t action;
+        for (action = 0u; action < oracle->actions[info]; ++action)
+            predicted_value += oracle->prediction[info][action] *
+                               oracle->previous[info][action];
+        for (action = 0u; action < oracle->actions[info]; ++action)
+        {
+            double value = oracle->regret[info][action] + predicted_value -
+                           oracle->prediction[info][action];
+            oracle->policy[info][action] = value > 0.0 ? value : 0.0;
+            mass += oracle->policy[info][action];
+        }
+        for (action = 0u; action < oracle->actions[info]; ++action)
+            oracle->policy[info][action] = mass > 0.0
+                ? oracle->policy[info][action] / mass
+                : 1.0 / (double)oracle->actions[info];
+        if (oracle->actions[info] == 1u)
+            oracle->policy[info][1] = 0.0;
+    }
+}
+
+static double leduc_oracle_profile_value(const leduc_predictive_oracle_t *oracle,
+                                         uint64_t state, unsigned depth)
+{
+    if (depth > 32u)
+        return 0.0;
+    if (leduc_is_chance(NULL, state, NULL))
+    {
+        int count = leduc_chance_outcomes(NULL, state, NULL);
+        int outcome;
+        double value = 0.0;
+        for (outcome = 0; outcome < count; ++outcome)
+            value += leduc_oracle_profile_value(
+                         oracle, leduc_apply_chance(NULL, state, outcome, NULL),
+                         depth + 1u) / (double)count;
+        return value;
+    }
+    if (leduc_is_terminal(NULL, state, NULL))
+        return leduc_get_utility(NULL, state, 0, NULL);
+    {
+        int actions[2];
+        int count = leduc_get_actions(NULL, state, actions, 2, NULL);
+        int index = leduc_oracle_index(
+            oracle, leduc_predictive_infoset_key(state));
+        int action;
+        double value = 0.0;
+        if (index < 0)
+            return 0.0;
+        for (action = 0; action < count; ++action)
+            value += oracle->policy[index][action] *
+                leduc_oracle_profile_value(oracle,
+                    leduc_apply_action(NULL, state, actions[action], NULL),
+                    depth + 1u);
+        return value;
+    }
+}
+
+static void leduc_oracle_target_walk(
+    const leduc_predictive_oracle_t *oracle, uint64_t state, int target,
+    double chance, double reach0, double reach1, double action_value[2],
+    double *average_reach, unsigned depth)
+{
+    if (depth > 32u)
+        return;
+    if (leduc_is_chance(NULL, state, NULL))
+    {
+        int count = leduc_chance_outcomes(NULL, state, NULL);
+        int outcome;
+        for (outcome = 0; outcome < count; ++outcome)
+            leduc_oracle_target_walk(oracle,
+                leduc_apply_chance(NULL, state, outcome, NULL), target,
+                chance / (double)count, reach0, reach1, action_value,
+                average_reach, depth + 1u);
+        return;
+    }
+    if (leduc_is_terminal(NULL, state, NULL))
+        return;
+    {
+        int actions[2];
+        int count = leduc_get_actions(NULL, state, actions, 2, NULL);
+        int player = leduc_current_player(NULL, state, NULL);
+        int index = leduc_oracle_index(
+            oracle, leduc_predictive_infoset_key(state));
+        int action;
+        if (index < 0)
+            return;
+        if (index == target)
+        {
+            double opponent_reach = player == 0 ? reach1 : reach0;
+            *average_reach += chance * (player == 0 ? reach0 : reach1);
+            for (action = 0; action < count; ++action)
+                action_value[action] += chance * opponent_reach *
+                    leduc_oracle_profile_value(oracle,
+                        leduc_apply_action(NULL, state, actions[action], NULL),
+                        depth + 1u);
+            return;
+        }
+        for (action = 0; action < count; ++action)
+        {
+            double next0 = reach0, next1 = reach1;
+            double probability = oracle->policy[index][action];
+            if (player == 0) next0 *= probability;
+            else next1 *= probability;
+            leduc_oracle_target_walk(oracle,
+                leduc_apply_action(NULL, state, actions[action], NULL), target,
+                chance, next0, next1, action_value, average_reach, depth + 1u);
+        }
+    }
+}
+
+static int leduc_oracle_step(leduc_predictive_oracle_t *oracle, unsigned t)
+{
+    int player;
+    for (player = 0; player < 2; ++player)
+    {
+        double delta[PREDICTIVE_INFO_MAX][2] = {{0.0}};
+        double average_reach[PREDICTIVE_INFO_MAX] = {0.0};
+        size_t info;
+        leduc_oracle_policy(oracle);
+        for (info = 0u; info < oracle->count; ++info)
+        {
+            double action_value[2] = {0.0, 0.0};
+            double node_value = 0.0;
+            uint16_t action;
+            double sign;
+            if (oracle->player[info] != (uint8_t)player)
+                continue;
+            leduc_oracle_target_walk(oracle, 0u, (int)info, 1.0, 1.0, 1.0,
+                                     action_value, &average_reach[info], 0u);
+            sign = player == 0 ? 1.0 : -1.0;
+            for (action = 0u; action < oracle->actions[info]; ++action)
+                node_value += oracle->policy[info][action] *
+                              action_value[action] * sign;
+            for (action = 0u; action < oracle->actions[info]; ++action)
+                delta[info][action] = action_value[action] * sign - node_value;
+        }
+        for (info = 0u; info < oracle->count; ++info)
+        {
+            uint16_t action;
+            if (oracle->player[info] != (uint8_t)player)
+                continue;
+            for (action = 0u; action < oracle->actions[info]; ++action)
+            {
+                double updated = oracle->regret[info][action] +
+                                 delta[info][action];
+                oracle->regret[info][action] = updated > 0.0 ? updated : 0.0;
+                oracle->prediction[info][action] = -delta[info][action];
+                oracle->average[info][action] += (double)t * (double)t *
+                    average_reach[info] * oracle->policy[info][action];
+                oracle->previous[info][action] = oracle->policy[info][action];
+            }
+        }
+    }
+    return 0;
+}
+
+static int test_leduc_predictive_trajectory(void)
+{
+    leduc_predictive_oracle_t *oracle =
+        (leduc_predictive_oracle_t *)calloc(1u, sizeof(*oracle));
+    unsigned horizon;
+    CHECK(oracle != NULL, "predictive Leduc oracle allocation");
+    CHECK(leduc_oracle_enumerate(oracle, 0u, 0u) == 0 && oracle->count > 0u,
+          "predictive Leduc infoset enumeration");
+
+    for (horizon = 1u; horizon <= 4u; ++horizon)
+    {
+        pe_solver_config_t config = pe_solver_config_default();
+        pe_solver_deps_t deps = pe_solver_deps_default();
+        pe_vector_game_t game;
+        pe_solver_t *solver;
+        const pe_storage_t *storage;
+        size_t info;
+        CHECK(leduc_oracle_step(oracle, horizon) == 0,
+              "predictive Leduc scalar step");
+        memset(&game, 0, sizeof(game));
+        game.root = &leduc_vector_root;
+        game.player_count = 2u;
+        game.combo_count = 1u;
+        game.is_chance = leduc_vector_is_chance;
+        game.chance_outcome_count = leduc_vector_chance_count;
+        game.chance_outcome_weight = leduc_vector_chance_weight;
+        game.apply_chance = leduc_vector_apply_chance;
+        game.is_terminal = leduc_vector_is_terminal;
+        game.acting_player = leduc_vector_actor;
+        game.action_count = leduc_vector_action_count;
+        game.infoset_key = leduc_vector_infoset_key;
+        game.apply_action = leduc_vector_apply_action;
+        game.terminal_values = leduc_vector_terminal_values;
+        config.algorithm.preset = PE_PRESET_PCFR_PLUS;
+        config.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+        config.max_iterations = horizon;
+        config.problem.expected_infosets = oracle->count;
+        config.problem.expected_actions = 2u;
+        config.problem.expected_combos = 1u;
+        deps.vector_game = &game;
+        solver = pe_solver_create(&config, &deps);
+        CHECK(solver != NULL, "predictive Leduc solver creation");
+        if (!solver)
+            continue;
+        CHECK(pe_solver_run(solver) == PE_SOLVER_OK,
+              "predictive Leduc production solve");
+        storage = (const pe_storage_t *)pe_solver_get_storage_instance(solver);
+        CHECK(storage != NULL, "predictive Leduc storage access");
+        if (storage)
+        {
+            for (info = 0u; info < oracle->count; ++info)
+            {
+                pe_infoset_id_t id = pe_storage_find(storage, oracle->key[info]);
+                const double *regret = pe_storage_values_const(
+                    storage, id, PE_VALUES_REGRET);
+                const double *prediction = pe_storage_values_const(
+                    storage, id, PE_VALUES_PREDICTION);
+                const double *previous = pe_storage_values_const(
+                    storage, id, PE_VALUES_CURRENT);
+                const double *average = pe_storage_values_const(
+                    storage, id, PE_VALUES_AVERAGE);
+                uint16_t action;
+                PREDICTIVE_CHECK(id != PE_INFOSET_ID_INVALID && regret &&
+                                     prediction && previous && average,
+                                 "predictive Leduc infoset %zu missing a state array",
+                                 info);
+                if (!regret || !prediction || !previous || !average)
+                    continue;
+                for (action = 0u; action < oracle->actions[info]; ++action)
+                    PREDICTIVE_CHECK(fabs(regret[action] -
+                                          oracle->regret[info][action]) <
+                              PREDICTIVE_TOL &&
+                              fabs(prediction[action] -
+                                   oracle->prediction[info][action]) <
+                                  PREDICTIVE_TOL &&
+                              fabs(previous[action] -
+                                   oracle->previous[info][action]) <
+                                  PREDICTIVE_TOL &&
+                              fabs(average[action] -
+                                   oracle->average[info][action]) <
+                                  PREDICTIVE_TOL,
+                                     "PCFR+ Leduc trajectory mismatch at t=%u info=%zu action=%u",
+                                     horizon, info, action);
+            }
+        }
+        pe_solver_destroy(solver);
+    }
+    free(oracle);
+    return 0;
+}
+
 int main(void)
 {
     printf("Running Leduc Hold'em benchmark (ISSUE-09 #165)...\n");
     int failures = 0;
     failures += test_leduc_solve();
+    failures += test_leduc_predictive_trajectory();
     if (failures == 0) { printf("All Leduc tests PASSED\n"); return 0; }
     printf("%d Leduc test(s) FAILED\n", failures);
     return 1;
