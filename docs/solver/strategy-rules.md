@@ -27,6 +27,11 @@ configured threshold rejects them.
   action.
 - `dominant_probability_margin` is the gap between the largest and second
   largest weighted mean action probabilities.
+- Conditional action EV is aggregated only when the source declares that EV
+  kind and a row carries its full EV vector. Candidate EV weight/count and
+  source provenance remain separate from probability/reach coverage; missing
+  EV rows contribute no EV evidence. Raw counterfactual and best-response
+  values are never relabeled as conditional action EV.
 
 The weighted mean and per-combo dominant fraction remain separate. Mixed mode
 returns the measured distribution. Dominant mode requires support,

@@ -20,6 +20,18 @@ static int rule_nearly_equal(double left, double right)
     return fabs(left - right) <= 1e-12;
 }
 
+static int rule_valid_sha256(const char hash[PE_STRATEGY_CONTEXT_HASH_BYTES])
+{
+    if (strncmp(hash, "sha256:", 7u) != 0 || hash[71] != '\0')
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((hash[i] >= '0' && hash[i] <= '9') ||
+              (hash[i] >= 'a' && hash[i] <= 'f') ||
+              (hash[i] >= 'A' && hash[i] <= 'F')))
+            return 0;
+    return 1;
+}
+
 static int rule_candidate_less(uint32_t dimensions, uint64_t key,
                                const pe_strategy_rule_candidate_v1_t *candidate)
 {
@@ -109,6 +121,10 @@ static void rule_finalize_candidate(
             candidate->mean_action_probability[action] =
                 candidate->weighted_action_mass[action] /
                 candidate->support_weight;
+        if (candidate->conditional_ev_weight > 0.0)
+            candidate->mean_conditional_action_ev[action] =
+                candidate->mean_conditional_action_ev[action] /
+                candidate->conditional_ev_weight;
         candidate->dominant_combo_fraction[action] =
             candidate->support_combos > 0u
                 ? candidate->dominant_combo_fraction[action] /
@@ -173,6 +189,9 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
         source->action_count == 0u ||
         source->action_count > PE_HF_MAX_ACTIONS ||
         source->context->legal_action_count != source->action_count ||
+        source->ev_kind > PE_STRATEGY_EV_BEST_RESPONSE ||
+        (source->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
+         !rule_valid_sha256(source->ev_provenance_hash)) ||
         source->hand_card_count < PE_HF_MIN_HOLE ||
         source->hand_card_count > PE_HF_MAX_HOLE ||
         !rule_valid_options(options, source->feature_dimensions))
@@ -185,6 +204,9 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
     result.context = *source->context;
     result.action_count = source->action_count;
     result.feature_dimensions = source->feature_dimensions;
+    result.ev_kind = source->ev_kind;
+    for (size_t i = 0u; i < sizeof(result.ev_provenance_hash); ++i)
+        result.ev_provenance_hash[i] = source->ev_provenance_hash[i];
     result.rows_expected = source->row_count;
     result.candidate_capacity = candidate_capacity;
     result.candidates = candidate_storage;
@@ -218,6 +240,8 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
             int row_tie = 0;
             if (!batch[r].action_probabilities ||
                 !isfinite(batch[r].reach_weight) ||
+                (batch[r].conditional_action_ev &&
+                 source->ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION) ||
                 batch[r].reach_weight < 0.0 ||
                 pe_hand_features_compute(&board, batch[r].hand, &features) !=
                     PE_SOLVER_OK ||
@@ -244,6 +268,12 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
                 }
                 else if (rule_nearly_equal(probability, row_best))
                     row_tie = 1;
+                if (batch[r].conditional_action_ev &&
+                    !isfinite(batch[r].conditional_action_ev[a]))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
             }
             if (status != PE_STRATEGY_RULE_OK)
                 break;
@@ -254,6 +284,16 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
                 break;
             }
             result.rows_read++;
+            if (batch[r].conditional_action_ev)
+            {
+                result.rows_with_conditional_ev++;
+                result.conditional_ev_reach_weight += batch[r].reach_weight;
+                if (!isfinite(result.conditional_ev_reach_weight))
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+            }
             for (uint32_t a = 0u; a < source->action_count; ++a)
             {
                 action_mass[a] += batch[r].reach_weight *
@@ -317,6 +357,31 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_extract_v1(
                         batch[r].reach_weight *
                         batch[r].action_probabilities[a];
                     if (!isfinite(candidate->weighted_action_mass[a]))
+                    {
+                        status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                        break;
+                    }
+                }
+                if (status != PE_STRATEGY_RULE_OK)
+                    break;
+                if (batch[r].conditional_action_ev)
+                {
+                    candidate->conditional_ev_combos++;
+                    candidate->conditional_ev_weight +=
+                        batch[r].reach_weight;
+                    for (uint32_t a = 0u; a < source->action_count; ++a)
+                    {
+                        candidate->mean_conditional_action_ev[a] +=
+                            batch[r].reach_weight *
+                            batch[r].conditional_action_ev[a];
+                        if (!isfinite(
+                                candidate->mean_conditional_action_ev[a]))
+                        {
+                            status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                            break;
+                        }
+                    }
+                    if (!isfinite(candidate->conditional_ev_weight))
                     {
                         status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
                         break;

@@ -22,6 +22,8 @@ typedef struct pe_strategy_rule_row_v1_t {
     mask_t hand;
     double reach_weight;
     const double *action_probabilities;
+    /* Conditional action EV only; NULL means unavailable for this row. */
+    const double *conditional_action_ev;
 } pe_strategy_rule_row_v1_t;
 
 typedef int (*pe_strategy_rule_read_batch_v1_fn)(
@@ -34,6 +36,8 @@ typedef struct pe_strategy_rule_source_v1_t {
     uint32_t hand_card_count;
     uint32_t action_count;
     uint32_t feature_dimensions;
+    pe_strategy_ev_kind_v1_t ev_kind;
+    char ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     uint64_t row_count;
     size_t batch_rows;
     pe_strategy_rule_read_batch_v1_fn read_batch;
@@ -78,6 +82,9 @@ typedef struct pe_strategy_rule_candidate_v1_t {
     double support_weight;
     double weighted_action_mass[PE_HF_MAX_ACTIONS];
     double mean_action_probability[PE_HF_MAX_ACTIONS];
+    size_t conditional_ev_combos;
+    double conditional_ev_weight;
+    double mean_conditional_action_ev[PE_HF_MAX_ACTIONS];
     double dominant_combo_fraction[PE_HF_MAX_ACTIONS];
     int32_t dominant_action; /* -1 when no unique dominant action exists */
     double dominant_probability_margin;
@@ -90,6 +97,10 @@ typedef struct pe_strategy_rule_result_v1_t {
     pe_strategy_context_v1_t context;
     uint32_t action_count;
     uint32_t feature_dimensions;
+    pe_strategy_ev_kind_v1_t ev_kind;
+    char ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    uint64_t rows_with_conditional_ev;
+    double conditional_ev_reach_weight;
     uint64_t rows_expected;
     uint64_t rows_read;
     uint8_t complete;

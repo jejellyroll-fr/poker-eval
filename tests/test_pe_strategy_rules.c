@@ -8,6 +8,7 @@
 typedef struct fixture_t {
     pe_strategy_rule_row_v1_t rows[3];
     double probabilities[3][2];
+    double conditional_evs[2][2];
 } fixture_t;
 
 static void set_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES], unsigned id)
@@ -74,6 +75,12 @@ static void init_fixture(fixture_t *fixture)
     fixture->rows[0].reach_weight = 1.0;
     fixture->rows[1].reach_weight = 1.0;
     fixture->rows[2].reach_weight = 0.0;
+    fixture->rows[0].conditional_action_ev = fixture->conditional_evs[0];
+    fixture->rows[1].conditional_action_ev = fixture->conditional_evs[1];
+    fixture->conditional_evs[0][0] = 1.0;
+    fixture->conditional_evs[0][1] = 2.0;
+    fixture->conditional_evs[1][0] = 3.0;
+    fixture->conditional_evs[1][1] = 4.0;
     for (size_t i = 0u; i < 3u; ++i)
     {
         fixture->probabilities[i][0] = 0.8;
@@ -105,6 +112,8 @@ int main(void)
     source.action_count = 2u;
     source.feature_dimensions = PE_HF_DIM_PAIRS | PE_HF_DIM_SUITS |
                                PE_HF_DIM_CONNECTIVITY;
+    source.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    set_hash(source.ev_provenance_hash, 15u);
     source.row_count = 3u;
     source.batch_rows = 2u;
     source.read_batch = read_rows;
@@ -126,8 +135,15 @@ int main(void)
     assert(fabs(result.source_action_mass[0] - 1.6) < 1e-12);
     assert(fabs(result.source_action_mass[1] - 0.4) < 1e-12);
     assert(result.candidate_count > 0u);
+    assert(result.ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION);
+    assert(strcmp(result.ev_provenance_hash, source.ev_provenance_hash) == 0);
+    assert(result.rows_with_conditional_ev == 2u);
+    assert(fabs(result.conditional_ev_reach_weight - 2.0) < 1e-12);
     assert(candidates[0].support_combos == 3u);
     assert(candidates[0].positive_reach_combos == 2u);
+    assert(candidates[0].conditional_ev_combos == 2u);
+    assert(fabs(candidates[0].mean_conditional_action_ev[0] - 2.0) < 1e-12);
+    assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.0) < 1e-12);
     assert(candidates[0].dominant_action == 0);
 
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
@@ -142,6 +158,11 @@ int main(void)
 
     incompatible = context;
     incompatible.acting_seat++;
+    assert(pe_strategy_rules_apply_v1(&result, &incompatible, &features,
+                                      probabilities, 2u, &action, NULL,
+                                      NULL) == PE_STRATEGY_RULE_ERR_CONTEXT);
+    incompatible = context;
+    set_hash(incompatible.ordered_history_hash, 99u);
     assert(pe_strategy_rules_apply_v1(&result, &incompatible, &features,
                                       probabilities, 2u, &action, NULL,
                                       NULL) == PE_STRATEGY_RULE_ERR_CONTEXT);
