@@ -149,7 +149,8 @@ benchmark runner and the native conditional-EV sampler:
 ```sh
 python3 benchmarks/solver/issue447_campaign.py \
   --solver build/tools/pe-preflop-solve \
-  --output-dir build/issue447-campaign
+  --output-dir build/issue447-campaign \
+  --range0 AsAhKdQd --range1 KsKhJcTc
 ```
 
 It expands the three stack pairs across three distinct fixed seeds (18 runs),
@@ -157,16 +158,20 @@ uses one explicit PLO4 combo per player, and records the solver/backend,
 iteration, BR and action-EV sampling settings. The decision report includes
 per-row action probabilities and conditional EV estimates with standard
 errors, plus the conditional limp / isolation / fold frequencies and their
-product for this single-combo fixture. The action EVs force an action, then
+product for this single-combo fixture. The paired fixture adds a half-pot lead.
+The action EVs force an action, then
 roll out the solver's frozen average policy to terminal utility; they retain
 prior contributions (root fold is −0.5 BB here), so they are not node-
 incremental and fold is not normalized to zero. The joint probability is a
 fixture-level path probability, not a population-weighted estimate. Results
-are marked empirical
-and exploratory: this tree is a simplified continuation ending at the declared
-flop branches, and the run does not provide an independent oracle comparison,
-a common-game strategy lift or a deterministic Nash certificate. It cannot
-establish a general flop-lead hypothesis or vendor ranking.
+are marked empirical and exploratory: this tree is a simplified continuation
+ending at the declared flop branches, and the run does not provide an
+independent oracle comparison, a common-game strategy lift or a deterministic
+Nash certificate. It cannot establish a general flop-lead hypothesis or vendor
+ranking.
+The explicit range arguments support separate discovery runs; because range
+selection can follow observed reach, those runs must be labeled exploratory
+unless their range/holdout selection was frozen in advance.
 
 ## Reproducibility contract
 

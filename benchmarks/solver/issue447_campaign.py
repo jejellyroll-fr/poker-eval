@@ -49,12 +49,13 @@ def tree_hashes(pair: dict[str, Any], cases: list[dict[str, Any]]) -> dict[str, 
     return hashes
 
 
-def build_manifest(iterations: int, ev_samples: int, br_samples: int) -> dict[str, Any]:
+def build_manifest(iterations: int, ev_samples: int, br_samples: int,
+                   ranges: tuple[str, str]) -> dict[str, Any]:
     base = json.loads(FIXTURE.read_text(encoding="utf-8"))
     defaults = dict(base.get("defaults", {}))
     defaults.update({
         "players": 2,
-        "ranges": ["AsAhKdQd", "KsKhJcTc"],
+        "ranges": list(ranges),
         "iterations": iterations,
         "showdown_samples": 16,
         "br_samples": br_samples,
@@ -207,6 +208,10 @@ def main() -> int:
     parser.add_argument("--iterations", type=int, default=5000)
     parser.add_argument("--ev-samples", type=int, default=128)
     parser.add_argument("--br-samples", type=int, default=128)
+    parser.add_argument("--range0", default="AsAhKdQd",
+                        help="explicit CO PLO4 combo for this exploratory fixture")
+    parser.add_argument("--range1", default="KsKhJcTc",
+                        help="explicit BTN PLO4 combo for this exploratory fixture")
     args = parser.parse_args()
     if min(args.iterations, args.ev_samples, args.br_samples) <= 0:
         parser.error("iterations, EV samples and BR samples must be positive")
@@ -214,7 +219,9 @@ def main() -> int:
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "issue447-campaign-manifest.json"
-    manifest = build_manifest(args.iterations, args.ev_samples, args.br_samples)
+    ranges = (args.range0, args.range1)
+    manifest = build_manifest(args.iterations, args.ev_samples, args.br_samples,
+                              ranges)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     runner_command = [
         sys.executable, str(RUNNER),
@@ -292,6 +299,7 @@ def main() -> int:
         "scope": {
             "game": "heads-up PLO4 chip EV, zero rake, fixed tree",
             "ranges": manifest["defaults"]["ranges"],
+            "range_selection": "exploratory fixed-combo input; not a preregistered holdout",
             "stacks_bb": [20, 30, 40],
             "seeds": list(SEEDS),
             "algorithm": "external-mccfr",
@@ -333,7 +341,7 @@ def main() -> int:
         baseline_rates = row["baseline_frequencies"]
         intervention_rates = row["intervention_frequencies"]
         delta = row["intervention_minus_baseline"]["p_co_fold_given_limp_iso"]
-        show = lambda value: "n/a" if value is None else f"{value:.3f}"
+        show = lambda value: "n/a" if value is None else f"{value:.3g}"
         markdown.append(
             f"| {row['effective_stack_bb']} | {row['seed']} | "
             f"{show(baseline_rates['p_co_limp'])} → {show(intervention_rates['p_co_limp'])} | "

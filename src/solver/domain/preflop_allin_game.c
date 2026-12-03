@@ -254,8 +254,6 @@ static int tree_action_to_semantic_in_state(const mpf_tree_node_t *node,
     else if (out->kind == PE_ACTION_RAISE && betting->to_call <= PREFLOP_EPSILON)
     {
         out->kind = PE_ACTION_BET;
-        out->amount_kind = PE_AMOUNT_CHIPS;
-        out->amount = out->amount;
     }
     return 0;
 }
