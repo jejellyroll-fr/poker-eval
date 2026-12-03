@@ -1051,6 +1051,7 @@ int main(int argc, char **argv)
             events = grown;
             event_capacity = next;
         }
+        memset(&events[event_count], 0, sizeof(events[event_count]));
         events[event_count].key = key;
         events[event_count].infoset_index = index;
         events[event_count].action_count = actions;
