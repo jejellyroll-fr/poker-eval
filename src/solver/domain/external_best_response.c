@@ -143,6 +143,96 @@ static double br_action_value(br_context_t *ctx, const void *state, uint16_t act
     return value;
 }
 
+pe_external_action_ev_config_t pe_external_action_ev_config_default(void)
+{
+    pe_external_action_ev_config_t config;
+    config.samples_per_action = 256u;
+    config.max_depth = 256u;
+    config.seed = 1u;
+    return config;
+}
+
+int pe_external_evaluate_action_values(
+    const pe_external_game_t *game, const void *state, uint8_t player,
+    const pe_external_action_ev_config_t *config,
+    pe_external_action_ev_result_t *out)
+{
+    br_context_t ctx;
+    pe_online_stats_t action_stats[PE_EXTERNAL_MAX_ACTIONS];
+    pe_external_action_ev_config_t resolved;
+    int actor;
+    uint16_t actions;
+    uint64_t infoset_key = 0u;
+
+    if (!game || !state || !config || !out || !game->is_terminal ||
+        !game->acting_player || !game->action_count || !game->apply_action ||
+        !game->terminal_value || player >= game->player_count)
+        return PE_BR_ERR_INVALID;
+    resolved = *config;
+    if (resolved.samples_per_action < 2u ||
+        resolved.max_depth == 0u ||
+        resolved.max_depth > PE_EXTERNAL_ACTION_EV_MAX_DEPTH)
+        return PE_BR_ERR_INVALID;
+    if (game->is_terminal(state, game->user))
+        return PE_BR_ERR_INVALID;
+    actor = game->acting_player(state, game->user);
+    if (actor < 0 || actor != (int)player)
+        return PE_BR_ERR_INVALID;
+    actions = game->action_count(state, game->user);
+    if (actions == 0u || actions > PE_EXTERNAL_MAX_ACTIONS)
+        return PE_BR_ERR_INVALID;
+    if (resolved.samples_per_action >
+        PE_EXTERNAL_ACTION_EV_MAX_SAMPLES / actions)
+        return PE_BR_ERR_INVALID;
+    if (game->infoset_key)
+        infoset_key = game->infoset_key(state, game->user);
+
+    memset(out, 0, sizeof(*out));
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.game = game;
+    ctx.br_player = player;
+    ctx.max_depth = resolved.max_depth;
+    out->infoset_key = infoset_key;
+    out->action_count = actions;
+    for (uint16_t action = 0u; action < actions; ++action)
+        pe_online_stats_reset(&action_stats[action]);
+
+    const uint64_t decision_seed = pe_rng_derive(resolved.seed, infoset_key);
+    for (uint16_t action = 0u; action < actions; ++action)
+    {
+        const void *child = game->apply_action(state, action, game->user);
+        if (!child)
+            return PE_BR_ERR_TRAVERSAL;
+        for (uint32_t sample = 0u; sample < resolved.samples_per_action; ++sample)
+        {
+            /* Independent deterministic streams keep the per-action standard
+             * errors suitable for the scorer's quadrature combination. */
+            const uint64_t sample_key = ((uint64_t)action << 32) | sample;
+            pe_rng_seed(&ctx.rng, pe_rng_derive(decision_seed, sample_key));
+            double value = policy_rollout(&ctx, child, 0u);
+            if (!isfinite(value))
+            {
+                if (game->release_state)
+                    game->release_state(child, game->user);
+                return PE_BR_ERR_TRAVERSAL;
+            }
+            pe_online_stats_add(&action_stats[action], value);
+        }
+        if (game->release_state)
+            game->release_state(child, game->user);
+    }
+
+    out->terminal_evaluations = ctx.terminal_evaluations;
+    for (uint16_t action = 0u; action < actions; ++action)
+    {
+        out->actions[action].samples = action_stats[action].n;
+        out->actions[action].mean = action_stats[action].mean;
+        out->actions[action].standard_error =
+            pe_online_stats_std_error(&action_stats[action]);
+    }
+    return PE_BR_OK;
+}
+
 /* Issue #257: one draw of a BR action's value, for pe_br_resolve_decision. */
 typedef struct {
     br_context_t *ctx;

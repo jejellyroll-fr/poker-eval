@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
 
 static const char *mpf_export_street_label(mpf_street_t street)
 {
@@ -170,7 +171,10 @@ static int mpf_export_write_json(FILE *f,
                     }
                     fprintf(f, "]");
                 }
-                fprintf(f, ",\n        \"ev\": %.6f\n      }", combo->ev);
+                if (isfinite(combo->ev))
+                    fprintf(f, ",\n        \"ev\": %.6f\n      }", combo->ev);
+                else
+                    fputs(",\n        \"ev\": null\n      }", f);
             }
             fprintf(f, "\n      ]");
         }
@@ -190,7 +194,7 @@ static void mpf_export_write_csv_row(FILE *f,
                                      double bet_size,
                                      double ev)
 {
-    fprintf(f, "%s,%s,%s,%d,%d,%s,%s,%.6f,%s,%.6f,%.6f,%.6f\n",
+    fprintf(f, "%s,%s,%s,%d,%d,%s,%s,%.6f,%s,%.6f,%.6f,",
             node->node_id ? node->node_id : "",
             mpf_export_street_label(node->street),
             mpf_export_node_type_label(node->type),
@@ -201,8 +205,11 @@ static void mpf_export_write_csv_row(FILE *f,
             weight,
             action_label ? action_label : "",
             probability,
-            bet_size,
-            ev);
+            bet_size);
+    if (isfinite(ev))
+        fprintf(f, "%.6f\n", ev);
+    else
+        fputc('\n', f);
 }
 
 static int mpf_export_write_csv(FILE *f,
@@ -239,7 +246,7 @@ static int mpf_export_write_csv(FILE *f,
                                                  label,
                                                  prob,
                                                  bet,
-                                                 combo->ev);
+                                                 NAN);
                     }
                 }
                 else
@@ -251,7 +258,7 @@ static int mpf_export_write_csv(FILE *f,
                                              "",
                                              0.0,
                                              0.0,
-                                             combo->ev);
+                                             NAN);
                 }
             }
         }
@@ -269,7 +276,7 @@ static int mpf_export_write_csv(FILE *f,
                                          label,
                                          act->probability,
                                          bet,
-                                         node->ev_mean);
+                                         NAN);
             }
         }
         else
@@ -413,7 +420,10 @@ int mpf_collect_node_results(const mpf_tree_def_t *tree,
                 combo->hand = src_combo->hand ? src_combo->hand : "";
                 combo->weight = src_combo->weight;
                 combo->action_count = dst->action_count;
-                combo->ev = dst->ev_mean;
+                /* Node-level EV is an aggregate over traversals, not a
+                 * combo-conditional action value. Preserve unavailability
+                 * rather than repeating that aggregate for every hand. */
+                combo->ev = NAN;
                 for (int j = 0; j < dst->action_count && j < MPF_TREE_ACTION_MAX; ++j)
                     combo->action_probabilities[j] = dst->actions[j].probability;
             }
