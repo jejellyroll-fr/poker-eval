@@ -51,9 +51,41 @@ typedef struct rule_cli_options_t
     double sweep_baseline_fraction;
     double sweep_coverage_tolerance;
     double sweep_ev_loss_tolerance;
+    double sweep_weight_ev_loss;
+    double sweep_weight_uncovered;
+    double sweep_weight_frequency_tv;
+    double sweep_weight_complexity;
+    double sweep_min_coverage;
+    double sweep_max_total_variation;
+    double sweep_max_ev_loss;
+    size_t sweep_max_rules;
+    uint64_t sweep_max_rule_complexity;
+    int sweep_has_max_ev_loss;
     double sweep_fractions[RULES_TOOL_MAX_SWEEP_POINTS];
     size_t sweep_count;
 } rule_cli_options_t;
+
+typedef struct sweep_point_t
+{
+    double dominance_fraction;
+    double covered_reach_fraction;
+    double covered_weighted_total_variation;
+    double conditional_ev_loss;
+    double conditional_ev_source_delta;
+    double conditional_ev_coverage;
+    double objective;
+    size_t qualifying_rules;
+    uint64_t predicate_dimensions;
+    uint64_t training_rows_read;
+    uint64_t evaluation_rows_read;
+    uint8_t total_variation_defined;
+    uint8_t conditional_ev_defined;
+    uint8_t conditional_ev_source_delta_defined;
+    uint8_t feasible;
+    uint8_t pareto_optimal;
+    uint8_t comparison_defined;
+    pe_strategy_rule_comparison_v1_t comparison;
+} sweep_point_t;
 
 typedef pe_strategy_rule_evaluation_v1_t rule_application_summary_t;
 
@@ -72,6 +104,11 @@ static void usage(const char *program)
         "       [--sweep-baseline-dominance-fraction N]\n"
         "       [--sweep-coverage-tolerance N] [--sweep-ev-loss-tolerance N]\n"
         "       [--heldout-rows-csv FILE --heldout-split-id LABEL]\n"
+        "       [--sweep-weight-ev-loss N] [--sweep-weight-uncovered N]\n"
+        "       [--sweep-weight-frequency-tv N] [--sweep-weight-complexity N]\n"
+        "       [--sweep-min-coverage N] [--sweep-max-total-variation N]\n"
+        "       [--sweep-max-ev-loss N] [--sweep-max-rules N]\n"
+        "       [--sweep-max-rule-complexity N]\n"
         "       [--conditional-ev-provenance sha256:HEX]\n"
         "Context CSV: pe-strategy-context/v1 sidecar emitted by pe-solution-report.\n"
         "Rows CSV: pe-strategy-rule-rows/v1; row columns are\n"
@@ -833,6 +870,15 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
     options->sweep_baseline_fraction = 0.70;
     options->sweep_coverage_tolerance = 0.02;
     options->sweep_ev_loss_tolerance = 0.01;
+    options->sweep_weight_ev_loss = 0.0;
+    options->sweep_weight_uncovered = 1.0;
+    options->sweep_weight_frequency_tv = 1.0;
+    options->sweep_weight_complexity = 0.01;
+    options->sweep_min_coverage = 0.0;
+    options->sweep_max_total_variation = 1.0;
+    options->sweep_max_ev_loss = 0.0;
+    options->sweep_max_rules = SIZE_MAX;
+    options->sweep_max_rule_complexity = UINT64_MAX;
     for (int i = 1; i < argc; ++i)
     {
         const char *value = NULL;
@@ -913,6 +959,54 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
             if (parse_double(argv[++i], &options->sweep_ev_loss_tolerance) != 0 ||
                 options->sweep_ev_loss_tolerance < 0.0) return 0;
         }
+        else if (strcmp(argv[i], "--sweep-weight-ev-loss") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_weight_ev_loss) != 0 ||
+                options->sweep_weight_ev_loss < 0.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-weight-uncovered") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_weight_uncovered) != 0 ||
+                options->sweep_weight_uncovered < 0.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-weight-frequency-tv") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_weight_frequency_tv) != 0 ||
+                options->sweep_weight_frequency_tv < 0.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-weight-complexity") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_weight_complexity) != 0 ||
+                options->sweep_weight_complexity < 0.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-min-coverage") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_min_coverage) != 0 ||
+                options->sweep_min_coverage < 0.0 ||
+                options->sweep_min_coverage > 1.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-max-total-variation") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_max_total_variation) != 0 ||
+                options->sweep_max_total_variation < 0.0 ||
+                options->sweep_max_total_variation > 1.0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-max-ev-loss") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->sweep_max_ev_loss) != 0 ||
+                options->sweep_max_ev_loss < 0.0) return 0;
+            options->sweep_has_max_ev_loss = 1;
+        }
+        else if (strcmp(argv[i], "--sweep-max-rules") == 0 && i + 1 < argc)
+        {
+            if (parse_size(argv[++i], &options->sweep_max_rules) != 0) return 0;
+        }
+        else if (strcmp(argv[i], "--sweep-max-rule-complexity") == 0 && i + 1 < argc)
+        {
+            size_t value;
+            if (parse_size(argv[++i], &value) != 0) return 0;
+            options->sweep_max_rule_complexity = (uint64_t)value;
+        }
         else if (strcmp(argv[i], "--heldout-rows-csv") == 0 && i + 1 < argc)
             options->heldout_rows_path = argv[++i];
         else if (strcmp(argv[i], "--heldout-split-id") == 0 && i + 1 < argc)
@@ -932,7 +1026,11 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
           options->heldout_split_id[0] != '\0' && options->sweep_count > 0u)) &&
         (options->sweep_count == 0u ||
          (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
-          options->max_candidates <= 20000u));
+          options->max_candidates <= 20000u &&
+          (options->sweep_weight_ev_loss +
+           options->sweep_weight_uncovered +
+           options->sweep_weight_frequency_tv +
+           options->sweep_weight_complexity > 0.0)));
 }
 
 static int reset_rule_rows(rule_rows_t *rows)
@@ -957,42 +1055,81 @@ static size_t qualifying_rule_count(const pe_strategy_rule_result_v1_t *rules)
     return count;
 }
 
-static void write_sweep_point(
-    FILE *out, double fraction,
-    const pe_strategy_rule_result_v1_t *rules,
-    const pe_strategy_rule_evaluation_v1_t *evaluation,
-    const pe_strategy_rule_comparison_v1_t *comparison)
+static uint64_t qualifying_predicate_dimensions(
+    const pe_strategy_rule_result_v1_t *rules)
 {
-    fputs("{\"minimum_dominant_combo_fraction\":", out);
-    fprintf(out, "%.17g,\"complete\":%s,\"training_rows_read\":%llu,"
-                 "\"evaluation_rows_read\":%llu,"
-                 "\"qualifying_rules\":%zu,\"covered_reach_fraction\":",
-            fraction, evaluation && evaluation->complete ? "true" : "false",
-            (unsigned long long)rules->rows_read,
-            (unsigned long long)(evaluation ? evaluation->rows_read : 0u),
-            qualifying_rule_count(rules));
-    if (evaluation && evaluation->complete &&
-        evaluation->total_reach_weight > 0.0)
-        fprintf(out, "%.17g", evaluation->covered_reach_weight /
-                evaluation->total_reach_weight);
+    uint64_t dimensions = 0u;
+    for (size_t i = 0u; i < rules->candidate_count; ++i)
+    {
+        uint64_t count;
+        if (!rules->candidates[i].qualifies) continue;
+        count = rules->candidates[i].predicate_dimensions;
+        if (count > UINT64_MAX - dimensions) return UINT64_MAX;
+        dimensions += count;
+    }
+    return dimensions;
+}
+
+static int point_dominates(const sweep_point_t *left,
+                           const sweep_point_t *right, int use_ev)
+{
+    int strictly_better = 0;
+    double left_axes[4] = {1.0 - left->covered_reach_fraction,
+                           left->covered_weighted_total_variation,
+                           (double)left->qualifying_rules +
+                               (double)left->predicate_dimensions,
+                           left->conditional_ev_loss};
+    double right_axes[4] = {1.0 - right->covered_reach_fraction,
+                            right->covered_weighted_total_variation,
+                            (double)right->qualifying_rules +
+                                (double)right->predicate_dimensions,
+                            right->conditional_ev_loss};
+    size_t axes = use_ev ? 4u : 3u;
+    for (size_t axis = 0u; axis < axes; ++axis)
+    {
+        if (left_axes[axis] > right_axes[axis] + 1e-12) return 0;
+        if (left_axes[axis] + 1e-12 < right_axes[axis])
+            strictly_better = 1;
+    }
+    return strictly_better;
+}
+
+static void write_sweep_point(FILE *out, const sweep_point_t *point,
+                              int selected,
+                              const pe_strategy_rule_comparison_v1_t *comparison)
+{
+    fprintf(out,
+            "{\"minimum_dominant_combo_fraction\":%.17g,"
+            "\"complete\":true,\"feasible\":%s,\"pareto_optimal\":%s,"
+            "\"selected\":%s,\"training_rows_read\":%llu,"
+            "\"evaluation_rows_read\":%llu,\"qualifying_rules\":%zu,"
+            "\"predicate_dimensions\":%llu,\"covered_reach_fraction\":%.17g,"
+            "\"covered_weighted_total_variation\":",
+            point->dominance_fraction, point->feasible ? "true" : "false",
+            point->pareto_optimal ? "true" : "false",
+            selected ? "true" : "false",
+            (unsigned long long)point->training_rows_read,
+            (unsigned long long)point->evaluation_rows_read,
+            point->qualifying_rules,
+            (unsigned long long)point->predicate_dimensions,
+            point->covered_reach_fraction);
+    if (point->total_variation_defined)
+        fprintf(out, "%.17g", point->covered_weighted_total_variation);
     else fputs("null", out);
-    fputs(",\"covered_weighted_total_variation\":", out);
-    if (evaluation && evaluation->complete && evaluation->total_variation_defined)
-        fprintf(out, "%.17g", evaluation->covered_weighted_total_variation);
+    fputs(",\"conditional_ev_coverage\":", out);
+    if (point->conditional_ev_defined)
+        fprintf(out, "%.17g", point->conditional_ev_coverage);
     else fputs("null", out);
     fputs(",\"conditional_ev_rule_loss_per_reach\":", out);
-    if (evaluation && evaluation->complete &&
-        evaluation->conditional_ev_rule_metrics_defined &&
-        evaluation->conditional_ev_rule_reach_weight > 0.0)
-        fprintf(out, "%.17g", evaluation->conditional_ev_rule_loss_weighted /
-                evaluation->conditional_ev_rule_reach_weight);
+    if (point->conditional_ev_defined)
+        fprintf(out, "%.17g", point->conditional_ev_loss);
     else fputs("null", out);
     fputs(",\"conditional_ev_source_delta_per_reach\":", out);
-    if (evaluation && evaluation->complete &&
-        evaluation->conditional_ev_rule_metrics_defined &&
-        evaluation->conditional_ev_rule_reach_weight > 0.0)
-        fprintf(out, "%.17g", evaluation->conditional_ev_source_delta_weighted /
-                evaluation->conditional_ev_rule_reach_weight);
+    if (point->conditional_ev_source_delta_defined)
+        fprintf(out, "%.17g", point->conditional_ev_source_delta);
+    else fputs("null", out);
+    fputs(",\"objective_score\":", out);
+    if (isfinite(point->objective)) fprintf(out, "%.17g", point->objective);
     else fputs("null", out);
     fputs(",\"comparison_to_baseline\":", out);
     if (comparison)
@@ -1013,8 +1150,7 @@ static void write_sweep_point(
         fprintf(out, ",\"simpler_economic_advantage\":%d}",
                 comparison->simpler_economic_advantage);
     }
-    else
-        fputs("null", out);
+    else fputs("null", out);
     fputc('}', out);
 }
 
@@ -1087,8 +1223,22 @@ static int write_sweep_report(
     pe_strategy_rule_tradeoff_point_v1_t tradeoff_points[
         RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {{0}};
     uint8_t pareto_front[RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {0};
+    sweep_point_t points[RULES_TOOL_MAX_SWEEP_POINTS] = {{0}};
     uint32_t pareto_objectives = 0u;
+    size_t selected_index = SIZE_MAX;
+    size_t feasible_pareto_count = 0u;
+    int use_ev = cli->sweep_weight_ev_loss > 0.0 ||
+                 cli->sweep_has_max_ev_loss;
     int status;
+
+    if (use_ev && evaluation_source->ev_kind !=
+                      PE_STRATEGY_EV_CONDITIONAL_ACTION)
+    {
+        fprintf(stderr,
+                "Economic sweep objectives require conditional-action EVs; "
+                "disable EV scoring for a frequency-only sweep.\n");
+        return 2;
+    }
 
     options.minimum_dominant_combo_fraction = cli->sweep_baseline_fraction;
     status = run_rule_point(training_source, training_rows, evaluation_source,
@@ -1115,8 +1265,8 @@ static int write_sweep_report(
             baseline_eval.conditional_ev_rule_reach_weight;
         tradeoff_points[0].conditional_ev_loss_defined = 1u;
     }
-    fprintf(out, "{\"schema\":\"pe-strategy-rule-sweep/v1\","
-                 "\"status\":\"complete\",\"scope\":\"frozen_context_rows\","
+    fprintf(out, "{\"schema\":\"pe-strategy-rule-sweep/v2\","
+                 "\"status\":\"complete\",\"scope\":\"frozen_source_rows\","
                  "\"mode\":\"dominant_action\","
                  "\"baseline_dominance_fraction\":%.17g,"
                  "\"coverage_tolerance\":%.17g,\"ev_loss_tolerance\":%.17g,"
@@ -1135,8 +1285,27 @@ static int write_sweep_report(
             (unsigned long long)evaluation_source->row_count);
     write_json_string(out, evaluation_hash);
     fputs("}", out);
-    fprintf(out, ",\"baseline_rule_count\":%zu,\"points\":[",
-            qualifying_rule_count(&baseline_rules));
+    fprintf(out,
+            ",\"objective_scope\":\"%s\","
+            "\"objective_weights\":{\"ev_loss\":%.17g,"
+            "\"uncovered_reach\":%.17g,"
+            "\"frequency_total_variation\":%.17g,"
+            "\"rule_complexity\":%.17g},"
+            "\"constraints\":{\"minimum_coverage\":%.17g,"
+            "\"maximum_total_variation\":%.17g,\"maximum_ev_loss\":",
+            use_ev ? "economic_and_frequency" : "frequency_only",
+            cli->sweep_weight_ev_loss, cli->sweep_weight_uncovered,
+            cli->sweep_weight_frequency_tv, cli->sweep_weight_complexity,
+            cli->sweep_min_coverage, cli->sweep_max_total_variation);
+    if (cli->sweep_has_max_ev_loss)
+        fprintf(out, "%.17g", cli->sweep_max_ev_loss);
+    else fputs("null", out);
+    fprintf(out,
+            ",\"maximum_rules\":%zu,\"maximum_rule_complexity\":%llu},"
+            "\"baseline_rule_count\":%zu,\"sweep_point_count\":%zu",
+            cli->sweep_max_rules,
+            (unsigned long long)cli->sweep_max_rule_complexity,
+            qualifying_rule_count(&baseline_rules), cli->sweep_count);
     for (size_t i = 0u; i < cli->sweep_count; ++i)
     {
         pe_strategy_rule_status_v1_t comparison_status;
@@ -1187,12 +1356,130 @@ static int write_sweep_report(
         compare_input.ev_loss_tolerance = cli->sweep_ev_loss_tolerance;
         comparison_status = pe_strategy_rules_compare_v1(&compare_input,
                                                           &comparison);
-        if (i) fputc(',', out);
-        write_sweep_point(out, cli->sweep_fractions[i], &result, &evaluation,
-                          comparison_status == PE_STRATEGY_RULE_OK
-                              ? &comparison : NULL);
         if (comparison_status != PE_STRATEGY_RULE_OK)
             return 1;
+
+        sweep_point_t *point = &points[i];
+        point->dominance_fraction = cli->sweep_fractions[i];
+        point->training_rows_read = result.rows_read;
+        point->evaluation_rows_read = evaluation.rows_read;
+        point->qualifying_rules = qualifying_rule_count(&result);
+        point->predicate_dimensions = qualifying_predicate_dimensions(&result);
+        point->covered_reach_fraction = evaluation.total_reach_weight > 0.0
+            ? evaluation.covered_reach_weight / evaluation.total_reach_weight
+            : 0.0;
+        point->total_variation_defined = evaluation.total_variation_defined;
+        point->covered_weighted_total_variation =
+            evaluation.total_variation_defined
+                ? evaluation.covered_weighted_total_variation : 1.0;
+        point->conditional_ev_defined =
+            evaluation.conditional_ev_rule_metrics_defined &&
+            evaluation.conditional_ev_rule_reach_weight > 0.0;
+        if (point->conditional_ev_defined)
+        {
+            point->conditional_ev_loss =
+                evaluation.conditional_ev_rule_loss_weighted /
+                evaluation.conditional_ev_rule_reach_weight;
+            point->conditional_ev_coverage = evaluation.total_reach_weight > 0.0
+                ? evaluation.conditional_ev_reach_weight /
+                      evaluation.total_reach_weight
+                : 0.0;
+            point->conditional_ev_source_delta =
+                evaluation.conditional_ev_source_delta_weighted /
+                evaluation.conditional_ev_rule_reach_weight;
+            point->conditional_ev_source_delta_defined = 1u;
+        }
+        point->feasible = evaluation.total_reach_weight > 0.0 &&
+            point->total_variation_defined &&
+            point->covered_reach_fraction + 1e-12 >= cli->sweep_min_coverage &&
+            point->covered_weighted_total_variation <=
+                cli->sweep_max_total_variation + 1e-12 &&
+            point->qualifying_rules <= cli->sweep_max_rules &&
+            point->predicate_dimensions <= cli->sweep_max_rule_complexity;
+        if (cli->sweep_has_max_ev_loss)
+            point->feasible = (uint8_t)(point->feasible &&
+                point->conditional_ev_defined &&
+                point->conditional_ev_loss <= cli->sweep_max_ev_loss + 1e-12);
+        if (use_ev &&
+            (evaluation.rows_with_conditional_ev != evaluation.rows_read ||
+             evaluation.rows_abstained != 0u || !point->conditional_ev_defined))
+            point->feasible = 0u;
+        if (point->feasible)
+        {
+            double ev_term = use_ev ? cli->sweep_weight_ev_loss *
+                                      point->conditional_ev_loss : 0.0;
+            point->objective = ev_term + cli->sweep_weight_uncovered *
+                (1.0 - point->covered_reach_fraction) +
+                cli->sweep_weight_frequency_tv *
+                    point->covered_weighted_total_variation +
+                cli->sweep_weight_complexity *
+                    ((double)point->qualifying_rules +
+                     (double)point->predicate_dimensions);
+            if (!isfinite(point->objective))
+            {
+                point->feasible = 0u;
+                point->objective = NAN;
+            }
+            else if (selected_index == SIZE_MAX ||
+                point->objective < points[selected_index].objective - 1e-12 ||
+                (fabs(point->objective - points[selected_index].objective) <= 1e-12 &&
+                 point->dominance_fraction <
+                     points[selected_index].dominance_fraction))
+                selected_index = i;
+        }
+        else point->objective = NAN;
+        point->pareto_optimal = point->feasible;
+        point->comparison = comparison;
+        point->comparison_defined = 1u;
+
+        tradeoff_points[i + 1u].version = PE_STRATEGY_RULES_VERSION_1;
+        tradeoff_points[i + 1u].rule_count = point->qualifying_rules;
+        tradeoff_points[i + 1u].covered_reach_weight =
+            evaluation.covered_reach_weight;
+        tradeoff_points[i + 1u].total_reach_weight =
+            evaluation.total_reach_weight;
+        tradeoff_points[i + 1u].conditional_ev_reach_weight =
+            evaluation.conditional_ev_rule_reach_weight;
+        if (point->conditional_ev_defined)
+        {
+            tradeoff_points[i + 1u].conditional_ev_loss_per_reach =
+                point->conditional_ev_loss;
+            tradeoff_points[i + 1u].conditional_ev_loss_defined = 1u;
+        }
+    }
+    for (size_t i = 0u; i < cli->sweep_count; ++i)
+        if (points[i].feasible)
+            for (size_t j = 0u; j < cli->sweep_count; ++j)
+                if (i != j && points[j].feasible &&
+                    point_dominates(&points[j], &points[i], use_ev))
+                {
+                    points[i].pareto_optimal = 0u;
+                    break;
+                }
+    for (size_t i = 0u; i < cli->sweep_count; ++i)
+        if (points[i].pareto_optimal) ++feasible_pareto_count;
+    fputs(",\"best_point_index\":", out);
+    if (selected_index == SIZE_MAX) fputs("null", out);
+    else fprintf(out, "%zu", selected_index);
+    fprintf(out, ",\"feasible_pareto_point_count\":%zu,"
+                 "\"feasible_pareto_points\":[", feasible_pareto_count);
+    {
+        int first = 1;
+        for (size_t i = 0u; i < cli->sweep_count; ++i)
+            if (points[i].pareto_optimal)
+            {
+                if (!first) fputc(',', out);
+                fprintf(out, "%zu", i);
+                first = 0;
+            }
+    }
+    fputs("],\"points\":[", out);
+    for (size_t i = 0u; i < cli->sweep_count; ++i)
+    {
+        if (i) fputc(',', out);
+        write_sweep_point(out, &points[i], i == selected_index,
+                          points[i].comparison_defined
+                              ? &points[i].comparison : NULL);
     }
     if (pe_strategy_rules_pareto_front_v1(tradeoff_points,
             cli->sweep_count + 1u, pareto_front, &pareto_objectives) !=
