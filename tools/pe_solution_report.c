@@ -194,6 +194,19 @@ static void write_u32_json(FILE *out, uint32_t value)
         fputc(digits[--count], out);
 }
 
+static void write_u64_json(FILE *out, uint64_t value)
+{
+    char digits[20];
+    size_t count = 0u;
+    do
+    {
+        digits[count++] = (char)('0' + value % 10u);
+        value /= 10u;
+    } while (value != 0u);
+    while (count != 0u)
+        fputc(digits[--count], out);
+}
+
 static void write_hex64_json(FILE *out, uint64_t value)
 {
     static const char digits[] = "0123456789abcdef";
@@ -1050,12 +1063,12 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
             fputs(",\"raw_stored_byte_sum\":{\"unit\":\"byte_count\","
                   "\"min\":", out);
             if (g->monker_byte_quantized_rows > 0u)
-                fprintf(out, "%" PRIu64, g->monker_stored_byte_sum_min);
+                write_u64_json(out, g->monker_stored_byte_sum_min);
             else
                 fputs("null", out);
             fputs(",\"max\":", out);
             if (g->monker_byte_quantized_rows > 0u)
-                fprintf(out, "%" PRIu64, g->monker_stored_byte_sum_max);
+                write_u64_json(out, g->monker_stored_byte_sum_max);
             else
                 fputs("null", out);
             fputs(",\"mean\":", out);
