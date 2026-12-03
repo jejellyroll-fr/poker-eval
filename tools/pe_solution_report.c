@@ -1174,7 +1174,6 @@ static int export_native_analysis_rows(
         {
             char *save = NULL;
             char *token = strtok_r(canonical_spec, "|", &save);
-            const char *descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
             while (token && actions.count < PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
             {
                 snprintf(actions.descriptors[actions.count],
@@ -1183,12 +1182,6 @@ static int export_native_analysis_rows(
                 token = strtok_r(NULL, "|", &save);
             }
             if (token || actions.count != (uint32_t)action_count)
-                return 1;
-            for (size_t action = 0u; action < actions.count; ++action)
-                descriptors[action] = actions.descriptors[action];
-            if (pe_strategy_action_vocabulary_canonicalize(
-                    descriptors, actions.count, &actions) !=
-                PE_STRATEGY_ACTION_OK)
                 return 1;
         }
         else

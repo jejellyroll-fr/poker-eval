@@ -64,6 +64,34 @@ def run_report(
     return json.loads(output.read_text(encoding="utf-8"))
 
 
+def run_analysis_export(
+    tool: Path,
+    solution: Path,
+    metadata: Path,
+    contexts: Path,
+    context_id: str,
+    output: Path,
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            str(tool),
+            "--solution",
+            str(solution),
+            "--metadata",
+            str(metadata),
+            "--contexts",
+            str(contexts),
+            "--analysis-context",
+            context_id,
+            "--analysis-jsonl",
+            str(output),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
 def write_contexts(path: Path) -> tuple[str, str, str]:
     hashes = [f"sha256:{value:064x}" for value in range(1, 15)]
     columns = (
@@ -306,6 +334,70 @@ def main() -> int:
         assert group["decision_context"]["board_mask"] == "0x0000000000000007"
         assert group["decision_context"]["hashes"]["game_tree"] == tree_hash
         assert group["decision_context"]["hashes"]["frozen_policy"] == policy_hash
+
+        analysis_rows_path = root / "analysis-rows.jsonl"
+        export = run_analysis_export(
+            tool, solution, metadata, contexts, context_id, analysis_rows_path
+        )
+        assert export.returncode == 0, export.stderr
+        analysis_rows = [
+            json.loads(line)
+            for line in analysis_rows_path.read_text(encoding="utf-8").splitlines()
+        ]
+        assert len(analysis_rows) == 2
+        for ordinal, row in enumerate(analysis_rows):
+            assert row["schema"] == "pe-strategy-analysis-row/v1"
+            assert row["decision_context"]["decision_context_hash"] == context_id
+            assert row["source_sha256"] == computed_hash
+            assert row["hand_mapping"] == "abstraction_key"
+            assert row["hand_mapping_sha256"] == computed_hash
+            assert row["hand_id"] in {"0x0000000000000001", "0x0000000000000002"}
+            assert row["ordinal"] == ordinal
+            assert row["weight_kind"] == "unit_fallback_unverified"
+            assert row["weight_provenance_sha256"] == computed_hash
+            assert row["reach_weight"] == 1
+            assert row["conditional_action_ev_available"] is False
+            assert row["conditional_action_ev_status"] == "not_provided_by_source"
+            expected_action = "fold" if row["hand_id"].endswith("1") else "call"
+            expected_probabilities = {
+                "call": [
+                    {"action": "call", "probability": 1},
+                    {"action": "fold", "probability": 0},
+                ],
+                "fold": [
+                    {"action": "call", "probability": 0},
+                    {"action": "fold", "probability": 1},
+                ],
+            }
+            assert row["action_probabilities"] == expected_probabilities[expected_action]
+
+        mismatched_actions = root / "analysis-mismatched-actions.jsonl"
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,fold|bet:0.5pot,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        failed = run_analysis_export(
+            tool, solution, metadata, contexts, context_id, mismatched_actions
+        )
+        assert failed.returncode != 0, "one context cannot mix action vocabularies"
+        assert not mismatched_actions.exists(), "invalid export must not leave partial JSONL"
+
+        missing_strategy = root / "analysis-missing-strategy.pe_sol"
+        write_solution(missing_strategy, include_missing_strategy=True)
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        missing_rows_path = root / "analysis-missing-rows.jsonl"
+        failed = run_analysis_export(
+            tool, missing_strategy, metadata, contexts, context_id, missing_rows_path
+        )
+        assert failed.returncode != 0, "missing source strategy rows must fail export"
+        assert not missing_rows_path.exists(), "failed export must not leave partial JSONL"
 
         metadata.write_text(
             prefix
