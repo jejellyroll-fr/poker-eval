@@ -183,6 +183,13 @@ int main(void)
     assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.6) <
            1e-12);
 
+    source.row_count = 4u; /* Reader deliberately has only three source rows. */
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_ERR_READ);
+    assert(!evaluation.complete && evaluation.rows_read == 3u);
+    source.row_count = 3u;
+
     /* Reordering the stream keeps candidate identities and metrics stable. */
     permuted_fixture = fixture;
     permuted_fixture.order[0] = 2u;
