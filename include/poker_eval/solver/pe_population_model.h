@@ -56,6 +56,33 @@ pe_population_model_status_v1_t pe_population_calibrate_frequencies_v1(
     uint64_t opportunities, double prior_per_action,
     double confidence_level, pe_population_frequency_v1_t *out);
 
+/** Predictive score of a frozen action distribution on observed outcomes. */
+typedef struct pe_population_predictive_score_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint64_t opportunities;
+    uint64_t observed;
+    double observation_coverage;
+    double brier_score;
+    double log_loss;
+    /* No observed outcomes means both scores are unavailable, not zero. */
+    uint8_t score_available;
+    /* A zero-probability action observed in validation makes log loss infinite. */
+    uint8_t log_loss_available;
+} pe_population_predictive_score_v1_t;
+
+/**
+ * Score a normalized predicted action distribution against held-out counts.
+ * Brier and log loss are averaged over observed outcomes, not declared
+ * opportunities; missing outcomes affect coverage but are never imputed.
+ * A zero predicted probability with positive observed count leaves Brier
+ * available and marks log loss unavailable instead of returning infinity.
+ */
+pe_population_model_status_v1_t pe_population_score_frequencies_v1(
+    const double *predicted_probabilities, const uint64_t *observed_counts,
+    size_t action_count, uint64_t opportunities,
+    pe_population_predictive_score_v1_t *out);
+
 /** EVs against one fully specified member of a finite opponent-model set. */
 typedef struct pe_population_ev_scenario_v1_t {
     const char *context_hash;
