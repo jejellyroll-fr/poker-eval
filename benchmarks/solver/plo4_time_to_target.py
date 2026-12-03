@@ -1182,6 +1182,155 @@ def _group_runs(
     }
 
 
+def equal_time_quality(
+    runs: list[dict[str, Any]], spots: list[str], methods: list[str],
+    baseline: str,
+) -> dict[str, Any]:
+    """Compare exact exploitability at a matched wall-clock budget.
+
+    For each spot and seed, the budget is the shortest completed elapsed time
+    among the selected methods. Each method contributes its last exact-BR
+    checkpoint at or before that budget, so solving and certification time are
+    both charged and no quality value is interpolated between measurements.
+    """
+    eligible: dict[str, dict[str, dict[int, dict[str, Any]]]] = {}
+    for run in runs:
+        checkpoints = run.get("checkpoints") or []
+        if (run.get("target_mbb") is not None or not run.get("complete") or
+                run.get("br_mode") != "exact" or
+                run.get("guarantee") != "nash" or not checkpoints):
+            continue
+        spot = str(run["spot"])
+        method = str(run["method"])
+        seed = int(run["seed"])
+        by_seed = eligible.setdefault(spot, {}).setdefault(method, {})
+        if seed in by_seed:
+            raise ValueError(
+                f"duplicate fixed-horizon run for {spot}/{method} seed {seed}"
+            )
+        valid = [
+            checkpoint for checkpoint in checkpoints
+            if checkpoint.get("elapsed_seconds") is not None and
+            checkpoint.get("exploitability_mbb_per_game") is not None and
+            int(checkpoint.get("iteration", 0)) > 0
+        ]
+        valid.sort(key=lambda checkpoint: (
+            float(checkpoint["elapsed_seconds"]),
+            int(checkpoint["iteration"]),
+        ))
+        if valid:
+            by_seed[seed] = {"run": run, "checkpoints": valid}
+
+    report: dict[str, Any] = {
+        "baseline_method": baseline,
+        "quality": "exact exploitability in mbb/game at matched elapsed wall time",
+        "budget_rule": (
+            "For each spot and seed, use the minimum final reported elapsed "
+            "time across selected methods; choose each method's last exact-BR "
+            "checkpoint at or before that budget. This charges solve and BR "
+            "time and does not interpolate checkpoints."
+        ),
+        "confidence_level": 0.95,
+        "interval": "two-sided Student-t interval over same-seed differences",
+        "spots": {},
+    }
+    for spot in spots:
+        by_method = eligible.get(spot, {})
+        common_seeds = set.intersection(*[
+            set(by_method.get(method, {})) for method in methods
+        ]) if methods else set()
+        paired: dict[str, list[dict[str, Any]]] = {
+            method: [] for method in methods
+        }
+        budgets: list[float] = []
+        for seed in sorted(common_seeds):
+            matched_runs = [by_method[method][seed] for method in methods]
+            final_times = []
+            for item in matched_runs:
+                final_time = item["run"].get("timing", {}).get(
+                    "elapsed_seconds"
+                )
+                if final_time is None:
+                    final_time = item["run"].get("seconds")
+                if final_time is None:
+                    raise ValueError(
+                        f"missing elapsed time for {spot}/{seed}"
+                    )
+                final_times.append(float(final_time))
+            budget = min(final_times)
+            selected: dict[str, dict[str, Any]] = {}
+            for method in methods:
+                item = by_method[method][seed]
+                checkpoints = [
+                    checkpoint for checkpoint in item["checkpoints"]
+                    if float(checkpoint["elapsed_seconds"]) <= budget
+                ]
+                if not checkpoints:
+                    break
+                checkpoint = checkpoints[-1]
+                selected[method] = {
+                    "seed": seed,
+                    "common_time_budget_seconds": budget,
+                    "checkpoint_elapsed_seconds": float(
+                        checkpoint["elapsed_seconds"]
+                    ),
+                    "iteration": int(checkpoint["iteration"]),
+                    "exploitability_mbb_per_game": float(
+                        checkpoint["exploitability_mbb_per_game"]
+                    ),
+                }
+            if len(selected) != len(methods):
+                continue
+            budgets.append(budget)
+            for method in methods:
+                paired[method].append(selected[method])
+
+        baseline_by_seed = {
+            row["seed"]: row["exploitability_mbb_per_game"]
+            for row in paired.get(baseline, [])
+        }
+        method_report: dict[str, Any] = {}
+        for method, rows in paired.items():
+            differences = [
+                row["exploitability_mbb_per_game"] - baseline_by_seed[row["seed"]]
+                for row in rows if row["seed"] in baseline_by_seed
+            ]
+            count = len(differences)
+            mean = statistics.mean(differences) if differences else None
+            sd = statistics.stdev(differences) if count >= 2 else None
+            half_width = (
+                t95(count - 1) * sd / (count ** 0.5)
+                if sd is not None else None
+            )
+            values = [row["exploitability_mbb_per_game"] for row in rows]
+            method_report[method] = {
+                "matched_seed_count": len(rows),
+                "median_exploitability_mbb_per_game": _median(values),
+                "median_checkpoint_elapsed_seconds": _median(
+                    [row["checkpoint_elapsed_seconds"] for row in rows]
+                ),
+                "paired_difference_vs_baseline_mbb_per_game": {
+                    "seed_count": count,
+                    "mean": mean,
+                    "median": _median(differences),
+                    "ci95_lower": mean - half_width if half_width is not None else None,
+                    "ci95_upper": mean + half_width if half_width is not None else None,
+                    "per_seed": differences,
+                },
+                "per_seed": rows,
+            }
+        report["spots"][spot] = {
+            "status": (
+                "reported" if paired.get(baseline) else
+                "no_common_completed_checkpoints"
+            ),
+            "matched_seed_count": len(paired.get(baseline, [])),
+            "common_time_budget_seconds": _stats(budgets),
+            "methods": method_report,
+        }
+    return report
+
+
 def _cost_fields(runs: list[dict[str, Any]]) -> dict[str, Any]:
     """Memory and stopping evidence, shared by both summaries."""
     return {
@@ -1609,6 +1758,15 @@ def build_document(
             "spots": {},
         }
     )
+    equal_time = (
+        equal_time_quality(runs, spots, options.methods,
+                           options.baseline_method)
+        if fixed_horizon else {
+            "status": "not_applicable_time_to_target_runs_have_different_horizons",
+            "baseline_method": options.baseline_method,
+            "spots": {},
+        }
+    )
     turn_river_costs = turn_river_cost_comparison(runs, spots)
     inert = methods_are_inert(runs)
     seeds_inert = seeds_are_inert(runs)
@@ -1703,6 +1861,7 @@ def build_document(
             ),
         },
         "paired_seed_uncertainty": paired,
+        "equal_time_quality": equal_time,
         "turn_river_cost_comparison": turn_river_costs,
         "diagnostics": {
             "methods_are_inert": inert,
