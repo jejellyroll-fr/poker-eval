@@ -856,6 +856,9 @@ set_tests_properties(test_pe_hand_features PROPERTIES LABELS "solver;analysis;om
 add_poker_test(test_pe_strategy_analysis)
 set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysis;strategy;issue455;issue456")
 
+add_poker_test(test_pe_strategy_transferability)
+set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;analysis;preflop;issue459")
+
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457")
 
