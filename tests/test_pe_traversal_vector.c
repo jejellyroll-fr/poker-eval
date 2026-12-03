@@ -113,6 +113,24 @@ static int toy_terminal_values(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
+static int toy_terminal_values_unchecked(const void *state,
+                                        const pe_reach_vec_t *reach,
+                                        pe_value_vec_t *out_values,
+                                        uint8_t player_count, void *user)
+{
+    const toy_state_t *toy = (const toy_state_t *)state;
+    (void)reach;
+    (void)user;
+    if (player_count != 2u || toy->action < 0 || toy->action > 1)
+        return -1;
+    for (size_t combo = 0u; combo < out_values[0].n; ++combo)
+    {
+        out_values[0].v[combo] = toy->action == 0 ? 1.0 : -1.0;
+        out_values[1].v[combo] = -out_values[0].v[combo];
+    }
+    return 0;
+}
+
 typedef struct
 {
     unsigned calls;
@@ -240,10 +258,95 @@ static void test_toy_tree(void)
     storage_ops->destroy(storage);
 }
 
+static void test_locked_strategy(void)
+{
+    pe_vector_game_t game;
+    pe_traversal_ctx_t ctx;
+    pe_update_batch_t batch = {0};
+    const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    void *storage = NULL;
+    pe_infoset_id_t infoset;
+    double *locked;
+
+    memset(&game, 0, sizeof(game));
+    game.root = &TOY_ROOT;
+    game.player_count = 2u;
+    game.combo_count = 3u;
+    game.is_terminal = toy_is_terminal;
+    game.acting_player = toy_acting_player;
+    game.action_count = toy_action_count;
+    game.infoset_key = toy_infoset_key;
+    game.strategy = toy_strategy; /* A lock must take precedence over callbacks. */
+    game.apply_action = toy_apply_action;
+    game.terminal_values = toy_terminal_values_unchecked;
+    game.combo_compatible = toy_combo_compatible;
+
+    CHECK(pe_traversal_ctx_init(&ctx, &game) == 0, "locked context init failed");
+    if (!ctx.initialized)
+        return;
+    CHECK(storage_ops->create(&storage, 1u) == 0,
+          "locked storage init failed");
+    if (storage == NULL)
+    {
+        pe_traversal_ctx_destroy(&ctx);
+        return;
+    }
+    CHECK(pe_traversal_ctx_set_storage(&ctx, storage_ops, storage) == 0,
+          "locked storage injection failed");
+    infoset = storage_ops->resolve(storage, UINT64_C(42), 2u, 3u,
+                                   PE_STREET_UNKNOWN);
+    CHECK(infoset != PE_INFOSET_ID_INVALID,
+          "could not resolve locked infoset");
+    locked = storage_ops->values(storage, infoset, PE_VALUES_LOCKED, NULL);
+    CHECK(locked != NULL, "could not allocate locked policy");
+    if (!locked)
+        goto cleanup;
+    /* [action][combo], deliberately different from toy_strategy(). */
+    locked[0] = 0.8; locked[1] = 0.4; locked[2] = 0.6;
+    locked[3] = 0.2; locked[4] = 0.6; locked[5] = 0.4;
+    CHECK(storage_ops->set_flags(storage, infoset, PE_INFOSET_LOCKED, 0u) == 0,
+          "could not flag locked infoset");
+
+    CHECK(ops->begin_iteration(&ctx, 1u) == 0,
+          "locked iteration begin failed");
+    CHECK(ops->run_iteration(&ctx, &batch) == 0,
+          "valid locked policy was rejected");
+    CHECK(batch.soa.group_count == 1u && batch.soa.value_count == 6u,
+          "locked traversal did not emit one infoset group");
+    if (batch.soa.value_count == 6u)
+        for (size_t slot = 0u; slot < 6u; ++slot)
+        {
+            CHECK(fabs(batch.soa.average_deltas[slot] - locked[slot]) < 1e-12,
+                  "locked average slot %zu is %.17g, expected %.17g", slot,
+                  batch.soa.average_deltas[slot], locked[slot]);
+            CHECK(fabs(batch.soa.deltas[slot]) < 1e-12,
+                  "locked infoset emitted regret delta %.17g at slot %zu",
+                  batch.soa.deltas[slot], slot);
+        }
+    CHECK(ops->end_iteration(&ctx, 1u) == 0,
+          "locked iteration end failed");
+
+    /* Impossible per-combo totals must fail closed instead of being normalized. */
+    locked[0] = 0.9;
+    locked[3] = 0.2;
+    pe_update_batch_clear(&batch);
+    CHECK(ops->begin_iteration(&ctx, 2u) == 0,
+          "invalid-lock iteration begin failed");
+    CHECK(ops->run_iteration(&ctx, &batch) != 0,
+          "locked policy with a 1.1 probability sum was accepted");
+
+cleanup:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    storage_ops->destroy(storage);
+}
+
 int main(void)
 {
     test_batch_lifetime();
     test_toy_tree();
+    test_locked_strategy();
     if (failures != 0)
     {
         fprintf(stderr, "test_pe_traversal_vector: %d failure(s)\n", failures);

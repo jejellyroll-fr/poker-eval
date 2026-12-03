@@ -12,6 +12,14 @@ the product-facing `pe-preflop-solve` binary with explicit inputs, captures its
 native JSON report and enriches it with timing, memory, stop-cause and
 per-street coverage metrics.
 
+The separate #459 preflop transfer manifest is a structural input contract,
+not a solver benchmark result. Validate its synthetic Hold'em/PLO4 zero-, one-
+and two-limper cases with:
+
+```bash
+python3 benchmarks/solver/preflop_transfer_scenarios.py
+```
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
