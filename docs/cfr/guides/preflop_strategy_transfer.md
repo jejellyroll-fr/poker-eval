@@ -1,0 +1,45 @@
+# Preflop strategy transfer metrics (#459)
+
+`pe_strategy_transfer_assess_v1` is an additive solver-domain contract for
+measuring a frozen first-in (RFI) policy after an explicit action mapping into
+a target decision with zero, one, or two limpers. It is independent of file
+formats, solver backends and user interfaces.
+
+The assessor requires complete source and target context identities, the same
+game variant and acting seat, ordered legal action descriptors, both
+normalized policies, one explicit target action index per source action, and a
+validated mapping hash whenever the contexts differ. A source action with
+positive probability that has no target mapping makes the policy
+`NOT_TRANSFERABLE`; invalid or duplicate target indexes are rejected. The
+current contract accepts RFI as the source (`source_limper_count = 0`) and
+records target limper count separately.
+
+It reports raise and total continue frequency separately for the source,
+transferred and target-native distributions. If target conditional action EVs
+are supplied, it also reports transferred and native local values, signed
+native-minus-transfer EV, and transferred-policy regret to the best target
+action. Optional standard errors use a conservative absolute-weight sum, so
+the bounds do not assume independent action-value errors. Missing EVs leave
+frequency results available while economic metrics remain unavailable.
+
+This metric covers one decision context only. It does not evaluate later
+responses, multiway best response, NashConv, or equilibrium quality. Adapters
+must produce the declared limper count, action vocabulary, context identity,
+mapping proof, conditional EVs and their provenance from a matched frozen
+scenario. Context and mapping hashes are opaque provenance references; the
+assessor validates their format and compatibility declaration but cannot
+reconstruct the underlying tree or certify the producer's claims.
+
+The initial CI fixture holds the BTN actor and variant fixed while transferring
+from an RFI context into one- and two-limper contexts. It checks frequencies,
+local EV deltas, conservative uncertainty bounds, rejection of missing action
+translations, illegal action indexes, absent mapping proof and actor mismatch.
+It uses synthetic values only; no empirical population result is implied.
+
+## Remaining work
+
+The full #459 benchmark still needs matched NLHE and PLO4 scenario generation,
+blinds and folded-card conditioning, exact pot and legal-sizing references,
+blocker-conditioned weighted ranges, native target solves, paired external
+oracles, and reproducible sampled uncertainty campaigns. Those data adapters
+and reports are not part of this domain API.
