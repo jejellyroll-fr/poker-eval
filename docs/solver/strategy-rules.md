@@ -100,13 +100,16 @@ such an adapter: given one hand's features and the exact context, it returns
 the matching rule distribution or applies the explicitly selected source
 policy fallback. With abstention selected, an unmatched row returns
 `PE_STRATEGY_RULE_ERR_UNRESOLVED`. It validates normalized source and rule
-distributions and leaves all caller outputs untouched on failure. The helper
-does not enumerate a game or infer context/features from solver state; a
-`pe_vector_game_t` adapter must supply those for every reachable hand and
-propagate any unresolved or invalid row as a strategy callback failure. The
-independent exploitability API then refuses to publish a certificate for that
-incomplete profile. A tiny exact vector-game fixture covers rule resolution,
-source fallback and abstention end to end.
+distributions and leaves all caller outputs untouched on failure.
+
+The separate `pe_strategy_rules_vector_adapter_v1_t` bridge wraps a
+`pe_vector_game_t`, forwards its chance, payoff, blocker and prior ports, and
+replaces only its strategy callback. The game adapter supplies exact
+context/features and, when requested, the frozen source policy for every
+reachable combo. An unresolved or invalid row aborts the strategy callback,
+so the independent exploitability API refuses to publish a certificate for
+an incomplete profile. A tiny exact vector-game fixture covers full-game rule
+resolution, source fallback and abstention end to end.
 
 ## Pairwise matched tradeoff (#458)
 

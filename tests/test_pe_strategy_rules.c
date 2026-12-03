@@ -1,4 +1,5 @@
 #include <poker_eval/solver/pe_strategy_rules.h>
+#include <poker_eval/solver/pe_strategy_rules_vector_adapter.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_traversal.h>
 
@@ -215,6 +216,36 @@ static void make_context(pe_strategy_context_v1_t *context)
     set_hash(context->chance_provenance_hash, 14u);
 }
 
+static int toy_rule_row(const void *state, uint64_t infoset_key,
+                        pe_combo_id_t combo,
+                        pe_strategy_context_v1_t *out_context,
+                        pe_hand_features_t *out_features, void *user_data)
+{
+    const toy_game_t *game = (const toy_game_t *)user_data;
+    (void)state;
+    (void)infoset_key;
+    if (!game || combo != 0u || !out_context || !out_features)
+        return 1;
+    *out_context = game->context;
+    *out_features = game->features;
+    return 0;
+}
+
+static int toy_source_policy(const void *state, uint64_t infoset_key,
+                             pe_combo_id_t combo, uint32_t action_count,
+                             double *out_probabilities, void *user_data)
+{
+    const toy_game_t *game = (const toy_game_t *)user_data;
+    (void)state;
+    (void)infoset_key;
+    if (!game || combo != 0u || action_count != 2u || !out_probabilities ||
+        !game->complete_policy)
+        return 1;
+    out_probabilities[0] = game->source_policy[0];
+    out_probabilities[1] = game->source_policy[1];
+    return 0;
+}
+
 static void check_resolved_profile_with_exact_game_oracle(void)
 {
     toy_game_t state = {0};
@@ -222,6 +253,7 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     pe_strategy_rule_result_v1_t rules = {0};
     pe_hf_board_t board;
     pe_vector_game_t game = {0};
+    pe_strategy_rule_vector_adapter_v1_t adapter;
     pe_best_response_vector_config_t config =
         pe_best_response_vector_config_default();
     pe_exploitability_vector_result_t result = {0};
@@ -248,6 +280,7 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     rules.candidate_capacity = 1u;
     rules.candidates = &candidate;
     state.rules = &rules;
+    state.complete_policy = 1;
     state.source_policy[0] = 0.5;
     state.source_policy[1] = 0.5;
     state.fallback = PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY;
@@ -264,7 +297,12 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     game.apply_action = toy_apply_action;
     game.terminal_values = toy_terminal_values;
 
-    assert(pe_exploitability_vector(&game, &config, &result) == PE_SOLVER_OK);
+    assert(pe_strategy_rules_vector_adapter_init_v1(
+               &adapter, &game, &rules,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, toy_rule_row,
+               NULL, &state) == PE_STRATEGY_RULE_OK);
+    assert(pe_exploitability_vector(&adapter.game, &config, &result) ==
+           PE_SOLVER_OK);
     assert(fabs(result.policy_value[0] - 4.0) < 1e-12);
     assert(fabs(result.br_gap[0]) < 1e-12);
 
@@ -278,15 +316,23 @@ static void check_resolved_profile_with_exact_game_oracle(void)
     assert(applied == 7u && overlaps == 13u && conflict == 9u);
 
     state.fallback = PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY;
-    assert(pe_exploitability_vector(&game, &config, &result) == PE_SOLVER_OK);
+    assert(pe_strategy_rules_vector_adapter_init_v1(
+               &adapter, &game, &rules,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, toy_rule_row,
+               toy_source_policy, &state) == PE_STRATEGY_RULE_OK);
+    assert(pe_exploitability_vector(&adapter.game, &config, &result) ==
+           PE_SOLVER_OK);
     assert(fabs(result.policy_value[0] - 2.5) < 1e-12);
     assert(fabs(result.br_gap[0] - 1.5) < 1e-12);
 
     state.fallback = PE_STRATEGY_RULE_FALLBACK_ABSTAIN;
+    assert(pe_strategy_rules_vector_adapter_init_v1(
+               &adapter, &game, &rules, state.fallback, toy_rule_row, NULL,
+               &state) == PE_STRATEGY_RULE_OK);
     result.policy_value[0] = 123.0;
     result.br_gap[0] = 456.0;
     result.exploitability_raw = 789.0;
-    assert(pe_exploitability_vector(&game, &config, &result) ==
+    assert(pe_exploitability_vector(&adapter.game, &config, &result) ==
            PE_SOLVER_ERR_INVALID_STATE);
     assert(result.policy_value[0] == 123.0);
     assert(result.br_gap[0] == 456.0);
