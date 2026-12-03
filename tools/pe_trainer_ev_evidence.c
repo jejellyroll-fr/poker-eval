@@ -53,7 +53,8 @@ static int copy_text(char *destination, size_t capacity, const char *value)
     length = strnlen(value, capacity);
     if (length >= capacity)
         return -1;
-    memcpy(destination, value, length + 1u);
+    for (size_t i = 0u; i <= length; ++i)
+        destination[i] = value[i];
     return 0;
 }
 
