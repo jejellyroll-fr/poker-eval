@@ -143,6 +143,27 @@ launching solver runs. These are structural fixtures only; they are not
 measured PLO4 results or strategy-quality certificates. The solver campaign,
 concrete ranges and decision-level EV/BR comparisons remain outstanding.
 
+An opt-in bounded campaign now reuses these pairs, the existing solver
+benchmark runner and the native conditional-EV sampler:
+
+```sh
+python3 benchmarks/solver/issue447_campaign.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/issue447-campaign
+```
+
+It expands the three stack pairs across three distinct fixed seeds (18 runs),
+uses one explicit PLO4 combo per player, and records the solver/backend,
+iteration, BR and action-EV sampling settings. The decision report includes
+per-row action probabilities and conditional EV estimates with standard
+errors, plus the conditional limp / isolation / fold frequencies and their
+product for this single-combo fixture. That product is a fixture-level path
+probability, not a population-weighted estimate. Results are marked empirical
+and exploratory: this tree is a simplified continuation ending at the declared
+flop branches, and the run does not provide an independent oracle comparison,
+a common-game strategy lift or a deterministic Nash certificate. It cannot
+establish a general flop-lead hypothesis or vendor ranking.
+
 ## Reproducibility contract
 
 The default baseline is intentionally conservative:

@@ -71,6 +71,7 @@
       "type": "player",
       "street": "FLOP",
       "player": 1,
+      "bet_profile": "lead_sizes",
       "actions": [
         {"type": "fold", "next": "lead_fold"},
         {"type": "call", "next": "lead_call"},

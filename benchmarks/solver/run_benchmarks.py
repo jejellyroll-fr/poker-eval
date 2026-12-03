@@ -400,6 +400,9 @@ def build_command(
         return case.get(name, defaults.get(name, fallback))
 
     iterations = iteration_override or int(setting("iterations", 2000))
+    effective_stack = case.get("effective_stack_bb")
+    if effective_stack is None:
+        effective_stack = setting("stack_bb")
     command = [
         str(solver),
         "--game", str(case["game"]),
@@ -419,6 +422,10 @@ def build_command(
         "--report-rows", str(setting("report_rows", 0)),
         "--output", str(raw_report),
     ]
+    if effective_stack is not None:
+        command.extend(("--stack", str(effective_stack)))
+    ev_samples = setting("ev_samples", 8)
+    command.extend(("--ev-samples", str(ev_samples)))
     ranges = case.get("ranges", defaults.get("ranges", ["100%", "100%"]))
     for player, range_text in enumerate(ranges):
         command.extend((f"--range{player}", str(range_text)))
@@ -428,9 +435,24 @@ def build_command(
 
     street = case.get("street")
     if street and street != "preflop":
-        command.extend(("--street", street))
-        command.extend(("--board", str(case["board"])))
-        command.extend(("--pot", str(case["pot"])))
+        # A case's `street` labels the decision scope. Imported trees may
+        # start earlier (for example a preflop tree whose paired intervention
+        # is at a flop node). The solver's root street must match the imported
+        # tree, so only pass a CLI root street when the tree itself starts on
+        # that street. The tree carries its own board and pot snapshots.
+        tree_data = json.loads(tree.read_text(encoding="utf-8"))
+        tree_nodes_by_id = {
+            node.get("id"): node for node in tree_data.get("nodes", [])
+            if isinstance(node, dict)
+        }
+        root_node = tree_nodes_by_id.get(tree_data.get("root"), {})
+        root_street = str(root_node.get("street", "PREFLOP")).casefold()
+        if root_street != "preflop":
+            command.extend(("--street", root_street))
+            if "board" in case:
+                command.extend(("--board", str(case["board"])))
+            if "pot" in case:
+                command.extend(("--pot", str(case["pot"])))
     if case.get("to_act") is not None:
         command.extend(("--to-act", str(case["to_act"])))
     abstraction = case.get("board_abstraction")
@@ -1321,6 +1343,9 @@ def run_once(
         node_actions=node_actions,
     )
     benchmark["metrics"]["requested_br_samples"] = requested_br_samples
+    benchmark["metrics"]["requested_ev_samples"] = int(
+        case.get("ev_samples", defaults.get("ev_samples", 8))
+    )
     result = {
         "schema": SCHEMA,
         "case": case,
