@@ -3,6 +3,7 @@
 #include <poker_eval/solver/pe_hand_features.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_strategy_rules.h>
+#include "pe_sha256.h"
 
 #include <errno.h>
 #include <math.h>
@@ -39,6 +40,8 @@ typedef struct rule_cli_options_t
 {
     const char *context_path;
     const char *rows_path;
+    const char *heldout_rows_path;
+    const char *heldout_split_id;
     const char *json_path;
     const char *ev_provenance_hash;
     uint32_t hand_card_count;
@@ -68,6 +71,7 @@ static void usage(const char *program)
         "       [--sweep-dominance-fractions N,N,...]\n"
         "       [--sweep-baseline-dominance-fraction N]\n"
         "       [--sweep-coverage-tolerance N] [--sweep-ev-loss-tolerance N]\n"
+        "       [--heldout-rows-csv FILE --heldout-split-id LABEL]\n"
         "       [--conditional-ev-provenance sha256:HEX]\n"
         "Context CSV: pe-strategy-context/v1 sidecar emitted by pe-solution-report.\n"
         "Rows CSV: pe-strategy-rule-rows/v1; row columns are\n"
@@ -392,6 +396,36 @@ static int count_rows(FILE *file, uint64_t *out_count)
     rewind(file);
     *out_count = rows;
     return 0;
+}
+
+static rule_rows_t *open_rule_rows(const char *path, uint32_t action_count)
+{
+    rule_rows_t *rows;
+    char line[RULES_TOOL_MAX_LINE];
+    if (!path || action_count == 0u || action_count > PE_HF_MAX_ACTIONS)
+        return NULL;
+    rows = (rule_rows_t *)calloc(1u, sizeof(*rows));
+    if (!rows)
+        return NULL;
+    rows->file = fopen(path, "r");
+    rows->action_count = action_count;
+    if (!rows->file || count_rows(rows->file, &rows->row_count) != 0 ||
+        !fgets(line, sizeof(line), rows->file) ||
+        !fgets(line, sizeof(line), rows->file))
+    {
+        if (rows->file) fclose(rows->file);
+        free(rows);
+        return NULL;
+    }
+    rows->line_number = 2u;
+    return rows;
+}
+
+static void close_rule_rows(rule_rows_t *rows)
+{
+    if (!rows) return;
+    if (rows->file) fclose(rows->file);
+    free(rows);
 }
 
 static int read_rows_batch(void *user_data, uint64_t offset,
@@ -879,6 +913,10 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
             if (parse_double(argv[++i], &options->sweep_ev_loss_tolerance) != 0 ||
                 options->sweep_ev_loss_tolerance < 0.0) return 0;
         }
+        else if (strcmp(argv[i], "--heldout-rows-csv") == 0 && i + 1 < argc)
+            options->heldout_rows_path = argv[++i];
+        else if (strcmp(argv[i], "--heldout-split-id") == 0 && i + 1 < argc)
+            options->heldout_split_id = argv[++i];
         else if (strcmp(argv[i], "--conditional-ev-provenance") == 0 && i + 1 < argc)
             options->ev_provenance_hash = argv[++i];
         else
@@ -889,6 +927,9 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         options->max_candidates <= RULES_TOOL_MAX_CANDIDATES &&
         options->extraction.max_rules <= options->max_candidates &&
         options->extraction.max_rules > 0u &&
+        ((!options->heldout_rows_path && !options->heldout_split_id) ||
+         (options->heldout_rows_path && options->heldout_split_id &&
+          options->heldout_split_id[0] != '\0' && options->sweep_count > 0u)) &&
         (options->sweep_count == 0u ||
          (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
           options->max_candidates <= 20000u));
@@ -923,10 +964,12 @@ static void write_sweep_point(
     const pe_strategy_rule_comparison_v1_t *comparison)
 {
     fputs("{\"minimum_dominant_combo_fraction\":", out);
-    fprintf(out, "%.17g,\"complete\":%s,\"rows_read\":%llu,"
+    fprintf(out, "%.17g,\"complete\":%s,\"training_rows_read\":%llu,"
+                 "\"evaluation_rows_read\":%llu,"
                  "\"qualifying_rules\":%zu,\"covered_reach_fraction\":",
             fraction, evaluation && evaluation->complete ? "true" : "false",
             (unsigned long long)rules->rows_read,
+            (unsigned long long)(evaluation ? evaluation->rows_read : 0u),
             qualifying_rule_count(rules));
     if (evaluation && evaluation->complete &&
         evaluation->total_reach_weight > 0.0)
@@ -975,8 +1018,33 @@ static void write_sweep_point(
     fputc('}', out);
 }
 
-static int run_rule_point(const pe_strategy_rule_source_v1_t *source,
-                          rule_rows_t *rows,
+static void write_pareto_point(FILE *out,
+                               const pe_strategy_rule_tradeoff_point_v1_t *point,
+                               int is_baseline, size_t sweep_index,
+                               double dominance_fraction)
+{
+    if (is_baseline)
+        fputs("{\"kind\":\"baseline\"", out);
+    else
+        fprintf(out, "{\"kind\":\"sweep\",\"index\":%zu,"
+                     "\"dominance_fraction\":%.17g",
+                sweep_index, dominance_fraction);
+    fprintf(out, ",\"covered_reach_fraction\":%.17g,"
+                 "\"qualifying_rule_count\":%llu,"
+                 "\"conditional_ev_rule_loss_per_reach\":",
+            point->covered_reach_weight / point->total_reach_weight,
+            (unsigned long long)point->rule_count);
+    if (point->conditional_ev_loss_defined)
+        fprintf(out, "%.17g", point->conditional_ev_loss_per_reach);
+    else
+        fputs("null", out);
+    fputc('}', out);
+}
+
+static int run_rule_point(const pe_strategy_rule_source_v1_t *training_source,
+                          rule_rows_t *training_rows,
+                          const pe_strategy_rule_source_v1_t *evaluation_source,
+                          rule_rows_t *evaluation_rows,
                           pe_strategy_rule_options_v1_t *options,
                           pe_strategy_rule_candidate_v1_t *candidates,
                           size_t capacity,
@@ -984,15 +1052,16 @@ static int run_rule_point(const pe_strategy_rule_source_v1_t *source,
                           pe_strategy_rule_evaluation_v1_t *evaluation)
 {
     pe_strategy_rule_status_v1_t status;
-    if (reset_rule_rows(rows) != 0)
+    if (reset_rule_rows(training_rows) != 0)
         return PE_STRATEGY_RULE_ERR_READ;
-    status = pe_strategy_rules_extract_v1(source, options, candidates,
+    status = pe_strategy_rules_extract_v1(training_source, options, candidates,
                                            capacity, result);
     if (status != PE_STRATEGY_RULE_OK)
         return status;
-    if (reset_rule_rows(rows) != 0)
+    if (reset_rule_rows(evaluation_rows) != 0)
         return PE_STRATEGY_RULE_ERR_READ;
-    status = pe_strategy_rules_evaluate_source_v1(source, result, evaluation);
+    status = pe_strategy_rules_evaluate_source_v1(
+        evaluation_source, result, evaluation);
     if (status != PE_STRATEGY_RULE_OK || !evaluation->complete)
         return status == PE_STRATEGY_RULE_OK ? PE_STRATEGY_RULE_ERR_READ : status;
     return PE_STRATEGY_RULE_OK;
@@ -1000,7 +1069,11 @@ static int run_rule_point(const pe_strategy_rule_source_v1_t *source,
 
 static int write_sweep_report(
     FILE *out, const rule_cli_options_t *cli,
-    const pe_strategy_rule_source_v1_t *source, rule_rows_t *rows,
+    const pe_strategy_rule_source_v1_t *training_source,
+    rule_rows_t *training_rows,
+    const pe_strategy_rule_source_v1_t *evaluation_source,
+    rule_rows_t *evaluation_rows,
+    const char training_hash[72], const char evaluation_hash[72],
     pe_strategy_rule_candidate_v1_t *candidates,
     pe_strategy_rule_candidate_v1_t *baseline_candidates)
 {
@@ -1011,10 +1084,15 @@ static int write_sweep_report(
     pe_strategy_rule_evaluation_v1_t evaluation = {0};
     pe_strategy_rule_comparison_input_v1_t compare_input = {0};
     pe_strategy_rule_comparison_v1_t comparison;
+    pe_strategy_rule_tradeoff_point_v1_t tradeoff_points[
+        RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {{0}};
+    uint8_t pareto_front[RULES_TOOL_MAX_SWEEP_POINTS + 1u] = {0};
+    uint32_t pareto_objectives = 0u;
     int status;
 
     options.minimum_dominant_combo_fraction = cli->sweep_baseline_fraction;
-    status = run_rule_point(source, rows, &options, baseline_candidates,
+    status = run_rule_point(training_source, training_rows, evaluation_source,
+                            evaluation_rows, &options, baseline_candidates,
                             cli->max_candidates, &baseline_rules,
                             &baseline_eval);
     if (status != PE_STRATEGY_RULE_OK)
@@ -1023,21 +1101,49 @@ static int write_sweep_report(
         return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
     }
     baseline_rules.candidates = baseline_candidates;
+    tradeoff_points[0].version = PE_STRATEGY_RULES_VERSION_1;
+    tradeoff_points[0].rule_count = qualifying_rule_count(&baseline_rules);
+    tradeoff_points[0].covered_reach_weight = baseline_eval.covered_reach_weight;
+    tradeoff_points[0].total_reach_weight = baseline_eval.total_reach_weight;
+    tradeoff_points[0].conditional_ev_reach_weight =
+        baseline_eval.conditional_ev_rule_reach_weight;
+    if (baseline_eval.conditional_ev_rule_metrics_defined &&
+        baseline_eval.conditional_ev_rule_reach_weight > 0.0)
+    {
+        tradeoff_points[0].conditional_ev_loss_per_reach =
+            baseline_eval.conditional_ev_rule_loss_weighted /
+            baseline_eval.conditional_ev_rule_reach_weight;
+        tradeoff_points[0].conditional_ev_loss_defined = 1u;
+    }
     fprintf(out, "{\"schema\":\"pe-strategy-rule-sweep/v1\","
-                 "\"scope\":\"frozen_source_rows\",\"mode\":\"dominant_action\","
+                 "\"status\":\"complete\",\"scope\":\"frozen_context_rows\","
+                 "\"mode\":\"dominant_action\","
                  "\"baseline_dominance_fraction\":%.17g,"
                  "\"coverage_tolerance\":%.17g,\"ev_loss_tolerance\":%.17g,"
                  "\"decision_context_hash\":",
             cli->sweep_baseline_fraction,
             cli->sweep_coverage_tolerance, cli->sweep_ev_loss_tolerance);
-    write_json_string(out, source->context->decision_context_hash);
+    write_json_string(out, training_source->context->decision_context_hash);
+    fputs(",\"training_rows_sha256\":", out);
+    write_json_string(out, training_hash);
+    fputs(",\"evaluation_split\":{\"kind\":", out);
+    write_json_string(out, cli->heldout_rows_path ? "held_out" : "in_sample");
+    fputs(",\"id\":", out);
+    write_json_string(out, cli->heldout_rows_path
+        ? cli->heldout_split_id : "in_sample");
+    fprintf(out, ",\"rows\":%llu,\"rows_sha256\":",
+            (unsigned long long)evaluation_source->row_count);
+    write_json_string(out, evaluation_hash);
+    fputs("}", out);
     fprintf(out, ",\"baseline_rule_count\":%zu,\"points\":[",
             qualifying_rule_count(&baseline_rules));
     for (size_t i = 0u; i < cli->sweep_count; ++i)
     {
         pe_strategy_rule_status_v1_t comparison_status;
         options.minimum_dominant_combo_fraction = cli->sweep_fractions[i];
-        status = run_rule_point(source, rows, &options, candidates,
+        status = run_rule_point(training_source, training_rows,
+                                evaluation_source, evaluation_rows,
+                                &options, candidates,
                                 cli->max_candidates, &result, &evaluation);
         if (status != PE_STRATEGY_RULE_OK)
         {
@@ -1045,6 +1151,22 @@ static int write_sweep_report(
             return status == PE_STRATEGY_RULE_ERR_BUDGET ? 3 : 1;
         }
         result.candidates = candidates;
+        tradeoff_points[i + 1u].version = PE_STRATEGY_RULES_VERSION_1;
+        tradeoff_points[i + 1u].rule_count = qualifying_rule_count(&result);
+        tradeoff_points[i + 1u].covered_reach_weight =
+            evaluation.covered_reach_weight;
+        tradeoff_points[i + 1u].total_reach_weight =
+            evaluation.total_reach_weight;
+        tradeoff_points[i + 1u].conditional_ev_reach_weight =
+            evaluation.conditional_ev_rule_reach_weight;
+        if (evaluation.conditional_ev_rule_metrics_defined &&
+            evaluation.conditional_ev_rule_reach_weight > 0.0)
+        {
+            tradeoff_points[i + 1u].conditional_ev_loss_per_reach =
+                evaluation.conditional_ev_rule_loss_weighted /
+                evaluation.conditional_ev_rule_reach_weight;
+            tradeoff_points[i + 1u].conditional_ev_loss_defined = 1u;
+        }
         compare_input.version = PE_STRATEGY_RULES_VERSION_1;
         if (qualifying_rule_count(&baseline_rules) <=
             qualifying_rule_count(&result))
@@ -1072,7 +1194,40 @@ static int write_sweep_report(
         if (comparison_status != PE_STRATEGY_RULE_OK)
             return 1;
     }
-    fputs("]}\n", out);
+    if (pe_strategy_rules_pareto_front_v1(tradeoff_points,
+            cli->sweep_count + 1u, pareto_front, &pareto_objectives) !=
+        PE_STRATEGY_RULE_OK)
+        return 1;
+    fputs("],\"pareto_front\":{\"objectives\":[", out);
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COVERAGE)
+        write_json_string(out, "covered_reach_fraction");
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COMPLEXITY)
+    {
+        if (pareto_objectives & PE_STRATEGY_RULE_PARETO_COVERAGE) fputc(',', out);
+        write_json_string(out, "qualifying_rule_count");
+    }
+    if (pareto_objectives & PE_STRATEGY_RULE_PARETO_CONDITIONAL_EV)
+    {
+        if (pareto_objectives & (PE_STRATEGY_RULE_PARETO_COVERAGE |
+                                 PE_STRATEGY_RULE_PARETO_COMPLEXITY))
+            fputc(',', out);
+        write_json_string(out, "conditional_ev_rule_loss_per_reach");
+    }
+    fputs("],\"points\":[", out);
+    {
+        int first = 1;
+        for (size_t i = 0u; i <= cli->sweep_count; ++i)
+        {
+            if (!pareto_front[i]) continue;
+            if (!first) fputc(',', out);
+            first = 0;
+            write_pareto_point(out, &tradeoff_points[i], i == 0u,
+                i == 0u ? 0u : i - 1u,
+                i == 0u ? cli->sweep_baseline_fraction :
+                          cli->sweep_fractions[i - 1u]);
+        }
+    }
+    fputs("]}}\n", out);
     return ferror(out) ? 1 : 0;
 }
 
@@ -1081,8 +1236,13 @@ int main(int argc, char **argv)
     rule_cli_options_t cli;
     pe_strategy_context_v1_t context;
     char checked_ev_provenance[PE_STRATEGY_CONTEXT_HASH_BYTES] = {0};
+    char training_hash[72];
+    char evaluation_hash[72];
     rule_rows_t *rows;
+    rule_rows_t *heldout_rows = NULL;
     pe_strategy_rule_source_v1_t source;
+    pe_strategy_rule_source_v1_t evaluation_source;
+    rule_rows_t *evaluation_rows;
     pe_strategy_rule_candidate_v1_t *candidates;
     pe_strategy_rule_result_v1_t result;
     rule_application_summary_t application;
@@ -1108,29 +1268,11 @@ int main(int argc, char **argv)
         fprintf(stderr, "Context action count or candidate limits are unsupported.\n");
         return 2;
     }
-    rows = (rule_rows_t *)calloc(1u, sizeof(*rows));
+    rows = open_rule_rows(cli.rows_path, context.legal_action_count);
     if (!rows)
-        return 1;
-    rows->file = fopen(cli.rows_path, "r");
-    rows->action_count = context.legal_action_count;
-    if (!rows->file || count_rows(rows->file, &rows->row_count) != 0)
     {
         fprintf(stderr, "Unable to read the versioned strategy rows CSV.\n");
-        if (rows->file) fclose(rows->file);
-        free(rows);
         return 1;
-    }
-    /* Position the streaming reader after the version and column headers. */
-    {
-        char line[RULES_TOOL_MAX_LINE];
-        if (!fgets(line, sizeof(line), rows->file) ||
-            !fgets(line, sizeof(line), rows->file))
-        {
-            fclose(rows->file);
-            free(rows);
-            return 1;
-        }
-        rows->line_number = 2u;
     }
     if (cli.ev_provenance_hash)
     {
@@ -1180,10 +1322,7 @@ int main(int argc, char **argv)
     source.user_data = rows;
     if (cli.sweep_count > 0u)
     {
-        pe_strategy_rule_candidate_v1_t *baseline_candidates =
-            (pe_strategy_rule_candidate_v1_t *)calloc(
-                cli.max_candidates, sizeof(*baseline_candidates));
-        if (!baseline_candidates)
+        if (pe_sha256_file(cli.rows_path, training_hash) != 0)
         {
             free(candidates);
             if (output_owned) fclose(output);
@@ -1191,10 +1330,62 @@ int main(int argc, char **argv)
             free(rows);
             return 1;
         }
-        exit_code = write_sweep_report(output, &cli, &source, rows, candidates,
-                                       baseline_candidates);
+        evaluation_source = source;
+        evaluation_rows = rows;
+        if (cli.heldout_rows_path)
+        {
+            heldout_rows = open_rule_rows(cli.heldout_rows_path,
+                                          context.legal_action_count);
+            if (!heldout_rows ||
+                pe_sha256_file(cli.heldout_rows_path, evaluation_hash) != 0)
+            {
+                fprintf(stderr, "Unable to read or hash held-out strategy rows.\n");
+                free(candidates);
+                if (output_owned) fclose(output);
+                if (heldout_rows)
+                {
+                    fclose(heldout_rows->file);
+                    free(heldout_rows);
+                }
+                fclose(rows->file);
+                free(rows);
+                return 1;
+            }
+            evaluation_rows = heldout_rows;
+            evaluation_source.row_count = heldout_rows->row_count;
+            evaluation_source.user_data = heldout_rows;
+        }
+        else
+        {
+            for (size_t i = 0u; i < sizeof(evaluation_hash); ++i)
+                evaluation_hash[i] = training_hash[i];
+        }
+        pe_strategy_rule_candidate_v1_t *baseline_candidates =
+            (pe_strategy_rule_candidate_v1_t *)calloc(
+                cli.max_candidates, sizeof(*baseline_candidates));
+        if (!baseline_candidates)
+        {
+            free(candidates);
+            if (output_owned) fclose(output);
+            if (heldout_rows)
+            {
+                fclose(heldout_rows->file);
+                free(heldout_rows);
+            }
+            fclose(rows->file);
+            free(rows);
+            return 1;
+        }
+        exit_code = write_sweep_report(
+            output, &cli, &source, rows, &evaluation_source, evaluation_rows,
+            training_hash, evaluation_hash, candidates, baseline_candidates);
         free(baseline_candidates);
         free(candidates);
+        if (heldout_rows)
+        {
+            fclose(heldout_rows->file);
+            free(heldout_rows);
+        }
         fclose(rows->file);
         free(rows);
         if (output_owned && fclose(output) != 0)
