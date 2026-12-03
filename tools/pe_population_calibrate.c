@@ -1,0 +1,308 @@
+#include <poker_eval/solver/pe_population_model.h>
+
+#include <errno.h>
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define INPUT_LINE_BYTES 65536u
+#define MAX_CONTEXTS 100000u
+#define HASH_BYTES PE_POPULATION_MODEL_HASH_BYTES
+#define ACTION_ID_BYTES 97u
+
+typedef struct {
+    char dataset_id[257];
+    double prior;
+    double confidence;
+} input_metadata_t;
+
+typedef struct {
+    char context_hash[HASH_BYTES];
+    char variant[16];
+    uint64_t opportunities;
+    size_t action_count;
+    char actions[PE_POPULATION_MODEL_MAX_ACTIONS][ACTION_ID_BYTES];
+    uint64_t counts[PE_POPULATION_MODEL_MAX_ACTIONS];
+} input_row_t;
+
+static int split_fields(char *line, char **fields, size_t capacity,
+                        size_t *out_count)
+{
+    size_t count = 1u;
+    fields[0] = line;
+    for (char *p = line; *p; ++p)
+    {
+        if (*p != '\t') continue;
+        *p = '\0';
+        if (count >= capacity) return -1;
+        fields[count++] = p + 1;
+    }
+    *out_count = count;
+    return 0;
+}
+
+static int parse_u64(const char *text, uint64_t *out)
+{
+    char *end = NULL;
+    unsigned long long value;
+    if (!text || !*text || *text == '-' || !out) return -1;
+    errno = 0;
+    value = strtoull(text, &end, 10);
+    if (errno || end == text || *end != '\0') return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static int parse_double(const char *text, double *out)
+{
+    char *end = NULL;
+    double value;
+    if (!text || !*text || !out) return -1;
+    errno = 0;
+    value = strtod(text, &end);
+    if (errno || end == text || *end != '\0' || !isfinite(value)) return -1;
+    *out = value;
+    return 0;
+}
+
+static int valid_hash(const char *text)
+{
+    if (!text || strlen(text) != 71u || memcmp(text, "sha256:", 7u) != 0)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((text[i] >= '0' && text[i] <= '9') ||
+              (text[i] >= 'a' && text[i] <= 'f')))
+            return 0;
+    return 1;
+}
+
+static int copy_field(char *out, size_t capacity, const char *value)
+{
+    size_t length;
+    if (!out || !value || capacity == 0u) return -1;
+    length = strlen(value);
+    if (length == 0u || length >= capacity) return -1;
+    memcpy(out, value, length + 1u);
+    return 0;
+}
+
+static int parse_list(char *text, size_t expected, int parse_counts,
+                      input_row_t *row)
+{
+    size_t index = 0u;
+    char *cursor = text;
+    while (1)
+    {
+        char *separator = strchr(cursor, '|');
+        if (separator) *separator = '\0';
+        if (index >= expected || !*cursor) return -1;
+        if (parse_counts)
+        {
+            if (parse_u64(cursor, &row->counts[index]) != 0) return -1;
+        }
+        else
+        {
+            if (copy_field(row->actions[index], ACTION_ID_BYTES, cursor) != 0)
+                return -1;
+            for (size_t prior = 0u; prior < index; ++prior)
+                if (strcmp(row->actions[prior], row->actions[index]) == 0)
+                    return -1;
+        }
+        ++index;
+        if (!separator) break;
+        cursor = separator + 1;
+    }
+    return index == expected ? 0 : -1;
+}
+
+static int parse_row(char *line, input_metadata_t *metadata, input_row_t *row)
+{
+    char *fields[7];
+    size_t count = 0u;
+    uint64_t action_count;
+    if (split_fields(line, fields, 7u, &count) != 0 || count != 7u ||
+        strcmp(fields[0], "row") != 0 || !valid_hash(fields[1]) ||
+        (strcmp(fields[2], "holdem") != 0 && strcmp(fields[2], "plo4") != 0 &&
+         strcmp(fields[2], "plo5") != 0 && strcmp(fields[2], "plo6") != 0) ||
+        parse_u64(fields[3], &row->opportunities) != 0 ||
+        parse_u64(fields[4], &action_count) != 0 || action_count == 0u ||
+        action_count > PE_POPULATION_MODEL_MAX_ACTIONS)
+        return -1;
+    if (copy_field(row->context_hash, sizeof(row->context_hash), fields[1]) != 0 ||
+        copy_field(row->variant, sizeof(row->variant), fields[2]) != 0)
+        return -1;
+    row->action_count = (size_t)action_count;
+    if (parse_list(fields[5], row->action_count, 0, row) != 0 ||
+        parse_list(fields[6], row->action_count, 1, row) != 0)
+        return -1;
+    pe_population_frequency_v1_t result;
+    return pe_population_calibrate_frequencies_v1(
+        row->counts, row->action_count, row->opportunities, metadata->prior,
+        metadata->confidence, &result) == PE_POPULATION_MODEL_OK ? 0 : -1;
+}
+
+static int read_line(FILE *file, char *line, size_t capacity)
+{
+    size_t length;
+    char *newline;
+    if (!fgets(line, (int)capacity, file)) return feof(file) ? 0 : -1;
+    length = strlen(line);
+    newline = (char *)memchr(line, '\n', length);
+    if (!newline && length == capacity - 1u && !feof(file)) return -1;
+    if (newline) *newline = '\0';
+    length = strlen(line);
+    if (length > 0u && line[length - 1u] == '\r') line[length - 1u] = '\0';
+    return 1;
+}
+
+static int read_metadata(FILE *file, char *line, input_metadata_t *metadata)
+{
+    char *fields[2];
+    size_t count = 0u;
+    if (read_line(file, line, INPUT_LINE_BYTES) != 1 ||
+        strcmp(line, "pe-population-calibration-input/v1") != 0)
+        return -1;
+    if (read_line(file, line, INPUT_LINE_BYTES) != 1 ||
+        split_fields(line, fields, 2u, &count) != 0 || count != 2u ||
+        strcmp(fields[0], "dataset_id") != 0 ||
+        copy_field(metadata->dataset_id, sizeof(metadata->dataset_id), fields[1]) != 0)
+        return -1;
+    if (read_line(file, line, INPUT_LINE_BYTES) != 1 ||
+        split_fields(line, fields, 2u, &count) != 0 || count != 2u ||
+        strcmp(fields[0], "prior_per_action") != 0 ||
+        parse_double(fields[1], &metadata->prior) != 0 || metadata->prior <= 0.0)
+        return -1;
+    if (read_line(file, line, INPUT_LINE_BYTES) != 1 ||
+        split_fields(line, fields, 2u, &count) != 0 || count != 2u ||
+        strcmp(fields[0], "confidence_level") != 0 ||
+        parse_double(fields[1], &metadata->confidence) != 0 ||
+        metadata->confidence <= 0.0 || metadata->confidence >= 1.0)
+        return -1;
+    return 0;
+}
+
+static void json_string(FILE *out, const char *text)
+{
+    fputc('"', out);
+    for (const unsigned char *p = (const unsigned char *)text; *p; ++p)
+    {
+        switch (*p)
+        {
+        case '"': fputs("\\\"", out); break;
+        case '\\': fputs("\\\\", out); break;
+        case '\n': fputs("\\n", out); break;
+        case '\r': fputs("\\r", out); break;
+        case '\t': fputs("\\t", out); break;
+        default:
+            if (*p < 0x20u) fprintf(out, "\\u%04x", (unsigned)*p);
+            else fputc(*p, out);
+        }
+    }
+    fputc('"', out);
+}
+
+static int write_report(FILE *file, const input_metadata_t *metadata)
+{
+    char line[INPUT_LINE_BYTES];
+    input_metadata_t parsed_metadata = {0};
+    size_t row_count = 0u;
+    if (fseek(file, 0, SEEK_SET) != 0 ||
+        read_metadata(file, line, &parsed_metadata) != 0 ||
+        strcmp(parsed_metadata.dataset_id, metadata->dataset_id) != 0 ||
+        fabs(parsed_metadata.prior - metadata->prior) > 1e-14 ||
+        fabs(parsed_metadata.confidence - metadata->confidence) > 1e-14)
+        return -1;
+    fputs("{\"schema\":\"pe-population-calibration-report/v1\",\"dataset_id\":", stdout);
+    json_string(stdout, metadata->dataset_id);
+    fprintf(stdout,
+            ",\"method\":\"wilson-marginal-dirichlet-symmetric-v1\","
+            "\"prior_per_action\":%.17g,\"confidence_level\":%.17g,"
+            "\"hand_conditional_policy_identified\":false,"
+            "\"selection_bias_corrected\":false,\"contexts\":[",
+            metadata->prior, metadata->confidence);
+    while (read_line(file, line, sizeof(line)) == 1)
+    {
+        input_row_t row = {0};
+        if (parse_row(line, &parsed_metadata, &row) != 0)
+            return -1;
+        pe_population_frequency_v1_t result;
+        if (pe_population_calibrate_frequencies_v1(
+                row.counts, row.action_count, row.opportunities, parsed_metadata.prior,
+                parsed_metadata.confidence, &result) != PE_POPULATION_MODEL_OK)
+            return -1;
+        if (row_count++) fputc(',', stdout);
+        fputs("{\"context_sha256\":", stdout);
+        json_string(stdout, row.context_hash);
+        fputs(",\"variant\":", stdout);
+        json_string(stdout, row.variant);
+        fprintf(stdout,
+                ",\"opportunities\":%" PRIu64 ",\"observed\":%" PRIu64
+                ",\"coverage\":%.17g,\"actions\":[",
+                result.opportunities, result.observed, result.observation_coverage);
+        for (size_t action = 0u; action < row.action_count; ++action)
+        {
+            if (action) fputc(',', stdout);
+            fputs("{\"id\":", stdout);
+            json_string(stdout, row.actions[action]);
+            fprintf(stdout,
+                    ",\"observed\":%" PRIu64 ",\"mean\":%.17g,"
+                    "\"lower\":%.17g,\"upper\":%.17g}",
+                    row.counts[action], result.mean[action],
+                    result.lower[action], result.upper[action]);
+        }
+        fputs("]}", stdout);
+        if (row_count > MAX_CONTEXTS) return -1;
+    }
+    if (ferror(file) || row_count == 0u) return -1;
+    fputs("]}\n", stdout);
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    FILE *file;
+    char line[INPUT_LINE_BYTES];
+    input_metadata_t metadata = {0};
+    size_t rows = 0u;
+    if (argc != 2)
+    {
+        fprintf(stderr, "usage: pe-population-calibrate normalized-input.tsv\n");
+        return 2;
+    }
+    file = fopen(argv[1], "rb");
+    if (!file)
+    {
+        fprintf(stderr, "cannot open %s\n", argv[1]);
+        return 2;
+    }
+    if (read_metadata(file, line, &metadata) != 0)
+    {
+        fclose(file);
+        fprintf(stderr, "invalid population calibration input header\n");
+        return 2;
+    }
+    while (1)
+    {
+        int status = read_line(file, line, sizeof(line));
+        if (status == 0) break;
+        input_row_t row = {0};
+        if (status < 0 || rows >= MAX_CONTEXTS ||
+            parse_row(line, &metadata, &row) != 0)
+        {
+            fclose(file);
+            fprintf(stderr, "invalid population calibration row %zu\n", rows + 1u);
+            return 2;
+        }
+        ++rows;
+    }
+    if (rows == 0u || ferror(file) || write_report(file, &metadata) != 0)
+    {
+        fclose(file);
+        fprintf(stderr, "could not produce population calibration report\n");
+        return 2;
+    }
+    fclose(file);
+    return 0;
+}

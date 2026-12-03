@@ -10,8 +10,11 @@ the declared marginal-interval / symmetric-prior configuration.
 Validate the checked-in synthetic example or another manifest with:
 
 ```bash
-python3 research/population_calibration/validate_observations.py
-python3 research/population_calibration/validate_observations.py path/to/observations.json
+cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF
+cmake --build build --target pe-population-calibrate --parallel
+python3 research/population_calibration/validate_observations.py \
+  --normalized-tsv /tmp/population-counts.tsv
+build/tools/pe-population-calibrate /tmp/population-counts.tsv
 ```
 
 The validator rejects malformed or duplicate context identities, unsupported
@@ -27,9 +30,9 @@ the aggregate data do not identify a unique hand-conditional policy. The
 second context has unobserved opportunities, making its coverage lower than
 one. No population result is implied.
 
-The solver-domain C API remains the owner of calibration math. This schema
-validator only checks external input shape and counts; a source adapter must
-map each validated action vector and opportunity count into
-`pe_population_calibrate_frequencies_v1`. Selection-bias correction, private
-card inference, held-out splits, lock enforcement, solver integration and
-scenario EV campaigns remain open work for #460.
+The Python adapter validates the JSON contract and writes a bounded normalized
+TSV. `pe-population-calibrate` consumes that representation and calls
+`pe_population_calibrate_frequencies_v1`; the smoothing and confidence
+intervals stay in the solver domain. Selection-bias correction, private-card
+inference, held-out splits, lock enforcement in solver lanes and scenario EV
+campaigns remain open work for #460.

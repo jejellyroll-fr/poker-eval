@@ -48,8 +48,13 @@ Its validator checks context hashes, source/window/selection metadata, legal
 action vocabulary, opportunity denominators and observed counts. A synthetic
 witness shows two different hand-conditional policies with the same aggregate
 frequency, and the fixture keeps private-card and selection-bias limitations
-explicit. The validator does not perform calibration; an adapter still needs
-to pass validated count vectors into the domain C API.
+explicit. The validator does not perform calibration. The offline
+`pe-population-calibrate` adapter now consumes the validator's normalized TSV
+and reports the domain's smoothed means, marginal Wilson intervals and
+opportunity coverage. On the synthetic fixture, the C adapter returned the
+known 50/50 fold/limp frequencies and 0.90476 coverage for the context with
+100 unobserved opportunities. The domain remains independent of JSON, files
+and sampling metadata.
 
 The issue increment does not yet include a chronological/group split runner,
 per-lane lock audit, or poker benchmark.

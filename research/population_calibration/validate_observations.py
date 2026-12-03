@@ -24,6 +24,7 @@ HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 DEFAULT_FIXTURE = Path(__file__).with_name("synthetic_observations_v1.json")
 TOLERANCE = 1e-10
 MAX_EXACT_COUNT = 9007199254740991
+ACTION_ID_BYTES = 97
 
 
 class ObservationError(ValueError):
@@ -65,6 +66,25 @@ def iso_utc(value: Any, label: str) -> datetime:
 def context_hash(context: dict[str, Any]) -> str:
     payload = json.dumps(context, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def normalized_input(dataset: dict[str, Any]) -> str:
+    uncertainty = dataset["uncertainty"]
+    lines = [
+        "pe-population-calibration-input/v1",
+        f"dataset_id\t{dataset['dataset_id']}",
+        f"prior_per_action\t{uncertainty['prior_per_action']:.17g}",
+        f"confidence_level\t{uncertainty['confidence_level']:.17g}",
+    ]
+    for observation in dataset["observations"]:
+        actions = observation["legal_actions"]
+        identifiers = "|".join(action["id"] for action in actions)
+        counts = "|".join(str(observation["observed_counts"][action["id"]]) for action in actions)
+        lines.append("\t".join((
+            "row", observation["context_sha256"], observation["context"]["variant"],
+            str(observation["opportunities"]), str(len(actions)), identifiers, counts,
+        )))
+    return "\n".join(lines) + "\n"
 
 
 def validate_witness(witness: Any, observation: dict[str, Any], index: int) -> None:
@@ -139,7 +159,9 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
                {"schema", "dataset_id", "source", "sampling_window", "selection", "uncertainty", "observations"},
                {"schema", "dataset_id", "source", "sampling_window", "selection", "uncertainty", "observations", "non_identifiability_witness"},
                "dataset")
-    if not isinstance(dataset.get("dataset_id"), str) or not dataset["dataset_id"]:
+    if (not isinstance(dataset.get("dataset_id"), str) or not dataset["dataset_id"] or
+            len(dataset["dataset_id"].encode("utf-8")) >= 257 or
+            any(ord(character) < 0x20 for character in dataset["dataset_id"])):
         fail("dataset_id must be a non-empty string")
 
     source = dataset.get("source")
@@ -248,7 +270,9 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
         for action in actions:
             exact_keys(action, {"id", "kind", "size_bb"}, {"id", "kind", "size_bb"},
                        f"observation[{index}] legal action")
-            if not isinstance(action, dict) or not isinstance(action.get("id"), str) or not action["id"]:
+            if (not isinstance(action, dict) or not isinstance(action.get("id"), str) or
+                    not action["id"] or len(action["id"].encode("utf-8")) >= ACTION_ID_BYTES or
+                    "|" in action["id"] or any(ord(character) < 0x20 for character in action["id"])):
                 fail(f"observation[{index}] each legal action needs an id")
             action_id, kind, size = action["id"], action.get("kind"), action.get("size_bb")
             if action_id in action_ids or not isinstance(kind, str) or kind not in {"fold", "check", "call", "limp", "raise", "bet", "all_in"}:
@@ -293,11 +317,17 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", nargs="?", type=Path, default=DEFAULT_FIXTURE)
+    parser.add_argument("--normalized-tsv", type=Path,
+                        help="write validated count vectors for pe-population-calibrate")
     args = parser.parse_args(argv)
     try:
         dataset = json.loads(args.manifest.read_text(encoding="utf-8"))
         result = validate_dataset(dataset)
-    except (OSError, json.JSONDecodeError, ObservationError) as exc:
+        if args.normalized_tsv:
+            if args.normalized_tsv.resolve() == args.manifest.resolve():
+                fail("normalized output must not overwrite the source manifest")
+            args.normalized_tsv.write_text(normalized_input(dataset), encoding="utf-8")
+    except (OSError, UnicodeError, json.JSONDecodeError, ObservationError) as exc:
         print(f"invalid population observation dataset: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(result, sort_keys=True))
