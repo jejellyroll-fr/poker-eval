@@ -1266,7 +1266,10 @@ int main(int argc, char **argv)
             evaluation_source.user_data = heldout_rows;
         }
         else
-            memcpy(evaluation_hash, training_hash, sizeof(evaluation_hash));
+        {
+            for (size_t i = 0u; i < sizeof(evaluation_hash); ++i)
+                evaluation_hash[i] = training_hash[i];
+        }
         pe_strategy_rule_candidate_v1_t *baseline_candidates =
             (pe_strategy_rule_candidate_v1_t *)calloc(
                 cli.max_candidates, sizeof(*baseline_candidates));
