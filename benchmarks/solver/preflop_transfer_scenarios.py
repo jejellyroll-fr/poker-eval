@@ -43,6 +43,32 @@ def number(case: dict[str, Any], key: str, case_id: str) -> float:
     return float(value)
 
 
+def validate_raise_sizes(
+    case_id: str,
+    actions: list[str],
+    variant: str,
+    pot: float,
+    to_call: float,
+    stack: float,
+    big_blind: float,
+    vocabulary: str,
+) -> None:
+    pot_limit_max = pot + 2.0 * to_call
+    for action in actions:
+        if action in {"fold", "call"}:
+            continue
+        match = RAISE_RE.fullmatch(action)
+        if not match:
+            fail(case_id, f"unsupported {vocabulary} action descriptor {action!r}")
+        raise_to = float(match.group(1))
+        if raise_to + TOLERANCE < 2.0 * big_blind:
+            fail(case_id, f"{vocabulary} {action} is below the minimum preflop raise-to")
+        if raise_to > stack + TOLERANCE:
+            fail(case_id, f"{vocabulary} {action} exceeds the BTN stack")
+        if variant == "plo4" and raise_to > pot_limit_max + TOLERANCE:
+            fail(case_id, f"{vocabulary} {action} exceeds the PLO pot-limit maximum {pot_limit_max:g}bb")
+
+
 def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
     case_id = case.get("id")
     if not isinstance(case_id, str) or not case_id:
@@ -146,20 +172,16 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
     if case.get("mapping_hash") != expected_mapping_hash:
         fail(case_id, "mapping_hash must match the canonical variant/action mapping")
 
-    pot_limit_max = pot + 2.0 * to_call
-    for action in source + target:
-        if action in {"fold", "call"}:
-            continue
-        match = RAISE_RE.fullmatch(action)
-        if not match:
-            fail(case_id, f"unsupported action descriptor {action!r}")
-        raise_to = float(match.group(1))
-        if raise_to + TOLERANCE < 2.0 * defaults["big_blind"]:
-            fail(case_id, f"{action} is below the minimum preflop raise-to")
-        if raise_to > float(stacks[defaults["button_seat"]]) + TOLERANCE:
-            fail(case_id, f"{action} exceeds the BTN stack")
-        if variant == "plo4" and raise_to > pot_limit_max + TOLERANCE:
-            fail(case_id, f"{action} exceeds the PLO pot-limit maximum {pot_limit_max:g}bb")
+    actor_stack = float(stacks[defaults["button_seat"]])
+    source_pot = defaults["small_blind"] + defaults["big_blind"]
+    validate_raise_sizes(
+        case_id, source, variant, source_pot, to_call, actor_stack,
+        defaults["big_blind"], "source",
+    )
+    validate_raise_sizes(
+        case_id, target, variant, pot, to_call, actor_stack,
+        defaults["big_blind"], "target",
+    )
 
 
 def validate_manifest(path: Path) -> dict[str, Any]:
