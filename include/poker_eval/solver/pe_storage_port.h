@@ -65,6 +65,14 @@ typedef uint32_t pe_combo_count_t;
 /** Street is optional; this says "not known". */
 #define PE_STREET_UNKNOWN ((int8_t)-1)
 
+/**
+ * The infoset policy is fixed. A consumer that enforces this flag reads
+ * PE_VALUES_LOCKED as a complete [action][combo] distribution; each combo's
+ * action probabilities must be finite, in [0, 1], and sum to one. Partial
+ * action-frequency constraints must be completed by the adapter before they
+ * are stored. A flag without a valid locked array is an invalid infoset for a
+ * consumer that supports locks.
+ */
 #define PE_INFOSET_LOCKED     ((uint8_t)(1u << 0))
 #define PE_INFOSET_ABSTRACTED ((uint8_t)(1u << 1))
 #define PE_INFOSET_PRUNED     ((uint8_t)(1u << 2))

@@ -452,6 +452,8 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     uint64_t key = 0;
     pe_infoset_id_t infoset = PE_INFOSET_ID_INVALID;
     uint8_t p;
+    uint8_t infoset_flags = 0u;
+    int strategy_locked = 0;
 
     if (!state || !out_values)
         return -1;
@@ -590,6 +592,11 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         if (ctx->storage->values(ctx->storage_self, infoset,
                                  PE_VALUES_AVERAGE, NULL) == NULL)
             return -1;
+        if (ctx->storage->get_flags != NULL &&
+            ctx->storage->get_flags(ctx->storage_self, infoset,
+                                    &infoset_flags) != 0)
+            return -1;
+        strategy_locked = (infoset_flags & PE_INFOSET_LOCKED) != 0u;
     }
 
     if (actions > SIZE_MAX / (size_t)game->combo_count ||
@@ -606,7 +613,52 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         return -1;
     }
 
-    if (game->strategy == NULL && ctx->storage != NULL)
+    if (strategy_locked)
+    {
+        size_t locked_len = 0u;
+        const double *locked = ctx->storage->values_const
+            ? ctx->storage->values_const(ctx->storage_self, infoset,
+                                         PE_VALUES_LOCKED, &locked_len)
+            : NULL;
+        double *column_sums = (double *)calloc(
+            game->combo_count, sizeof(*column_sums));
+        if (!locked || locked_len != (size_t)actions * game->combo_count ||
+            !column_sums)
+        {
+            free(column_sums);
+            free(strategies);
+            free(child_values);
+            return -1;
+        }
+        for (uint16_t action = 0u; action < actions; ++action)
+            for (pe_combo_id_t combo = 0u; combo < game->combo_count; ++combo)
+            {
+                size_t slot = (size_t)action * game->combo_count + combo;
+                double probability = locked[slot];
+                if (!pe_finite_double(probability) || probability < 0.0 ||
+                    probability > 1.0)
+                {
+                    free(column_sums);
+                    free(strategies);
+                    free(child_values);
+                    return -1;
+                }
+                strategies[slot] = probability;
+                column_sums[combo] += probability;
+            }
+        for (pe_combo_id_t combo = 0u; combo < game->combo_count; ++combo)
+            if (!pe_finite_double(column_sums[combo]) ||
+                fabs(column_sums[combo] - 1.0) > 1e-9)
+            {
+                free(column_sums);
+                free(strategies);
+                free(child_values);
+                return -1;
+            }
+        free(column_sums);
+    }
+
+    if (!strategy_locked && game->strategy == NULL && ctx->storage != NULL)
     {
         double *regrets = ctx->storage->values(
             ctx->storage_self, infoset, PE_VALUES_REGRET, NULL);
@@ -682,7 +734,9 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         const void *child;
         int rc;
 
-        if (game->strategy != NULL)
+        if (strategy_locked)
+            rc = 0;
+        else if (game->strategy != NULL)
             rc = game->strategy(state, key, action, &strategy, game->user);
         else if (ctx->storage == NULL)
         {
@@ -878,8 +932,9 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                  ++combo)
             {
                 size_t slot = (size_t)action * game->combo_count + combo;
-                deltas[slot] += chance_reach * opponent_reach[combo] *
-                    (action_values->v[combo] - out_values[player].v[combo]);
+                if (!strategy_locked)
+                    deltas[slot] += chance_reach * opponent_reach[combo] *
+                        (action_values->v[combo] - out_values[player].v[combo]);
                 average_deltas[slot] += chance_reach * reach[player].v[combo] *
                     strategies[slot];
             }
