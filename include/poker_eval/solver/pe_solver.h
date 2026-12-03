@@ -463,7 +463,9 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
  * The legacy pe_solver_strategy() API retains its uniform fallback for
  * zero-mass combos; this API reports those combos through combo_present so
  * analysis consumers can exclude them from source coverage. The presence
- * flag is not a reach or legality claim.
+ * flag is not a reach or legality claim. `combo_present` is caller-owned and
+ * must hold at least `out->combo_count` bytes; each byte is set to zero or one.
+ * A too-small or missing buffer is rejected with PE_SOLVER_ERR_INVALID_CONFIG.
  */
 pe_solver_status_t pe_solver_strategy_with_presence(
     const pe_solver_t *solver, const pe_strategy_query_t *query,
