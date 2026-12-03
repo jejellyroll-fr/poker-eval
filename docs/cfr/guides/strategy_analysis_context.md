@@ -101,6 +101,12 @@ rows with unverified unit weights and no conditional action EV. A producer that
 can supply these values can use the bounded stream API, but the repository does
 not yet adapt either native format into verified concrete-combo rows.
 
+For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
+caller-owned presence buffer alongside the existing policy view. A zero flag
+means the average-policy storage had no mass for that combo; it is not evidence
+about reach or legality. The legacy query keeps its uniform fallback unchanged.
+The solution-report CLI does not yet use this live-solver API.
+
 `pe_strategy_analysis_summarize_v1` consumes the validated stream without
 retaining individual rows. It reports reach-weighted action probability mass,
 per-action EV sums and denominators, and frozen-policy value, best-action

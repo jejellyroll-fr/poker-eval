@@ -2388,9 +2388,10 @@ pe_solver_status_t pe_solver_progress(const pe_solver_t *solver,
  * Results
  * ------------------------------------------------------------------ */
 
-pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
-                               const pe_strategy_query_t *query,
-                               pe_strategy_view_t *out)
+static pe_solver_status_t pe_solver_strategy_read(
+    const pe_solver_t *solver, const pe_strategy_query_t *query,
+    pe_strategy_view_t *out, int collect_presence,
+    uint8_t *combo_presence, size_t combo_presence_capacity)
 {
     if (solver == NULL || query == NULL || out == NULL)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
@@ -2424,6 +2425,10 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
         solver->storage_self, query->infoset, PE_VALUES_AVERAGE, &out->count);
     if (average == NULL)
         return PE_SOLVER_ERR_INVALID_STATE;
+    if (collect_presence &&
+        (combo_presence == NULL ||
+         combo_presence_capacity < (size_t)out->combo_count))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     /* The cache is sized from the problem hint (expected actions x combos),
        and an infoset may be wider than the hint: grow it rather than refuse
        the query. The cache is the solver's scratch, not its state. */
@@ -2446,6 +2451,8 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
                 return PE_SOLVER_ERR_EXECUTION;
             total += average[slot];
         }
+        if (collect_presence)
+            combo_presence[combo] = total > 0.0 ? 1u : 0u;
         for (uint16_t action = 0u; action < out->action_count; ++action)
         {
             size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
@@ -2456,6 +2463,24 @@ pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
     }
     out->values = solver->strategy_cache->values;
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_solver_strategy(const pe_solver_t *solver,
+                               const pe_strategy_query_t *query,
+                               pe_strategy_view_t *out)
+{
+    return pe_solver_strategy_read(solver, query, out, 0, NULL, 0u);
+}
+
+pe_solver_status_t pe_solver_strategy_with_presence(
+    const pe_solver_t *solver, const pe_strategy_query_t *query,
+    pe_strategy_view_t *out, uint8_t *combo_present,
+    size_t combo_present_capacity)
+{
+    if (out == NULL)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_solver_strategy_read(solver, query, out, 1, combo_present,
+                                   combo_present_capacity);
 }
 
 int pe_solver_average_valid(const pe_solver_t *solver)

@@ -378,7 +378,8 @@ int main(void)
         pe_vector_game_t game;
         pe_strategy_query_t strategy_query = {0u};
         pe_strategy_view_t strategy_view = {0};
-        const pe_storage_t *storage;
+        uint8_t combo_present[1] = {0u};
+        pe_storage_t *storage;
         pe_infoset_id_t infoset;
         const double *regrets;
 
@@ -414,9 +415,37 @@ int main(void)
                       strategy_view.values[0] == 0.5 &&
                       strategy_view.values[1] == 0.5,
                   "strategy query should normalize the stored average per combo");
-            storage = (const pe_storage_t *)
+            CHECK(pe_solver_strategy_with_presence(
+                      solver, &strategy_query, &strategy_view, combo_present,
+                      sizeof(combo_present)) == PE_SOLVER_OK &&
+                      strategy_view.combo_count == 1u && combo_present[0] == 1u,
+                  "strategy availability query should mark accumulated policy");
+            CHECK(pe_solver_strategy_with_presence(
+                      solver, &strategy_query, &strategy_view, combo_present,
+                      0u) == PE_SOLVER_ERR_INVALID_CONFIG,
+                  "strategy availability query should reject a short buffer");
+            storage = (pe_storage_t *)
                 pe_solver_get_storage_instance(solver);
             infoset = pe_storage_find(storage, key_one_step(NULL, NULL));
+            {
+                double *average = pe_storage_values(storage, infoset,
+                                                     PE_VALUES_AVERAGE);
+                CHECK(average != NULL,
+                      "test needs mutable access to the average policy");
+                if (average != NULL)
+                {
+                    average[0] = 0.0;
+                    average[1] = 0.0;
+                    CHECK(pe_solver_strategy_with_presence(
+                              solver, &strategy_query, &strategy_view,
+                              combo_present, sizeof(combo_present)) ==
+                              PE_SOLVER_OK && combo_present[0] == 0u &&
+                              strategy_view.values[0] == 0.5 &&
+                              strategy_view.values[1] == 0.5,
+                          "presence query should expose missing storage while "
+                          "preserving legacy fallback probabilities");
+                }
+            }
             regrets = pe_storage_values_const(storage, infoset,
                                                PE_VALUES_REGRET);
             CHECK(regrets != NULL && fabs(regrets[0] - (-0.5)) < 1e-12 &&
