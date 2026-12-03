@@ -1,0 +1,128 @@
+{
+  "schema": "pe-preflop-transfer-scenarios/v1",
+  "description": "Synthetic six-seat BTN scenarios for validating RFI transfer context and reach arithmetic; not population or solver results.",
+  "blind_unit": "bb",
+  "defaults": {
+    "seat_order_before_button": [2, 3, 4],
+    "button_seat": 5,
+    "seat_count": 6,
+    "small_blind": 0.5,
+    "big_blind": 1.0
+  },
+  "scenarios": [
+    {
+      "id": "holdem_btn_0_limpers",
+      "variant": "holdem",
+      "limper_count": 0,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "fold", "probability": 0.85},
+        {"seat": 4, "action": "fold", "probability": 0.75}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 0, 0, 0],
+      "pot": 1.5,
+      "to_call": 1,
+      "conditional_reach": 0.51,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:3.5bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:3.5bb"},
+      "mapping_hash": "sha256:286d95af381eeb564707a38e3451a2fdf9cf856fe1a0c3a5dcdd287ba5142c49"
+    },
+    {
+      "id": "holdem_btn_1_limper",
+      "variant": "holdem",
+      "limper_count": 1,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "fold", "probability": 0.85},
+        {"seat": 4, "action": "limp", "amount": 1, "probability": 0.2}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 0, 1, 0],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.136,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:4bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:4bb"},
+      "mapping_hash": "sha256:4ebdc22c6d5d857be003bc5db1b0e534b0ef845dd24c7e397032710bdc619773"
+    },
+    {
+      "id": "holdem_btn_2_limpers",
+      "variant": "holdem",
+      "limper_count": 2,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "limp", "amount": 1, "probability": 0.1},
+        {"seat": 4, "action": "limp", "amount": 1, "probability": 0.2}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 1, 1, 0],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.016,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:4.5bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:4.5bb"},
+      "mapping_hash": "sha256:48ed6372adf24841bd7e828e261d68a9e99df5792d5e88b2cf73489212af1d9e"
+    },
+    {
+      "id": "plo4_btn_0_limpers",
+      "variant": "plo4",
+      "limper_count": 0,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "fold", "probability": 0.85},
+        {"seat": 4, "action": "fold", "probability": 0.75}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 0, 0, 0],
+      "pot": 1.5,
+      "to_call": 1,
+      "conditional_reach": 0.51,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:3.5bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:3.5bb"},
+      "mapping_hash": "sha256:9321edff49194f1a335bdfccf493cd63adc4927403f5b70cc6eeacb795f324e7"
+    },
+    {
+      "id": "plo4_btn_1_limper",
+      "variant": "plo4",
+      "limper_count": 1,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "fold", "probability": 0.85},
+        {"seat": 4, "action": "limp", "amount": 1, "probability": 0.2}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 0, 1, 0],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.136,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:4.5bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:4.5bb"},
+      "mapping_hash": "sha256:14ff71083e83ec58d81526abedd4697af98d2c6c306718437eb4abc05e9fe9b8"
+    },
+    {
+      "id": "plo4_btn_2_limpers",
+      "variant": "plo4",
+      "limper_count": 2,
+      "history": [
+        {"seat": 2, "action": "fold", "probability": 0.8},
+        {"seat": 3, "action": "limp", "amount": 1, "probability": 0.1},
+        {"seat": 4, "action": "limp", "amount": 1, "probability": 0.2}
+      ],
+      "stacks": [100, 100, 100, 100, 100, 100],
+      "posts": [0.5, 1, 0, 1, 1, 0],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.016,
+      "source_actions": ["fold", "raise_to:3.5bb"],
+      "target_actions": ["fold", "call", "raise_to:5.5bb"],
+      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:5.5bb"},
+      "mapping_hash": "sha256:9b46577b4f232daed665d9b6c935976cc0260663c81cda44d7974a457cfd3d17"
+    }
+  ]
+}

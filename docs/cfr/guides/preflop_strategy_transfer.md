@@ -30,16 +30,24 @@ scenario. Context and mapping hashes are opaque provenance references; the
 assessor validates their format and compatibility declaration but cannot
 reconstruct the underlying tree or certify the producer's claims.
 
-The initial CI fixture holds the BTN actor and variant fixed while transferring
+The initial C fixture holds the BTN actor and variant fixed while transferring
 from an RFI context into one- and two-limper contexts. It checks frequencies,
 local EV deltas, conservative uncertainty bounds, rejection of missing action
 translations, illegal action indexes, absent mapping proof and actor mismatch.
 It uses synthetic values only; no empirical population result is implied.
 
+`benchmarks/solver/preflop_transfer_scenarios.json` adds a versioned six-case
+manifest covering Hold'em and PLO4 with zero, one and two limpers. Its validator
+checks ordered action histories, limper counts, conditional reach products,
+posts and pot totals, the BTN call amount, variant-specific legal raise bounds,
+and one-to-one explicit RFI-to-target action mappings. The probabilities are
+synthetic path weights for exercising the manifest contract; they are not
+population estimates, range-conditioned reach measurements or solver output.
+
 ## Remaining work
 
-The full #459 benchmark still needs matched NLHE and PLO4 scenario generation,
-blinds and folded-card conditioning, exact pot and legal-sizing references,
-blocker-conditioned weighted ranges, native target solves, paired external
-oracles, and reproducible sampled uncertainty campaigns. Those data adapters
-and reports are not part of this domain API.
+The scenario manifest is structural input only. The full #459 benchmark still
+needs blinds and folded-card conditioning, exact pot and legal-sizing
+references from the game engine, blocker-conditioned weighted ranges, native
+target solves, paired external oracles, and reproducible sampled uncertainty
+campaigns. These fixtures do not complete the issue.
