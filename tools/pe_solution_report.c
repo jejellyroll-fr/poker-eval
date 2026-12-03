@@ -54,6 +54,26 @@ typedef struct {
 } context_row_t;
 
 typedef struct {
+    pe_sol_mmap_t *view;
+    const metadata_row_t *metadata;
+    size_t metadata_count;
+    const context_row_t *contexts;
+    size_t context_count;
+    const pe_strategy_context_v1_t *context;
+    const pe_strategy_action_vocabulary_t *actions;
+    uint64_t scan_index;
+    uint64_t emitted;
+    double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                        [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    pe_strategy_analysis_row_v1_t rows[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS];
+} native_analysis_adapter_t;
+
+typedef struct {
+    FILE *out;
+    const char *source_sha256;
+} analysis_writer_t;
+
+typedef struct {
     char name[PE_REPORT_GROUP_NAME_BYTES];
     size_t infosets;
     size_t strategy_rows_expected;
@@ -81,6 +101,7 @@ static void usage(const char *program)
             "       %s --solution FILE --metadata CSV --contexts CSV --context-artifacts TSV\n"
             "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
+            "       %s --solution FILE --metadata CSV --contexts CSV --analysis-context HASH --analysis-jsonl FILE\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
             "Optional source files for every context hash: --context-artifacts TSV\n"
@@ -89,7 +110,7 @@ static void usage(const char *program)
             "Without context_id, native infosets are reported separately by key.\n"
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
-            program, program, program, program);
+            program, program, program, program, program);
 }
 
 static int valid_source_hash(const char *hash)
@@ -960,6 +981,282 @@ static void write_context_json(FILE *out,
     fputs("}}", out);
 }
 
+static int native_analysis_read_batch(void *user_data, uint64_t offset,
+                                      pe_strategy_analysis_row_v1_t *rows,
+                                      size_t capacity, size_t *out_count)
+{
+    native_analysis_adapter_t *adapter =
+        (native_analysis_adapter_t *)user_data;
+    size_t count = 0u;
+    if (!adapter || !rows || !out_count || offset != adapter->emitted ||
+        capacity > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS)
+        return -1;
+    while (count < capacity &&
+           adapter->scan_index < pe_sol_mmap_infoset_count(adapter->view))
+    {
+        uint64_t key = 0u;
+        double source_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+        int source_to_canonical[PE_REPORT_MAX_ACTIONS];
+        char action_names[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
+        char canonical_spec[PE_REPORT_ACTION_SPEC_BYTES];
+        int action_count = 0;
+        int strategy_present = 0;
+        const metadata_row_t *meta;
+        const pe_strategy_context_v1_t *context;
+
+        if (pe_sol_mmap_get_strategy_with_presence(
+                adapter->view, (size_t)adapter->scan_index, &key,
+                PE_REPORT_MAX_ACTIONS, source_probabilities, &action_count,
+                &strategy_present) != 0)
+            return -1;
+        ++adapter->scan_index;
+        meta = find_metadata(adapter->metadata, adapter->metadata_count, key);
+        if (!meta || !meta->context_id[0])
+            return -1;
+        context = find_context(adapter->contexts, adapter->context_count,
+                               meta->context_id);
+        if (!context ||
+            strcmp(meta->tree_hash, context->game_tree_hash) != 0 ||
+            strcmp(meta->policy_hash, context->frozen_policy_hash) != 0)
+            return -1;
+        if (strcmp(context->decision_context_hash,
+                   adapter->context->decision_context_hash) != 0)
+            continue;
+        if (!strategy_present || !meta->action_spec ||
+            canonicalize_action_spec(meta->action_spec,
+                                     meta->action_spec_size, action_count,
+                                     action_names, source_to_canonical,
+                                     canonical_spec) != 0 ||
+            (uint32_t)action_count != adapter->actions->count)
+            return -1;
+        for (int action = 0; action < action_count; ++action)
+        {
+            int canonical = source_to_canonical[action];
+            adapter->probabilities[count][canonical] =
+                source_probabilities[action];
+        }
+        {
+            char *save = NULL;
+            char *token;
+            size_t canonical_index = 0u;
+            token = strtok_r(canonical_spec, "|", &save);
+            while (token)
+            {
+                if (canonical_index >= adapter->actions->count ||
+                    strcmp(token,
+                           adapter->actions->descriptors[canonical_index]) != 0)
+                    return -1;
+                ++canonical_index;
+                token = strtok_r(NULL, "|", &save);
+            }
+            if (canonical_index != adapter->actions->count)
+                return -1;
+        }
+        memset(&rows[count], 0, sizeof(rows[count]));
+        rows[count].ordinal = offset + count;
+        rows[count].hand_id = key;
+        rows[count].reach_weight = 1.0;
+        rows[count].action_probabilities = adapter->probabilities[count];
+        ++count;
+        ++adapter->emitted;
+    }
+    *out_count = count;
+    return 0;
+}
+
+static int write_analysis_batch(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    analysis_writer_t *writer = (analysis_writer_t *)user_data;
+    FILE *out = writer ? writer->out : NULL;
+    if (!out || !context || !actions || !rows ||
+        hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY ||
+        weight_kind != PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        ev_kind != PE_STRATEGY_EV_UNKNOWN)
+        return -1;
+    for (size_t row_index = 0u; row_index < row_count; ++row_index)
+    {
+        const pe_strategy_analysis_row_v1_t *row = &rows[row_index];
+        fputs("{\"schema\":\"pe-strategy-analysis-row/v1\",\"decision_context\":",
+              out);
+        write_context_json(out, context);
+        fputs(",\"source_sha256\":", out);
+        json_string(out, writer->source_sha256);
+        fputs(",\"hand_mapping_sha256\":", out);
+        json_string(out, writer->source_sha256);
+        fputs(",\"weight_provenance_sha256\":", out);
+        json_string(out, writer->source_sha256);
+        fputs(",\"ordinal\":", out);
+        fprintf(out, "%" PRIu64, row->ordinal);
+        fputs(",\"hand_mapping\":\"abstraction_key\","
+              "\"hand_id\":\"0x", out);
+        write_hex64_json(out, row->hand_id);
+        fputs("\",\"weight_kind\":\"unit_fallback_unverified\","
+              "\"reach_weight\":1,\"conditional_action_ev_available\":false,"
+              "\"conditional_action_ev_status\":\"not_provided_by_source\","
+              "\"action_probabilities\":[", out);
+        for (size_t action = 0u; action < actions->count; ++action)
+        {
+            if (action) fputc(',', out);
+            fputs("{\"action\":", out);
+            json_string(out, actions->descriptors[action]);
+            fprintf(out, ",\"probability\":%.17g}",
+                    row->action_probabilities[action]);
+        }
+        fputs("]}\n", out);
+    }
+    return ferror(out) ? -1 : 0;
+}
+
+static int export_native_analysis_rows(
+    const char *path, const char *context_hash, const char *source_sha256,
+    pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
+    const context_row_t *contexts, size_t context_count)
+{
+    native_analysis_adapter_t *adapter = NULL;
+    pe_strategy_analysis_source_v1_t source;
+    pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_action_vocabulary_t actions;
+    analysis_writer_t writer;
+    const pe_strategy_context_v1_t *context;
+    size_t selected_rows = 0u;
+    size_t selected_metadata_rows = 0u;
+    FILE *out = NULL;
+    int status = 1;
+    memset(&source, 0, sizeof(source));
+    memset(&actions, 0, sizeof(actions));
+    context = find_context(contexts, context_count, context_hash);
+    if (!context || !pe_strategy_context_v1_is_complete(context) ||
+        !valid_source_hash(source_sha256))
+        return 1;
+    for (size_t index = 0u; index < metadata_count; ++index)
+        if (strcmp(metadata[index].context_id, context_hash) == 0)
+            ++selected_metadata_rows;
+
+    /* Preflight all rows before creating the output file. */
+    for (size_t index = 0u; index < pe_sol_mmap_infoset_count(view); ++index)
+    {
+        uint64_t key = 0u;
+        double probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+        int action_count = 0;
+        int strategy_present = 0;
+        int action_map[PE_REPORT_MAX_ACTIONS];
+        char action_names[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
+        char canonical_spec[PE_REPORT_ACTION_SPEC_BYTES];
+        const metadata_row_t *meta;
+        const pe_strategy_context_v1_t *row_context;
+        if (pe_sol_mmap_get_strategy_with_presence(
+                view, index, &key, PE_REPORT_MAX_ACTIONS, probabilities,
+                &action_count, &strategy_present) != 0)
+            return 1;
+        meta = find_metadata(metadata, metadata_count, key);
+        if (!meta || !meta->context_id[0])
+            return 1;
+        row_context = find_context(contexts, context_count, meta->context_id);
+        if (!row_context ||
+            strcmp(meta->tree_hash, row_context->game_tree_hash) != 0 ||
+            strcmp(meta->policy_hash, row_context->frozen_policy_hash) != 0)
+            return 1;
+        if (strcmp(row_context->decision_context_hash, context_hash) != 0)
+            continue;
+        if (!strategy_present || !meta->action_spec ||
+            canonicalize_action_spec(meta->action_spec,
+                                     meta->action_spec_size, action_count,
+                                     action_names, action_map,
+                                     canonical_spec) != 0)
+            return 1;
+        if (selected_rows == 0u)
+        {
+            char *save = NULL;
+            char *token = strtok_r(canonical_spec, "|", &save);
+            const char *descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+            while (token && actions.count < PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+            {
+                snprintf(actions.descriptors[actions.count],
+                         PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, "%s", token);
+                ++actions.count;
+                token = strtok_r(NULL, "|", &save);
+            }
+            if (token || actions.count != (uint32_t)action_count)
+                return 1;
+            for (size_t action = 0u; action < actions.count; ++action)
+                descriptors[action] = actions.descriptors[action];
+            if (pe_strategy_action_vocabulary_canonicalize(
+                    descriptors, actions.count, &actions) !=
+                PE_STRATEGY_ACTION_OK)
+                return 1;
+        }
+        else
+        {
+            char *save = NULL;
+            char *token = strtok_r(canonical_spec, "|", &save);
+            size_t action = 0u;
+            while (token)
+            {
+                if (action >= actions.count ||
+                    strcmp(token, actions.descriptors[action]) != 0)
+                    return 1;
+                ++action;
+                token = strtok_r(NULL, "|", &save);
+            }
+            if (action != actions.count)
+                return 1;
+        }
+        ++selected_rows;
+    }
+    if (selected_rows == 0u || selected_rows != selected_metadata_rows ||
+        selected_rows > PE_STRATEGY_ANALYSIS_MAX_ROWS)
+        return 1;
+
+    adapter = (native_analysis_adapter_t *)calloc(1u, sizeof(*adapter));
+    if (!adapter)
+        return 1;
+    adapter->view = view;
+    adapter->metadata = metadata;
+    adapter->metadata_count = metadata_count;
+    adapter->contexts = contexts;
+    adapter->context_count = context_count;
+    adapter->context = context;
+    adapter->actions = &actions;
+    source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+    source.context = context;
+    source.actions = &actions;
+    source.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    snprintf(source.hand_mapping_hash, sizeof(source.hand_mapping_hash),
+             "%s", source_sha256);
+    source.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    snprintf(source.weight_provenance_hash,
+             sizeof(source.weight_provenance_hash), "%s", source_sha256);
+    source.ev_kind = PE_STRATEGY_EV_UNKNOWN;
+    source.row_count = selected_rows;
+    source.batch_rows = PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS;
+    source.read_batch = native_analysis_read_batch;
+    source.user_data = adapter;
+    out = fopen(path, "w");
+    if (!out)
+    {
+        free(adapter);
+        return 1;
+    }
+    writer.out = out;
+    writer.source_sha256 = source_sha256;
+    if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
+                                       &coverage) == PE_STRATEGY_ANALYSIS_OK &&
+        coverage.rows_read == selected_rows && !ferror(out))
+        status = 0;
+    if (fclose(out) != 0)
+        status = 1;
+    free(adapter);
+    if (status != 0)
+        (void)remove(path);
+    return status;
+}
+
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation, const char *source_sha256,
                        const char *tree_sha256, const char *mkr_sha256,
@@ -1283,6 +1580,7 @@ int main(int argc, char **argv)
 {
     const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
     const char *context_artifacts_path = NULL;
+    const char *analysis_context_hash = NULL, *analysis_jsonl_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
     const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
@@ -1310,6 +1608,10 @@ int main(int argc, char **argv)
         else if (strcmp(argv[i], "--contexts") == 0 && i + 1 < argc) contexts_path = argv[++i];
         else if (strcmp(argv[i], "--context-artifacts") == 0 && i + 1 < argc)
             context_artifacts_path = argv[++i];
+        else if (strcmp(argv[i], "--analysis-context") == 0 && i + 1 < argc)
+            analysis_context_hash = argv[++i];
+        else if (strcmp(argv[i], "--analysis-jsonl") == 0 && i + 1 < argc)
+            analysis_jsonl_path = argv[++i];
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) json_path = argv[++i];
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
@@ -1379,6 +1681,17 @@ int main(int argc, char **argv)
         (solution && (monker_tree || monker_mkr)) ||
         (contexts_path && (!solution || !metadata_path)) ||
         (context_artifacts_path && (!contexts_path || !solution || !metadata_path)) ||
+        ((analysis_context_hash || analysis_jsonl_path) &&
+         (!analysis_context_hash || !analysis_jsonl_path || !contexts_path ||
+          !solution || !metadata_path ||
+          !valid_source_hash(analysis_context_hash) ||
+          strcmp(analysis_jsonl_path, solution) == 0 ||
+          strcmp(analysis_jsonl_path, metadata_path) == 0 ||
+          strcmp(analysis_jsonl_path, contexts_path) == 0 ||
+          (json_path && strcmp(analysis_jsonl_path, json_path) == 0) ||
+          (html_path && strcmp(analysis_jsonl_path, html_path) == 0) ||
+          (context_artifacts_path &&
+           strcmp(analysis_jsonl_path, context_artifacts_path) == 0))) ||
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
@@ -1454,6 +1767,21 @@ int main(int argc, char **argv)
     {
         fprintf(stderr, "Unable to open solution: %s\n", strerror(errno));
         free(contexts); free(groups); free_metadata(metadata, metadata_count); return 1;
+    }
+    if (analysis_jsonl_path &&
+        (strcmp(analysis_jsonl_path, solution) == 0 ||
+         export_native_analysis_rows(
+             analysis_jsonl_path, analysis_context_hash,
+             computed_source_sha256, view, metadata, metadata_count,
+             contexts, context_count) != 0))
+    {
+        fprintf(stderr,
+                "Unable to export analysis rows: context, action vocabulary, strategy presence, or source contract is incomplete\n");
+        if (solution) pe_sol_close_mmap(view);
+        free(contexts);
+        free_metadata(metadata, metadata_count);
+        free(groups);
+        return 1;
     }
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
     {
