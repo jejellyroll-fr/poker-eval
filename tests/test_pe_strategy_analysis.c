@@ -117,6 +117,7 @@ static void test_analysis_stream(void)
     pe_strategy_action_vocabulary_t actions;
     pe_strategy_analysis_source_v1_t source;
     pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_analysis_summary_v1_t summary;
     stream_fixture_t fixture;
     const char *names[] = {"fold", "call"};
 
@@ -154,6 +155,43 @@ static void test_analysis_stream(void)
            coverage.reach_weight_sum < 1.000001);
     assert(coverage.conditional_ev_weight_sum > 0.999999 &&
            coverage.conditional_ev_weight_sum < 1.000001);
+
+    /* The reusable reducer keeps mixed-policy EV separate from frequency. */
+    set_stream_fixture(&fixture);
+    source.user_data = &fixture;
+    assert(pe_strategy_analysis_summarize_v1(&source, &summary) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(summary.action_count == 2u);
+    assert(summary.action_probability_reach_mass[0] > 0.274999 &&
+           summary.action_probability_reach_mass[0] < 0.275001);
+    assert(summary.action_probability_reach_mass[1] > 0.724999 &&
+           summary.action_probability_reach_mass[1] < 0.725001);
+    assert(summary.action_ev_reach_weighted_sum[0] > -0.500001 &&
+           summary.action_ev_reach_weighted_sum[0] < -0.499999);
+    assert(summary.action_ev_reach_weighted_sum[1] > 1.749999 &&
+           summary.action_ev_reach_weighted_sum[1] < 1.750001);
+    assert(summary.policy_value_reach_weighted_sum > 0.999999 &&
+           summary.policy_value_reach_weighted_sum < 1.000001);
+    assert(summary.best_action_value_reach_weighted_sum > 1.749999 &&
+           summary.best_action_value_reach_weighted_sum < 1.750001);
+    assert(summary.regret_reach_weighted_sum > 0.749999 &&
+           summary.regret_reach_weighted_sum < 0.750001);
+    assert(summary.complete_ev_reach_weight > 0.999999 &&
+           summary.complete_ev_reach_weight < 1.000001);
+
+    /* Positive-reach rows without EV remain in frequency, not EV coverage. */
+    set_stream_fixture(&fixture);
+    fixture.rows[1].reach_weight = 0.5;
+    fixture.rows[2].reach_weight = 0.25;
+    source.user_data = &fixture;
+    assert(pe_strategy_analysis_summarize_v1(&source, &summary) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(summary.coverage.reach_weight_sum > 0.999999 &&
+           summary.coverage.reach_weight_sum < 1.000001);
+    assert(summary.complete_ev_reach_weight > 0.499999 &&
+           summary.complete_ev_reach_weight < 0.500001);
+    assert(summary.regret_reach_weighted_sum > 0.649999 &&
+           summary.regret_reach_weighted_sum < 0.650001);
 
     /* A PLO-sized concrete hand uses the same bounded stream contract. */
     make_context(&context);

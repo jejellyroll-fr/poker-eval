@@ -90,13 +90,28 @@ not establish concrete-combo coverage.
 
 ## Remaining work for #455
 
-The complete versioned context object still needs game/rules/payoff details,
+The context sidecar and domain contract now represent game/rules/payoff details,
 actor and ordered history, commitments/stacks, range and chance provenance,
-and immutable source hashes. The `.pe_sol` format does not carry those fields,
-so producers need a versioned sidecar contract. The native solver strategy
-view, context compatibility rules, action-count ceilings, conditional-EV
-provenance and Hold'em/PLO bounded-memory coverage also need a full audit before
-#455 can close.
+and source hash references. The `.pe_sol` format still does not carry these
+fields, so its report requires a sidecar and can only validate reference shape
+and consistency, not recompute the hashes from unavailable source artifacts.
+Native `.pe_sol` strategy rows still lack concrete hand identities, verified
+reach, and conditional action EV. Monker reports remain representative class
+rows with unverified unit weights and no conditional action EV. A producer that
+can supply these values can use the bounded stream API, but the repository does
+not yet adapt either native format into verified concrete-combo rows.
+
+`pe_strategy_analysis_summarize_v1` consumes the validated stream without
+retaining individual rows. It reports reach-weighted action probability mass,
+per-action EV sums and denominators, and frozen-policy value, best-action
+value, and local regret over the same complete-EV rows. Missing EV rows remain
+outside the EV denominator and are counted in coverage. These are local,
+context-specific summaries, not a whole-game exploitability certificate.
+
+Hold'em and PLO4 end-to-end source coverage, PLO5/PLO6 bounded-memory checks,
+source-backed context hash verification, and verified reach/EV adapters remain
+open acceptance work; #455 must stay open until those data paths are audited
+and supported or explicitly documented as unsupported.
 
 The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly
@@ -132,3 +147,11 @@ concrete-hand reach or conditional action EV from current `.pe_sol` or Monker
 files: those adapters still lack verified row identities and denominators.
 Their provenance and EV coverage remain explicitly unavailable until a source
 adapter can provide the underlying data.
+
+Consumers that need a compact report can call
+`pe_strategy_analysis_summarize_v1`. It accumulates action probability mass by
+reach, conditional EV sums with per-action reach denominators, and local
+frozen-policy regret only on rows that contain a complete conditional EV
+vector. It retains no per-row storage and carries the stream's coverage
+denominators into the result. The summary describes one decision context and
+does not certify full-game strategy quality.

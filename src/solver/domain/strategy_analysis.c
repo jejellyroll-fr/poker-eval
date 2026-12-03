@@ -434,3 +434,103 @@ pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
     *out_coverage = coverage;
     return PE_STRATEGY_ANALYSIS_OK;
 }
+
+static int add_finite(double *total, double value)
+{
+    double next = *total + value;
+    if (!isfinite(next))
+        return -1;
+    *total = next;
+    return 0;
+}
+
+static int summarize_batch(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    pe_strategy_analysis_summary_v1_t *summary =
+        (pe_strategy_analysis_summary_v1_t *)user_data;
+    (void)context;
+    (void)hand_mapping;
+    (void)weight_kind;
+    (void)ev_kind;
+    if (!summary || !actions || actions->count != summary->action_count)
+        return -1;
+    for (size_t row_index = 0u; row_index < row_count; ++row_index)
+    {
+        const pe_strategy_analysis_row_v1_t *row = &rows[row_index];
+        double policy_ev = 0.0;
+        double probability_sum = 0.0;
+        double best_action_ev = -INFINITY;
+        for (size_t action = 0u; action < summary->action_count; ++action)
+            probability_sum += row->action_probabilities[action];
+        if (!isfinite(probability_sum) || probability_sum <= 0.0)
+            return -1;
+        for (size_t action = 0u; action < summary->action_count; ++action)
+        {
+            double probability = row->action_probabilities[action];
+            double probability_mass = row->reach_weight * probability;
+            if (!isfinite(probability_mass) ||
+                add_finite(&summary->action_probability_reach_mass[action],
+                           probability_mass) != 0)
+                return -1;
+            if (row->conditional_action_ev)
+            {
+                double ev = row->conditional_action_ev[action];
+                double weighted_ev = row->reach_weight * ev;
+                double strategy_ev = (probability / probability_sum) * ev;
+                if (!isfinite(weighted_ev) || !isfinite(strategy_ev) ||
+                    add_finite(&summary->action_ev_reach_weight[action],
+                               row->reach_weight) != 0 ||
+                    add_finite(
+                        &summary->action_ev_reach_weighted_sum[action],
+                        weighted_ev) != 0 ||
+                    add_finite(&policy_ev, strategy_ev) != 0)
+                    return -1;
+                if (ev > best_action_ev)
+                    best_action_ev = ev;
+            }
+        }
+        if (row->conditional_action_ev)
+        {
+            double weighted_policy_ev = row->reach_weight * policy_ev;
+            double weighted_best_ev = row->reach_weight * best_action_ev;
+            double weighted_regret = row->reach_weight *
+                                     (best_action_ev - policy_ev);
+            if (!isfinite(weighted_policy_ev) || !isfinite(weighted_best_ev) ||
+                !isfinite(weighted_regret) ||
+                add_finite(&summary->complete_ev_reach_weight,
+                           row->reach_weight) != 0 ||
+                add_finite(&summary->policy_value_reach_weighted_sum,
+                           weighted_policy_ev) != 0 ||
+                add_finite(&summary->best_action_value_reach_weighted_sum,
+                           weighted_best_ev) != 0 ||
+                add_finite(&summary->regret_reach_weighted_sum,
+                           weighted_regret) != 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summarize_v1(
+    const pe_strategy_analysis_source_v1_t *source,
+    pe_strategy_analysis_summary_v1_t *out_summary)
+{
+    pe_strategy_analysis_status_v1_t status;
+    if (!out_summary)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    memset(out_summary, 0, sizeof(*out_summary));
+    if (!source || !source->actions ||
+        source->actions->count == 0u ||
+        source->actions->count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    out_summary->action_count = source->actions->count;
+    status = pe_strategy_analysis_stream_v1(
+        source, summarize_batch, out_summary, &out_summary->coverage);
+    return status;
+}
