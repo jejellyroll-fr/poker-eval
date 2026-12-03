@@ -351,8 +351,13 @@ int main(void)
     assert(evaluation.complete && evaluation.rows_read == 3u);
     assert(evaluation.rows_covered == 3u);
     assert(evaluation.rows_abstained == 0u);
+    assert(evaluation.rows_positive_reach == 2u);
+    assert(evaluation.rows_positive_reach_covered == 2u);
     assert(evaluation.rows_with_overlap == 3u);
+    assert(evaluation.overlap_matches > 0u);
     assert(fabs(evaluation.covered_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.source_action_mass_covered[0] - 1.6) < 1e-12);
+    assert(fabs(evaluation.source_action_mass_covered[1] - 0.4) < 1e-12);
     assert(fabs(evaluation.abstained_reach_weight) < 1e-12);
     assert(evaluation.total_variation_defined);
     assert(fabs(evaluation.covered_weighted_total_variation - 0.2) < 1e-12);
@@ -465,6 +470,10 @@ int main(void)
            PE_STRATEGY_RULE_OK);
     assert(evaluation.complete && evaluation.rows_covered == 0u);
     assert(evaluation.rows_abstained == 3u);
+    assert(fabs(evaluation.actions[0].uncovered_source_action_mass - 1.6) <
+           1e-12);
+    assert(fabs(evaluation.actions[1].uncovered_source_action_mass - 0.4) <
+           1e-12);
     assert(fabs(evaluation.total_reach_weight - 2.0) < 1e-12);
     assert(fabs(evaluation.abstained_reach_weight - 2.0) < 1e-12);
     assert(!evaluation.total_variation_defined);

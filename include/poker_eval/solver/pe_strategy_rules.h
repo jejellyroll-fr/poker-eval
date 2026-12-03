@@ -120,6 +120,8 @@ typedef struct pe_strategy_rule_action_metrics_v1_t {
     /* Sum of reach * min(source probability, predicted probability). */
     double matched_action_mass;
     double omitted_source_mass;
+    double uncovered_source_action_mass;
+    double covered_source_action_mass;
     double precision;
     double recall;
     uint8_t precision_defined;
@@ -139,7 +141,10 @@ typedef struct pe_strategy_rule_evaluation_v1_t {
     uint64_t rows_read;
     uint64_t rows_covered;
     uint64_t rows_abstained;
+    uint64_t rows_positive_reach;
+    uint64_t rows_positive_reach_covered;
     uint64_t rows_with_overlap;
+    uint64_t overlap_matches;
     uint64_t rows_with_conflict;
     uint64_t rows_with_conditional_ev;
     double total_reach_weight;
@@ -156,6 +161,7 @@ typedef struct pe_strategy_rule_evaluation_v1_t {
     double covered_weighted_total_variation;
     uint8_t total_variation_defined;
     uint8_t complete;
+    double source_action_mass_covered[PE_HF_MAX_ACTIONS];
     pe_strategy_rule_action_metrics_v1_t actions[PE_HF_MAX_ACTIONS];
 } pe_strategy_rule_evaluation_v1_t;
 

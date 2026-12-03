@@ -731,7 +731,19 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
                     batch[r].reach_weight;
             }
             if (overlaps > 0u)
+            {
                 evaluation.rows_with_overlap++;
+                if (overlaps > UINT64_MAX - evaluation.overlap_matches)
+                {
+                    status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
+                    break;
+                }
+                evaluation.overlap_matches += overlaps;
+            }
+            if (status != PE_STRATEGY_RULE_OK)
+                break;
+            if (batch[r].reach_weight > 0.0)
+                evaluation.rows_positive_reach++;
             if (conflict)
                 evaluation.rows_with_conflict++;
             if (predicted_sum <= 1e-12)
@@ -742,9 +754,14 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
             else
             {
                 evaluation.rows_covered++;
+                if (batch[r].reach_weight > 0.0)
+                    evaluation.rows_positive_reach_covered++;
                 evaluation.covered_reach_weight += batch[r].reach_weight;
                 for (uint32_t a = 0u; a < source->action_count; ++a)
                 {
+                    evaluation.actions[a].covered_source_action_mass +=
+                        batch[r].reach_weight *
+                        batch[r].action_probabilities[a];
                     evaluation.actions[a].predicted_action_mass +=
                         batch[r].reach_weight * predicted[a];
                     evaluation.actions[a].matched_action_mass +=
@@ -759,9 +776,19 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
             {
                 evaluation.actions[a].source_action_mass +=
                     batch[r].reach_weight * batch[r].action_probabilities[a];
+                if (predicted_sum <= 1e-12)
+                    evaluation.actions[a].uncovered_source_action_mass +=
+                        batch[r].reach_weight *
+                        batch[r].action_probabilities[a];
+                evaluation.source_action_mass_covered[a] =
+                    evaluation.actions[a].covered_source_action_mass;
                 if (!isfinite(evaluation.actions[a].source_action_mass) ||
                     !isfinite(evaluation.actions[a].predicted_action_mass) ||
-                    !isfinite(evaluation.actions[a].matched_action_mass))
+                    !isfinite(evaluation.actions[a].matched_action_mass) ||
+                    !isfinite(
+                        evaluation.actions[a].covered_source_action_mass) ||
+                    !isfinite(
+                        evaluation.actions[a].uncovered_source_action_mass))
                 {
                     status = PE_STRATEGY_RULE_ERR_INVALID_ROW;
                     break;
@@ -774,6 +801,7 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
                 !isfinite(evaluation.covered_reach_weight) ||
                 !isfinite(evaluation.abstained_reach_weight) ||
                 !isfinite(evaluation.conditional_ev_reach_weight) ||
+            !isfinite(evaluation.conditional_ev_rule_reach_weight) ||
                 !isfinite(evaluation.covered_weighted_total_variation))
             {
                 status = PE_STRATEGY_RULE_ERR_INVALID_ROW;

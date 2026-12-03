@@ -46,21 +46,7 @@ typedef struct rule_cli_options_t
     pe_strategy_rule_options_v1_t extraction;
 } rule_cli_options_t;
 
-typedef struct rule_application_summary_t
-{
-    uint64_t rows_total;
-    uint64_t rows_covered;
-    uint64_t rows_positive_reach;
-    uint64_t rows_positive_reach_covered;
-    uint64_t rows_uncovered;
-    uint64_t rows_overlapping;
-    uint64_t overlap_matches;
-    uint64_t rows_conflicting;
-    double reach_weight_total;
-    double reach_weight_covered;
-    double source_action_mass_covered[PE_HF_MAX_ACTIONS];
-    double predicted_action_mass_covered[PE_HF_MAX_ACTIONS];
-} rule_application_summary_t;
+typedef pe_strategy_rule_evaluation_v1_t rule_application_summary_t;
 
 static void usage(const char *program)
 {
@@ -546,15 +532,8 @@ static int summarize_application(
     rule_rows_t *rows,
     rule_application_summary_t *summary)
 {
-    pe_hf_board_t board;
-    pe_strategy_rule_row_v1_t batch[RULES_TOOL_BATCH_ROWS];
-    double predicted[PE_HF_MAX_ACTIONS];
-    if (!source || !rules || !rows || !summary ||
-        !rules->complete ||
-        pe_hf_board_prepare((mask_t)source->context->board_mask, &board) !=
-            PE_SOLVER_OK)
+    if (!source || !rules || !rows || !summary || !rules->complete)
         return -1;
-    memset(summary, 0, sizeof(*summary));
     rewind(rows->file);
     {
         char line[RULES_TOOL_MAX_LINE];
@@ -564,76 +543,15 @@ static int summarize_application(
     }
     rows->next_offset = 0u;
     rows->line_number = 2u;
-    while (rows->next_offset < rows->row_count)
-    {
-        size_t count = 0u;
-        if (source->read_batch(source->user_data, rows->next_offset, batch,
-                               RULES_TOOL_BATCH_ROWS, &count) != 0 ||
-            count == 0u || count > RULES_TOOL_BATCH_ROWS)
-            return -1;
-        for (size_t i = 0u; i < count; ++i)
-        {
-            pe_hand_features_t features;
-            int32_t action = -1;
-            size_t overlaps = 0u;
-            uint8_t conflict = 0u;
-            double probability_sum = 0.0;
-            if (pe_hand_features_compute(&board, batch[i].hand, &features) !=
-                    PE_SOLVER_OK ||
-                pe_strategy_rules_apply_v1(
-                    rules, source->context, &features, predicted,
-                    PE_HF_MAX_ACTIONS, &action, &overlaps, &conflict) !=
-                    PE_STRATEGY_RULE_OK)
-                return -1;
-            for (uint32_t a = 0u; a < source->action_count; ++a)
-                probability_sum += predicted[a];
-            summary->rows_total++;
-            summary->reach_weight_total += batch[i].reach_weight;
-            if (!isfinite(summary->reach_weight_total))
-                return -1;
-            if (batch[i].reach_weight > 0.0)
-                summary->rows_positive_reach++;
-            if (overlaps > 0u)
-            {
-                summary->rows_overlapping++;
-                if (overlaps > UINT64_MAX - summary->overlap_matches)
-                    return -1;
-                summary->overlap_matches += overlaps;
-            }
-            if (conflict)
-                summary->rows_conflicting++;
-            if (probability_sum <= 0.0)
-            {
-                summary->rows_uncovered++;
-                continue;
-            }
-            summary->rows_covered++;
-            if (batch[i].reach_weight > 0.0)
-                summary->rows_positive_reach_covered++;
-            summary->reach_weight_covered += batch[i].reach_weight;
-            if (!isfinite(summary->reach_weight_covered))
-                return -1;
-            for (uint32_t a = 0u; a < source->action_count; ++a)
-            {
-                summary->source_action_mass_covered[a] +=
-                    batch[i].reach_weight * batch[i].action_probabilities[a];
-                summary->predicted_action_mass_covered[a] +=
-                    batch[i].reach_weight * predicted[a];
-                if (!isfinite(summary->source_action_mass_covered[a]) ||
-                    !isfinite(summary->predicted_action_mass_covered[a]))
-                    return -1;
-            }
-        }
-    }
-    return summary->rows_total == rows->row_count ? 0 : -1;
+    return pe_strategy_rules_evaluate_source_v1(source, rules, summary) ==
+            PE_STRATEGY_RULE_OK && summary->complete
+        ? 0 : -1;
 }
 
 static void write_application(FILE *out,
                               const rule_application_summary_t *summary,
-                              const double *source_action_mass,
                               uint32_t action_count)
 {
-    double variation = 0.0;
     fputs("{\"status\":\"complete\",\"rows_total\":", out);
     fprintf(out, "%llu,\"rows_covered\":%llu,"
                  "\"rows_uncovered\":%llu,\"rows_positive_reach\":%llu,"
@@ -642,41 +560,79 @@ static void write_application(FILE *out,
                  "\"rows_conflicting\":%llu,\"reach_weight_total\":%.17g,"
                  "\"reach_weight_covered\":%.17g,"
                  "\"source_action_mass_covered\":",
-            (unsigned long long)summary->rows_total,
+            (unsigned long long)summary->rows_read,
             (unsigned long long)summary->rows_covered,
-            (unsigned long long)summary->rows_uncovered,
+            (unsigned long long)summary->rows_abstained,
             (unsigned long long)summary->rows_positive_reach,
             (unsigned long long)summary->rows_positive_reach_covered,
-            (unsigned long long)summary->rows_overlapping,
+            (unsigned long long)summary->rows_with_overlap,
             (unsigned long long)summary->overlap_matches,
-            (unsigned long long)summary->rows_conflicting,
-            summary->reach_weight_total, summary->reach_weight_covered);
+            (unsigned long long)summary->rows_with_conflict,
+            summary->total_reach_weight, summary->covered_reach_weight);
     write_json_vector(out, summary->source_action_mass_covered, action_count);
     fputs(",\"source_action_mass_omitted\":", out);
     {
         double omitted[PE_HF_MAX_ACTIONS];
         for (uint32_t a = 0u; a < action_count; ++a)
-        {
-            omitted[a] = source_action_mass[a] -
-                         summary->source_action_mass_covered[a];
-            if (omitted[a] < 0.0 && omitted[a] > -1e-10)
-                omitted[a] = 0.0;
-        }
+            omitted[a] = summary->actions[a].uncovered_source_action_mass;
         write_json_vector(out, omitted, action_count);
     }
     fputs(",\"predicted_action_mass_covered\":", out);
-    write_json_vector(out, summary->predicted_action_mass_covered, action_count);
-    fputs(",\"covered_total_variation\":", out);
-    if (summary->reach_weight_covered > 0.0)
     {
+        double predicted[PE_HF_MAX_ACTIONS];
+        double matched[PE_HF_MAX_ACTIONS];
+        double omitted[PE_HF_MAX_ACTIONS];
         for (uint32_t a = 0u; a < action_count; ++a)
-            variation += fabs(summary->source_action_mass_covered[a] -
-                              summary->predicted_action_mass_covered[a]);
-        fprintf(out, "%.17g", 0.5 * variation /
-                    summary->reach_weight_covered);
+        {
+            predicted[a] = summary->actions[a].predicted_action_mass;
+            matched[a] = summary->actions[a].matched_action_mass;
+            omitted[a] = summary->actions[a].omitted_source_mass;
+        }
+        write_json_vector(out, predicted, action_count);
+        fputs(",\"matched_action_mass\":", out);
+        write_json_vector(out, matched, action_count);
+        fputs(",\"omitted_source_mass\":", out);
+        write_json_vector(out, omitted, action_count);
     }
+    fputs(",\"action_precision\":[", out);
+    for (uint32_t a = 0u; a < action_count; ++a)
+    {
+        if (a) fputc(',', out);
+        if (summary->actions[a].precision_defined)
+            fprintf(out, "%.17g", summary->actions[a].precision);
+        else
+            fputs("null", out);
+    }
+    fputs("],\"action_recall\":[", out);
+    for (uint32_t a = 0u; a < action_count; ++a)
+    {
+        if (a) fputc(',', out);
+        if (summary->actions[a].recall_defined)
+            fprintf(out, "%.17g", summary->actions[a].recall);
+        else
+            fputs("null", out);
+    }
+    fputs("],\"covered_total_variation\":", out);
+    if (summary->total_variation_defined)
+        fprintf(out, "%.17g", summary->covered_weighted_total_variation);
     else
         fputs("null", out);
+    fprintf(out, ",\"conditional_ev_rule_rows\":%llu,"
+                 "\"conditional_ev_rule_reach_weight\":%.17g,"
+                 "\"conditional_ev_rule_loss_weighted\":",
+            (unsigned long long)summary->conditional_ev_rule_rows,
+            summary->conditional_ev_rule_reach_weight);
+    if (summary->conditional_ev_rule_metrics_defined)
+        fprintf(out, "%.17g", summary->conditional_ev_rule_loss_weighted);
+    else
+        fputs("null", out);
+    fputs(",\"conditional_ev_source_delta_weighted\":", out);
+    if (summary->conditional_ev_rule_metrics_defined)
+        fprintf(out, "%.17g", summary->conditional_ev_source_delta_weighted);
+    else
+        fputs("null", out);
+    fprintf(out, ",\"conditional_ev_rule_metrics_defined\":%s",
+            summary->conditional_ev_rule_metrics_defined ? "true" : "false");
     fputc('}', out);
 }
 
@@ -738,8 +694,7 @@ static void write_report(FILE *out, const pe_strategy_rule_result_v1_t *result,
     write_json_vector(out, result->source_action_mass, result->action_count);
     fputs(",\"application\":", out);
     if (application)
-        write_application(out, application, result->source_action_mass,
-                          result->action_count);
+        write_application(out, application, result->action_count);
     else
         fputs("{\"status\":\"not_run_incomplete\"}", out);
     fputs(",\"action_absence_reasons\":[", out);
