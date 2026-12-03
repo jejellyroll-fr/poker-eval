@@ -51,7 +51,39 @@ Overlapping
 rules are not summed: application picks the most specific qualifying rule
 and reports the overlap count and distribution conflict flag.
 
-This first increment supplies the C domain API and synthetic PLO4 preflop
-fixtures. A file reader, JSON/CLI reference artifact, broader feature scaling
-measurements, and validation beyond extraction remain follow-up work; extracted
-candidates are not certified strategies.
+## Reference reader and report
+
+The `pe-strategy-rules` executable is an adapter around the domain API. It
+reads one complete decision context in the `pe-strategy-context/v1` CSV
+sidecar format emitted by `pe-solution-report`, plus a bounded streaming
+source file:
+
+```csv
+schema,pe-strategy-rule-rows/v1
+hand_mask,reach_weight,action_probabilities,conditional_action_ev
+0x0000008004002001,1.0,0.8|0.2,
+```
+
+The probability and optional EV vectors use the legal action order identified
+by the context's legal-actions hash. Each vector has one value per legal
+action. EV vectors are accepted only with
+`--conditional-ev-provenance sha256:...`; missing rows stay unavailable.
+The reader has a five-million-row cap, reads batches of 256, and bounds
+candidate memory with `--max-candidates`. Candidate-budget exhaustion writes
+an incomplete JSON report and exits with status 3; that report must not be used
+as evidence that no further rule exists.
+
+The JSON report includes source action mass, each action's no-rule reasons,
+raw candidates, support and dominance metrics, exact context identity, rule
+limits and completion status. For a complete extraction it also applies the
+resolved rules back to the same rows and reports covered/abstained rows,
+overlaps, conflicts, covered/omitted action mass and reach-weighted
+distribution distance. Reusing the rules against another decision context is
+still rejected by the C API unless a separate validated mapping is supplied.
+
+The reference fixture is a small synthetic PLO4 preflop input suitable for
+CI. The initial limits are 4–6 private cards, at most 16 legal actions, 256
+rows per batch and at most 100,000 retained candidates. PLO5/6 and other
+streets need separate feature validity and time/memory measurements before
+being treated as supported scaling targets. Rule extraction and application
+remain descriptive; extracted candidates are not certified strategies.

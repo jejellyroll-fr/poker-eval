@@ -861,6 +861,38 @@ set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;s
 
 add_poker_test(test_pe_strategy_practice)
 set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
+add_test(NAME pe_strategy_rules_reference_smoke
+    COMMAND pe-strategy-rules
+        --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        --rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        --feature-dimensions 0x700
+        --max-criteria 2
+        --max-candidates 1000
+        --max-rules 16
+        --mode dominant)
+set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue457"
+    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
+    TIMEOUT 30)
+add_test(NAME pe_strategy_rules_budget_smoke
+    COMMAND ${CMAKE_COMMAND}
+        -DTOOL=$<TARGET_FILE:pe-strategy-rules>
+        -DCONTEXT_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        -DROWS_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_strategy_rules_budget.cmake)
+set_tests_properties(pe_strategy_rules_budget_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue457"
+    TIMEOUT 30)
+add_test(NAME pe_strategy_rules_rejects_malformed_vector
+    COMMAND ${CMAKE_COMMAND}
+        -DTOOL=$<TARGET_FILE:pe-strategy-rules>
+        -DCONTEXT_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        -DROWS_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_strategy_rules_malformed.cmake)
+set_tests_properties(pe_strategy_rules_rejects_malformed_vector PROPERTIES
+    LABELS "solver;analysis;strategy;issue457"
+    TIMEOUT 30)
 if(TARGET bench_plo_hand_features)
     # Throughput smoke: small enough for CI, and every call must succeed.
     add_test(NAME bench_plo_hand_features_smoke
