@@ -96,6 +96,7 @@ int main(void)
     pe_strategy_rule_options_v1_t options;
     pe_strategy_rule_candidate_v1_t candidates[64];
     pe_strategy_rule_result_v1_t result;
+    pe_strategy_rule_evaluation_v1_t evaluation;
     pe_hf_board_t board;
     pe_hand_features_t features;
     double probabilities[2];
@@ -146,6 +147,26 @@ int main(void)
     assert(fabs(candidates[0].mean_conditional_action_ev[1] - 3.0) < 1e-12);
     assert(candidates[0].dominant_action == 0);
 
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_read == 3u);
+    assert(evaluation.rows_covered == 3u);
+    assert(evaluation.rows_abstained == 0u);
+    assert(evaluation.rows_with_overlap == 3u);
+    assert(fabs(evaluation.covered_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.abstained_reach_weight) < 1e-12);
+    assert(evaluation.total_variation_defined);
+    assert(fabs(evaluation.covered_weighted_total_variation - 0.2) < 1e-12);
+    assert(evaluation.actions[0].precision_defined);
+    assert(evaluation.actions[0].recall_defined);
+    assert(fabs(evaluation.actions[0].precision - 0.8) < 1e-12);
+    assert(fabs(evaluation.actions[0].recall - 1.0) < 1e-12);
+    assert(evaluation.actions[1].precision_defined == 0u);
+    assert(evaluation.actions[1].recall_defined);
+    assert(fabs(evaluation.actions[1].recall) < 1e-12);
+    assert(fabs(evaluation.actions[1].omitted_source_mass - 0.4) < 1e-12);
+
     assert(pe_hf_board_prepare(0u, &board) == PE_SOLVER_OK);
     assert(pe_hand_features_compute(&board, fixture.rows[0].hand,
                                     &features) == PE_SOLVER_OK);
@@ -176,6 +197,17 @@ int main(void)
             PE_STRATEGY_RULE_ABSENCE_COMPLEXITY) != 0u);
     for (size_t i = 0u; i < result.candidate_count; ++i)
         assert(!candidates[i].qualifies);
+
+    assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
+                                                &evaluation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(evaluation.complete && evaluation.rows_covered == 0u);
+    assert(evaluation.rows_abstained == 3u);
+    assert(fabs(evaluation.total_reach_weight - 2.0) < 1e-12);
+    assert(fabs(evaluation.abstained_reach_weight - 2.0) < 1e-12);
+    assert(!evaluation.total_variation_defined);
+    assert(evaluation.actions[0].recall_defined);
+    assert(fabs(evaluation.actions[0].recall) < 1e-12);
 
     assert(pe_strategy_rules_extract_v1(&source, &options, candidates, 1u,
                                         &result) == PE_STRATEGY_RULE_ERR_BUDGET);

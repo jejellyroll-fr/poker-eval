@@ -113,6 +113,46 @@ typedef struct pe_strategy_rule_result_v1_t {
     uint32_t action_absence_reasons[PE_HF_MAX_ACTIONS];
 } pe_strategy_rule_result_v1_t;
 
+/** Per-action fidelity metrics, weighted by the source reach. */
+typedef struct pe_strategy_rule_action_metrics_v1_t {
+    double source_action_mass;
+    double predicted_action_mass;
+    /* Sum of reach * min(source probability, predicted probability). */
+    double matched_action_mass;
+    double omitted_source_mass;
+    double precision;
+    double recall;
+    uint8_t precision_defined;
+    uint8_t recall_defined;
+} pe_strategy_rule_action_metrics_v1_t;
+
+/**
+ * Independent, row-wise evaluation of a complete resolved rule set against
+ * the full frozen source stream. Fidelity and coverage are kept separate:
+ * the total-variation score is conditional on covered reach, while abstained
+ * reach is reported explicitly. This API evaluates no game EV or exploitability.
+ */
+typedef struct pe_strategy_rule_evaluation_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_covered;
+    uint64_t rows_abstained;
+    uint64_t rows_with_overlap;
+    uint64_t rows_with_conflict;
+    uint64_t rows_with_conditional_ev;
+    double total_reach_weight;
+    double covered_reach_weight;
+    double abstained_reach_weight;
+    double conditional_ev_reach_weight;
+    /* Mean 1/2 L1 distance over covered reach only; undefined if no coverage. */
+    double covered_weighted_total_variation;
+    uint8_t total_variation_defined;
+    uint8_t complete;
+    pe_strategy_rule_action_metrics_v1_t actions[PE_HF_MAX_ACTIONS];
+} pe_strategy_rule_evaluation_v1_t;
+
 typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_OK = 0,
     PE_STRATEGY_RULE_ERR_INVALID_INPUT,
@@ -152,6 +192,18 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_apply_v1(
     int32_t *out_action,
     size_t *out_overlaps,
     uint8_t *out_conflict);
+
+/**
+ * Evaluate a complete rule result by streaming every source row and applying
+ * the resolved rules. The source must have the same exact context and action
+ * order as the rules. Zero-reach rows are validated and counted but add no
+ * weighted evidence. A failed/incomplete stream never returns a complete
+ * evaluation. No EV or NashConv certificate is inferred from frequency data.
+ */
+pe_strategy_rule_status_v1_t pe_strategy_rules_evaluate_source_v1(
+    const pe_strategy_rule_source_v1_t *source,
+    const pe_strategy_rule_result_v1_t *rules,
+    pe_strategy_rule_evaluation_v1_t *out_evaluation);
 
 #ifdef __cplusplus
 }

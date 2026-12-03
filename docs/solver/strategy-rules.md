@@ -51,6 +51,24 @@ Overlapping
 rules are not summed: application picks the most specific qualifying rule
 and reports the overlap count and distribution conflict flag.
 
+## Source-row evaluation
+
+`pe_strategy_rules_evaluate_source_v1` performs a separate bounded streaming
+pass over the frozen source rows after extraction. It applies the resolved
+rules row by row and reports source and predicted action mass, matched and
+omitted mass, and action-wise precision/recall. Matched mass is defined as
+`reach * min(source_probability, predicted_probability)` per row and action.
+A zero source or prediction denominator is marked undefined instead of being
+reported as a zero rate. Overlaps are resolved by the normal application
+ordering before a row counts as covered; uncovered rows count as abstentions.
+
+The weighted total-variation distance is reported only over covered reach,
+with abstained reach reported separately. Zero-reach rows are still validated
+and counted but contribute no weighted evidence. An incomplete read or
+unsupported context cannot produce a complete evaluation. These are local
+frequency and coverage metrics: the API does not infer conditional EV, policy
+value, best-response gaps, or exploitability from frequencies.
+
 ## Reference reader and report
 
 The `pe-strategy-rules` executable is an adapter around the domain API. It
