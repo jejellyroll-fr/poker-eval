@@ -216,12 +216,42 @@ typedef struct pe_strategy_analysis_coverage_v1_t {
     double conditional_ev_weight_sum;
 } pe_strategy_analysis_coverage_v1_t;
 
+/** Reach-weighted summary for exactly one frozen decision context. */
+typedef struct pe_strategy_analysis_summary_v1_t {
+    uint32_t action_count;
+    /** Sum(reach_weight * action_probability), including rows without EV. */
+    double action_probability_reach_mass[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    /** Reach denominator and EV numerator, per action, over rows with EV. */
+    double action_ev_reach_weight[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    double action_ev_reach_weighted_sum[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    /** Sum(reach * frozen-policy EV) over rows with a complete EV vector. */
+    double policy_value_reach_weighted_sum;
+    /** Sum(reach * best legal action EV) on those same rows. */
+    double best_action_value_reach_weighted_sum;
+    /** Sum(reach * (best action EV - frozen-policy EV)). */
+    double regret_reach_weighted_sum;
+    /** Common reach denominator for the three EV sums above. */
+    double complete_ev_reach_weight;
+    pe_strategy_analysis_coverage_v1_t coverage;
+} pe_strategy_analysis_summary_v1_t;
+
 /** Validate and synchronously stream a source in caller-bounded batches. */
 pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
     const pe_strategy_analysis_source_v1_t *source,
     pe_strategy_analysis_consume_batch_v1_fn consume,
     void *consumer_user_data,
     pe_strategy_analysis_coverage_v1_t *out_coverage);
+
+/**
+ * Stream and summarize a single context without retaining individual rows.
+ * Probability and EV fields are weighted sums; callers divide only by their
+ * corresponding explicit reach denominator. EV regret is evaluated only on
+ * rows with a complete conditional-action-EV vector, so missing EV rows do
+ * not silently become zero-cost evidence.
+ */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summarize_v1(
+    const pe_strategy_analysis_source_v1_t *source,
+    pe_strategy_analysis_summary_v1_t *out_summary);
 
 #ifdef __cplusplus
 }
