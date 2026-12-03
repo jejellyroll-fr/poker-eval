@@ -89,5 +89,33 @@ that crosses the boundary; both modes keep every source manifest intact.
 This adapter stays in the offline research layer. It does not change domain
 calibration, solver behavior or strategy guarantees. A split report contains
 assignments only; it is not evidence that an adapted policy improves EV. Real
-population data, independent scenario evaluation and a complete audit across
-all supported solver lanes remain outstanding acceptance work for #460.
+population data, independent scenario evaluation and the supported solver
+lane/lock audit remain outstanding acceptance work for #460.
+
+## Held-out predictive evaluation
+
+`research/population_calibration/evaluate_campaign.py` consumes the same
+campaign manifest and deterministic split contract, aggregates counts by exact
+context identity, and invokes `pe-population-calibrate --evaluate` through the
+offline adapter:
+
+```bash
+python3 research/population_calibration/evaluate_campaign.py campaign.json \
+  --calibrator build/tools/pe-population-calibrate \
+  --output build/population-calibration-evaluation.json
+```
+
+The domain scores the train-smoothed distribution and a uniform baseline on
+the held-out observed outcomes using multiclass Brier score and log loss. Scores
+are averaged over observed outcomes only; unobserved opportunities contribute
+to the reported coverage and are never imputed. Each context includes train
+prediction intervals, held-out marginal Wilson intervals, action counts and
+exact context hashes. Contexts absent from one side of the split are counted as
+unmatched and excluded from predictive scoring; their held-out counts are
+reported separately. Execution is bounded by the dataset, context and
+action-row limits. The artifact contract is
+`research/population_calibration/evaluation-report.schema.json`.
+
+This evaluates aggregate frequency prediction only. It does not show that a
+population-calibrated poker policy gains EV, infer a hand-conditional policy,
+correct selection bias or change equilibrium / exploitability guarantees.
