@@ -242,6 +242,7 @@ static void test_decision_score(void)
     const double near_ev[] = {4.0, 3.8};
     const double exact_stderr[] = {0.0, 0.0};
     const double near_stderr[] = {0.1, 0.1};
+    const double equal_stderr[] = {0.1, 0.1};
 
     assert(pe_strategy_decision_score_v1(equal_ev, exact_stderr, 2u, 1u,
                                          0.05, 1.96, &score) ==
@@ -250,6 +251,20 @@ static void test_decision_score(void)
     assert(score.selected_action == 1u && score.best_action == 0u);
     assert(score.uncertainty_available == 1u);
     assert(score.estimated_ev_loss == 0.0 && score.uncertainty == 0.0);
+
+    /* Array position must not hide a potentially better competing action. */
+    assert(pe_strategy_decision_score_v1(equal_ev, equal_stderr, 2u, 0u,
+                                         0.05, 1.96, &score) ==
+           PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.classification == PE_STRATEGY_DECISION_UNCERTAIN);
+    assert(score.loss_lower_bound == 0.0);
+    assert(score.loss_upper_bound > 0.05);
+    assert(pe_strategy_decision_score_v1(equal_ev, equal_stderr, 2u, 1u,
+                                         0.05, 1.96, &score) ==
+           PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.classification == PE_STRATEGY_DECISION_UNCERTAIN);
+    assert(score.loss_lower_bound == 0.0);
+    assert(score.loss_upper_bound > 0.05);
 
     assert(pe_strategy_decision_score_v1(different_ev, exact_stderr, 2u, 1u,
                                          0.25, 1.96, &score) ==
