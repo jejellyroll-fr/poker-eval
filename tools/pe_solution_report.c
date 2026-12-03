@@ -1153,7 +1153,10 @@ static int write_analysis_batch(
         fputs(",\"hand_mapping_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"weight_provenance_sha256\":", out);
-        json_string(out, writer->weight_provenance_sha256);
+        if (writer->weight_provenance_sha256)
+            json_string(out, writer->weight_provenance_sha256);
+        else
+            fputs("null", out);
         fputs(",\"ordinal\":", out);
         write_u64_decimal(out, row->ordinal);
         fputs(",\"hand_mapping\":\"abstraction_key\","
