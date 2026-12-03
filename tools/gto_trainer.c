@@ -446,6 +446,46 @@ static int frequency_fidelity_summary(
     return 0;
 }
 
+static void adapt_progressive_difficulty(
+    pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
+    uint64_t key, int *difficulty)
+{
+    size_t observed[PE_STRATEGY_PRACTICE_MAX_ACTIONS] = {0u};
+    double target[PE_STRATEGY_PRACTICE_MAX_ACTIONS];
+    size_t trials = 0u;
+    uint64_t stored_key = 0u;
+    int actions = 0;
+    if (!difficulty || event_count < 10u ||
+        pe_sol_mmap_get_strategy(view, events[event_count - 1u].infoset_index,
+                                 &stored_key,
+                                 PE_STRATEGY_PRACTICE_MAX_ACTIONS,
+                                 target, &actions) != 0 ||
+        stored_key != key || actions <= 0 ||
+        actions > (int)PE_STRATEGY_PRACTICE_MAX_ACTIONS)
+        return;
+    for (size_t i = 0u; i < event_count; ++i)
+    {
+        if (events[i].key != key) continue;
+        if (events[i].action_count != actions || events[i].selected < 0 ||
+            events[i].selected >= actions)
+            return;
+        observed[events[i].selected]++;
+        trials++;
+    }
+    if (trials < 10u || trials % 10u != 0u) return;
+    double distance = 0.0;
+    size_t validated_trials = 0u;
+    if (pe_strategy_frequency_fidelity_v1(
+            target, observed, (size_t)actions, &distance, &validated_trials) !=
+            PE_STRATEGY_PRACTICE_OK ||
+        validated_trials != trials)
+        return;
+    if (distance <= 0.15 && *difficulty < 5)
+        ++*difficulty;
+    else if (distance >= 0.40 && *difficulty > 1)
+        --*difficulty;
+}
+
 static int write_session(const char *path, const char *solution,
                          unsigned seed, int rounds, int answered, int correct,
                          double probability_loss, int difficulty,
@@ -868,6 +908,10 @@ int main(int argc, char **argv)
         events[event_count].best_probability = probabilities[best];
         events[event_count].estimated_ev_loss = economic_score.estimated_ev_loss;
         ++event_count;
+        if (scoring_mode == SCORE_FREQUENCY &&
+            drill_mode == DRILL_PROGRESSIVE)
+            adapt_progressive_difficulty(view, events, event_count, key,
+                                         &difficulty);
         printf("Solved strategy:\n");
         for (int action = 0; action < actions; ++action)
         {
