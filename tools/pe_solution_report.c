@@ -1102,7 +1102,7 @@ static int write_analysis_batch(
         fputs(",\"weight_provenance_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"ordinal\":", out);
-        fprintf(out, "%" PRIu64, row->ordinal);
+        fprintf(out, "%llu", (unsigned long long)row->ordinal);
         fputs(",\"hand_mapping\":\"abstraction_key\","
               "\"hand_id\":\"0x", out);
         write_hex64_json(out, row->hand_id);
@@ -1216,6 +1216,24 @@ static int export_native_analysis_rows(
     if (selected_rows == 0u || selected_rows != selected_metadata_rows ||
         selected_rows > PE_STRATEGY_ANALYSIS_MAX_ROWS)
         return 1;
+
+    /* Re-canonicalize into separate storage before passing the vocabulary to
+     * the domain stream API. Its output argument is cleared before use, so it
+     * must never alias the descriptors used as its input. */
+    {
+        const char *descriptors[PE_REPORT_MAX_ACTIONS];
+        pe_strategy_action_vocabulary_t canonical_actions;
+        for (size_t action = 0u; action < actions.count; ++action)
+            descriptors[action] = actions.descriptors[action];
+        if (pe_strategy_action_vocabulary_canonicalize(
+                descriptors, actions.count, &canonical_actions) !=
+            PE_STRATEGY_ACTION_OK)
+            return 1;
+        for (size_t action = 0u; action < actions.count; ++action)
+            if (canonical_actions.source_to_canonical[action] != action)
+                return 1;
+        actions = canonical_actions;
+    }
 
     adapter = (native_analysis_adapter_t *)calloc(1u, sizeof(*adapter));
     if (!adapter)
