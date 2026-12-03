@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import struct
 import subprocess
@@ -21,6 +22,14 @@ def write_solution(path: Path, include_missing_strategy: bool = False) -> None:
         for key, probabilities in rows:
             solution.write(struct.pack("<QI", key, len(probabilities)))
             solution.write(struct.pack("<HH", *probabilities))
+
+
+def write_single_action_solution(path: Path) -> None:
+    with path.open("wb") as solution:
+        solution.write(struct.pack("<8sIIQQ", b"PESOL001", 1, 0, 2, 0))
+        for key in (1, 2):
+            solution.write(struct.pack("<QI", key, 1))
+            solution.write(struct.pack("<H", 65535))
 
 
 def run_report(
@@ -101,9 +110,10 @@ def main() -> int:
         )
         report = run_report(tool, solution, metadata, output)
         assert report["schema"] == "pe-solution-report/v5"
-        assert report["source_hash_status"] == "not_provided"
+        computed_hash = "sha256:" + hashlib.sha256(solution.read_bytes()).hexdigest()
+        assert report["source_hash_status"] == "computed"
         assert report["source_artifacts"] == {
-            "solution_sha256": None,
+            "solution_sha256": computed_hash,
             "monker_tree_sha256": None,
             "monker_mkr_sha256": None,
         }
@@ -127,10 +137,39 @@ def main() -> int:
             "status": "not_provided_by_source",
         }
 
+        # 60-byte valid source forces SHA-256 padding across an extra block.
+        boundary_solution = root / "sha_padding_boundary.pe_sol"
+        boundary_metadata = root / "sha_padding_metadata.csv"
+        boundary_output = root / "sha_padding_report.json"
+        write_single_action_solution(boundary_solution)
+        boundary_metadata.write_text(
+            "key,street,board,weight,flop,runout,actions,context_id,policy_hash,tree_hash\n"
+            "1,flop,AsKd2c,1.0,AsKd2c,,fold,sha256:context,sha256:policy,sha256:tree\n"
+            "2,flop,AsKd2c,1.0,AsKd2c,,fold,sha256:context,sha256:policy,sha256:tree\n",
+            encoding="utf-8",
+        )
+        boundary_report = run_report(
+            tool, boundary_solution, boundary_metadata, boundary_output
+        )
+        assert boundary_solution.stat().st_size == 60
+        assert boundary_report["source_artifacts"]["solution_sha256"] == (
+            "sha256:" + hashlib.sha256(boundary_solution.read_bytes()).hexdigest()
+        )
+
         source_hash = "sha256:" + "a" * 64
-        report = run_report(tool, solution, metadata, output, source_sha256=source_hash)
-        assert report["source_artifacts"]["solution_sha256"] == source_hash
-        assert report["source_hash_status"] == "caller_supplied_unverified"
+        report = run_report(tool, solution, metadata, output,
+                            source_sha256=computed_hash)
+        assert report["source_artifacts"]["solution_sha256"] == computed_hash
+        assert report["source_hash_status"] == "verified_expected"
+
+        mismatch = subprocess.run(
+            [str(tool), "--solution", str(solution), "--metadata", str(metadata),
+             "--source-sha256", source_hash],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert mismatch.returncode != 0, "an incorrect source hash must be rejected"
 
         missing_solution = root / "missing_strategy.pe_sol"
         write_solution(missing_solution, include_missing_strategy=True)
