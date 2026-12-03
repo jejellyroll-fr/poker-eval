@@ -15,12 +15,16 @@ static pe_strategy_rule_vector_adapter_v1_t *adapter_from_user(void *user)
 static int rule_vector_is_chance(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0;
     return a->source_game->is_chance(state, a->source_game->user);
 }
 
 static uint16_t rule_vector_chance_outcome_count(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0u;
     return a->source_game->chance_outcome_count(state, a->source_game->user);
 }
 
@@ -28,6 +32,8 @@ static double rule_vector_chance_outcome_weight(const void *state,
                                                 uint16_t outcome, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0.0;
     return a->source_game->chance_outcome_weight(
         state, outcome, a->source_game->user);
 }
@@ -36,30 +42,40 @@ static const void *rule_vector_apply_chance(const void *state, int outcome,
                                             void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return NULL;
     return a->source_game->apply_chance(state, outcome, a->source_game->user);
 }
 
 static int rule_vector_is_terminal(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 1;
     return a->source_game->is_terminal(state, a->source_game->user);
 }
 
 static int rule_vector_acting_player(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return -1;
     return a->source_game->acting_player(state, a->source_game->user);
 }
 
 static uint16_t rule_vector_action_count(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0u;
     return a->source_game->action_count(state, a->source_game->user);
 }
 
 static uint64_t rule_vector_infoset_key(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0u;
     return a->source_game->infoset_key(state, a->source_game->user);
 }
 
@@ -126,6 +142,8 @@ static const void *rule_vector_apply_action(const void *state, uint16_t action,
                                             void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return NULL;
     return a->source_game->apply_action(state, action, a->source_game->user);
 }
 
@@ -135,6 +153,8 @@ static int rule_vector_terminal_values(const void *state,
                                        uint8_t player_count, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 1;
     return a->source_game->terminal_values(
         state, reach, out_values, player_count, a->source_game->user);
 }
@@ -142,7 +162,8 @@ static int rule_vector_terminal_values(const void *state,
 static void rule_vector_release_state(const void *state, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
-    a->source_game->release_state(state, a->source_game->user);
+    if (a)
+        a->source_game->release_state(state, a->source_game->user);
 }
 
 static int rule_vector_combo_compatible(const void *state, uint8_t player,
@@ -152,6 +173,8 @@ static int rule_vector_combo_compatible(const void *state, uint8_t player,
                                         void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0;
     return a->source_game->combo_compatible(
         state, player, player_combo, opponent, opponent_combo,
         a->source_game->user);
@@ -162,6 +185,8 @@ static int rule_vector_combo_mass(const void *state,
                                   pe_value_vec_t *out_mass, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 1;
     return a->source_game->combo_mass(
         state, reach, player, out_mass, a->source_game->user);
 }
@@ -170,6 +195,8 @@ static int rule_vector_combo_prior(uint8_t player, pe_combo_id_t combo,
                                    double *out_weight, void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 1;
     return a->source_game->combo_prior(
         player, combo, out_weight, a->source_game->user);
 }
@@ -180,6 +207,8 @@ static uint64_t rule_vector_response_group(const void *state,
                                            void *user)
 {
     pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    if (!a)
+        return 0u;
     return a->source_game->response_group(
         state, infoset_key, player, combo,
         a->source_game->response_group_user);
