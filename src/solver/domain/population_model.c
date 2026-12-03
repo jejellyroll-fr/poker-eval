@@ -3,6 +3,7 @@
 #include "finite_double.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define PE_POPULATION_MAX_EXACT_COUNT UINT64_C(9007199254740991)
@@ -231,4 +232,214 @@ pe_population_model_status_v1_t pe_population_robust_evaluate_v1(
     }
     *out = result;
     return PE_POPULATION_MODEL_OK;
+}
+
+typedef struct pe_population_weighted_value_t {
+    double value;
+    double weight;
+} pe_population_weighted_value_t;
+
+static int weighted_value_compare(const void *left, const void *right)
+{
+    const pe_population_weighted_value_t *a =
+        (const pe_population_weighted_value_t *)left;
+    const pe_population_weighted_value_t *b =
+        (const pe_population_weighted_value_t *)right;
+    if (a->value < b->value) return -1;
+    if (a->value > b->value) return 1;
+    return 0;
+}
+
+static double weighted_lower_quantile(
+    pe_population_weighted_value_t *values, size_t count,
+    double weight_sum, double quantile)
+{
+    double cumulative = 0.0;
+    double last_positive_value = NAN;
+    const double target = weight_sum * quantile;
+    qsort(values, count, sizeof(*values), weighted_value_compare);
+    for (size_t i = 0u; i < count; ++i)
+    {
+        if (values[i].weight <= 0.0)
+            continue;
+        last_positive_value = values[i].value;
+        cumulative += values[i].weight;
+        if (cumulative >= target)
+            return values[i].value;
+    }
+    return last_positive_value;
+}
+
+pe_population_model_status_v1_t pe_population_compare_policies_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    const double *baseline_policy, const double *candidate_policy,
+    pe_population_policy_comparison_v1_t *out)
+{
+    pe_population_robust_result_v1_t validated;
+    pe_population_policy_comparison_v1_t result;
+    pe_population_weighted_value_t *baseline_lowers = NULL;
+    pe_population_weighted_value_t *candidate_lowers = NULL;
+    pe_population_weighted_value_t *paired_deltas = NULL;
+    double baseline_sum = 0.0;
+    double candidate_sum = 0.0;
+    double baseline_worst_lower = INFINITY;
+    double candidate_worst_lower = INFINITY;
+    double baseline_br_gap_sum = 0.0;
+    double candidate_br_gap_sum = 0.0;
+    double baseline_worst_br_gap = 0.0;
+    double candidate_worst_br_gap = 0.0;
+    pe_population_model_status_v1_t status = PE_POPULATION_MODEL_ERR_INVALID;
+
+    if (!out || !baseline_policy || !candidate_policy ||
+        action_count == 0u || action_count > PE_POPULATION_MODEL_MAX_ACTIONS)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        if (!pe_finite_double(baseline_policy[action]) ||
+            !pe_finite_double(candidate_policy[action]) ||
+            baseline_policy[action] < 0.0 || baseline_policy[action] > 1.0 ||
+            candidate_policy[action] < 0.0 || candidate_policy[action] > 1.0)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        baseline_sum += baseline_policy[action];
+        candidate_sum += candidate_policy[action];
+    }
+    if (!pe_finite_double(baseline_sum) || !pe_finite_double(candidate_sum) ||
+        fabs(baseline_sum - 1.0) > 1e-12 ||
+        fabs(candidate_sum - 1.0) > 1e-12)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    /* Reuse the domain validator for scenario identity, EV and SE contracts. */
+    if (pe_population_robust_evaluate_v1(
+            scenarios, scenario_count, action_count, uncertainty_multiplier,
+            &validated) != PE_POPULATION_MODEL_OK)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    if (scenario_count > SIZE_MAX / sizeof(*baseline_lowers))
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    baseline_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*baseline_lowers));
+    candidate_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*candidate_lowers));
+    paired_deltas = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*paired_deltas));
+    if (!baseline_lowers || !candidate_lowers || !paired_deltas)
+        goto invalid;
+
+    memset(&result, 0, sizeof(result));
+    result.version = 1u;
+    result.action_count = (uint32_t)action_count;
+    result.scenario_count = (uint32_t)scenario_count;
+    result.normalized_weight_sum = validated.normalized_weight_sum;
+    baseline_sum = 0.0;
+    candidate_sum = 0.0;
+    for (size_t model = 0u; model < scenario_count; ++model)
+    {
+        const pe_population_ev_scenario_v1_t *scenario = &scenarios[model];
+        double baseline_ev = 0.0;
+        double candidate_ev = 0.0;
+        double baseline_se = 0.0;
+        double candidate_se = 0.0;
+        double best_response_ev = -INFINITY;
+        double baseline_gap;
+        double candidate_gap;
+
+        for (size_t action = 0u; action < action_count; ++action)
+        {
+            const double action_ev = scenario->action_ev[action];
+            if (action_ev > best_response_ev)
+                best_response_ev = action_ev;
+            baseline_ev += baseline_policy[action] * action_ev;
+            candidate_ev += candidate_policy[action] * action_ev;
+            if (scenario->action_ev_standard_error)
+            {
+                const double action_se =
+                    scenario->action_ev_standard_error[action];
+                baseline_se += baseline_policy[action] * action_se;
+                candidate_se += candidate_policy[action] * action_se;
+            }
+        }
+        baseline_gap = best_response_ev - baseline_ev;
+        candidate_gap = best_response_ev - candidate_ev;
+        /* A feasible mixed policy cannot beat its best pure action. Ignore
+           only tiny cancellation error caused by the dot product. */
+        if (baseline_gap < -1e-10 || candidate_gap < -1e-10)
+            goto invalid;
+        if (baseline_gap < 0.0) baseline_gap = 0.0;
+        if (candidate_gap < 0.0) candidate_gap = 0.0;
+
+        const double baseline_lower = baseline_ev -
+            uncertainty_multiplier * baseline_se;
+        const double candidate_lower = candidate_ev -
+            uncertainty_multiplier * candidate_se;
+        const double delta = candidate_ev - baseline_ev;
+        if (!pe_finite_double(baseline_ev) ||
+            !pe_finite_double(candidate_ev) ||
+            !pe_finite_double(baseline_lower) ||
+            !pe_finite_double(candidate_lower) ||
+            !pe_finite_double(delta) || !pe_finite_double(baseline_gap) ||
+            !pe_finite_double(candidate_gap))
+            goto invalid;
+
+        baseline_lowers[model].value = baseline_lower;
+        baseline_lowers[model].weight = scenario->weight;
+        candidate_lowers[model].value = candidate_lower;
+        candidate_lowers[model].weight = scenario->weight;
+        paired_deltas[model].value = delta;
+        paired_deltas[model].weight = scenario->weight;
+        baseline_sum += scenario->weight * baseline_ev;
+        candidate_sum += scenario->weight * candidate_ev;
+        baseline_br_gap_sum += scenario->weight * baseline_gap;
+        candidate_br_gap_sum += scenario->weight * candidate_gap;
+        if (baseline_lower < baseline_worst_lower)
+            baseline_worst_lower = baseline_lower;
+        if (candidate_lower < candidate_worst_lower)
+            candidate_worst_lower = candidate_lower;
+        if (baseline_gap > baseline_worst_br_gap)
+            baseline_worst_br_gap = baseline_gap;
+        if (candidate_gap > candidate_worst_br_gap)
+            candidate_worst_br_gap = candidate_gap;
+    }
+
+    result.baseline.nominal_ev = baseline_sum / result.normalized_weight_sum;
+    result.candidate.nominal_ev = candidate_sum / result.normalized_weight_sum;
+    result.baseline.worst_case_lower_ev = baseline_worst_lower;
+    result.candidate.worst_case_lower_ev = candidate_worst_lower;
+    result.baseline.weighted_q10_lower_ev = weighted_lower_quantile(
+        baseline_lowers, scenario_count, result.normalized_weight_sum, 0.10);
+    result.candidate.weighted_q10_lower_ev = weighted_lower_quantile(
+        candidate_lowers, scenario_count, result.normalized_weight_sum, 0.10);
+    result.baseline.nominal_fixed_opponent_br_gap =
+        baseline_br_gap_sum / result.normalized_weight_sum;
+    result.candidate.nominal_fixed_opponent_br_gap =
+        candidate_br_gap_sum / result.normalized_weight_sum;
+    result.baseline.worst_case_fixed_opponent_br_gap = baseline_worst_br_gap;
+    result.candidate.worst_case_fixed_opponent_br_gap = candidate_worst_br_gap;
+
+    result.nominal_delta_ev = result.candidate.nominal_ev -
+                              result.baseline.nominal_ev;
+    result.worst_case_delta_ev = INFINITY;
+    for (size_t model = 0u; model < scenario_count; ++model)
+        if (paired_deltas[model].value < result.worst_case_delta_ev)
+            result.worst_case_delta_ev = paired_deltas[model].value;
+    result.weighted_q10_delta_ev = weighted_lower_quantile(
+        paired_deltas, scenario_count, result.normalized_weight_sum, 0.10);
+    if (!pe_finite_double(result.baseline.nominal_ev) ||
+        !pe_finite_double(result.candidate.nominal_ev) ||
+        !pe_finite_double(result.baseline.nominal_fixed_opponent_br_gap) ||
+        !pe_finite_double(result.candidate.nominal_fixed_opponent_br_gap) ||
+        !pe_finite_double(result.nominal_delta_ev) ||
+        !pe_finite_double(result.worst_case_delta_ev) ||
+        !pe_finite_double(result.weighted_q10_delta_ev))
+        goto invalid;
+    *out = result;
+    status = PE_POPULATION_MODEL_OK;
+    goto cleanup;
+
+invalid:
+    status = PE_POPULATION_MODEL_ERR_INVALID;
+cleanup:
+    free(paired_deltas);
+    free(candidate_lowers);
+    free(baseline_lowers);
+    return status;
 }

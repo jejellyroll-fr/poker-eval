@@ -89,6 +89,47 @@ pe_population_model_status_v1_t pe_population_robust_evaluate_v1(
     size_t action_count, double uncertainty_multiplier,
     pe_population_robust_result_v1_t *out);
 
+/** Summary for one complete policy evaluated against fixed opponent models. */
+typedef struct pe_population_policy_metrics_v1_t {
+    double nominal_ev;
+    double worst_case_lower_ev;
+    double weighted_q10_lower_ev;
+    double nominal_fixed_opponent_br_gap;
+    double worst_case_fixed_opponent_br_gap;
+} pe_population_policy_metrics_v1_t;
+
+/** Paired comparison of a candidate with a declared baseline policy. */
+typedef struct pe_population_policy_comparison_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint32_t scenario_count;
+    double normalized_weight_sum;
+    pe_population_policy_metrics_v1_t baseline;
+    pe_population_policy_metrics_v1_t candidate;
+    /* Candidate EV minus baseline EV in each same fixed-model scenario. */
+    double nominal_delta_ev;
+    double worst_case_delta_ev;
+    double weighted_q10_delta_ev;
+} pe_population_policy_comparison_v1_t;
+
+/**
+ * Compare two complete action distributions using the same fixed-opponent
+ * action-EV scenarios. Policies must be finite distributions in [0, 1]; they
+ * are never silently normalized. The uncertainty penalty is the conservative
+ * sum of policy-weighted per-action standard errors. The reported best
+ * response gap is exact only for this one decision context and these action
+ * values; it is not a full-game exploitability bound.
+ *
+ * The worst-case fields include every declared scenario, including a scenario
+ * whose nominal weight is zero. Weighted means and quantiles use the supplied
+ * scenario weights. The q10 values are empirical weighted lower deciles.
+ */
+pe_population_model_status_v1_t pe_population_compare_policies_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    const double *baseline_policy, const double *candidate_policy,
+    pe_population_policy_comparison_v1_t *out);
+
 #ifdef __cplusplus
 }
 #endif
