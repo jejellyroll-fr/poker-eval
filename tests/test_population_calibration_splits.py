@@ -109,6 +109,17 @@ class PopulationCalibrationSplitTests(unittest.TestCase):
         self.assertIn("must not overwrite", result.stderr)
         self.assertEqual((self.directory / "one.json").read_bytes(), source_before)
 
+    def test_invalid_split_method_is_a_validation_error(self) -> None:
+        campaign = self.write_campaign("grouped", [
+            ("g1", "one.json", 1, 2), ("g2", "two.json", 2, 3),
+        ], 0.5)
+        manifest = json.loads(campaign.read_text(encoding="utf-8"))
+        manifest["split_method"] = []
+        campaign.write_text(json.dumps(manifest), encoding="utf-8")
+        result = self.run_split(campaign)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("split_method must be", result.stderr)
+
     def test_ordered_history_allows_a_seat_to_act_again(self) -> None:
         dataset = copy.deepcopy(self.dataset)
         observation = dataset["observations"][0]

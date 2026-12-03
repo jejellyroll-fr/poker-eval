@@ -58,7 +58,7 @@ def load_campaign(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         fail(f"schema must be {SCHEMA}")
     campaign_id = nonempty_string(campaign.get("campaign_id"), "campaign_id")
     method = campaign.get("split_method")
-    if method not in {"chronological", "grouped"}:
+    if not isinstance(method, str) or method not in {"chronological", "grouped"}:
         fail("split_method must be chronological or grouped")
     holdout_fraction = campaign.get("holdout_fraction")
     if (isinstance(holdout_fraction, bool) or not isinstance(holdout_fraction, (int, float))
