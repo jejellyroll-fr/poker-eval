@@ -517,11 +517,22 @@ static int write_session(const char *path, const char *solution,
     fprintf(file,
             ",\"frequency_fidelity\":{\"contexts\":%zu,"
             "\"single_sample_contexts\":%zu,\"repeated_contexts\":%zu,"
-            "\"unavailable_contexts\":%zu,\"mean_total_variation\":",
+            "\"unavailable_contexts\":%zu,\"observed_contexts\":%zu,"
+            "\"coverage_rate\":",
             metrics->frequency_contexts,
             metrics->frequency_single_sample_contexts,
             metrics->frequency_repeated_contexts,
-            metrics->frequency_unavailable_contexts);
+            metrics->frequency_unavailable_contexts,
+            metrics->frequency_contexts +
+                metrics->frequency_unavailable_contexts);
+    if (metrics->frequency_contexts +
+            metrics->frequency_unavailable_contexts > 0u)
+        fprintf(file, "%.17g", (double)metrics->frequency_contexts /
+                    (double)(metrics->frequency_contexts +
+                             metrics->frequency_unavailable_contexts));
+    else
+        fputs("null", file);
+    fputs(",\"mean_total_variation\":", file);
     if (metrics->frequency_contexts > 0u)
         fprintf(file, "%.17g", metrics->frequency_total_variation_sum /
                     (double)metrics->frequency_contexts);
@@ -532,15 +543,33 @@ static int write_session(const char *path, const char *solution,
             "\"economic_scoring\":{\"enabled\":%s,"
             "\"conditional_ev_decisions\":%zu,\"ev_unavailable_decisions\":%zu,"
             "\"within_tolerance\":%zu,\"materially_worse\":%zu,"
-            "\"uncertain\":%zu,\"estimated_ev_loss_sum\":",
+            "\"uncertain\":%zu,\"answered_decisions\":%d,"
+            "\"ev_coverage_rate\":",
             scoring_mode == SCORE_ECONOMIC ? "true" : "false",
             metrics->conditional_ev_decisions,
             metrics->ev_unavailable_decisions,
             metrics->within_tolerance_decisions,
             metrics->materially_worse_decisions,
-            metrics->uncertain_decisions);
+            metrics->uncertain_decisions,
+            answered);
+    if (metrics->conditional_ev_decisions +
+            metrics->ev_unavailable_decisions > 0u)
+        fprintf(file, "%.17g", (double)metrics->conditional_ev_decisions /
+                    (double)(metrics->conditional_ev_decisions +
+                             metrics->ev_unavailable_decisions));
+    else
+        fputs("null", file);
+    fputs(",\"unknown_ev_rows\":", file);
+    fprintf(file, "%zu,\"estimated_ev_loss_sum\":",
+            metrics->ev_unavailable_decisions);
     if (metrics->conditional_ev_decisions > 0u)
         fprintf(file, "%.17g", metrics->estimated_ev_loss_sum);
+    else
+        fputs("null", file);
+    fputs(",\"mean_ev_loss_per_scored_decision\":", file);
+    if (metrics->conditional_ev_decisions > 0u)
+        fprintf(file, "%.17g", metrics->estimated_ev_loss_sum /
+                    (double)metrics->conditional_ev_decisions);
     else
         fputs("null", file);
     fprintf(file,
@@ -852,9 +881,44 @@ int main(int argc, char **argv)
                 free(events);
                 return 1;
             }
-            if (economic_score.classification ==
-                PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+            switch (economic_score.classification)
+            {
+            case PE_STRATEGY_DECISION_EV_UNAVAILABLE:
                 session_metrics.ev_unavailable_decisions++;
+                break;
+            case PE_STRATEGY_DECISION_WITHIN_TOLERANCE:
+                session_metrics.conditional_ev_decisions++;
+                session_metrics.within_tolerance_decisions++;
+                break;
+            case PE_STRATEGY_DECISION_MATERIALLY_WORSE:
+                session_metrics.conditional_ev_decisions++;
+                session_metrics.materially_worse_decisions++;
+                break;
+            case PE_STRATEGY_DECISION_UNCERTAIN:
+                session_metrics.conditional_ev_decisions++;
+                session_metrics.uncertain_decisions++;
+                break;
+            default:
+                fprintf(stderr, "Invalid economic score classification\n");
+                pe_sol_close_mmap(view);
+                free(labels);
+                free(events);
+                return 1;
+            }
+            if (economic_score.classification !=
+                PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+            {
+                session_metrics.estimated_ev_loss_sum +=
+                    economic_score.estimated_ev_loss;
+                if (!isfinite(session_metrics.estimated_ev_loss_sum))
+                {
+                    fprintf(stderr, "Economic session metric overflow\n");
+                    pe_sol_close_mmap(view);
+                    free(labels);
+                    free(events);
+                    return 1;
+                }
+            }
         }
         else if (scoring_mode == SCORE_MIX_PRACTICE)
         {
@@ -966,13 +1030,20 @@ int main(int argc, char **argv)
             &session_metrics.frequency_total_variation_sum) != 0)
         fprintf(stderr, "Unable to summarize frequency fidelity\n");
     if (session_metrics.frequency_contexts > 0u)
-        printf("Frequency fidelity: mean per-context total variation %.4f across %zu spots.\n",
+        printf("Frequency fidelity: mean per-context total variation %.4f across %zu/%zu eligible spots.\n",
                session_metrics.frequency_total_variation_sum /
                    (double)session_metrics.frequency_contexts,
-               session_metrics.frequency_contexts);
+               session_metrics.frequency_contexts,
+               session_metrics.frequency_contexts +
+                   session_metrics.frequency_unavailable_contexts);
     if (scoring_mode == SCORE_ECONOMIC)
-        printf("Economic scoring: %zu EV-unavailable decisions; no conditional EV input was supplied by this solution reader.\n",
-               session_metrics.ev_unavailable_decisions);
+    {
+        const size_t scored = session_metrics.conditional_ev_decisions;
+        const size_t unavailable = session_metrics.ev_unavailable_decisions;
+        const size_t total = scored + unavailable;
+        printf("Economic scoring: EV coverage %zu/%zu; %zu decisions have unavailable EV. No loss is inferred for unknown rows.\n",
+               scored, total, unavailable);
+    }
     if (session_path && write_session(session_path, solution, seed, rounds,
                                       answered, correct, probability_loss,
                                       difficulty, drill_mode, scoring_mode,

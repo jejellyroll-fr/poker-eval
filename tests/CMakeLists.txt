@@ -893,6 +893,16 @@ add_test(NAME pe_strategy_rules_rejects_malformed_vector
 set_tests_properties(pe_strategy_rules_rejects_malformed_vector PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
     TIMEOUT 30)
+add_poker_test(test_pe_trainer_fixture_writer)
+add_test(NAME pe_trainer_session_scoring_modes
+    COMMAND ${CMAKE_COMMAND}
+        -DTRAINER=$<TARGET_FILE:poker-eval-trainer>
+        -DFIXTURE_WRITER=$<TARGET_FILE:test_pe_trainer_fixture_writer>
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_trainer_sessions.cmake)
+set_tests_properties(pe_trainer_session_scoring_modes PROPERTIES
+    LABELS "solver;analysis;strategy;issue456"
+    TIMEOUT 30)
 if(TARGET bench_plo_hand_features)
     # Throughput smoke: small enough for CI, and every call must succeed.
     add_test(NAME bench_plo_hand_features_smoke
