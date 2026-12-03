@@ -44,6 +44,11 @@ and one-to-one explicit RFI-to-target action mappings. The probabilities are
 synthetic path weights for exercising the manifest contract; they are not
 population estimates, range-conditioned reach measurements or solver output.
 
+Each structural case declares an effective-stack sweep of 20, 40 and 100 BB.
+The validator checks that source and target raise sizes are legal at every
+declared stack. This currently describes 18 parameter variants; it does not
+execute them, add stack-specific ranges, or produce EV observations.
+
 ## Remaining work
 
 The scenario manifest is structural input only. The full #459 benchmark still
