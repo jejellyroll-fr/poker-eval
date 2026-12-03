@@ -811,6 +811,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "--ev-evidence requires --scoring-mode economic; --ev-source requires --ev-evidence\n");
         return 2;
     }
+    if (ev_evidence_path && !labels_path)
+    {
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action vocabulary\n");
+        return 2;
+    }
     if (load_labels(labels_path, &labels, &label_count) != 0)
     {
         fprintf(stderr, "Unable to open labels file\n");
