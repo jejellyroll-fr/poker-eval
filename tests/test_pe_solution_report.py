@@ -29,6 +29,7 @@ def run_report(
     metadata: Path,
     output: Path,
     contexts: Path | None = None,
+    source_sha256: str | None = None,
 ) -> dict:
     command = [
             str(tool),
@@ -41,6 +42,8 @@ def run_report(
         ]
     if contexts is not None:
         command.extend(["--contexts", str(contexts)])
+    if source_sha256 is not None:
+        command.extend(["--source-sha256", source_sha256])
     result = subprocess.run(
         command,
         check=False,
@@ -97,7 +100,13 @@ def main() -> int:
             encoding="utf-8",
         )
         report = run_report(tool, solution, metadata, output)
-        assert report["schema"] == "pe-solution-report/v4"
+        assert report["schema"] == "pe-solution-report/v5"
+        assert report["source_hash_status"] == "not_provided"
+        assert report["source_artifacts"] == {
+            "solution_sha256": None,
+            "monker_tree_sha256": None,
+            "monker_mkr_sha256": None,
+        }
         assert len(report["groups"]) == 1, "permuted equivalent actions should aggregate"
         group = report["groups"][0]
         assert group["action_descriptors"] == ["call", "fold"]
@@ -117,6 +126,11 @@ def main() -> int:
             "coverage_rate": 0,
             "status": "not_provided_by_source",
         }
+
+        source_hash = "sha256:" + "a" * 64
+        report = run_report(tool, solution, metadata, output, source_sha256=source_hash)
+        assert report["source_artifacts"]["solution_sha256"] == source_hash
+        assert report["source_hash_status"] == "caller_supplied_unverified"
 
         missing_solution = root / "missing_strategy.pe_sol"
         write_solution(missing_solution, include_missing_strategy=True)

@@ -128,6 +128,7 @@ static void test_analysis_stream(void)
     set_stream_fixture(&fixture);
     memset(&source, 0, sizeof(source));
     source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+    set_hash(source.source_artifact_hash, 24u);
     source.context = &context;
     source.actions = &actions;
     source.hand_mapping = PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK;
@@ -155,6 +156,12 @@ static void test_analysis_stream(void)
            coverage.reach_weight_sum < 1.000001);
     assert(coverage.conditional_ev_weight_sum > 0.999999 &&
            coverage.conditional_ev_weight_sum < 1.000001);
+
+    source.source_artifact_hash[7] = 'x';
+    assert(pe_strategy_analysis_stream_v1(&source, consume_stream_batch,
+                                          &fixture, &coverage) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE);
+    set_hash(source.source_artifact_hash, 24u);
 
     /* The reusable reducer keeps mixed-policy EV separate from frequency. */
     set_stream_fixture(&fixture);

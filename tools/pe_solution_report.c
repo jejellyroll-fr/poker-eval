@@ -70,8 +70,8 @@ typedef struct {
 static void usage(const char *program)
 {
     fprintf(stderr,
-            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--json FILE] [--html FILE]\n"
-            "       %s --monker-tree TREE --monker-mkr MKR [--entry NAME]\n"
+            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--source-sha256 HASH] [--json FILE] [--html FILE]\n"
+            "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
@@ -80,6 +80,18 @@ static void usage(const char *program)
             "Without context_id, native infosets are reported separately by key.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
             program, program, program);
+}
+
+static int valid_source_hash(const char *hash)
+{
+    if (!hash || strncmp(hash, "sha256:", 7u) != 0 || strlen(hash) != 71u)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((hash[i] >= '0' && hash[i] <= '9') ||
+              (hash[i] >= 'a' && hash[i] <= 'f') ||
+              (hash[i] >= 'A' && hash[i] <= 'F')))
+            return 0;
+    return 1;
 }
 
 static size_t bounded_text_length(const char *text, size_t capacity)
@@ -776,10 +788,22 @@ static void write_context_json(FILE *out,
 }
 
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
-                       const char *aggregation)
+                       const char *aggregation, const char *source_sha256,
+                       const char *tree_sha256, const char *mkr_sha256)
 {
-    fputs("{\"schema\":\"pe-solution-report/v4\",\"aggregation\":", out);
+    fputs("{\"schema\":\"pe-solution-report/v5\",\"aggregation\":", out);
     json_string(out, aggregation);
+    fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
+    if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
+    fputs(",\"monker_tree_sha256\":", out);
+    if (tree_sha256) json_string(out, tree_sha256); else fputs("null", out);
+    fputs(",\"monker_mkr_sha256\":", out);
+    if (mkr_sha256) json_string(out, mkr_sha256); else fputs("null", out);
+    fputs("},\"source_hash_status\":", out);
+    if (source_sha256 || tree_sha256 || mkr_sha256)
+        json_string(out, "caller_supplied_unverified");
+    else
+        json_string(out, "not_provided");
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -1075,6 +1099,7 @@ int main(int argc, char **argv)
     const char *solution = NULL, *metadata_path = NULL, *contexts_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
+    const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
     const char *decode_key_text = NULL;
     const char *aggregation = "board";
     unsigned packed_shift = 0u, packed_cards = 0u;
@@ -1095,6 +1120,9 @@ int main(int argc, char **argv)
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
         else if (strcmp(argv[i], "--monker-mkr") == 0 && i + 1 < argc) monker_mkr = argv[++i];
+        else if (strcmp(argv[i], "--source-sha256") == 0 && i + 1 < argc) source_sha256 = argv[++i];
+        else if (strcmp(argv[i], "--tree-sha256") == 0 && i + 1 < argc) tree_sha256 = argv[++i];
+        else if (strcmp(argv[i], "--mkr-sha256") == 0 && i + 1 < argc) mkr_sha256 = argv[++i];
         else if (strcmp(argv[i], "--entry") == 0 && i + 1 < argc) monker_entry = argv[++i];
         else if (strcmp(argv[i], "--aggregate") == 0 && i + 1 < argc)
             aggregation = argv[++i];
@@ -1115,6 +1143,17 @@ int main(int argc, char **argv)
         strcmp(aggregation, "runout") != 0)
     {
         usage(argv[0]);
+        return 2;
+    }
+    if ((source_sha256 && !valid_source_hash(source_sha256)) ||
+        (tree_sha256 && !valid_source_hash(tree_sha256)) ||
+        (mkr_sha256 && !valid_source_hash(mkr_sha256)) ||
+        (source_sha256 && (tree_sha256 || mkr_sha256)) ||
+        ((tree_sha256 || mkr_sha256) && !(tree_sha256 && mkr_sha256)) ||
+        (source_sha256 && !solution) ||
+        ((tree_sha256 || mkr_sha256) && (!monker_tree || !monker_mkr)))
+    {
+        fprintf(stderr, "Source hashes must be sha256-prefixed 64-digit hex values; Monker requires both hashes\n");
         return 2;
     }
     if (decode_key_text)
@@ -1421,9 +1460,11 @@ int main(int argc, char **argv)
     {
         out = fopen(json_path, "w");
         if (!out) { free(groups); return 1; }
-        write_json(out, groups, group_count, aggregation); fclose(out);
+        write_json(out, groups, group_count, aggregation, source_sha256,
+                   tree_sha256, mkr_sha256); fclose(out);
     }
-    else write_json(stdout, groups, group_count, aggregation);
+    else write_json(stdout, groups, group_count, aggregation, source_sha256,
+                    tree_sha256, mkr_sha256);
     if (html_path)
     {
         out = fopen(html_path, "w");
