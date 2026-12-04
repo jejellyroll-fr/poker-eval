@@ -335,6 +335,8 @@ index before it presents the decision or scores an answer. A reordered or
 different action vocabulary is rejected even when its action count matches.
 The compact `.pe_sol` format does not contain action labels, so this explicit
 mapping is necessary to validate the evidence's indexed action values.
+Labels remain optional for frequency-only and mix-practice sessions that do not
+load EV evidence.
 
 The sidecar is a provenance-bearing adapter input, not a way to reconstruct
 context or EV from a bare `.pe_sol`. Its producer is responsible for deriving
