@@ -11,6 +11,11 @@
 
 /* --- Internal Helpers --- */
 
+/* A range can enumerate every concrete PLO4 hand with per-hand weights. Keep
+ * the accepted textual form large enough for that payload while bounding all
+ * later parser operations on caller-provided C strings. */
+#define PE_RANGE_MAX_INPUT_BYTES (16u * 1024u * 1024u)
+
 static int char_to_rank(char c) {
     switch (toupper(c)) {
         case 'A': return 12;
@@ -622,21 +627,22 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
 /* Recognise only a comma-separated list of concrete PLO4 hands.  Keeping the
  * dispatch narrow preserves ARP's existing PLO4 pattern and percentage
  * vocabulary while giving concrete hands their literal card identity. */
-static int is_concrete_omaha4_range(const char *range_str)
+static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
 {
     const char *token = range_str;
+    const char *range_end;
     int found = 0;
 
-    if (!range_str || !*range_str)
+    if (!range_str || range_length == 0u)
         return 0;
+    range_end = range_str + range_length;
 
-    while (*token) {
-        const char *separator = strchr(token, ',');
-        const char *end = separator;
+    while (token < range_end) {
+        const char *separator = (const char *)memchr(
+            token, ',', (size_t)(range_end - token));
+        const char *end = separator ? separator : range_end;
         const char *p = token;
         size_t cards_text_length = 0u;
-        if (!end)
-            end = token + strlen(token);
 
         while (p < end && isspace((unsigned char)*p))
             ++p;
@@ -656,7 +662,7 @@ static int is_concrete_omaha4_range(const char *range_str)
         if (!separator)
             break;
         token = separator + 1;
-        if (!*token)
+        if (token == range_end)
             return 0;
     }
     return found;
@@ -1001,6 +1007,9 @@ pe_status_t pe_range_parse(
     pe_range_t **out_range
 ) {
     if (!range_str || !out_range) return PE_STATUS_INVALID_ARG;
+    size_t range_length = strnlen(range_str, PE_RANGE_MAX_INPUT_BYTES + 1u);
+    if (range_length > PE_RANGE_MAX_INPUT_BYTES)
+        return PE_STATUS_PARSE_ERROR;
 
     pe_range_t *range;
     pe_status_t status = pe_range_create(variant, &range);
@@ -1099,7 +1108,8 @@ pe_status_t pe_range_parse(
     /* ARP treats a concrete PLO4 spelling as a rank/suit pattern and expands
      * suit permutations.  Preserve exact card identity for comma-separated
      * concrete ranges while leaving all historical pattern syntax on ARP. */
-    if (variant == game_omaha && is_concrete_omaha4_range(range_str)) {
+    if (variant == game_omaha &&
+        is_concrete_omaha4_range(range_str, range_length)) {
         pe_status_t fixed_status = parse_fixed_omaha_range(
             variant, range_str, dead_cards, opts, range);
         if (fixed_status != PE_STATUS_OK) {
