@@ -687,7 +687,24 @@ static int add_finite(double *total, double value)
     return 0;
 }
 
-static int summarize_batch(
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_init_v1(
+    pe_strategy_analysis_accumulator_v1_t *accumulator,
+    uint32_t action_count,
+    uint64_t rows_expected)
+{
+    if (!accumulator || action_count == 0u ||
+        action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS ||
+        rows_expected > PE_STRATEGY_ANALYSIS_MAX_ROWS)
+        return rows_expected > PE_STRATEGY_ANALYSIS_MAX_ROWS
+            ? PE_STRATEGY_ANALYSIS_ERR_BUDGET
+            : PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    memset(accumulator, 0, sizeof(*accumulator));
+    accumulator->summary.action_count = action_count;
+    accumulator->summary.coverage.rows_expected = rows_expected;
+    return PE_STRATEGY_ANALYSIS_OK;
+}
+
+int pe_strategy_analysis_summary_consume_batch_v1(
     void *user_data, const pe_strategy_context_v1_t *context,
     const pe_strategy_action_vocabulary_t *actions,
     pe_strategy_hand_mapping_v1_t hand_mapping,
@@ -695,13 +712,43 @@ static int summarize_batch(
     pe_strategy_ev_kind_v1_t ev_kind,
     const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
 {
-    pe_strategy_analysis_summary_v1_t *summary =
-        (pe_strategy_analysis_summary_v1_t *)user_data;
-    (void)context;
-    (void)hand_mapping;
-    (void)weight_kind;
-    (void)ev_kind;
-    if (!summary || !actions || actions->count != summary->action_count)
+    pe_strategy_analysis_accumulator_v1_t *accumulator =
+        (pe_strategy_analysis_accumulator_v1_t *)user_data;
+    pe_strategy_analysis_accumulator_v1_t next;
+    if (!accumulator || !context || !actions || !rows || row_count == 0u ||
+        row_count > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS ||
+        !pe_strategy_context_v1_is_complete(context) ||
+        !actions_are_canonical(actions) ||
+        actions->count != accumulator->summary.action_count ||
+        actions->count != context->legal_action_count ||
+        (hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+         hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY) ||
+        weight_kind < PE_STRATEGY_WEIGHT_RANGE_PRIOR ||
+        weight_kind > PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        ev_kind < PE_STRATEGY_EV_UNKNOWN ||
+        ev_kind > PE_STRATEGY_EV_BEST_RESPONSE ||
+        accumulator->summary.coverage.rows_read >
+            accumulator->summary.coverage.rows_expected ||
+        row_count > accumulator->summary.coverage.rows_expected -
+                        accumulator->summary.coverage.rows_read)
+        return -1;
+
+    /* Commit all changes atomically so a malformed batch cannot partially
+     * mutate a caller-owned accumulator. */
+    next = *accumulator;
+    if (!next.metadata_bound)
+    {
+        next.metadata_bound = 1u;
+        next.hand_mapping = hand_mapping;
+        next.weight_kind = weight_kind;
+        next.ev_kind = ev_kind;
+        memcpy(next.decision_context_hash, context->decision_context_hash,
+               sizeof(next.decision_context_hash));
+    }
+    else if (strcmp(next.decision_context_hash,
+                    context->decision_context_hash) != 0 ||
+             next.hand_mapping != hand_mapping ||
+             next.weight_kind != weight_kind || next.ev_kind != ev_kind)
         return -1;
     for (size_t row_index = 0u; row_index < row_count; ++row_index)
     {
@@ -709,16 +756,37 @@ static int summarize_batch(
         double policy_ev = 0.0;
         double probability_sum = 0.0;
         double best_action_ev = -INFINITY;
-        for (size_t action = 0u; action < summary->action_count; ++action)
-            probability_sum += row->action_probabilities[action];
-        if (!isfinite(probability_sum) || probability_sum <= 0.0)
+        if (row->ordinal != next.summary.coverage.rows_read ||
+            !isfinite(row->reach_weight) || row->reach_weight < 0.0 ||
+            !row->action_probabilities ||
+            (row->action_ev_standard_error && !row->conditional_action_ev) ||
+            (row->conditional_action_ev &&
+             ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION))
             return -1;
-        for (size_t action = 0u; action < summary->action_count; ++action)
+        for (size_t action = 0u;
+             action < next.summary.action_count; ++action)
+        {
+            double probability = row->action_probabilities[action];
+            if (!isfinite(probability) || probability < 0.0 || probability > 1.0)
+                return -1;
+            probability_sum += row->action_probabilities[action];
+            if (row->conditional_action_ev &&
+                (!isfinite(row->conditional_action_ev[action]) ||
+                 (row->action_ev_standard_error &&
+                  (!isfinite(row->action_ev_standard_error[action]) ||
+                   row->action_ev_standard_error[action] < 0.0))))
+                return -1;
+        }
+        if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-6)
+            return -1;
+        for (size_t action = 0u;
+             action < next.summary.action_count; ++action)
         {
             double probability = row->action_probabilities[action];
             double probability_mass = row->reach_weight * probability;
             if (!isfinite(probability_mass) ||
-                add_finite(&summary->action_probability_reach_mass[action],
+                add_finite(
+                    &next.summary.action_probability_reach_mass[action],
                            probability_mass) != 0)
                 return -1;
             if (row->conditional_action_ev)
@@ -727,10 +795,10 @@ static int summarize_batch(
                 double weighted_ev = row->reach_weight * ev;
                 double strategy_ev = (probability / probability_sum) * ev;
                 if (!isfinite(weighted_ev) || !isfinite(strategy_ev) ||
-                    add_finite(&summary->action_ev_reach_weight[action],
+                    add_finite(&next.summary.action_ev_reach_weight[action],
                                row->reach_weight) != 0 ||
                     add_finite(
-                        &summary->action_ev_reach_weighted_sum[action],
+                        &next.summary.action_ev_reach_weighted_sum[action],
                         weighted_ev) != 0 ||
                     add_finite(&policy_ev, strategy_ev) != 0)
                     return -1;
@@ -746,18 +814,61 @@ static int summarize_batch(
                                      (best_action_ev - policy_ev);
             if (!isfinite(weighted_policy_ev) || !isfinite(weighted_best_ev) ||
                 !isfinite(weighted_regret) ||
-                add_finite(&summary->complete_ev_reach_weight,
+                add_finite(&next.summary.complete_ev_reach_weight,
                            row->reach_weight) != 0 ||
-                add_finite(&summary->policy_value_reach_weighted_sum,
+                add_finite(&next.summary.policy_value_reach_weighted_sum,
                            weighted_policy_ev) != 0 ||
-                add_finite(&summary->best_action_value_reach_weighted_sum,
+                add_finite(
+                    &next.summary.best_action_value_reach_weighted_sum,
                            weighted_best_ev) != 0 ||
-                add_finite(&summary->regret_reach_weighted_sum,
+                add_finite(&next.summary.regret_reach_weighted_sum,
                            weighted_regret) != 0)
                 return -1;
         }
+        ++next.summary.coverage.rows_read;
+        if (row->reach_weight > 0.0)
+            ++next.summary.coverage.rows_positive_reach;
+        else
+            ++next.summary.coverage.rows_zero_reach;
+        if (add_finite(&next.summary.coverage.reach_weight_sum,
+                       row->reach_weight) != 0)
+            return -1;
+        if (row->conditional_action_ev)
+        {
+            ++next.summary.coverage.rows_with_conditional_ev;
+            next.summary.coverage.conditional_ev_values +=
+                next.summary.action_count;
+            if (row->action_ev_standard_error)
+                ++next.summary.coverage.rows_with_ev_uncertainty;
+            if (add_finite(
+                    &next.summary.coverage.conditional_ev_weight_sum,
+                           row->reach_weight) != 0)
+                return -1;
+        }
     }
+    *accumulator = next;
     return 0;
+}
+
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_finish_v1(
+    const pe_strategy_analysis_accumulator_v1_t *accumulator,
+    pe_strategy_analysis_summary_v1_t *out_summary)
+{
+    if (!out_summary)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    memset(out_summary, 0, sizeof(*out_summary));
+    if (!accumulator || accumulator->summary.action_count == 0u ||
+        accumulator->summary.action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS ||
+        accumulator->summary.coverage.rows_read >
+            accumulator->summary.coverage.rows_expected)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    if (accumulator->summary.coverage.rows_read !=
+            accumulator->summary.coverage.rows_expected ||
+        (accumulator->summary.coverage.rows_expected > 0u &&
+         !accumulator->metadata_bound))
+        return PE_STRATEGY_ANALYSIS_ERR_READ;
+    *out_summary = accumulator->summary;
+    return PE_STRATEGY_ANALYSIS_OK;
 }
 
 pe_strategy_analysis_status_v1_t pe_strategy_analysis_summarize_v1(
@@ -765,16 +876,22 @@ pe_strategy_analysis_status_v1_t pe_strategy_analysis_summarize_v1(
     pe_strategy_analysis_summary_v1_t *out_summary)
 {
     pe_strategy_analysis_status_v1_t status;
+    pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_analysis_accumulator_v1_t accumulator;
     if (!out_summary)
         return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
-    memset(out_summary, 0, sizeof(*out_summary));
     if (!source || !source->actions ||
         source->actions->count == 0u ||
         source->actions->count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
         return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
-    out_summary->action_count = source->actions->count;
+    status = pe_strategy_analysis_summary_init_v1(
+        &accumulator, source->actions->count, source->row_count);
+    if (status != PE_STRATEGY_ANALYSIS_OK)
+        return status;
     status = pe_strategy_analysis_stream_v1(
-        source, summarize_batch, out_summary, &out_summary->coverage);
+        source, pe_strategy_analysis_summary_consume_batch_v1,
+        &accumulator, &coverage);
+    *out_summary = accumulator.summary;
     return status;
 }
 
