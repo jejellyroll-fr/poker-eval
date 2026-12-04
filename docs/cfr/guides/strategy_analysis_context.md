@@ -110,6 +110,55 @@ provenance. Their semantics are marked `caller_declared_unverified`: the
 report verifies the exact bytes and context join, not how the caller computed
 the weights. The default remains the explicit unverified unit fallback.
 
+### Exact joint realization reach from a supplied game
+
+`pe-solution-report --reach-game FILE` runs the exact domain traversal and
+uses the resulting joint reach weights in both report aggregation and the
+optional strategy-analysis JSONL. It requires `--solution`, `--metadata`,
+`--contexts`, and `--context-artifacts`. The context artifact manifest must
+verify every declared component. The solution digest, frozen policy/tree
+hashes, range/chance provenance references, context identity, acting seat,
+legal action count and ordered action descriptors are checked before
+traversal. Reach is exact for the supplied manifest; the provenance hashes
+verify the caller's references, not an independent reconstruction of the host
+tree or chance model. Missing policy rows, incompatible contexts, unsupported
+or malformed trees, and budget exhaustion fail closed.
+
+The host supplies an explicit tab-separated `pe-external-game/v1` manifest:
+
+```text
+pe-external-game/v1
+players=2
+root=0
+source_sha256=sha256:<64 hex digits for the .pe_sol bytes>
+tree_sha256=sha256:<tree hash from the context sidecar>
+range_provenance_sha256=sha256:<range provenance hash>
+chance_provenance_sha256=sha256:<chance provenance hash>
+nodes=3
+node<TAB>0<TAB>decision<TAB>1<TAB>0<TAB>context-id<TAB>sha256:<context hash><TAB>fold|call<TAB>1,2
+node<TAB>1<TAB>terminal
+node<TAB>2<TAB>terminal
+```
+
+Replace `<TAB>` with literal tab characters. Nodes are listed in topological
+order with sequential IDs, root 0, and each non-root node has one parent. A
+decision node carries its native infoset key, acting seat, context ID, exact
+decision-context hash, ordered source action descriptors and child IDs. A
+chance node uses `node<TAB>ID<TAB>chance<TAB>p1|p2|...<TAB>child1,child2,...`;
+its finite non-negative probabilities must sum to one. The supplied tree must
+contain every `.pe_sol` infoset exactly once in the aggregated key space,
+including zero-reach infosets. Decision rows are bounded to 64 actions; chance
+outcomes are bounded by the node and byte budgets.
+
+The defaults are 64 MiB for manifest bytes, 100,000 nodes, 128 MiB for the
+native strategy key index, and 30 seconds. Override them with
+`--reach-max-bytes`, `--reach-max-nodes`, `--reach-max-index-bytes`, and
+`--reach-max-time-ms`. The JSON report records the manifest digest, traversal
+counts and `scope: reach_only`; this mode does not infer a poker tree, board,
+range, or payoff from `.pe_sol`, and it does not calculate EV. Conditional EVs
+remain available only from a separately supplied, matching
+`--ev-evidence` artifact.
+
 When `--ev-evidence` is also supplied, action EV rows are joined only when
 their solution digest, frozen context, frozen policy, legal-action digest and
 semantic action order match. Matching EV vectors and optional standard errors

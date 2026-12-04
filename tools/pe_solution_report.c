@@ -1,6 +1,8 @@
 /* pe_solution_report - aggregate a .pe_sol by optional spot metadata. */
 
 #include <poker_eval/engine/solvers/cfr/mpf_compact_storage.h>
+#include <poker_eval/engine/solvers/cfr/pe_sol_strategy_external_game.h>
+#include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/solver/pe_monker.h>
 #include <poker_eval/solver/pe_monker_key.h>
 #include <poker_eval/solver/pe_monker_strategy.h>
@@ -8,6 +10,7 @@
 
 #include "pe_trainer_ev_evidence.h"
 #include "pe_sha256.h"
+#include "pe_external_game_manifest.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -82,6 +85,7 @@ typedef struct {
     pe_strategy_weight_kind_v1_t weight_kind;
     const char *context_artifact_manifest_sha256;
     const pe_trainer_ev_evidence_t *ev_evidence;
+    int exact_reach_verified;
 } analysis_writer_t;
 
 static const char *analysis_weight_kind_name(
@@ -114,6 +118,30 @@ static int parse_analysis_weight_kind(const char *text,
         *out = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
     else
         return -1;
+    return 0;
+}
+
+static int parse_size_argument(const char *text, size_t *out)
+{
+    char *end = NULL;
+    unsigned long long value;
+    if (!text || !*text || !out || *text == '-')
+        return -1;
+    errno = 0;
+    value = strtoull(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' ||
+        value == 0u || value > SIZE_MAX)
+        return -1;
+    *out = (size_t)value;
+    return 0;
+}
+
+static int parse_u64_argument(const char *text, uint64_t *out)
+{
+    size_t value;
+    if (parse_size_argument(text, &value) != 0)
+        return -1;
+    *out = (uint64_t)value;
     return 0;
 }
 
@@ -159,6 +187,8 @@ static void usage(const char *program)
             "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "       %s --solution FILE --metadata CSV --contexts CSV --analysis-context HASH --analysis-jsonl FILE\n"
+            "Exact joint reach: add --reach-game pe-external-game/v1.tsv --context-artifacts TSV\n"
+            "Reach budgets: --reach-max-bytes N --reach-max-nodes N --reach-max-index-bytes N --reach-max-time-ms N\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
             "Optional conditional action EV evidence: --ev-evidence FILE (pe-trainer-ev-evidence/v1)\n"
@@ -168,6 +198,7 @@ static void usage(const char *program)
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Optional --analysis-weight-kind KIND uses metadata weights as caller-declared range_prior, realization_reach, or counterfactual_reach; default is an unverified unit fallback.\n"
+            "--reach-game traverses an explicit host-supplied tree; it does not infer ranges, boards, payoffs, or tree semantics from .pe_sol. Reach weights are exact and bound to the solution, context sidecar, action order, and context artifacts.\n"
             "Without context_id, native infosets are reported separately by key.\n"
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
@@ -1039,6 +1070,246 @@ static const metadata_row_t *find_metadata(const metadata_row_t *rows,
     return lo < count && rows[lo].key == key ? &rows[lo] : NULL;
 }
 
+static metadata_row_t *find_mutable_metadata(metadata_row_t *rows,
+                                              size_t count, uint64_t key)
+{
+    size_t lo = 0u, hi = count;
+    while (lo < hi)
+    {
+        size_t mid = lo + (hi - lo) / 2u;
+        if (rows[mid].key < key)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return lo < count && rows[lo].key == key ? &rows[lo] : NULL;
+}
+
+typedef struct
+{
+    uint64_t key;
+    double reach;
+    uint16_t action_count;
+    uint8_t actor;
+    int seen;
+} exact_reach_slot_t;
+
+typedef struct
+{
+    exact_reach_slot_t *slots;
+    size_t count;
+} exact_reach_join_t;
+
+static int compare_exact_reach_slots(const void *left, const void *right)
+{
+    const exact_reach_slot_t *a = (const exact_reach_slot_t *)left;
+    const exact_reach_slot_t *b = (const exact_reach_slot_t *)right;
+    return a->key < b->key ? -1 : (a->key > b->key ? 1 : 0);
+}
+
+static exact_reach_slot_t *find_exact_reach_slot(exact_reach_join_t *join,
+                                                  uint64_t key)
+{
+    size_t lo = 0u, hi;
+    if (!join || !join->slots)
+        return NULL;
+    hi = join->count;
+    while (lo < hi)
+    {
+        size_t mid = lo + (hi - lo) / 2u;
+        if (join->slots[mid].key < key)
+            lo = mid + 1u;
+        else
+            hi = mid;
+    }
+    return lo < join->count && join->slots[lo].key == key
+        ? &join->slots[lo] : NULL;
+}
+
+static int observe_exact_reach(uint64_t key, uint8_t actor,
+                               uint16_t action_count, double reach,
+                               void *user)
+{
+    exact_reach_join_t *join = (exact_reach_join_t *)user;
+    exact_reach_slot_t *slot = find_exact_reach_slot(join, key);
+    if (!slot || slot->seen || slot->actor != actor ||
+        slot->action_count != action_count || !isfinite(reach) || reach < 0.0)
+        return -1;
+    slot->reach = reach;
+    slot->seen = 1;
+    return 0;
+}
+
+typedef struct
+{
+    const pe_external_game_manifest_t *manifest;
+    const metadata_row_t *metadata;
+    size_t metadata_count;
+    const context_row_t *contexts;
+    size_t context_count;
+} exact_reach_validator_t;
+
+static int validate_exact_reach_context(const void *state, uint64_t key,
+                                        uint16_t action_count, void *user)
+{
+    const exact_reach_validator_t *validator =
+        (const exact_reach_validator_t *)user;
+    const char *context_id = pe_external_game_manifest_node_context_id(state);
+    const char *context_hash = pe_external_game_manifest_node_context_hash(state);
+    const metadata_row_t *meta;
+    const pe_strategy_context_v1_t *context;
+    char source_actions[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
+    char canonical[PE_REPORT_ACTION_SPEC_BYTES];
+    int action_map[PE_REPORT_MAX_ACTIONS];
+
+    if (!validator || !context_id || !context_hash || !validator->manifest ||
+        action_count == 0u || action_count > PE_EXTERNAL_MAX_ACTIONS)
+        return -1;
+    meta = find_metadata(validator->metadata, validator->metadata_count, key);
+    if (!meta || !meta->context_id[0] || strcmp(meta->context_id, context_id) != 0 ||
+        !meta->action_spec ||
+        canonicalize_action_spec(meta->action_spec, meta->action_spec_size,
+                                 action_count, source_actions, action_map,
+                                 canonical) != 0)
+        return -1;
+    context = find_context(validator->contexts, validator->context_count,
+                           context_id);
+    if (!context || !pe_strategy_context_v1_is_complete(context) ||
+        strcmp(context->decision_context_hash, context_hash) != 0 ||
+        context->acting_seat != pe_external_game_manifest_node_actor(state) ||
+        context->legal_action_count != action_count ||
+        strcmp(meta->tree_hash, context->game_tree_hash) != 0 ||
+        strcmp(meta->policy_hash, context->frozen_policy_hash) != 0 ||
+        !source_hash_matches(validator->manifest->source_sha256,
+                             context->frozen_policy_hash) ||
+        !source_hash_matches(validator->manifest->tree_sha256,
+                             context->game_tree_hash) ||
+        !source_hash_matches(validator->manifest->range_provenance_sha256,
+                             context->range_provenance_hash) ||
+        !source_hash_matches(validator->manifest->chance_provenance_sha256,
+                             context->chance_provenance_hash))
+        return -1;
+    for (uint16_t action = 0u; action < action_count; ++action)
+    {
+        const char *manifest_action =
+            pe_external_game_manifest_node_action(state, action);
+        if (!manifest_action || strcmp(source_actions[action], manifest_action) != 0)
+            return -1;
+    }
+    return 0;
+}
+
+static int initialize_exact_reach_slots(pe_sol_mmap_t *view,
+                                        exact_reach_join_t *join,
+                                        size_t max_nodes)
+{
+    size_t infosets = pe_sol_mmap_infoset_count(view);
+    if (infosets == 0u || infosets > max_nodes)
+        return -1;
+    join->slots = (exact_reach_slot_t *)calloc(infosets,
+                                               sizeof(*join->slots));
+    if (!join->slots)
+        return -1;
+    join->count = infosets;
+    for (size_t i = 0u; i < infosets; ++i)
+    {
+        double probabilities[PE_REPORT_MAX_ACTIONS];
+        int action_count = 0;
+        int strategy_present = 0;
+        if (pe_sol_mmap_get_strategy_with_presence(
+                view, i, &join->slots[i].key, PE_REPORT_MAX_ACTIONS,
+                probabilities, &action_count, &strategy_present) != 0 ||
+            action_count <= 0 || action_count > PE_EXTERNAL_MAX_ACTIONS)
+            return -1;
+        join->slots[i].action_count = (uint16_t)action_count;
+        (void)strategy_present;
+    }
+    qsort(join->slots, join->count, sizeof(*join->slots),
+          compare_exact_reach_slots);
+    for (size_t i = 1u; i < join->count; ++i)
+        if (join->slots[i - 1u].key == join->slots[i].key)
+            return -1;
+    return 0;
+}
+
+static int apply_exact_reach_manifest(
+    const char *path, size_t max_bytes, size_t max_nodes,
+    size_t max_index_bytes, uint64_t max_time_ms,
+    const char *source_sha256, pe_sol_mmap_t *view,
+    metadata_row_t *metadata, size_t metadata_count,
+    const context_row_t *contexts, size_t context_count,
+    char out_manifest_sha256[72], pe_external_reach_result_t *out_result)
+{
+    pe_external_game_manifest_t manifest = {0};
+    pe_sol_strategy_external_game_t policy_game = {0};
+    exact_reach_validator_t validator;
+    exact_reach_join_t join = {0};
+    pe_external_br_config_t config;
+    int reach_status = -1;
+    int status = -1;
+
+    if (!path || !source_sha256 || !view || !metadata || !contexts ||
+        !out_manifest_sha256 || !out_result || max_nodes == 0u ||
+        max_index_bytes == 0u)
+        goto done;
+    if (pe_external_game_manifest_load(path, max_bytes, max_nodes,
+                                       &manifest) != 0)
+    {
+        fprintf(stderr, "Invalid or over-budget pe-external-game/v1 manifest\n");
+        goto done;
+    }
+    if (!source_hash_matches(manifest.source_sha256, source_sha256) ||
+        pe_sha256_file(path, out_manifest_sha256) != 0)
+    {
+        fprintf(stderr, "Reach manifest source identity does not match the solution\n");
+        goto done;
+    }
+    if (initialize_exact_reach_slots(view, &join, max_nodes) != 0)
+        goto done;
+
+    validator.manifest = &manifest;
+    validator.metadata = metadata;
+    validator.metadata_count = metadata_count;
+    validator.contexts = contexts;
+    validator.context_count = context_count;
+    if (pe_sol_strategy_external_game_init_strict(
+            &policy_game, &manifest.game, view, max_index_bytes,
+            validate_exact_reach_context, &validator) != PE_SOL_STRATEGY_OK)
+    {
+        fprintf(stderr, "Unable to bind the frozen solution to the reach game\n");
+        goto done;
+    }
+
+    config = pe_external_br_config_default();
+    config.mode = PE_BR_EXACT;
+    config.max_br_nodes = max_nodes;
+    config.max_br_time_ms = max_time_ms;
+    reach_status = pe_external_realization_reach_by_infoset_weighted_exact(
+            &policy_game.game, &config,
+            pe_external_game_manifest_chance_probability, &manifest,
+            observe_exact_reach, &join, out_result);
+    if (reach_status != PE_BR_OK)
+    {
+        fprintf(stderr, "Exact reach traversal failed with status %d\n", reach_status);
+        goto done;
+    }
+    for (size_t i = 0u; i < join.count; ++i)
+    {
+        metadata_row_t *meta;
+        if (!join.slots[i].seen ||
+            !(meta = find_mutable_metadata(
+                metadata, metadata_count, join.slots[i].key)))
+            goto done;
+        meta->weight = join.slots[i].reach;
+    }
+    status = 0;
+done:
+    pe_sol_strategy_external_game_close(&policy_game);
+    free(join.slots);
+    pe_external_game_manifest_close(&manifest);
+    return status;
+}
+
 static int valid_identity_token(const char *text)
 {
     if (!text || !text[0])
@@ -1301,7 +1572,9 @@ static int write_analysis_batch(
         fputs("\",\"weight_kind\":", out);
         json_string(out, analysis_weight_kind_name(weight_kind));
         fputs(",\"weight_semantics_status\":", out);
-        json_string(out, weight_kind ==
+        json_string(out, writer->exact_reach_verified
+                         ? "exact_traversal_for_supplied_game_and_context_artifacts_verified"
+                         : weight_kind ==
                              PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                          ? "synthetic_unverified_fallback"
                          : "caller_declared_unverified");
@@ -1353,6 +1626,7 @@ static int export_native_analysis_rows(
     const char *weight_provenance_sha256,
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *context_artifact_manifest_sha256,
+    int exact_reach_verified,
     pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count,
     const pe_trainer_ev_evidence_t *ev_evidence,
@@ -1528,6 +1802,7 @@ static int export_native_analysis_rows(
     writer.context_artifact_manifest_sha256 =
         context_artifact_manifest_sha256;
     writer.ev_evidence = ev_evidence;
+    writer.exact_reach_verified = exact_reach_verified;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -1552,7 +1827,8 @@ static void write_analysis_summary_json(
     const char *source_sha256,
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *weight_provenance_sha256,
-    const pe_trainer_ev_evidence_t *ev_evidence)
+    const pe_trainer_ev_evidence_t *ev_evidence,
+    int exact_reach_verified)
 {
     if (!out || !summary || !context || !actions ||
         summary->action_count != actions->count)
@@ -1568,7 +1844,9 @@ static void write_analysis_summary_json(
     fputs(",\"weight_provenance_sha256\":", out);
     json_string(out, weight_provenance_sha256);
     fputs(",\"weight_semantics_status\":", out);
-    json_string(out, weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+    json_string(out, exact_reach_verified
+                         ? "exact_traversal_for_supplied_game_and_context_artifacts_verified"
+                         : weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                          ? "synthetic_unverified_fallback"
                          : "caller_declared_unverified");
     fputs(",\"coverage\":{\"rows_expected\":", out);
@@ -1688,11 +1966,14 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const pe_strategy_action_vocabulary_t *analysis_actions,
                        const char *analysis_context_hash,
                        pe_strategy_weight_kind_v1_t analysis_weight_kind,
-                       const char *analysis_weight_provenance_sha256)
+                       const char *analysis_weight_provenance_sha256,
+                       const char *exact_reach_manifest_sha256,
+                       const pe_external_reach_result_t *exact_reach_result)
 {
     fprintf(out, "{\"schema\":\"pe-solution-report/v%d\",\"aggregation\":",
-            analysis_summary ? 9 : (ev_evidence ? 8 :
-            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5))));
+            exact_reach_result ? 10 :
+            (analysis_summary ? 9 : (ev_evidence ? 8 :
+            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5)))));
     json_string(out, aggregation);
     fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
     if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
@@ -1716,6 +1997,19 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
         fprintf(out, ",\"contexts_verified\":%zu,\"files_verified\":%zu}",
                 contexts_verified, context_artifacts_verified);
     }
+    if (exact_reach_result && exact_reach_manifest_sha256)
+    {
+        fputs(",\"exact_realization_reach\":{\"schema\":"
+              "\"pe-external-game/v1\",\"manifest_sha256\":", out);
+        json_string(out, exact_reach_manifest_sha256);
+        fprintf(out, ",\"scope\":\"reach_only\","
+                    "\"game_semantics\":\"caller_supplied_external_game\","
+                    "\"nodes_visited\":%zu,"
+                    "\"decision_nodes\":%zu,\"zero_reach_decision_nodes\":%zu}",
+                exact_reach_result->nodes_visited,
+                exact_reach_result->decision_nodes,
+                exact_reach_result->zero_reach_decision_nodes);
+    }
     if (analysis_summary && analysis_context &&
         analysis_actions && analysis_context_hash &&
         strcmp(analysis_context_hash,
@@ -1724,7 +2018,8 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                                     analysis_actions, source_sha256,
                                     analysis_weight_kind,
                                     analysis_weight_provenance_sha256,
-                                    ev_evidence);
+                                    ev_evidence,
+                                    exact_reach_result != NULL);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -1748,6 +2043,7 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                 g->action_semantics_known ? "true" : "false",
                 g->weight_source == 1 ? "unit_fallback_unverified" :
                     (g->weight_source == 2 ? "monker_hand_class_unit_weight_unverified" :
+                     g->weight_source == 3 ? "exact_realization_reach" :
                                              "metadata_weight_unverified"),
                 g->missing_strategy_rows,
                 g->context_artifacts_verified ? "component_artifacts_verified" :
@@ -2192,6 +2488,11 @@ int main(int argc, char **argv)
     const char *ev_evidence_path = NULL;
     const char *ev_source_path = NULL;
     const char *analysis_context_hash = NULL, *analysis_jsonl_path = NULL;
+    const char *reach_game_path = NULL;
+    size_t reach_max_bytes = 64u * 1024u * 1024u;
+    size_t reach_max_nodes = 100000u;
+    size_t reach_max_index_bytes = 128u * 1024u * 1024u;
+    uint64_t reach_max_time_ms = 30000u;
     pe_strategy_weight_kind_v1_t analysis_weight_kind =
         PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
     int analysis_weight_kind_set = 0;
@@ -2205,6 +2506,9 @@ int main(int argc, char **argv)
     char computed_metadata_sha256[72] = {0};
     char computed_context_artifact_manifest_sha256[72] = {0};
     char computed_ev_evidence_sha256[72] = {0};
+    char computed_reach_manifest_sha256[72] = {0};
+    pe_external_reach_result_t exact_reach_result = {0};
+    int exact_reach_applied = 0;
     const char *analysis_weight_provenance_sha256 = NULL;
     /* This command-line tool is single-shot; keep its bounded analysis
        workspaces out of the stack on platforms with small stack limits. */
@@ -2242,6 +2546,40 @@ int main(int argc, char **argv)
             analysis_context_hash = argv[++i];
         else if (strcmp(argv[i], "--analysis-jsonl") == 0 && i + 1 < argc)
             analysis_jsonl_path = argv[++i];
+        else if (strcmp(argv[i], "--reach-game") == 0 && i + 1 < argc)
+            reach_game_path = argv[++i];
+        else if (strcmp(argv[i], "--reach-max-bytes") == 0 && i + 1 < argc)
+        {
+            if (parse_size_argument(argv[++i], &reach_max_bytes) != 0)
+            {
+                fprintf(stderr, "Invalid --reach-max-bytes value\n");
+                return 2;
+            }
+        }
+        else if (strcmp(argv[i], "--reach-max-nodes") == 0 && i + 1 < argc)
+        {
+            if (parse_size_argument(argv[++i], &reach_max_nodes) != 0)
+            {
+                fprintf(stderr, "Invalid --reach-max-nodes value\n");
+                return 2;
+            }
+        }
+        else if (strcmp(argv[i], "--reach-max-index-bytes") == 0 && i + 1 < argc)
+        {
+            if (parse_size_argument(argv[++i], &reach_max_index_bytes) != 0)
+            {
+                fprintf(stderr, "Invalid --reach-max-index-bytes value\n");
+                return 2;
+            }
+        }
+        else if (strcmp(argv[i], "--reach-max-time-ms") == 0 && i + 1 < argc)
+        {
+            if (parse_u64_argument(argv[++i], &reach_max_time_ms) != 0)
+            {
+                fprintf(stderr, "Invalid --reach-max-time-ms value\n");
+                return 2;
+            }
+        }
         else if (strcmp(argv[i], "--analysis-weight-kind") == 0 &&
                  i + 1 < argc)
         {
@@ -2322,6 +2660,21 @@ int main(int argc, char **argv)
     }
     if ((!solution && (!monker_tree || !monker_mkr)) ||
         (solution && (monker_tree || monker_mkr)) ||
+        (reach_game_path && (!solution || !metadata_path || !contexts_path ||
+                             !context_artifacts_path || monker_tree || monker_mkr)) ||
+        (reach_game_path &&
+         (strcmp(reach_game_path, solution) == 0 ||
+          strcmp(reach_game_path, metadata_path) == 0 ||
+          strcmp(reach_game_path, contexts_path) == 0 ||
+          strcmp(reach_game_path, context_artifacts_path) == 0 ||
+          (ev_evidence_path && strcmp(reach_game_path, ev_evidence_path) == 0) ||
+          (ev_source_path && strcmp(reach_game_path, ev_source_path) == 0) ||
+          (analysis_jsonl_path &&
+           strcmp(reach_game_path, analysis_jsonl_path) == 0) ||
+          (json_path && strcmp(reach_game_path, json_path) == 0) ||
+          (html_path && strcmp(reach_game_path, html_path) == 0))) ||
+        (reach_game_path && analysis_weight_kind_set &&
+         analysis_weight_kind != PE_STRATEGY_WEIGHT_REALIZATION_REACH) ||
         (trainer_labels_path &&
          (!solution || !metadata_path || !contexts_path ||
           !context_artifacts_path || monker_tree || monker_mkr)) ||
@@ -2339,12 +2692,19 @@ int main(int argc, char **argv)
           (json_path && strcmp(analysis_jsonl_path, json_path) == 0) ||
           (html_path && strcmp(analysis_jsonl_path, html_path) == 0) ||
           (context_artifacts_path &&
-           strcmp(analysis_jsonl_path, context_artifacts_path) == 0))) ||
-        (analysis_weight_kind_set && !analysis_jsonl_path) ||
+           strcmp(analysis_jsonl_path, context_artifacts_path) == 0) ||
+          (reach_game_path &&
+           strcmp(analysis_jsonl_path, reach_game_path) == 0))) ||
+        (analysis_weight_kind_set && !analysis_jsonl_path && !reach_game_path) ||
         (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
         free_metadata(metadata, metadata_count); return 1;
+    }
+    if (reach_game_path)
+    {
+        analysis_weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+        analysis_weight_kind_set = 1;
     }
     if (solution)
     {
@@ -2427,20 +2787,45 @@ int main(int argc, char **argv)
         fprintf(stderr, "Unable to open solution: %s\n", strerror(errno));
         free(contexts); free(groups); free_metadata(metadata, metadata_count); return 1;
     }
+    if (reach_game_path)
+    {
+        if (context_artifacts_verified == 0u || contexts_verified != context_count ||
+            apply_exact_reach_manifest(
+                reach_game_path, reach_max_bytes, reach_max_nodes,
+                reach_max_index_bytes, reach_max_time_ms,
+                computed_source_sha256, view, metadata, metadata_count,
+                contexts, context_count, computed_reach_manifest_sha256,
+                &exact_reach_result) != 0)
+        {
+            fprintf(stderr,
+                    "Unable to compute exact reach: manifest, policy, context/action identity, chance weights, or traversal budget is invalid\n");
+            pe_sol_close_mmap(view);
+            free(contexts);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
+        exact_reach_applied = 1;
+        analysis_weight_provenance_sha256 = computed_reach_manifest_sha256;
+    }
     if (analysis_jsonl_path &&
         (strcmp(analysis_jsonl_path, solution) == 0 ||
          (analysis_weight_kind !=
                   PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED &&
+          !exact_reach_applied &&
           pe_sha256_file(metadata_path, computed_metadata_sha256) != 0) ||
          export_native_analysis_rows(
              analysis_jsonl_path, analysis_context_hash,
              computed_source_sha256,
-             analysis_weight_kind ==
+             exact_reach_applied
+                 ? computed_reach_manifest_sha256
+                 : analysis_weight_kind ==
                      PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                  ? computed_source_sha256 : computed_metadata_sha256,
              analysis_weight_kind,
              context_artifacts_path
                  ? computed_context_artifact_manifest_sha256 : NULL,
+             exact_reach_applied,
              view, metadata, metadata_count,
              contexts, context_count,
              ev_evidence_path ? &ev_evidence : NULL,
@@ -2459,7 +2844,9 @@ int main(int argc, char **argv)
        Keep the sidecar alive until the report summary has been serialized. */
     if (analysis_jsonl_path)
         analysis_weight_provenance_sha256 =
-            analysis_weight_kind ==
+            exact_reach_applied
+                ? computed_reach_manifest_sha256
+                : analysis_weight_kind ==
                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                 ? computed_source_sha256 : computed_metadata_sha256;
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
@@ -2688,7 +3075,8 @@ int main(int argc, char **argv)
         }
         group->infosets++;
         group->strategy_rows_expected++;
-        group->weight_source = meta == NULL ? 1 : 0;
+        group->weight_source = meta == NULL ? 1 :
+                               (exact_reach_applied ? 3 : 0);
         group->action_semantics_known = action_semantics_known;
         if (meta)
         {
@@ -2880,7 +3268,9 @@ int main(int argc, char **argv)
                    analysis_jsonl_path ? &analysis_summary : NULL,
                    analysis_context, &analysis_actions,
                    analysis_context_hash, analysis_weight_kind,
-                   analysis_weight_provenance_sha256); fclose(out);
+                   analysis_weight_provenance_sha256,
+                   exact_reach_applied ? computed_reach_manifest_sha256 : NULL,
+                   exact_reach_applied ? &exact_reach_result : NULL); fclose(out);
     }
     else write_json(stdout, groups, group_count, aggregation,
                     solution ? computed_source_sha256 : NULL,
@@ -2895,7 +3285,9 @@ int main(int argc, char **argv)
                     analysis_jsonl_path ? &analysis_summary : NULL,
                     analysis_context, &analysis_actions,
                     analysis_context_hash, analysis_weight_kind,
-                    analysis_weight_provenance_sha256);
+                    analysis_weight_provenance_sha256,
+                    exact_reach_applied ? computed_reach_manifest_sha256 : NULL,
+                    exact_reach_applied ? &exact_reach_result : NULL);
     if (html_path)
     {
         out = fopen(html_path, "w");
