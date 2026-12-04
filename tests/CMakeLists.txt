@@ -860,6 +860,14 @@ set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysi
 
 add_poker_test(test_pe_strategy_transferability)
 set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;analysis;preflop;issue459")
+add_test(
+    NAME pe_preflop_transfer_report_contract
+    COMMAND ${CMAKE_COMMAND}
+        -DPE_TRANSFER_REPORT=$<TARGET_FILE:pe-strategy-transfer-report>
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/issue459-transfer-report
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_strategy_transfer_report.cmake)
+set_tests_properties(pe_preflop_transfer_report_contract PROPERTIES
+    LABELS "solver;analysis;preflop;issue459")
 
 add_poker_test(test_pe_population_predictive_score)
 set_tests_properties(test_pe_population_predictive_score PROPERTIES LABELS "solver;population;issue460")

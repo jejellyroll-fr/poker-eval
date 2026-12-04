@@ -29,6 +29,16 @@ add_executable(pe-population-calibrate pe_population_calibrate.c)
 target_include_directories(pe-population-calibrate PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-population-calibrate PRIVATE poker_eval_modular m)
 
+# JSON and file handling stay in this CLI adapter; transfer metrics remain in
+# the solver-domain pe_strategy_transfer_assess_v1 contract.
+add_executable(pe-strategy-transfer-report
+    pe_strategy_transfer_report.c
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr/jsmn.c)
+target_include_directories(pe-strategy-transfer-report PRIVATE
+    ${TOOLS_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
+target_link_libraries(pe-strategy-transfer-report PRIVATE poker_eval_modular m)
+
 add_executable(pe-strategy-rules pe_strategy_rules_report.c pe_sha256.c)
 target_include_directories(pe-strategy-rules PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-strategy-rules PRIVATE poker_eval_modular m)

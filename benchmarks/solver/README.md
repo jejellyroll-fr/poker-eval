@@ -20,6 +20,31 @@ and two-limper cases with:
 python3 benchmarks/solver/preflop_transfer_scenarios.py
 ```
 
+Run the bounded, opt-in #459 conditional campaign after building the three
+tools. It executes frozen first-in and target-pot solves for the declared
+20/40/100 BB sweep, then passes each matched combo row to the transfer domain
+contract through `pe-strategy-transfer-report`:
+
+```bash
+cmake --build build --target pe-preflop-tree pe-preflop-solve pe-strategy-transfer-report
+python3 benchmarks/solver/preflop_transfer_campaign.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-campaign \
+  --iterations 2000 \
+  --ev-samples 64
+```
+
+The first-in tree keeps all legal root actions, including call; the manifest
+maps that action to call explicitly and reports raise and total-continue mass
+separately. For the target cases, prior limpers are represented as dead money
+and do not act after the BTN decision. Results are per selected, disjoint combo
+pair and carry empirical conditional action EV uncertainty. The runner reports
+combo reach as unavailable and makes no population, multiway, or global
+exploitability claim. It refuses to score rows when the solver action set,
+combo coverage, EV coverage, or declared mapping disagree.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
