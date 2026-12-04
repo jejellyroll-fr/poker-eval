@@ -39,6 +39,13 @@ the report states `conditional_action_ev_available: false`. A CSV weight is
 labelled `metadata_weight_unverified`; the metadata format supplies a number but
 does not prove that it is positive reach under a named definition.
 
+New `.pe_sol` files preserve an average-policy row with no mass as all-zero
+quantized values. `pe_sol_mmap_get_strategy_with_presence` marks that row
+unavailable, allowing strict reports to count it as missing; the legacy strategy
+getter still returns its documented uniform fallback for compatibility. Older
+files may already have encoded a zero-mass row as uniform, so their original
+strategy presence cannot be recovered from the file alone.
+
 The output schema is `pe-solution-report/v5`. Existing v2/v3/v4 report files are
 unchanged and remain readable. JSON action frequencies use the same order as
 `action_descriptors`; when descriptors are absent, they are positional and
