@@ -266,6 +266,7 @@ int main(void)
     assert(fabs(retained_value.residual_value_loss - 0.00864) < 1e-12);
     assert(fabs(retained_value.local_best_action_regret - 0.00864) < 1e-12);
     assert(retained_value.scope == PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED);
+    assert(memcmp(&retained_value.context, &context, sizeof(context)) == 0);
     assert(strcmp(retained_value.ev_units, "bb") == 0);
 
     /* Additive utility offsets and positive unit changes preserve recovery. */
@@ -359,6 +360,16 @@ int main(void)
            PE_STRATEGY_RULE_OK);
     assert(retained_value.ratio_status ==
            PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED);
+
+    /* A fixed absolute epsilon must not legitimize impossible small covariance. */
+    retained_input.baseline_standard_error = 1e-7;
+    retained_input.reference_standard_error = 1e-7;
+    retained_input.candidate_standard_error = 1e-7;
+    retained_input.baseline_reference_covariance = 1e-13;
+    retained_input.candidate_baseline_covariance = 1e-13;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_ERR_INVALID_INPUT);
 
     /* Unit fallback and mismatched source-policy identity cannot certify value. */
     retained_input.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;

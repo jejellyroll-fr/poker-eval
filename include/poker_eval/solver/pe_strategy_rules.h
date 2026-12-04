@@ -320,6 +320,7 @@ typedef struct pe_strategy_retained_value_v1_t {
     pe_strategy_retained_value_scope_v1_t scope;
     pe_strategy_retained_value_ratio_status_v1_t ratio_status;
     pe_strategy_retained_value_uncertainty_v1_t uncertainty;
+    pe_strategy_context_v1_t context;
     char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
     char ev_units[PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES];
     char baseline_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];

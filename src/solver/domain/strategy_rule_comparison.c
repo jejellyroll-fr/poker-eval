@@ -1,5 +1,6 @@
 #include <poker_eval/solver/pe_strategy_rules.h>
 
+#include <float.h>
 #include <math.h>
 #include <string.h>
 
@@ -281,6 +282,35 @@ static int retained_value_valid_weight_kind(pe_strategy_weight_kind_v1_t kind)
            kind == PE_STRATEGY_WEIGHT_COUNTERFACTUAL_REACH;
 }
 
+static int retained_value_difference_variance(double left_error,
+                                              double right_error,
+                                              double covariance,
+                                              double *out_variance)
+{
+    double left_variance = left_error * left_error;
+    double right_variance = right_error * right_error;
+    double covariance_limit = left_error * right_error;
+    double variance_scale, variance, covariance_tolerance;
+
+    if (!out_variance || !isfinite(left_variance) ||
+        !isfinite(right_variance) || !isfinite(covariance_limit) ||
+        !isfinite(covariance))
+        return 0;
+
+    covariance_tolerance = 16.0 * DBL_EPSILON * covariance_limit;
+    if (fabs(covariance) - covariance_limit > covariance_tolerance)
+        return 0;
+
+    variance = left_variance + right_variance - 2.0 * covariance;
+    variance_scale = left_variance + right_variance + 2.0 * fabs(covariance);
+    if (!isfinite(variance) || !isfinite(variance_scale) ||
+        variance < -16.0 * DBL_EPSILON * variance_scale)
+        return 0;
+
+    *out_variance = fmax(0.0, variance);
+    return 1;
+}
+
 pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     const pe_strategy_retained_value_input_v1_t *input,
     pe_strategy_retained_value_v1_t *out_value)
@@ -393,6 +423,7 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     result.version = PE_STRATEGY_RULES_VERSION_1;
     result.scope = input->scope;
     result.uncertainty = input->uncertainty;
+    result.context = *input->context;
     result.rows_expected = input->rows_expected;
     result.rows_read = input->rows_read;
     result.rows_with_complete_ev = input->rows_with_complete_ev;
@@ -451,22 +482,20 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
         double numerator_error;
         if (input->paired_covariance_defined)
         {
-            double denominator_variance =
-                input->reference_standard_error *
-                    input->reference_standard_error +
-                input->baseline_standard_error *
-                    input->baseline_standard_error -
-                2.0 * input->baseline_reference_covariance;
-            double numerator_variance =
-                input->candidate_standard_error *
-                    input->candidate_standard_error +
-                input->baseline_standard_error *
-                    input->baseline_standard_error -
-                2.0 * input->candidate_baseline_covariance;
-            if (denominator_variance < -1e-12 || numerator_variance < -1e-12)
+            double denominator_variance, numerator_variance;
+            if (!retained_value_difference_variance(
+                    input->reference_standard_error,
+                    input->baseline_standard_error,
+                    input->baseline_reference_covariance,
+                    &denominator_variance) ||
+                !retained_value_difference_variance(
+                    input->candidate_standard_error,
+                    input->baseline_standard_error,
+                    input->candidate_baseline_covariance,
+                    &numerator_variance))
                 return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
-            denominator_error = sqrt(fmax(0.0, denominator_variance));
-            numerator_error = sqrt(fmax(0.0, numerator_variance));
+            denominator_error = sqrt(denominator_variance);
+            numerator_error = sqrt(numerator_variance);
         }
         else
         {
