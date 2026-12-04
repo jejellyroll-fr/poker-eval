@@ -158,6 +158,15 @@ reported as a missing strategy row and excluded; the adapter's compatibility
 uniform fallback is never treated as imported policy. The report has a hard
 five-million-class-row budget and fails instead of producing a partial result.
 
+For `.mkr` inputs, `pe-solution-report/v7` includes per-class source-row
+encoding provenance: whether the row was byte-quantized or unspecified, the
+count of each kind, and min/max/mean raw byte sums before normalization. It
+states that probabilities were normalized from those bytes and leaves the
+quantization error bound unknown. Source action labels are included in source
+order and explicitly marked `source_encoding_only`; they do not establish
+canonical poker semantics such as raise-to amounts or all-in behavior. Native
+reports retain their existing v5/v6 schemas.
+
 Each specified class currently carries unit weight. The JSON labels this as
 `monker_hand_class_unit_weight_unverified`; it is not a combo count, range
 reach, or observed population weight. The `.mkr` source still does not expose

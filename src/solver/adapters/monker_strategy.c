@@ -117,19 +117,21 @@ uint32_t pe_monker_strategy_class_count(const pe_monker_strategy_t *view)
     return view == NULL ? 0u : view->class_count;
 }
 
-pe_monker_status_t pe_monker_strategy_probs(
+static pe_monker_status_t strategy_probs_impl(
     const pe_monker_strategy_t *view,
     int node,
     const int *cards,
     double *out_probs,
     size_t capacity,
     uint16_t *out_action_count,
-    int *out_specified)
+    int *out_specified,
+    pe_monker_strategy_row_provenance_v1_t *out_provenance)
 {
     uint32_t hand_class = 0u;
     int32_t slot;
     int actions;
     uint32_t base;
+    uint64_t stored_byte_sum = 0u;
     double total = 0.0;
     int a;
 
@@ -157,6 +159,7 @@ pe_monker_status_t pe_monker_strategy_probs(
     for (a = 0; a < actions; ++a)
     {
         out_probs[a] = (double)view->stored->slots[slot].bytes[base + (uint32_t)a];
+        stored_byte_sum += view->stored->slots[slot].bytes[base + (uint32_t)a];
         total += out_probs[a];
     }
     *out_action_count = (uint16_t)actions;
@@ -170,13 +173,56 @@ pe_monker_status_t pe_monker_strategy_probs(
             out_probs[a] /= total;
         if (out_specified != NULL)
             *out_specified = 1;
+        if (out_provenance != NULL)
+        {
+            pe_monker_strategy_row_provenance_v1_t provenance = {
+                PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED,
+                (uint16_t)actions,
+                stored_byte_sum};
+            *out_provenance = provenance;
+        }
         return PE_MONKER_OK;
     }
     for (a = 0; a < actions; ++a)
         out_probs[a] = 1.0 / (double)actions;
     if (out_specified != NULL)
         *out_specified = 0;
+    if (out_provenance != NULL)
+    {
+        pe_monker_strategy_row_provenance_v1_t provenance = {
+            PE_MONKER_STRATEGY_ROW_UNSPECIFIED, (uint16_t)actions, 0u};
+        *out_provenance = provenance;
+    }
     return PE_MONKER_OK;
+}
+
+pe_monker_status_t pe_monker_strategy_probs(
+    const pe_monker_strategy_t *view,
+    int node,
+    const int *cards,
+    double *out_probs,
+    size_t capacity,
+    uint16_t *out_action_count,
+    int *out_specified)
+{
+    return strategy_probs_impl(view, node, cards, out_probs, capacity,
+                               out_action_count, out_specified, NULL);
+}
+
+pe_monker_status_t pe_monker_strategy_probs_with_provenance_v1(
+    const pe_monker_strategy_t *view,
+    int node,
+    const int *cards,
+    double *out_probs,
+    size_t capacity,
+    pe_monker_strategy_row_provenance_v1_t *out_provenance)
+{
+    uint16_t action_count;
+
+    if (out_provenance == NULL)
+        return PE_MONKER_ERR_NULL_ARGUMENT;
+    return strategy_probs_impl(view, node, cards, out_probs, capacity,
+                               &action_count, NULL, out_provenance);
 }
 
 static pe_monker_strategy_game_t *strategy_game(void *user)

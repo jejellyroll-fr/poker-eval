@@ -9,6 +9,7 @@ import json
 import struct
 import subprocess
 import tempfile
+import zlib
 from pathlib import Path
 
 
@@ -30,6 +31,54 @@ def write_single_action_solution(path: Path) -> None:
         for key in (1, 2):
             solution.write(struct.pack("<QI", key, 1))
             solution.write(struct.pack("<H", 65535))
+
+
+def write_monker_fixture(tree: Path, mkr: Path, raise_code: int = 3) -> None:
+    tree_bytes = bytearray(4)
+    for value in (33487, 1, 2, 0, 1, 0, 10000, 10000):
+        tree_bytes.extend(struct.pack(">I", value))
+    tree_bytes.extend(struct.pack(">HHHHH", 2, 0, 0, raise_code, 0))
+    tree_bytes.append(0)  # No ranges.
+    tree.write_bytes(tree_bytes)
+
+    # Java serialization of byte[][]: one root strategy slot followed by two
+    # absent terminal slots. Class 0 is unspecified, class 1 sums to 257,
+    # and all other classes sum to 256.
+    class_count = 16432
+    payload = bytearray(b"\xac\xed\x00\x05\x77\x04\x00\x00\x00\x1e")
+    payload.extend(b"\x75\x72\x00\x02[B")
+    payload.extend(b"\x00" * 8)
+    payload.extend(b"\x02\x00\x00\x78\x70")
+    payload.extend(struct.pack(">I", class_count * 2))
+    for class_index in range(class_count):
+        if class_index == 0:
+            payload.extend((0, 0))
+        elif class_index == 1:
+            payload.extend((129, 128))
+        else:
+            payload.extend((200, 56))
+    payload.extend(b"\x70\x70")
+    entry_name = "storedstrategy0"
+    encoded_name = b"\xfe\xff" + entry_name.encode("utf-16-be")
+    compressed = zlib.compress(payload)
+    local = struct.pack(
+        "<IHHHHHIIIHH", 0x04034B50, 20, 0x0008, 0, 0, 0,
+        0, 0, 0, len(encoded_name), 0,
+    ) + encoded_name + compressed + struct.pack(
+        "<IIII", 0x08074B50, 0, len(compressed), len(compressed)
+    )
+    central_offset = len(local)
+    central = struct.pack(
+        "<IHHHHHHIIIHHHHHII", 0x02014B50, 20, 20, 0x0008, 0,
+        0, 0, 0, len(compressed), len(compressed), len(encoded_name),
+        0, 0, 0, 0, 0, 0,
+    ) + encoded_name
+    central_size = len(central)
+    eocd = struct.pack(
+        "<IHHHHIIH", 0x06054B50, 0, 0, 1, 1, central_size,
+        central_offset, 0,
+    )
+    mkr.write_bytes(local + central + eocd)
 
 
 def run_report(
@@ -122,6 +171,11 @@ def write_contexts(path: Path) -> tuple[str, str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tool", type=Path, required=True)
+    parser.add_argument(
+        "--monker-archive-supported",
+        choices=("ON", "OFF"),
+        default="ON",
+    )
     args = parser.parse_args()
     tool = args.tool.resolve()
 
@@ -206,8 +260,57 @@ def main() -> int:
         # Monker's two input hashes are a pair and are checked before parsing.
         monker_tree = root / "fixture.tree"
         monker_mkr = root / "fixture.mkr"
-        monker_tree.write_bytes(b"Monker tree hash fixture")
-        monker_mkr.write_bytes(b"Monker strategy hash fixture")
+        write_monker_fixture(monker_tree, monker_mkr)
+        monker_report = subprocess.run(
+            [str(tool), "--monker-tree", str(monker_tree), "--monker-mkr",
+             str(monker_mkr)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if args.monker_archive_supported == "ON":
+            assert monker_report.returncode == 0, monker_report.stderr
+            monker_document = json.loads(monker_report.stdout)
+            assert monker_document["schema"] == "pe-solution-report/v7"
+            monker_group = monker_document["groups"][0]
+            assert monker_group["source_action_labels"] == ["fold", "all_in"]
+            assert monker_group["source_action_labels_status"] == "source_encoding_only"
+            assert monker_group["strategy_rows_expected"] == 16432
+            assert monker_group["strategy_rows_available"] == 16431
+            assert monker_group["missing_strategy_rows"] == 1
+            provenance = monker_group["row_encoding_provenance"]
+            assert provenance["source_encoding"] == "byte_quantized"
+            assert provenance["byte_quantized_rows"] == 16431
+            assert provenance["unspecified_rows"] == 1
+            assert provenance["raw_stored_byte_sum"]["unit"] == "byte_count"
+            assert provenance["raw_stored_byte_sum"]["min"] == 256
+            assert provenance["raw_stored_byte_sum"]["max"] == 257
+            assert abs(provenance["raw_stored_byte_sum"]["mean"] -
+                       (256 + 1 / 16431)) < 1e-9
+            assert provenance["probabilities_normalized_from_raw_bytes"] is True
+            assert provenance["quantization_error_bound"] is None
+
+            # Preserve source-level pot fractions without claiming canonical
+            # domain action semantics that require the full betting context.
+            sized_tree = root / "sized.tree"
+            sized_mkr = root / "sized.mkr"
+            write_monker_fixture(sized_tree, sized_mkr, raise_code=40050)
+            sized_report = subprocess.run(
+                [str(tool), "--monker-tree", str(sized_tree), "--monker-mkr",
+                 str(sized_mkr)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            assert sized_report.returncode == 0, sized_report.stderr
+            sized_group = json.loads(sized_report.stdout)["groups"][0]
+            assert sized_group["source_action_labels"] == [
+                "fold", "raise_pot_fraction:0.5"
+            ]
+        else:
+            assert monker_report.returncode != 0, (
+                "compressed Monker archives must be unavailable without zlib"
+            )
         tree_hash = "sha256:" + hashlib.sha256(monker_tree.read_bytes()).hexdigest()
         mkr_hash = "sha256:" + hashlib.sha256(monker_mkr.read_bytes()).hexdigest()
         monker_mismatch = subprocess.run(

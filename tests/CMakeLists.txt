@@ -2120,7 +2120,8 @@ if(TARGET pe-solution-report)
         add_test(NAME pe_solution_report_semantic_actions
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_pe_solution_report.py
-                --tool $<TARGET_FILE:pe-solution-report>)
+                --tool $<TARGET_FILE:pe-solution-report>
+                --monker-archive-supported ${POKER_EVAL_WITH_ZLIB})
         set_tests_properties(pe_solution_report_semantic_actions PROPERTIES
             LABELS "analysis;issue455;solution-report")
     endif()
