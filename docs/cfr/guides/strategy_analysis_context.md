@@ -124,7 +124,14 @@ verify the caller's references, not an independent reconstruction of the host
 tree or chance model. Missing policy rows, incompatible contexts, unsupported
 or malformed trees, and budget exhaustion fail closed.
 
-The host supplies an explicit tab-separated `pe-external-game/v1` manifest:
+The host supplies an explicit tab-separated `pe-external-game/v1` or `v2`
+manifest. Version 1 keeps native infoset keys as `abstraction_key` hand IDs.
+Version 2 additionally supplies one concrete private-card mask per decision
+node and exports `concrete_mask` IDs. It is accepted only when every native
+infoset key maps to the same concrete mask throughout the exact traversal; a
+many-combo abstraction key is rejected rather than expanded or guessed.
+
+Version 1:
 
 ```text
 pe-external-game/v1
@@ -140,14 +147,41 @@ node<TAB>1<TAB>terminal
 node<TAB>2<TAB>terminal
 ```
 
+Version 2 adds `hand_card_count=2..6` before `nodes`, changes the first line to
+`pe-external-game/v2`, and appends the canonical private-card bitmask to each
+decision node:
+
+```text
+pe-external-game/v2
+players=2
+root=0
+source_sha256=sha256:<64 hex digits for the .pe_sol bytes>
+tree_sha256=sha256:<tree hash from the context sidecar>
+range_provenance_sha256=sha256:<range provenance hash>
+chance_provenance_sha256=sha256:<chance provenance hash>
+hand_card_count=2
+nodes=3
+node<TAB>0<TAB>decision<TAB>1<TAB>0<TAB>context-id<TAB>sha256:<context hash><TAB>fold|call<TAB>1,2<TAB>0x0000000000000003
+node<TAB>1<TAB>terminal
+node<TAB>2<TAB>terminal
+```
+
+The mask uses the evaluator's canonical deck bit positions. The strategy
+analysis stream validates its card count, deck bounds and disjointness from
+the context board. Version 2 uses the per-state exact reach observer and
+rejects an infoset key whose traversed states carry different masks. A
+concrete output therefore makes no implicit abstraction expansion claim.
+
 Replace `<TAB>` with literal tab characters. Nodes are listed in topological
 order with sequential IDs, root 0, and each non-root node has one parent. A
 decision node carries its native infoset key, acting seat, context ID, exact
 decision-context hash, ordered source action descriptors and child IDs. A
 chance node uses `node<TAB>ID<TAB>chance<TAB>p1|p2|...<TAB>child1,child2,...`;
-its finite non-negative probabilities must sum to one. The supplied tree must
-contain every `.pe_sol` infoset exactly once in the aggregated key space,
-including zero-reach infosets. Decision rows are bounded to 64 actions; chance
+its finite non-negative probabilities must sum to one. For version 1, the
+supplied tree must contain every `.pe_sol` infoset exactly once in the
+aggregated key space, including zero-reach infosets. Version 2 aggregates
+repeated concrete histories by native key and requires their masks to agree.
+Decision rows are bounded to 64 actions; chance
 outcomes are bounded by the node and byte budgets.
 
 The defaults are 64 MiB for manifest bytes, 100,000 nodes, 128 MiB for the

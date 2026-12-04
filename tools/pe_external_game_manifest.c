@@ -38,7 +38,9 @@ struct pe_external_game_manifest_node_t
     manifest_node_kind_t kind;
     uint32_t id;
     uint64_t key;
+    uint64_t hand_mask;
     uint8_t actor;
+    int has_hand_mask;
     uint32_t child_count;
     uint32_t *children;
     double *chance_probabilities;
@@ -69,12 +71,12 @@ static int split_tabs(char *line, char **fields, size_t *field_lengths,
                 (size_t)(cursor - line);
             break;
         }
+        if (count == capacity)
+            return -1;
         field_lengths[count - 1u] = (size_t)(separator - cursor);
         cursor = separator;
         *cursor++ = '\0';
     }
-    if (cursor && strchr(cursor, '\t'))
-        return -1;
     *out_count = count;
     return 0;
 }
@@ -278,7 +280,8 @@ static int parse_header(char *line, const char *name, char **out_value)
 }
 
 static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
-                      size_t expected_id, size_t node_count)
+                      size_t expected_id, size_t node_count,
+                      uint8_t manifest_version)
 {
     char *fields[10] = {0};
     size_t field_lengths[10] = {0u};
@@ -323,7 +326,8 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
     {
         uint64_t key, actor;
         size_t actions = 0u, children = 0u;
-        if (field_count != 9u || parse_u64(fields[3], &key) != 0 ||
+        if (field_count != (manifest_version >= 2u ? 10u : 9u) ||
+            parse_u64(fields[3], &key) != 0 ||
             parse_u64(fields[4], &actor) != 0 || actor > UINT8_MAX ||
             !fields[5][0] || field_lengths[5] >= sizeof(node->context_id) ||
             !valid_hash(fields[6], field_lengths[6]) ||
@@ -335,6 +339,13 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
         node->kind = MANIFEST_NODE_DECISION;
         node->key = key;
         node->actor = (uint8_t)actor;
+        if (manifest_version >= 2u)
+        {
+            if (parse_u64(fields[9], &node->hand_mask) != 0 ||
+                node->hand_mask == 0u)
+                return -1;
+            node->has_hand_mask = 1;
+        }
         node->child_count = (uint32_t)children;
         (void)snprintf(node->context_id, sizeof(node->context_id), "%s", fields[5]);
         (void)snprintf(node->context_hash, sizeof(node->context_hash), "%s",
@@ -437,6 +448,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
     size_t bytes = 0u, first_line_bytes = 0u, parsed_nodes = 0u;
     uint64_t root = 0u, players = 0u, node_count = 0u;
     int have_players = 0, have_root = 0, have_nodes = 0;
+    int have_hand_card_count = 0;
     char *value = NULL;
     pe_external_game_manifest_t manifest;
     memset(&manifest, 0, sizeof(manifest));
@@ -464,7 +476,11 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
            (line[first_line_bytes - 1u] == '\n' ||
             line[first_line_bytes - 1u] == '\r'))
         line[--first_line_bytes] = '\0';
-    if (strcmp(line, "pe-external-game/v1") != 0)
+    if (strcmp(line, "pe-external-game/v1") == 0)
+        manifest.version = 1u;
+    else if (strcmp(line, "pe-external-game/v2") == 0)
+        manifest.version = 2u;
+    else
         goto fail;
     while (fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file))
     {
@@ -483,7 +499,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
         {
             if (!have_nodes || parsed_nodes >= node_count ||
                 parse_node(line, manifest.nodes, parsed_nodes,
-                           manifest.node_count) != 0)
+                           manifest.node_count, manifest.version) != 0)
                 goto fail;
             ++parsed_nodes;
             continue;
@@ -517,6 +533,15 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
             if (!manifest.nodes)
                 goto fail;
             have_nodes = 1;
+        }
+        else if (parse_header(line, "hand_card_count", &value) == 0)
+        {
+            uint64_t count = 0u;
+            if (manifest.version < 2u || have_hand_card_count ||
+                parse_u64(value, &count) != 0 || count < 2u || count > 6u)
+                goto fail;
+            manifest.hand_card_count = (uint8_t)count;
+            have_hand_card_count = 1;
         }
         else if (parse_header(line, "source_sha256", &value) == 0)
         {
@@ -555,6 +580,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
     }
     if (ferror(file) || !have_nodes || parsed_nodes != node_count ||
         !have_players || !have_root || root >= node_count ||
+        (manifest.version >= 2u && !have_hand_card_count) ||
         !manifest.source_sha256[0] || !manifest.tree_sha256[0] ||
         !manifest.range_provenance_sha256[0] ||
         !manifest.chance_provenance_sha256[0])
@@ -651,6 +677,17 @@ uint8_t pe_external_game_manifest_node_actor(const void *state)
 {
     const pe_external_game_manifest_node_t *node = state;
     return node && node->kind == MANIFEST_NODE_DECISION ? node->actor : 0u;
+}
+
+int pe_external_game_manifest_node_hand_mask(const void *state,
+                                             uint64_t *out_mask)
+{
+    const pe_external_game_manifest_node_t *node = state;
+    if (!node || !out_mask || node->kind != MANIFEST_NODE_DECISION ||
+        !node->has_hand_mask)
+        return -1;
+    *out_mask = node->hand_mask;
+    return 0;
 }
 
 const char *pe_external_game_manifest_node_context_id(const void *state)
