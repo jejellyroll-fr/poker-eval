@@ -603,7 +603,8 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
            PE_SOLVER_OK);
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
-               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
+               empty_plo4_features,
                NULL) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
            PE_SOLVER_OK);
@@ -616,7 +617,12 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     candidates[1].qualifies = 0u;
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
-               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, 0u,
+               empty_plo4_features, NULL) ==
+           PE_STRATEGY_RULE_ERR_INVALID_INPUT);
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, 2u * sizeof(double),
                empty_plo4_features, NULL) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
            PE_SOLVER_OK);
@@ -625,7 +631,8 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
 
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
-               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
+               empty_plo4_features,
                NULL) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) !=
            PE_SOLVER_OK);
@@ -635,7 +642,8 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     rules[3].context.acting_seat = 1u;
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
-               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
+               empty_plo4_features,
                NULL) == PE_STRATEGY_RULE_ERR_CONTEXT);
 }
 

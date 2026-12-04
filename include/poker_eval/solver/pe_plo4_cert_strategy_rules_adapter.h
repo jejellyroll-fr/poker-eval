@@ -34,6 +34,7 @@ typedef struct pe_plo4_cert_strategy_rules_adapter_v1_t {
     pe_strategy_rule_result_v1_t rules[PE_PLO4_CERT_INFOSET_COUNT];
     pe_plo4_cert_rule_features_v1_fn features;
     pe_strategy_rule_fallback_v1_t fallback;
+    size_t max_fallback_policy_bytes;
     void *user_data;
 } pe_plo4_cert_strategy_rules_adapter_v1_t;
 
@@ -42,12 +43,15 @@ typedef struct pe_plo4_cert_strategy_rules_adapter_v1_t {
  * calls the frozen source policy from `source_spec`; ABSTAIN fails closed on
  * any unresolved declared combo. Synthetic width-padding combos are
  * unreachable and receive an internal uniform row solely to satisfy the
- * certifier's rectangular strategy callback contract. */
+ * certifier's rectangular strategy callback contract. The source fallback
+ * requires `max_fallback_policy_bytes` to fit two action-major vectors across
+ * the wider declared range; ABSTAIN may pass zero. */
 pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
     pe_plo4_cert_strategy_rules_adapter_v1_t *out_adapter,
     const pe_plo4_cert_spec_t *source_spec,
     const pe_strategy_rule_result_v1_t rules[PE_PLO4_CERT_INFOSET_COUNT],
     pe_strategy_rule_fallback_v1_t fallback,
+    size_t max_fallback_policy_bytes,
     pe_plo4_cert_rule_features_v1_fn features, void *user_data);
 
 #ifdef __cplusplus

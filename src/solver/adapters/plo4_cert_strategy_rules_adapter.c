@@ -139,7 +139,9 @@ static int rules_strategy(void *user, uint16_t infoset, uint16_t action,
             if (!source)
             {
                 if (width > SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT /
-                                sizeof(*source))
+                                sizeof(*source) ||
+                    width * PE_PLO4_CERT_ACTION_COUNT * sizeof(*source) >
+                        adapter->max_fallback_policy_bytes)
                 {
                     status = 1;
                     break;
@@ -178,12 +180,17 @@ pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
     const pe_plo4_cert_spec_t *source_spec,
     const pe_strategy_rule_result_v1_t rules[PE_PLO4_CERT_INFOSET_COUNT],
     pe_strategy_rule_fallback_v1_t fallback,
+    size_t max_fallback_policy_bytes,
     pe_plo4_cert_rule_features_v1_fn features, void *user_data)
 {
     pe_plo4_cert_strategy_rules_adapter_v1_t adapter;
     pe_strategy_rule_status_v1_t status;
+    size_t width;
 
-    if (!out_adapter || !source_spec || !source_spec->ranges || !features ||
+    if (!out_adapter || !source_spec || !source_spec->ranges ||
+        !source_spec->ranges[0].combos || !source_spec->ranges[1].combos ||
+        source_spec->ranges[0].count == 0u ||
+        source_spec->ranges[1].count == 0u || !features ||
         (fallback != PE_STRATEGY_RULE_FALLBACK_ABSTAIN &&
          fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY) ||
         !mask_is_valid(source_spec->board) ||
@@ -191,6 +198,13 @@ pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
          mask_popcount(source_spec->board) != 5) ||
         (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
          !source_spec->strategy))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    width = source_spec->ranges[0].count > source_spec->ranges[1].count
+        ? source_spec->ranges[0].count : source_spec->ranges[1].count;
+    if (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
+        (width > SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT / sizeof(double) ||
+         max_fallback_policy_bytes <
+             width * PE_PLO4_CERT_ACTION_COUNT * sizeof(double)))
         return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
     status = validate_rules(source_spec, rules);
     if (status != PE_STRATEGY_RULE_OK)
@@ -206,6 +220,7 @@ pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
     memcpy(adapter.rules, rules, sizeof(adapter.rules));
     adapter.features = features;
     adapter.fallback = fallback;
+    adapter.max_fallback_policy_bytes = max_fallback_policy_bytes;
     adapter.user_data = user_data;
     *out_adapter = adapter;
     out_adapter->spec.strategy_user = out_adapter;

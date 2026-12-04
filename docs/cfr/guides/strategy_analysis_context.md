@@ -330,6 +330,9 @@ are comparable only when the caller uses the same original game, ranges,
 normalization, evaluator settings, and payoff units. The certificate remains
 scoped to the declared heads-up one-bet-size turn/river tree; this adapter does
 not extend it to preflop, multiway play, rake, or unsupported betting trees.
+Source-policy fallback also requires an explicit scratch-memory cap large
+enough for two action vectors over the wider declared range; the allocation is
+lazy and is skipped when every hand resolves by rule.
 
 Adapters backed by a `pe_external_game_t` can use
 `pe_external_evaluate_action_values` to force each legal root action and
