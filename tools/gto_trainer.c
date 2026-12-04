@@ -205,20 +205,48 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
     while (fgets(line, sizeof(line), file))
     {
         char *fields[10] = {0};
-        char *field = strtok(line, ",\r\n");
-        int field_count = 0;
-        while (field && field_count < 10)
-        {
-            fields[field_count++] = field;
-            field = strtok(NULL, ",\r\n");
-        }
-        if (field)
+        size_t line_length = 0u;
+        int field_count = 1;
+        fields[0] = line;
+        while (line_length < sizeof(line) && line[line_length] != '\0')
+            ++line_length;
+        if (line_length == sizeof(line) ||
+            (!memchr(line, '\n', line_length) && !feof(file)))
         {
             free(labels);
             fclose(file);
             return -1;
         }
-        if (field_count < 3 || strcmp(fields[0], "key") == 0) continue;
+        while (line_length > 0u &&
+               (line[line_length - 1u] == '\n' ||
+                line[line_length - 1u] == '\r'))
+            line[--line_length] = '\0';
+        /* Rich label rows may have empty runout or next-key columns. Keep
+         * their positions so the decision-context hash cannot shift. */
+        for (char *cursor = line; *cursor; ++cursor)
+            if (*cursor == ',')
+            {
+                if (field_count == (int)(sizeof(fields) / sizeof(fields[0])))
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
+                *cursor = '\0';
+                fields[field_count++] = cursor + 1;
+            }
+        if (line_length == 0u)
+            continue;
+        if (strcmp(fields[0], "key") == 0)
+            continue;
+        if (field_count < 3 ||
+            (field_count != 3 && field_count != 5 && field_count != 6 &&
+             field_count != 7 && field_count != 9 && field_count != 10))
+        {
+            free(labels);
+            fclose(file);
+            return -1;
+        }
         if (used == capacity)
         {
             size_t next = capacity ? capacity * 2u : 32u;
@@ -228,7 +256,18 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
         }
         memset(&labels[used], 0, sizeof(labels[used]));
         labels[used].source_column_count = field_count;
-        labels[used].key = strtoull(fields[0], NULL, 0);
+        {
+            char *end = NULL;
+            errno = 0;
+            labels[used].key = strtoull(fields[0], &end, 0);
+            if (errno == ERANGE || end == fields[0] || *end != '\0' ||
+                fields[0][0] == '-')
+            {
+                free(labels);
+                fclose(file);
+                return -1;
+            }
+        }
         if (field_count >= 5)
         {
             if (field_count >= 9)
