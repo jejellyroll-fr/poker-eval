@@ -102,18 +102,24 @@ policy fallback. With abstention selected, an unmatched row returns
 `PE_STRATEGY_RULE_ERR_UNRESOLVED`. It validates normalized source and rule
 distributions and leaves all caller outputs untouched on failure.
 
-The separate `pe_strategy_rules_vector_adapter_v1_t` bridge wraps a
+The `pe_strategy_rules_vector_adapter_v1_t` bridge wraps one rule result and a
 `pe_vector_game_t`, forwards its chance, payoff, blocker and prior ports, and
-replaces only its strategy callback. The game adapter supplies exact
-context/features and, when requested, the frozen source policy for every
-reachable combo. Rules apply only at their exact frozen context. With source
-policy fallback selected, other contexts (including contexts with a different
-legal action count) use the supplied source policy after validating its full
-action distribution; with abstention selected, they abort evaluation.
+replaces only its strategy callback. Version 2 accepts multiple complete rule
+results, one for each exact decision context in a full profile. The caller
+provides them sorted by context hash; initialization checks strict ordering and
+rejects duplicate or malformed results. Context lookup uses binary search, so
+the number of rule contexts does not add a linear scan to each combo query.
+The game adapter supplies exact context/features and, when requested, the
+frozen source policy for every reachable combo. Each row is routed only to a
+rule result with an exact context match. With source-policy fallback selected,
+contexts not covered by a rule set (including newly reachable histories or
+contexts with a different legal action count) use the supplied source policy
+after validating its full action distribution; with abstention selected, they
+abort evaluation. An action-count mismatch inside a context that was matched
+is always an error.
 Invalid rules, source policies or rows abort the strategy callback, so the
 independent exploitability API refuses to publish a certificate for an
-incomplete profile. A tiny exact vector-game fixture covers full-game rule
-resolution, source fallback and abstention end to end.
+incomplete profile. The v1 adapter remains available for existing callers.
 
 ## Pairwise matched tradeoff (#458)
 
