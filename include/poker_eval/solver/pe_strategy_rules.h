@@ -246,6 +246,118 @@ typedef enum pe_strategy_rule_status_v1_t {
     PE_STRATEGY_RULE_ERR_UNRESOLVED
 } pe_strategy_rule_status_v1_t;
 
+#define PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES 64u
+#define PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES 24u
+#define PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES 48u
+
+typedef enum pe_strategy_retained_value_scope_v1_t {
+    PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED = 1,
+    PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL = 2
+} pe_strategy_retained_value_scope_v1_t;
+
+typedef enum pe_strategy_retained_value_uncertainty_v1_t {
+    /* Values come from an exact, deterministic evaluator. */
+    PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT = 1,
+    /* Standard errors are supplied for all three policies. */
+    PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED = 2,
+    /* No defensible uncertainty statement is available. */
+    PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN = 3
+} pe_strategy_retained_value_uncertainty_v1_t;
+
+typedef enum pe_strategy_retained_value_ratio_status_v1_t {
+    PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED = 1,
+    PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT = 2,
+    PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE = 3
+} pe_strategy_retained_value_ratio_status_v1_t;
+
+/**
+ * One paired aggregate over the same immutable rows for baseline, reference,
+ * candidate, frozen-source and local-best-action policies. Weighted sums are
+ * supplied by a row evaluator; this domain contract validates their shared
+ * identity/denominator and computes baseline-relative retained value. It does
+ * not evaluate a game or claim global exploitability.
+ */
+typedef struct pe_strategy_retained_value_input_v1_t {
+    uint32_t version;
+    const pe_strategy_context_v1_t *context;
+    pe_strategy_weight_kind_v1_t weight_kind;
+    pe_strategy_retained_value_scope_v1_t scope;
+    pe_strategy_retained_value_uncertainty_v1_t uncertainty;
+    char source_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char conditional_ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    /* Caller-declared digest identifying the common row support. */
+    char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
+    char ev_units[PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES];
+    char baseline_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    char reference_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_with_complete_ev;
+    uint64_t rows_with_common_support;
+    uint64_t rows_with_zero_reach;
+    uint64_t rows_with_missing_policy;
+    double total_reach_weight;
+    double common_support_reach_weight;
+    double baseline_value_weighted_sum;
+    double reference_value_weighted_sum;
+    double candidate_value_weighted_sum;
+    double frozen_source_value_weighted_sum;
+    double local_best_action_value_weighted_sum;
+    double denominator_tolerance;
+    double uncertainty_multiplier;
+    double baseline_standard_error;
+    double reference_standard_error;
+    double candidate_standard_error;
+    uint8_t paired_covariance_defined;
+    double baseline_reference_covariance;
+    double candidate_baseline_covariance;
+} pe_strategy_retained_value_input_v1_t;
+
+typedef struct pe_strategy_retained_value_v1_t {
+    uint32_t version;
+    pe_strategy_retained_value_scope_v1_t scope;
+    pe_strategy_retained_value_ratio_status_v1_t ratio_status;
+    pe_strategy_retained_value_uncertainty_v1_t uncertainty;
+    pe_strategy_context_v1_t context;
+    char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
+    char ev_units[PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES];
+    char baseline_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    char reference_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    char source_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char conditional_ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_with_complete_ev;
+    uint64_t rows_with_common_support;
+    uint64_t rows_with_zero_reach;
+    uint64_t rows_with_missing_policy;
+    double total_reach_weight;
+    double common_support_reach_weight;
+    double coverage_rate;
+    double baseline_value;
+    double reference_value;
+    double candidate_value;
+    double frozen_source_value;
+    double local_best_action_value;
+    double candidate_minus_source_value;
+    double local_best_action_regret;
+    double recovery_numerator;
+    double recovery_denominator;
+    double baseline_relative_recovery;
+    double residual_value_loss;
+    double numerator_uncertainty_bound;
+    double denominator_uncertainty_bound;
+    uint8_t baseline_relative_recovery_defined;
+} pe_strategy_retained_value_v1_t;
+
+pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
+    const pe_strategy_retained_value_input_v1_t *input,
+    pe_strategy_retained_value_v1_t *out_value);
+
 /**
  * Stream all distinct feature conjunctions up to `max_criteria`. Candidate
  * storage is caller-owned and bounds memory. Rules are sorted by
