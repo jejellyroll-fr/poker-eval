@@ -11,8 +11,10 @@ available.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 import platform
@@ -37,8 +39,66 @@ TREE_NODE_IDS = {
 }
 ACTION_RE = re.compile(r"([^,=]+)=([^,]+)")
 COMBO_PAIR_RE = re.compile(r"^([a-zA-Z0-9_-]+)=([^:]+):([^:]+)$")
+RANGE_PAIR_ID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
 CARD_RE = re.compile(r"[2-9TJQKA][cdhs]")
 EV_RE = re.compile(r"([^,=]+)=(-?[0-9.]+)\+/-([0-9.]+)\[n=(\d+)\]")
+
+
+@dataclass(frozen=True)
+class WeightedRangePair:
+    pair_id: str
+    co_expression: str
+    btn_expression: str
+    co_combos: tuple[tuple[str, float], ...]
+    btn_combos: tuple[tuple[str, float], ...]
+
+
+def _parse_combo(combo: str) -> tuple[str, ...]:
+    if len(combo) != 8:
+        raise ValueError("each PLO4 combo must contain exactly four cards")
+    cards = tuple(combo[index:index + 2] for index in range(0, 8, 2))
+    if any(not CARD_RE.fullmatch(card) for card in cards):
+        raise ValueError("combo cards must use rank+suit notation, e.g. As")
+    if len(set(cards)) != 4:
+        raise ValueError("a combo cannot contain a card more than once")
+    return cards
+
+
+def parse_weighted_combo_range(value: str) -> tuple[tuple[str, float], ...]:
+    combos: list[tuple[str, float]] = []
+    seen: set[tuple[str, ...]] = set()
+    for token in value.split(","):
+        combo, separator, raw_weight = token.strip().partition(":")
+        cards = _parse_combo(combo)
+        weight = 1.0
+        if separator:
+            try:
+                weight = float(raw_weight)
+            except ValueError as exc:
+                raise ValueError(f"invalid combo weight in {token!r}") from exc
+        if not math.isfinite(weight) or weight <= 0.0:
+            raise ValueError("range combo weights must be finite and positive")
+        canonical = tuple(sorted(cards))
+        if canonical in seen:
+            raise ValueError("a range cannot declare the same combo more than once")
+        seen.add(canonical)
+        combos.append((combo, weight))
+    if not combos:
+        raise ValueError("a range must contain at least one concrete combo")
+    return tuple(combos)
+
+
+def parse_weighted_range_pair(value: str) -> WeightedRangePair:
+    parts = value.split("=", 2)
+    if len(parts) != 3 or not RANGE_PAIR_ID_RE.fullmatch(parts[0]):
+        raise ValueError(
+            "weighted range pair must use ID=CO_COMBO:WEIGHT,...=BTN_COMBO:WEIGHT,..."
+        )
+    pair_id, co_expression, btn_expression = parts
+    co_combos = parse_weighted_combo_range(co_expression)
+    btn_combos = parse_weighted_combo_range(btn_expression)
+    return WeightedRangePair(pair_id, co_expression, btn_expression,
+                             co_combos, btn_combos)
 
 
 def tree_hashes(pair: dict[str, Any], cases: list[dict[str, Any]]) -> dict[str, str]:
@@ -57,26 +117,31 @@ def parse_combo_pair(value: str) -> tuple[str, str, str]:
     if not match:
         raise ValueError("combo pair must use id=CO_COMBO:BTN_COMBO")
     pair_id, co_combo, btn_combo = match.groups()
-    if len(co_combo) != 8 or len(btn_combo) != 8:
-        raise ValueError("each PLO4 combo must contain exactly four cards")
-    co_cards = [co_combo[index:index + 2] for index in range(0, 8, 2)]
-    btn_cards = [btn_combo[index:index + 2] for index in range(0, 8, 2)]
-    if any(not CARD_RE.fullmatch(card) for card in co_cards + btn_cards):
-        raise ValueError("combo cards must use rank+suit notation, e.g. As")
-    if len(set(co_cards)) != 4 or len(set(btn_cards)) != 4:
-        raise ValueError("a combo cannot contain a card more than once")
+    co_cards = _parse_combo(co_combo)
+    btn_cards = _parse_combo(btn_combo)
     if set(co_cards).intersection(btn_cards):
         raise ValueError("CO and BTN combos must be card-compatible")
     return pair_id, co_combo, btn_combo
 
 
 def build_manifest(iterations: int, ev_samples: int, br_samples: int,
-                   combo_pairs: list[tuple[str, str, str]]) -> dict[str, Any]:
+                   combo_pairs: list[tuple[str, str, str] | WeightedRangePair]) -> dict[str, Any]:
+    range_pairs: list[WeightedRangePair] = []
+    for pair in combo_pairs:
+        if isinstance(pair, WeightedRangePair):
+            range_pairs.append(pair)
+        else:
+            pair_id, co_combo, btn_combo = pair
+            range_pairs.append(WeightedRangePair(
+                pair_id, f"{co_combo}:1", f"{btn_combo}:1",
+                ((co_combo, 1.0),), ((btn_combo, 1.0),)))
+    if not range_pairs:
+        raise ValueError("at least one range pair is required")
     base = json.loads(FIXTURE.read_text(encoding="utf-8"))
     defaults = dict(base.get("defaults", {}))
     defaults.update({
         "players": 2,
-        "ranges": list(combo_pairs[0][1:]),
+        "ranges": [range_pairs[0].co_expression, range_pairs[0].btn_expression],
         "iterations": iterations,
         "showdown_samples": 16,
         "br_samples": br_samples,
@@ -94,7 +159,8 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
     source_pairs = base["paired_tree_controls"]
     cases = []
     pairs = []
-    for pair_id, co_combo, btn_combo in combo_pairs:
+    for range_pair in range_pairs:
+        pair_id = range_pair.pair_id
         for seed in SEEDS:
             suffix = f"{pair_id}_seed{seed}"
             for pair in source_pairs:
@@ -104,14 +170,14 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
                 intervention = dict(old_intervention)
                 baseline.update({
                     "id": f"{baseline['id']}_{suffix}",
-                    "tags": ["issue447-campaign", f"combo-{pair_id}"],
-                    "ranges": [co_combo, btn_combo],
+                    "tags": ["issue447-campaign", f"range-{pair_id}", f"combo-{pair_id}"],
+                    "ranges": [range_pair.co_expression, range_pair.btn_expression],
                     "seed": seed,
                 })
                 intervention.update({
                     "id": f"{intervention['id']}_{suffix}",
-                    "tags": ["issue447-campaign", f"combo-{pair_id}"],
-                    "ranges": [co_combo, btn_combo],
+                    "tags": ["issue447-campaign", f"range-{pair_id}", f"combo-{pair_id}"],
+                    "ranges": [range_pair.co_expression, range_pair.btn_expression],
                     "seed": seed,
                 })
                 cases.extend((baseline, intervention))
@@ -120,6 +186,7 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
                     "id": f"{pair['id']}_{suffix}",
                     "baseline_case": baseline["id"],
                     "intervention_case": intervention["id"],
+                    "range_pair_id": pair_id,
                     "combo_pair_id": pair_id,
                 })
                 pairs.append(paired)
@@ -127,8 +194,8 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
         "schema": base["schema"],
         "description": (
             "Bounded exploratory PLO4 paired flop-lead campaign; three fixed "
-            "independent seeds, one concrete combo per player, and the checked "
-            "in simplified tree fixtures."
+            "independent seeds, explicit weighted concrete ranges, and the "
+            "checked in simplified tree fixtures."
         ),
         "defaults": defaults,
         "cases": cases,
@@ -187,42 +254,97 @@ def parse_decisions(stdout: str) -> list[dict[str, Any]]:
     return decisions
 
 
-def representative_probability(rows: list[dict[str, Any]], node_index: int,
-                               action_predicate) -> float | None:
-    values = [
-        row["action_probability"][action]
-        for row in rows if row["node_index"] == node_index
-        for action in row["action_probability"] if action_predicate(action)
-    ]
-    return sum(values) / len(values) if values else None
+def _decision_combo(hand: str) -> tuple[str, ...] | None:
+    cards = tuple(CARD_RE.findall(hand))
+    if len(cards) != 4 or len(set(cards)) != 4:
+        return None
+    return tuple(sorted(cards))
 
 
-def path_frequencies(rows: list[dict[str, Any]]) -> dict[str, float | None]:
-    p_limp = representative_probability(
-        rows, TREE_NODE_IDS["co_limp"], lambda action: action.casefold() == "call"
+def _action_probability(row: dict[str, Any] | None, predicate) -> float | None:
+    if row is None:
+        return None
+    return sum(
+        probability for action, probability in row["action_probability"].items()
+        if predicate(action)
     )
-    p_iso = representative_probability(
-        rows, TREE_NODE_IDS["btn_iso_node"],
-        lambda action: action.casefold().startswith("raise "),
-    )
-    p_fold = representative_probability(
-        rows, TREE_NODE_IDS["co_facing_iso"],
-        lambda action: action.casefold() == "fold",
-    )
-    joint = (
-        p_limp * p_iso * p_fold
-        if p_limp is not None and p_iso is not None and p_fold is not None
-        else None
-    )
-    fold_reach = p_limp is not None and p_iso is not None and p_limp * p_iso > 0.0
-    iso_reach = p_limp is not None and p_limp > 0.0
+
+
+def weighted_range_frequencies(
+    rows: list[dict[str, Any]],
+    co_combos: tuple[tuple[str, float], ...],
+    btn_combos: tuple[tuple[str, float], ...],
+) -> dict[str, Any]:
+    """Aggregate policy path probabilities under blocker-conditioned range weights."""
+    indexed: dict[tuple[str, ...], dict[int, dict[str, Any]]] = {}
+    for row in rows:
+        combo = _decision_combo(row["hand"])
+        if combo is not None:
+            indexed.setdefault(combo, {})[row["node_index"]] = row
+
+    root_mass = limp_mass = iso_mass = fold_mass = 0.0
+    missing: set[str] = set()
+    compatible_pairs = 0
+    for co_combo, co_weight in co_combos:
+        co_cards = set(_parse_combo(co_combo))
+        for btn_combo, btn_weight in btn_combos:
+            btn_cards = set(_parse_combo(btn_combo))
+            if co_cards.intersection(btn_cards):
+                continue
+            compatible_pairs += 1
+            weight = co_weight * btn_weight
+            root_mass += weight
+            co_nodes = indexed.get(tuple(sorted(co_cards)), {})
+            btn_nodes = indexed.get(tuple(sorted(btn_cards)), {})
+            p_limp = _action_probability(
+                co_nodes.get(TREE_NODE_IDS["co_limp"]),
+                lambda action: action.casefold() == "call",
+            )
+            if p_limp is None:
+                missing.add("co_limp")
+                continue
+            limp_mass += weight * p_limp
+            if p_limp == 0.0:
+                continue
+            p_iso = _action_probability(
+                btn_nodes.get(TREE_NODE_IDS["btn_iso_node"]),
+                lambda action: action.casefold().startswith("raise "),
+            )
+            if p_iso is None:
+                missing.add("btn_iso_given_limp")
+                continue
+            iso_mass += weight * p_limp * p_iso
+            if p_iso == 0.0:
+                continue
+            p_fold = _action_probability(
+                co_nodes.get(TREE_NODE_IDS["co_facing_iso"]),
+                lambda action: action.casefold() == "fold",
+            )
+            if p_fold is None:
+                missing.add("co_fold_given_limp_iso")
+                continue
+            fold_mass += weight * p_limp * p_iso * p_fold
+
+    if root_mass == 0.0:
+        status = "no_compatible_combo_pairs"
+    elif missing:
+        status = "missing_positive_reach_decisions"
+    else:
+        status = "complete"
+    supported = status == "complete"
     return {
-        "p_co_limp": p_limp,
-        "p_btn_iso_given_limp": p_iso if iso_reach else None,
-        "p_co_fold_given_limp_iso": p_fold if fold_reach else None,
-        "p_co_fold_at_iso_node_unweighted": p_fold,
-        "p_reach_limp_iso_node": p_limp * p_iso if p_limp is not None and p_iso is not None else None,
-        "p_joint_limp_iso_fold_root": joint,
+        "status": status,
+        "missing_positive_reach_decisions": sorted(missing),
+        "compatible_combo_pair_count": compatible_pairs,
+        "blocker_conditioned_root_weight_mass": root_mass,
+        "limp_weight_mass": limp_mass if supported else None,
+        "iso_after_limp_weight_mass": iso_mass if supported else None,
+        "fold_after_limp_iso_weight_mass": fold_mass if supported else None,
+        "p_co_limp": limp_mass / root_mass if supported else None,
+        "p_btn_iso_given_limp": iso_mass / limp_mass if supported and limp_mass > 0 else None,
+        "p_co_fold_given_limp_iso": fold_mass / iso_mass if supported and iso_mass > 0 else None,
+        "p_reach_limp_iso_node": iso_mass / root_mass if supported else None,
+        "p_joint_limp_iso_fold_root": fold_mass / root_mass if supported else None,
     }
 
 
@@ -278,6 +400,11 @@ def main() -> int:
         metavar="ID=CO_COMBO:BTN_COMBO",
         help="add a disjoint, explicitly selected PLO4 combo pair; repeatable",
     )
+    parser.add_argument(
+        "--weighted-range-pair", action="append", default=[],
+        metavar="ID=CO_COMBO:WEIGHT,...=BTN_COMBO:WEIGHT,...",
+        help="add weighted concrete CO and BTN PLO4 ranges; repeatable",
+    )
     args = parser.parse_args()
     if min(args.iterations, args.ev_samples, args.br_samples) <= 0:
         parser.error("iterations, EV samples and BR samples must be positive")
@@ -290,9 +417,13 @@ def main() -> int:
             f"selected={args.range0}:{args.range1}"
         )]
         combo_pairs.extend(parse_combo_pair(value) for value in args.combo_pair)
+        combo_pairs.extend(parse_weighted_range_pair(value)
+                           for value in args.weighted_range_pair)
     except ValueError as exc:
         parser.error(str(exc))
-    if len({pair[0] for pair in combo_pairs}) != len(combo_pairs):
+    pair_ids = [pair.pair_id if isinstance(pair, WeightedRangePair) else pair[0]
+                for pair in combo_pairs]
+    if len(set(pair_ids)) != len(pair_ids):
         parser.error("combo pair IDs must be unique")
     manifest = build_manifest(args.iterations, args.ev_samples, args.br_samples,
                               combo_pairs)
@@ -330,8 +461,27 @@ def main() -> int:
             (out_dir / result["decision_rows_file"]).write_text(
                 json.dumps(result["decision_rows"], indent=2, sort_keys=True) + "\n"
             )
-        baseline_frequencies = path_frequencies(baseline["decision_rows"])
-        intervention_frequencies = path_frequencies(intervention["decision_rows"])
+        range_pair = next(
+            item for item in combo_pairs
+            if (item.pair_id if isinstance(item, WeightedRangePair) else item[0])
+            == pair["range_pair_id"]
+        )
+        if not isinstance(range_pair, WeightedRangePair):
+            range_pair = WeightedRangePair(
+                range_pair[0], f"{range_pair[1]}:1", f"{range_pair[2]}:1",
+                ((range_pair[1], 1.0),), ((range_pair[2], 1.0),),
+            )
+        baseline_frequencies = weighted_range_frequencies(
+            baseline["decision_rows"], range_pair.co_combos, range_pair.btn_combos
+        )
+        intervention_frequencies = weighted_range_frequencies(
+            intervention["decision_rows"], range_pair.co_combos, range_pair.btn_combos
+        )
+        probability_metrics = (
+            "p_co_limp", "p_btn_iso_given_limp",
+            "p_co_fold_given_limp_iso", "p_reach_limp_iso_node",
+            "p_joint_limp_iso_fold_root",
+        )
         frequency_delta = {
             key: (
                 intervention_frequencies[key] - baseline_frequencies[key]
@@ -339,7 +489,7 @@ def main() -> int:
                 and baseline_frequencies[key] is not None
                 else None
             )
-            for key in baseline_frequencies
+            for key in probability_metrics
         }
         paired_results.append({
             "pair_id": pair["id"],
@@ -373,14 +523,20 @@ def main() -> int:
         },
         "scope": {
             "game": "heads-up PLO4 chip EV, zero rake, fixed tree",
-            "combo_pairs": [
-                {"id": pair_id, "co": co_combo, "btn": btn_combo}
-                for pair_id, co_combo, btn_combo in combo_pairs
+            "ranges": [
+                {
+                    "id": pair.pair_id if isinstance(pair, WeightedRangePair) else pair[0],
+                    "co": pair.co_expression if isinstance(pair, WeightedRangePair) else pair[1],
+                    "btn": pair.btn_expression if isinstance(pair, WeightedRangePair) else pair[2],
+                    "co_combo_count": len(pair.co_combos) if isinstance(pair, WeightedRangePair) else 1,
+                    "btn_combo_count": len(pair.btn_combos) if isinstance(pair, WeightedRangePair) else 1,
+                }
+                for pair in combo_pairs
             ],
             "range_selection": (
-                "explicitly selected disjoint combo pairs; each pair is a "
-                "separate stratum, not a population-weighted estimate or "
-                "preregistered holdout"
+                "explicit weighted concrete combo ranges; compatible CO/BTN "
+                "assignments are blocker-conditioned and aggregated by product "
+                "weights; each declared range pair remains a separate stratum"
             ),
             "stacks_bb": [20, 30, 40],
             "seeds": list(SEEDS),
@@ -399,7 +555,7 @@ def main() -> int:
             "continuation_scope": "simplified checked-in tree fixtures",
             "certificate_status": "exploratory empirical estimates; not certified",
             "limitations": [
-                "One concrete combo per player per run; no range/feature-class population estimate.",
+                "Weighted results cover only explicitly declared concrete combos and weights; they are not a population or feature-class estimate.",
                 "The fixture terminates at the simplified declared tree, not a full postflop game.",
                 "A zero-probability path is reported as undefined at the downstream conditional decision; its node-local mix is retained separately and is not interpreted as indifference.",
                 "BR values are sampled empirical estimates, not deterministic Nash bounds.",
@@ -457,7 +613,7 @@ def main() -> int:
         )
     markdown.extend([
         "",
-        "Each arrow is no-lead → lead. Per-decision strategy probabilities and action EV means/standard errors/sample counts are in the JSON decision-row files under `runs/`. The joint path probability is the product of the three conditional policy probabilities for this one fixed combo pair.",
+        "Each arrow is no-lead → lead. The conditional frequencies use the declared combo weights after removing blocked CO/BTN assignments. Their exact compatible weight masses, source coverage status, per-combo strategy probabilities, and action EV means/standard errors/sample counts are in the JSON decision-row files and report under `runs/`. The joint path probability is the weighted root mass of limp → iso → fold divided by the blocker-conditioned root range mass.",
         "",
         "Campaign metadata and sampled BR metrics are in `issue447-campaign-report.json`; per-run solver logs and raw reports are under `runs/`.",
     ])
