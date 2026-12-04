@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-robust-campaign-report-v1.json",
+  "title": "Finite opponent-model EV campaign report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "campaign_id",
+    "campaign_sha256",
+    "context_sha256",
+    "legal_actions_sha256",
+    "method",
+    "uncertainty_multiplier",
+    "normalized_weight_sum",
+    "scope",
+    "robust_action",
+    "actions",
+    "scenarios"
+  ],
+  "properties": {
+    "schema": { "const": "pe-population-robust-campaign-report/v1" },
+    "campaign_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "campaign_sha256": { "$ref": "#/$defs/sha256" },
+    "context_sha256": { "$ref": "#/$defs/sha256" },
+    "legal_actions_sha256": { "$ref": "#/$defs/sha256" },
+    "method": { "const": "finite-set-maximin-lower-ev-v1" },
+    "uncertainty_multiplier": { "type": "number", "minimum": 0, "maximum": 100 },
+    "normalized_weight_sum": { "type": "number", "exclusiveMinimum": 0 },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opponent_model_set",
+        "ev_source",
+        "exact_best_response",
+        "universal_population_robustness",
+        "hand_conditional_policy_inferred",
+        "hashes_are_source_attestations"
+      ],
+      "properties": {
+        "opponent_model_set": { "const": "declared finite scenarios only" },
+        "ev_source": { "const": "caller-supplied conditional action values" },
+        "exact_best_response": { "const": false },
+        "universal_population_robustness": { "const": false },
+        "hand_conditional_policy_inferred": { "const": false },
+        "hashes_are_source_attestations": { "const": false }
+      }
+    },
+    "robust_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "id"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$" }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nominal_ev", "worst_case_lower_ev", "is_robust_choice"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$" },
+          "nominal_ev": { "type": "number" },
+          "worst_case_lower_ev": { "type": "number" },
+          "is_robust_choice": { "type": "boolean" }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario_sha256", "model_sha256", "weight", "has_standard_errors"],
+        "properties": {
+          "scenario_sha256": { "$ref": "#/$defs/sha256" },
+          "model_sha256": { "$ref": "#/$defs/sha256" },
+          "weight": { "type": "number", "minimum": 0 },
+          "has_standard_errors": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

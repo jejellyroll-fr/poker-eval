@@ -40,6 +40,10 @@ target_include_directories(pe-strategy-transfer-report PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
 target_link_libraries(pe-strategy-transfer-report PRIVATE poker_eval_modular m)
 
+add_executable(pe-population-robust pe_population_robust.c)
+target_include_directories(pe-population-robust PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-population-robust PRIVATE poker_eval_modular m)
+
 add_executable(pe-strategy-rules pe_strategy_rules_report.c pe_sha256.c)
 target_include_directories(pe-strategy-rules PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-strategy-rules PRIVATE poker_eval_modular m)

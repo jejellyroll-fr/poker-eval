@@ -1,0 +1,50 @@
+{
+  "actions": [
+    {
+      "id": "action_0",
+      "is_robust_choice": false,
+      "nominal_ev": 1.7000000000000002,
+      "worst_case_lower_ev": 0.3
+    },
+    {
+      "id": "action_1",
+      "is_robust_choice": true,
+      "nominal_ev": 1.35,
+      "worst_case_lower_ev": 1.05
+    }
+  ],
+  "campaign_id": "finite-model-matrix-oracle-v1",
+  "campaign_sha256": "sha256:e44f7b4227467cd2b5b5d39092bda65d09aeaf78a3a4803f357e0325e63ad808",
+  "context_sha256": "sha256:63567708947b9c8c248455476921b3128068374c6824b494acfedbf34d6e7319",
+  "legal_actions_sha256": "sha256:e13e18fbeca991a81cd7dae9d4e9ac2a76c51c5f1a2f1d84495081d09844cd8a",
+  "method": "finite-set-maximin-lower-ev-v1",
+  "normalized_weight_sum": 1,
+  "robust_action": {
+    "id": "action_1",
+    "index": 1
+  },
+  "scenarios": [
+    {
+      "has_standard_errors": true,
+      "model_sha256": "sha256:2682a2c1bea586c3e1cda07c462602af72f1cab4288b61f6a420a68649aedc9e",
+      "scenario_sha256": "sha256:3ab987ab524ab630ded395786bdd2eb19c1fb51d919bf42720ae2b1030204b99",
+      "weight": 0.8
+    },
+    {
+      "has_standard_errors": true,
+      "model_sha256": "sha256:c4eae81d058d6ebe13bf69f03208a34c3c15eaea12d395d9c980738b0a82b312",
+      "scenario_sha256": "sha256:fc55ba402fd8c5b4c337449af2991856f1fcaf3a33a98ab9e49fcfee6f0e3fc5",
+      "weight": 0.2
+    }
+  ],
+  "schema": "pe-population-robust-campaign-report/v1",
+  "scope": {
+    "ev_source": "caller-supplied conditional action values",
+    "exact_best_response": false,
+    "hand_conditional_policy_inferred": false,
+    "hashes_are_source_attestations": false,
+    "opponent_model_set": "declared finite scenarios only",
+    "universal_population_robustness": false
+  },
+  "uncertainty_multiplier": 1.0
+}

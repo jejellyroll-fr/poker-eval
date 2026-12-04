@@ -25,6 +25,22 @@ This is a deterministic contract test on a tractable matrix game. It is not a
 poker-room measurement, a benchmark of the exact poker best-response solver,
 or a robustness claim outside the two declared models.
 
+The campaign is also checked in as a replayable artifact:
+`fixtures/finite-model-matrix-oracle-context.json` declares the matrix,
+`fixtures/finite-model-matrix-oracle-campaign.json` declares the two opponent
+mixes and their conditional action values, and
+`fixtures/finite-model-matrix-oracle-report.json` is the output of
+`robust_campaign.py` and `pe-population-robust`. The run selected `action_1`
+with nominal EV 1.35 and worst-case lower EV 1.05; `action_0` had nominal EV
+1.70 and worst-case lower EV 0.30. The standard errors are synthetic fixture
+inputs. Hashes identify the declared context and model payloads but do not
+attest an external source.
+
+`tests/test_population_robust_campaign.py` feeds the same matrix-derived
+conditional EVs through the versioned campaign adapter and checks the emitted
+report. This verifies the C domain primitive and the external manifest/report
+boundary independently of any poker-game evaluator.
+
 The calibration test also shows non-identifiability: combo-conditional action
 policies `[1, 0]` and `[0, 1]` have the same aggregate action-0 frequency of
 `0.5`. The aggregate calibration API therefore leaves
