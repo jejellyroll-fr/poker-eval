@@ -52,6 +52,19 @@ class WeightedRangePair:
     co_combos: tuple[tuple[str, float], ...]
     btn_combos: tuple[tuple[str, float], ...]
 
+    @property
+    def co_solver_expression(self) -> str:
+        return _solver_range_expression(self.co_combos)
+
+    @property
+    def btn_solver_expression(self) -> str:
+        return _solver_range_expression(self.btn_combos)
+
+
+def _solver_range_expression(combos: tuple[tuple[str, float], ...]) -> str:
+    """Use literal concrete hands and `:weight` in solver inputs."""
+    return ",".join(f"{combo}:{weight:g}" for combo, weight in combos)
+
 
 def _parse_combo(combo: str) -> tuple[str, ...]:
     if len(combo) != 8:
@@ -141,7 +154,8 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
     defaults = dict(base.get("defaults", {}))
     defaults.update({
         "players": 2,
-        "ranges": [range_pairs[0].co_expression, range_pairs[0].btn_expression],
+        "ranges": [range_pairs[0].co_solver_expression,
+                   range_pairs[0].btn_solver_expression],
         "iterations": iterations,
         "showdown_samples": 16,
         "br_samples": br_samples,
@@ -171,13 +185,15 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
                 baseline.update({
                     "id": f"{baseline['id']}_{suffix}",
                     "tags": ["issue447-campaign", f"range-{pair_id}", f"combo-{pair_id}"],
-                    "ranges": [range_pair.co_expression, range_pair.btn_expression],
+                    "ranges": [range_pair.co_solver_expression,
+                               range_pair.btn_solver_expression],
                     "seed": seed,
                 })
                 intervention.update({
                     "id": f"{intervention['id']}_{suffix}",
                     "tags": ["issue447-campaign", f"range-{pair_id}", f"combo-{pair_id}"],
-                    "ranges": [range_pair.co_expression, range_pair.btn_expression],
+                    "ranges": [range_pair.co_solver_expression,
+                               range_pair.btn_solver_expression],
                     "seed": seed,
                 })
                 cases.extend((baseline, intervention))

@@ -154,6 +154,41 @@ static void test_omaha_weights_reject_non_finite(void) {
     TEST_ASSERT(range == NULL);
 }
 
+static void test_omaha_exact_weighted_combos(void) {
+    pe_range_t *range = NULL;
+    pe_status_t status = pe_range_parse(
+        game_omaha, "AsAhKdQd:3,2s3s4h5h:2", empty_mask(), NULL, &range);
+    TEST_ASSERT_EQUAL(PE_STATUS_OK, status);
+    TEST_ASSERT(range != NULL);
+    if (status != PE_STATUS_OK || !range)
+        return;
+
+    TEST_ASSERT_EQUAL(2, range->count);
+    StdDeck_CardMask first, second;
+    StdDeck_CardMask_RESET(first);
+    StdDeck_CardMask_SET(first, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_SPADES));
+    StdDeck_CardMask_SET(first, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_HEARTS));
+    StdDeck_CardMask_SET(first, StdDeck_MAKE_CARD(StdDeck_Rank_KING, StdDeck_Suit_DIAMONDS));
+    StdDeck_CardMask_SET(first, StdDeck_MAKE_CARD(StdDeck_Rank_QUEEN, StdDeck_Suit_DIAMONDS));
+    StdDeck_CardMask_RESET(second);
+    StdDeck_CardMask_SET(second, StdDeck_MAKE_CARD(StdDeck_Rank_2, StdDeck_Suit_SPADES));
+    StdDeck_CardMask_SET(second, StdDeck_MAKE_CARD(StdDeck_Rank_3, StdDeck_Suit_SPADES));
+    StdDeck_CardMask_SET(second, StdDeck_MAKE_CARD(StdDeck_Rank_4, StdDeck_Suit_HEARTS));
+    StdDeck_CardMask_SET(second, StdDeck_MAKE_CARD(StdDeck_Rank_5, StdDeck_Suit_HEARTS));
+    TEST_ASSERT(StdDeck_CardMask_EQUAL(range->combos[0].hand, first));
+    TEST_ASSERT(StdDeck_CardMask_EQUAL(range->combos[1].hand, second));
+    TEST_ASSERT(range->combos[0].weight == 3.0);
+    TEST_ASSERT(range->combos[1].weight == 2.0);
+    TEST_ASSERT(range->total_weight == 5.0);
+    pe_range_free(range);
+
+    range = NULL;
+    status = pe_range_parse(game_omaha, "AsAsKdQd:3", empty_mask(), NULL,
+                            &range);
+    TEST_ASSERT_EQUAL(PE_STATUS_PARSE_ERROR, status);
+    TEST_ASSERT(range == NULL);
+}
+
 static void test_omaha_compatibility(void) {
     pe_range_t *range;
     /* Requires ARP to work behind scenes */
@@ -361,6 +396,7 @@ int main(void) {
     RUN_TEST(test_parse_multiple);
     RUN_TEST(test_weights);
     RUN_TEST(test_omaha_weights_reject_non_finite);
+    RUN_TEST(test_omaha_exact_weighted_combos);
     RUN_TEST(test_omaha_compatibility);
     RUN_TEST(test_badugi_range);
     RUN_TEST(test_pineapple8_specific);

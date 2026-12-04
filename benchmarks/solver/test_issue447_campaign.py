@@ -54,6 +54,10 @@ class ComboPairTests(unittest.TestCase):
         self.assertEqual(pair.pair_id, "sample")
         self.assertEqual(pair.co_combos[1], ("2s2h3d4d", 3.0))
         self.assertEqual(pair.btn_combos[1], ("AsAcJdTd", 5.0))
+        self.assertEqual(pair.co_solver_expression,
+                         "AsAhKdQd:1,2s2h3d4d:3")
+        self.assertEqual(pair.btn_solver_expression,
+                         "KsKhJcTc:2,AsAcJdTd:5")
         for invalid in (
             "bad=AsAhKdQd:0=KsKhJcTc:1",
             "bad=AsAhKdQd:nan=KsKhJcTc:1",
