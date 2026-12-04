@@ -32,6 +32,7 @@ set(ENGINE_SOURCES
     solvers/cfr/cfr_resolve.c
     solvers/cfr/mpf_export.c
     solvers/cfr/mpf_compact_storage.c
+    solvers/cfr/pe_sol_strategy_external_game.c
     solvers/cfr/mpf_tree.c
     solvers/cfr/mpf_stack_index.c
     solvers/cfr/jsmn.c
