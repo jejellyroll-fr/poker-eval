@@ -45,10 +45,10 @@
       "pot": 2.5,
       "to_call": 1,
       "conditional_reach": 0.136,
-      "source_actions": ["fold", "raise_to:3.5bb"],
+      "source_actions": ["fold", "raise_to:3bb", "raise_to:3.5bb"],
       "target_actions": ["fold", "call", "raise_to:4bb"],
-      "source_to_target_action": {"fold": "fold", "raise_to:3.5bb": "raise_to:4bb"},
-      "mapping_hash": "sha256:4ebdc22c6d5d857be003bc5db1b0e534b0ef845dd24c7e397032710bdc619773"
+      "source_to_target_action": {"fold": "fold", "raise_to:3bb": "raise_to:4bb", "raise_to:3.5bb": "raise_to:4bb"},
+      "mapping_hash": "sha256:ebc418289ab3b8c2d56d5a4de9d6b3909feda0662b2b13e6444a0690c7277f0a"
     },
     {
       "id": "holdem_btn_2_limpers",

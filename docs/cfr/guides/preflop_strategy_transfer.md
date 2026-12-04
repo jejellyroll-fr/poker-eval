@@ -40,8 +40,13 @@ It uses synthetic values only; no empirical population result is implied.
 manifest covering Hold'em and PLO4 with zero, one and two limpers. Its validator
 checks ordered action histories, limper counts, conditional reach products,
 posts and pot totals, the BTN call amount, variant-specific legal raise bounds,
-and one-to-one explicit RFI-to-target action mappings. The probabilities are
-synthetic path weights for exercising the manifest contract; they are not
+and explicit RFI-to-target action mappings. Mappings may be many-to-one when
+the action translation has been validated for that context pair; the manifest
+hash binds the declared map, while the structural validator does not prove its
+semantic equivalence. The transfer contract combines source probability mass
+at the mapped target action. The one-limper Hold'em fixture collapses two
+legal RFI raise sizes into its declared legal isolation size. The probabilities
+are synthetic path weights for exercising the manifest contract; they are not
 population estimates, range-conditioned reach measurements or solver output.
 
 Each structural case declares a BTN stack sweep of 20, 40 and 100 BB against
