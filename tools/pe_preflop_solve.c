@@ -111,6 +111,11 @@ typedef struct {
     int board_texture_level;
     double pot;
     int have_pot;
+    double root_posts[PE_PREFLOP_ALLIN_MAX_PLAYERS];
+    int root_post_count;
+    int have_root_posts;
+    double root_dead_money;
+    int have_root_dead_money;
     int to_act;
     int have_to_act;
     pe_algorithm_preset_t algorithm;
@@ -790,6 +795,8 @@ static void usage(FILE *stream)
         "  --allow-calls                allow calls before all-in\n"
         "  --postflop                   continue through flop, turn and river\n"
         "  --tree FILE                 import a Monker preflop tree and run it to showdown\n"
+        "  --root-posts CSV --root-dead-money BB\n"
+        "                              explicit preflop JSON-tree commitments\n"
         "  --interactive               after the report, keep running and answer\n"
         "                              \"query <cards>\" lines on stdin with that board\'s\n"
         "                              hand table; \"quit\" or EOF ends the process.\n"
@@ -1321,6 +1328,8 @@ options->checkpoint_interval =0u;
              strcmp(arg, "--street") == 0 ||
              strcmp(arg, "--board") == 0 ||
              strcmp(arg, "--pot") == 0 ||
+             strcmp(arg, "--root-posts") == 0 ||
+             strcmp(arg, "--root-dead-money") == 0 ||
              strcmp(arg, "--to-act") == 0 ||
              strcmp(arg, "--report-rows") == 0 ||
              strcmp(arg, "--ev-samples") == 0 ||
@@ -1465,6 +1474,34 @@ options->checkpoint_interval =0u;
         } else if (strcmp(arg, "--pot") == 0) {
             if (parse_positive_double(value, &options->pot) != 0) return -1;
             options->have_pot = 1;
+        } else if (strcmp(arg, "--root-posts") == 0) {
+            const char *cursor = value;
+            options->root_post_count = 0;
+            while (*cursor) {
+                const char *comma = strchr(cursor, ',');
+                size_t length = comma ? (size_t)(comma - cursor) : strlen(cursor);
+                char number[64];
+                if (length == 0u || length >= sizeof(number) ||
+                    options->root_post_count >= PE_PREFLOP_ALLIN_MAX_PLAYERS)
+                    return -1;
+                memcpy(number, cursor, length);
+                number[length] = '\0';
+                if (parse_nonnegative_double(
+                        number,
+                        &options->root_posts[options->root_post_count]) != 0)
+                    return -1;
+                ++options->root_post_count;
+                if (!comma)
+                    break;
+                if (comma[1] == '\0')
+                    return -1;
+                cursor = comma + 1;
+            }
+            options->have_root_posts = options->root_post_count > 0;
+        } else if (strcmp(arg, "--root-dead-money") == 0) {
+            if (parse_nonnegative_double(value, &options->root_dead_money) != 0)
+                return -1;
+            options->have_root_dead_money = 1;
         } else if (strcmp(arg, "--to-act") == 0) {
             uint64_t seat;
             if (parse_u64(value, &seat) != 0) return -1;
@@ -1601,7 +1638,7 @@ static void write_report_root(FILE *file, const options_t *options,
                               const pe_preflop_allin_game_t *game)
 {
     pe_preflop_root_view_t root;
-    const char *source = rules->has_root_posts ? "tree-header"
+    const char *source = rules->has_root_posts ? "explicit-posts"
                        : rules->root_street != 0 ? "postflop"
                        : "blinds";
     if (pe_preflop_allin_root_view(game, &root) != 0)
@@ -1754,6 +1791,19 @@ int main(int argc, char **argv)
             return 2;
         }
     }
+    if (options.have_root_posts || options.have_root_dead_money)
+    {
+        if (!options.have_root_posts || !options.have_root_dead_money ||
+            !options.tree || !tree_path_is_json(options.tree) ||
+            options.root_post_count != options.players ||
+            (options.street && strcmp(options.street, "preflop") != 0))
+        {
+            fprintf(stderr,
+                    "explicit root posts require matching --root-posts and "
+                    "--root-dead-money with a preflop JSON tree\n");
+            return 2;
+        }
+    }
     if (options.show_capabilities)
     {
         pe_runtime_capabilities_t runtime;
@@ -1875,6 +1925,21 @@ int main(int argc, char **argv)
                     "tree street must match --street %s and contain %d players (got street=%u players=%u)\n",
                     options.street ? options.street : "preflop",
                     options.players, tree_header.street, tree_header.player_count);
+            goto fail;
+        }
+        if (options.have_root_posts &&
+            (root_street != 0 || !tree_path_is_json(options.tree) ||
+             !options.have_root_dead_money ||
+             options.root_post_count != options.players))
+        {
+            fprintf(stderr,
+                    "--root-posts and --root-dead-money require a preflop "
+                    "JSON tree and one post per player\n");
+            goto fail;
+        }
+        if (options.have_root_dead_money && !options.have_root_posts)
+        {
+            fprintf(stderr, "--root-dead-money requires --root-posts\n");
             goto fail;
         }
         /* A tree may span several streets: when the round-closing action of
@@ -2061,6 +2126,14 @@ int main(int argc, char **argv)
         rules.root_to_act = tree_header.first_to_act;
     else
         rules.root_to_act = 0;
+    if (options.have_root_posts)
+    {
+        rules.has_root_posts = 1;
+        rules.root_dead_money = options.root_dead_money;
+        rules.root_ante = options.ante;
+        for (int player = 0; player < options.players; ++player)
+            rules.root_posts[player] = options.root_posts[player];
+    }
     /* A Monker .tree stores no actor per node; the reader labels each one
      * "the next seat", which misses folded and all-in seats.  Let the game
      * replay the tree through the betting engine instead.  JSON trees name

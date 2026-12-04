@@ -16,6 +16,17 @@ typedef struct json_doc_t {
     int count;
 } json_doc_t;
 
+static void release_json_doc(json_doc_t *doc)
+{
+    if (!doc)
+        return;
+    free(doc->text);
+    free(doc->tokens);
+    doc->text = NULL;
+    doc->tokens = NULL;
+    doc->count = 0;
+}
+
 static int token_after(const json_doc_t *doc, int index)
 {
     int next = index + 1;
@@ -29,13 +40,15 @@ static int token_string_equals(const json_doc_t *doc, int index,
                                const char *expected)
 {
     const jsmntok_t *token;
-    size_t length;
+    size_t length, expected_length = 0u;
     if (index < 0 || index >= doc->count || !expected)
         return 0;
     token = &doc->tokens[index];
-    length = strlen(expected);
+    length = (size_t)(token->end - token->start);
+    while (expected_length <= length && expected[expected_length] != '\0')
+        ++expected_length;
     return token->type == JSMN_STRING &&
-           (size_t)(token->end - token->start) == length &&
+           expected_length == length &&
            memcmp(doc->text + token->start, expected, length) == 0;
 }
 
@@ -72,7 +85,8 @@ static int token_copy_string(const json_doc_t *doc, int index,
     length = (size_t)(token->end - token->start);
     if (length >= capacity || memchr(doc->text + token->start, '\\', length))
         return 0;
-    memcpy(out, doc->text + token->start, length);
+    for (size_t i = 0u; i < length; ++i)
+        out[i] = doc->text[token->start + (int)i];
     out[length] = '\0';
     return 1;
 }
@@ -88,7 +102,8 @@ static int token_number(const json_doc_t *doc, int index, double *out)
     size_t length = (size_t)(doc->tokens[index].end - doc->tokens[index].start);
     if (length == 0u || length >= sizeof(buffer))
         return 0;
-    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    for (size_t i = 0u; i < length; ++i)
+        buffer[i] = doc->text[doc->tokens[index].start + (int)i];
     buffer[length] = '\0';
     errno = 0;
     value = strtod(buffer, &end);
@@ -303,6 +318,7 @@ static int read_file(const char *path, json_doc_t *doc)
         fread(doc->text, 1u, (size_t)length, file) != (size_t)length)
     {
         fclose(file);
+        release_json_doc(doc);
         return 0;
     }
     fclose(file);
@@ -370,6 +386,7 @@ int main(int argc, char **argv)
     {
         usage(argv[0]);
         fprintf(stderr, "cannot read bounded transfer input\n");
+        release_json_doc(&doc);
         return 2;
     }
     root = 0;
@@ -422,8 +439,7 @@ int main(int argc, char **argv)
     if (status != PE_STRATEGY_TRANSFER_OK)
     {
         fprintf(stderr, "transfer rejected: %s\n", status_name(status));
-        free(doc.text);
-        free(doc.tokens);
+        release_json_doc(&doc);
         return 3;
     }
     printf("{\"schema\":\"pe-preflop-transfer-result/v1\",\"source_limper_count\":%u,"
@@ -450,13 +466,11 @@ int main(int argc, char **argv)
            result.transfer_value_uncertainty,
            result.native_minus_transferred_uncertainty,
            result.transferred_best_action_regret_upper_bound);
-    free(doc.text);
-    free(doc.tokens);
+    release_json_doc(&doc);
     return 0;
 
 invalid:
     fprintf(stderr, "invalid pe-preflop-transfer-input/v1 document\n");
-    free(doc.text);
-    free(doc.tokens);
+    release_json_doc(&doc);
     return 2;
 }

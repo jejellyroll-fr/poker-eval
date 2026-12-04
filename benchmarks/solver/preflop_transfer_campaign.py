@@ -87,6 +87,54 @@ def root_rows(path: Path) -> dict[str, dict[str, Any]]:
     return rows
 
 
+def require_close(actual: Any, expected: float, description: str) -> None:
+    try:
+        value = float(actual)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"{description}: expected {expected:g}, got {actual!r}") from exc
+    if not math.isfinite(value) or abs(value - expected) > 1e-8:
+        raise RuntimeError(f"{description}: expected {expected:g}, got {value:g}")
+
+
+def validate_tree_root(path: Path, *, pot: float, to_call: float, stack: float) -> None:
+    tree = json.loads(path.read_text(encoding="utf-8"))
+    root_id = tree.get("root")
+    root = next((node for node in tree.get("nodes", []) if node.get("id") == root_id), None)
+    snapshot = root.get("snapshot") if root else None
+    if not isinstance(snapshot, dict):
+        raise RuntimeError(f"tree {path} has no declared root snapshot")
+    require_close(snapshot.get("pot"), pot, f"tree root pot in {path}")
+    require_close(snapshot.get("to_call"), to_call, f"tree root to-call in {path}")
+    if snapshot.get("to_act") != 0 or snapshot.get("first_to_act") != 0:
+        raise RuntimeError(f"tree {path} does not place BTN at root seat 0")
+    stacks = snapshot.get("stacks")
+    if not isinstance(stacks, list) or len(stacks) != 2:
+        raise RuntimeError(f"tree {path} has invalid root stacks")
+    for seat, value in enumerate(stacks):
+        require_close(value, stack, f"tree root stack seat {seat} in {path}")
+
+
+def validate_solver_root(path: Path, *, pot: float, dead_money: float,
+                         stack: float) -> None:
+    report = json.loads(path.read_text(encoding="utf-8"))
+    root = report.get("root")
+    if not isinstance(root, dict) or root.get("source") != "explicit-posts":
+        raise RuntimeError(f"solver {path} did not use the explicit preflop root")
+    require_close(root.get("pot"), pot, f"solver root pot in {path}")
+    require_close(root.get("dead_money"), dead_money,
+                  f"solver root dead money in {path}")
+    if root.get("first_to_act") != 0:
+        raise RuntimeError(f"solver {path} does not seat BTN at root seat 0")
+    for key, expected in (("posts", (0.0, 1.0)),
+                          ("stacks", (stack, stack))):
+        actual = root.get(key)
+        if not isinstance(actual, list) or len(actual) != 2:
+            raise RuntimeError(f"solver {path} has invalid root {key}")
+        for seat, value in enumerate(actual):
+            require_close(value, expected[seat],
+                          f"solver root {key} seat {seat} in {path}")
+
+
 def action_names(
     row: dict[str, Any], declared_actions: list[str], big_blind: float, to_call_bb: float,
 ) -> list[str]:
@@ -281,9 +329,14 @@ def main(argv: list[str] | None = None) -> int:
                     "--pot", str(small_blind + big_blind), "--to-call", str(big_blind),
                     "--raises", raises, "--output", str(tree),
                 ], args.timeout_seconds)
+                validate_tree_root(
+                    tree, pot=small_blind + big_blind,
+                    to_call=big_blind, stack=float(stack))
                 run([
                     str(args.solver), "--game", variant, "--players", "2",
                     "--iterations", str(args.iterations), "--samples", "1",
+                    "--stack", str(stack), "--root-posts", f"0,{big_blind}",
+                    "--root-dead-money", str(small_blind),
                     "--br-samples", "64", "--ev-samples", str(args.ev_samples),
                     "--algorithm", "external-mccfr", "--backend", "cpu_ref",
                     "--precision", "f64", "--threads", "1", "--target-mbb", "0",
@@ -292,6 +345,9 @@ def main(argv: list[str] | None = None) -> int:
                     "--range0", ranges[0], "--range1", ranges[1], "--tree", str(tree),
                     "--output", str(report_path), "--ev-output", str(ev_path),
                 ], args.timeout_seconds)
+                validate_solver_root(
+                    report_path, pot=small_blind + big_blind,
+                    dead_money=small_blind, stack=float(stack))
                 runs[key] = {
                     "tree": tree,
                     "ev": ev_path,
@@ -319,9 +375,14 @@ def main(argv: list[str] | None = None) -> int:
                         case["target_actions"], big_blind, float(case["to_call"])),
                     "--output", str(tree),
                 ], args.timeout_seconds)
+                validate_tree_root(
+                    tree, pot=float(case["pot"]),
+                    to_call=float(case["to_call"]), stack=float(stack))
                 run([
                     str(args.solver), "--game", variant, "--players", "2",
                     "--iterations", str(args.iterations), "--samples", "1",
+                    "--stack", str(stack), "--root-posts", f"0,{case['to_call']}",
+                    "--root-dead-money", str(float(case["pot"]) - float(case["to_call"])),
                     "--br-samples", "64", "--ev-samples", str(args.ev_samples),
                     "--algorithm", "external-mccfr", "--backend", "cpu_ref",
                     "--precision", "f64", "--threads", "1", "--target-mbb", "0",
@@ -330,6 +391,10 @@ def main(argv: list[str] | None = None) -> int:
                     "--range0", ranges[0], "--range1", ranges[1], "--tree", str(tree),
                     "--output", str(report_path), "--ev-output", str(ev_path),
                 ], args.timeout_seconds)
+                validate_solver_root(
+                    report_path, pot=float(case["pot"]),
+                    dead_money=float(case["pot"]) - float(case["to_call"]),
+                    stack=float(stack))
                 target_rows = root_rows(ev_path)
                 source_rows = source_run["rows"]
                 shared_hands = sorted(set(source_rows) & set(target_rows))
