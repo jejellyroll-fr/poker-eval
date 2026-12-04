@@ -971,6 +971,8 @@ static int exact_realization_reach_values(
             }
         }
     }
+    if (exact_check_time(ctx, 1))
+        return PE_BR_ERR_BUDGET;
     return PE_BR_OK;
 }
 
