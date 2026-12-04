@@ -86,5 +86,37 @@ source hashes and uncertain selection metadata. Context hashes are recomputed
 as SHA-256 over canonical JSON for the context object; they bind declared
 bytes, not source truthfulness.
 
+## Finite opponent-model EV campaigns
+
+`robust_campaign.schema.json` accepts one frozen decision context, its ordered
+legal actions, and a bounded finite set of fully specified opponent-model
+scenarios. Each scenario supplies action EVs, an optional standard error for
+every action, a nonnegative weight, and a SHA-256 model reference. The adapter
+computes a second scenario digest over the canonical context/action/value
+payload so an EV vector cannot drift under a stable model reference. It
+rejects mismatched contexts, action sets, partial EV vectors, invalid hashes,
+and a zero total model weight before invoking the domain evaluator:
+
+```bash
+cmake --build build --target pe-population-robust --parallel
+python3 research/population_calibration/robust_campaign.py campaign.json \
+  --evaluator build/tools/pe-population-robust \
+  --output build/population-robust-report.json
+```
+
+`pe_population_robust_evaluate_v1` computes the weighted nominal EV and the
+worst uncertainty-adjusted EV for each action, then selects the maximin action
+over exactly the supplied finite set. The report schema is
+`robust_campaign_report.schema.json`; it records the campaign and scenario
+digests, context and legal-action hashes, model hashes, weights, EVs, and
+uncertainty coverage.
+Missing standard errors leave point estimates unadjusted and are marked in the
+report. These inputs are caller-supplied conditional values: this adapter does
+not estimate them from aggregate observations or certify a poker best
+response. Context, action and model hashes are identity references; the adapter
+does not authenticate the bytes behind those source references. The result is
+not robust outside its declared model set and does not identify a
+hand-conditional policy.
+
 Private-card inference, lock enforcement in solver lanes and matched poker EV
 campaigns remain open work for #460.

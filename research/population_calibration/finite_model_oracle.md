@@ -25,6 +25,11 @@ This is a deterministic contract test on a tractable matrix game. It is not a
 poker-room measurement, a benchmark of the exact poker best-response solver,
 or a robustness claim outside the two declared models.
 
+`tests/test_population_robust_campaign.py` feeds the same matrix-derived
+conditional EVs through the versioned campaign adapter and checks the emitted
+report. This verifies the C domain primitive and the external manifest/report
+boundary independently of any poker-game evaluator.
+
 The calibration test also shows non-identifiability: combo-conditional action
 policies `[1, 0]` and `[0, 1]` have the same aggregate action-0 frequency of
 `0.5`. The aggregate calibration API therefore leaves

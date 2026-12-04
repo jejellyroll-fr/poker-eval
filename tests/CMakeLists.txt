@@ -894,6 +894,12 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-calibrate>)
     set_tests_properties(pe_population_calibration_evaluation PROPERTIES
         LABELS "research;population;issue460" TIMEOUT 60)
+    add_test(NAME pe_population_robust_campaign
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_campaign.py
+            $<TARGET_FILE:pe-population-robust>)
+    set_tests_properties(pe_population_robust_campaign PROPERTIES
+        LABELS "research;population;issue460" TIMEOUT 60)
 endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
