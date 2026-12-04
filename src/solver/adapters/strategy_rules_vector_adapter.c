@@ -1,5 +1,6 @@
 #include <poker_eval/solver/pe_strategy_rules_vector_adapter.h>
 
+#include <math.h>
 #include <string.h>
 
 static pe_strategy_rule_vector_adapter_v1_t *adapter_from_user(void *user)
@@ -79,6 +80,23 @@ static uint64_t rule_vector_infoset_key(const void *state, void *user)
     return a->source_game->infoset_key(state, a->source_game->user);
 }
 
+static int rule_vector_valid_policy(const double *probabilities,
+                                    uint16_t action_count)
+{
+    double sum = 0.0;
+    if (!probabilities || action_count == 0u ||
+        action_count > PE_HF_MAX_ACTIONS)
+        return 0;
+    for (uint16_t action = 0u; action < action_count; ++action)
+    {
+        if (!isfinite(probabilities[action]) || probabilities[action] < 0.0 ||
+            probabilities[action] > 1.0)
+            return 0;
+        sum += probabilities[action];
+    }
+    return isfinite(sum) && fabs(sum - 1.0) <= 1e-8;
+}
+
 static int rule_vector_strategy(const void *state, uint64_t infoset_key,
                                 uint16_t action, pe_value_vec_t *out,
                                 void *user)
@@ -91,7 +109,6 @@ static int rule_vector_strategy(const void *state, uint64_t infoset_key,
     source_game = a->source_game;
     action_count = source_game->action_count(state, source_game->user);
     if (action >= action_count || action_count == 0u ||
-        action_count != a->rules->action_count ||
         action_count > PE_HF_MAX_ACTIONS || out->n != source_game->combo_count)
         return 1;
     for (pe_combo_id_t combo = 0u; combo < source_game->combo_count; ++combo)
@@ -100,40 +117,53 @@ static int rule_vector_strategy(const void *state, uint64_t infoset_key,
         pe_hand_features_t features;
         double source_probabilities[PE_HF_MAX_ACTIONS];
         double resolved_probabilities[PE_HF_MAX_ACTIONS];
-        const double *source = NULL;
+        pe_strategy_context_compatibility_t compatibility;
+        pe_strategy_rule_status_v1_t status;
         memset(&context, 0, sizeof(context));
         memset(&features, 0, sizeof(features));
         if (a->row(state, infoset_key, combo, &context, &features,
                    a->user_data) != 0)
             return 1;
-        if (a->fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY)
+        compatibility = pe_strategy_context_v1_compare(
+            &a->rules->context, &context, NULL);
+        if (compatibility == PE_STRATEGY_CONTEXT_EXACT_MATCH)
         {
-            pe_strategy_rule_status_v1_t status =
-                pe_strategy_rules_resolve_policy_v1(
-                    a->rules, &context, &features, NULL,
-                    PE_STRATEGY_RULE_FALLBACK_ABSTAIN,
-                    resolved_probabilities, PE_HF_MAX_ACTIONS, NULL, NULL,
-                    NULL);
-            if (status == PE_STRATEGY_RULE_ERR_UNRESOLVED)
+            if (action_count != a->rules->action_count ||
+                context.legal_action_count != action_count)
+                return 1;
+            status = pe_strategy_rules_resolve_policy_v1(
+                a->rules, &context, &features, NULL,
+                PE_STRATEGY_RULE_FALLBACK_ABSTAIN,
+                resolved_probabilities, PE_HF_MAX_ACTIONS, NULL, NULL, NULL);
+            if (status == PE_STRATEGY_RULE_ERR_UNRESOLVED &&
+                a->fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY)
             {
                 if (!a->source_policy ||
                     a->source_policy(state, infoset_key, combo, action_count,
                                      source_probabilities, a->user_data) != 0)
                     return 1;
-                source = source_probabilities;
+                if (!rule_vector_valid_policy(source_probabilities, action_count))
+                    return 1;
                 status = pe_strategy_rules_resolve_policy_v1(
-                    a->rules, &context, &features, source, a->fallback,
+                    a->rules, &context, &features, source_probabilities,
+                    a->fallback,
                     resolved_probabilities, PE_HF_MAX_ACTIONS, NULL, NULL,
                     NULL);
             }
             if (status != PE_STRATEGY_RULE_OK)
                 return 1;
         }
-        else if (pe_strategy_rules_resolve_policy_v1(
-                     a->rules, &context, &features, source, a->fallback,
-                     resolved_probabilities, PE_HF_MAX_ACTIONS, NULL, NULL,
-                     NULL) != PE_STRATEGY_RULE_OK)
-            return 1;
+        else
+        {
+            if (a->fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY ||
+                !a->source_policy ||
+                a->source_policy(state, infoset_key, combo, action_count,
+                                 source_probabilities, a->user_data) != 0 ||
+                !rule_vector_valid_policy(source_probabilities, action_count))
+                return 1;
+            memcpy(resolved_probabilities, source_probabilities,
+                   (size_t)action_count * sizeof(source_probabilities[0]));
+        }
         out->v[combo] = resolved_probabilities[action];
     }
     return 0;
@@ -238,7 +268,9 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_vector_adapter_init_v1(
         rules->candidate_count > rules->candidate_capacity ||
         (rules->candidate_count && !rules->candidates) ||
         (fallback != PE_STRATEGY_RULE_FALLBACK_ABSTAIN &&
-         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY))
+         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY) ||
+        (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
+         !source_policy))
         return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
 
     memset(&adapter, 0, sizeof(adapter));

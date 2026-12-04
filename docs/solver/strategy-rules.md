@@ -106,9 +106,13 @@ The separate `pe_strategy_rules_vector_adapter_v1_t` bridge wraps a
 `pe_vector_game_t`, forwards its chance, payoff, blocker and prior ports, and
 replaces only its strategy callback. The game adapter supplies exact
 context/features and, when requested, the frozen source policy for every
-reachable combo. An unresolved or invalid row aborts the strategy callback,
-so the independent exploitability API refuses to publish a certificate for
-an incomplete profile. A tiny exact vector-game fixture covers full-game rule
+reachable combo. Rules apply only at their exact frozen context. With source
+policy fallback selected, other contexts (including contexts with a different
+legal action count) use the supplied source policy after validating its full
+action distribution; with abstention selected, they abort evaluation.
+Invalid rules, source policies or rows abort the strategy callback, so the
+independent exploitability API refuses to publish a certificate for an
+incomplete profile. A tiny exact vector-game fixture covers full-game rule
 resolution, source fallback and abstention end to end.
 
 ## Pairwise matched tradeoff (#458)
