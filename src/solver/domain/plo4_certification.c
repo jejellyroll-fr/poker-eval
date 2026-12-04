@@ -1034,7 +1034,7 @@ static pe_solver_status_t cert_emit_strategy_context(
     const double *own_action_factor)
 {
     size_t width = (size_t)ctx->combo_count;
-    size_t live_count = ctx->live_combos[player];
+    size_t declared_count = ctx->spec->ranges[player].count;
     size_t batch_capacity = options->max_batch_combos;
     size_t policy_base =
         (size_t)infoset_key * PE_PLO4_CERT_ACTION_COUNT * width;
@@ -1086,9 +1086,9 @@ static pe_solver_status_t cert_emit_strategy_context(
             PE_ACTION_OK)
             return PE_SOLVER_ERR_INVALID_CONFIG;
 
-    for (offset = 0u; offset < live_count;)
+    for (offset = 0u; offset < declared_count;)
     {
-        size_t count = live_count - offset;
+        size_t count = declared_count - offset;
         size_t combo;
         if (count > batch_capacity)
             count = batch_capacity;

@@ -953,6 +953,7 @@ static void test_profile_strategy_row_export(void)
     fixture_t fixture;
     pe_plo4_cert_spec_t spec;
     pe_omaha_range_t ranges[2];
+    pe_omaha_combo_t zero_prefix_combos[FIXTURE_MAX_COMBOS];
     pe_plo4_cert_result_t result;
     pe_best_response_vector_config_t config =
         pe_best_response_vector_config_default();
@@ -989,6 +990,26 @@ static void test_profile_strategy_row_export(void)
     CHECK(!capture.invalid,
           "profile row callback received malformed combo or policy data");
     check_against_oracle("profile row snapshot", &fixture, &result);
+
+    /* A declared range remains ordered; a zero-weight prefix must not hide
+       the positive-weight combo that follows it from the exported rows. */
+    memcpy(zero_prefix_combos, fixture.combos[0],
+           fixture.count[0] * sizeof(*zero_prefix_combos));
+    zero_prefix_combos[0].weight = 0.0;
+    zero_prefix_combos[1].weight = 1.0;
+    ranges[0].combos = zero_prefix_combos;
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "profile row export failed with a zero-weight prefix");
+    CHECK(capture.calls == 8u,
+          "zero-weight prefixes must not truncate declared combo rows");
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+        CHECK(capture.rows_by_context[key] == 2u,
+              "profile row export omitted a combo after a zero-weight prefix");
+    CHECK(!capture.invalid,
+          "zero-weight prefix export received malformed combo or policy data");
 
     contexts[3].frozen_policy_hash[8] =
         contexts[3].frozen_policy_hash[8] == 'a' ? 'b' : 'a';
