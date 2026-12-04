@@ -53,9 +53,17 @@ class PreflopTransferScenarioTests(unittest.TestCase):
             "holdem_btn_0_limpers": (0.51, 1.5, 3.5),
             "holdem_btn_1_limper": (0.136, 2.5, 4.0),
             "holdem_btn_2_limpers": (0.016, 3.5, 4.5),
+            "holdem_btn_1_limpers_seats_2": (0.128, 2.5, 4.0),
+            "holdem_btn_1_limpers_seats_3": (0.128, 2.5, 4.0),
+            "holdem_btn_2_limpers_seats_2_3": (0.008, 3.5, 4.5),
+            "holdem_btn_2_limpers_seats_2_4": (0.008, 3.5, 4.5),
             "plo4_btn_0_limpers": (0.51, 1.5, 3.5),
             "plo4_btn_1_limper": (0.136, 2.5, 4.5),
             "plo4_btn_2_limpers": (0.016, 3.5, 5.5),
+            "plo4_btn_1_limpers_seats_2": (0.128, 2.5, 4.5),
+            "plo4_btn_1_limpers_seats_3": (0.128, 2.5, 4.5),
+            "plo4_btn_2_limpers_seats_2_3": (0.008, 3.5, 5.5),
+            "plo4_btn_2_limpers_seats_2_4": (0.008, 3.5, 5.5),
         }
         for case in manifest["scenarios"]:
             with self.subTest(case=case["id"]):
