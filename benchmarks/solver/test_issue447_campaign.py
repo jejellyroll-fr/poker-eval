@@ -135,6 +135,12 @@ class ComboPairTests(unittest.TestCase):
         self.assertIsNone(result["p_btn_iso_given_limp"])
         self.assertIsNone(result["p_co_fold_given_limp_iso"])
 
+    def test_weighted_aggregate_rejects_overflowing_combo_weight_products(self):
+        with self.assertRaisesRegex(ValueError, "weight mass overflowed"):
+            weighted_range_frequencies(
+                [], (("AsAhKdQd", 1e308),), (("KsKhJcTc", 1e308),)
+            )
+
     def test_seed_summary_keeps_strata_separate_and_counts_undefined_paths(self):
         summary = summarize_fold_deltas([
             {

@@ -294,6 +294,8 @@ def weighted_range_frequencies(
             compatible_pairs += 1
             weight = co_weight * btn_weight
             root_mass += weight
+            if not math.isfinite(weight) or not math.isfinite(root_mass):
+                raise ValueError("blocker-conditioned range weight mass overflowed")
             co_nodes = indexed.get(tuple(sorted(co_cards)), {})
             btn_nodes = indexed.get(tuple(sorted(btn_cards)), {})
             p_limp = _action_probability(
