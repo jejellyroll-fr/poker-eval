@@ -80,7 +80,7 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
-                    " [--ev-evidence FILE [--ev-source FILE]]"
+                    " [--ev-evidence FILE --labels CSV [--ev-source FILE]]"
                     " [--resume-session FILE] [--export-html FILE]\n"
                     "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
                     "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
@@ -803,6 +803,12 @@ int main(int argc, char **argv)
     if (!solution || rounds <= 0 || rounds > 10000)
     {
         usage(argv[0]);
+        return 2;
+    }
+    if (ev_evidence_path && !labels_path)
+    {
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action order for each infoset\n");
         return 2;
     }
     if ((ev_source_path && !ev_evidence_path) ||

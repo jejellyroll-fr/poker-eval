@@ -75,6 +75,26 @@ if(NOT evidence_result EQUAL 0)
     message(FATAL_ERROR
         "Trainer rejected valid EV evidence (${evidence_result}): ${evidence_error}${evidence_output}")
 endif()
+
+# A .pe_sol stores action probabilities by index, so the EV sidecar alone
+# cannot verify which semantic action each index means. Economic scoring must
+# have an explicit per-infoset action map before it consumes those EVs.
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    RESULT_VARIABLE no_labels_result
+    OUTPUT_QUIET
+    ERROR_VARIABLE no_labels_error)
+if(no_labels_result EQUAL 0 OR
+   NOT no_labels_error MATCHES "--ev-evidence requires --labels")
+    message(FATAL_ERROR
+        "Trainer accepted EV evidence without an action map: ${no_labels_error}")
+endif()
+
 file(READ "${evidence_session}" evidence_report)
 foreach(expected IN ITEMS
         "\\\"schema\\\":\\\"pe-trainer-ev-evidence/v1\\\""
