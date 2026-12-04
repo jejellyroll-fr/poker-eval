@@ -1,6 +1,7 @@
 #include <poker_eval/solver/pe_strategy_analysis.h>
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -322,6 +323,35 @@ static void test_decision_score(void)
            PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT);
 }
 
+static void test_mixed_decision_score_normalizes_accepted_probabilities(void)
+{
+    pe_strategy_mixed_decision_score_v1_t score;
+    const double probabilities[] = {0.7, 0.2999995};
+    const double equal_ev[] = {100.0, 100.0};
+    const double exact_stderr[] = {0.0, 0.0};
+    const double uneven_stderr[] = {0.0, 0.1};
+    const double probability_sum = 0.7 + 0.2999995;
+    const double normalized_second_probability = 0.2999995 / probability_sum;
+    const double expected_upper_loss = 1.96 * 0.1 *
+                                       (1.0 + normalized_second_probability);
+
+    assert(pe_strategy_mixed_decision_score_v1(
+               probabilities, equal_ev, exact_stderr, 2u, 1e-6, 1.96,
+               &score) == PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.classification == PE_STRATEGY_DECISION_WITHIN_TOLERANCE);
+    assert(score.expected_policy_ev > 99.999999999 &&
+           score.expected_policy_ev < 100.000000001);
+    assert(score.estimated_ev_loss < 1e-12);
+    assert(score.loss_lower_bound < 1e-12 && score.loss_upper_bound < 1e-12);
+
+    assert(pe_strategy_mixed_decision_score_v1(
+               probabilities, equal_ev, uneven_stderr, 2u, 1e-6, 1.96,
+               &score) == PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.expected_policy_ev > 99.999999999 &&
+           score.expected_policy_ev < 100.000000001);
+    assert(fabs(score.loss_upper_bound - expected_upper_loss) < 1e-12);
+}
+
 int main(void)
 {
     pe_strategy_context_v1_t base;
@@ -430,6 +460,7 @@ int main(void)
                incomplete_all_in, 1u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
     test_analysis_stream();
     test_decision_score();
+    test_mixed_decision_score_normalizes_accepted_probabilities();
     puts("test_pe_strategy_analysis: OK");
     return 0;
 }
