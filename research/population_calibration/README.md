@@ -118,5 +118,9 @@ does not authenticate the bytes behind those source references. The result is
 not robust outside its declared model set and does not identify a
 hand-conditional policy.
 
+The checked-in matrix oracle campaign under `fixtures/` provides a complete
+input/context/report trio that can be replayed with the command above. It is a
+finite-set contract example, not a poker-tree or population measurement.
+
 Private-card inference, lock enforcement in solver lanes and matched poker EV
 campaigns remain open work for #460.
