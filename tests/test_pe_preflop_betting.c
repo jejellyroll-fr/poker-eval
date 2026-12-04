@@ -1,6 +1,7 @@
 /* Lane B integration: correlated private deals enter a real betting state. */
 
 #include <poker_eval/solver/pe_preflop_betting.h>
+#include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_solver.h>
 #include <poker_eval/solver/pe_solver_config.h>
@@ -40,7 +41,8 @@ static uint64_t infoset_key(const pe_preflop_betting_state_t *state,
     (void)user;
     return (uint64_t)(unsigned)state->betting.to_act |
            ((uint64_t)(state->betting.to_call > 0.0) << 8) |
-           ((uint64_t)state->betting.raises_made << 16);
+           ((uint64_t)state->betting.raises_made << 16) |
+           (state->holes[0] << 24);
 }
 
 static double terminal_value(const pe_preflop_betting_state_t *state,
@@ -86,6 +88,51 @@ static double frozen_action_probability(
     (void)key;
     (void)user;
     return action < 2u ? 0.5 : 0.0;
+}
+
+static int terminal_after_action(const pe_preflop_betting_state_t *state,
+                                 void *user)
+{
+    (void)user;
+    return state->betting.terminal;
+}
+
+static int end_after_one_action(const pe_preflop_betting_state_t *source,
+                                const pe_action_t *action,
+                                pe_preflop_betting_state_t *child, void *user)
+{
+    (void)source;
+    (void)action;
+    (void)user;
+    child->betting.terminal = 1u;
+    return 0;
+}
+
+static double weighted_deal_probability(const void *state, uint32_t outcome,
+                                        void *user)
+{
+    (void)state;
+    (void)user;
+    return outcome == 0u ? 0.25 : outcome == 1u ? 0.75 : 0.0;
+}
+
+typedef struct
+{
+    uint64_t keys[4];
+    double reaches[4];
+    size_t count;
+} observed_reaches_t;
+
+static int observe_preflop_reach(uint64_t key, uint8_t actor,
+                                uint16_t actions, double reach, void *user)
+{
+    observed_reaches_t *observed = user;
+    if (!observed || actor != 0u || actions != 2u || observed->count >= 4u)
+        return -1;
+    observed->keys[observed->count] = key;
+    observed->reaches[observed->count] = reach;
+    ++observed->count;
+    return 0;
 }
 
 int main(void)
@@ -153,6 +200,8 @@ int main(void)
     ops.chance_outcome_count = exact_chance_count;
     ops.apply_chance = apply_exact_chance;
     ops.action_probability = frozen_action_probability;
+    ops.is_terminal = terminal_after_action;
+    ops.after_action = end_after_one_action;
     if (pe_preflop_betting_game_init(&game, &sampler, &rules, &root,
                                      &ops, NULL) != 0)
         return 1;
@@ -161,6 +210,9 @@ int main(void)
             pe_preflop_betting_external(&game);
         const pe_preflop_betting_state_t *first;
         const pe_preflop_betting_state_t *second;
+        pe_external_br_config_t reach_cfg = pe_external_br_config_default();
+        pe_external_reach_result_t reach_result;
+        observed_reaches_t observed = {0};
         if (!external || !external->chance_outcome_count ||
             !external->apply_chance || !external->action_probability ||
             external->chance_outcome_count(external->root, external->user) != 2u)
@@ -173,6 +225,17 @@ int main(void)
                 external->infoset_key(first, external->user), 0u,
                 external->user) != 0.5)
             return 1;
+        reach_cfg.max_br_nodes = 32u;
+        if (pe_external_realization_reach_by_infoset_weighted_exact(
+                external, &reach_cfg, weighted_deal_probability, NULL,
+                observe_preflop_reach, &observed, &reach_result) != PE_BR_OK ||
+            observed.count != 2u || observed.keys[0] >= observed.keys[1] ||
+            observed.reaches[0] != 0.25 || observed.reaches[1] != 0.75)
+        {
+            fprintf(stderr, "test_pe_preflop_betting: weighted exact reach bridge failed\n");
+            pe_preflop_betting_game_destroy(&game);
+            return 1;
+        }
     }
     pe_preflop_betting_game_destroy(&game);
 
