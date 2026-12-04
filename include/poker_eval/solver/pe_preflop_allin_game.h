@@ -199,9 +199,18 @@ void pe_preflop_allin_game_set_storage(pe_preflop_allin_game_t *game,
 /* Select the policy exposed by action_probability after a solve.  The
  * default is regret matching for traversal sampling.  Reports that evaluate
  * the exported average strategy set this before running frozen-policy
- * rollouts. */
+ * rollouts. In this mode, a missing infoset or an average row with no mass
+ * returns a non-finite probability unless the explicit uniform fallback
+ * below is enabled. */
 void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
                                               int enabled);
+
+/* Complete an average policy at infosets with no accumulated average mass
+ * using a uniform distribution. This is opt-in because it defines behavior
+ * the solve did not learn. It is intended for conditional rollouts and must
+ * be recorded as part of their policy provenance. */
+void pe_preflop_allin_game_set_average_policy_uniform_fallback(
+    pe_preflop_allin_game_t *game, int enabled);
 
 /* Bound the description table to `max_bytes` (0 = unbounded, the default).
  *

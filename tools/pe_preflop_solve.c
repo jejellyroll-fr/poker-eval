@@ -253,7 +253,10 @@ static void write_ev_manifest(FILE *file, const options_t *options,
     fputs("{\"record\":\"manifest\",\"schema\":"
           "\"pe-preflop-action-ev/v1\",\"source_kind\":"
           "\"in-memory-pe-preflop-solve\",\"trainer_compatible\":false,"
-          "\"context_identity_complete\":false,\"frozen_policy_scope\":"
+          "\"context_identity_complete\":false,\"untrained_infoset_policy\":",
+          file);
+    write_json_string(file, options->ev_samples > 0u ? "uniform" : "unavailable");
+    fputs(",\"frozen_policy_scope\":"
           "\"average strategy held fixed during report evaluation\","
           "\"ev_kind\":\"empirical conditional action value\","
           "\"units\":\"big_blinds\",\"game\":", file);
@@ -489,6 +492,11 @@ static int print_strategy_report(const options_t *options,
      * rollouts use that same frozen policy instead of the traversal's current
      * regret-matching policy. */
     pe_preflop_allin_game_set_average_policy(game, 1);
+    /* Conditional action values may visit infosets the sampled solve never
+     * materialised. Define those continuation decisions explicitly as
+     * uniform; the EV manifest records this completion rule. */
+    pe_preflop_allin_game_set_average_policy_uniform_fallback(
+        game, options->ev_samples > 0u);
     if (options->ev_output)
     {
         ev_file = fopen(options->ev_output, "w");

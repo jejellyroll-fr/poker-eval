@@ -5,6 +5,7 @@
 #include <poker_eval/solver/pe_monker_strategy.h>
 #include <poker_eval/engine/solvers/cfr/mpf_tree.h>
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -426,4 +427,192 @@ pe_monker_status_t pe_monker_strategy_vector_game_init_strict(
 {
     return strategy_vector_game_init(adapter, base, strategy, decode_combo,
                                      decode_user, 1);
+}
+
+static pe_monker_strategy_external_game_t *external_strategy_game(void *user)
+{
+    return (pe_monker_strategy_external_game_t *)user;
+}
+
+static int external_strategy_is_terminal(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->is_terminal(state, adapter->base->user);
+}
+
+static int external_strategy_acting_player(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->acting_player(state, adapter->base->user);
+}
+
+static uint16_t external_strategy_action_count(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->action_count(state, adapter->base->user);
+}
+
+static uint64_t external_strategy_infoset_key(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->infoset_key
+        ? adapter->base->infoset_key(state, adapter->base->user) : 0u;
+}
+
+static const void *external_strategy_apply_action(const void *state,
+                                                  uint16_t action,
+                                                  void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->apply_action(state, action, adapter->base->user);
+}
+
+static double external_strategy_action_probability(const void *state,
+                                                   uint64_t infoset_key,
+                                                   uint16_t action,
+                                                   void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    double probs[PE_MONKER_VECTOR_MAX_ACTIONS];
+    uint16_t action_count = 0u;
+    int node;
+    int cards[4];
+    int specified = 0;
+    (void)infoset_key;
+
+    if (!adapter || !state || action >= PE_MONKER_VECTOR_MAX_ACTIONS ||
+        !adapter->decode_state ||
+        adapter->decode_state(state, &node, cards, adapter->decode_user) != 0 ||
+        pe_monker_strategy_probs(adapter->strategy, node, cards, probs,
+                                 PE_MONKER_VECTOR_MAX_ACTIONS, &action_count,
+                                 &specified) != PE_MONKER_OK ||
+        !specified || action >= action_count ||
+        action_count != adapter->base->action_count(
+                            state, adapter->base->user))
+        return NAN;
+    return probs[action];
+}
+
+static double external_strategy_terminal_value(const void *state, int player,
+                                               void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->terminal_value(state, player, adapter->base->user);
+}
+
+static int external_strategy_sample_chance_with_user(
+    const void *state, pe_rng_t *rng, pe_chance_sample_t *out, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->sample_chance_with_user(
+        state, rng, out, adapter->base->user);
+}
+
+static const void *external_strategy_sample_chance_child(
+    const void *state, pe_rng_t *rng, pe_chance_sample_t *out, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->sample_chance_child(
+        state, rng, out, adapter->base->user);
+}
+
+static const void *external_strategy_apply_chance(const void *state,
+                                                  int outcome, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->apply_chance(state, outcome, adapter->base->user);
+}
+
+static size_t external_strategy_footprint_bytes(void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->footprint_bytes
+        ? adapter->base->footprint_bytes(adapter->base->user) : 0u;
+}
+
+static int8_t external_strategy_street_of(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->street_of
+        ? adapter->base->street_of(state, adapter->base->user) : -1;
+}
+
+static void external_strategy_release_state(const void *state, void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    if (adapter->base->release_state)
+        adapter->base->release_state(state, adapter->base->user);
+}
+
+static uint32_t external_strategy_chance_outcome_count(const void *state,
+                                                       void *user)
+{
+    pe_monker_strategy_external_game_t *adapter =
+        external_strategy_game(user);
+    return adapter->base->chance_outcome_count(state, adapter->base->user);
+}
+
+pe_monker_status_t pe_monker_strategy_external_game_init_strict(
+    pe_monker_strategy_external_game_t *adapter,
+    const pe_external_game_t *base,
+    const pe_monker_strategy_t *strategy,
+    pe_monker_external_state_decoder_fn decode_state,
+    void *decode_user)
+{
+    if (!adapter || !base || !strategy || !decode_state)
+        return PE_MONKER_ERR_NULL_ARGUMENT;
+    if (!base->root || base->player_count < 2u ||
+        !base->is_terminal || !base->acting_player || !base->action_count ||
+        !base->apply_action || !base->terminal_value ||
+        ((base->chance_outcome_count == NULL) !=
+         (base->apply_chance == NULL)))
+        return PE_MONKER_ERR_INVALID_TOPOLOGY;
+
+    memset(adapter, 0, sizeof(*adapter));
+    adapter->base = base;
+    adapter->strategy = strategy;
+    adapter->decode_state = decode_state;
+    adapter->decode_user = decode_user;
+    adapter->game = *base;
+    adapter->game.user = adapter;
+    adapter->game.is_terminal = external_strategy_is_terminal;
+    adapter->game.acting_player = external_strategy_acting_player;
+    adapter->game.action_count = external_strategy_action_count;
+    adapter->game.infoset_key = base->infoset_key
+        ? external_strategy_infoset_key : NULL;
+    adapter->game.apply_action = external_strategy_apply_action;
+    adapter->game.action_probability =
+        external_strategy_action_probability;
+    adapter->game.terminal_value = external_strategy_terminal_value;
+    if (base->sample_chance_with_user)
+        adapter->game.sample_chance_with_user =
+            external_strategy_sample_chance_with_user;
+    if (base->sample_chance_child)
+        adapter->game.sample_chance_child =
+            external_strategy_sample_chance_child;
+    if (base->apply_chance)
+        adapter->game.apply_chance = external_strategy_apply_chance;
+    if (base->footprint_bytes)
+        adapter->game.footprint_bytes = external_strategy_footprint_bytes;
+    if (base->street_of)
+        adapter->game.street_of = external_strategy_street_of;
+    if (base->release_state)
+        adapter->game.release_state = external_strategy_release_state;
+    if (base->chance_outcome_count)
+        adapter->game.chance_outcome_count =
+            external_strategy_chance_outcome_count;
+    return PE_MONKER_OK;
 }

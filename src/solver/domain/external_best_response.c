@@ -519,6 +519,7 @@ typedef struct {
     const pe_external_game_t *game;
     uint8_t br_player;
     uint16_t max_depth;
+    int validate_infoset_depth;
     uint64_t max_nodes;
     uint64_t max_time_ms;
     uint64_t nodes;
@@ -811,7 +812,8 @@ static int exact_tree_build(exact_context_t *ctx, exact_tree_t *tree,
         if (ctx->game->infoset_key)
             node->infoset_key = ctx->game->infoset_key(state,
                                                        ctx->game->user);
-        if (ctx->game->infoset_key && node->actor == (int)ctx->br_player &&
+        if (ctx->validate_infoset_depth && ctx->game->infoset_key &&
+            node->actor == (int)ctx->br_player &&
             exact_record_infoset_depth(tree, node->infoset_key, depth) != 0)
             return -1;
         for (c = 0u; c < child_count; ++c)
@@ -904,6 +906,112 @@ static int exact_reach_values(exact_context_t *ctx, const exact_tree_t *tree,
         }
     }
     return 0;
+}
+
+static int exact_realization_reach_values(
+    exact_context_t *ctx, const exact_tree_t *tree, uint32_t root_index,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    double *reach, pe_external_reach_result_t *out)
+{
+    const double probability_tolerance = 1e-9;
+    size_t i;
+
+    reach[root_index] = 1.0;
+    for (i = 0u; i < tree->count; ++i)
+    {
+        const exact_node_t *node = &tree->nodes[i];
+        uint32_t child;
+        if (exact_check_time(ctx, 0))
+            return PE_BR_ERR_BUDGET;
+        if (node->terminal)
+            continue;
+        if (node->actor < 0)
+        {
+            double probability_sum = 0.0;
+            double *probabilities = (double *)calloc(
+                node->child_count, sizeof(*probabilities));
+            if (!probabilities)
+                return PE_BR_ERR_TRAVERSAL;
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                if (exact_check_time(ctx, 0))
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_BUDGET;
+                }
+                probabilities[child] = chance_probability
+                    ? chance_probability(node->state, child, chance_user)
+                    : 1.0 / (double)node->child_count;
+                if (!pe_finite_double(probabilities[child]) ||
+                    probabilities[child] < 0.0)
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_TRAVERSAL;
+                }
+                probability_sum += probabilities[child];
+            }
+            if (!pe_finite_double(probability_sum) ||
+                fabs(probability_sum - 1.0) > probability_tolerance)
+            {
+                free(probabilities);
+                return PE_BR_ERR_TRAVERSAL;
+            }
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                if (exact_check_time(ctx, 0))
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_BUDGET;
+                }
+                double child_reach = reach[i] * probabilities[child];
+                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_TRAVERSAL;
+                }
+                reach[node->children[child]] = child_reach;
+            }
+            free(probabilities);
+            continue;
+        }
+
+        {
+            double probabilities[PE_EXTERNAL_MAX_ACTIONS];
+            double probability_sum = 0.0;
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                if (exact_action_probability(
+                        ctx, node->state, node->actions, (uint16_t)child,
+                        &probabilities[child]) != 0 ||
+                    probabilities[child] > 1.0)
+                    return PE_BR_ERR_TRAVERSAL;
+                probability_sum += probabilities[child];
+            }
+            if (!pe_finite_double(probability_sum) ||
+                fabs(probability_sum - 1.0) > probability_tolerance)
+                return PE_BR_ERR_TRAVERSAL;
+
+            ++out->decision_nodes;
+            if (!(reach[i] > 0.0))
+                ++out->zero_reach_decision_nodes;
+            if (observer && observer(
+                    node->state, node->infoset_key, (uint8_t)node->actor,
+                    node->actions, probabilities, reach[i], observer_user) != 0)
+                return PE_BR_ERR_OBSERVER;
+
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                double child_reach = reach[i] * probabilities[child];
+                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                    return PE_BR_ERR_TRAVERSAL;
+                reach[node->children[child]] = child_reach;
+            }
+        }
+    }
+    if (exact_check_time(ctx, 1))
+        return PE_BR_ERR_BUDGET;
+    return PE_BR_OK;
 }
 
 /* Solve information sets from the leaves upward.  Maximising independently
@@ -1125,6 +1233,7 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
     memset(&tree, 0, sizeof(tree));
     ctx.game = game;
     ctx.br_player = br_player;
+    ctx.validate_infoset_depth = 1;
     ctx.max_depth = config->max_depth;
     ctx.max_nodes = config->max_br_nodes;
     ctx.max_time_ms = config->max_br_time_ms;
@@ -1188,6 +1297,266 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
     free(br_values);
     exact_tree_destroy(&tree, game);
     return PE_BR_OK;
+}
+
+int pe_external_realization_reach_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    exact_context_t ctx;
+    exact_tree_t tree;
+    pe_external_reach_result_t result = {0};
+    double *reach;
+    long long start;
+    uint32_t root_index;
+    int rc;
+
+    if (!game || !out || !config || !game->root || game->player_count == 0u ||
+        !game->is_terminal || !game->acting_player || !game->action_count ||
+        !game->apply_action || config->max_depth == 0u)
+        return PE_BR_ERR_INVALID;
+    memset(out, 0, sizeof(*out));
+    if (!game->action_probability)
+        return PE_BR_ERR_POLICY_NOT_PROVIDED;
+    memset(&ctx, 0, sizeof(ctx));
+    memset(&tree, 0, sizeof(tree));
+    ctx.game = game;
+    ctx.br_player = UINT8_MAX;
+    ctx.max_depth = config->max_depth;
+    ctx.max_nodes = config->max_br_nodes;
+    ctx.max_time_ms = config->max_br_time_ms;
+    if (ctx.max_time_ms)
+    {
+        start = now_ms();
+        if (start < 0) return PE_BR_ERR_INVALID;
+        ctx.deadline_ms = start + (long long)ctx.max_time_ms;
+    }
+    else
+        ctx.deadline_ms = -1;
+
+    rc = exact_tree_build(&ctx, &tree, game->root, 0u, &root_index);
+    if (rc != 0)
+    {
+        int status = ctx.chance_not_enumerable
+            ? PE_BR_ERR_CHANCE_NOT_ENUMERABLE
+            : ctx.budget_exceeded ? PE_BR_ERR_BUDGET : PE_BR_ERR_TRAVERSAL;
+        exact_tree_destroy(&tree, game);
+        return status;
+    }
+    if (tree.count > SIZE_MAX / sizeof(*reach))
+    {
+        exact_tree_destroy(&tree, game);
+        return PE_BR_ERR_TRAVERSAL;
+    }
+    reach = (double *)calloc(tree.count, sizeof(*reach));
+    if (!reach)
+    {
+        exact_tree_destroy(&tree, game);
+        return PE_BR_ERR_TRAVERSAL;
+    }
+    rc = exact_realization_reach_values(
+        &ctx, &tree, root_index, chance_probability, chance_user, observer,
+        observer_user, reach, &result);
+    free(reach);
+    if (rc == PE_BR_OK)
+    {
+        result.nodes_visited = tree.count;
+        *out = result;
+    }
+    exact_tree_destroy(&tree, game);
+    return rc;
+}
+
+int pe_external_realization_reach_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    return pe_external_realization_reach_weighted_exact(
+        game, config, NULL, NULL, observer, observer_user, out);
+}
+
+typedef struct {
+    uint64_t key;
+    double reach;
+    uint8_t actor;
+    uint16_t action_count;
+    int used;
+} realization_reach_entry_t;
+
+typedef struct {
+    realization_reach_entry_t *entries;
+    size_t capacity;
+    size_t count;
+    size_t max_entries;
+    int error;
+} realization_reach_map_t;
+
+static size_t realization_reach_hash(uint64_t key)
+{
+    key ^= key >> 30;
+    key *= UINT64_C(0xbf58476d1ce4e5b9);
+    key ^= key >> 27;
+    key *= UINT64_C(0x94d049bb133111eb);
+    key ^= key >> 31;
+    return (size_t)key;
+}
+
+static int realization_reach_map_grow(realization_reach_map_t *map)
+{
+    realization_reach_entry_t *old_entries = map->entries;
+    size_t old_capacity = map->capacity;
+    size_t capacity = old_capacity ? old_capacity * 2u : 16u;
+    realization_reach_entry_t *entries;
+
+    if (capacity < old_capacity || capacity > SIZE_MAX / sizeof(*entries))
+        return -1;
+    entries = (realization_reach_entry_t *)calloc(capacity, sizeof(*entries));
+    if (!entries)
+        return -1;
+    map->entries = entries;
+    map->capacity = capacity;
+    for (size_t i = 0u; i < old_capacity; ++i)
+    {
+        size_t slot;
+        if (!old_entries[i].used)
+            continue;
+        slot = realization_reach_hash(old_entries[i].key) & (capacity - 1u);
+        while (entries[slot].used)
+            slot = (slot + 1u) & (capacity - 1u);
+        entries[slot] = old_entries[i];
+    }
+    free(old_entries);
+    return 0;
+}
+
+static int collect_realization_reach_by_infoset(
+    const void *state, uint64_t key, uint8_t actor, uint16_t action_count,
+    const double *action_probabilities, double reach, void *user)
+{
+    realization_reach_map_t *map = (realization_reach_map_t *)user;
+    size_t slot;
+    (void)state;
+    (void)action_probabilities;
+
+    if (!map || action_count == 0u || !isfinite(reach) || reach < 0.0)
+    {
+        if (map) map->error = PE_BR_ERR_TRAVERSAL;
+        return -1;
+    }
+    if (map->capacity == 0u && realization_reach_map_grow(map) != 0)
+    {
+        map->error = PE_BR_ERR_TRAVERSAL;
+        return -1;
+    }
+
+    slot = realization_reach_hash(key) & (map->capacity - 1u);
+    while (map->entries[slot].used)
+    {
+        realization_reach_entry_t *entry = &map->entries[slot];
+        if (entry->key == key)
+        {
+            if (entry->actor != actor || entry->action_count != action_count ||
+                !isfinite(entry->reach + reach))
+            {
+                map->error = PE_BR_ERR_TRAVERSAL;
+                return -1;
+            }
+            entry->reach += reach;
+            return 0;
+        }
+        slot = (slot + 1u) & (map->capacity - 1u);
+    }
+    if (map->count >= map->max_entries)
+    {
+        map->error = PE_BR_ERR_BUDGET;
+        return -1;
+    }
+    if (map->count + 1u >= map->capacity - map->capacity / 3u)
+    {
+        if (realization_reach_map_grow(map) != 0)
+        {
+            map->error = PE_BR_ERR_TRAVERSAL;
+            return -1;
+        }
+        slot = realization_reach_hash(key) & (map->capacity - 1u);
+    }
+    while (map->entries[slot].used)
+    {
+        slot = (slot + 1u) & (map->capacity - 1u);
+    }
+    map->entries[slot].key = key;
+    map->entries[slot].actor = actor;
+    map->entries[slot].action_count = action_count;
+    map->entries[slot].reach = reach;
+    map->entries[slot].used = 1;
+    ++map->count;
+    return 0;
+}
+
+static int compare_realization_reach_entries(const void *left, const void *right)
+{
+    const realization_reach_entry_t *a =
+        (const realization_reach_entry_t *)left;
+    const realization_reach_entry_t *b =
+        (const realization_reach_entry_t *)right;
+    if (a->used != b->used)
+        return a->used ? -1 : 1;
+    if (!a->used || a->key == b->key)
+        return 0;
+    return a->key < b->key ? -1 : 1;
+}
+
+int pe_external_realization_reach_by_infoset_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    realization_reach_map_t map = {0};
+    pe_external_reach_result_t result = {0};
+    int rc;
+
+    if (!game || !config || !observer || !out || config->max_br_nodes == 0u)
+        return PE_BR_ERR_INVALID;
+    memset(out, 0, sizeof(*out));
+    map.max_entries = config->max_br_nodes;
+    rc = pe_external_realization_reach_weighted_exact(
+        game, config, chance_probability, chance_user,
+        collect_realization_reach_by_infoset, &map, &result);
+    if (rc == PE_BR_ERR_OBSERVER && map.error != 0)
+        rc = map.error;
+    if (rc == PE_BR_OK)
+    {
+        qsort(map.entries, map.capacity, sizeof(*map.entries),
+              compare_realization_reach_entries);
+        for (size_t i = 0u; i < map.count; ++i)
+        {
+            const realization_reach_entry_t *entry = &map.entries[i];
+            if (entry->used && observer(entry->key, entry->actor,
+                                        entry->action_count, entry->reach,
+                                        observer_user) != 0)
+            {
+                rc = PE_BR_ERR_OBSERVER;
+                break;
+            }
+        }
+    }
+    free(map.entries);
+    if (rc == PE_BR_OK)
+        *out = result;
+    return rc;
+}
+
+int pe_external_realization_reach_by_infoset_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    return pe_external_realization_reach_by_infoset_weighted_exact(
+        game, config, NULL, NULL, observer, observer_user, out);
 }
 
 /* ------------------------------------------------------------------ *

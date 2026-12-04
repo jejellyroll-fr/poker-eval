@@ -48,6 +48,21 @@ typedef struct
     int (*chance_child)(const pe_preflop_betting_state_t *source,
                         pe_rng_t *rng, pe_chance_sample_t *sample,
                         pe_preflop_betting_state_t *child, void *user);
+    /* Optional deterministic chance port for exact traversals. Both callbacks
+       must be supplied together. Outcomes are stable in [0, count) and
+       apply_chance must construct the same child on every call, and outcomes
+       must represent equiprobable elementary events for exact solver lanes.
+       The weighted realization-reach API may supply explicit probabilities;
+       this does not change exact best-response chance semantics. */
+    uint32_t (*chance_outcome_count)(
+        const pe_preflop_betting_state_t *state, void *user);
+    int (*apply_chance)(const pe_preflop_betting_state_t *source,
+                        uint32_t outcome,
+                        pe_preflop_betting_state_t *child, void *user);
+    /* Optional frozen behavioral policy used by exact reach analysis. */
+    double (*action_probability)(
+        const pe_preflop_betting_state_t *state, uint64_t infoset_key,
+        uint16_t action, void *user);
 } pe_preflop_betting_ops_t;
 
 typedef struct

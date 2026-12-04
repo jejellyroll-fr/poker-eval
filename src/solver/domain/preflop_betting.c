@@ -2,6 +2,7 @@
 
 #include <poker_eval/solver/pe_preflop_betting.h>
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -35,6 +36,15 @@ static uint64_t infoset_key(const void *state, void *user)
 {
     pe_preflop_betting_game_t *game = user;
     return game->ops.infoset_key(state, game->user);
+}
+
+static double action_probability(const void *state, uint64_t key,
+                                uint16_t action, void *user)
+{
+    pe_preflop_betting_game_t *game = user;
+    if (!game || !game->ops.action_probability)
+        return 0.0;
+    return game->ops.action_probability(state, key, action, game->user);
 }
 
 static int own_state(pe_preflop_betting_game_t *game,
@@ -148,6 +158,52 @@ static const void *sample_chance_child(const void *state, pe_rng_t *rng,
     return child;
 }
 
+static uint32_t chance_outcome_count(const void *state, void *user)
+{
+    pe_preflop_betting_game_t *game = user;
+    const pe_preflop_betting_state_t *current = state;
+    if (!game || !current || !current->is_chance ||
+        !game->ops.chance_outcome_count || !game->ops.apply_chance)
+        return 0u;
+    {
+        uint32_t count =
+            game->ops.chance_outcome_count(current, game->user);
+        /* pe_external_game_t::apply_chance takes a signed int index. */
+        return count <= (uint32_t)INT_MAX ? count : 0u;
+    }
+}
+
+static const void *apply_chance(const void *state, int outcome, void *user)
+{
+    pe_preflop_betting_game_t *game = user;
+    const pe_preflop_betting_state_t *source = state;
+    pe_preflop_betting_state_t snapshot;
+    pe_preflop_betting_state_t *child;
+    uint32_t count;
+    if (!game || !source || outcome < 0 || !source->is_chance ||
+        !game->ops.chance_outcome_count || !game->ops.apply_chance)
+        return NULL;
+    count = chance_outcome_count(source, game);
+    if ((uint32_t)outcome >= count)
+        return NULL;
+    snapshot = *source;
+    child = calloc(1u, sizeof(*child));
+    if (!child || own_state(game, child) != 0)
+    {
+        free(child);
+        return NULL;
+    }
+    if (game->ops.apply_chance(&snapshot, (uint32_t)outcome, child,
+                               game->user) != 0)
+    {
+        game->owned_count--;
+        free(child);
+        return NULL;
+    }
+    child->is_chance = 0;
+    return child;
+}
+
 static int8_t street_of(const void *state, void *user)
 {
     const pe_preflop_betting_state_t *current = state;
@@ -184,6 +240,7 @@ int pe_preflop_betting_game_init(
     if (!out || !sampler || !rules || !root_betting || !ops ||
         !ops->action_count || !ops->action_at || !ops->infoset_key ||
         !ops->terminal_value ||
+        (!!ops->chance_outcome_count != !!ops->apply_chance) ||
         sampler->player_count != root_betting->betting.player_count ||
         pe_betting_state_validate(&root_betting->betting, rules) != PE_BETTING_OK)
         return -1;
@@ -201,9 +258,16 @@ int pe_preflop_betting_game_init(
     out->game.acting_player = acting_player;
     out->game.action_count = action_count;
     out->game.infoset_key = infoset_key;
+    if (ops->action_probability)
+        out->game.action_probability = action_probability;
     out->game.apply_action = apply_action;
     out->game.terminal_value = terminal_value;
     out->game.sample_chance_child = sample_chance_child;
+    if (ops->chance_outcome_count)
+    {
+        out->game.chance_outcome_count = chance_outcome_count;
+        out->game.apply_chance = apply_chance;
+    }
     out->game.street_of = street_of;
     out->game.release_state = release_state;
     return 0;

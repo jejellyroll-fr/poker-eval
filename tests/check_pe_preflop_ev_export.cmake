@@ -35,9 +35,11 @@ foreach(record IN LISTS records)
         string(JSON schema GET "${record}" schema)
         string(JSON compatible GET "${record}" trainer_compatible)
         string(JSON context_complete GET "${record}" context_identity_complete)
+        string(JSON untrained_policy GET "${record}" untrained_infoset_policy)
         string(JSON units GET "${record}" units)
         if(NOT schema STREQUAL "pe-preflop-action-ev/v1" OR compatible OR
-           context_complete OR NOT units STREQUAL "big_blinds")
+           context_complete OR NOT untrained_policy STREQUAL "uniform" OR
+           NOT units STREQUAL "big_blinds")
             message(FATAL_ERROR "EV manifest misstates its schema or provenance: ${record}")
         endif()
     elseif(record_type STREQUAL "decision")

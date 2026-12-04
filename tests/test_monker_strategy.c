@@ -11,6 +11,7 @@
 #include <poker_eval/solver/pe_monker_omaha_tree.h>
 #include <poker_eval/solver/pe_monker_tree_vector.h>
 #include <poker_eval/solver/pe_best_response.h>
+#include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/engine/solvers/cfr/mpf_tree.h>
 #include <poker_eval/core/modern_cardmask.h>
 
@@ -114,6 +115,116 @@ static int tree_decode_combo(const void *state, pe_combo_id_t combo,
             PE_MONKER_OK)
         return -1;
     *out_node = tree_state->node_index;
+    return 0;
+}
+
+typedef struct
+{
+    int terminal;
+    int actor;
+    int winning_action;
+    int id;
+} external_strategy_state_t;
+
+static external_strategy_state_t external_strategy_root = {0, 0, -1, 0};
+static external_strategy_state_t external_strategy_child_a = {0, 1, -1, 1};
+static external_strategy_state_t external_strategy_child_b = {0, 1, -1, 2};
+static external_strategy_state_t external_strategy_win = {1, -1, 0, 3};
+static external_strategy_state_t external_strategy_lose = {1, -1, 1, 4};
+
+typedef struct
+{
+    const pe_monker_classes_t *classes;
+    uint32_t class_id;
+    int observed;
+    double observed_reach[3];
+    double observed_probabilities[3][2];
+} external_strategy_context_t;
+
+static int external_game_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return ((const external_strategy_state_t *)state)->terminal;
+}
+
+static int external_game_acting_player(const void *state, void *user)
+{
+    const external_strategy_state_t *node =
+        (const external_strategy_state_t *)state;
+    (void)user;
+    return node->actor;
+}
+
+static uint16_t external_game_action_count(const void *state, void *user)
+{
+    (void)user;
+    return ((const external_strategy_state_t *)state)->actor < 0 ? 0u : 2u;
+}
+
+static uint64_t external_game_infoset_key(const void *state, void *user)
+{
+    (void)state;
+    (void)user;
+    return 71u + (uint64_t)((const external_strategy_state_t *)state)->id;
+}
+
+static const void *external_game_apply_action(const void *state,
+                                              uint16_t action, void *user)
+{
+    (void)user;
+    const external_strategy_state_t *node =
+        (const external_strategy_state_t *)state;
+    if (action > 1u || node->actor < 0)
+        return NULL;
+    if (state == &external_strategy_root)
+        return action == 0u ? &external_strategy_child_a
+                            : &external_strategy_child_b;
+    return action == 0u ? &external_strategy_win : &external_strategy_lose;
+}
+
+static double external_game_terminal_value(const void *state, int player,
+                                           void *user)
+{
+    const external_strategy_state_t *terminal =
+        (const external_strategy_state_t *)state;
+    double value = terminal->winning_action == 0 ? 1.0 : -1.0;
+    (void)user;
+    return player == 0 ? value : -value;
+}
+
+static int external_strategy_decode_state(const void *state, int *out_node,
+                                          int out_cards[4], void *user)
+{
+    external_strategy_context_t *context =
+        (external_strategy_context_t *)user;
+    const external_strategy_state_t *node =
+        (const external_strategy_state_t *)state;
+    if (!node || node->actor < 0 || !context || !out_node ||
+        !out_cards || pe_monker_class_representative(
+                          context->classes, context->class_id,
+                          out_cards) != PE_MONKER_OK)
+        return -1;
+    *out_node = 0;
+    return 0;
+}
+
+static int observe_external_strategy_reach(
+    const void *state, uint64_t infoset_key, uint8_t actor,
+    uint16_t action_count, const double *action_probabilities, double reach,
+    void *user)
+{
+    external_strategy_context_t *context =
+        (external_strategy_context_t *)user;
+    const external_strategy_state_t *node =
+        (const external_strategy_state_t *)state;
+    if (!node || node->id >= 3 || infoset_key != 71u + (uint64_t)node->id ||
+        actor != (uint8_t)node->actor || action_count != 2u ||
+        !action_probabilities || !context)
+        return -1;
+    context->observed++;
+    context->observed_reach[node->id] = reach;
+    context->observed_probabilities[node->id][0] = action_probabilities[0];
+    context->observed_probabilities[node->id][1] = action_probabilities[1];
     return 0;
 }
 
@@ -542,6 +653,66 @@ int main(void)
                   fabs(result.exploitability_raw - 0.5) < 1e-12,
               "exploitability was %.12f with gaps %.12f/%.12f",
               result.exploitability_raw, result.br_gap[0], result.br_gap[1]);
+    }
+
+    /* A source strategy can also provide the behavioural policy to the
+     * exact-history reach port. This connects the imported row to the generic
+     * solver-domain traversal without making the domain depend on Monker. */
+    {
+        pe_external_game_t base = {0};
+        pe_monker_strategy_external_game_t adapted = {0};
+        pe_external_br_config_t config = pe_external_br_config_default();
+        pe_external_reach_result_t result = {0};
+        external_strategy_context_t context = {0};
+        const double expected[2] = {129.0 / 257.0, 128.0 / 257.0};
+        context.classes = classes;
+        context.class_id = 1u;
+        base.root = &external_strategy_root;
+        base.user = NULL;
+        base.player_count = 2u;
+        base.is_terminal = external_game_is_terminal;
+        base.acting_player = external_game_acting_player;
+        base.action_count = external_game_action_count;
+        base.infoset_key = external_game_infoset_key;
+        base.apply_action = external_game_apply_action;
+        base.terminal_value = external_game_terminal_value;
+        CHECK(pe_monker_strategy_external_game_init_strict(
+                  &adapted, &base, view, external_strategy_decode_state,
+                  &context) == PE_MONKER_OK,
+              "external game adapter did not initialise");
+        CHECK(fabs(adapted.game.action_probability(
+                       adapted.game.root, 71u, 0u, adapted.game.user) -
+                   expected[0]) < 1e-12 &&
+                  fabs(adapted.game.action_probability(
+                           adapted.game.root, 71u, 1u, adapted.game.user) -
+                       expected[1]) < 1e-12,
+              "external adapter did not preserve normalized source bytes");
+        CHECK(pe_external_realization_reach_exact(
+                  &adapted.game, &config, observe_external_strategy_reach,
+                  &context, &result) == PE_BR_OK,
+              "exact reach rejected a specified Monker row");
+        CHECK(context.observed == 3 &&
+                  fabs(context.observed_reach[0] - 1.0) < 1e-12 &&
+                  fabs(context.observed_reach[1] - expected[0]) < 1e-12 &&
+                  fabs(context.observed_reach[2] - expected[1]) < 1e-12 &&
+                  fabs(context.observed_probabilities[0][0] - expected[0]) <
+                      1e-12 &&
+                  fabs(context.observed_probabilities[0][1] - expected[1]) <
+                      1e-12,
+              "exact reach did not propagate the source row to child histories");
+
+        /* An all-zero source row remains missing; strict mode cannot turn the
+         * legacy uniform compatibility fallback into a certified policy. */
+        memset(&context, 0, sizeof(context));
+        context.classes = classes;
+        context.class_id = 0u;
+        CHECK(!isfinite(adapted.game.action_probability(
+                  adapted.game.root, 71u, 0u, adapted.game.user)),
+              "strict adapter returned a probability for a missing row");
+        memset(&result, 0, sizeof(result));
+        CHECK(pe_external_realization_reach_exact(
+                  &adapted.game, &config, NULL, NULL, &result) != PE_BR_OK,
+              "exact reach accepted a missing source policy row");
     }
 
     /* The actual loaded tree can now be used as the vector game's topology.

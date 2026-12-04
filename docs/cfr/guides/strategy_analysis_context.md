@@ -39,6 +39,13 @@ the report states `conditional_action_ev_available: false`. A CSV weight is
 labelled `metadata_weight_unverified`; the metadata format supplies a number but
 does not prove that it is positive reach under a named definition.
 
+New `.pe_sol` files preserve an average-policy row with no mass as all-zero
+quantized values. `pe_sol_mmap_get_strategy_with_presence` marks that row
+unavailable, allowing strict reports to count it as missing; the legacy strategy
+getter still returns its documented uniform fallback for compatibility. Older
+files may already have encoded a zero-mass row as uniform, so their original
+strategy presence cannot be recovered from the file alone.
+
 The output schema is `pe-solution-report/v5`. Existing v2/v3/v4 report files are
 unchanged and remain readable. JSON action frequencies use the same order as
 `action_descriptors`; when descriptors are absent, they are positional and
@@ -83,6 +90,18 @@ mask. The native `.pe_sol` format does not supply reach weights or conditional
 action EV. Without declared metadata weights, the report uses
 `unit_fallback_unverified`; consumers must not treat that fallback as
 observed reach or concrete-combo coverage.
+
+The callback-driven `pe_preflop_betting` adapter can now expose an optional
+deterministic chance port and frozen behavioral-policy lookup. This lets a
+caller that can enumerate its declared deal space use the exact realization-
+reach APIs through the same external-game port used by sampled solving. Both
+chance callbacks are required together; outcome order and child construction
+must be deterministic, and the outcomes must be equiprobable elementary
+events for exact solver lanes. A weighted realization-reach call may attach
+explicit probabilities, but those probabilities do not change best-response
+semantics. The built-in range sampler remains sampled and is not promoted to
+exact enumeration. The caller must still bind the resulting reach rows to the
+same frozen strategy and complete context before using them in a report.
 
 If the metadata `weight` column contains externally computed per-infoset
 weights, `--analysis-weight-kind range_prior|realization_reach|counterfactual_reach`
@@ -228,6 +247,50 @@ The optional `--ev-evidence` input adds context-matched per-infoset
 conditional EVs to native reports when a producer has already created the
 trainer sidecar. It does not generate those EVs or supply the missing reach
 weights and concrete-combo mapping.
+
+The domain APIs `pe_external_realization_reach_exact` and
+`pe_external_realization_reach_weighted_exact` emit exact joint
+root-to-decision probabilities for an enumerable `pe_external_game_t` under
+its frozen behavioral policy. The game must provide the policy callback;
+missing policies are rejected rather than replaced by an implicit uniform
+strategy. The first API uses uniform elementary chance outcomes; the second
+requires the adapter to supply normalized probabilities for each enumerated
+chance outcome at each chance state. Both include every player's action
+probabilities, preserve zero-reach decision states, and obey the exact
+traversal's node/time budgets. They report each concrete state separately so an
+adapter can join it to hand and context identities. Weighted chance applies to
+realization reach only; best-response evaluation retains its existing chance
+semantics.
+It does not load `.pe_sol` or Monker files, infer card identities, or verify a
+policy/context hash; those native report weights therefore remain explicitly
+unverified until a source adapter binds this traversal to their artifacts.
+
+When a source strategy uses the same information-set keys as the external game,
+`pe_external_realization_reach_by_infoset_exact` and its weighted counterpart
+sum concrete-history reach for each key and emit one row per information set in
+ascending key order. They retain zero-reach keys and validate that each key has
+one actor and legal-action count. The caller must provide a nonzero node budget;
+rows are emitted only after the full traversal succeeds. This gives native-key
+consumers a bounded join input, but it does not remove the need for an adapter
+to bind the game, policy, context and source artifact identities.
+
+The current `pe_preflop_allin_game` lane is not an eligible source for that
+exact traversal. Its `pe_external_game_t` exposes `sample_chance_child` for
+private deals and runouts, but does not expose `chance_outcome_count` plus
+`apply_chance` for exhaustive enumeration. The exact traversal therefore
+returns its explicit unsupported-chance status for this game. Replacing the
+sampler with a uniform outcome count would also be incorrect for weighted
+ranges: a sampled deal's proposal/importance weight is not represented by the
+unweighted exact traversal's uniform elementary-chance contract. The weighted
+exact reach API accepts enumerated outcomes with their normalized chance
+probabilities, but this sampler-only lane still cannot use it without an
+enumerating adapter. This lane may produce
+sampled estimates with their sampling provenance, but must not publish those
+as exact realization reach. A future adapter needs to enumerate the declared
+range/deck outcomes with their actual probabilities (or a mathematically
+equivalent weighted-chance port), bind the frozen average policy loaded from
+the source artifact, and preserve the resulting concrete hand and decision
+context identities before it can emit verified source reach.
 
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
