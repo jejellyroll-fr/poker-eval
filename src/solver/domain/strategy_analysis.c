@@ -207,12 +207,238 @@ static int valid_action_descriptor(const char *descriptor, size_t size)
                                sizeof("all_in_raise_by:") - 1u);
 }
 
+static int append_text(char *destination, size_t capacity, size_t *used,
+                       const char *text, size_t length)
+{
+    if (!destination || !used || !text || *used >= capacity ||
+        length >= capacity - *used)
+        return 0;
+    memcpy(destination + *used, text, length);
+    *used += length;
+    destination[*used] = '\0';
+    return 1;
+}
+
+/* Render a positive decimal without insignificant leading/trailing zeroes. */
+static int normalize_decimal(const char *number, size_t length, int percent,
+                             char *out, size_t capacity)
+{
+    char digits[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
+    char integer[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
+    char fraction[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
+    size_t digit_count = 0u;
+    size_t integer_digits = 0u;
+    size_t integer_length;
+    size_t fraction_length;
+    size_t first_nonzero = 0u;
+    int saw_decimal = 0;
+    int nonzero = 0;
+    int decimal_point;
+    size_t out_used = 0u;
+
+    if (!number || !out || capacity == 0u || length == 0u ||
+        length >= sizeof(digits))
+        return 0;
+    for (size_t i = 0u; i < length; ++i)
+    {
+        if (number[i] == '.')
+        {
+            if (saw_decimal)
+                return 0;
+            saw_decimal = 1;
+            integer_digits = digit_count;
+        }
+        else if (number[i] >= '0' && number[i] <= '9')
+        {
+            digits[digit_count++] = number[i];
+            nonzero |= number[i] != '0';
+            if (!saw_decimal)
+                integer_digits = digit_count;
+        }
+        else
+            return 0;
+    }
+    if (digit_count == 0u || !nonzero)
+        return 0;
+
+    decimal_point = (int)integer_digits - (percent ? 2 : 0);
+    if (decimal_point <= 0)
+    {
+        integer[0] = '0';
+        integer_length = 1u;
+        size_t zeroes = (size_t)(-decimal_point);
+        if (zeroes + digit_count >= sizeof(fraction))
+            return 0;
+        memset(fraction, '0', zeroes);
+        memcpy(fraction + zeroes, digits, digit_count);
+        fraction_length = zeroes + digit_count;
+    }
+    else if ((size_t)decimal_point >= digit_count)
+    {
+        integer_length = digit_count +
+                         ((size_t)decimal_point - digit_count);
+        if (integer_length >= sizeof(integer))
+            return 0;
+        memcpy(integer, digits, digit_count);
+        memset(integer + digit_count, '0',
+               integer_length - digit_count);
+        fraction_length = 0u;
+    }
+    else
+    {
+        integer_length = (size_t)decimal_point;
+        memcpy(integer, digits, integer_length);
+        fraction_length = digit_count - integer_length;
+        memcpy(fraction, digits + integer_length, fraction_length);
+    }
+
+    while (first_nonzero + 1u < integer_length &&
+           integer[first_nonzero] == '0')
+        ++first_nonzero;
+    if (first_nonzero > 0u)
+    {
+        memmove(integer, integer + first_nonzero,
+                integer_length - first_nonzero);
+        integer_length -= first_nonzero;
+    }
+    while (fraction_length > 0u && fraction[fraction_length - 1u] == '0')
+        --fraction_length;
+
+    if (!append_text(out, capacity, &out_used, integer, integer_length))
+        return 0;
+    if (fraction_length > 0u &&
+        (!append_text(out, capacity, &out_used, ".", 1u) ||
+         !append_text(out, capacity, &out_used, fraction, fraction_length)))
+        return 0;
+    return 1;
+}
+
+/* Canonicalize amount spelling without conflating different amount bases. */
+static int canonicalize_action_descriptor(
+    const char *descriptor, size_t length,
+    char out[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES])
+{
+    static const char *const prefixes[] = {
+        "all_in_raise_to:", "all_in_raise_by:", "all_in_bet:",
+        "raise_to:", "raise_by:", "bet:"
+    };
+    static const size_t prefix_lengths[] = {
+        sizeof("all_in_raise_to:") - 1u,
+        sizeof("all_in_raise_by:") - 1u,
+        sizeof("all_in_bet:") - 1u,
+        sizeof("raise_to:") - 1u,
+        sizeof("raise_by:") - 1u,
+        sizeof("bet:") - 1u
+    };
+    size_t base_length = length;
+    size_t suffix_start = length;
+    const char *suffix = "";
+    size_t suffix_length = 0u;
+    const char *prefix = NULL;
+    size_t prefix_length = 0u;
+    const char *unit = NULL;
+    size_t unit_length = 0u;
+    const char *number;
+    size_t number_length;
+    char normalized[PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
+    size_t normalized_length;
+    size_t used = 0u;
+    int percent = 0;
+
+    if (strcmp(descriptor, "fold") == 0 || strcmp(descriptor, "check") == 0 ||
+        strcmp(descriptor, "call") == 0 ||
+        strcmp(descriptor, "all_in_call") == 0)
+    {
+        if (length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
+            return 0;
+        memcpy(out, descriptor, length);
+        out[length] = '\0';
+        return 1;
+    }
+    if (strncmp(descriptor, "all_in_", sizeof("all_in_") - 1u) == 0)
+    {
+        for (size_t i = 0u; i < length; ++i)
+            if (descriptor[i] == ':')
+                suffix_start = i;
+        if (suffix_start == length)
+            return 0;
+        suffix = descriptor + suffix_start;
+        suffix_length = length - suffix_start;
+        if (strcmp(suffix, ":reopens") != 0 &&
+            strcmp(suffix, ":no_reopen") != 0)
+            return 0;
+        base_length = suffix_start;
+    }
+    for (size_t i = 0u; i < sizeof(prefixes) / sizeof(prefixes[0]); ++i)
+    {
+        if (base_length >= prefix_lengths[i] &&
+            memcmp(descriptor, prefixes[i], prefix_lengths[i]) == 0)
+        {
+            prefix = prefixes[i];
+            prefix_length = prefix_lengths[i];
+            break;
+        }
+    }
+    if (!prefix ||
+        ((strncmp(prefix, "all_in_", sizeof("all_in_") - 1u) == 0) !=
+         (suffix_length != 0u)))
+        return 0;
+
+    number = descriptor + prefix_length;
+    number_length = base_length - prefix_length;
+    if (number_length >= sizeof(normalized))
+        return 0;
+    for (size_t i = 0u; i < number_length; ++i)
+    {
+        if (!((number[i] >= '0' && number[i] <= '9') || number[i] == '.'))
+        {
+            unit = number + i;
+            unit_length = number_length - i;
+            number_length = i;
+            break;
+        }
+    }
+    if (!unit)
+        return 0;
+    if (unit_length == sizeof("chip") - 1u &&
+        memcmp(unit, "chip", unit_length) == 0)
+        unit = "chips", unit_length = sizeof("chips") - 1u;
+    else if (unit_length == sizeof("%pot") - 1u &&
+             memcmp(unit, "%pot", unit_length) == 0)
+        unit = "pot", unit_length = sizeof("pot") - 1u, percent = 1;
+    else if (!((unit_length == sizeof("chips") - 1u &&
+                memcmp(unit, "chips", unit_length) == 0) ||
+               (unit_length == sizeof("bb") - 1u &&
+                memcmp(unit, "bb", unit_length) == 0) ||
+               (unit_length == sizeof("pot") - 1u &&
+                memcmp(unit, "pot", unit_length) == 0)))
+        return 0;
+
+    if (!normalize_decimal(number, number_length, percent, normalized,
+                           sizeof(normalized)))
+        return 0;
+    normalized_length = strlen(normalized);
+    out[0] = '\0';
+    if (!append_text(out, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, &used,
+                     prefix, prefix_length) ||
+        !append_text(out, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, &used,
+                     normalized, normalized_length) ||
+        !append_text(out, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, &used,
+                     unit, unit_length) ||
+        !append_text(out, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, &used,
+                     suffix, suffix_length))
+        return 0;
+    return 1;
+}
+
 pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     const char *const *source_descriptors,
     size_t count,
     pe_strategy_action_vocabulary_t *out)
 {
     uint16_t order[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    char normalized[PE_STRATEGY_ANALYSIS_MAX_ACTIONS]
+                  [PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
     if (source_descriptors == NULL || out == NULL || count == 0u ||
         count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
         return PE_STRATEGY_ACTION_ERR_INVALID;
@@ -227,8 +453,11 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
         if (length == 0u || length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES ||
             !valid_action_descriptor(source_descriptors[i], length))
             return PE_STRATEGY_ACTION_ERR_INVALID;
+        if (!canonicalize_action_descriptor(source_descriptors[i], length,
+                                            normalized[i]))
+            return PE_STRATEGY_ACTION_ERR_INVALID;
         for (size_t j = 0u; j < i; ++j)
-            if (strcmp(source_descriptors[j], source_descriptors[i]) == 0)
+            if (strcmp(normalized[j], normalized[i]) == 0)
                 return PE_STRATEGY_ACTION_ERR_INVALID;
         order[i] = (uint16_t)i;
     }
@@ -236,8 +465,8 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     {
         uint16_t value = order[i];
         size_t j = i;
-        while (j > 0u && strcmp(source_descriptors[order[j - 1u]],
-                                source_descriptors[value]) > 0)
+        while (j > 0u && strcmp(normalized[order[j - 1u]],
+                                normalized[value]) > 0)
         {
             order[j] = order[j - 1u];
             --j;
@@ -248,10 +477,9 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     for (size_t canonical = 0u; canonical < count; ++canonical)
     {
         uint16_t source = order[canonical];
-        size_t length = strnlen(source_descriptors[source],
-                                PE_STRATEGY_ACTION_DESCRIPTOR_BYTES);
+        size_t length = strlen(normalized[source]);
         for (size_t i = 0u; i <= length; ++i)
-            out->descriptors[canonical][i] = source_descriptors[source][i];
+            out->descriptors[canonical][i] = normalized[source][i];
         out->source_to_canonical[source] = (uint16_t)canonical;
     }
     return PE_STRATEGY_ACTION_OK;

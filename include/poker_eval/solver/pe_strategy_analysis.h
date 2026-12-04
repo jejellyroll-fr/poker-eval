@@ -103,7 +103,12 @@ typedef struct pe_strategy_action_vocabulary_t {
 } pe_strategy_action_vocabulary_t;
 
 /**
- * Validate and lexically canonicalize one ordered legal-action vocabulary.
+ * Validate and canonicalize one ordered legal-action vocabulary. Amounts use
+ * normalized decimal spelling (`6.0bb` becomes `6bb`), `chip` is normalized
+ * to `chips`, and percent-of-pot amounts are normalized to a pot fraction
+ * (`50%pot` becomes `0.5pot`). Different amount bases remain distinct because
+ * their equivalence depends on the decision context. Semantically duplicate
+ * descriptors are rejected after normalization.
  *
  * Supported descriptors are fold, check, call, all_in_call, and sized
  * bet/raise actions such as `bet:0.5pot`, `raise_to:6bb`, or
