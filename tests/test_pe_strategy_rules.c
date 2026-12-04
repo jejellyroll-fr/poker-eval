@@ -636,6 +636,33 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     assert(fabs(resolved_result.br_gap[0] - source_result.br_gap[0]) < 1e-12);
     assert(fabs(resolved_result.nashconv - source_result.nashconv) < 1e-12);
 
+    /* A resolved all-check/fold simplification must be measured against the
+     * same PLO4 game as the frozen source policy; the independent best
+     * response must expose the economic cost of the changed rule profile. */
+    for (uint16_t infoset = 0u;
+         infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+    {
+        candidates[infoset].mean_action_probability[0] = 1.0;
+        candidates[infoset].mean_action_probability[1] = 0.0;
+    }
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
+               features_match_absolute_actor,
+               ranges) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
+           PE_SOLVER_OK);
+    assert(resolved_result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED);
+    assert(resolved_result.nashconv > source_result.nashconv + 1e-8);
+    assert(fabs(resolved_result.policy_value[0] - source_result.policy_value[0]) >
+           1e-8);
+    for (uint16_t infoset = 0u;
+         infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+    {
+        candidates[infoset].mean_action_probability[0] = 0.0;
+        candidates[infoset].mean_action_probability[1] = 1.0;
+    }
+
     candidates[1].qualifies = 0u;
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
