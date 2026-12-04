@@ -329,13 +329,12 @@ the context and legal-action hashes in each session event. Missing evidence
 continues to produce `EV_UNAVAILABLE`; a row with point estimates but no
 standard errors is explicitly `UNCERTAIN`.
 
-When `--labels` supplies canonical action descriptors for an infoset, the
-trainer checks that every evidence descriptor maps to the same action index
-before it presents the decision or scores an answer. A reordered or different
-action vocabulary is rejected even when its action count matches. The compact
-`.pe_sol` format does not itself contain action labels, so without such a
-labels file the descriptors remain a source-provided assertion bound to the
-solution digest, not an independently reconstructed action mapping.
+`--labels` is required whenever `--ev-evidence` is supplied. For each infoset,
+the trainer checks that every evidence descriptor maps to the same action
+index before it presents the decision or scores an answer. A reordered or
+different action vocabulary is rejected even when its action count matches.
+The compact `.pe_sol` format does not contain action labels, so this explicit
+mapping is necessary to validate the evidence's indexed action values.
 
 The sidecar is a provenance-bearing adapter input, not a way to reconstruct
 context or EV from a bare `.pe_sol`. Its producer is responsible for deriving
