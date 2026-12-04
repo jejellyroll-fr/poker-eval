@@ -910,6 +910,7 @@ static int exact_reach_values(exact_context_t *ctx, const exact_tree_t *tree,
 
 static int exact_realization_reach_values(
     exact_context_t *ctx, const exact_tree_t *tree, uint32_t root_index,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
     pe_external_reach_observer_fn observer, void *observer_user,
     double *reach, pe_external_reach_result_t *out)
 {
@@ -927,14 +928,51 @@ static int exact_realization_reach_values(
             continue;
         if (node->actor < 0)
         {
-            double probability = 1.0 / (double)node->child_count;
+            double probability_sum = 0.0;
+            double *probabilities = (double *)calloc(
+                node->child_count, sizeof(*probabilities));
+            if (!probabilities)
+                return PE_BR_ERR_TRAVERSAL;
             for (child = 0u; child < node->child_count; ++child)
             {
-                double child_reach = reach[i] * probability;
-                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                if (exact_check_time(ctx, 0))
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_BUDGET;
+                }
+                probabilities[child] = chance_probability
+                    ? chance_probability(node->state, child, chance_user)
+                    : 1.0 / (double)node->child_count;
+                if (!pe_finite_double(probabilities[child]) ||
+                    probabilities[child] < 0.0)
+                {
+                    free(probabilities);
                     return PE_BR_ERR_TRAVERSAL;
+                }
+                probability_sum += probabilities[child];
+            }
+            if (!pe_finite_double(probability_sum) ||
+                fabs(probability_sum - 1.0) > probability_tolerance)
+            {
+                free(probabilities);
+                return PE_BR_ERR_TRAVERSAL;
+            }
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                if (exact_check_time(ctx, 0))
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_BUDGET;
+                }
+                double child_reach = reach[i] * probabilities[child];
+                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                {
+                    free(probabilities);
+                    return PE_BR_ERR_TRAVERSAL;
+                }
                 reach[node->children[child]] = child_reach;
             }
+            free(probabilities);
             continue;
         }
 
@@ -1261,8 +1299,9 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
     return PE_BR_OK;
 }
 
-int pe_external_realization_reach_exact(
+int pe_external_realization_reach_weighted_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
     pe_external_reach_observer_fn observer, void *observer_user,
     pe_external_reach_result_t *out)
 {
@@ -1317,8 +1356,9 @@ int pe_external_realization_reach_exact(
         exact_tree_destroy(&tree, game);
         return PE_BR_ERR_TRAVERSAL;
     }
-    rc = exact_realization_reach_values(&ctx, &tree, root_index, observer,
-                                        observer_user, reach, &result);
+    rc = exact_realization_reach_values(
+        &ctx, &tree, root_index, chance_probability, chance_user, observer,
+        observer_user, reach, &result);
     free(reach);
     if (rc == PE_BR_OK)
     {
@@ -1327,6 +1367,15 @@ int pe_external_realization_reach_exact(
     }
     exact_tree_destroy(&tree, game);
     return rc;
+}
+
+int pe_external_realization_reach_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    return pe_external_realization_reach_weighted_exact(
+        game, config, NULL, NULL, observer, observer_user, out);
 }
 
 typedef struct {
@@ -1460,8 +1509,9 @@ static int compare_realization_reach_entries(const void *left, const void *right
     return a->key < b->key ? -1 : 1;
 }
 
-int pe_external_realization_reach_by_infoset_exact(
+int pe_external_realization_reach_by_infoset_weighted_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability, void *chance_user,
     pe_external_infoset_reach_observer_fn observer, void *observer_user,
     pe_external_reach_result_t *out)
 {
@@ -1473,8 +1523,9 @@ int pe_external_realization_reach_by_infoset_exact(
         return PE_BR_ERR_INVALID;
     memset(out, 0, sizeof(*out));
     map.max_entries = config->max_br_nodes;
-    rc = pe_external_realization_reach_exact(
-        game, config, collect_realization_reach_by_infoset, &map, &result);
+    rc = pe_external_realization_reach_weighted_exact(
+        game, config, chance_probability, chance_user,
+        collect_realization_reach_by_infoset, &map, &result);
     if (rc == PE_BR_ERR_OBSERVER && map.error != 0)
         rc = map.error;
     if (rc == PE_BR_OK)
@@ -1497,6 +1548,15 @@ int pe_external_realization_reach_by_infoset_exact(
     if (rc == PE_BR_OK)
         *out = result;
     return rc;
+}
+
+int pe_external_realization_reach_by_infoset_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    return pe_external_realization_reach_by_infoset_weighted_exact(
+        game, config, NULL, NULL, observer, observer_user, out);
 }
 
 /* ------------------------------------------------------------------ *

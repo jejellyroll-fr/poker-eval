@@ -236,26 +236,31 @@ conditional EVs to native reports when a producer has already created the
 trainer sidecar. It does not generate those EVs or supply the missing reach
 weights and concrete-combo mapping.
 
-The domain API `pe_external_realization_reach_exact` now emits exact joint
+The domain APIs `pe_external_realization_reach_exact` and
+`pe_external_realization_reach_weighted_exact` emit exact joint
 root-to-decision probabilities for an enumerable `pe_external_game_t` under
 its frozen behavioral policy. The game must provide the policy callback;
 missing policies are rejected rather than replaced by an implicit uniform
-strategy. It includes every player's action probabilities and uniform
-elementary chance outcomes, preserves zero-reach decision states, and obeys the
-exact traversal's node/time budgets. It reports each concrete state separately
-so an adapter can join it to hand and context identities.
+strategy. The first API uses uniform elementary chance outcomes; the second
+requires the adapter to supply normalized probabilities for each enumerated
+chance outcome at each chance state. Both include every player's action
+probabilities, preserve zero-reach decision states, and obey the exact
+traversal's node/time budgets. They report each concrete state separately so an
+adapter can join it to hand and context identities. Weighted chance applies to
+realization reach only; best-response evaluation retains its existing chance
+semantics.
 It does not load `.pe_sol` or Monker files, infer card identities, or verify a
 policy/context hash; those native report weights therefore remain explicitly
 unverified until a source adapter binds this traversal to their artifacts.
 
 When a source strategy uses the same information-set keys as the external game,
-`pe_external_realization_reach_by_infoset_exact` sums concrete-history reach
-for each key and emits one row per information set, retaining zero-reach keys
-and validating that a key has one actor and legal-action count. The caller must
-provide a nonzero node budget; rows are emitted only after the full traversal
-succeeds. This gives native-key consumers a bounded join input, but it does not
-remove the need for an adapter to bind the game, policy, context and source
-artifact identities.
+`pe_external_realization_reach_by_infoset_exact` and its weighted counterpart
+sum concrete-history reach for each key and emit one row per information set in
+ascending key order. They retain zero-reach keys and validate that each key has
+one actor and legal-action count. The caller must provide a nonzero node budget;
+rows are emitted only after the full traversal succeeds. This gives native-key
+consumers a bounded join input, but it does not remove the need for an adapter
+to bind the game, policy, context and source artifact identities.
 
 The current `pe_preflop_allin_game` lane is not an eligible source for that
 exact traversal. Its `pe_external_game_t` exposes `sample_chance_child` for
@@ -264,7 +269,10 @@ private deals and runouts, but does not expose `chance_outcome_count` plus
 returns its explicit unsupported-chance status for this game. Replacing the
 sampler with a uniform outcome count would also be incorrect for weighted
 ranges: a sampled deal's proposal/importance weight is not represented by the
-exact traversal's uniform elementary-chance contract. This lane may produce
+unweighted exact traversal's uniform elementary-chance contract. The weighted
+exact reach API accepts enumerated outcomes with their normalized chance
+probabilities, but this sampler-only lane still cannot use it without an
+enumerating adapter. This lane may produce
 sampled estimates with their sampling provenance, but must not publish those
 as exact realization reach. A future adapter needs to enumerate the declared
 range/deck outcomes with their actual probabilities (or a mathematically

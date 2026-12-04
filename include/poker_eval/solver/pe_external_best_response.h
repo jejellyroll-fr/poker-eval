@@ -109,6 +109,12 @@ typedef int (*pe_external_infoset_reach_observer_fn)(
     uint64_t infoset_key, uint8_t actor, uint16_t action_count,
     double realization_reach, void *user);
 
+/* Probability of one enumerated chance outcome in an exact realization-reach
+   traversal. Probabilities must be finite, non-negative, and sum to one at
+   each chance state. */
+typedef double (*pe_external_chance_probability_fn)(
+    const void *state, uint32_t outcome, void *user);
+
 typedef struct {
     size_t nodes_visited;
     size_t decision_nodes;
@@ -218,6 +224,15 @@ int pe_external_realization_reach_exact(
     pe_external_reach_observer_fn observer, void *observer_user,
     pe_external_reach_result_t *out);
 
+/* As above, using explicit per-state chance probabilities. Pass NULL to use
+   uniform chance. This is a reach-only API; exact best-response evaluation
+   keeps its existing game chance contract. */
+int pe_external_realization_reach_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability,
+    void *chance_user, pe_external_reach_observer_fn observer,
+    void *observer_user, pe_external_reach_result_t *out);
+
 /* Aggregate exact realization reach by infoset_key, then call `observer`
    once per information set in ascending key order after a complete traversal.
    This is suitable for joining exact reach to a frozen strategy indexed by
@@ -229,6 +244,14 @@ int pe_external_realization_reach_by_infoset_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
     pe_external_infoset_reach_observer_fn observer, void *observer_user,
     pe_external_reach_result_t *out);
+
+/* Weighted-chance counterpart to
+   pe_external_realization_reach_by_infoset_exact. */
+int pe_external_realization_reach_by_infoset_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability,
+    void *chance_user, pe_external_infoset_reach_observer_fn observer,
+    void *observer_user, pe_external_reach_result_t *out);
 
 /*
  * Dispatch by config->mode. EXACT and SAMPLED forward to the matching

@@ -106,6 +106,23 @@ static double kuhn_probability(const void *state, uint64_t infoset,
     return 0.5; /* uniform behavioral strategy everywhere */
 }
 
+static double kuhn_weighted_chance(const void *state, uint32_t outcome,
+                                   void *user)
+{
+    (void)state;
+    (void)user;
+    return (double)(outcome + 1u) / 21.0;
+}
+
+static double kuhn_invalid_chance(const void *state, uint32_t outcome,
+                                  void *user)
+{
+    (void)state;
+    (void)outcome;
+    (void)user;
+    return 0.1;
+}
+
 static double kuhn_utility(const void *state, int player, void *user)
 {
     int deal = KUHN_NODE_DEAL(state);
@@ -695,6 +712,16 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
               result.decision_nodes > 0u,
           "exact reach reports valid rows and bounded traversal totals");
 
+    memset(&observed, 0, sizeof(observed));
+    CHECK(pe_external_realization_reach_weighted_exact(
+              &game, &cfg, kuhn_weighted_chance, NULL,
+              observe_realization_reach, &observed, &result) == PE_BR_OK,
+          "exact reach accepts an explicitly weighted chance distribution");
+    CHECK(fabs(observed.opening_reach_by_card[0] - 1.0 / 7.0) < 1e-12 &&
+              fabs(observed.opening_reach_by_card[1] - 1.0 / 3.0) < 1e-12 &&
+              fabs(observed.opening_reach_by_card[2] - 11.0 / 21.0) < 1e-12,
+          "weighted chance reach matches enumerated deal probabilities");
+
     {
         infoset_reach_observer_state_t infosets = {0};
         cfg.max_br_nodes = 1000u;
@@ -718,6 +745,24 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
                 CHECK(infosets.keys[i - 1u] < infosets.keys[i],
                       "aggregated rows have deterministic key order");
         }
+
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_weighted_exact(
+                  &game, &cfg, kuhn_weighted_chance, NULL,
+                  observe_infoset_reach, &infosets, &result) == PE_BR_OK &&
+                  fabs(infoset_reach_for_key(&infosets, 0u) - 1.0 / 7.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 16u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 32u) - 11.0 / 21.0) <
+                      1e-12,
+              "weighted reach aggregates by information set exactly");
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_weighted_exact(
+                  &game, &cfg, kuhn_invalid_chance, NULL,
+                  observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_TRAVERSAL && infosets.count == 0u,
+              "unnormalized chance weights fail closed before emitting rows");
 
         memset(&infosets, 0, sizeof(infosets));
         game.action_probability = kuhn_deterministic_probability;
