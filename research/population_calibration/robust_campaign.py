@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -164,13 +165,25 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         fail(f"cannot read campaign manifest: {exc}")
     campaign = validate_campaign(raw)
+    evaluator = evaluator.resolve()
+    expected_evaluator = ("pe-population-robust.exe" if os.name == "nt"
+                          else "pe-population-robust")
+    if evaluator.name != expected_evaluator or not evaluator.is_file():
+        fail(f"evaluator must name the built {expected_evaluator} executable")
     with tempfile.TemporaryDirectory(prefix="pe-population-robust-") as temp_dir:
         input_path = Path(temp_dir) / "normalized-input.tsv"
         input_path.write_text(normalized_input(campaign), encoding="utf-8", newline="\n")
         try:
-            completed = subprocess.run([str(evaluator.resolve()), str(input_path)],
-                                       capture_output=True, text=True, timeout=60,
-                                       check=False)
+            if os.name == "nt":
+                completed = subprocess.run(
+                    ["pe-population-robust.exe", str(input_path)],
+                    cwd=evaluator.parent, capture_output=True, text=True,
+                    timeout=60, check=False)
+            else:
+                completed = subprocess.run(
+                    ["./pe-population-robust", str(input_path)],
+                    cwd=evaluator.parent, capture_output=True, text=True,
+                    timeout=60, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
             fail(f"cannot run robust evaluator: {exc}")
     if completed.returncode != 0:

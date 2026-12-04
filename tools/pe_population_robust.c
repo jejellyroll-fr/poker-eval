@@ -40,6 +40,21 @@ static size_t bounded_length(const char *text, size_t capacity)
     return length;
 }
 
+static int copy_bounded_string(char *destination, size_t capacity,
+                               const char *source)
+{
+    size_t length;
+    if (!destination || !source || capacity == 0u)
+        return -1;
+    length = bounded_length(source, capacity);
+    if (length >= capacity)
+        return -1;
+    for (size_t index = 0u; index < length; ++index)
+        destination[index] = source[index];
+    destination[length] = '\0';
+    return 0;
+}
+
 static int valid_hash(const char *text)
 {
     if (!text || bounded_length(text, HASH_BYTES) != HASH_BYTES - 1u ||
@@ -109,8 +124,10 @@ static int read_key(FILE *file, char *line, size_t capacity,
 
 static int valid_action_id(const char *text)
 {
-    size_t length = bounded_length(text, ACTION_ID_BYTES);
-    if (!text || length == 0u || length >= ACTION_ID_BYTES) return 0;
+    size_t length;
+    if (!text) return 0;
+    length = bounded_length(text, ACTION_ID_BYTES);
+    if (length == 0u || length >= ACTION_ID_BYTES) return 0;
     for (size_t i = 0u; i < length; ++i)
     {
         const unsigned char c = (unsigned char)text[i];
@@ -135,7 +152,9 @@ static int parse_action_ids(char *text, input_t *input)
             return -1;
         for (size_t i = 0u; i < count; ++i)
             if (strcmp(input->action_ids[i], cursor) == 0) return -1;
-        memcpy(input->action_ids[count], cursor, strlen(cursor) + 1u);
+        if (copy_bounded_string(input->action_ids[count],
+                                sizeof(input->action_ids[count]), cursor) != 0)
+            return -1;
         ++count;
         if (!separator) break;
         cursor = separator + 1;
@@ -176,8 +195,11 @@ static int parse_scenario(char *line, input_t *input, size_t index)
     for (size_t i = 0u; i < index; ++i)
         if (strcmp(input->scenario_rows[i].scenario_hash, fields[1]) == 0)
             return -1;
-    memcpy(row->scenario_hash, fields[1], strlen(fields[1]) + 1u);
-    memcpy(row->model_hash, fields[2], strlen(fields[2]) + 1u);
+    if (copy_bounded_string(row->scenario_hash, sizeof(row->scenario_hash),
+                            fields[1]) != 0 ||
+        copy_bounded_string(row->model_hash, sizeof(row->model_hash),
+                            fields[2]) != 0)
+        return -1;
     if (parse_values(fields[4], input->action_count, row->action_ev, 0) != 0)
         return -1;
     if (strcmp(fields[5], "none") == 0)
@@ -207,11 +229,15 @@ static int read_input(FILE *file, char *line, input_t *input)
         read_key(file, line, INPUT_LINE_BYTES, "context_sha256", &value) != 0 ||
         !valid_hash(value))
         return -1;
-    memcpy(input->context_hash, value, strlen(value) + 1u);
+    if (copy_bounded_string(input->context_hash, sizeof(input->context_hash),
+                            value) != 0)
+        return -1;
     if (read_key(file, line, INPUT_LINE_BYTES, "legal_actions_sha256", &value) != 0 ||
         !valid_hash(value))
         return -1;
-    memcpy(input->legal_actions_hash, value, strlen(value) + 1u);
+    if (copy_bounded_string(input->legal_actions_hash,
+                            sizeof(input->legal_actions_hash), value) != 0)
+        return -1;
     if (read_key(file, line, INPUT_LINE_BYTES, "uncertainty_multiplier", &value) != 0 ||
         parse_double(value, &input->uncertainty_multiplier) != 0 ||
         input->uncertainty_multiplier < 0.0 || input->uncertainty_multiplier > 100.0)
