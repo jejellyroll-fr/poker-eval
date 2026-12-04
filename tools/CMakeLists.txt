@@ -21,7 +21,8 @@ add_executable(poker-eval-trainer gto_trainer.c pe_trainer_ev_evidence.c pe_sha2
 target_include_directories(poker-eval-trainer PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(poker-eval-trainer PRIVATE poker_eval_modular m)
 
-add_executable(pe-solution-report pe_solution_report.c pe_sha256.c)
+add_executable(pe-solution-report
+    pe_solution_report.c pe_trainer_ev_evidence.c pe_sha256.c)
 target_include_directories(pe-solution-report PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-solution-report PRIVATE poker_eval_modular m)
 
