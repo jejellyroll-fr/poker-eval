@@ -319,12 +319,14 @@ fields, so its report requires a sidecar. With `--context-artifacts`, the tool
 can verify component digests against exact supplied canonical source files;
 without that manifest those references remain unverified. These byte checks
 do not establish that the producer's game semantics are correct. Native
-`.pe_sol` strategy rows can now be exported as abstraction rows, but still lack
-concrete hand identities, verified reach, and conditional action EV. Monker
-reports remain representative class rows
-with unverified unit weights and no conditional action EV. A producer that can
-supply these values can use the bounded stream API, but the repository does not
-yet adapt either native format into verified concrete-combo rows.
+`.pe_sol` rows default to abstraction keys. A host-supplied
+`pe-external-game/v2` manifest can bind concrete masks and exact realization
+reach to those rows when each native key maps to one mask; conflicting masks
+fail closed. The `.pe_sol` file alone does not carry those identities.
+Conditional action EV still comes from a separate matching evidence sidecar.
+Monker reports remain representative class rows with unverified unit weights
+and no conditional action EV; they are not yet adapted to the bounded
+analysis-row stream.
 
 The optional `--ev-evidence` input adds context-matched per-infoset
 conditional EVs to native reports when a producer has already created the
@@ -432,11 +434,13 @@ cannot be passed as conditional action EVs. The consumer callback receives a
 borrowed batch synchronously and must finish using its arrays before returning.
 
 This contract lets a producer that already has trustworthy rows stream them
-through the same validation and coverage accounting. It does not create
-concrete-hand reach or conditional action EV from current `.pe_sol` or Monker
-files: those adapters still lack verified row identities and denominators.
-Their provenance and EV coverage remain explicitly unavailable until a source
-adapter can provide the underlying data.
+through the same validation and coverage accounting. A host-supplied v2 game
+manifest can provide concrete identity and exact reach for native `.pe_sol`
+rows under the one-mask-per-key rule; those values are not inferred from the
+`.pe_sol` bytes. The current Monker report still lacks concrete row identities
+and verified denominators. Neither source adapter currently binds conditional
+action EV and uncertainty to the analysis context, so those remain unavailable
+unless a matching evidence producer supplies them.
 
 Consumers that need a compact report can call
 `pe_strategy_analysis_summarize_v1`. It accumulates action probability mass by
