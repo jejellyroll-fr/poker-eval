@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int valid_hash(const char *hash)
@@ -131,11 +132,9 @@ int pe_plo4_strategy_analysis_on_rows_v1(
     pe_plo4_strategy_analysis_adapter_v1_t *adapter =
         (pe_plo4_strategy_analysis_adapter_v1_t *)user;
     pe_strategy_action_vocabulary_t actions;
-    pe_strategy_analysis_row_v1_t output[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS];
-    double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
-                       [PE_PLO4_CERT_ACTION_COUNT];
-    double action_ev[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
-                    [PE_PLO4_CERT_ACTION_COUNT];
+    pe_strategy_analysis_row_v1_t *output = NULL;
+    double (*probabilities)[PE_PLO4_CERT_ACTION_COUNT] = NULL;
+    double (*action_ev)[PE_PLO4_CERT_ACTION_COUNT] = NULL;
     const char *descriptors[PE_PLO4_CERT_ACTION_COUNT];
     char descriptor_storage[PE_PLO4_CERT_ACTION_COUNT]
                            [PE_STRATEGY_ACTION_DESCRIPTOR_BYTES];
@@ -196,6 +195,20 @@ int pe_plo4_strategy_analysis_on_rows_v1(
     for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
         source_to_canonical[action] = actions.source_to_canonical[action];
 
+    output = (pe_strategy_analysis_row_v1_t *)calloc(
+        source->combo_count, sizeof(*output));
+    probabilities = (double (*)[PE_PLO4_CERT_ACTION_COUNT])calloc(
+        source->combo_count, sizeof(*probabilities));
+    if (adapter->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION)
+        action_ev = (double (*)[PE_PLO4_CERT_ACTION_COUNT])calloc(
+            source->combo_count, sizeof(*action_ev));
+    if (!output || !probabilities ||
+        (adapter->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION && !action_ev))
+    {
+        status = -1;
+        goto cleanup;
+    }
+
     key = source->infoset_key;
     for (row_index = 0u; row_index < source->combo_count; ++row_index)
     {
@@ -208,7 +221,10 @@ int pe_plo4_strategy_analysis_on_rows_v1(
             (source->combo_masks[row_index] >> 52u) != 0u ||
             !isfinite(source->reach_weights[row_index]) ||
             source->reach_weights[row_index] < 0.0)
-            return -1;
+        {
+            status = -1;
+            goto cleanup;
+        }
         output[row_index].ordinal =
             adapter->next_ordinal[key] + row_index;
         output[row_index].hand_id = source->combo_masks[row_index];
@@ -221,7 +237,10 @@ int pe_plo4_strategy_analysis_on_rows_v1(
             const double probability = source->action_probabilities[
                 action * source->combo_count + row_index];
             if (!isfinite(probability) || probability < 0.0 || probability > 1.0)
-                return -1;
+            {
+                status = -1;
+                goto cleanup;
+            }
             probabilities[row_index][source_to_canonical[action]] = probability;
             probability_sum += probability;
             if (adapter->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION)
@@ -233,13 +252,19 @@ int pe_plo4_strategy_analysis_on_rows_v1(
                 {
                     const double ev = source->conditional_action_ev[slot];
                     if (!isfinite(ev))
-                        return -1;
+                    {
+                        status = -1;
+                        goto cleanup;
+                    }
                     action_ev[row_index][source_to_canonical[action]] = ev;
                 }
             }
         }
         if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-6)
-            return -1;
+        {
+            status = -1;
+            goto cleanup;
+        }
         if (row_has_all_ev)
             output[row_index].conditional_action_ev = action_ev[row_index];
     }
@@ -254,7 +279,13 @@ int pe_plo4_strategy_analysis_on_rows_v1(
             ? adapter->uncertainty_provenance_hash : NULL,
         output, source->combo_count);
     if (status != 0)
-        return -1;
-    adapter->next_ordinal[key] += source->combo_count;
-    return 0;
+        status = -1;
+    else
+        adapter->next_ordinal[key] += source->combo_count;
+
+cleanup:
+    free(action_ev);
+    free(probabilities);
+    free(output);
+    return status;
 }
