@@ -119,6 +119,7 @@ static void test_analysis_stream(void)
     pe_strategy_analysis_source_v1_t source;
     pe_strategy_analysis_coverage_v1_t coverage;
     pe_strategy_analysis_summary_v1_t summary;
+    pe_strategy_analysis_accumulator_v1_t accumulator;
     stream_fixture_t fixture;
     const char *names[] = {"fold", "call"};
 
@@ -179,6 +180,34 @@ static void test_analysis_stream(void)
            summary.regret_reach_weighted_sum < 0.750001);
     assert(summary.complete_ev_reach_weight > 0.999999 &&
            summary.complete_ev_reach_weight < 1.000001);
+
+    /* Push batches use the same fixed-size reducer without retaining rows. */
+    set_stream_fixture(&fixture);
+    assert(pe_strategy_analysis_summary_init_v1(
+               &accumulator, actions.count, 3u) == PE_STRATEGY_ANALYSIS_OK);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_ERR_READ);
+    assert(pe_strategy_analysis_summary_consume_batch_v1(
+               &accumulator, &context, &actions,
+               PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+               PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+               PE_STRATEGY_EV_CONDITIONAL_ACTION, fixture.rows, 2u) == 0);
+    assert(accumulator.summary.coverage.rows_read == 2u);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_ERR_READ);
+    assert(pe_strategy_analysis_summary_consume_batch_v1(
+               &accumulator, &context, &actions,
+               PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+               PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+               PE_STRATEGY_EV_CONDITIONAL_ACTION, &fixture.rows[2], 1u) == 0);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(summary.coverage.rows_expected == 3u &&
+           summary.coverage.rows_read == 3u);
+    assert(summary.action_probability_reach_mass[0] > 0.274999 &&
+           summary.action_probability_reach_mass[0] < 0.275001);
+    assert(summary.regret_reach_weighted_sum > 0.749999 &&
+           summary.regret_reach_weighted_sum < 0.750001);
 
     /* Positive-reach rows without EV remain in frequency, not EV coverage. */
     set_stream_fixture(&fixture);
