@@ -1279,6 +1279,8 @@ int pe_external_realization_reach_exact(
         !game->apply_action || config->max_depth == 0u)
         return PE_BR_ERR_INVALID;
     memset(out, 0, sizeof(*out));
+    if (!game->action_probability)
+        return PE_BR_ERR_POLICY_NOT_PROVIDED;
     memset(&ctx, 0, sizeof(ctx));
     memset(&tree, 0, sizeof(tree));
     ctx.game = game;

@@ -22,6 +22,7 @@ extern "C" {
 #define PE_BR_ERR_TRAVERSAL          (-4) /* depth exceeded or bad policy */
 #define PE_BR_ERR_INFOSET_DEPTH      (-5) /* one infoset spans tree depths */
 #define PE_BR_ERR_OBSERVER           (-6) /* exact reach observer aborted */
+#define PE_BR_ERR_POLICY_NOT_PROVIDED (-7) /* exact realization reach needs a frozen policy */
 #define PE_BR_OK                     0
 #define PE_EXTERNAL_ACTION_EV_MAX_SAMPLES (1u << 20)
 #define PE_EXTERNAL_ACTION_EV_MAX_DEPTH 1024u
@@ -195,13 +196,15 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
 
 /* Enumerate exact joint realization reach for every concrete decision history
    in an enumerable game. All players follow the frozen game->action_probability
-   policy (uniform when absent); chance outcomes are uniform elementary
-   outcomes as required by pe_external_game_t. No payoff callback is needed.
+   policy; unlike best-response evaluation, this API refuses a missing policy
+   rather than substituting a uniform distribution. Chance outcomes are uniform
+   elementary outcomes as required by pe_external_game_t. No payoff callback is needed.
    This is an exact root-to-node probability, not CFR average mass, a
    counterfactual reach, or a sampled estimate. The tree is bounded by the
    same depth, node and time limits in config; unsupported chance or a budget
-   refusal returns an explicit error. The policy must remain unchanged during
-   the call. A nonzero observer return stops enumeration with
+   refusal returns an explicit error. A missing behavioral policy returns
+   PE_BR_ERR_POLICY_NOT_PROVIDED. The policy must remain unchanged during the
+   call. A nonzero observer return stops enumeration with
    PE_BR_ERR_OBSERVER. */
 int pe_external_realization_reach_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
