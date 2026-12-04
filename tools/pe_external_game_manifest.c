@@ -244,7 +244,7 @@ static int parse_header(char *line, const char *name, char **out_value)
 static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
                       size_t expected_id, size_t node_count)
 {
-    char *fields[10];
+    char *fields[10] = {0};
     size_t field_count = 0u;
     uint64_t id;
     if (split_tabs(line, fields, 10u, &field_count) != 0 || field_count < 3u ||
@@ -394,7 +394,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
                                    pe_external_game_manifest_t *out)
 {
     FILE *file = NULL;
-    char line[PE_EXTERNAL_MANIFEST_LINE_BYTES];
+    char *line;
     size_t bytes = 0u, parsed_nodes = 0u;
     uint64_t root = 0u, players = 0u, node_count = 0u;
     int have_players = 0, have_root = 0, have_nodes = 0;
@@ -403,15 +403,22 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
     memset(&manifest, 0, sizeof(manifest));
     if (!path || !out || max_bytes == 0u || max_nodes == 0u)
         return -1;
+    line = (char *)malloc(PE_EXTERNAL_MANIFEST_LINE_BYTES);
+    if (!line)
+        return -1;
     file = fopen(path, "rb");
     if (!file)
+    {
+        free(line);
         return -1;
-    if (!fgets(line, sizeof(line), file) || strcmp(line, "pe-external-game/v1\n") != 0)
+    }
+    if (!fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file) ||
+        strcmp(line, "pe-external-game/v1\n") != 0)
         goto fail;
     bytes = strlen(line);
     if (bytes > max_bytes)
         goto fail;
-    while (fgets(line, sizeof(line), file))
+    while (fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file))
     {
         size_t length = strlen(line);
         bytes += length;
@@ -493,6 +500,8 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
         goto fail;
     fclose(file);
     file = NULL;
+    free(line);
+    line = NULL;
     {
         uint32_t *parents = (uint32_t *)calloc(manifest.node_count,
                                                sizeof(*parents));
@@ -543,6 +552,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
     return 0;
 fail:
     if (file) fclose(file);
+    free(line);
     pe_external_game_manifest_close(&manifest);
     return -1;
 }

@@ -1199,6 +1199,39 @@ static int validate_exact_reach_context(const void *state, uint64_t key,
     return 0;
 }
 
+static int initialize_exact_reach_slots(pe_sol_mmap_t *view,
+                                        exact_reach_join_t *join,
+                                        size_t max_nodes)
+{
+    size_t infosets = pe_sol_mmap_infoset_count(view);
+    if (infosets == 0u || infosets > max_nodes)
+        return -1;
+    join->slots = (exact_reach_slot_t *)calloc(infosets,
+                                               sizeof(*join->slots));
+    if (!join->slots)
+        return -1;
+    join->count = infosets;
+    for (size_t i = 0u; i < infosets; ++i)
+    {
+        double probabilities[PE_REPORT_MAX_ACTIONS];
+        int action_count = 0;
+        int strategy_present = 0;
+        if (pe_sol_mmap_get_strategy_with_presence(
+                view, i, &join->slots[i].key, PE_REPORT_MAX_ACTIONS,
+                probabilities, &action_count, &strategy_present) != 0 ||
+            action_count <= 0 || action_count > PE_EXTERNAL_MAX_ACTIONS)
+            return -1;
+        join->slots[i].action_count = (uint16_t)action_count;
+        (void)strategy_present;
+    }
+    qsort(join->slots, join->count, sizeof(*join->slots),
+          compare_exact_reach_slots);
+    for (size_t i = 1u; i < join->count; ++i)
+        if (join->slots[i - 1u].key == join->slots[i].key)
+            return -1;
+    return 0;
+}
+
 static int apply_exact_reach_manifest(
     const char *path, size_t max_bytes, size_t max_nodes,
     size_t max_index_bytes, uint64_t max_time_ms,
@@ -1212,7 +1245,7 @@ static int apply_exact_reach_manifest(
     exact_reach_validator_t validator;
     exact_reach_join_t join = {0};
     pe_external_br_config_t config;
-    size_t infosets;
+    int reach_status = -1;
     int status = -1;
 
     if (!path || !source_sha256 || !view || !metadata || !contexts ||
@@ -1231,31 +1264,8 @@ static int apply_exact_reach_manifest(
         fprintf(stderr, "Reach manifest source identity does not match the solution\n");
         goto done;
     }
-    infosets = pe_sol_mmap_infoset_count(view);
-    if (infosets == 0u || infosets > max_nodes)
+    if (initialize_exact_reach_slots(view, &join, max_nodes) != 0)
         goto done;
-    join.slots = (exact_reach_slot_t *)calloc(infosets, sizeof(*join.slots));
-    if (!join.slots)
-        goto done;
-    join.count = infosets;
-    for (size_t i = 0u; i < infosets; ++i)
-    {
-        double probabilities[PE_REPORT_MAX_ACTIONS];
-        int action_count = 0;
-        int strategy_present = 0;
-        if (pe_sol_mmap_get_strategy_with_presence(
-                view, i, &join.slots[i].key, PE_REPORT_MAX_ACTIONS,
-                probabilities, &action_count, &strategy_present) != 0 ||
-            action_count <= 0 || action_count > PE_EXTERNAL_MAX_ACTIONS)
-            goto done;
-        join.slots[i].action_count = (uint16_t)action_count;
-        (void)strategy_present;
-    }
-    qsort(join.slots, join.count, sizeof(*join.slots),
-          compare_exact_reach_slots);
-    for (size_t i = 1u; i < join.count; ++i)
-        if (join.slots[i - 1u].key == join.slots[i].key)
-            goto done;
 
     validator.manifest = &manifest;
     validator.metadata = metadata;
@@ -1274,7 +1284,7 @@ static int apply_exact_reach_manifest(
     config.mode = PE_BR_EXACT;
     config.max_br_nodes = max_nodes;
     config.max_br_time_ms = max_time_ms;
-    int reach_status = pe_external_realization_reach_by_infoset_weighted_exact(
+    reach_status = pe_external_realization_reach_by_infoset_weighted_exact(
             &policy_game.game, &config,
             pe_external_game_manifest_chance_probability, &manifest,
             observe_exact_reach, &join, out_result);
