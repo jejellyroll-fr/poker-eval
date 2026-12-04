@@ -93,9 +93,15 @@ class ComboPairTests(unittest.TestCase):
         rows = [
             row("AsAhKdQd", 0, "call", 0.2),
             row("AsAhKdQd", 3, "raise 4", 0.5),
-            row("AsAhKdQd", 5, "fold", 0.5),
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 0.5, "call": 0.4, "raise 8": 0.1}},
+            {"hand": "AsAhKdQd", "node_index": 8,
+             "action_probability": {"check": 0.3, "raise 3.5": 0.7}},
             row("2s2h3d4d", 0, "call", 0.6),
-            row("2s2h3d4d", 5, "fold", 0.25),
+            {"hand": "2s2h3d4d", "node_index": 5,
+             "action_probability": {"fold": 0.25, "call": 0.5, "raise 8": 0.25}},
+            {"hand": "2s2h3d4d", "node_index": 8,
+             "action_probability": {"check": 0.5, "raise 3.5": 0.5}},
             row("KsKhJcTc", 3, "raise 4", 0.5),
             row("AsAcJdTd", 3, "raise 4", 0.4),
         ]
@@ -110,7 +116,71 @@ class ComboPairTests(unittest.TestCase):
         self.assertAlmostEqual(result["p_co_limp"], 13.0 / 23.0)
         self.assertAlmostEqual(result["p_btn_iso_given_limp"], 5.6 / 13.0)
         self.assertAlmostEqual(result["p_co_fold_given_limp_iso"], 1.45 / 5.6)
+        self.assertAlmostEqual(result["p_co_call_given_limp_iso"], 2.78 / 5.6)
+        self.assertAlmostEqual(
+            result["p_co_flop_lead_given_limp_iso_call"], 1.406 / 2.78
+        )
         self.assertAlmostEqual(result["p_joint_limp_iso_fold_root"], 1.45 / 23.0)
+        self.assertAlmostEqual(
+            result["p_joint_limp_iso_call_flop_lead_root"], 1.406 / 23.0
+        )
+
+    def test_no_lead_tree_reports_zero_with_call_path_denominator(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 1.0}},
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 0.0, "call": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 8,
+             "action_probability": {"check": 1.0}},
+        ]
+        result = weighted_range_frequencies(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),)
+        )
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["p_co_call_given_limp_iso"], 1.0)
+        self.assertEqual(result["p_co_flop_lead_given_limp_iso_call"], 0.0)
+        self.assertEqual(result["p_joint_limp_iso_call_flop_lead_root"], 0.0)
+
+    def test_missing_flop_lead_row_is_not_reported_as_zero(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 1.0}},
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 0.0, "call": 1.0}},
+        ]
+        result = weighted_range_frequencies(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),)
+        )
+        self.assertEqual(result["status"], "missing_positive_reach_decisions")
+        self.assertEqual(
+            result["missing_positive_reach_decisions"],
+            ["co_flop_lead_given_limp_iso_call"],
+        )
+        self.assertIsNone(result["p_co_flop_lead_given_limp_iso_call"])
+
+    def test_unknown_flop_action_is_not_misclassified_as_no_lead(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 1.0}},
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 0.0, "call": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 8,
+             "action_probability": {"check": 0.5, "unknown": 0.5}},
+        ]
+        result = weighted_range_frequencies(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),)
+        )
+        self.assertEqual(result["status"], "unsupported_action_semantics")
+        self.assertEqual(result["unsupported_action_semantics"],
+                         ["co_flop_action_semantics"])
+        self.assertIsNone(result["p_co_flop_lead_given_limp_iso_call"])
 
     def test_weighted_aggregate_marks_missing_reachable_decisions_unsupported(self):
         rows = [
@@ -138,6 +208,8 @@ class ComboPairTests(unittest.TestCase):
         self.assertEqual(result["p_co_limp"], 0.0)
         self.assertIsNone(result["p_btn_iso_given_limp"])
         self.assertIsNone(result["p_co_fold_given_limp_iso"])
+        self.assertIsNone(result["p_co_call_given_limp_iso"])
+        self.assertIsNone(result["p_co_flop_lead_given_limp_iso_call"])
 
     def test_weighted_aggregate_rejects_overflowing_combo_weight_products(self):
         with self.assertRaisesRegex(ValueError, "weight mass overflowed"):
