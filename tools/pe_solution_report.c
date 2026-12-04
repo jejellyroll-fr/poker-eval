@@ -86,12 +86,21 @@ typedef struct {
     const pe_monker_strategy_t *strategy;
     const pe_monker_classes_t *classes;
     const pe_strategy_action_vocabulary_t *actions;
+    const pe_strategy_context_v1_t *context;
+    const pe_trainer_ev_evidence_t *ev_evidence;
     uint32_t node_index;
     uint32_t class_count;
     uint64_t emitted;
+    size_t ev_rows_matched;
     int action_map[PE_REPORT_MAX_ACTIONS];
+    char source_action_names[PE_REPORT_MAX_ACTIONS]
+                            [PE_REPORT_ACTION_NAME_BYTES];
     double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
                         [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    double conditional_action_evs[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                                 [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    double action_ev_standard_errors[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                                    [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
 } monker_analysis_adapter_t;
 
 typedef struct {
@@ -210,7 +219,8 @@ static void usage(const char *program)
             "Reach budgets: --reach-max-bytes N --reach-max-nodes N --reach-max-index-bytes N --reach-max-time-ms N\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
-            "Optional conditional action EV evidence: --ev-evidence FILE (pe-trainer-ev-evidence/v1)\n"
+            "Optional conditional action EV evidence: --ev-evidence FILE (native v1 or typed-source v2)\n"
+            "For Monker analysis JSONL, v2 evidence must bind source_kind=monker_mkr.\n"
             "Optional --ev-source FILE verifies the evidence provenance SHA-256 against source bytes.\n"
             "Optional source files for every context hash: --context-artifacts TSV\n"
             "Trainer labels require a native solution, metadata, complete contexts, and verified context artifacts.\n"
@@ -1674,7 +1684,9 @@ static int write_analysis_batch(
                 row->reach_weight,
                 row->conditional_action_ev ? "true" : "false",
                 row->conditional_action_ev
-                    ? "bound_to_solution_context_and_actions"
+                    ? writer->ev_evidence->schema_version >= 2u
+                        ? "bound_to_source_context_and_actions"
+                        : "bound_to_solution_context_and_actions"
                     : "not_provided_for_row");
         if (row->conditional_action_ev)
         {
@@ -2006,6 +2018,34 @@ static int monker_analysis_read_batch(void *user_data, uint64_t offset,
             adapter->probabilities[count][adapter->action_map[action]] =
                 source_probabilities[action];
         rows[count].action_probabilities = adapter->probabilities[count];
+        if (adapter->ev_evidence)
+        {
+            const pe_trainer_ev_evidence_row_t *ev_row =
+                pe_trainer_ev_evidence_find(adapter->ev_evidence,
+                                            (uint64_t)class_index);
+            if (ev_row)
+            {
+                if (!ev_evidence_matches_context(
+                        ev_row, adapter->context,
+                        adapter->source_action_names, node->action_count))
+                    return -1;
+                for (int action = 0; action < node->action_count; ++action)
+                {
+                    int canonical = adapter->action_map[action];
+                    adapter->conditional_action_evs[count][canonical] =
+                        ev_row->action_ev[action];
+                    if (ev_row->has_standard_errors)
+                        adapter->action_ev_standard_errors[count][canonical] =
+                            ev_row->action_ev_standard_error[action];
+                }
+                rows[count].conditional_action_ev =
+                    adapter->conditional_action_evs[count];
+                if (ev_row->has_standard_errors)
+                    rows[count].action_ev_standard_error =
+                        adapter->action_ev_standard_errors[count];
+                ++adapter->ev_rows_matched;
+            }
+        }
         ++count;
     }
     *out_count = count;
@@ -2020,6 +2060,7 @@ static int export_monker_analysis_rows(
     const char *tree_path, const char *mkr_path, const char *entry_name,
     const metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count,
+    const pe_trainer_ev_evidence_t *ev_evidence,
     pe_strategy_analysis_summary_v1_t *out_summary,
     pe_strategy_action_vocabulary_t *out_actions,
     const pe_strategy_context_v1_t **out_context)
@@ -2124,6 +2165,8 @@ static int export_monker_analysis_rows(
     adapter->strategy = strategy;
     adapter->classes = classes;
     adapter->class_count = class_count;
+    adapter->context = context;
+    adapter->ev_evidence = ev_evidence;
 
     /* Select exactly one source node whose action kinds can be reconciled
      * with the frozen sidecar vocabulary. Normal Monker bet sizes remain
@@ -2134,11 +2177,14 @@ static int export_monker_analysis_rows(
                            [PE_REPORT_ACTION_NAME_BYTES];
         char expected_spec[PE_REPORT_ACTION_SPEC_BYTES];
         int ignored_map[PE_REPORT_MAX_ACTIONS];
+        memset(expected_names, 0, sizeof(expected_names));
         if (!first || canonicalize_action_spec(
                 first->action_spec, first->action_spec_size,
                 (int)context->legal_action_count, expected_names,
                 ignored_map, expected_spec) != 0)
             goto cleanup;
+        memcpy(adapter->source_action_names, expected_names,
+               sizeof(adapter->source_action_names));
         for (int node_index = 0; node_index < tree->node_count; ++node_index)
         {
             mpf_tree_node_t *node = &tree->nodes[node_index];
@@ -2205,16 +2251,28 @@ static int export_monker_analysis_rows(
     source.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
     snprintf(source.weight_provenance_hash,
              sizeof(source.weight_provenance_hash), "%s", mkr_sha256);
-    source.ev_kind = PE_STRATEGY_EV_UNKNOWN;
+    source.ev_kind = ev_evidence ? PE_STRATEGY_EV_CONDITIONAL_ACTION
+                                 : PE_STRATEGY_EV_UNKNOWN;
+    if (ev_evidence)
+    {
+        snprintf(source.ev_provenance_hash,
+                 sizeof(source.ev_provenance_hash), "%s",
+                 ev_evidence->ev_provenance_hash);
+        snprintf(source.uncertainty_provenance_hash,
+                 sizeof(source.uncertainty_provenance_hash), "%s",
+                 ev_evidence->ev_provenance_hash);
+    }
     source.row_count = class_count;
     source.batch_rows = PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS;
     source.read_batch = monker_analysis_read_batch;
     source.user_data = adapter;
     if (pe_strategy_analysis_summarize_v1(&source, out_summary) !=
-        PE_STRATEGY_ANALYSIS_OK)
+            PE_STRATEGY_ANALYSIS_OK ||
+        (ev_evidence && adapter->ev_rows_matched != ev_evidence->row_count))
         goto cleanup;
 
     adapter->emitted = 0u;
+    adapter->ev_rows_matched = 0u;
     out = fopen(path, "w");
     if (!out)
         goto cleanup;
@@ -2225,14 +2283,15 @@ static int export_monker_analysis_rows(
     writer.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
     writer.context_artifact_manifest_sha256 =
         context_artifact_manifest_sha256;
-    writer.ev_evidence = NULL;
+    writer.ev_evidence = ev_evidence;
     writer.exact_reach_verified = 0;
     writer.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
     writer.hand_card_count = 0u;
     writer.source_row_encoding = "byte_quantized";
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) != PE_STRATEGY_ANALYSIS_OK ||
-        coverage.rows_read != class_count || ferror(out))
+        coverage.rows_read != class_count || ferror(out) ||
+        (ev_evidence && adapter->ev_rows_matched != ev_evidence->row_count))
         goto cleanup;
     if (fclose(out) != 0)
     {
@@ -3125,7 +3184,9 @@ int main(int argc, char **argv)
         (context_artifacts_path &&
          (!contexts_path || !metadata_path ||
           (!solution && !analysis_jsonl_path))) ||
-        (ev_evidence_path && (!contexts_path || !solution || !metadata_path)) ||
+        (ev_evidence_path &&
+         (!contexts_path || !metadata_path ||
+          (!solution && (!monker_tree || !analysis_jsonl_path)))) ||
         (ev_source_path && !ev_evidence_path) ||
         ((analysis_context_hash || analysis_jsonl_path) &&
          (!analysis_context_hash || !analysis_jsonl_path || !contexts_path ||
@@ -3204,11 +3265,18 @@ int main(int argc, char **argv)
     if (context_artifacts_path)
         contexts_verified = context_count;
     if (ev_evidence_path &&
-        (pe_trainer_ev_evidence_load(ev_evidence_path, solution, ev_source_path,
+        (pe_trainer_ev_evidence_load(
+             ev_evidence_path, solution ? solution : monker_mkr, ev_source_path,
                                      &ev_evidence) != 0 ||
+         (solution && strcmp(ev_evidence.source_kind,
+                             "native_solution") != 0) ||
+         (!solution &&
+          (ev_evidence.schema_version != 2u ||
+           strcmp(ev_evidence.source_kind, "monker_mkr") != 0)) ||
          pe_sha256_file(ev_evidence_path, computed_ev_evidence_sha256) != 0))
     {
-        fprintf(stderr, "Invalid EV evidence or solution SHA-256 mismatch\n");
+        fprintf(stderr,
+                "Invalid EV evidence or source/provenance SHA-256 mismatch\n");
         free(contexts);
         free_metadata(metadata, metadata_count);
         return 1;
@@ -3294,6 +3362,7 @@ int main(int argc, char **argv)
                         ? computed_context_artifact_manifest_sha256 : NULL,
                     monker_tree, monker_mkr, monker_entry,
                     metadata, metadata_count, contexts, context_count,
+                    ev_evidence_path ? &ev_evidence : NULL,
                     &analysis_summary, &analysis_actions,
                     &analysis_context) != 0)))
     {
@@ -3619,7 +3688,8 @@ int main(int argc, char **argv)
             group->local_policy_regret_sum = regret_sum;
         }
     }
-    if (ev_evidence_path && ev_evidence_matched != ev_evidence.row_count)
+    if (solution && ev_evidence_path &&
+        ev_evidence_matched != ev_evidence.row_count)
     {
         fprintf(stderr, "EV evidence contains infoset keys absent from the solution\n");
         pe_sol_close_mmap(view);

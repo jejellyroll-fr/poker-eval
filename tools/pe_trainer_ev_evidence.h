@@ -21,9 +21,13 @@ typedef struct pe_trainer_ev_evidence_row_t {
 } pe_trainer_ev_evidence_row_t;
 
 typedef struct pe_trainer_ev_evidence_t {
+    /* v1 compatibility field; populated only for native solution evidence. */
     char solution_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char source_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char source_kind[24];
     char ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char units[PE_TRAINER_EV_UNITS_BYTES];
+    uint32_t schema_version;
     int ev_source_digest_verified;
     double ev_tolerance;
     double uncertainty_multiplier;
@@ -31,8 +35,8 @@ typedef struct pe_trainer_ev_evidence_t {
     pe_trainer_ev_evidence_row_t *rows;
 } pe_trainer_ev_evidence_t;
 
-/* Load strict v1 TSV evidence bound to the solution and optionally an EV source. */
-int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+/* Load strict v1 native-solution or v2 typed-source TSV evidence. */
+int pe_trainer_ev_evidence_load(const char *path, const char *source_path,
                                const char *ev_source_path,
                                pe_trainer_ev_evidence_t *out);
 void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence);

@@ -120,7 +120,7 @@ static int parse_vector(char *text, double *values, size_t count)
     return 0;
 }
 
-static int parse_record(char *line, const char *solution_hash,
+static int parse_record(char *line, const char *source_hash,
                         pe_trainer_ev_evidence_row_t *out)
 {
     char *fields[8];
@@ -139,7 +139,7 @@ static int parse_record(char *line, const char *solution_hash,
         strcmp(fields[0], "row") != 0 ||
         parse_key(fields[1], &out->infoset_key) != 0 ||
         !valid_hash(fields[2]) || !valid_hash(fields[3]) ||
-        !valid_hash(fields[4]) || !hash_matches(fields[3], solution_hash))
+        !valid_hash(fields[4]) || !hash_matches(fields[3], source_hash))
         return -1;
     (void)snprintf(out->decision_context_hash,
                    sizeof(out->decision_context_hash), "%s", fields[2]);
@@ -219,7 +219,7 @@ void pe_trainer_ev_evidence_destroy(pe_trainer_ev_evidence_t *evidence)
     memset(evidence, 0, sizeof(*evidence));
 }
 
-int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
+int pe_trainer_ev_evidence_load(const char *path, const char *source_path,
                                const char *ev_source_path,
                                pe_trainer_ev_evidence_t *out)
 {
@@ -234,9 +234,9 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     size_t line_length = 0u;
     char *newline = NULL;
     int status = -1;
-    if (!path || !solution_path || !out) return -1;
+    if (!path || !source_path || !out) return -1;
     memset(out, 0, sizeof(*out));
-    if (pe_sha256_file(solution_path, expected_hash) != 0)
+    if (pe_sha256_file(source_path, expected_hash) != 0)
         return -1;
     if (ev_source_path &&
         pe_sha256_file(ev_source_path, expected_ev_source_hash) != 0)
@@ -251,12 +251,34 @@ int pe_trainer_ev_evidence_load(const char *path, const char *solution_path,
     if (!newline) goto done;
     *newline = '\0';
     if (newline > line && newline[-1] == '\r') newline[-1] = '\0';
-    if (strcmp(line, "pe-trainer-ev-evidence/v1") != 0 ||
-        read_pair(file, "solution_sha256", value, sizeof(value),
-                  line, line_capacity) != 0 ||
-        !hash_matches(value, expected_hash))
-        goto done;
-    if (copy_text(result.solution_hash, sizeof(result.solution_hash), value) != 0)
+    if (strcmp(line, "pe-trainer-ev-evidence/v1") == 0)
+    {
+        if (read_pair(file, "solution_sha256", value, sizeof(value),
+                      line, line_capacity) != 0 ||
+            !hash_matches(value, expected_hash) ||
+            copy_text(result.solution_hash, sizeof(result.solution_hash),
+                      value) != 0 ||
+            copy_text(result.source_hash, sizeof(result.source_hash), value) != 0 ||
+            copy_text(result.source_kind, sizeof(result.source_kind),
+                      "native_solution") != 0)
+            goto done;
+        result.schema_version = 1u;
+    }
+    else if (strcmp(line, "pe-strategy-ev-evidence/v2") == 0)
+    {
+        if (read_pair(file, "source_kind", value, sizeof(value),
+                      line, line_capacity) != 0 ||
+            (strcmp(value, "native_solution") != 0 &&
+             strcmp(value, "monker_mkr") != 0) ||
+            copy_text(result.source_kind, sizeof(result.source_kind), value) != 0 ||
+            read_pair(file, "source_sha256", value, sizeof(value),
+                      line, line_capacity) != 0 ||
+            !hash_matches(value, expected_hash) ||
+            copy_text(result.source_hash, sizeof(result.source_hash), value) != 0)
+            goto done;
+        result.schema_version = 2u;
+    }
+    else
         goto done;
     if (read_pair(file, "units", value, sizeof(value),
                   line, line_capacity) != 0 ||
