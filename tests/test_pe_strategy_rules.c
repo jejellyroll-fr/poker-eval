@@ -1,5 +1,6 @@
 #include <poker_eval/solver/pe_strategy_rules.h>
 #include <poker_eval/solver/pe_strategy_rules_vector_adapter.h>
+#include <poker_eval/solver/pe_plo4_cert_strategy_rules_adapter.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_traversal.h>
 
@@ -507,6 +508,137 @@ static void check_multicontext_profile_routing(void)
                NULL, &state) == PE_STRATEGY_RULE_ERR_CONTEXT);
 }
 
+static int all_action_one_strategy(void *user, uint16_t infoset,
+                                   uint16_t action, pe_value_vec_t *out)
+{
+    (void)user;
+    (void)infoset;
+    if (!out || action >= PE_PLO4_CERT_ACTION_COUNT)
+        return 1;
+    for (size_t combo = 0u; combo < out->n; ++combo)
+        out->v[combo] = action == 1u ? 1.0 : 0.0;
+    return 0;
+}
+
+static int empty_plo4_features(
+    uint16_t infoset, pe_combo_id_t combo, mask_t hand, mask_t board,
+    const pe_strategy_context_v1_t *context,
+    pe_hand_features_t *out_features, void *user_data)
+{
+    (void)infoset;
+    (void)combo;
+    (void)hand;
+    (void)board;
+    (void)user_data;
+    if (!context || !out_features)
+        return 1;
+    memset(out_features, 0, sizeof(*out_features));
+    return 0;
+}
+
+static void check_plo4_rule_adapter_uses_original_certifier(void)
+{
+    pe_plo4_cert_strategy_rules_adapter_v1_t adapter;
+    pe_plo4_cert_result_t source_result = {0};
+    pe_plo4_cert_result_t resolved_result = {0};
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_plo4_cert_spec_t source_spec = {0};
+    pe_omaha_range_t ranges[2] = {0};
+    pe_omaha_combo_t combos[2];
+    pe_strategy_rule_result_v1_t rules[PE_PLO4_CERT_INFOSET_COUNT] = {0};
+    pe_strategy_rule_candidate_v1_t candidates[PE_PLO4_CERT_INFOSET_COUNT] =
+        {{0}};
+
+    memset(combos, 0, sizeof(combos));
+    combos[0].cards = ((mask_t)0xfu << 5u);
+    combos[0].weight = 1.0;
+    combos[1].cards = ((mask_t)0xfu << 9u);
+    combos[1].weight = 1.0;
+    ranges[0].combos = &combos[0];
+    ranges[0].count = 1u;
+    ranges[1].combos = &combos[1];
+    ranges[1].count = 1u;
+    source_spec.board = (mask_t)0x1fu;
+    source_spec.ranges = ranges;
+    source_spec.pot = 10.0;
+    source_spec.invested[0] = 5.0;
+    source_spec.invested[1] = 5.0;
+    source_spec.stacks[0] = 5.0;
+    source_spec.stacks[1] = 5.0;
+    source_spec.bet_size = 5.0;
+    source_spec.big_blind = 2.0;
+    source_spec.strategy = all_action_one_strategy;
+    source_spec.first_to_act = 0u;
+
+    for (uint16_t infoset = 0u;
+         infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+    {
+        pe_strategy_context_v1_t *context = &rules[infoset].context;
+        make_context(context);
+        context->seat_count = 2u;
+        context->acting_seat = infoset == 0u || infoset == 3u ? 0u : 1u;
+        context->board_card_count = 5u;
+        context->board_mask = (uint64_t)source_spec.board;
+        context->legal_action_count = PE_PLO4_CERT_ACTION_COUNT;
+        set_hash(context->decision_context_hash, 100u + infoset);
+        set_hash(context->ordered_history_hash, 200u + infoset);
+        set_hash(context->seat_state_hash, 300u + infoset);
+        set_hash(context->pot_commitments_stacks_hash, 400u + infoset);
+        set_hash(context->legal_actions_hash, infoset & 1u ? 12u : 11u);
+
+        candidates[infoset].qualifies = 1u;
+        candidates[infoset].support_weight = 1.0;
+        candidates[infoset].mean_action_probability[1] = 1.0;
+        rules[infoset].version = PE_STRATEGY_RULES_VERSION_1;
+        rules[infoset].mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+        rules[infoset].action_count = PE_PLO4_CERT_ACTION_COUNT;
+        rules[infoset].complete = 1u;
+        rules[infoset].candidate_count = 1u;
+        rules[infoset].candidate_capacity = 1u;
+        rules[infoset].candidates = &candidates[infoset];
+    }
+
+    assert(pe_plo4_cert_evaluate(&source_spec, &config, &source_result) ==
+           PE_SOLVER_OK);
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               NULL) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
+           PE_SOLVER_OK);
+    assert(resolved_result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED);
+    assert(fabs(resolved_result.policy_value[0] - source_result.policy_value[0]) <
+           1e-12);
+    assert(fabs(resolved_result.br_gap[0] - source_result.br_gap[0]) < 1e-12);
+    assert(fabs(resolved_result.nashconv - source_result.nashconv) < 1e-12);
+
+    candidates[1].qualifies = 0u;
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
+               empty_plo4_features, NULL) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
+           PE_SOLVER_OK);
+    assert(fabs(resolved_result.policy_value[0] - source_result.policy_value[0]) <
+           1e-12);
+
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               NULL) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) !=
+           PE_SOLVER_OK);
+    assert(resolved_result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED);
+    candidates[1].qualifies = 1u;
+
+    rules[3].context.acting_seat = 1u;
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, empty_plo4_features,
+               NULL) == PE_STRATEGY_RULE_ERR_CONTEXT);
+}
+
 static int read_rows(void *user_data, uint64_t offset,
                      pe_strategy_rule_row_v1_t *rows, size_t capacity,
                      size_t *out_count)
@@ -793,6 +925,7 @@ int main(void)
     check_resolved_profile_with_exact_game_oracle();
     check_source_fallback_across_context_and_action_count();
     check_multicontext_profile_routing();
+    check_plo4_rule_adapter_uses_original_certifier();
 
     incompatible = context;
     incompatible.acting_seat++;
