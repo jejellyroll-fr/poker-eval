@@ -154,6 +154,36 @@ def run_analysis_export(
     )
 
 
+def run_exact_reach_report(
+    tool: Path,
+    solution: Path,
+    metadata: Path,
+    contexts: Path,
+    artifacts: Path,
+    game: Path,
+    output: Path,
+    analysis_context: str | None = None,
+    analysis_jsonl: Path | None = None,
+) -> subprocess.CompletedProcess[str]:
+    command = [
+            str(tool), "--solution", str(solution),
+            "--metadata", str(metadata), "--contexts", str(contexts),
+            "--context-artifacts", str(artifacts), "--reach-game", str(game),
+            "--json", str(output),
+        ]
+    if analysis_context is not None and analysis_jsonl is not None:
+        command.extend([
+            "--analysis-context", analysis_context,
+            "--analysis-jsonl", str(analysis_jsonl),
+        ])
+    return subprocess.run(
+        command,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
 def write_contexts(
     path: Path, frozen_policy_hash: str | None = None
 ) -> tuple[str, str, str, str]:
@@ -370,6 +400,98 @@ def main() -> int:
         assert exported_rows[0]["conditional_action_ev_available"] is True
         assert exported_rows[0]["ev_source_digest_verified"] is False
         assert exported_rows[1]["conditional_action_ev_available"] is False
+
+        # Exact realization reach joins a caller-supplied tree to native
+        # strategy rows only after source, context, actor, and action-order
+        # identities match. Two distinct histories at key 2 are aggregated.
+        reach_solution = root / "reach.pe_sol"
+        with reach_solution.open("wb") as stream:
+            stream.write(struct.pack("<8sIIQQ", b"PESOL001", 1, 0, 2, 0))
+            stream.write(struct.pack("<QIHH", 1, 2, 32768, 32767))
+            stream.write(struct.pack("<QIHH", 2, 2, 65535, 0))
+        reach_contexts = root / "reach-contexts.csv"
+        reach_artifacts = root / "reach-context-artifacts.tsv"
+        reach_context, reach_tree, reach_policy = write_verified_contexts(
+            root, reach_solution, reach_contexts, reach_artifacts
+        )
+        reach_metadata = root / "reach-metadata.csv"
+        reach_metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{reach_context},"
+              f"{reach_policy},{reach_tree}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{reach_context},"
+              f"{reach_policy},{reach_tree}\n",
+            encoding="utf-8",
+        )
+        range_hash = "sha256:" + hashlib.sha256(b"range_provenance").hexdigest()
+        chance_hash = "sha256:" + hashlib.sha256(b"chance_provenance").hexdigest()
+        reach_game = root / "reach-game.tsv"
+        reach_source_hash = "sha256:" + hashlib.sha256(
+            reach_solution.read_bytes()
+        ).hexdigest()
+        reach_game.write_text(
+            "pe-external-game/v1\n"
+            "players=2\nroot=0\n"
+            f"source_sha256={reach_source_hash}\n"
+            f"tree_sha256={reach_tree}\n"
+            f"range_provenance_sha256={range_hash}\n"
+            f"chance_provenance_sha256={chance_hash}\n"
+            "nodes=9\n"
+            f"node\t0\tdecision\t1\t0\t{reach_context}\t{reach_context}"
+            "\tfold|call\t1,2\n"
+            "node\t1\tterminal\n"
+            "node\t2\tchance\t0.25|0.75\t3,4\n"
+            f"node\t3\tdecision\t2\t0\t{reach_context}\t{reach_context}"
+            "\tcall|fold\t5,6\n"
+            f"node\t4\tdecision\t2\t0\t{reach_context}\t{reach_context}"
+            "\tcall|fold\t7,8\n"
+            "node\t5\tterminal\nnode\t6\tterminal\n"
+            "node\t7\tterminal\nnode\t8\tterminal\n",
+            encoding="utf-8",
+        )
+        reach_output = root / "exact-reach-report.json"
+        reach_analysis = root / "exact-reach-analysis.jsonl"
+        reach_result = run_exact_reach_report(
+            tool, reach_solution, reach_metadata, reach_contexts,
+            reach_artifacts, reach_game, reach_output,
+            reach_context, reach_analysis,
+        )
+        assert reach_result.returncode == 0, reach_result.stderr
+        reach_report = json.loads(reach_output.read_text(encoding="utf-8"))
+        assert reach_report["schema"] == "pe-solution-report/v10"
+        assert reach_report["exact_realization_reach"]["scope"] == "reach_only"
+        assert reach_report["exact_realization_reach"]["decision_nodes"] == 3
+        assert reach_report["groups"][0]["weight_source"] == "exact_realization_reach"
+        assert abs(reach_report["groups"][0]["weight"] - 1.5) < 0.0001
+        reach_summary = reach_report["strategy_analysis"]
+        assert reach_summary["weight_semantics_status"] == (
+            "exact_traversal_for_supplied_game_and_context_artifacts_verified"
+        )
+        assert abs(reach_summary["coverage"]["reach_weight_sum"] - 1.5) < 0.0001
+        reach_rows = [
+            json.loads(line)
+            for line in reach_analysis.read_text(encoding="utf-8").splitlines()
+        ]
+        assert len(reach_rows) == 2
+        assert all(
+            row["weight_semantics_status"]
+            == "exact_traversal_for_supplied_game_and_context_artifacts_verified"
+            for row in reach_rows
+        )
+
+        # A positional action permutation is rejected by the strict adapter.
+        bad_reach_game = root / "reach-game-bad-order.tsv"
+        bad_reach_game.write_text(
+            reach_game.read_text(encoding="utf-8").replace(
+                "\tfold|call\t1,2", "\tcall|fold\t1,2", 1
+            ),
+            encoding="utf-8",
+        )
+        bad_result = run_exact_reach_report(
+            tool, reach_solution, reach_metadata, reach_contexts,
+            reach_artifacts, bad_reach_game, root / "bad-reach-report.json",
+        )
+        assert bad_result.returncode != 0
 
         # 60-byte valid source forces SHA-256 padding across an extra block.
         boundary_solution = root / "sha_padding_boundary.pe_sol"
