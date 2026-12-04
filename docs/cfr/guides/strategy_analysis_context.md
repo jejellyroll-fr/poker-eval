@@ -231,10 +231,12 @@ weights and concrete-combo mapping.
 
 The domain API `pe_external_realization_reach_exact` now emits exact joint
 root-to-decision probabilities for an enumerable `pe_external_game_t` under
-its frozen behavioral policy. It includes every player's action probabilities
-and uniform elementary chance outcomes, preserves zero-reach decision states,
-and obeys the exact traversal's node/time budgets. It reports each concrete
-state separately so an adapter can join it to hand and context identities.
+its frozen behavioral policy. The game must provide the policy callback;
+missing policies are rejected rather than replaced by an implicit uniform
+strategy. It includes every player's action probabilities and uniform
+elementary chance outcomes, preserves zero-reach decision states, and obeys the
+exact traversal's node/time budgets. It reports each concrete state separately
+so an adapter can join it to hand and context identities.
 It does not load `.pe_sol` or Monker files, infer card identities, or verify a
 policy/context hash; those native report weights therefore remain explicitly
 unverified until a source adapter binds this traversal to their artifacts.
