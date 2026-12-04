@@ -1447,6 +1447,19 @@ static int collect_realization_reach_by_infoset(
     return 0;
 }
 
+static int compare_realization_reach_entries(const void *left, const void *right)
+{
+    const realization_reach_entry_t *a =
+        (const realization_reach_entry_t *)left;
+    const realization_reach_entry_t *b =
+        (const realization_reach_entry_t *)right;
+    if (a->used != b->used)
+        return a->used ? -1 : 1;
+    if (!a->used || a->key == b->key)
+        return 0;
+    return a->key < b->key ? -1 : 1;
+}
+
 int pe_external_realization_reach_by_infoset_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
     pe_external_infoset_reach_observer_fn observer, void *observer_user,
@@ -1466,7 +1479,9 @@ int pe_external_realization_reach_by_infoset_exact(
         rc = map.error;
     if (rc == PE_BR_OK)
     {
-        for (size_t i = 0u; i < map.capacity; ++i)
+        qsort(map.entries, map.capacity, sizeof(*map.entries),
+              compare_realization_reach_entries);
+        for (size_t i = 0u; i < map.count; ++i)
         {
             const realization_reach_entry_t *entry = &map.entries[i];
             if (entry->used && observer(entry->key, entry->actor,

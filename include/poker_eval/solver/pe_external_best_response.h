@@ -219,8 +219,9 @@ int pe_external_realization_reach_exact(
     pe_external_reach_result_t *out);
 
 /* Aggregate exact realization reach by infoset_key, then call `observer`
-   once per information set after a complete traversal. This is suitable for
-   joining exact reach to a frozen strategy indexed by the same native key.
+   once per information set in ascending key order after a complete traversal.
+   This is suitable for joining exact reach to a frozen strategy indexed by
+   the same native key.
    The caller must set a nonzero max_br_nodes because aggregation retains a
    bounded key table until traversal succeeds. No callback is made on partial
    traversal, invalid policy, unsupported chance, or budget failure. */

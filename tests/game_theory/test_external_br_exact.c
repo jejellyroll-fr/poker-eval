@@ -711,8 +711,13 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
                       1e-12,
               "aggregated native infoset reaches match hand calculations");
         for (size_t i = 0u; i < infosets.count; ++i)
+        {
             CHECK(infosets.actors[i] < 2u && infosets.action_counts[i] == 2u,
                   "aggregated rows preserve actor and legal action shape");
+            if (i > 0u)
+                CHECK(infosets.keys[i - 1u] < infosets.keys[i],
+                      "aggregated rows have deterministic key order");
+        }
 
         memset(&infosets, 0, sizeof(infosets));
         game.action_probability = kuhn_deterministic_probability;
