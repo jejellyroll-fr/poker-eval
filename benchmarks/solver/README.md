@@ -208,8 +208,7 @@ python3 benchmarks/solver/paired_tree_validation.py \
 
 `run_benchmarks.py` validates any pairs in the selected case manifest before
 launching solver runs. These are structural fixtures only; they are not
-measured PLO4 results or strategy-quality certificates. The solver campaign,
-concrete ranges and decision-level EV/BR comparisons remain outstanding.
+measured PLO4 results or strategy-quality certificates.
 
 An opt-in bounded campaign now reuses these pairs, the existing solver
 benchmark runner and the native conditional-EV sampler:
@@ -226,11 +225,14 @@ It expands the three stack pairs across three distinct fixed seeds for each
 explicitly selected combo pair (36 runs for the two strata above). CO and BTN
 combos are checked for four-card validity and card conflicts before the run.
 Each pair is reported as its own stratum; the runner does not average them into
-a population estimate. The report records the solver/backend,
-iteration, BR and action-EV sampling settings. The decision report includes
-per-row action probabilities and conditional EV estimates with standard
-errors, plus the conditional limp / isolation / fold frequencies and their
-product for this single-combo fixture. The paired fixture adds a half-pot lead.
+a population estimate. The report records the solver/backend, iteration, BR
+and action-EV sampling settings. The decision report includes per-row action
+probabilities and conditional EV estimates with standard errors. Its
+blocker-conditioned range aggregates report limp, BTN isolation, CO fold, CO
+call and flop-lead frequencies with their path denominators and root joint
+masses. The baseline tree reports zero lead mass when the call path is reached;
+missing positive-reach rows and unknown flop action labels remain explicitly
+unsupported. The paired fixture adds a half-pot lead.
 The action EVs force an action, then
 roll out the solver's frozen average policy to terminal utility; they retain
 prior contributions (root fold is −0.5 BB here), so they are not node-
@@ -247,7 +249,9 @@ unless their range/holdout selection was frozen in advance. The default legacy
 `--range0`/`--range1` pair remains available for a single-pair smoke campaign.
 The campaign report also summarizes conditional fold-frequency deltas by
 combo pair and stack. It counts undefined paths separately and reports only a
-descriptive sample SD across fixed seeds, not a confidence interval.
+descriptive sample SD across fixed seeds, not a confidence interval. The
+report remains exploratory and does not provide the independent common-game
+evaluation or strategy lift required for a full #447 conclusion.
 
 ## Reproducibility contract
 

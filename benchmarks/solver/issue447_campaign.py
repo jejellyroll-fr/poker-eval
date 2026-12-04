@@ -286,6 +286,26 @@ def _action_probability(row: dict[str, Any] | None, predicate) -> float | None:
     )
 
 
+def _flop_lead_probability(row: dict[str, Any] | None) -> float | None:
+    """Return the declared flop lead mass, refusing unknown action labels."""
+    if row is None:
+        return None
+    actions = row.get("action_probability")
+    if not isinstance(actions, dict) or not actions:
+        return None
+    lead = 0.0
+    for action, probability in actions.items():
+        normalized = action.strip().casefold()
+        if normalized == "check":
+            continue
+        if (normalized in {"all_in", "all-in"} or
+                normalized.startswith(("raise ", "bet ", "raise_", "bet_"))):
+            lead += probability
+            continue
+        return None
+    return lead
+
+
 def weighted_range_frequencies(
     rows: list[dict[str, Any]],
     co_combos: tuple[tuple[str, float], ...],
@@ -299,7 +319,9 @@ def weighted_range_frequencies(
             indexed.setdefault(combo, {})[row["node_index"]] = row
 
     root_mass = limp_mass = iso_mass = fold_mass = 0.0
+    call_mass = flop_lead_mass = 0.0
     missing: set[str] = set()
+    unsupported: set[str] = set()
     compatible_pairs = 0
     for co_combo, co_weight in co_combos:
         co_cards = set(_parse_combo(co_combo))
@@ -338,13 +360,34 @@ def weighted_range_frequencies(
                 co_nodes.get(TREE_NODE_IDS["co_facing_iso"]),
                 lambda action: action.casefold() == "fold",
             )
+            p_call = _action_probability(
+                co_nodes.get(TREE_NODE_IDS["co_facing_iso"]),
+                lambda action: action.casefold() == "call",
+            )
             if p_fold is None:
                 missing.add("co_fold_given_limp_iso")
                 continue
+            if p_call is None:
+                missing.add("co_call_given_limp_iso")
+                continue
             fold_mass += weight * p_limp * p_iso * p_fold
+            call_mass += weight * p_limp * p_iso * p_call
+            if p_call == 0.0:
+                continue
+            flop_row = co_nodes.get(TREE_NODE_IDS["co_flop_after_limp_iso_call"])
+            p_lead = _flop_lead_probability(flop_row)
+            if p_lead is None:
+                if flop_row is None:
+                    missing.add("co_flop_lead_given_limp_iso_call")
+                else:
+                    unsupported.add("co_flop_action_semantics")
+                continue
+            flop_lead_mass += weight * p_limp * p_iso * p_call * p_lead
 
     if root_mass == 0.0:
         status = "no_compatible_combo_pairs"
+    elif unsupported:
+        status = "unsupported_action_semantics"
     elif missing:
         status = "missing_positive_reach_decisions"
     else:
@@ -353,16 +396,28 @@ def weighted_range_frequencies(
     return {
         "status": status,
         "missing_positive_reach_decisions": sorted(missing),
+        "unsupported_action_semantics": sorted(unsupported),
         "compatible_combo_pair_count": compatible_pairs,
         "blocker_conditioned_root_weight_mass": root_mass,
         "limp_weight_mass": limp_mass if supported else None,
         "iso_after_limp_weight_mass": iso_mass if supported else None,
         "fold_after_limp_iso_weight_mass": fold_mass if supported else None,
+        "call_after_limp_iso_weight_mass": call_mass if supported else None,
+        "flop_lead_after_limp_iso_call_weight_mass": (
+            flop_lead_mass if supported else None
+        ),
         "p_co_limp": limp_mass / root_mass if supported else None,
         "p_btn_iso_given_limp": iso_mass / limp_mass if supported and limp_mass > 0 else None,
         "p_co_fold_given_limp_iso": fold_mass / iso_mass if supported and iso_mass > 0 else None,
+        "p_co_call_given_limp_iso": call_mass / iso_mass if supported and iso_mass > 0 else None,
+        "p_co_flop_lead_given_limp_iso_call": (
+            flop_lead_mass / call_mass if supported and call_mass > 0 else None
+        ),
         "p_reach_limp_iso_node": iso_mass / root_mass if supported else None,
         "p_joint_limp_iso_fold_root": fold_mass / root_mass if supported else None,
+        "p_joint_limp_iso_call_flop_lead_root": (
+            flop_lead_mass / root_mass if supported else None
+        ),
     }
 
 
@@ -497,8 +552,10 @@ def main() -> int:
         )
         probability_metrics = (
             "p_co_limp", "p_btn_iso_given_limp",
-            "p_co_fold_given_limp_iso", "p_reach_limp_iso_node",
+            "p_co_fold_given_limp_iso", "p_co_call_given_limp_iso",
+            "p_co_flop_lead_given_limp_iso_call", "p_reach_limp_iso_node",
             "p_joint_limp_iso_fold_root",
+            "p_joint_limp_iso_call_flop_lead_root",
         )
         frequency_delta = {
             key: (
@@ -526,7 +583,7 @@ def main() -> int:
             "tree_hashes": tree_hashes(pair, manifest["cases"]),
         })
     report = {
-        "schema": "pe-issue447-campaign-report/v2",
+        "schema": "pe-issue447-campaign-report/v3",
         "campaign_metadata": {
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "repository_revision": subprocess.run(
@@ -593,8 +650,8 @@ def main() -> int:
         "Results are exploratory, empirical estimates from the fixed concrete-combo fixture.",
         "They are not deterministic Nash bounds, full-game certificates, population-weighted results, or vendor comparisons.",
         "",
-        "| Combo pair | Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | Joint root limp/iso/fold | Δ conditional fold (lead − no lead) |",
-        "|:---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Combo pair | Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | CO call given limp+iso | CO flop lead given call | Joint root limp/iso/fold | Joint root limp/iso/call/lead | Δ conditional fold (lead − no lead) |",
+        "|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in paired_results:
         baseline_rates = row["baseline_frequencies"]
@@ -606,7 +663,10 @@ def main() -> int:
             f"{show(baseline_rates['p_co_limp'])} → {show(intervention_rates['p_co_limp'])} | "
             f"{show(baseline_rates['p_btn_iso_given_limp'])} → {show(intervention_rates['p_btn_iso_given_limp'])} | "
             f"{show(baseline_rates['p_co_fold_given_limp_iso'])} → {show(intervention_rates['p_co_fold_given_limp_iso'])} | "
+            f"{show(baseline_rates['p_co_call_given_limp_iso'])} → {show(intervention_rates['p_co_call_given_limp_iso'])} | "
+            f"{show(baseline_rates['p_co_flop_lead_given_limp_iso_call'])} → {show(intervention_rates['p_co_flop_lead_given_limp_iso_call'])} | "
             f"{show(baseline_rates['p_joint_limp_iso_fold_root'])} → {show(intervention_rates['p_joint_limp_iso_fold_root'])} | "
+            f"{show(baseline_rates['p_joint_limp_iso_call_flop_lead_root'])} → {show(intervention_rates['p_joint_limp_iso_call_flop_lead_root'])} | "
             f"{show(delta)} |"
         )
     markdown.extend([
