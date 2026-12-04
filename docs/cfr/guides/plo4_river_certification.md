@@ -65,6 +65,29 @@ reason (`not_converged`, `incomplete`, `invalid_game`, or `sampled`, reserved
 for callers that add sampling later). A rejected input returns an error
 instead of a document.
 
+## Exporting a fixed source profile
+
+Integrations that already own a fixed per-combo strategy can call
+`pe_plo4_cert_evaluate_profile_rows_v1` to stream its concrete decision rows
+while the independent best-response measurement runs. The API snapshots all
+four information sets first and evaluates that same immutable snapshot, so a
+stateful source callback cannot make the exported policy differ from the
+certified policy. `max_policy_bytes` bounds this snapshot and
+`max_batch_combos` bounds each synchronous callback batch.
+
+Every row contains the acting player's concrete four-card combo, the exact
+root-to-node reach probability under both declared ranges and prior action
+probabilities, the two legal actions, and the per-action probabilities from
+the frozen policy. Zero-reach combos remain present. Reach probabilities are
+unconditional under the legal root joint range mass; they are not renormalized
+within a decision node. Facing-bet rows report the pot, investments and stacks
+after the preceding bet. This API does not infer conditional action EVs or
+extend the certificate beyond the declared one-street, heads-up game.
+
+Callbacks are synchronous and borrow their row buffers only until returning.
+If the callback persists rows, it should stage them and publish the artifact
+only after the API returns successfully; an error may follow earlier batches.
+
 ## Schema `pe-plo4-certification/v1`
 
 | Field | Type | Meaning |
