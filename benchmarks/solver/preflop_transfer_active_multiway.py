@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import itertools
 import math
 from pathlib import Path
 import subprocess
@@ -35,6 +36,203 @@ DEFAULT_HOLDEM_RANGES = (
 DEFAULT_PLO4_RANGES = (
     "AsKdQhJc", "KsQdJhTc", "QsJdTh9c", "JsTd9h8c", "Ts9d8h7c", "9s8d7h6c",
 )
+
+RANKS = "23456789TJQKA"
+SUITS = "cdhs"
+
+
+class MissingStrategyRows(RuntimeError):
+    """The sampled solver did not retain a required average-policy row."""
+
+
+def hand_card_mask(hand: str) -> int:
+    if not isinstance(hand, str) or len(hand) not in (4, 8):
+        raise RuntimeError(f"invalid concrete hand {hand!r}")
+    mask = 0
+    for offset in range(0, len(hand), 2):
+        rank = RANKS.find(hand[offset].upper())
+        suit = SUITS.find(hand[offset + 1].lower())
+        if rank < 0 or suit < 0:
+            raise RuntimeError(f"invalid concrete hand {hand!r}")
+        bit = 1 << (rank * len(SUITS) + suit)
+        if mask & bit:
+            raise RuntimeError(f"hand {hand!r} repeats a card")
+        mask |= bit
+    return mask
+
+
+def exact_range_conditioned_reach(
+    range_profiles: list[dict[str, Any]],
+    history_actions: list[dict[str, Any]],
+    *,
+    button_seat: int = 5,
+    max_assignments: int = 1_000_000,
+) -> dict[str, Any]:
+    """Enumerate exact blocker and action-conditioned reach for a frozen tree.
+
+    `history_actions` contains one row per public action before the target
+    decision. Each row has `actor`, `action`, and `probability_by_hand` keyed
+    by the actor's concrete combo. The count cap is checked before work, so an
+    over-budget range never returns a partial mass as if it were exact.
+    """
+    if max_assignments <= 0:
+        raise RuntimeError("range assignment budget must be positive")
+    by_player: dict[int, list[tuple[int, float, str]]] = {}
+    for profile in range_profiles:
+        if not isinstance(profile, dict):
+            raise RuntimeError("malformed range profile")
+        player = profile.get("player")
+        combos = profile.get("combos")
+        if (isinstance(player, bool) or not isinstance(player, int) or
+                not isinstance(combos, list) or player in by_player):
+            raise RuntimeError("malformed or duplicate range profile")
+        if profile.get("complete") is True and not combos:
+            return {
+                "status": "unsupported_unmaterialized_complete_range",
+                "reason": f"seat P{player + 1} declares a complete range without concrete combos",
+                "theoretical_assignments": None,
+                "max_assignments": max_assignments,
+                "range_joint_mass": None,
+                "history_joint_mass": None,
+                "history_reach_probability": None,
+                "combo_reaches": [],
+            }
+        parsed: list[tuple[int, float, str]] = []
+        seen_masks: set[int] = set()
+        for combo in combos:
+            hand = combo.get("hand") if isinstance(combo, dict) else None
+            weight = combo.get("weight") if isinstance(combo, dict) else None
+            if (isinstance(weight, bool) or not isinstance(weight, (int, float)) or
+                    not math.isfinite(weight) or weight < 0.0):
+                raise RuntimeError(f"invalid weight in range profile for seat {player}")
+            mask = hand_card_mask(hand)
+            if mask in seen_masks:
+                raise RuntimeError(f"duplicate hand {hand!r} in range for seat {player}")
+            seen_masks.add(mask)
+            parsed.append((mask, float(weight), hand))
+        by_player[player] = parsed
+    if set(by_player) != set(range(6)):
+        raise RuntimeError("exact range reach requires six seat profiles")
+
+    positive_ranges = [
+        [item for item in by_player[seat] if item[1] > 0.0]
+        for seat in range(6)
+    ]
+    theoretical_assignments = math.prod(len(items) for items in positive_ranges)
+    if theoretical_assignments > max_assignments:
+        return {
+            "status": "unsupported_budget",
+            "reason": "cartesian_range_product_exceeds_assignment_budget",
+            "theoretical_assignments": theoretical_assignments,
+            "max_assignments": max_assignments,
+            "range_joint_mass": None,
+            "history_joint_mass": None,
+            "history_reach_probability": None,
+            "combo_reaches": [],
+        }
+
+    action_maps: list[tuple[int, dict[int, float]]] = []
+    for action_row in history_actions:
+        if not isinstance(action_row, dict):
+            raise RuntimeError("malformed history strategy row")
+        actor = action_row.get("actor")
+        action = action_row.get("action")
+        probabilities = action_row.get("probability_by_hand")
+        if (isinstance(actor, bool) or not isinstance(actor, int) or
+                not 0 <= actor < 6 or action not in {"fold", "call"} or
+                not isinstance(probabilities, dict)):
+            raise RuntimeError("malformed history strategy row")
+        parsed_probabilities: dict[int, float] = {}
+        for hand, probability in probabilities.items():
+            if (not isinstance(probability, (int, float)) or
+                    isinstance(probability, bool) or not math.isfinite(probability) or
+                    not 0.0 <= probability <= 1.0):
+                raise RuntimeError("invalid history action probability")
+            mask = hand_card_mask(hand)
+            if mask in parsed_probabilities:
+                raise RuntimeError("duplicate hand in history strategy rows")
+            parsed_probabilities[mask] = float(probability)
+        action_maps.append((actor, parsed_probabilities))
+
+    root_mass = 0.0
+    history_mass = 0.0
+    history_mass_by_button_hand: dict[int, float] = {}
+    hand_names = {
+        mask: hand for mask, _, hand in by_player[button_seat]
+    }
+    for mask, _, _ in by_player[button_seat]:
+        history_mass_by_button_hand[mask] = 0.0
+    legal_assignments = 0
+    for assignment in itertools.product(*positive_ranges):
+        masks = [item[0] for item in assignment]
+        if any(masks[left] & masks[right]
+               for left in range(6) for right in range(left + 1, 6)):
+            continue
+        legal_assignments += 1
+        range_weight = math.prod(item[1] for item in assignment)
+        if not math.isfinite(range_weight):
+            raise RuntimeError("joint range weight overflowed finite precision")
+        root_mass += range_weight
+        if not math.isfinite(root_mass):
+            raise RuntimeError("blocker-compatible joint range mass overflowed")
+        action_reach = 1.0
+        for actor, probabilities in action_maps:
+            hand_mask = masks[actor]
+            if hand_mask not in probabilities:
+                raise MissingStrategyRows(
+                    f"history strategy is missing actor P{actor + 1} hand "
+                    f"{assignment[actor][2]!r}"
+                )
+            action_reach *= probabilities[hand_mask]
+        reached_mass = range_weight * action_reach
+        if not math.isfinite(reached_mass):
+            raise RuntimeError("history-conditioned joint mass overflowed")
+        history_mass += reached_mass
+        if not math.isfinite(history_mass):
+            raise RuntimeError("history-conditioned joint mass overflowed")
+        button_mask, _, button_hand = assignment[button_seat]
+        hand_names[button_mask] = button_hand
+        history_mass_by_button_hand[button_mask] = (
+            history_mass_by_button_hand.get(button_mask, 0.0) + reached_mass
+        )
+    if root_mass <= 0.0:
+        return {
+            "status": "unsupported_zero_range_mass",
+            "reason": "declared ranges have no blocker-compatible joint mass",
+            "theoretical_assignments": theoretical_assignments,
+            "max_assignments": max_assignments,
+            "legal_joint_assignments": legal_assignments,
+            "range_joint_mass": 0.0,
+            "history_joint_mass": 0.0,
+            "history_reach_probability": None,
+            "combo_reaches": [],
+        }
+    if history_mass <= 0.0:
+        for mask in history_mass_by_button_hand:
+            history_mass_by_button_hand[mask] = 0.0
+    combo_reaches = []
+    for mask, reached_mass in sorted(history_mass_by_button_hand.items()):
+        combo_reaches.append({
+            "hand": hand_names[mask],
+            "history_conditioned_weight": (
+                reached_mass / history_mass if history_mass > 0.0 else None
+            ),
+            "root_joint_reach_weight": reached_mass / root_mass,
+        })
+    return {
+        "status": "zero_reach" if history_mass <= 0.0 else "exact",
+        "reason": (
+            "public history has zero exact realization reach"
+            if history_mass <= 0.0 else None
+        ),
+        "theoretical_assignments": theoretical_assignments,
+        "max_assignments": max_assignments,
+        "legal_joint_assignments": legal_assignments,
+        "range_joint_mass": root_mass,
+        "history_joint_mass": history_mass,
+        "history_reach_probability": history_mass / root_mass,
+        "combo_reaches": combo_reaches,
+    }
 
 
 def tree_nodes(tree: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
@@ -162,7 +360,43 @@ def decision_node_for_history(
     return indexes[current], {"active_seats": sorted(active_seats), "snapshot": snapshot}
 
 
-def decision_rows(path: Path, node_index: int, actor: int) -> dict[str, dict[str, Any]]:
+def history_action_nodes(
+    tree: dict[str, Any], history: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    nodes, indexes = tree_nodes(tree)
+    current = tree.get("root")
+    if not isinstance(current, str) or current not in nodes:
+        raise RuntimeError("multiway tree has an invalid root id")
+    result = []
+    for record in history:
+        if not isinstance(record, dict):
+            raise RuntimeError("multiway history contains a malformed action")
+        node = nodes[current]
+        actor = record.get("seat")
+        action_type = "call" if record.get("action") == "limp" else record.get("action")
+        if node.get("type") != "player" or node.get("player") != actor:
+            raise RuntimeError("history action actor does not match the solver tree")
+        actions = node.get("actions")
+        matches = [action for action in actions or []
+                   if isinstance(action, dict) and action.get("type") == action_type]
+        if len(matches) != 1 or not isinstance(matches[0].get("next"), str):
+            raise RuntimeError(
+                f"tree node {current} does not have one {action_type!r} branch"
+            )
+        result.append({
+            "tree_node_index": indexes[current],
+            "actor": actor,
+            "action": action_type,
+        })
+        current = matches[0]["next"]
+        if current not in nodes:
+            raise RuntimeError(f"tree action points to missing node {current!r}")
+    return result
+
+
+def decision_rows(
+    path: Path, node_index: int, actor: int, *, allow_empty: bool = False,
+) -> dict[str, dict[str, Any]]:
     rows: dict[str, dict[str, Any]] = {}
     with path.open(encoding="utf-8") as stream:
         for line_number, line in enumerate(stream, 1):
@@ -175,9 +409,43 @@ def decision_rows(path: Path, node_index: int, actor: int) -> dict[str, dict[str
             if not isinstance(hand, str) or hand in rows:
                 raise RuntimeError(f"invalid or duplicate hand at {path}:{line_number}")
             rows[hand] = record
-    if not rows:
-        raise RuntimeError(f"no rows for actor P{actor + 1} at tree node {node_index}")
+    if not rows and not allow_empty:
+        raise MissingStrategyRows(
+            f"no rows for actor P{actor + 1} at tree node {node_index}"
+        )
     return rows
+
+
+def history_action_probabilities(
+    path: Path, node_index: int, actor: int, action_type: str,
+) -> dict[str, float]:
+    rows = decision_rows(path, node_index, actor)
+    result: dict[str, float] = {}
+    for hand, row in rows.items():
+        actions = row.get("actions")
+        if not isinstance(actions, list) or not actions:
+            raise RuntimeError(f"malformed strategy actions for {hand!r} at node {node_index}")
+        total = 0.0
+        matches = []
+        for action in actions:
+            if not isinstance(action, dict):
+                raise RuntimeError(f"malformed strategy action for {hand!r}")
+            descriptor = action.get("descriptor")
+            probability = action.get("probability")
+            if (not isinstance(descriptor, str) or
+                    isinstance(probability, bool) or
+                    not isinstance(probability, (int, float)) or
+                    not math.isfinite(probability) or not 0.0 <= probability <= 1.0):
+                raise RuntimeError(f"invalid strategy distribution for {hand!r}")
+            total += float(probability)
+            if descriptor.casefold() == action_type:
+                matches.append(float(probability))
+        if abs(total - 1.0) > 1e-6 or len(matches) != 1:
+            raise RuntimeError(
+                f"history action {action_type!r} is missing or ambiguous for {hand!r}"
+            )
+        result[hand] = matches[0]
+    return result
 
 
 def active_context_record(
@@ -229,6 +497,116 @@ def active_context_record(
         }),
     }
     return {**fields, **hashes}
+
+
+def range_weighted_transfer_summary(
+    rows: list[dict[str, Any]], reach: dict[str, Any],
+    *, expected_hands: list[str] | None = None,
+    assessment_errors: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    summary: dict[str, Any] = {
+        "record": "range_weighted_summary",
+        "status": reach["status"],
+        "scope": "local_btn_decision_under_exact_blocker_and_history_reach",
+        "population_claim": False,
+        "global_exploitability_claim": False,
+        "range_joint_mass": reach["range_joint_mass"],
+        "history_joint_mass": reach["history_joint_mass"],
+        "history_reach_probability": reach["history_reach_probability"],
+        "legal_joint_assignments": reach.get("legal_joint_assignments"),
+        "theoretical_assignments": reach["theoretical_assignments"],
+        "max_assignments": reach["max_assignments"],
+        "combo_reaches": reach["combo_reaches"],
+        "weighted_metrics": {},
+    }
+    if reach["status"] != "exact":
+        summary["reason"] = reach["reason"]
+        summary["root_weighted_local_regret_bb"] = None
+        return summary
+    if assessment_errors:
+        summary["status"] = "unsupported_incomplete_combo_assessment"
+        summary["reason"] = "one or more BTN combo transfer assessments were rejected"
+        summary["assessment_errors"] = assessment_errors
+        summary["weighted_metrics"] = {}
+        summary["root_weighted_local_regret_bb"] = None
+        return summary
+
+    weights = {
+        hand_card_mask(item["hand"]): item["history_conditioned_weight"]
+        for item in reach["combo_reaches"]
+    }
+    result_by_hand: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        mask = hand_card_mask(row["hand"])
+        if mask in result_by_hand:
+            raise RuntimeError(f"duplicate transfer result for hand {row['hand']!r}")
+        result_by_hand[mask] = row
+    expected_masks = ({hand_card_mask(hand) for hand in expected_hands}
+                      if expected_hands is not None else set(weights))
+    absent_reach = expected_masks - set(weights)
+    if absent_reach:
+        summary["status"] = "unsupported_missing_reach_rows"
+        summary["reason"] = "BTN range includes combos without computed reach"
+        summary["missing_combo_count"] = len(absent_reach)
+        summary["weighted_metrics"] = {}
+        summary["root_weighted_local_regret_bb"] = None
+        return summary
+    missing_rows = expected_masks - set(result_by_hand)
+    unexpected_rows = set(result_by_hand) - expected_masks
+    if missing_rows or unexpected_rows:
+        summary["status"] = "unsupported_missing_decision_rows"
+        summary["reason"] = "source/target EV policy rows do not cover the declared BTN range"
+        summary["missing_combo_count"] = len(missing_rows)
+        summary["unexpected_combo_count"] = len(unexpected_rows)
+        summary["weighted_metrics"] = {}
+        summary["root_weighted_local_regret_bb"] = None
+        return summary
+    if set(weights) != set(result_by_hand):
+        summary["status"] = "unsupported_missing_decision_rows"
+        summary["reason"] = "range reach and BTN action-EV rows cover different hands"
+        summary["missing_combo_count"] = len(set(weights) ^ set(result_by_hand))
+        summary["weighted_metrics"] = {}
+        summary["root_weighted_local_regret_bb"] = None
+        return summary
+
+    metric_names = (
+        "source_raise_frequency", "source_continue_frequency",
+        "transferred_raise_frequency", "transferred_continue_frequency",
+        "target_native_raise_frequency", "target_native_continue_frequency",
+        "transferred_target_value_bb", "target_native_value_bb",
+        "target_native_minus_transferred_value_bb",
+        "transferred_best_action_regret_bb",
+        "transferred_best_action_regret_upper_bound_bb",
+        "transfer_value_uncertainty_bb",
+        "native_minus_transferred_uncertainty_bb",
+    )
+    for name in metric_names:
+        pairs = [(weights[mask], result.get(name))
+                 for mask, result in result_by_hand.items()]
+        if any(value is None or isinstance(value, bool) or
+               not isinstance(value, (int, float)) or not math.isfinite(value)
+               for _, value in pairs):
+            summary["weighted_metrics"][name] = None
+        else:
+            summary["weighted_metrics"][name] = math.fsum(
+                weight * float(value) for weight, value in pairs
+            )
+    regret = summary["weighted_metrics"]["transferred_best_action_regret_bb"]
+    native_gain = summary["weighted_metrics"][
+        "target_native_minus_transferred_value_bb"
+    ]
+    reach_probability = reach["history_reach_probability"]
+    summary["root_weighted_local_regret_bb"] = (
+        reach_probability * regret if regret is not None else None
+    )
+    summary["root_weighted_native_minus_transferred_value_bb"] = (
+        reach_probability * native_gain if native_gain is not None else None
+    )
+    summary["uncertainty_semantics"] = (
+        "history-weighted sum of per-combo action-EV uncertainty bounds; "
+        "not a population confidence interval"
+    )
+    return summary
 
 
 def validate_multiway_root(path: Path, *, stack: float) -> None:
@@ -291,11 +669,44 @@ def run_six_seat_solve(
         solver_command.extend((f"--range{seat}", range_text))
     run(solver_command, args.timeout_seconds)
     validate_multiway_root(report_path, stack=stack)
-    rows = decision_rows(ev_path, node_index, 5)
+    try:
+        rows = decision_rows(ev_path, node_index, 5)
+    except MissingStrategyRows:
+        rows = {}
+    history_rows = []
+    missing_history_rows = []
+    for action_node in history_action_nodes(tree, history):
+        try:
+            history_rows.append({
+                **action_node,
+                "probability_by_hand": history_action_probabilities(
+                    ev_path, action_node["tree_node_index"], action_node["actor"],
+                    action_node["action"],
+                ),
+            })
+        except MissingStrategyRows as exc:
+            missing_history_rows.append({
+                **action_node, "reason": str(exc),
+            })
+    button_profile = next(
+        profile for profile in tree["rangeProfiles"] if profile["player"] == 5
+    )
+    button_hands = [combo["hand"] for combo in button_profile["combos"]]
+    observed_masks = {hand_card_mask(hand) for hand in rows}
+    expected_masks = {hand_card_mask(hand) for hand in button_hands}
+    if observed_masks - expected_masks:
+        raise RuntimeError("BTN decision EV rows contain hands outside its declared range")
+    missing_decision_hands = [
+        hand for hand in button_hands if hand_card_mask(hand) not in observed_masks
+    ]
     return {
         "rows": rows, "node_index": node_index, "state": state,
         "tree": tree_path, "ev": ev_path, "report": report_path,
         "tree_hash": sha256_file(tree_path), "range_provenance": ranges_provenance,
+        "range_profiles": tree["rangeProfiles"], "history_rows": history_rows,
+        "button_hands": button_hands,
+        "missing_decision_hands": missing_decision_hands,
+        "missing_history_rows": missing_history_rows,
     }
 
 
@@ -304,6 +715,7 @@ def run_campaign(args: argparse.Namespace) -> int:
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     defaults = manifest["defaults"]
     results: list[dict[str, Any]] = []
+    range_summaries: list[dict[str, Any]] = []
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for variant, ranges in (("holdem", args.holdem_ranges), ("plo4", args.plo4_ranges)):
         variant_cases = [case for case in manifest["scenarios"] if case["variant"] == variant]
@@ -334,12 +746,67 @@ def run_campaign(args: argparse.Namespace) -> int:
                     require_limp=True,
                 )
                 target_rows = target_run["rows"]
-                if set(source_rows) != set(target_rows):
+                if canonical_hash(source_run["range_profiles"]) != canonical_hash(
+                    target_run["range_profiles"]
+                ):
                     raise RuntimeError(
-                        f"{case['id']}: source and target hero combo coverage differs"
+                        f"{case['id']}: source and target declared different root ranges"
                     )
-                for hand in sorted(source_rows):
-                    source_row, target_row = source_rows[hand], target_rows[hand]
+                if target_run["missing_history_rows"]:
+                    reach = {
+                        "status": "unsupported_missing_strategy_rows",
+                        "reason": "one or more pre-BTN history action rows are absent",
+                        "missing_rows": target_run["missing_history_rows"],
+                        "theoretical_assignments": None,
+                        "max_assignments": args.max_range_assignments,
+                        "range_joint_mass": None,
+                        "history_joint_mass": None,
+                        "history_reach_probability": None,
+                        "combo_reaches": [],
+                    }
+                else:
+                    try:
+                        reach = exact_range_conditioned_reach(
+                            target_run["range_profiles"], target_run["history_rows"],
+                            max_assignments=args.max_range_assignments,
+                        )
+                    except MissingStrategyRows as exc:
+                        reach = {
+                            "status": "unsupported_missing_strategy_rows",
+                            "reason": str(exc),
+                            "theoretical_assignments": None,
+                            "max_assignments": args.max_range_assignments,
+                            "range_joint_mass": None,
+                            "history_joint_mass": None,
+                            "history_reach_probability": None,
+                            "combo_reaches": [],
+                        }
+                combo_reaches = {
+                    hand_card_mask(item["hand"]): item
+                    for item in reach["combo_reaches"]
+                }
+                case_results = []
+                assessment_errors = []
+                source_by_mask = {
+                    hand_card_mask(hand): (hand, row)
+                    for hand, row in source_rows.items()
+                }
+                target_by_mask = {
+                    hand_card_mask(hand): (hand, row)
+                    for hand, row in target_rows.items()
+                }
+                expected_masks = {
+                    hand_card_mask(hand) for hand in target_run["button_hands"]
+                }
+                if (set(source_by_mask) - expected_masks or
+                        set(target_by_mask) - expected_masks):
+                    raise RuntimeError(
+                        f"{case['id']}: solver EV rows contain hands outside the declared BTN range"
+                    )
+                comparable_masks = set(source_by_mask) & set(target_by_mask)
+                for mask in sorted(comparable_masks):
+                    hand, source_row = source_by_mask[mask]
+                    _, target_row = target_by_mask[mask]
                     source_names = action_names(
                         source_row, case["source_actions"],
                         float(defaults["big_blind"]), 1.0,
@@ -373,12 +840,20 @@ def run_campaign(args: argparse.Namespace) -> int:
                         ranges=range_list,
                         active_seats=target_run["state"]["active_seats"],
                     )
-                    domain_input = make_domain_input(
-                        case, source_row, target_row, source_names, target_names,
-                        source_context, target_context,
-                    )
                     run_dir = args.output_dir / variant / f"{stack}bb" / case["id"]
                     domain_input_path = run_dir / f"transfer-input-{hand}.json"
+                    try:
+                        domain_input = make_domain_input(
+                            case, source_row, target_row, source_names, target_names,
+                            source_context, target_context,
+                        )
+                    except RuntimeError as exc:
+                        assessment_errors.append({
+                            "hand": hand,
+                            "status": "rejected_action_mapping_or_ev_coverage",
+                            "reason": str(exc),
+                        })
+                        continue
                     domain_input_path.write_text(
                         json.dumps(domain_input, sort_keys=True, indent=2) + "\n",
                         encoding="utf-8",
@@ -388,11 +863,21 @@ def run_campaign(args: argparse.Namespace) -> int:
                         capture_output=True, text=True, timeout=args.timeout_seconds,
                     )
                     if completed.returncode:
+                        if completed.returncode == 3:
+                            assessment_errors.append({
+                                "hand": hand,
+                                "status": "rejected_by_transfer_contract",
+                                "reason": completed.stderr.strip(),
+                            })
+                            continue
                         raise RuntimeError(
                             f"transfer assessment failed for {case['id']} {hand}: "
                             f"{completed.stderr.strip()}"
                         )
-                    results.append({
+                    combo_reach = combo_reaches.get(mask)
+                    transfer_result = json.loads(completed.stdout)
+                    result_row = {
+                        "record": "combo_result",
                         "case_id": case["id"], "variant": variant,
                         "limper_count": case["limper_count"],
                         "active_player_count": len(target_run["state"]["active_seats"]),
@@ -400,8 +885,19 @@ def run_campaign(args: argparse.Namespace) -> int:
                         "stack_bb": stack, "hand": hand,
                         "source_node": source_run["node_index"],
                         "target_node": target_run["node_index"],
-                        "conditional_history_reach": case["conditional_reach"],
-                        "combo_reach_weight": None,
+                        "conditional_history_reach": reach["history_reach_probability"],
+                        "manifest_conditional_reach_reference": case["conditional_reach"],
+                        "range_reach_status": reach["status"],
+                        "missing_source_combo_count": len(expected_masks - set(source_by_mask)),
+                        "missing_target_combo_count": len(expected_masks - set(target_by_mask)),
+                        "combo_reach_weight": (
+                            combo_reach["root_joint_reach_weight"]
+                            if combo_reach else None
+                        ),
+                        "history_conditioned_combo_weight": (
+                            combo_reach["history_conditioned_weight"]
+                            if combo_reach else None
+                        ),
                         "range_prior_inputs": range_list,
                         "range_profile_provenance": target_run["range_provenance"],
                         "source_tree_sha256": source_run["tree_hash"],
@@ -409,10 +905,31 @@ def run_campaign(args: argparse.Namespace) -> int:
                         "source_action_ev_sha256": sha256_file(source_run["ev"]),
                         "target_action_ev_sha256": sha256_file(target_run["ev"]),
                         "mapping_hash": case["mapping_hash"],
-                        **json.loads(completed.stdout),
-                    })
+                        **transfer_result,
+                    }
+                    case_results.append(result_row)
+                    results.append(result_row)
+                range_summaries.append({
+                    "case_id": case["id"], "variant": variant,
+                    "stack_bb": stack, "limper_count": case["limper_count"],
+                    "decision_row_coverage": {
+                        "expected_combo_count": len(expected_masks),
+                        "source_rows": len(source_by_mask),
+                        "target_rows": len(target_by_mask),
+                        "comparable_rows": len(comparable_masks),
+                        "assessment_error_count": len(assessment_errors),
+                        "assessment_errors": assessment_errors,
+                        "missing_source_combo_count": len(expected_masks - set(source_by_mask)),
+                        "missing_target_combo_count": len(expected_masks - set(target_by_mask)),
+                    },
+                    **range_weighted_transfer_summary(
+                        case_results, reach,
+                        expected_hands=target_run["button_hands"],
+                        assessment_errors=assessment_errors,
+                    ),
+                })
     output = {
-        "schema": "pe-preflop-transfer-active-multiway/v1",
+        "schema": "pe-preflop-transfer-active-multiway/v2",
         "validation": validation,
         "scope": {
             "type": "six_seat_active_multiway_conditional",
@@ -422,7 +939,8 @@ def run_campaign(args: argparse.Namespace) -> int:
             "source_and_target_use_six_seat_solved_trees": True,
             "variants": ["holdem", "plo4"],
             "stack_sweep_bb": [20, 40, 100],
-            "range_weighted_root_reach": "unavailable; per-combo action rows only",
+            "range_weighted_root_reach": "exact for declared six-seat ranges when within max-range-assignments; otherwise explicitly unsupported",
+            "max_range_assignments": args.max_range_assignments,
             "population_claim": False,
             "global_exploitability_claim": False,
         },
@@ -433,6 +951,8 @@ def run_campaign(args: argparse.Namespace) -> int:
             "raise_cap_per_round": args.raise_cap,
         },
         "result_count": len(results), "results": results,
+        "range_weighted_summary_count": len(range_summaries),
+        "range_weighted_summaries": range_summaries,
     }
     output_path = args.output_dir / "active-multiway-transfer-campaign.json"
     output_path.write_text(json.dumps(output, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -452,11 +972,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=20261204)
     parser.add_argument("--timeout-seconds", type=int, default=900)
     parser.add_argument("--raise-cap", type=int, default=1)
+    parser.add_argument("--max-range-assignments", type=int, default=1_000_000)
     parser.add_argument("--holdem-ranges", nargs=6, default=DEFAULT_HOLDEM_RANGES)
     parser.add_argument("--plo4-ranges", nargs=6, default=DEFAULT_PLO4_RANGES)
     args = parser.parse_args(argv)
-    if min(args.iterations, args.ev_samples, args.timeout_seconds) <= 0:
-        parser.error("iterations, ev-samples and timeout-seconds must be positive")
+    if min(args.iterations, args.ev_samples, args.timeout_seconds,
+           args.max_range_assignments) <= 0:
+        parser.error("iterations, ev-samples, timeout-seconds and max-range-assignments must be positive")
     if not 1 <= args.raise_cap <= 4:
         parser.error("raise-cap must be between 1 and 4 for the bounded multiway campaign")
     args.holdem_ranges = tuple(args.holdem_ranges)

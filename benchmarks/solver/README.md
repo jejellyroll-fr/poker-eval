@@ -57,16 +57,36 @@ python3 benchmarks/solver/preflop_transfer_active_multiway.py \
   --output-dir build/preflop-transfer-active-multiway \
   --iterations 2000 \
   --ev-samples 64 \
-  --raise-cap 1
+  --raise-cap 1 \
+  --max-range-assignments 1000000
 ```
 
 The campaign uses six explicit per-seat ranges, a declared one-raise cap, and
 the 20/40/100 BB sweep. The output validates that blinds, limpers and BTN are
 active at each target node and records active seats, tree node, ranges,
-policy/action evidence and scope. Rows remain per hero combo: exact combo reach
-weights and a population estimate are not inferred from the scenario's
-conditional history probabilities. The campaign is empirical and does not
-certify a full-game best response.
+policy/action evidence and scope. It enumerates blocker-compatible six-seat
+range assignments and multiplies the frozen solver probabilities for each
+preceding fold or limp. Exact `combo_reach_weight` values are normalized to the
+legal root joint range mass; range summaries also report the probability of
+reaching the BTN history and combo weights conditioned on that history. If the
+declared Cartesian range product exceeds `--max-range-assignments`, the report
+marks that scenario `unsupported_budget` and emits no partial mass.
+Complete ranges marked as unmaterialized by the tree builder likewise receive
+an explicit `unsupported_unmaterialized_complete_range` status.
+
+These are local BTN decision and root-reach-weighted regret measurements under
+the declared ranges and frozen sampled-solver policy. They are not population
+estimates or full-game best-response certificates. Conditional action EVs
+remain sampled estimates with the reported per-combo uncertainty bounds. If
+the solver did not retain every required average-policy or BTN action-EV row,
+the report records the missing-combo count and marks the range aggregate
+unsupported rather than averaging only the visible subset.
+Rejected action mappings and missing conditional EV rows are retained as
+per-combo assessment errors and also prevent a range average.
+The output uses the versioned `pe-preflop-transfer-active-multiway/v2` schema;
+its `conditional_history_reach` now comes from exact range-and-policy
+enumeration, while the manifest estimate is preserved separately as a
+reference field.
 
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
