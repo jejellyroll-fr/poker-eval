@@ -1329,6 +1329,161 @@ int pe_external_realization_reach_exact(
     return rc;
 }
 
+typedef struct {
+    uint64_t key;
+    double reach;
+    uint8_t actor;
+    uint16_t action_count;
+    int used;
+} realization_reach_entry_t;
+
+typedef struct {
+    realization_reach_entry_t *entries;
+    size_t capacity;
+    size_t count;
+    size_t max_entries;
+    int error;
+} realization_reach_map_t;
+
+static size_t realization_reach_hash(uint64_t key)
+{
+    key ^= key >> 30;
+    key *= UINT64_C(0xbf58476d1ce4e5b9);
+    key ^= key >> 27;
+    key *= UINT64_C(0x94d049bb133111eb);
+    key ^= key >> 31;
+    return (size_t)key;
+}
+
+static int realization_reach_map_grow(realization_reach_map_t *map)
+{
+    realization_reach_entry_t *old_entries = map->entries;
+    size_t old_capacity = map->capacity;
+    size_t capacity = old_capacity ? old_capacity * 2u : 16u;
+    realization_reach_entry_t *entries;
+
+    if (capacity < old_capacity || capacity > SIZE_MAX / sizeof(*entries))
+        return -1;
+    entries = (realization_reach_entry_t *)calloc(capacity, sizeof(*entries));
+    if (!entries)
+        return -1;
+    map->entries = entries;
+    map->capacity = capacity;
+    for (size_t i = 0u; i < old_capacity; ++i)
+    {
+        size_t slot;
+        if (!old_entries[i].used)
+            continue;
+        slot = realization_reach_hash(old_entries[i].key) & (capacity - 1u);
+        while (entries[slot].used)
+            slot = (slot + 1u) & (capacity - 1u);
+        entries[slot] = old_entries[i];
+    }
+    free(old_entries);
+    return 0;
+}
+
+static int collect_realization_reach_by_infoset(
+    const void *state, uint64_t key, uint8_t actor, uint16_t action_count,
+    const double *action_probabilities, double reach, void *user)
+{
+    realization_reach_map_t *map = (realization_reach_map_t *)user;
+    size_t slot;
+    (void)state;
+    (void)action_probabilities;
+
+    if (!map || action_count == 0u || !isfinite(reach) || reach < 0.0)
+    {
+        if (map) map->error = PE_BR_ERR_TRAVERSAL;
+        return -1;
+    }
+    if (map->capacity == 0u && realization_reach_map_grow(map) != 0)
+    {
+        map->error = PE_BR_ERR_TRAVERSAL;
+        return -1;
+    }
+
+    slot = realization_reach_hash(key) & (map->capacity - 1u);
+    while (map->entries[slot].used)
+    {
+        realization_reach_entry_t *entry = &map->entries[slot];
+        if (entry->key == key)
+        {
+            if (entry->actor != actor || entry->action_count != action_count ||
+                !isfinite(entry->reach + reach))
+            {
+                map->error = PE_BR_ERR_TRAVERSAL;
+                return -1;
+            }
+            entry->reach += reach;
+            return 0;
+        }
+        slot = (slot + 1u) & (map->capacity - 1u);
+    }
+    if (map->count >= map->max_entries)
+    {
+        map->error = PE_BR_ERR_BUDGET;
+        return -1;
+    }
+    if (map->count + 1u >= map->capacity - map->capacity / 3u)
+    {
+        if (realization_reach_map_grow(map) != 0)
+        {
+            map->error = PE_BR_ERR_TRAVERSAL;
+            return -1;
+        }
+        slot = realization_reach_hash(key) & (map->capacity - 1u);
+    }
+    while (map->entries[slot].used)
+    {
+        slot = (slot + 1u) & (map->capacity - 1u);
+    }
+    map->entries[slot].key = key;
+    map->entries[slot].actor = actor;
+    map->entries[slot].action_count = action_count;
+    map->entries[slot].reach = reach;
+    map->entries[slot].used = 1;
+    ++map->count;
+    return 0;
+}
+
+int pe_external_realization_reach_by_infoset_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    realization_reach_map_t map = {0};
+    pe_external_reach_result_t result = {0};
+    int rc;
+
+    if (!game || !config || !observer || !out || config->max_br_nodes == 0u)
+        return PE_BR_ERR_INVALID;
+    memset(out, 0, sizeof(*out));
+    map.max_entries = config->max_br_nodes;
+    rc = pe_external_realization_reach_exact(
+        game, config, collect_realization_reach_by_infoset, &map, &result);
+    if (rc == PE_BR_ERR_OBSERVER && map.error != 0)
+        rc = map.error;
+    if (rc == PE_BR_OK)
+    {
+        for (size_t i = 0u; i < map.capacity; ++i)
+        {
+            const realization_reach_entry_t *entry = &map.entries[i];
+            if (entry->used && observer(entry->key, entry->actor,
+                                        entry->action_count, entry->reach,
+                                        observer_user) != 0)
+            {
+                rc = PE_BR_ERR_OBSERVER;
+                break;
+            }
+        }
+    }
+    free(map.entries);
+    if (rc == PE_BR_OK)
+        *out = result;
+    return rc;
+}
+
 /* ------------------------------------------------------------------ *
  * Issue #233: mode dispatch (AUTO / EXACT / SAMPLED)
  * ------------------------------------------------------------------ */

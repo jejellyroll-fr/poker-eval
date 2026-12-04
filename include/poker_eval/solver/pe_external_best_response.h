@@ -102,6 +102,13 @@ typedef int (*pe_external_reach_observer_fn)(
     uint16_t action_count, const double *action_probabilities,
     double reach, void *user);
 
+/* One strategy information set after summing exact joint reach over all of
+   its concrete histories. Keys must uniquely identify actor/action shape;
+   zero-reach information sets are retained. */
+typedef int (*pe_external_infoset_reach_observer_fn)(
+    uint64_t infoset_key, uint8_t actor, uint16_t action_count,
+    double realization_reach, void *user);
+
 typedef struct {
     size_t nodes_visited;
     size_t decision_nodes;
@@ -209,6 +216,17 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
 int pe_external_realization_reach_exact(
     const pe_external_game_t *game, const pe_external_br_config_t *config,
     pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out);
+
+/* Aggregate exact realization reach by infoset_key, then call `observer`
+   once per information set after a complete traversal. This is suitable for
+   joining exact reach to a frozen strategy indexed by the same native key.
+   The caller must set a nonzero max_br_nodes because aggregation retains a
+   bounded key table until traversal succeeds. No callback is made on partial
+   traversal, invalid policy, unsupported chance, or budget failure. */
+int pe_external_realization_reach_by_infoset_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
     pe_external_reach_result_t *out);
 
 /*

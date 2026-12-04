@@ -248,6 +248,15 @@ It does not load `.pe_sol` or Monker files, infer card identities, or verify a
 policy/context hash; those native report weights therefore remain explicitly
 unverified until a source adapter binds this traversal to their artifacts.
 
+When a source strategy uses the same information-set keys as the external game,
+`pe_external_realization_reach_by_infoset_exact` sums concrete-history reach
+for each key and emits one row per information set, retaining zero-reach keys
+and validating that a key has one actor and legal-action count. The caller must
+provide a nonzero node budget; rows are emitted only after the full traversal
+succeeds. This gives native-key consumers a bounded join input, but it does not
+remove the need for an adapter to bind the game, policy, context and source
+artifact identities.
+
 The current `pe_preflop_allin_game` lane is not an eligible source for that
 exact traversal. Its `pe_external_game_t` exposes `sample_chance_child` for
 private deals and runouts, but does not expose `chance_outcome_count` plus

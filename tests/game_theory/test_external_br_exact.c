@@ -572,6 +572,40 @@ static int observe_realization_reach(
     return observed->abort ? 1 : 0;
 }
 
+typedef struct {
+    uint64_t keys[64];
+    double reaches[64];
+    uint8_t actors[64];
+    uint16_t action_counts[64];
+    size_t count;
+    int abort;
+} infoset_reach_observer_state_t;
+
+static int observe_infoset_reach(uint64_t key, uint8_t actor,
+                                 uint16_t action_count, double reach,
+                                 void *user)
+{
+    infoset_reach_observer_state_t *observed =
+        (infoset_reach_observer_state_t *)user;
+    if (!observed || observed->count >= 64u || !isfinite(reach) || reach < 0.0)
+        return -1;
+    observed->keys[observed->count] = key;
+    observed->reaches[observed->count] = reach;
+    observed->actors[observed->count] = actor;
+    observed->action_counts[observed->count] = action_count;
+    ++observed->count;
+    return observed->abort ? 1 : 0;
+}
+
+static double infoset_reach_for_key(const infoset_reach_observer_state_t *seen,
+                                    uint64_t key)
+{
+    for (size_t i = 0u; i < seen->count; ++i)
+        if (seen->keys[i] == key)
+            return seen->reaches[i];
+    return -1.0;
+}
+
 static double kuhn_deterministic_probability(const void *state,
                                               uint64_t infoset,
                                               uint16_t action, void *user)
@@ -660,6 +694,54 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
     CHECK(!observed.invalid_row && result.nodes_visited > 0u &&
               result.decision_nodes > 0u,
           "exact reach reports valid rows and bounded traversal totals");
+
+    {
+        infoset_reach_observer_state_t infosets = {0};
+        cfg.max_br_nodes = 1000u;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_OK,
+              "exact realization reach aggregates concrete histories by infoset");
+        CHECK(infosets.count > 0u &&
+                  fabs(infoset_reach_for_key(&infosets, 0u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 16u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 32u) - 1.0 / 3.0) <
+                      1e-12,
+              "aggregated native infoset reaches match hand calculations");
+        for (size_t i = 0u; i < infosets.count; ++i)
+            CHECK(infosets.actors[i] < 2u && infosets.action_counts[i] == 2u,
+                  "aggregated rows preserve actor and legal action shape");
+
+        memset(&infosets, 0, sizeof(infosets));
+        game.action_probability = kuhn_deterministic_probability;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_OK,
+              "exact infoset aggregation accepts deterministic policies");
+        {
+            int saw_zero_reach = 0;
+            for (size_t i = 0u; i < infosets.count; ++i)
+                if (infosets.reaches[i] == 0.0)
+                    saw_zero_reach = 1;
+            CHECK(saw_zero_reach,
+                  "zero-reach infosets remain explicit after aggregation");
+        }
+
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  opaque, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_CHANCE_NOT_ENUMERABLE && infosets.count == 0u,
+              "incomplete exact traversal emits no aggregated source rows");
+        cfg.max_br_nodes = 0u;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_INVALID,
+              "infoset aggregation requires an explicit node budget");
+        cfg.max_br_nodes = 1000u;
+        game.action_probability = enumerable->action_probability;
+    }
 
     memset(&observed, 0, sizeof(observed));
     game.action_probability = kuhn_deterministic_probability;
