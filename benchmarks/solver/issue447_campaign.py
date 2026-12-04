@@ -306,6 +306,210 @@ def _flop_lead_probability(row: dict[str, Any] | None) -> float | None:
     return lead
 
 
+def decision_ev_diagnostics(row: dict[str, Any] | None) -> dict[str, Any]:
+    """Compute an independent point-estimate local loss for one decision row."""
+    if row is None:
+        return {"status": "decision_row_missing"}
+    probabilities = row.get("action_probability")
+    action_evs = row.get("conditional_action_ev")
+    if not isinstance(probabilities, dict) or not probabilities:
+        return {"status": "action_probabilities_unavailable"}
+    if not isinstance(action_evs, dict) or not action_evs:
+        return {"status": "conditional_action_ev_unavailable"}
+    if set(probabilities) != set(action_evs):
+        return {"status": "action_semantics_mismatch"}
+    if any(not isinstance(value, (int, float)) or not math.isfinite(value) or
+           value < 0.0 or value > 1.0 for value in probabilities.values()):
+        return {"status": "invalid_action_probabilities"}
+
+    try:
+        probability_sum = math.fsum(probabilities.values())
+    except OverflowError:
+        return {"status": "invalid_action_probabilities"}
+    if (not math.isfinite(probability_sum) or probability_sum <= 0.0 or
+            abs(probability_sum - 1.0) > 1e-6):
+        return {"status": "invalid_action_probabilities"}
+
+    action_means: dict[str, float] = {}
+    action_standard_errors: dict[str, float] = {}
+    action_samples: dict[str, int] = {}
+    for action, probability in probabilities.items():
+        estimate = action_evs[action]
+        if (not isinstance(probability, (int, float)) or
+                not math.isfinite(probability) or probability < 0.0 or
+                probability > 1.0 or not isinstance(estimate, dict)):
+            return {"status": "invalid_action_estimate"}
+        mean = estimate.get("mean_bb")
+        stderr = estimate.get("standard_error_bb")
+        samples = estimate.get("samples")
+        if (not isinstance(mean, (int, float)) or not math.isfinite(mean) or
+                not isinstance(stderr, (int, float)) or
+                not math.isfinite(stderr) or stderr < 0.0 or
+                not isinstance(samples, int) or samples < 1):
+            return {"status": "invalid_action_estimate"}
+        action_means[action] = float(mean)
+        action_standard_errors[action] = float(stderr)
+        action_samples[action] = samples
+
+    normalized_probabilities = {
+        action: probability / probability_sum
+        for action, probability in probabilities.items()
+    }
+    expected_policy_ev = math.fsum(
+        normalized_probabilities[action] * action_means[action]
+        for action in action_means
+    )
+    best_action = max(action_means, key=action_means.__getitem__)
+    best_action_ev = action_means[best_action]
+    local_loss = max(0.0, best_action_ev - expected_policy_ev)
+    if not all(math.isfinite(value) for value in (
+            expected_policy_ev, best_action_ev, local_loss)):
+        return {"status": "invalid_action_estimate"}
+    return {
+        "status": "estimated_point_loss",
+        "action_probability_mass": probability_sum,
+        "policy_ev_bb": expected_policy_ev,
+        "best_action": best_action,
+        "best_action_ev_bb": best_action_ev,
+        "estimated_local_ev_loss_bb": local_loss,
+        "action_ev_standard_error_bb": action_standard_errors,
+        "action_ev_samples": action_samples,
+        "scope": "single_decision_point_estimate; no confidence or exploitability claim",
+    }
+
+
+def weighted_range_decision_economics(
+    rows: list[dict[str, Any]],
+    co_combos: tuple[tuple[str, float], ...],
+    btn_combos: tuple[tuple[str, float], ...],
+    node_index: int,
+) -> dict[str, Any]:
+    """Weight CO local EV losses by blocker mass and reach to the decision."""
+    if node_index not in {
+            TREE_NODE_IDS["co_facing_iso"],
+            TREE_NODE_IDS["co_flop_after_limp_iso_call"]}:
+        raise ValueError("decision economics is defined only for CO response nodes")
+    indexed: dict[tuple[str, ...], dict[int, dict[str, Any]]] = {}
+    for row in rows:
+        combo = _decision_combo(row.get("hand", ""))
+        if combo is not None:
+            indexed.setdefault(combo, {})[row["node_index"]] = row
+
+    compatible_pairs = 0
+    reach_mass = 0.0
+    scored_mass = 0.0
+    policy_ev_sum = 0.0
+    best_ev_sum = 0.0
+    local_loss_sum = 0.0
+    unscored_reach_mass = 0.0
+    unsupported: set[str] = set()
+    for co_combo, co_weight in co_combos:
+        co_cards = set(_parse_combo(co_combo))
+        for btn_combo, btn_weight in btn_combos:
+            btn_cards = set(_parse_combo(btn_combo))
+            if co_cards.intersection(btn_cards):
+                continue
+            compatible_pairs += 1
+            pair_weight = co_weight * btn_weight
+            co_nodes = indexed.get(tuple(sorted(co_cards)), {})
+            btn_nodes = indexed.get(tuple(sorted(btn_cards)), {})
+            p_limp = _action_probability(
+                co_nodes.get(TREE_NODE_IDS["co_limp"]),
+                lambda action: action.casefold() == "call",
+            )
+            if p_limp is None:
+                unsupported.add("co_limp_probability_missing")
+                continue
+            if not math.isfinite(p_limp) or p_limp < 0.0 or p_limp > 1.0:
+                unsupported.add("invalid_co_limp_probability")
+                continue
+            if p_limp == 0.0:
+                continue
+            p_iso = _action_probability(
+                btn_nodes.get(TREE_NODE_IDS["btn_iso_node"]),
+                lambda action: action.casefold().startswith("raise "),
+            )
+            if p_iso is None:
+                unsupported.add("btn_iso_probability_missing")
+                continue
+            if not math.isfinite(p_iso) or p_iso < 0.0 or p_iso > 1.0:
+                unsupported.add("invalid_btn_iso_probability")
+                continue
+            if p_iso == 0.0:
+                continue
+            path_probability = p_limp * p_iso
+            if node_index == TREE_NODE_IDS["co_flop_after_limp_iso_call"]:
+                p_call = _action_probability(
+                    co_nodes.get(TREE_NODE_IDS["co_facing_iso"]),
+                    lambda action: action.casefold() == "call",
+                )
+                if p_call is None:
+                    if path_probability > 0.0:
+                        unsupported.add("co_call_path_probability_missing")
+                    continue
+                if not math.isfinite(p_call) or p_call < 0.0 or p_call > 1.0:
+                    unsupported.add("invalid_co_call_probability")
+                    continue
+                path_probability *= p_call
+            weight = pair_weight * path_probability
+            if not math.isfinite(weight) or not math.isfinite(reach_mass + weight):
+                raise ValueError("blocker-conditioned decision reach mass overflowed")
+            reach_mass += weight
+            if weight == 0.0:
+                continue
+            diagnostics = decision_ev_diagnostics(co_nodes.get(node_index))
+            if diagnostics["status"] != "estimated_point_loss":
+                unsupported.add(diagnostics["status"])
+                unscored_reach_mass += weight
+                if not math.isfinite(unscored_reach_mass):
+                    raise ValueError("unscored decision reach mass overflowed")
+                continue
+            next_scored_mass = scored_mass + weight
+            next_policy_ev_sum = policy_ev_sum + weight * diagnostics["policy_ev_bb"]
+            next_best_ev_sum = best_ev_sum + weight * diagnostics["best_action_ev_bb"]
+            next_local_loss_sum = local_loss_sum + weight * diagnostics[
+                "estimated_local_ev_loss_bb"
+            ]
+            if not all(math.isfinite(value) for value in (
+                    next_scored_mass, next_policy_ev_sum,
+                    next_best_ev_sum, next_local_loss_sum)):
+                raise ValueError("weighted decision EV mass overflowed")
+            scored_mass = next_scored_mass
+            policy_ev_sum = next_policy_ev_sum
+            best_ev_sum = next_best_ev_sum
+            local_loss_sum = next_local_loss_sum
+
+    if unsupported or unscored_reach_mass > 0.0:
+        status = "incomplete_reach_or_ev_evidence"
+    elif reach_mass == 0.0:
+        status = "zero_reach"
+    else:
+        status = "complete_point_estimate"
+    complete = status == "complete_point_estimate"
+    return {
+        "status": status,
+        "decision_node_index": node_index,
+        "compatible_combo_pair_count": compatible_pairs,
+        "blocker_conditioned_reach_weight_mass": reach_mass,
+        "scored_reach_weight_mass": scored_mass,
+        "unscored_positive_reach_weight_mass": unscored_reach_mass,
+        "unsupported_rows": sorted(unsupported),
+        "weighted_policy_ev_bb": policy_ev_sum / scored_mass if complete else None,
+        "weighted_best_action_ev_bb": best_ev_sum / scored_mass if complete else None,
+        "weighted_estimated_local_ev_loss_bb": (
+            local_loss_sum / scored_mass if complete else None
+        ),
+        "ev_origin": (
+            "conditional rollout terminal utility including prior contributions; "
+            "within-node EV differences cancel the shared prior contribution"
+        ),
+        "uncertainty_scope": (
+            "action-level standard errors are preserved on decision rows; this "
+            "weighted local loss is a point estimate, not a confidence interval"
+        ),
+    }
+
+
 def weighted_range_frequencies(
     rows: list[dict[str, Any]],
     co_combos: tuple[tuple[str, float], ...],
@@ -530,6 +734,8 @@ def main() -> int:
                 encoding="utf-8"
             )
             result["decision_rows"] = parse_decisions(stdout)
+            for decision in result["decision_rows"]:
+                decision["economic_diagnostics"] = decision_ev_diagnostics(decision)
             result["decision_rows_file"] = f"runs/{result['case']['id']}.json"
             (out_dir / result["decision_rows_file"]).write_text(
                 json.dumps(result["decision_rows"], indent=2, sort_keys=True) + "\n"
@@ -550,6 +756,34 @@ def main() -> int:
         intervention_frequencies = weighted_range_frequencies(
             intervention["decision_rows"], range_pair.co_combos, range_pair.btn_combos
         )
+        decision_nodes = {
+            "co_facing_iso": TREE_NODE_IDS["co_facing_iso"],
+            "co_flop_after_limp_iso_call": TREE_NODE_IDS["co_flop_after_limp_iso_call"],
+        }
+        baseline_decision_economics = {
+            name: weighted_range_decision_economics(
+                baseline["decision_rows"], range_pair.co_combos,
+                range_pair.btn_combos, node_index,
+            )
+            for name, node_index in decision_nodes.items()
+        }
+        intervention_decision_economics = {
+            name: weighted_range_decision_economics(
+                intervention["decision_rows"], range_pair.co_combos,
+                range_pair.btn_combos, node_index,
+            )
+            for name, node_index in decision_nodes.items()
+        }
+        local_ev_loss_delta = {
+            name: (
+                intervention_decision_economics[name]["weighted_estimated_local_ev_loss_bb"]
+                - baseline_decision_economics[name]["weighted_estimated_local_ev_loss_bb"]
+                if (intervention_decision_economics[name]["status"] == "complete_point_estimate"
+                    and baseline_decision_economics[name]["status"] == "complete_point_estimate")
+                else None
+            )
+            for name in decision_nodes
+        }
         probability_metrics = (
             "p_co_limp", "p_btn_iso_given_limp",
             "p_co_fold_given_limp_iso", "p_co_call_given_limp_iso",
@@ -577,13 +811,16 @@ def main() -> int:
             "intervention_metrics": intervention["benchmark"]["metrics"],
             "baseline_frequencies": baseline_frequencies,
             "intervention_frequencies": intervention_frequencies,
+            "baseline_decision_economics": baseline_decision_economics,
+            "intervention_decision_economics": intervention_decision_economics,
             "intervention_minus_baseline": frequency_delta,
+            "intervention_minus_baseline_local_ev_loss_bb": local_ev_loss_delta,
             "baseline_decision_rows_file": baseline["decision_rows_file"],
             "intervention_decision_rows_file": intervention["decision_rows_file"],
             "tree_hashes": tree_hashes(pair, manifest["cases"]),
         })
     report = {
-        "schema": "pe-issue447-campaign-report/v3",
+        "schema": "pe-issue447-campaign-report/v4",
         "campaign_metadata": {
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "repository_revision": subprocess.run(
@@ -650,13 +887,27 @@ def main() -> int:
         "Results are exploratory, empirical estimates from the fixed concrete-combo fixture.",
         "They are not deterministic Nash bounds, full-game certificates, population-weighted results, or vendor comparisons.",
         "",
-        "| Combo pair | Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | CO call given limp+iso | CO flop lead given call | Joint root limp/iso/fold | Joint root limp/iso/call/lead | Δ conditional fold (lead − no lead) |",
-        "|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Combo pair | Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | CO call given limp+iso | CO flop lead given call | Joint root limp/iso/fold | Joint root limp/iso/call/lead | Δ conditional fold (lead − no lead) | CO response local EV loss (no lead → lead) | Flop local EV loss (no lead → lead) |",
+        "|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in paired_results:
         baseline_rates = row["baseline_frequencies"]
         intervention_rates = row["intervention_frequencies"]
         delta = row["intervention_minus_baseline"]["p_co_fold_given_limp_iso"]
+        baseline_economics = row["baseline_decision_economics"]
+        intervention_economics = row["intervention_decision_economics"]
+        co_response_baseline = baseline_economics["co_facing_iso"][
+            "weighted_estimated_local_ev_loss_bb"
+        ]
+        co_response_intervention = intervention_economics["co_facing_iso"][
+            "weighted_estimated_local_ev_loss_bb"
+        ]
+        flop_baseline = baseline_economics["co_flop_after_limp_iso_call"][
+            "weighted_estimated_local_ev_loss_bb"
+        ]
+        flop_intervention = intervention_economics[
+            "co_flop_after_limp_iso_call"
+        ]["weighted_estimated_local_ev_loss_bb"]
         show = lambda value: "n/a" if value is None else f"{value:.3g}"
         markdown.append(
             f"| {row['combo_pair_id']} | {row['effective_stack_bb']} | {row['seed']} | "
@@ -667,7 +918,9 @@ def main() -> int:
             f"{show(baseline_rates['p_co_flop_lead_given_limp_iso_call'])} → {show(intervention_rates['p_co_flop_lead_given_limp_iso_call'])} | "
             f"{show(baseline_rates['p_joint_limp_iso_fold_root'])} → {show(intervention_rates['p_joint_limp_iso_fold_root'])} | "
             f"{show(baseline_rates['p_joint_limp_iso_call_flop_lead_root'])} → {show(intervention_rates['p_joint_limp_iso_call_flop_lead_root'])} | "
-            f"{show(delta)} |"
+            f"{show(delta)} | {show(co_response_baseline)} → "
+            f"{show(co_response_intervention)} | {show(flop_baseline)} → "
+            f"{show(flop_intervention)} |"
         )
     markdown.extend([
         "",
@@ -691,7 +944,7 @@ def main() -> int:
         )
     markdown.extend([
         "",
-        "Each arrow is no-lead → lead. The conditional frequencies use the declared combo weights after removing blocked CO/BTN assignments. Their exact compatible weight masses, source coverage status, per-combo strategy probabilities, and action EV means/standard errors/sample counts are in the JSON decision-row files and report under `runs/`. The joint path probability is the weighted root mass of limp → iso → fold divided by the blocker-conditioned root range mass.",
+        "Each arrow is no-lead → lead. The conditional frequencies use the declared combo weights after removing blocked CO/BTN assignments. Local EV loss is best action EV minus policy-weighted action EV at that decision, weighted by blocker mass and reach to that node. It is a point estimate, not global exploitability or a confidence interval; action-level standard errors remain attached to each row. The terminal utility EVs include prior contributions, which cancel when comparing actions within one node. Exact compatible weight masses, status, per-combo strategy probabilities, and action EV means/standard errors/sample counts are in JSON decision-row files and under `runs/`. The joint path probability is the weighted root mass of limp → iso → fold divided by the blocker-conditioned root range mass.",
         "",
         "Campaign metadata and sampled BR metrics are in `issue447-campaign-report.json`; per-run solver logs and raw reports are under `runs/`.",
     ])
