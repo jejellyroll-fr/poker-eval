@@ -1,4 +1,5 @@
 #include <poker_eval/solver/pe_strategy_rules.h>
+#include <poker_eval/solver/pe_plo4_strategy_rules_analysis.h>
 #include <poker_eval/solver/pe_strategy_rules_vector_adapter.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_traversal.h>
@@ -6,6 +7,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct fixture_t {
@@ -557,6 +559,100 @@ static void init_fixture(fixture_t *fixture)
     }
 }
 
+static void test_plo4_incremental_rule_evaluation(
+    const pe_strategy_context_v1_t *base_context,
+    const pe_strategy_rule_result_v1_t *base_rules,
+    const fixture_t *fixture,
+    const pe_strategy_rule_evaluation_v1_t *batch_oracle)
+{
+    pe_plo4_strategy_rules_analysis_options_v1_t options;
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_rule_result_v1_t rule_sets[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_action_vocabulary_t actions;
+    pe_strategy_analysis_row_v1_t rows[3];
+    pe_strategy_rule_evaluation_v1_t *evaluations = NULL;
+    pe_plo4_strategy_rules_analysis_adapter_v1_t *adapter = NULL;
+    char hand_mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+
+    memset(&options, 0, sizeof(options));
+    memset(&actions, 0, sizeof(actions));
+    actions.count = base_rules->action_count;
+    for (uint32_t key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        contexts[key] = *base_context;
+        contexts[key].acting_seat = key % 2u;
+        contexts[key].street_id += key / 2u;
+        set_hash(contexts[key].decision_context_hash, 100u + key);
+        rule_sets[key] = *base_rules;
+        rule_sets[key].context = contexts[key];
+        rule_sets[key].rows_expected = 3u;
+        options.rules[key] = &rule_sets[key];
+        options.rows_expected[key] = 3u;
+    }
+    options.version = PE_PLO4_STRATEGY_RULES_ANALYSIS_VERSION_1;
+    set_hash(hand_mapping_hash, 201u);
+    set_hash(weight_provenance_hash, 202u);
+
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        rows[i].ordinal = i;
+        rows[i].hand_id = fixture->rows[i].hand;
+        rows[i].reach_weight = fixture->rows[i].reach_weight;
+        rows[i].action_probabilities = fixture->probabilities[i];
+        rows[i].conditional_action_ev =
+            fixture->rows[i].conditional_action_ev;
+        rows[i].action_ev_standard_error = NULL;
+    }
+
+    adapter = (pe_plo4_strategy_rules_analysis_adapter_v1_t *)calloc(
+        1u, sizeof(*adapter));
+    evaluations = (pe_strategy_rule_evaluation_v1_t *)calloc(
+        PE_PLO4_CERT_INFOSET_COUNT, sizeof(*evaluations));
+    assert(adapter && evaluations);
+    assert(pe_plo4_strategy_rules_analysis_init_v1(adapter, &options) ==
+           PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_strategy_rules_analysis_finish_v1(adapter, evaluations) ==
+           PE_STRATEGY_RULE_ERR_UNRESOLVED);
+
+    for (uint32_t key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        const char *ev_hash = rule_sets[key].ev_provenance_hash;
+        assert(pe_plo4_strategy_rules_analysis_on_batch_v1(
+                   adapter, &contexts[key], &actions,
+                   PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+                   PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+                   PE_STRATEGY_EV_CONDITIONAL_ACTION, hand_mapping_hash,
+                   weight_provenance_hash, ev_hash, NULL, rows, 2u) == 0);
+        assert(pe_plo4_strategy_rules_analysis_on_batch_v1(
+                   adapter, &contexts[key], &actions,
+                   PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+                   PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+                   PE_STRATEGY_EV_CONDITIONAL_ACTION, hand_mapping_hash,
+                   weight_provenance_hash, ev_hash, NULL, &rows[2], 1u) == 0);
+    }
+
+    assert(pe_plo4_strategy_rules_analysis_finish_v1(adapter, evaluations) ==
+           PE_STRATEGY_RULE_OK);
+    for (uint32_t key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        assert(evaluations[key].complete);
+        assert(evaluations[key].rows_read == 3u);
+        assert(evaluations[key].rows_expected == 3u);
+        assert(fabs(evaluations[key].covered_reach_weight -
+                    batch_oracle->covered_reach_weight) < 1e-12);
+        assert(fabs(evaluations[key].covered_weighted_total_variation -
+                    batch_oracle->covered_weighted_total_variation) < 1e-12);
+        assert(fabs(evaluations[key].conditional_ev_rule_loss_weighted -
+                    batch_oracle->conditional_ev_rule_loss_weighted) < 1e-12);
+        assert(fabs(evaluations[key].actions[0].recall -
+                    batch_oracle->actions[0].recall) < 1e-12);
+    }
+
+    free(evaluations);
+    free(adapter);
+}
+
 static void test_position_threshold_preserves_fold_mass(
     const pe_strategy_context_v1_t *base_context,
     const fixture_t *base_fixture,
@@ -721,6 +817,10 @@ int main(void)
     assert(fabs(evaluation.conditional_ev_rule_loss_weighted - 3.0) < 1e-12);
     assert(fabs(evaluation.conditional_ev_source_delta_weighted + 0.6) <
            1e-12);
+
+    /* A PLO4 callback stream reduces each frozen context independently. */
+    test_plo4_incremental_rule_evaluation(&context, &result, &fixture,
+                                         &evaluation);
 
     source.row_count = 4u; /* Reader deliberately has only three source rows. */
     assert(pe_strategy_rules_evaluate_source_v1(&source, &result,
