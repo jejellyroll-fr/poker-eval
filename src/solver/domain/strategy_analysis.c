@@ -868,3 +868,114 @@ pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
         out_score->classification = PE_STRATEGY_DECISION_UNCERTAIN;
     return PE_STRATEGY_DECISION_SCORE_OK;
 }
+
+pe_strategy_decision_score_status_v1_t pe_strategy_mixed_decision_score_v1(
+    const double *policy_probabilities,
+    const double *conditional_action_ev,
+    const double *action_ev_standard_error,
+    size_t action_count,
+    double ev_tolerance,
+    double uncertainty_multiplier,
+    pe_strategy_mixed_decision_score_v1_t *out_score)
+{
+    size_t best_action = 0u;
+    double probability_sum = 0.0;
+    double expected_ev = 0.0;
+    double expected_ev_lower = 0.0;
+    double expected_ev_upper = 0.0;
+    double best_ev_lower = 0.0;
+    double best_ev_upper = 0.0;
+
+    if (!out_score)
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+    memset(out_score, 0, sizeof(*out_score));
+    if (!policy_probabilities || action_count == 0u ||
+        action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS ||
+        !isfinite(ev_tolerance) || ev_tolerance < 0.0 ||
+        !isfinite(uncertainty_multiplier) || uncertainty_multiplier < 0.0 ||
+        (!conditional_action_ev && action_ev_standard_error))
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        double probability = policy_probabilities[action];
+        if (!isfinite(probability) || probability < 0.0 || probability > 1.0)
+            return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+        probability_sum += probability;
+        if (conditional_action_ev &&
+            (!isfinite(conditional_action_ev[action]) ||
+             (action_ev_standard_error &&
+              (!isfinite(action_ev_standard_error[action]) ||
+               action_ev_standard_error[action] < 0.0))))
+            return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+    }
+    if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-6)
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+    if (!conditional_action_ev)
+    {
+        out_score->classification = PE_STRATEGY_DECISION_EV_UNAVAILABLE;
+        return PE_STRATEGY_DECISION_SCORE_OK;
+    }
+
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        double ev = conditional_action_ev[action];
+        double probability = policy_probabilities[action] / probability_sum;
+        if (ev > conditional_action_ev[best_action])
+            best_action = action;
+        expected_ev += probability * ev;
+    }
+    if (!isfinite(expected_ev))
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+    out_score->best_action = (uint32_t)best_action;
+    out_score->expected_policy_ev = expected_ev;
+    out_score->estimated_ev_loss = fmax(
+        0.0, conditional_action_ev[best_action] - expected_ev);
+    if (!isfinite(out_score->estimated_ev_loss))
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+
+    if (!action_ev_standard_error)
+    {
+        out_score->loss_lower_bound = out_score->estimated_ev_loss;
+        out_score->loss_upper_bound = out_score->estimated_ev_loss;
+        out_score->classification = PE_STRATEGY_DECISION_UNCERTAIN;
+        return PE_STRATEGY_DECISION_SCORE_OK;
+    }
+
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        double ev = conditional_action_ev[action];
+        double margin = uncertainty_multiplier *
+                        action_ev_standard_error[action];
+        double lower = ev - margin;
+        double upper = ev + margin;
+        double probability = policy_probabilities[action] / probability_sum;
+        if (!isfinite(margin) || !isfinite(lower) || !isfinite(upper))
+            return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+        if (action == 0u || lower > best_ev_lower)
+            best_ev_lower = lower;
+        if (action == 0u || upper > best_ev_upper)
+            best_ev_upper = upper;
+        expected_ev_lower += probability * lower;
+        expected_ev_upper += probability * upper;
+    }
+    out_score->uncertainty_available = 1u;
+    out_score->loss_lower_bound = fmax(
+        0.0, best_ev_lower - expected_ev_upper);
+    out_score->loss_upper_bound = fmax(
+        0.0, best_ev_upper - expected_ev_lower);
+    out_score->uncertainty = out_score->loss_upper_bound -
+                             out_score->loss_lower_bound;
+    if (!isfinite(expected_ev_lower) || !isfinite(expected_ev_upper) ||
+        !isfinite(out_score->loss_lower_bound) ||
+        !isfinite(out_score->loss_upper_bound) ||
+        !isfinite(out_score->uncertainty))
+        return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
+    if (out_score->loss_upper_bound <= ev_tolerance)
+        out_score->classification = PE_STRATEGY_DECISION_WITHIN_TOLERANCE;
+    else if (out_score->loss_lower_bound > ev_tolerance)
+        out_score->classification = PE_STRATEGY_DECISION_MATERIALLY_WORSE;
+    else
+        out_score->classification = PE_STRATEGY_DECISION_UNCERTAIN;
+    return PE_STRATEGY_DECISION_SCORE_OK;
+}

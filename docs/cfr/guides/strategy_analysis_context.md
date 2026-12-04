@@ -408,3 +408,35 @@ the source hash, evidence provenance and whether its digest was independently
 checked, units, tolerance, coverage, unknown rows,
 per-decision classifications and local EV loss. It makes no global
 equilibrium or exploitability claim. Legacy session summaries remain readable.
+
+## Scoring a mixed policy economically
+
+Library consumers that score a policy distribution rather than one sampled
+answer can use `pe_strategy_mixed_decision_score_v1`. Given legal action
+probabilities `p[a]` and conditional action EVs `Q[a]` from the same frozen
+context, it computes the policy's expected value and local regret:
+
+```text
+V(policy) = sum_a p[a] * Q[a]
+regret    = max_a Q[a] - V(policy)
+```
+
+Thus a 70/30 mix between equal-EV actions has zero point-estimate regret; its
+frequency split is handled separately by
+`pe_strategy_frequency_fidelity_v1`. If action standard errors are supplied,
+the scorer uses conservative per-action intervals and the weighted policy
+interval to classify the regret as within tolerance, materially worse, or
+uncertain. Without standard errors it reports the point estimate but leaves
+the classification uncertain. Missing EVs produce `EV_UNAVAILABLE`; action
+frequency never substitutes for economic evidence. The score is local to one
+decision and makes no equilibrium or global exploitability claim.
+
+In `mix-practice`, `--ev-evidence` optionally enables an additional
+`observed_mix_economics` session summary. The trainer scores the learner's
+empirical action distribution only for contexts encountered at least twice,
+and only after the sidecar's context and action labels match. Its EV loss is
+reported separately from sampled-action matches and target-frequency fidelity.
+Single-observation contexts are omitted; missing EV rows are counted as
+unavailable, never as zero. This is descriptive for the current invocation,
+not an estimate of population behavior or a strategy certificate. Session
+schema v3 writes `null` for the mean when no repeated context has usable EV.

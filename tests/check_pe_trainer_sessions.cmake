@@ -296,10 +296,71 @@ foreach(expected IN ITEMS
     endif()
 endforeach()
 
+# Repeated practice decisions at the same context are scored from the
+# learner's observed distribution, separately from the target-frequency
+# metric. Equal-valued actions incur no economic loss.
+set(mix_evidence_answers "${WORK_DIR}/trainer_mix_evidence_answers.txt")
+file(WRITE "${mix_evidence_answers}" "0\n1\n")
+set(mix_evidence_session "${WORK_DIR}/trainer_mix_evidence.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 2 --seed 123
+        --scoring-mode mix-practice --labels "${action_labels}"
+        --ev-evidence "${evidence}" --ev-source "${ev_source}"
+        --session-json "${mix_evidence_session}"
+    INPUT_FILE "${mix_evidence_answers}"
+    RESULT_VARIABLE mix_evidence_result
+    OUTPUT_VARIABLE mix_evidence_output
+    ERROR_VARIABLE mix_evidence_error)
+if(NOT mix_evidence_result EQUAL 0)
+    message(FATAL_ERROR
+        "Trainer rejected repeated mix EV evidence (${mix_evidence_result}): ${mix_evidence_error}${mix_evidence_output}")
+endif()
+file(READ "${mix_evidence_session}" mix_evidence_report)
+foreach(expected IN ITEMS
+        "\"repeated_contexts_scored\":1"
+        "\"within_tolerance\":1"
+        "\"estimated_ev_loss_sum\":0")
+    if(NOT mix_evidence_report MATCHES "${expected}")
+        message(FATAL_ERROR
+            "Observed mix EV report missing ${expected}: ${mix_evidence_report}")
+    endif()
+endforeach()
+
+# A repeated distribution that always chooses the materially worse action is
+# reported as economic loss, even when it is a valid mix-practice session.
+set(mix_loss_answers "${WORK_DIR}/trainer_mix_loss_answers.txt")
+file(WRITE "${mix_loss_answers}" "1\n1\n")
+set(mix_loss_session "${WORK_DIR}/trainer_mix_loss.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 2 --seed 123
+        --scoring-mode mix-practice --labels "${action_labels}"
+        --ev-evidence "${loss_path}" --ev-source "${ev_source}"
+        --session-json "${mix_loss_session}"
+    INPUT_FILE "${mix_loss_answers}"
+    RESULT_VARIABLE mix_loss_result
+    OUTPUT_VARIABLE mix_loss_output
+    ERROR_VARIABLE mix_loss_error)
+if(NOT mix_loss_result EQUAL 0)
+    message(FATAL_ERROR
+        "Trainer rejected repeated mix loss evidence (${mix_loss_result}): ${mix_loss_error}${mix_loss_output}")
+endif()
+file(READ "${mix_loss_session}" mix_loss_report)
+foreach(expected IN ITEMS
+        "\"repeated_contexts_scored\":1"
+        "\"materially_worse\":1"
+        "\"estimated_ev_loss_sum\":0\.149")
+    if(NOT mix_loss_report MATCHES "${expected}")
+        message(FATAL_ERROR
+            "Observed mix loss report missing ${expected}: ${mix_loss_report}")
+    endif()
+endforeach()
+
 file(REMOVE "${solution}" "${answers}"
     "${WORK_DIR}/trainer_frequency.json"
     "${WORK_DIR}/trainer_economic.json"
-    "${WORK_DIR}/trainer_mix-practice.json")
+    "${WORK_DIR}/trainer_mix-practice.json"
+    "${mix_evidence_answers}" "${mix_evidence_session}"
+    "${mix_loss_answers}" "${mix_loss_session}")
 file(REMOVE "${evidence}" "${ev_source}" "${evidence_session}" "${evidence_answers}"
     "${action_labels}"
     "${WORK_DIR}/trainer_context_mismatch_labels.csv"
