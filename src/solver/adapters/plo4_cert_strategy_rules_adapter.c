@@ -186,6 +186,7 @@ pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
     pe_plo4_cert_strategy_rules_adapter_v1_t adapter;
     pe_strategy_rule_status_v1_t status;
     size_t width;
+    size_t infoset;
 
     if (!out_adapter || !source_spec || !source_spec->ranges ||
         !source_spec->ranges[0].combos || !source_spec->ranges[1].combos ||
@@ -217,7 +218,8 @@ pe_strategy_rule_status_v1_t pe_plo4_cert_strategy_rules_adapter_init_v1(
     adapter.source_strategy_user = source_spec->strategy_user;
     adapter.spec.strategy = rules_strategy;
     adapter.spec.strategy_user = out_adapter;
-    memcpy(adapter.rules, rules, sizeof(adapter.rules));
+    for (infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+        adapter.rules[infoset] = rules[infoset];
     adapter.features = features;
     adapter.fallback = fallback;
     adapter.max_fallback_policy_bytes = max_fallback_policy_bytes;
