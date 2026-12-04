@@ -327,7 +327,10 @@ int main(void)
     pe_strategy_context_v1_t base;
     pe_strategy_context_v1_t other;
     pe_strategy_action_vocabulary_t vocabulary;
+    pe_strategy_action_vocabulary_t reference_vocabulary;
     const char *permuted[] = {"raise_to:6bb", "fold", "call"};
+    const char *reference_actions[] = {"fold", "raise_to:6bb"};
+    const char *equivalent_permuted[] = {"raise_to:06.0bb", "fold"};
     const char *noncanonical_amounts[] = {"raise_to:06.000bb", "fold"};
     const char *percent_of_pot[] = {"bet:050.0%pot", "call"};
     const char *duplicate_amounts[] = {
@@ -392,6 +395,17 @@ int main(void)
     assert(vocabulary.source_to_canonical[0] == 2u);
     assert(vocabulary.source_to_canonical[1] == 1u);
     assert(vocabulary.source_to_canonical[2] == 0u);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               reference_actions, 2u, &reference_vocabulary) ==
+           PE_STRATEGY_ACTION_OK);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               equivalent_permuted, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[0],
+                  reference_vocabulary.descriptors[0]) == 0);
+    assert(strcmp(vocabulary.descriptors[1],
+                  reference_vocabulary.descriptors[1]) == 0);
+    assert(vocabulary.source_to_canonical[0] == 1u);
+    assert(vocabulary.source_to_canonical[1] == 0u);
     assert(pe_strategy_action_vocabulary_canonicalize(
                noncanonical_amounts, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
     assert(strcmp(vocabulary.descriptors[1], "raise_to:6bb") == 0);
