@@ -734,6 +734,21 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
                   opaque, &cfg, observe_infoset_reach, &infosets, &result) ==
                   PE_BR_ERR_CHANCE_NOT_ENUMERABLE && infosets.count == 0u,
               "incomplete exact traversal emits no aggregated source rows");
+        {
+            pe_external_game_t collision = *enumerable;
+            collision.infoset_key = tiny_key;
+            memset(&infosets, 0, sizeof(infosets));
+            CHECK(pe_external_realization_reach_by_infoset_exact(
+                      &collision, &cfg, observe_infoset_reach, &infosets,
+                      &result) == PE_BR_ERR_TRAVERSAL && infosets.count == 0u,
+                  "inconsistent actor reuse of a native key is rejected");
+        }
+        cfg.max_br_nodes = 4u;
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_BUDGET && infosets.count == 0u,
+              "node-budget failure emits no partial aggregated rows");
         cfg.max_br_nodes = 0u;
         CHECK(pe_external_realization_reach_by_infoset_exact(
                   &game, &cfg, observe_infoset_reach, &infosets, &result) ==
