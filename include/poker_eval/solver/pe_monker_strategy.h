@@ -24,6 +24,7 @@
 
 #include <poker_eval/solver/pe_monker.h>
 #include <poker_eval/solver/pe_monker_classes.h>
+#include <poker_eval/solver/pe_external_traversal.h>
 #include <poker_eval/solver/pe_traversal.h>
 
 #include <stddef.h>
@@ -66,6 +67,24 @@ typedef struct
     pe_monker_combo_decoder_fn decode_combo;
     void *decode_user;
 } pe_monker_strategy_game_t;
+
+/** Decode the source node and concrete Omaha hand carried by an external
+ * game state. The external game must preserve the same ordered action
+ * vocabulary as the Monker tree at the decoded node. */
+typedef int (*pe_monker_external_state_decoder_fn)(const void *state,
+                                                   int *out_node,
+                                                   int out_cards[4],
+                                                   void *user);
+
+/** Borrowed external-game view that supplies strict Monker action rows. */
+typedef struct
+{
+    pe_external_game_t game;
+    const pe_external_game_t *base;
+    const pe_monker_strategy_t *strategy;
+    pe_monker_external_state_decoder_fn decode_state;
+    void *decode_user;
+} pe_monker_strategy_external_game_t;
 
 /**
  * Join a stored strategy to its tree and to the hand-class numbering.
@@ -153,6 +172,24 @@ pe_monker_status_t pe_monker_strategy_vector_game_init_strict(
     const pe_vector_game_t *base,
     const pe_monker_strategy_t *strategy,
     pe_monker_combo_decoder_fn decode_combo,
+    void *decode_user);
+
+/**
+ * Wrap an enumerable external game with a strictly specified Monker policy.
+ *
+ * The game adapter owns topology, chance, and terminal payoffs. `decode_state`
+ * maps each player state to the corresponding node in the imported Monker
+ * tree and its concrete four-card hand. A missing source row, decode failure,
+ * or action-count mismatch yields a non-finite policy probability; exact
+ * realization-reach and best-response domain APIs reject that policy instead
+ * of silently substituting the compatibility uniform fallback. All inputs
+ * are borrowed and must outlive the returned view.
+ */
+pe_monker_status_t pe_monker_strategy_external_game_init_strict(
+    pe_monker_strategy_external_game_t *adapter,
+    const pe_external_game_t *base,
+    const pe_monker_strategy_t *strategy,
+    pe_monker_external_state_decoder_fn decode_state,
     void *decode_user);
 
 #ifdef __cplusplus
