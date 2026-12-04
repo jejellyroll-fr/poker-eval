@@ -248,6 +248,21 @@ It does not load `.pe_sol` or Monker files, infer card identities, or verify a
 policy/context hash; those native report weights therefore remain explicitly
 unverified until a source adapter binds this traversal to their artifacts.
 
+The current `pe_preflop_allin_game` lane is not an eligible source for that
+exact traversal. Its `pe_external_game_t` exposes `sample_chance_child` for
+private deals and runouts, but does not expose `chance_outcome_count` plus
+`apply_chance` for exhaustive enumeration. The exact traversal therefore
+returns its explicit unsupported-chance status for this game. Replacing the
+sampler with a uniform outcome count would also be incorrect for weighted
+ranges: a sampled deal's proposal/importance weight is not represented by the
+exact traversal's uniform elementary-chance contract. This lane may produce
+sampled estimates with their sampling provenance, but must not publish those
+as exact realization reach. A future adapter needs to enumerate the declared
+range/deck outcomes with their actual probabilities (or a mathematically
+equivalent weighted-chance port), bind the frozen average policy loaded from
+the source artifact, and preserve the resulting concrete hand and decision
+context identities before it can emit verified source reach.
+
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
 means the average-policy storage had no mass for that combo; it is not evidence
