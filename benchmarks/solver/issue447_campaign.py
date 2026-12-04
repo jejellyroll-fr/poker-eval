@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import platform
 import re
+import statistics
 import subprocess
 import sys
 from typing import Any
@@ -35,6 +36,8 @@ TREE_NODE_IDS = {
     "co_flop_after_limp_iso_call": 8,
 }
 ACTION_RE = re.compile(r"([^,=]+)=([^,]+)")
+COMBO_PAIR_RE = re.compile(r"^([a-zA-Z0-9_-]+)=([^:]+):([^:]+)$")
+CARD_RE = re.compile(r"[2-9TJQKA][cdhs]")
 EV_RE = re.compile(r"([^,=]+)=(-?[0-9.]+)\+/-([0-9.]+)\[n=(\d+)\]")
 
 
@@ -49,13 +52,31 @@ def tree_hashes(pair: dict[str, Any], cases: list[dict[str, Any]]) -> dict[str, 
     return hashes
 
 
+def parse_combo_pair(value: str) -> tuple[str, str, str]:
+    match = COMBO_PAIR_RE.fullmatch(value)
+    if not match:
+        raise ValueError("combo pair must use id=CO_COMBO:BTN_COMBO")
+    pair_id, co_combo, btn_combo = match.groups()
+    if len(co_combo) != 8 or len(btn_combo) != 8:
+        raise ValueError("each PLO4 combo must contain exactly four cards")
+    co_cards = [co_combo[index:index + 2] for index in range(0, 8, 2)]
+    btn_cards = [btn_combo[index:index + 2] for index in range(0, 8, 2)]
+    if any(not CARD_RE.fullmatch(card) for card in co_cards + btn_cards):
+        raise ValueError("combo cards must use rank+suit notation, e.g. As")
+    if len(set(co_cards)) != 4 or len(set(btn_cards)) != 4:
+        raise ValueError("a combo cannot contain a card more than once")
+    if set(co_cards).intersection(btn_cards):
+        raise ValueError("CO and BTN combos must be card-compatible")
+    return pair_id, co_combo, btn_combo
+
+
 def build_manifest(iterations: int, ev_samples: int, br_samples: int,
-                   ranges: tuple[str, str]) -> dict[str, Any]:
+                   combo_pairs: list[tuple[str, str, str]]) -> dict[str, Any]:
     base = json.loads(FIXTURE.read_text(encoding="utf-8"))
     defaults = dict(base.get("defaults", {}))
     defaults.update({
         "players": 2,
-        "ranges": list(ranges),
+        "ranges": list(combo_pairs[0][1:]),
         "iterations": iterations,
         "showdown_samples": 16,
         "br_samples": br_samples,
@@ -73,31 +94,35 @@ def build_manifest(iterations: int, ev_samples: int, br_samples: int,
     source_pairs = base["paired_tree_controls"]
     cases = []
     pairs = []
-    for seed in SEEDS:
-        suffix = f"seed{seed}"
-        for pair in source_pairs:
-            old_baseline = source_cases[pair["baseline_case"]]
-            old_intervention = source_cases[pair["intervention_case"]]
-            baseline = dict(old_baseline)
-            intervention = dict(old_intervention)
-            baseline.update({
-                "id": f"{baseline['id']}_{suffix}",
-                "tags": ["issue447-campaign"],
-                "seed": seed,
-            })
-            intervention.update({
-                "id": f"{intervention['id']}_{suffix}",
-                "tags": ["issue447-campaign"],
-                "seed": seed,
-            })
-            cases.extend((baseline, intervention))
-            paired = dict(pair)
-            paired.update({
-                "id": f"{pair['id']}_{suffix}",
-                "baseline_case": baseline["id"],
-                "intervention_case": intervention["id"],
-            })
-            pairs.append(paired)
+    for pair_id, co_combo, btn_combo in combo_pairs:
+        for seed in SEEDS:
+            suffix = f"{pair_id}_seed{seed}"
+            for pair in source_pairs:
+                old_baseline = source_cases[pair["baseline_case"]]
+                old_intervention = source_cases[pair["intervention_case"]]
+                baseline = dict(old_baseline)
+                intervention = dict(old_intervention)
+                baseline.update({
+                    "id": f"{baseline['id']}_{suffix}",
+                    "tags": ["issue447-campaign", f"combo-{pair_id}"],
+                    "ranges": [co_combo, btn_combo],
+                    "seed": seed,
+                })
+                intervention.update({
+                    "id": f"{intervention['id']}_{suffix}",
+                    "tags": ["issue447-campaign", f"combo-{pair_id}"],
+                    "ranges": [co_combo, btn_combo],
+                    "seed": seed,
+                })
+                cases.extend((baseline, intervention))
+                paired = dict(pair)
+                paired.update({
+                    "id": f"{pair['id']}_{suffix}",
+                    "baseline_case": baseline["id"],
+                    "intervention_case": intervention["id"],
+                    "combo_pair_id": pair_id,
+                })
+                pairs.append(paired)
     manifest = {
         "schema": base["schema"],
         "description": (
@@ -201,6 +226,42 @@ def path_frequencies(rows: list[dict[str, Any]]) -> dict[str, float | None]:
     }
 
 
+def summarize_fold_deltas(
+    paired_results: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    grouped: dict[tuple[str, int], list[float]] = {}
+    undefined: dict[tuple[str, int], int] = {}
+    for row in paired_results:
+        key = (row["combo_pair_id"], row["effective_stack_bb"])
+        delta = row["intervention_minus_baseline"][
+            "p_co_fold_given_limp_iso"
+        ]
+        if delta is None:
+            undefined[key] = undefined.get(key, 0) + 1
+        else:
+            grouped.setdefault(key, []).append(delta)
+    summary = []
+    for key in sorted(set(grouped) | set(undefined)):
+        combo_pair_id, stack_bb = key
+        values = grouped.get(key, [])
+        summary.append({
+            "combo_pair_id": combo_pair_id,
+            "effective_stack_bb": stack_bb,
+            "seed_count_with_defined_fold_path": len(values),
+            "undefined_fold_path_seed_count": undefined.get(key, 0),
+            "mean_fold_probability_delta": (
+                statistics.mean(values) if values else None
+            ),
+            "between_seed_sample_sd": (
+                statistics.stdev(values) if len(values) > 1 else None
+            ),
+            "min_fold_probability_delta": min(values) if values else None,
+            "max_fold_probability_delta": max(values) if values else None,
+            "summary_scope": "descriptive across fixed seeds; not a confidence interval",
+        })
+    return summary
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solver", type=Path, required=True)
@@ -212,6 +273,11 @@ def main() -> int:
                         help="explicit CO PLO4 combo for this exploratory fixture")
     parser.add_argument("--range1", default="KsKhJcTc",
                         help="explicit BTN PLO4 combo for this exploratory fixture")
+    parser.add_argument(
+        "--combo-pair", action="append", default=[],
+        metavar="ID=CO_COMBO:BTN_COMBO",
+        help="add a disjoint, explicitly selected PLO4 combo pair; repeatable",
+    )
     args = parser.parse_args()
     if min(args.iterations, args.ev_samples, args.br_samples) <= 0:
         parser.error("iterations, EV samples and BR samples must be positive")
@@ -219,9 +285,17 @@ def main() -> int:
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "issue447-campaign-manifest.json"
-    ranges = (args.range0, args.range1)
+    try:
+        combo_pairs = [parse_combo_pair(
+            f"selected={args.range0}:{args.range1}"
+        )]
+        combo_pairs.extend(parse_combo_pair(value) for value in args.combo_pair)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if len({pair[0] for pair in combo_pairs}) != len(combo_pairs):
+        parser.error("combo pair IDs must be unique")
     manifest = build_manifest(args.iterations, args.ev_samples, args.br_samples,
-                              ranges)
+                              combo_pairs)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     runner_command = [
         sys.executable, str(RUNNER),
@@ -269,6 +343,7 @@ def main() -> int:
         }
         paired_results.append({
             "pair_id": pair["id"],
+            "combo_pair_id": pair["combo_pair_id"],
             "effective_stack_bb": baseline["case"]["effective_stack_bb"],
             "seed": baseline["case"]["seed"],
             "baseline_case": baseline["case"]["id"],
@@ -298,8 +373,15 @@ def main() -> int:
         },
         "scope": {
             "game": "heads-up PLO4 chip EV, zero rake, fixed tree",
-            "ranges": manifest["defaults"]["ranges"],
-            "range_selection": "exploratory fixed-combo input; not a preregistered holdout",
+            "combo_pairs": [
+                {"id": pair_id, "co": co_combo, "btn": btn_combo}
+                for pair_id, co_combo, btn_combo in combo_pairs
+            ],
+            "range_selection": (
+                "explicitly selected disjoint combo pairs; each pair is a "
+                "separate stratum, not a population-weighted estimate or "
+                "preregistered holdout"
+            ),
             "stacks_bb": [20, 30, 40],
             "seeds": list(SEEDS),
             "algorithm": "external-mccfr",
@@ -317,7 +399,7 @@ def main() -> int:
             "continuation_scope": "simplified checked-in tree fixtures",
             "certificate_status": "exploratory empirical estimates; not certified",
             "limitations": [
-                "One concrete combo per player; no range/feature-class population estimate.",
+                "One concrete combo per player per run; no range/feature-class population estimate.",
                 "The fixture terminates at the simplified declared tree, not a full postflop game.",
                 "A zero-probability path is reported as undefined at the downstream conditional decision; its node-local mix is retained separately and is not interpreted as indifference.",
                 "BR values are sampled empirical estimates, not deterministic Nash bounds.",
@@ -325,6 +407,9 @@ def main() -> int:
             ],
         },
         "paired_results": paired_results,
+        "fold_delta_summary_by_combo_and_stack": summarize_fold_deltas(
+            paired_results
+        ),
     }
     report_path = out_dir / "issue447-campaign-report.json"
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
@@ -334,8 +419,8 @@ def main() -> int:
         "Results are exploratory, empirical estimates from the fixed concrete-combo fixture.",
         "They are not deterministic Nash bounds, full-game certificates, population-weighted results, or vendor comparisons.",
         "",
-        "| Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | Joint root limp/iso/fold | Δ conditional fold (lead − no lead) |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
+        "| Combo pair | Stack (BB) | Seed | CO limp | BTN iso given limp | CO fold given limp+iso | Joint root limp/iso/fold | Δ conditional fold (lead − no lead) |",
+        "|:---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in paired_results:
         baseline_rates = row["baseline_frequencies"]
@@ -343,12 +428,32 @@ def main() -> int:
         delta = row["intervention_minus_baseline"]["p_co_fold_given_limp_iso"]
         show = lambda value: "n/a" if value is None else f"{value:.3g}"
         markdown.append(
-            f"| {row['effective_stack_bb']} | {row['seed']} | "
+            f"| {row['combo_pair_id']} | {row['effective_stack_bb']} | {row['seed']} | "
             f"{show(baseline_rates['p_co_limp'])} → {show(intervention_rates['p_co_limp'])} | "
             f"{show(baseline_rates['p_btn_iso_given_limp'])} → {show(intervention_rates['p_btn_iso_given_limp'])} | "
             f"{show(baseline_rates['p_co_fold_given_limp_iso'])} → {show(intervention_rates['p_co_fold_given_limp_iso'])} | "
             f"{show(baseline_rates['p_joint_limp_iso_fold_root'])} → {show(intervention_rates['p_joint_limp_iso_fold_root'])} | "
             f"{show(delta)} |"
+        )
+    markdown.extend([
+        "",
+        "## Across-seed fold-frequency deltas",
+        "",
+        "Descriptive summaries keep combo strata and effective stacks separate. "
+        "The sample SD is variation across fixed seeds, not a confidence interval.",
+        "",
+        "| Combo pair | Stack (BB) | Defined seeds | Undefined path seeds | Mean Δ fold | Between-seed sample SD |",
+        "|:---|---:|---:|---:|---:|---:|",
+    ])
+    for row in report["fold_delta_summary_by_combo_and_stack"]:
+        delta_mean = row["mean_fold_probability_delta"]
+        delta_sd = row["between_seed_sample_sd"]
+        show = lambda value: "n/a" if value is None else f"{value:.3g}"
+        markdown.append(
+            f"| {row['combo_pair_id']} | {row['effective_stack_bb']} | "
+            f"{row['seed_count_with_defined_fold_path']} | "
+            f"{row['undefined_fold_path_seed_count']} | "
+            f"{show(delta_mean)} | {show(delta_sd)} |"
         )
     markdown.extend([
         "",

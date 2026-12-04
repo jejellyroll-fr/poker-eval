@@ -150,11 +150,15 @@ benchmark runner and the native conditional-EV sampler:
 python3 benchmarks/solver/issue447_campaign.py \
   --solver build/tools/pe-preflop-solve \
   --output-dir build/issue447-campaign \
-  --range0 AsAhKdQd --range1 KsKhJcTc
+  --range0 AsAhKdQd --range1 KsKhJcTc \
+  --combo-pair double_pair=9s8s7d6d:AcAdQcQh
 ```
 
-It expands the three stack pairs across three distinct fixed seeds (18 runs),
-uses one explicit PLO4 combo per player, and records the solver/backend,
+It expands the three stack pairs across three distinct fixed seeds for each
+explicitly selected combo pair (36 runs for the two strata above). CO and BTN
+combos are checked for four-card validity and card conflicts before the run.
+Each pair is reported as its own stratum; the runner does not average them into
+a population estimate. The report records the solver/backend,
 iteration, BR and action-EV sampling settings. The decision report includes
 per-row action probabilities and conditional EV estimates with standard
 errors, plus the conditional limp / isolation / fold frequencies and their
@@ -171,7 +175,11 @@ Nash certificate. It cannot establish a general flop-lead hypothesis or vendor
 ranking.
 The explicit range arguments support separate discovery runs; because range
 selection can follow observed reach, those runs must be labeled exploratory
-unless their range/holdout selection was frozen in advance.
+unless their range/holdout selection was frozen in advance. The default legacy
+`--range0`/`--range1` pair remains available for a single-pair smoke campaign.
+The campaign report also summarizes conditional fold-frequency deltas by
+combo pair and stack. It counts undefined paths separately and reports only a
+descriptive sample SD across fixed seeds, not a confidence interval.
 
 ## Reproducibility contract
 
