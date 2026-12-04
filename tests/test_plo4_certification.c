@@ -1,7 +1,9 @@
 /*
  * test_plo4_certification.c - independent oracle for issue #283 tranche 1.
  *
- * The fixture is a two-combo ranges game on a river board.  The oracle below
+ * The main fixture is a two-combo ranges game on a river board. Profile-row
+ * conditional EVs are also checked on a turn board with an independent
+ * enumeration of river runouts. The oracle below
  * enumerates every legal ordered pair, derives hand strengths with the product
  * Omaha evaluator, and computes the policy value and both best responses by
  * hand instead of reusing the certification module or the showdown kernel.
@@ -259,6 +261,54 @@ static double terminal_u0(const fixture_t *fixture, terminal_t terminal,
     }
     share = left > right ? pot : (left == right ? pot * 0.5 : 0.0);
     return share - invested;
+}
+
+/* Independent turn-showdown oracle: enumerate all legal river cards rather
+ * than reusing the certifier's precomputed runout strengths. */
+static double expected_terminal_u0(const fixture_t *fixture,
+                                   terminal_t terminal, size_t h0, size_t h1)
+{
+    double pot;
+    double invested;
+    double share_sum = 0.0;
+    size_t runouts = 0u;
+    int river;
+
+    if (mask_popcount(fixture->board) == 5 ||
+        terminal == TERMINAL_FOLD_P0 || terminal == TERMINAL_FOLD_P1)
+        return terminal_u0(fixture, terminal, h0, h1);
+    if (terminal == TERMINAL_SHOWDOWN_10)
+    {
+        pot = fixture->pot;
+        invested = fixture->invested[0];
+    }
+    else
+    {
+        pot = fixture->pot + 2.0 * fixture->bet_size;
+        invested = fixture->invested[0] + fixture->bet_size;
+    }
+    for (river = 0; river < MODERN_DECK_SIZE; ++river)
+    {
+        mask_t river_board;
+        HandVal left = HandVal_NOTHING;
+        HandVal right = HandVal_NOTHING;
+        if (mask_is_set(fixture->board, river) ||
+            mask_is_set(fixture->combos[0][h0].cards, river) ||
+            mask_is_set(fixture->combos[1][h1].cards, river))
+            continue;
+        river_board = mask_set(fixture->board, river);
+        if (StdDeck_OmahaHi_EVAL(
+                to_std_mask(fixture->combos[0][h0].cards),
+                to_std_mask(river_board), &left) != 0 ||
+            StdDeck_OmahaHi_EVAL(
+                to_std_mask(fixture->combos[1][h1].cards),
+                to_std_mask(river_board), &right) != 0)
+            return NAN;
+        share_sum += left > right ? pot
+                                   : (left == right ? pot * 0.5 : 0.0);
+        ++runouts;
+    }
+    return runouts > 0u ? share_sum / (double)runouts - invested : NAN;
 }
 
 /* P0 utility under the policy for one legal pair. */
@@ -844,6 +894,343 @@ static void test_live_cfr_terminal_reach_observer(void)
           "the reach trace solve did not run exactly one iteration");
 }
 
+typedef struct
+{
+    size_t calls;
+    size_t rows_by_context[PE_PLO4_CERT_INFOSET_COUNT];
+    const fixture_t *fixture;
+    int require_action_ev;
+    int invalid;
+} strategy_rows_capture_t;
+
+static double expected_profile_action_ev(const fixture_t *fixture,
+                                         uint16_t infoset, size_t combo,
+                                         uint16_t action, int *available)
+{
+    uint8_t player = (uint8_t)(infoset >> 1);
+    uint8_t opponent = (uint8_t)(1u - player);
+    double numerator = 0.0;
+    double denominator = 0.0;
+    size_t other;
+
+    for (other = 0u; other < fixture->count[opponent]; ++other)
+    {
+        size_t h0 = player == 0u ? combo : other;
+        size_t h1 = player == 1u ? combo : other;
+        double weight = fixture->combos[opponent][other].weight;
+        double payoff = 0.0;
+
+        if (!pair_legal(fixture, h0, h1))
+            continue;
+        if (infoset == PE_PLO4_CERT_INFOSET_FACING_P0)
+            weight *= strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P1, h1, 1u);
+        else if (infoset == PE_PLO4_CERT_INFOSET_OPEN_P1)
+            weight *= strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P0, h0, 0u);
+        else if (infoset == PE_PLO4_CERT_INFOSET_FACING_P1)
+            weight *= strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P0, h0, 1u);
+        if (!(weight > 0.0))
+            continue;
+
+        if (infoset == PE_PLO4_CERT_INFOSET_OPEN_P0)
+        {
+            double p1_check = strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P1,
+                                            h1, 0u);
+            double p1_bet = strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P1,
+                                          h1, 1u);
+            if (action == 0u)
+                payoff = p1_check *
+                             expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_10, h0, h1) +
+                         p1_bet *
+                             (strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0,
+                                            h0, 0u) *
+                                  terminal_u0(fixture, TERMINAL_FOLD_P0, h0,
+                                              h1) +
+                              strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0,
+                                            h0, 1u) *
+                                  expected_terminal_u0(
+                                      fixture, TERMINAL_SHOWDOWN_20, h0, h1));
+            else
+                payoff = strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P1, h1,
+                                       0u) *
+                             terminal_u0(fixture, TERMINAL_FOLD_P1, h0, h1) +
+                         strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P1, h1,
+                                       1u) *
+                             expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_20, h0, h1);
+        }
+        else if (infoset == PE_PLO4_CERT_INFOSET_FACING_P0)
+            payoff = action == 0u
+                         ? -fixture->invested[0]
+                         : expected_terminal_u0(
+                               fixture, TERMINAL_SHOWDOWN_20, h0, h1);
+        else if (infoset == PE_PLO4_CERT_INFOSET_OPEN_P1)
+        {
+            if (action == 0u)
+                payoff = -expected_terminal_u0(
+                    fixture, TERMINAL_SHOWDOWN_10, h0, h1);
+            else
+                payoff = strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0, h0,
+                                       0u) *
+                             (-terminal_u0(fixture, TERMINAL_FOLD_P0, h0,
+                                           h1)) +
+                         strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0, h0,
+                                       1u) *
+                             (-expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_20, h0, h1));
+        }
+        else
+            payoff = action == 0u
+                         ? -fixture->invested[1]
+                         : -expected_terminal_u0(
+                               fixture, TERMINAL_SHOWDOWN_20, h0, h1);
+        denominator += weight;
+        numerator += weight * payoff;
+    }
+    *available = denominator > 0.0;
+    return denominator > 0.0 ? numerator / denominator : 0.0;
+}
+
+static void set_context_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES],
+                             unsigned id)
+{
+    (void)snprintf(hash, PE_STRATEGY_CONTEXT_HASH_BYTES,
+                   "sha256:%064x", id);
+}
+
+static void make_profile_contexts(
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT],
+    const fixture_t *fixture)
+{
+    size_t key;
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        pe_strategy_context_v1_t *context = &contexts[key];
+        memset(context, 0, sizeof(*context));
+        context->version = PE_STRATEGY_CONTEXT_VERSION_1;
+        context->game_id = 1u;
+        context->variant_id = 4u;
+        context->deck_card_count = 52u;
+        context->street_id = 3u;
+        context->acting_seat = (uint32_t)(key >> 1);
+        context->seat_count = 2u;
+        context->board_card_count = (uint32_t)mask_popcount(fixture->board);
+        context->board_mask = (uint64_t)fixture->board;
+        context->legal_action_count = PE_PLO4_CERT_ACTION_COUNT;
+        set_context_hash(context->decision_context_hash,
+                         (unsigned)(100u + key));
+        set_context_hash(context->canonical_game_hash, 1u);
+        set_context_hash(context->game_tree_hash, 2u);
+        set_context_hash(context->frozen_policy_hash, 3u);
+        set_context_hash(context->ordered_history_hash, (unsigned)(10u + key));
+        set_context_hash(context->seat_state_hash, (unsigned)(20u + key));
+        set_context_hash(context->pot_commitments_stacks_hash,
+                         (unsigned)(30u + key));
+        set_context_hash(context->rules_hash, 4u);
+        set_context_hash(context->payoff_hash, 5u);
+        set_context_hash(context->rake_hash, 6u);
+        set_context_hash(context->antes_hash, 7u);
+        set_context_hash(context->legal_actions_hash,
+                         (unsigned)(40u + (key & 1u)));
+        set_context_hash(context->range_provenance_hash, 8u);
+        set_context_hash(context->chance_provenance_hash, 9u);
+    }
+}
+
+static int capture_strategy_rows(
+    const pe_plo4_cert_strategy_rows_v1_t *rows, void *user)
+{
+    strategy_rows_capture_t *capture = (strategy_rows_capture_t *)user;
+    uint16_t action;
+
+    if (!capture || !rows || rows->infoset_key >= PE_PLO4_CERT_INFOSET_COUNT ||
+        rows->combo_count != 1u || rows->combo_offset >= 2u ||
+        rows->acting_player != (uint8_t)(rows->infoset_key >> 1) ||
+        rows->action_count != PE_PLO4_CERT_ACTION_COUNT ||
+        !rows->combo_masks || !rows->reach_weights ||
+        !rows->action_probabilities || rows->context.acting_seat !=
+            rows->acting_player || !isfinite(rows->reach_weights[0]) ||
+        rows->reach_weights[0] < 0.0 || rows->reach_weights[0] > 1.0)
+    {
+        if (capture)
+            capture->invalid = 1;
+        return -1;
+    }
+    if (rows->combo_masks[0] == 0u ||
+        fabs(rows->action_probabilities[0] +
+             rows->action_probabilities[1] - 1.0) > 1e-12)
+    {
+        capture->invalid = 1;
+        return -1;
+    }
+    if (capture->require_action_ev &&
+        (!rows->conditional_action_ev ||
+         !rows->conditional_action_ev_available ||
+         rows->conditional_action_ev_kind !=
+             PE_PLO4_CERT_ACTION_EV_EXACT_FROZEN_CONTINUATION))
+    {
+        capture->invalid = 1;
+        return -1;
+    }
+    if (!capture->require_action_ev &&
+        (rows->conditional_action_ev ||
+         rows->conditional_action_ev_available ||
+         rows->conditional_action_ev_kind !=
+             PE_PLO4_CERT_ACTION_EV_UNAVAILABLE))
+    {
+        capture->invalid = 1;
+        return -1;
+    }
+    for (action = 0u; action < rows->action_count; ++action)
+    {
+        if (!isfinite(rows->action_probabilities[action]) ||
+            rows->action_probabilities[action] < 0.0 ||
+            rows->action_probabilities[action] > 1.0 ||
+            fabs(rows->action_probabilities[action] -
+                 strategy_prob((uint16_t)rows->infoset_key,
+                               rows->combo_offset, action)) > 1e-12)
+        {
+            capture->invalid = 1;
+            return -1;
+        }
+        if (capture->require_action_ev)
+        {
+            int expected_available = 0;
+            double expected = expected_profile_action_ev(
+                capture->fixture, (uint16_t)rows->infoset_key,
+                rows->combo_offset, action, &expected_available);
+            size_t ev_slot = (size_t)action * rows->combo_count;
+            if (rows->conditional_action_ev_available[ev_slot] !=
+                    (uint8_t)expected_available ||
+                !isfinite(rows->conditional_action_ev[ev_slot]) ||
+                (expected_available &&
+                 fabs(rows->conditional_action_ev[ev_slot] - expected) >
+                     1e-9))
+            {
+                capture->invalid = 1;
+                return -1;
+            }
+        }
+    }
+    if (!capture->fixture ||
+        rows->combo_masks[0] !=
+            capture->fixture->combos[rows->acting_player]
+                                   [rows->combo_offset].cards)
+    {
+        capture->invalid = 1;
+        return -1;
+    }
+    ++capture->calls;
+    ++capture->rows_by_context[rows->infoset_key];
+    return 0;
+}
+
+static void test_profile_strategy_row_export(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_omaha_combo_t zero_prefix_combos[FIXTURE_MAX_COMBOS];
+    pe_plo4_cert_result_t result;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
+    strategy_rows_capture_t capture = {0};
+    pe_plo4_cert_strategy_rows_options_v1_t options = {0};
+    size_t key;
+
+    if (setup_fixture(&fixture, 1) != 0)
+    {
+        CHECK(0, "could not build profile row fixture");
+        return;
+    }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    make_profile_contexts(contexts, &fixture);
+    capture.fixture = &fixture;
+    options.max_batch_combos = 1u;
+    options.max_policy_bytes = 4u * PE_PLO4_CERT_ACTION_COUNT *
+                               2u * sizeof(double);
+    options.contexts = contexts;
+    options.on_rows = capture_strategy_rows;
+    options.user = &capture;
+
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "profile row export failed for complete compatible contexts");
+    CHECK(result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED,
+          "profile rows and certificate should share the evaluated snapshot");
+    CHECK(capture.calls == 8u,
+          "two combo batches should be emitted for each of four contexts");
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+        CHECK(capture.rows_by_context[key] == 2u,
+              "profile row export omitted a context combo");
+    CHECK(!capture.invalid,
+          "profile row callback received malformed combo or policy data");
+    check_against_oracle("profile row snapshot", &fixture, &result);
+
+    /* A declared range remains ordered; a zero-weight prefix must not hide
+       the positive-weight combo that follows it from the exported rows. */
+    memcpy(zero_prefix_combos, fixture.combos[0],
+           fixture.count[0] * sizeof(*zero_prefix_combos));
+    zero_prefix_combos[0].weight = 0.0;
+    zero_prefix_combos[1].weight = 1.0;
+    ranges[0].combos = zero_prefix_combos;
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "profile row export failed with a zero-weight prefix");
+    CHECK(capture.calls == 8u,
+          "zero-weight prefixes must not truncate declared combo rows");
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+        CHECK(capture.rows_by_context[key] == 2u,
+              "profile row export omitted a combo after a zero-weight prefix");
+    CHECK(!capture.invalid,
+          "zero-weight prefix export received malformed combo or policy data");
+
+    ranges[0].combos = fixture.combos[0];
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    capture.require_action_ev = 1;
+    options.max_action_ev_bytes = 1u;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) ==
+              PE_SOLVER_ERR_INVALID_CONFIG,
+          "an insufficient action-EV memory budget was not rejected");
+    CHECK(capture.calls == 0u,
+          "budget rejection emitted a partial strategy profile");
+
+    options.max_action_ev_bytes = 256u;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "profile row export failed with exact action EVs enabled");
+    CHECK(capture.calls == 8u && !capture.invalid,
+          "conditional action EV rows differ from independent pairwise oracle");
+
+    fixture.board &= ~card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    make_profile_contexts(contexts, &fixture);
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    capture.require_action_ev = 1;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "turn profile export failed with exact action EVs enabled");
+    CHECK(capture.calls == 8u && !capture.invalid,
+          "turn conditional action EVs differ from independent runout oracle");
+
+    contexts[3].frozen_policy_hash[8] =
+        contexts[3].frozen_policy_hash[8] == 'a' ? 'b' : 'a';
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) ==
+              PE_SOLVER_ERR_INVALID_CONFIG,
+          "profile export must reject contexts with a different policy hash");
+    CHECK(capture.calls == 0u,
+          "invalid context metadata must be rejected before row callbacks");
+}
+
 int main(void)
 {
     test_weighted_fixture();
@@ -853,6 +1240,7 @@ int main(void)
     test_not_converged_label();
     test_invalid_inputs();
     test_live_cfr_terminal_reach_observer();
+    test_profile_strategy_row_export();
     if (failures)
         fprintf(stderr, "test_plo4_certification: %d failure(s)\n", failures);
     else

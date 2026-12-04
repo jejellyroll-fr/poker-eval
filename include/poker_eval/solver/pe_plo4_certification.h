@@ -62,10 +62,12 @@
 #include <stdint.h>
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/solver/pe_actions.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_showdown.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_vector.h>
 
@@ -80,6 +82,7 @@ extern "C" {
 #define PE_PLO4_CERT_INFOSET_FACING_P1 3u
 #define PE_PLO4_CERT_INFOSET_COUNT 4u
 #define PE_PLO4_CERT_ACTION_COUNT 2u
+#define PE_PLO4_CERT_PLAYERS 2u
 
 typedef enum
 {
@@ -124,6 +127,77 @@ typedef struct
 typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
                                         uint16_t action,
                                         pe_value_vec_t *probabilities);
+
+typedef enum
+{
+    PE_PLO4_CERT_ACTION_EV_UNAVAILABLE = 0,
+    PE_PLO4_CERT_ACTION_EV_EXACT_FROZEN_CONTINUATION = 1
+} pe_plo4_cert_action_ev_kind_t;
+
+/*
+ * A bounded batch of concrete-combo rows from one frozen PLO4 policy.
+ * reach_weights[i] is the exact joint-range probability that this decision
+ * context is reached with combo_masks[i], normalized by the legal root
+ * joint range mass. It includes both players' range priors, blockers and all
+ * preceding behavioral action probabilities. A zero-reach combo is retained.
+ *
+ * action_probabilities is action-major: action a, row i is at
+ * action_probabilities[a * combo_count + i]. The action descriptors and
+ * decision-context fields identify the exact one-street node. When requested,
+ * conditional_action_ev contains action-major EVs under the frozen
+ * continuation policy, conditional on this combo and the legal opponent
+ * distribution at this context. An unavailable entry is distinguished from
+ * a zero EV by conditional_action_ev_available.
+ *
+ * All pointers are borrowed for the synchronous callback only. A callback
+ * error stops the operation; callers that persist rows should write to a
+ * temporary artifact and publish it only after the API returns PE_SOLVER_OK.
+ */
+typedef struct
+{
+    uint64_t infoset_key;
+    pe_strategy_context_v1_t context;
+    uint8_t acting_player;
+    uint8_t first_to_act;
+    uint16_t action_count;
+    uint32_t combo_offset;
+    size_t combo_count;
+    mask_t board;
+    double pot;
+    double invested[PE_PLO4_CERT_PLAYERS];
+    double stacks[PE_PLO4_CERT_PLAYERS];
+    double bet_size;
+    double big_blind;
+    const mask_t *combo_masks;
+    const double *reach_weights;
+    const double *action_probabilities;
+    /* Chips per hero hand, conditional on the current context and combo. */
+    const double *conditional_action_ev;
+    const uint8_t *conditional_action_ev_available;
+    pe_plo4_cert_action_ev_kind_t conditional_action_ev_kind;
+    pe_action_t actions[PE_PLO4_CERT_ACTION_COUNT];
+} pe_plo4_cert_strategy_rows_v1_t;
+
+typedef int (*pe_plo4_cert_strategy_rows_fn)(
+    const pe_plo4_cert_strategy_rows_v1_t *rows, void *user);
+
+typedef struct
+{
+    /* Maximum concrete combos delivered in one synchronous callback. */
+    size_t max_batch_combos;
+    /* Required cap for the immutable 8 * combo_count policy snapshot. */
+    size_t max_policy_bytes;
+    /* Optional cap for exact conditional action EV workspace and output
+       batches. Zero disables EV calculation and leaves its row pointers NULL.
+       Delta-sweep terminal approximations cannot be used when enabled. */
+    size_t max_action_ev_bytes;
+    /* Four complete source identities indexed by infoset key 0..3. The
+       caller supplies canonical hashes; the evaluator checks compatibility
+       with the declared PLO4 board, actors, actions and shared game fields. */
+    const pe_strategy_context_v1_t *contexts;
+    pe_plo4_cert_strategy_rows_fn on_rows;
+    void *user;
+} pe_plo4_cert_strategy_rows_options_v1_t;
 
 typedef struct
 {
@@ -331,6 +405,27 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
 pe_solver_status_t pe_plo4_cert_evaluate(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/*
+ * Freeze and stream all four information sets of a fixed strategy, then
+ * evaluate that same immutable snapshot with the independent exact
+ * best-response operator. The policy snapshot is bounded by
+ * max_policy_bytes; rows are emitted in batches no larger than
+ * max_batch_combos. The returned certificate and streamed rows therefore
+ * refer to byte-for-byte identical behavioral probabilities.
+ *
+ * This reports local source-policy probabilities and exact root-to-decision
+ * reach for the declared turn/river ranges. When max_action_ev_bytes is set,
+ * it also reports exact continuation-policy EVs for each legal action, under
+ * the same frozen policy and declared one-street game. These are computed
+ * values, not imported source-EV provenance, and do not extend the certificate
+ * outside the declared game.
+ */
+pe_solver_status_t pe_plo4_cert_evaluate_profile_rows_v1(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
     pe_plo4_cert_result_t *out_result);
 
 /* Experimental PLO4 river evaluation through the incremental opponent-reach

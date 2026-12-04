@@ -31,7 +31,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PE_PLO4_CERT_PLAYERS 2u
 #define PE_PLO4_CERT_TURN_BOARD_CARDS 4u
 #define PE_PLO4_CERT_RIVER_BOARD_CARDS 5u
 #define PE_PLO4_CERT_HOLE_CARDS 4u
@@ -853,12 +852,777 @@ static void collect_delta_metrics(
     }
 }
 
+typedef struct
+{
+    const double *values;
+    size_t combo_count;
+} cert_policy_snapshot_t;
+
+static int cert_snapshot_strategy(void *user, uint16_t infoset,
+                                  uint16_t action,
+                                  pe_value_vec_t *probabilities)
+{
+    const cert_policy_snapshot_t *snapshot =
+        (const cert_policy_snapshot_t *)user;
+    size_t width;
+
+    if (!snapshot || !snapshot->values || !probabilities ||
+        !probabilities->v ||
+        infoset >= PE_PLO4_CERT_INFOSET_COUNT ||
+        action >= PE_PLO4_CERT_ACTION_COUNT)
+        return -1;
+    width = snapshot->combo_count;
+    if (probabilities->n != width)
+        return -1;
+    for (size_t combo = 0u; combo < probabilities->n; ++combo)
+        probabilities->v[combo] =
+            snapshot->values[
+                ((size_t)infoset * PE_PLO4_CERT_ACTION_COUNT + action) *
+                    width + combo];
+    return 0;
+}
+
+static pe_solver_status_t cert_freeze_strategy(
+    const pe_plo4_cert_spec_t *spec, pe_combo_count_t combo_count,
+    size_t max_policy_bytes, pe_plo4_cert_spec_t *out_frozen_spec,
+    cert_policy_snapshot_t *out_snapshot_context,
+    double **out_snapshot)
+{
+    size_t width = (size_t)combo_count;
+    size_t values;
+    size_t bytes;
+    double *snapshot;
+    uint16_t infoset;
+    uint16_t action;
+
+    if (!spec || !out_frozen_spec || !out_snapshot_context || !out_snapshot ||
+        !spec->strategy ||
+        max_policy_bytes == 0u ||
+        width > SIZE_MAX /
+            (PE_PLO4_CERT_INFOSET_COUNT * PE_PLO4_CERT_ACTION_COUNT) ||
+        width * PE_PLO4_CERT_INFOSET_COUNT * PE_PLO4_CERT_ACTION_COUNT >
+            SIZE_MAX / sizeof(*snapshot))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    values = width * PE_PLO4_CERT_INFOSET_COUNT * PE_PLO4_CERT_ACTION_COUNT;
+    bytes = values * sizeof(*snapshot);
+    if (bytes > max_policy_bytes)
+        return PE_SOLVER_ERR_BUDGET_EXCEEDED;
+    snapshot = (double *)malloc(bytes);
+    if (!snapshot)
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+
+    for (infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+    {
+        double sum;
+        pe_value_vec_t probabilities;
+        for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+        {
+            double *values_at = snapshot +
+                ((size_t)infoset * PE_PLO4_CERT_ACTION_COUNT + action) *
+                    width;
+            probabilities = pe_vec_wrap(values_at, width);
+            if (spec->strategy(spec->strategy_user, infoset, action,
+                               &probabilities) != 0)
+            {
+                free(snapshot);
+                return PE_SOLVER_ERR_EXECUTION;
+            }
+        }
+        for (pe_combo_id_t combo = 0u; combo < combo_count; ++combo)
+        {
+            sum = 0.0;
+            for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+            {
+                double value = snapshot[
+                    ((size_t)infoset * PE_PLO4_CERT_ACTION_COUNT + action) *
+                        width + combo];
+                if (!finite_nonnegative(value) || value > 1.0)
+                {
+                    free(snapshot);
+                    return PE_SOLVER_ERR_INVALID_CONFIG;
+                }
+                sum += value;
+            }
+            if (!pe_finite_double(sum) ||
+                fabs(sum - 1.0) > PE_PLO4_CERT_SUM_EPSILON)
+            {
+                free(snapshot);
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+            }
+        }
+    }
+
+    *out_frozen_spec = *spec;
+    out_frozen_spec->strategy = cert_snapshot_strategy;
+    out_snapshot_context->values = snapshot;
+    out_snapshot_context->combo_count = width;
+    out_frozen_spec->strategy_user = out_snapshot_context;
+    *out_snapshot = snapshot;
+    return PE_SOLVER_OK;
+}
+
+static int cert_hash_equal(const char left[PE_STRATEGY_CONTEXT_HASH_BYTES],
+                           const char right[PE_STRATEGY_CONTEXT_HASH_BYTES])
+{
+    return strcmp(left, right) == 0;
+}
+
+static pe_solver_status_t cert_validate_row_contexts(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_plo4_cert_strategy_rows_options_v1_t *options)
+{
+    const pe_strategy_context_v1_t *contexts;
+    const pe_strategy_context_v1_t *base;
+    size_t board_cards;
+    size_t key;
+
+    if (!spec || !options || !options->contexts)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    contexts = options->contexts;
+    board_cards = (size_t)mask_popcount(spec->board);
+    base = &contexts[0];
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        const pe_strategy_context_v1_t *context = &contexts[key];
+        if (!pe_strategy_context_v1_is_complete(context) ||
+            context->version != PE_STRATEGY_CONTEXT_VERSION_1 ||
+            context->acting_seat != (uint32_t)(key >> 1) ||
+            context->legal_action_count != PE_PLO4_CERT_ACTION_COUNT ||
+            context->seat_count != PE_PLO4_CERT_PLAYERS ||
+            context->board_card_count != board_cards ||
+            context->board_mask != (uint64_t)spec->board ||
+            context->game_id != base->game_id ||
+            context->variant_id != base->variant_id ||
+            context->deck_card_count != base->deck_card_count ||
+            context->street_id != base->street_id ||
+            context->seat_count != base->seat_count ||
+            context->board_card_count != base->board_card_count ||
+            context->board_mask != base->board_mask ||
+            !cert_hash_equal(context->canonical_game_hash,
+                             base->canonical_game_hash) ||
+            !cert_hash_equal(context->game_tree_hash, base->game_tree_hash) ||
+            !cert_hash_equal(context->frozen_policy_hash,
+                             base->frozen_policy_hash) ||
+            !cert_hash_equal(context->rules_hash, base->rules_hash) ||
+            !cert_hash_equal(context->payoff_hash, base->payoff_hash) ||
+            !cert_hash_equal(context->rake_hash, base->rake_hash) ||
+            !cert_hash_equal(context->antes_hash, base->antes_hash) ||
+            !cert_hash_equal(context->range_provenance_hash,
+                             base->range_provenance_hash) ||
+            !cert_hash_equal(context->chance_provenance_hash,
+                             base->chance_provenance_hash))
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        for (size_t earlier = 0u; earlier < key; ++earlier)
+            if (cert_hash_equal(context->decision_context_hash,
+                                contexts[earlier].decision_context_hash))
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    if (!cert_hash_equal(contexts[0].legal_actions_hash,
+                         contexts[2].legal_actions_hash) ||
+        !cert_hash_equal(contexts[1].legal_actions_hash,
+                         contexts[3].legal_actions_hash))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    return PE_SOLVER_OK;
+}
+
+static pe_solver_status_t cert_validate_action_ev_budget(
+    size_t width, size_t max_batch_combos, size_t budget_bytes)
+{
+    size_t batch = max_batch_combos;
+    size_t required;
+    size_t availability;
+    size_t batch_values;
+    size_t batch_availability;
+
+    if (budget_bytes == 0u)
+        return PE_SOLVER_OK;
+    if (batch > width)
+        batch = width;
+    if (width > SIZE_MAX / 6u / sizeof(double) || width > SIZE_MAX / 2u ||
+        batch > SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT / sizeof(double) ||
+        batch > SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    required = width * 6u * sizeof(double);
+    availability = width * 2u;
+    if (availability > SIZE_MAX - required)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    required += availability;
+    batch_values = batch * PE_PLO4_CERT_ACTION_COUNT * sizeof(double);
+    batch_availability = batch * PE_PLO4_CERT_ACTION_COUNT;
+    if (batch_values > SIZE_MAX - required)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    required += batch_values;
+    if (batch_availability > SIZE_MAX - required)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    required += batch_availability;
+    return required <= budget_bytes ? PE_SOLVER_OK
+                                    : PE_SOLVER_ERR_INVALID_CONFIG;
+}
+
+static pe_solver_status_t cert_action_opponent_mass(
+    plo4_cert_ctx_t *ctx, uint8_t player, const double *opponent_weights,
+    double *out_mass)
+{
+    size_t width = (size_t)ctx->combo_count;
+    size_t hero_base = (size_t)player * width;
+    size_t opponent_base = (size_t)(1u - player) * width;
+    pe_value_vec_t shares = pe_vec_wrap(ctx->shares, width);
+    pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
+    pe_solver_status_t status;
+
+    status = pe_showdown_vector_mass(
+        ctx->masks + hero_base, ctx->strength + hero_base, width,
+        ctx->masks + opponent_base, ctx->strength + opponent_base,
+        opponent_weights, width, ctx->spec->board, 1.0, &shares, ctx->mass,
+        &path);
+    if (status != PE_SOLVER_OK)
+        return status;
+    for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+        out_mass[combo] = ctx->mass[combo];
+    return PE_SOLVER_OK;
+}
+
+static pe_solver_status_t cert_action_showdown(
+    plo4_cert_ctx_t *ctx, uint8_t player, double *opponent_weights,
+    double pot, double invested, double *out_values, double *out_mass)
+{
+    pe_reach_vec_t opponent_reach;
+    pe_value_vec_t values;
+    pe_solver_status_t status;
+    size_t width = (size_t)ctx->combo_count;
+
+    opponent_reach = pe_vec_wrap(opponent_weights, width);
+    values = pe_vec_wrap(out_values, width);
+    status = showdown_values(ctx, player, &opponent_reach, pot, invested,
+                             &values);
+    if (status != PE_SOLVER_OK)
+        return status;
+    return cert_action_opponent_mass(ctx, player, opponent_weights, out_mass);
+}
+
+/* Compute action EVs against the frozen continuation policy. Values are
+ * conditional on each hero combo and normalized over the legal opponent
+ * mass at this decision context. */
+static pe_solver_status_t cert_compute_action_evs(
+    plo4_cert_ctx_t *ctx, uint8_t player, uint64_t infoset_key,
+    double *opponent_weights, const double *policy_snapshot,
+    double *base_mass, double *branch_weights, double *branch_values,
+    double *branch_mass, double *action_evs, uint8_t *action_ev_available)
+{
+    size_t width = (size_t)ctx->combo_count;
+    uint64_t opponent_open = (uint64_t)(1u - player) << 1;
+    uint64_t opponent_facing = opponent_open + 1u;
+    uint64_t own_facing = ((uint64_t)player << 1) + 1u;
+    const double *opponent_open_policy =
+        policy_snapshot + (size_t)opponent_open *
+                              PE_PLO4_CERT_ACTION_COUNT * width;
+    const double *opponent_facing_policy =
+        policy_snapshot + (size_t)opponent_facing *
+                              PE_PLO4_CERT_ACTION_COUNT * width;
+    const double *own_facing_policy =
+        policy_snapshot + (size_t)own_facing *
+                              PE_PLO4_CERT_ACTION_COUNT * width;
+    pe_solver_status_t status;
+    size_t combo;
+    uint16_t action;
+    double bet = ctx->spec->bet_size;
+    double root_pot = ctx->spec->pot;
+    double root_invested = ctx->spec->invested[player];
+
+    status = cert_action_opponent_mass(ctx, player, opponent_weights,
+                                       base_mass);
+    if (status != PE_SOLVER_OK)
+        return status;
+    memset(action_evs, 0,
+           (size_t)PE_PLO4_CERT_ACTION_COUNT * width * sizeof(*action_evs));
+    memset(action_ev_available, 0,
+           (size_t)PE_PLO4_CERT_ACTION_COUNT * width *
+               sizeof(*action_ev_available));
+
+    if (infoset_key & 1u)
+    {
+        status = cert_action_showdown(ctx, player, opponent_weights,
+                                      root_pot + 2.0 * bet,
+                                      root_invested + bet, branch_values,
+                                      branch_mass);
+        if (status != PE_SOLVER_OK)
+            return status;
+        for (combo = 0u; combo < width; ++combo)
+        {
+            double denominator = base_mass[combo];
+            if (!(denominator > 0.0))
+                continue;
+            action_evs[combo] = -root_invested;
+            action_ev_available[combo] = 1u;
+            if (branch_mass[combo] > 0.0)
+            {
+                action_evs[width + combo] =
+                    branch_values[combo] * branch_mass[combo] / denominator;
+                action_ev_available[width + combo] = 1u;
+            }
+        }
+        return PE_SOLVER_OK;
+    }
+
+    /* A bet is followed by the opponent's fold/call policy. */
+    for (combo = 0u; combo < width; ++combo)
+        branch_weights[combo] = opponent_weights[combo] *
+                                opponent_facing_policy[combo];
+    status = cert_action_opponent_mass(ctx, player, branch_weights,
+                                       branch_mass);
+    if (status != PE_SOLVER_OK)
+        return status;
+    for (combo = 0u; combo < width; ++combo)
+        branch_values[combo] = root_pot - root_invested;
+    for (combo = 0u; combo < width; ++combo)
+    {
+        double denominator = base_mass[combo];
+        if (denominator > 0.0)
+            action_evs[width + combo] =
+                branch_values[combo] * branch_mass[combo] / denominator;
+    }
+    for (combo = 0u; combo < width; ++combo)
+        branch_weights[combo] = opponent_weights[combo] *
+                                opponent_facing_policy[width + combo];
+    status = cert_action_showdown(ctx, player, branch_weights,
+                                  root_pot + 2.0 * bet,
+                                  root_invested + bet, branch_values,
+                                  branch_mass);
+    if (status != PE_SOLVER_OK)
+        return status;
+    for (combo = 0u; combo < width; ++combo)
+    {
+        double denominator = base_mass[combo];
+        if (denominator > 0.0)
+        {
+            action_evs[width + combo] +=
+                branch_values[combo] * branch_mass[combo] / denominator;
+            action_ev_available[width + combo] = 1u;
+        }
+    }
+
+    /* A check is a showdown when the acting player is second. When first to
+     * act, the opponent may check to showdown or bet before our facing policy
+     * supplies the fold/call continuation. */
+    if (player != ctx->spec->first_to_act)
+    {
+        status = cert_action_showdown(ctx, player, opponent_weights,
+                                      root_pot, root_invested, branch_values,
+                                      branch_mass);
+        if (status != PE_SOLVER_OK)
+            return status;
+        for (combo = 0u; combo < width; ++combo)
+        {
+            double denominator = base_mass[combo];
+            if (denominator > 0.0 && branch_mass[combo] > 0.0)
+            {
+                action_evs[combo] =
+                    branch_values[combo] * branch_mass[combo] / denominator;
+                action_ev_available[combo] = 1u;
+            }
+        }
+    }
+    else
+    {
+        /* Opponent checks after our check. */
+        for (combo = 0u; combo < width; ++combo)
+            branch_weights[combo] = opponent_weights[combo] *
+                                    opponent_open_policy[combo];
+        status = cert_action_showdown(ctx, player, branch_weights, root_pot,
+                                      root_invested, branch_values,
+                                      branch_mass);
+        if (status != PE_SOLVER_OK)
+            return status;
+        for (combo = 0u; combo < width; ++combo)
+        {
+            double denominator = base_mass[combo];
+            if (denominator > 0.0)
+                action_evs[combo] += branch_values[combo] *
+                                     branch_mass[combo] / denominator;
+        }
+
+        /* Opponent bets; our frozen facing policy then folds or calls. */
+        for (combo = 0u; combo < width; ++combo)
+            branch_weights[combo] = opponent_weights[combo] *
+                                    opponent_open_policy[width + combo];
+        status = cert_action_opponent_mass(ctx, player, branch_weights,
+                                           branch_mass);
+        if (status != PE_SOLVER_OK)
+            return status;
+        for (combo = 0u; combo < width; ++combo)
+        {
+            double denominator = base_mass[combo];
+            if (denominator > 0.0)
+                action_evs[combo] +=
+                    (-root_invested) * branch_mass[combo] /
+                    denominator * own_facing_policy[combo];
+        }
+        status = cert_action_showdown(ctx, player, branch_weights,
+                                      root_pot + 2.0 * bet,
+                                      root_invested + bet, branch_values,
+                                      branch_mass);
+        if (status != PE_SOLVER_OK)
+            return status;
+        for (combo = 0u; combo < width; ++combo)
+        {
+            double denominator = base_mass[combo];
+            if (denominator > 0.0)
+            {
+                action_evs[combo] += branch_values[combo] *
+                    branch_mass[combo] / denominator *
+                    own_facing_policy[width + combo];
+                action_ev_available[combo] = 1u;
+            }
+        }
+    }
+
+    for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+        for (combo = 0u; combo < width; ++combo)
+            if (base_mass[combo] > 0.0 &&
+                pe_finite_double(action_evs[(size_t)action * width + combo]))
+                action_ev_available[(size_t)action * width + combo] = 1u;
+    return PE_SOLVER_OK;
+}
+
+static pe_solver_status_t cert_emit_strategy_context(
+    plo4_cert_ctx_t *ctx,
+    const pe_plo4_cert_strategy_rows_options_v1_t *options,
+    double joint_mass, const double *policy_snapshot,
+    double *opponent_weights, double *reach_batch,
+    double *policy_batch, uint8_t player, uint64_t infoset_key,
+    const double *own_action_factor, double *action_workspace,
+    uint8_t *action_ev_available, double *action_ev_batch,
+    uint8_t *action_ev_available_batch)
+{
+    size_t width = (size_t)ctx->combo_count;
+    size_t declared_count = ctx->spec->ranges[player].count;
+    size_t batch_capacity = options->max_batch_combos;
+    size_t policy_base =
+        (size_t)infoset_key * PE_PLO4_CERT_ACTION_COUNT * width;
+    size_t opponent_base = (size_t)(1u - player) * width;
+    pe_value_vec_t shares = pe_vec_wrap(ctx->shares, width);
+    pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
+    pe_solver_status_t status;
+    pe_plo4_cert_strategy_rows_v1_t rows;
+    pe_betting_state_t state;
+    size_t offset;
+    uint16_t action;
+    size_t ev_base;
+    size_t ev_branch_weights;
+    size_t ev_branch_values;
+    size_t ev_branch_mass;
+    size_t ev_values = 0u;
+
+    if (options->max_action_ev_bytes > 0u)
+    {
+        if (!action_workspace || !action_ev_available || !action_ev_batch ||
+            !action_ev_available_batch)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        ev_base = 0u;
+        ev_branch_weights = width;
+        ev_branch_values = width * 2u;
+        ev_branch_mass = width * 3u;
+        ev_values = width * 4u;
+        status = cert_compute_action_evs(
+            ctx, player, infoset_key, opponent_weights, policy_snapshot,
+            action_workspace + ev_base,
+            action_workspace + ev_branch_weights,
+            action_workspace + ev_branch_values,
+            action_workspace + ev_branch_mass,
+            action_workspace + ev_values, action_ev_available);
+        if (status != PE_SOLVER_OK)
+            return status;
+    }
+
+    status = pe_showdown_vector_mass(
+        ctx->masks + (size_t)player * width,
+        ctx->strength + (size_t)player * width, width,
+        ctx->masks + opponent_base, ctx->strength + opponent_base,
+        opponent_weights, width, ctx->spec->board, 1.0, &shares, ctx->mass,
+        &path);
+    if (status != PE_SOLVER_OK)
+        return status;
+
+    memset(&rows, 0, sizeof(rows));
+    rows.infoset_key = infoset_key;
+    rows.context = options->contexts[infoset_key];
+    rows.acting_player = player;
+    rows.first_to_act = ctx->spec->first_to_act;
+    rows.action_count = PE_PLO4_CERT_ACTION_COUNT;
+    rows.board = ctx->spec->board;
+    rows.pot = ctx->spec->pot;
+    rows.invested[0] = ctx->spec->invested[0];
+    rows.invested[1] = ctx->spec->invested[1];
+    rows.stacks[0] = ctx->spec->stacks[0];
+    rows.stacks[1] = ctx->spec->stacks[1];
+    if (infoset_key & 1u)
+    {
+        uint8_t bettor = (uint8_t)(1u - player);
+        rows.pot += ctx->spec->bet_size;
+        rows.invested[bettor] += ctx->spec->bet_size;
+        rows.stacks[bettor] -= ctx->spec->bet_size;
+    }
+    rows.bet_size = ctx->spec->bet_size;
+    rows.big_blind = ctx->spec->big_blind;
+    rows.combo_masks = ctx->masks + (size_t)player * width;
+    memset(&state, 0, sizeof(state));
+    state.to_act = (int8_t)player;
+    state.to_call = (infoset_key & 1u) ? 1.0 : 0.0;
+    for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+        if (plo4_action_at(&state, action, &rows.actions[action], ctx) !=
+            PE_ACTION_OK)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+
+    for (offset = 0u; offset < declared_count;)
+    {
+        size_t count = declared_count - offset;
+        size_t combo;
+        if (count > batch_capacity)
+            count = batch_capacity;
+        for (combo = 0u; combo < count; ++combo)
+        {
+            size_t index = offset + combo;
+            double own_factor = own_action_factor
+                ? own_action_factor[index] : 1.0;
+            double reach = ctx->prior[(size_t)player * width + index] *
+                           ctx->mass[index] * own_factor / joint_mass;
+            if (!pe_finite_double(reach) || reach < 0.0)
+                return PE_SOLVER_ERR_EXECUTION;
+            reach_batch[combo] = reach;
+            for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+                policy_batch[(size_t)action * count + combo] =
+                    policy_snapshot[policy_base +
+                                    (size_t)action * width + index];
+        }
+        rows.combo_offset = (uint32_t)offset;
+        rows.combo_count = count;
+        rows.combo_masks = ctx->masks + (size_t)player * width + offset;
+        rows.reach_weights = reach_batch;
+        rows.action_probabilities = policy_batch;
+        rows.conditional_action_ev = NULL;
+        rows.conditional_action_ev_available = NULL;
+        rows.conditional_action_ev_kind =
+            PE_PLO4_CERT_ACTION_EV_UNAVAILABLE;
+        if (options->max_action_ev_bytes > 0u)
+        {
+            for (action = 0u; action < PE_PLO4_CERT_ACTION_COUNT; ++action)
+                for (combo = 0u; combo < count; ++combo)
+                {
+                    size_t index = offset + combo;
+                    action_ev_batch[(size_t)action * count + combo] =
+                        action_workspace[ev_values +
+                                         (size_t)action * width + index];
+                    action_ev_available_batch[(size_t)action * count + combo] =
+                        action_ev_available[(size_t)action * width + index];
+                }
+            rows.conditional_action_ev = action_ev_batch;
+            rows.conditional_action_ev_available =
+                action_ev_available_batch;
+            rows.conditional_action_ev_kind =
+                PE_PLO4_CERT_ACTION_EV_EXACT_FROZEN_CONTINUATION;
+        }
+        if (options->on_rows(&rows, options->user) != 0)
+            return PE_SOLVER_ERR_EXECUTION;
+        offset += count;
+    }
+    return PE_SOLVER_OK;
+}
+
+static pe_solver_status_t cert_emit_strategy_rows(
+    plo4_cert_ctx_t *ctx, double joint_mass,
+    const pe_plo4_cert_strategy_rows_options_v1_t *options,
+    const double *policy_snapshot)
+{
+    size_t width = (size_t)ctx->combo_count;
+    size_t scratch_bytes;
+    double *scratch;
+    double *opponent_weights;
+    double *reach_batch;
+    double *policy_batch;
+    double *action_workspace = NULL;
+    uint8_t *action_ev_available = NULL;
+    double *action_ev_batch = NULL;
+    uint8_t *action_ev_available_batch = NULL;
+    uint8_t first;
+    uint8_t second;
+    uint64_t first_open;
+    uint64_t second_open;
+    pe_solver_status_t status;
+    pe_plo4_cert_strategy_rows_options_v1_t bounded_options;
+    size_t scratch_slots_per_combo;
+    size_t action_workspace_bytes = 0u;
+    size_t action_ev_bytes = 0u;
+
+    if (!ctx || !options || !options->on_rows || !policy_snapshot ||
+        options->max_batch_combos == 0u || ctx->combo_count > UINT32_MAX ||
+        options->max_batch_combos > SIZE_MAX /
+            (1u + PE_PLO4_CERT_ACTION_COUNT *
+                      (options->max_action_ev_bytes > 0u ? 2u : 1u)) ||
+        options->max_batch_combos *
+                (1u + PE_PLO4_CERT_ACTION_COUNT *
+                          (options->max_action_ev_bytes > 0u ? 2u : 1u)) >
+            SIZE_MAX / sizeof(*scratch))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    bounded_options = *options;
+    if (bounded_options.max_batch_combos > (size_t)ctx->combo_count)
+        bounded_options.max_batch_combos = (size_t)ctx->combo_count;
+    scratch_slots_per_combo =
+        1u + PE_PLO4_CERT_ACTION_COUNT *
+                 (bounded_options.max_action_ev_bytes > 0u ? 2u : 1u);
+    scratch_bytes = bounded_options.max_batch_combos *
+                    scratch_slots_per_combo * sizeof(*scratch);
+    scratch = (double *)malloc(scratch_bytes);
+    if (!scratch)
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    opponent_weights = (double *)malloc(width * sizeof(*opponent_weights));
+    if (!opponent_weights)
+    {
+        free(scratch);
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    }
+    reach_batch = scratch;
+    policy_batch = scratch + bounded_options.max_batch_combos;
+    if (bounded_options.max_action_ev_bytes > 0u)
+    {
+        size_t workspace_slots;
+        size_t availability_bytes;
+        size_t batch_ev_bytes;
+        size_t batch_availability_bytes;
+
+        if (width > SIZE_MAX / 6u / sizeof(*action_workspace) ||
+            width > SIZE_MAX / 2u)
+        {
+            free(opponent_weights);
+            free(scratch);
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        }
+        workspace_slots = width * 6u;
+        action_workspace_bytes = workspace_slots * sizeof(*action_workspace);
+        availability_bytes = width * 2u;
+        if (bounded_options.max_batch_combos >
+                SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT / sizeof(*action_ev_batch) ||
+            bounded_options.max_batch_combos >
+                SIZE_MAX / PE_PLO4_CERT_ACTION_COUNT)
+        {
+            free(opponent_weights);
+            free(scratch);
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        }
+        batch_ev_bytes = bounded_options.max_batch_combos *
+                         PE_PLO4_CERT_ACTION_COUNT *
+                         sizeof(*action_ev_batch);
+        batch_availability_bytes = bounded_options.max_batch_combos *
+                                   PE_PLO4_CERT_ACTION_COUNT;
+        action_ev_bytes = action_workspace_bytes;
+        if (availability_bytes > SIZE_MAX - action_ev_bytes)
+            action_ev_bytes = SIZE_MAX;
+        else
+            action_ev_bytes += availability_bytes;
+        if (batch_ev_bytes > SIZE_MAX - action_ev_bytes)
+            action_ev_bytes = SIZE_MAX;
+        else
+            action_ev_bytes += batch_ev_bytes;
+        if (batch_availability_bytes > SIZE_MAX - action_ev_bytes)
+            action_ev_bytes = SIZE_MAX;
+        else
+            action_ev_bytes += batch_availability_bytes;
+        if (action_ev_bytes > bounded_options.max_action_ev_bytes)
+        {
+            free(opponent_weights);
+            free(scratch);
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        }
+        action_workspace = (double *)calloc(workspace_slots,
+                                             sizeof(*action_workspace));
+        action_ev_available = (uint8_t *)calloc(availability_bytes, 1u);
+        action_ev_available_batch = (uint8_t *)calloc(
+            batch_availability_bytes, 1u);
+        if (!action_workspace || !action_ev_available ||
+            !action_ev_available_batch)
+        {
+            free(action_workspace);
+            free(action_ev_available);
+            free(action_ev_available_batch);
+            free(opponent_weights);
+            free(scratch);
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        }
+        action_ev_batch = scratch +
+                          bounded_options.max_batch_combos *
+                              (1u + PE_PLO4_CERT_ACTION_COUNT);
+    }
+    first = ctx->spec->first_to_act;
+    second = (uint8_t)(1u - first);
+    first_open = (uint64_t)first << 1;
+    second_open = (uint64_t)second << 1;
+
+    for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+        opponent_weights[combo] = ctx->prior[(size_t)second * width + combo];
+    status = cert_emit_strategy_context(
+        ctx, &bounded_options, joint_mass, policy_snapshot, opponent_weights,
+        reach_batch, policy_batch, first, first_open, NULL, action_workspace,
+        action_ev_available, action_ev_batch, action_ev_available_batch);
+
+    if (status == PE_SOLVER_OK)
+    {
+        const double *first_open_policy =
+            policy_snapshot + (size_t)first_open *
+                                  PE_PLO4_CERT_ACTION_COUNT * width;
+        for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+            opponent_weights[combo] =
+                ctx->prior[(size_t)first * width + combo] *
+                first_open_policy[combo];
+        status = cert_emit_strategy_context(
+            ctx, &bounded_options, joint_mass, policy_snapshot, opponent_weights,
+            reach_batch, policy_batch, second, second_open, NULL,
+            action_workspace, action_ev_available, action_ev_batch,
+            action_ev_available_batch);
+        if (status == PE_SOLVER_OK)
+        {
+            for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+                opponent_weights[combo] =
+                    ctx->prior[(size_t)first * width + combo] *
+                    first_open_policy[width + combo];
+            status = cert_emit_strategy_context(
+                ctx, &bounded_options, joint_mass, policy_snapshot, opponent_weights,
+                reach_batch, policy_batch, second, second_open + 1u, NULL,
+                action_workspace, action_ev_available, action_ev_batch,
+                action_ev_available_batch);
+        }
+    }
+    if (status == PE_SOLVER_OK)
+    {
+        const double *second_open_policy =
+            policy_snapshot + (size_t)second_open *
+                                  PE_PLO4_CERT_ACTION_COUNT * width;
+        const double *first_open_policy =
+            policy_snapshot + (size_t)first_open *
+                                  PE_PLO4_CERT_ACTION_COUNT * width;
+        for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+            opponent_weights[combo] =
+                ctx->prior[(size_t)second * width + combo] *
+                second_open_policy[width + combo];
+        status = cert_emit_strategy_context(
+            ctx, &bounded_options, joint_mass, policy_snapshot, opponent_weights,
+            reach_batch, policy_batch, first, first_open + 1u,
+            first_open_policy, action_workspace, action_ev_available,
+            action_ev_batch, action_ev_available_batch);
+    }
+    free(action_workspace);
+    free(action_ev_available);
+    free(action_ev_available_batch);
+    free(opponent_weights);
+    free(scratch);
+    return status;
+}
+
 static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
     int use_delta_sweep,
     pe_vector_response_group_fn response_group,
     void *response_group_user,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
     pe_plo4_cert_result_t *out_result)
 {
     pe_best_response_vector_config_t defaults;
@@ -867,6 +1631,9 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     pe_betting_vector_game_t game;
     pe_exploitability_vector_result_t measured;
     plo4_cert_ctx_t ctx;
+    pe_plo4_cert_spec_t frozen_spec;
+    cert_policy_snapshot_t snapshot_context;
+    double *policy_snapshot = NULL;
     pe_solver_status_t status;
     double joint_mass = 0.0;
     double scale;
@@ -893,9 +1660,30 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
         return PE_SOLVER_ERR_INVALID_CONFIG;
 
     memset(&ctx, 0, sizeof(ctx));
+    memset(&snapshot_context, 0, sizeof(snapshot_context));
     ctx.spec = spec;
     ctx.use_delta_sweep = use_delta_sweep;
     status = build_ranges(&ctx);
+    if (status == PE_SOLVER_OK && rows_options != NULL)
+    {
+        if (!rows_options->on_rows || rows_options->max_batch_combos == 0u ||
+            rows_options->max_policy_bytes == 0u)
+            status = PE_SOLVER_ERR_INVALID_CONFIG;
+        else
+        {
+            status = cert_validate_action_ev_budget(
+                (size_t)ctx.combo_count, rows_options->max_batch_combos,
+                rows_options->max_action_ev_bytes);
+            if (status == PE_SOLVER_OK)
+                status = cert_validate_row_contexts(spec, rows_options);
+            if (status == PE_SOLVER_OK)
+                status = cert_freeze_strategy(
+                spec, ctx.combo_count, rows_options->max_policy_bytes,
+                &frozen_spec, &snapshot_context, &policy_snapshot);
+            if (status == PE_SOLVER_OK)
+                ctx.spec = &frozen_spec;
+        }
+    }
     if (status == PE_SOLVER_OK)
         status = strategy_is_normalized(&ctx);
     if (status == PE_SOLVER_OK)
@@ -904,6 +1692,7 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
         status = init_game(&ctx, &rules, &root, &game);
     if (status != PE_SOLVER_OK)
     {
+        free(policy_snapshot);
         free_ctx(&ctx);
         return status;
     }
@@ -915,6 +1704,7 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     pe_betting_vector_game_destroy(&game);
     if (status != PE_SOLVER_OK)
     {
+        free(policy_snapshot);
         free_ctx(&ctx);
         return status;
     }
@@ -956,8 +1746,23 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     {
         set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
                     PE_PLO4_CERT_REASON_INCOMPLETE);
+        if (rows_options != NULL)
+            status = cert_emit_strategy_rows(&ctx, joint_mass, rows_options,
+                                            policy_snapshot);
+        free(policy_snapshot);
         free_ctx(&ctx);
-        return PE_SOLVER_OK;
+        return status;
+    }
+    if (rows_options != NULL)
+    {
+        status = cert_emit_strategy_rows(&ctx, joint_mass, rows_options,
+                                         policy_snapshot);
+        if (status != PE_SOLVER_OK)
+        {
+            free(policy_snapshot);
+            free_ctx(&ctx);
+            return status;
+        }
     }
     if (use_delta_sweep)
         set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
@@ -968,6 +1773,7 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
                                           : PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
                     out_result->converged ? PE_PLO4_CERT_REASON_NONE
                                           : PE_PLO4_CERT_REASON_NOT_CONVERGED);
+    free(policy_snapshot);
     free_ctx(&ctx);
     return PE_SOLVER_OK;
 }
@@ -977,7 +1783,20 @@ pe_solver_status_t pe_plo4_cert_evaluate(
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result)
 {
-    return pe_plo4_cert_evaluate_impl(spec, config, 0, NULL, NULL, out_result);
+    return pe_plo4_cert_evaluate_impl(spec, config, 0, NULL, NULL, NULL,
+                                      out_result);
+}
+
+pe_solver_status_t pe_plo4_cert_evaluate_profile_rows_v1(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
+    pe_plo4_cert_result_t *out_result)
+{
+    if (!rows_options)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_plo4_cert_evaluate_impl(spec, config, 0, NULL, NULL,
+                                      rows_options, out_result);
 }
 
 pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
@@ -985,7 +1804,8 @@ pe_solver_status_t pe_plo4_cert_evaluate_with_delta_sweep(
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result)
 {
-    return pe_plo4_cert_evaluate_impl(spec, config, 1, NULL, NULL, out_result);
+    return pe_plo4_cert_evaluate_impl(spec, config, 1, NULL, NULL, NULL,
+                                      out_result);
 }
 
 pe_solver_status_t pe_plo4_cert_evaluate_grouped(
@@ -1000,7 +1820,7 @@ pe_solver_status_t pe_plo4_cert_evaluate_grouped(
     if (!response_group)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     status = pe_plo4_cert_evaluate_impl(spec, config, 0, response_group,
-                                        response_group_user, out_result);
+                                        response_group_user, NULL, out_result);
     if (status == PE_SOLVER_OK && out_result != NULL)
         set_verdict(out_result, PE_PLO4_CERT_VERDICT_NOT_CERTIFIED,
                     PE_PLO4_CERT_REASON_RESTRICTED_RESPONSE);
