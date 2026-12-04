@@ -20,6 +20,74 @@ and two-limper cases with:
 python3 benchmarks/solver/preflop_transfer_scenarios.py
 ```
 
+Run the bounded, opt-in #459 conditional campaign after building the three
+tools. It executes frozen first-in and target-pot solves for the declared
+20/40/100 BB sweep, then passes each matched combo row to the transfer domain
+contract through `pe-strategy-transfer-report`:
+
+```bash
+cmake --build build --target pe-preflop-tree pe-preflop-solve pe-strategy-transfer-report
+python3 benchmarks/solver/preflop_transfer_campaign.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-campaign \
+  --iterations 2000 \
+  --ev-samples 64
+```
+
+The first-in tree keeps all legal root actions, including call; the manifest
+maps that action to call explicitly and reports raise and total-continue mass
+separately. For the target cases, prior limpers are represented as dead money
+and do not act after the BTN decision. Results are per selected, disjoint combo
+pair and carry empirical conditional action EV uncertainty. The runner reports
+combo reach as unavailable and makes no population, multiway, or global
+exploitability claim. It refuses to score rows when the solver action set,
+combo coverage, EV coverage, or declared mapping disagree.
+
+Run the separate active-limper experiment to keep each limper in the six-seat
+betting game. It follows the declared fold/limp actions to the BTN node, then
+compares that decision with the BTN first-in node from the same frozen solve:
+
+```bash
+python3 benchmarks/solver/preflop_transfer_active_multiway.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-active-multiway \
+  --iterations 2000 \
+  --ev-samples 64 \
+  --raise-cap 1 \
+  --max-range-assignments 1000000
+```
+
+The campaign uses six explicit per-seat ranges, a declared one-raise cap, and
+the 20/40/100 BB sweep. The output validates that blinds, limpers and BTN are
+active at each target node and records active seats, tree node, ranges,
+policy/action evidence and scope. It enumerates blocker-compatible six-seat
+range assignments and multiplies the frozen solver probabilities for each
+preceding fold or limp. Exact `combo_reach_weight` values are normalized to the
+legal root joint range mass; range summaries also report the probability of
+reaching the BTN history and combo weights conditioned on that history. If the
+declared Cartesian range product exceeds `--max-range-assignments`, the report
+marks that scenario `unsupported_budget` and emits no partial mass.
+Complete ranges marked as unmaterialized by the tree builder likewise receive
+an explicit `unsupported_unmaterialized_complete_range` status.
+
+These are local BTN decision and root-reach-weighted regret measurements under
+the declared ranges and frozen sampled-solver policy. They are not population
+estimates or full-game best-response certificates. Conditional action EVs
+remain sampled estimates with the reported per-combo uncertainty bounds. If
+the solver did not retain every required average-policy or BTN action-EV row,
+the report records the missing-combo count and marks the range aggregate
+unsupported rather than averaging only the visible subset.
+Rejected action mappings and missing conditional EV rows are retained as
+per-combo assessment errors and also prevent a range average.
+The output uses the versioned `pe-preflop-transfer-active-multiway/v2` schema;
+its `conditional_history_reach` now comes from exact range-and-policy
+enumeration, while the manifest estimate is preserved separately as a
+reference field.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 

@@ -64,6 +64,7 @@ class PreflopTransferScenarioTests(unittest.TestCase):
                 self.assertAlmostEqual(case["pot"], pot)
                 self.assertAlmostEqual(sum(case["posts"]), pot)
                 self.assertEqual(case.get("actor_seat", 5), 5)
+                self.assertEqual(case["source_to_target_action"]["call"], "call")
                 self.assertEqual(
                     case["source_to_target_action"]["raise_to:3.5bb"],
                     f"raise_to:{mapped_raise:g}bb",

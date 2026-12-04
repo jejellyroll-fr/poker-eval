@@ -154,6 +154,8 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
         fail(case_id, "target_actions must be a non-empty list without duplicates")
     if "fold" not in target or "call" not in target:
         fail(case_id, "target vocabulary must include fold and call")
+    if "fold" not in source or "call" not in source:
+        fail(case_id, "first-in source vocabulary must include fold and call")
     if not isinstance(mapping, dict) or set(mapping) != set(source):
         fail(case_id, "every source action must have one explicit target mapping")
     mapped = list(mapping.values())
