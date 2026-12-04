@@ -42,11 +42,11 @@ class PreflopTransferScenarioTests(unittest.TestCase):
         self.assertEqual(result["status"], "valid")
         self.assertEqual(result["scenario_count"], 14)
 
-    def test_six_cases_match_hand_computed_reach_and_pot(self) -> None:
+    def test_position_matrix_matches_hand_computed_reach_and_pot(self) -> None:
         manifest = load_manifest()
         result = scenarios.validate_manifest(scenarios.DEFAULT_MANIFEST)
         self.assertEqual(result["scenario_count"], 14)
-        self.assertEqual(result["stack_variant_count"], 18)
+        self.assertEqual(result["stack_variant_count"], 42)
         self.assertEqual(result["scope"], "structural_inputs_only")
 
         expected = {
