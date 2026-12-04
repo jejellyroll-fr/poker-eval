@@ -49,6 +49,8 @@ typedef struct {
     char policy_hash[96];
     char tree_hash[96];
     double weight;
+    uint64_t hand_mask;
+    int has_hand_mask;
     char *action_spec;
     size_t action_spec_size;
 } metadata_row_t;
@@ -66,6 +68,7 @@ typedef struct {
     const pe_strategy_context_v1_t *context;
     const pe_strategy_action_vocabulary_t *actions;
     pe_strategy_weight_kind_v1_t weight_kind;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
     const pe_trainer_ev_evidence_t *ev_evidence;
     uint64_t scan_index;
     uint64_t emitted;
@@ -86,6 +89,8 @@ typedef struct {
     const char *context_artifact_manifest_sha256;
     const pe_trainer_ev_evidence_t *ev_evidence;
     int exact_reach_verified;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
+    uint32_t hand_card_count;
 } analysis_writer_t;
 
 static const char *analysis_weight_kind_name(
@@ -187,7 +192,7 @@ static void usage(const char *program)
             "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
             "       %s --solution FILE --metadata CSV --contexts CSV --analysis-context HASH --analysis-jsonl FILE\n"
-            "Exact joint reach: add --reach-game pe-external-game/v1.tsv --context-artifacts TSV\n"
+            "Exact joint reach: add --reach-game pe-external-game/v1.tsv|v2.tsv --context-artifacts TSV\n"
             "Reach budgets: --reach-max-bytes N --reach-max-nodes N --reach-max-index-bytes N --reach-max-time-ms N\n"
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
@@ -1091,6 +1096,9 @@ typedef struct
     double reach;
     uint16_t action_count;
     uint8_t actor;
+    uint64_t hand_mask;
+    int has_hand_mask;
+    int actor_set;
     int seen;
 } exact_reach_slot_t;
 
@@ -1132,12 +1140,37 @@ static int observe_exact_reach(uint64_t key, uint8_t actor,
 {
     exact_reach_join_t *join = (exact_reach_join_t *)user;
     exact_reach_slot_t *slot = find_exact_reach_slot(join, key);
-    if (!slot || slot->seen || slot->actor != actor ||
+    if (!slot || slot->seen || (slot->actor_set && slot->actor != actor) ||
         slot->action_count != action_count || !isfinite(reach) || reach < 0.0)
         return -1;
+    slot->actor = actor;
+    slot->actor_set = 1;
     slot->reach = reach;
     slot->seen = 1;
     return 0;
+}
+
+static int observe_exact_reach_state(
+    const void *state, uint64_t key, uint8_t actor, uint16_t action_count,
+    const double *action_probabilities, double reach, void *user)
+{
+    exact_reach_join_t *join = (exact_reach_join_t *)user;
+    exact_reach_slot_t *slot = find_exact_reach_slot(join, key);
+    uint64_t hand_mask = 0u;
+    (void)action_probabilities;
+    if (!slot || slot->action_count != action_count ||
+        (slot->actor_set && slot->actor != actor) ||
+        !isfinite(reach) || reach < 0.0 ||
+        pe_external_game_manifest_node_hand_mask(state, &hand_mask) != 0 ||
+        (slot->has_hand_mask && slot->hand_mask != hand_mask))
+        return -1;
+    slot->actor = actor;
+    slot->actor_set = 1;
+    slot->hand_mask = hand_mask;
+    slot->has_hand_mask = 1;
+    slot->reach += reach;
+    slot->seen = 1;
+    return isfinite(slot->reach) ? 0 : -1;
 }
 
 typedef struct
@@ -1238,7 +1271,9 @@ static int apply_exact_reach_manifest(
     const char *source_sha256, pe_sol_mmap_t *view,
     metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count,
-    char out_manifest_sha256[72], pe_external_reach_result_t *out_result)
+    char out_manifest_sha256[72], pe_external_reach_result_t *out_result,
+    pe_strategy_hand_mapping_v1_t *out_hand_mapping,
+    uint32_t *out_hand_card_count)
 {
     pe_external_game_manifest_t manifest = {0};
     pe_sol_strategy_external_game_t policy_game = {0};
@@ -1249,13 +1284,16 @@ static int apply_exact_reach_manifest(
     int status = -1;
 
     if (!path || !source_sha256 || !view || !metadata || !contexts ||
-        !out_manifest_sha256 || !out_result || max_nodes == 0u ||
+        !out_manifest_sha256 || !out_result || !out_hand_mapping ||
+        !out_hand_card_count || max_nodes == 0u ||
         max_index_bytes == 0u)
         goto done;
+    *out_hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    *out_hand_card_count = 0u;
     if (pe_external_game_manifest_load(path, max_bytes, max_nodes,
                                        &manifest) != 0)
     {
-        fprintf(stderr, "Invalid or over-budget pe-external-game/v1 manifest\n");
+        fprintf(stderr, "Invalid or over-budget external game manifest\n");
         goto done;
     }
     if (!source_hash_matches(manifest.source_sha256, source_sha256) ||
@@ -1284,7 +1322,13 @@ static int apply_exact_reach_manifest(
     config.mode = PE_BR_EXACT;
     config.max_br_nodes = max_nodes;
     config.max_br_time_ms = max_time_ms;
-    reach_status = pe_external_realization_reach_by_infoset_weighted_exact(
+    if (manifest.version >= 2u)
+        reach_status = pe_external_realization_reach_weighted_exact(
+            &policy_game.game, &config,
+            pe_external_game_manifest_chance_probability, &manifest,
+            observe_exact_reach_state, &join, out_result);
+    else
+        reach_status = pe_external_realization_reach_by_infoset_weighted_exact(
             &policy_game.game, &config,
             pe_external_game_manifest_chance_probability, &manifest,
             observe_exact_reach, &join, out_result);
@@ -1297,10 +1341,21 @@ static int apply_exact_reach_manifest(
     {
         metadata_row_t *meta;
         if (!join.slots[i].seen ||
+            (manifest.version >= 2u && !join.slots[i].has_hand_mask) ||
             !(meta = find_mutable_metadata(
                 metadata, metadata_count, join.slots[i].key)))
             goto done;
         meta->weight = join.slots[i].reach;
+        if (manifest.version >= 2u)
+        {
+            meta->hand_mask = join.slots[i].hand_mask;
+            meta->has_hand_mask = 1;
+        }
+    }
+    if (manifest.version >= 2u)
+    {
+        *out_hand_mapping = PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK;
+        *out_hand_card_count = manifest.hand_card_count;
     }
     status = 0;
 done:
@@ -1487,7 +1542,14 @@ static int native_analysis_read_batch(void *user_data, uint64_t offset,
         }
         memset(&rows[count], 0, sizeof(rows[count]));
         rows[count].ordinal = offset + count;
-        rows[count].hand_id = key;
+        if (adapter->hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK)
+        {
+            if (!meta->has_hand_mask)
+                return -1;
+            rows[count].hand_id = meta->hand_mask;
+        }
+        else
+            rows[count].hand_id = key;
         rows[count].reach_weight =
             adapter->weight_kind ==
                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
@@ -1537,7 +1599,9 @@ static int write_analysis_batch(
     analysis_writer_t *writer = (analysis_writer_t *)user_data;
     FILE *out = writer ? writer->out : NULL;
     if (!out || !context || !actions || !rows ||
-        hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY ||
+        (hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY &&
+         hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK) ||
+        hand_mapping != writer->hand_mapping ||
         weight_kind != writer->weight_kind ||
         (ev_kind != PE_STRATEGY_EV_UNKNOWN &&
          (ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
@@ -1561,13 +1625,20 @@ static int write_analysis_batch(
         fputs(",\"source_sha256\":", out);
         json_string(out, writer->source_sha256);
         fputs(",\"hand_mapping_sha256\":", out);
-        json_string(out, writer->source_sha256);
+        json_string(out,
+                    hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK
+                        ? writer->weight_provenance_sha256
+                        : writer->source_sha256);
         fputs(",\"weight_provenance_sha256\":", out);
         json_string(out, writer->weight_provenance_sha256);
         fputs(",\"ordinal\":", out);
         write_u64_decimal(out, row->ordinal);
-        fputs(",\"hand_mapping\":\"abstraction_key\","
-              "\"hand_id\":\"0x", out);
+        fputs(",\"hand_mapping\":", out);
+        json_string(out, hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK
+                             ? "concrete_mask" : "abstraction_key");
+        if (hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK)
+            fprintf(out, ",\"hand_card_count\":%u", writer->hand_card_count);
+        fputs(",\"hand_id\":\"0x", out);
         write_hex64_json(out, row->hand_id);
         fputs("\",\"weight_kind\":", out);
         json_string(out, analysis_weight_kind_name(weight_kind));
@@ -1627,6 +1698,8 @@ static int export_native_analysis_rows(
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *context_artifact_manifest_sha256,
     int exact_reach_verified,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    uint32_t hand_card_count,
     pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
     const context_row_t *contexts, size_t context_count,
     const pe_trainer_ev_evidence_t *ev_evidence,
@@ -1651,7 +1724,13 @@ static int export_native_analysis_rows(
         !pe_strategy_context_v1_is_complete(context) ||
         !valid_source_hash(source_sha256) ||
         !valid_source_hash(weight_provenance_sha256) ||
-        !analysis_weight_kind_name(weight_kind))
+        !analysis_weight_kind_name(weight_kind) ||
+        (hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY &&
+         hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK) ||
+        (hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+         (hand_card_count < 2u || hand_card_count > 6u)) ||
+        (hand_mapping == PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY &&
+         hand_card_count != 0u))
         return 1;
     for (size_t index = 0u; index < metadata_count; ++index)
         if (strcmp(metadata[index].context_id, context_hash) == 0)
@@ -1755,12 +1834,15 @@ static int export_native_analysis_rows(
     adapter->actions = &actions;
     adapter->weight_kind = weight_kind;
     adapter->ev_evidence = ev_evidence;
+    adapter->hand_mapping = hand_mapping;
     source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
     source.context = context;
     source.actions = &actions;
-    source.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    source.hand_mapping = hand_mapping;
+    source.hand_card_count = hand_card_count;
     snprintf(source.hand_mapping_hash, sizeof(source.hand_mapping_hash),
-             "%s", source_sha256);
+             "%s", hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK
+                        ? weight_provenance_sha256 : source_sha256);
     source.weight_kind = weight_kind;
     snprintf(source.weight_provenance_hash,
              sizeof(source.weight_provenance_hash), "%s",
@@ -1803,6 +1885,8 @@ static int export_native_analysis_rows(
         context_artifact_manifest_sha256;
     writer.ev_evidence = ev_evidence;
     writer.exact_reach_verified = exact_reach_verified;
+    writer.hand_mapping = hand_mapping;
+    writer.hand_card_count = hand_card_count;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -2495,6 +2579,9 @@ int main(int argc, char **argv)
     uint64_t reach_max_time_ms = 30000u;
     pe_strategy_weight_kind_v1_t analysis_weight_kind =
         PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    pe_strategy_hand_mapping_v1_t analysis_hand_mapping =
+        PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    uint32_t analysis_hand_card_count = 0u;
     int analysis_weight_kind_set = 0;
     const char *trainer_labels_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
@@ -2795,7 +2882,8 @@ int main(int argc, char **argv)
                 reach_max_index_bytes, reach_max_time_ms,
                 computed_source_sha256, view, metadata, metadata_count,
                 contexts, context_count, computed_reach_manifest_sha256,
-                &exact_reach_result) != 0)
+                &exact_reach_result, &analysis_hand_mapping,
+                &analysis_hand_card_count) != 0)
         {
             fprintf(stderr,
                     "Unable to compute exact reach: manifest, policy, context/action identity, chance weights, or traversal budget is invalid\n");
@@ -2826,6 +2914,7 @@ int main(int argc, char **argv)
              context_artifacts_path
                  ? computed_context_artifact_manifest_sha256 : NULL,
              exact_reach_applied,
+            analysis_hand_mapping, analysis_hand_card_count,
              view, metadata, metadata_count,
              contexts, context_count,
              ev_evidence_path ? &ev_evidence : NULL,

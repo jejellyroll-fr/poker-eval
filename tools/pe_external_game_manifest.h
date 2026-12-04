@@ -15,6 +15,8 @@ typedef struct
     size_t node_count;
     uint32_t root_id;
     uint8_t player_count;
+    uint8_t version;
+    uint8_t hand_card_count;
     char source_sha256[72];
     char tree_sha256[72];
     char range_provenance_sha256[72];
@@ -31,6 +33,8 @@ void pe_external_game_manifest_close(pe_external_game_manifest_t *manifest);
 /* Decision-state accessors for the report's strict context validator. */
 uint64_t pe_external_game_manifest_node_key(const void *state);
 uint8_t pe_external_game_manifest_node_actor(const void *state);
+int pe_external_game_manifest_node_hand_mask(const void *state,
+                                             uint64_t *out_mask);
 const char *pe_external_game_manifest_node_context_id(const void *state);
 const char *pe_external_game_manifest_node_context_hash(const void *state);
 uint16_t pe_external_game_manifest_node_action_count(const void *state);
