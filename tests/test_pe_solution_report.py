@@ -523,6 +523,43 @@ def main() -> int:
             for row in reach_v2_rows
         )
 
+        # The concrete-mask contract also carries the declared hole-card
+        # count for Omaha and six-card variants. These masks use cards outside
+        # the fixture's public board and exercise the same bounded row stream.
+        for card_count, hand_mask in ((4, "0xf00"), (6, "0xfc0")):
+            multivariant_lines = []
+            for line in reach_v2_lines:
+                if line.startswith("hand_card_count="):
+                    line = f"hand_card_count={card_count}"
+                elif line.startswith("node\t") and "\tdecision\t" in line:
+                    line = line.rsplit("\t", 1)[0] + f"\t{hand_mask}"
+                multivariant_lines.append(line)
+            multivariant_game = root / f"reach-game-v2-{card_count}c.tsv"
+            multivariant_game.write_text(
+                "\n".join(multivariant_lines) + "\n", encoding="utf-8"
+            )
+            multivariant_output = root / f"exact-reach-v2-{card_count}c.json"
+            multivariant_analysis = root / f"exact-reach-v2-{card_count}c.jsonl"
+            multivariant_result = run_exact_reach_report(
+                tool, reach_solution, reach_metadata, reach_contexts,
+                reach_artifacts, multivariant_game, multivariant_output,
+                reach_context, multivariant_analysis,
+            )
+            assert multivariant_result.returncode == 0, multivariant_result.stderr
+            multivariant_rows = [
+                json.loads(line)
+                for line in multivariant_analysis.read_text(
+                    encoding="utf-8"
+                ).splitlines()
+            ]
+            assert len(multivariant_rows) == 2
+            assert all(row["hand_mapping"] == "concrete_mask"
+                       for row in multivariant_rows)
+            assert all(row["hand_card_count"] == card_count
+                       for row in multivariant_rows)
+            assert all(row["hand_id"] == f"0x{int(hand_mask, 16):016x}"
+                       for row in multivariant_rows)
+
         # A native abstraction key that spans two concrete hands is rejected
         # before the report or JSONL output is created.
         ambiguous_game = root / "reach-game-v2-ambiguous.tsv"
