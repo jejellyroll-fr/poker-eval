@@ -128,6 +128,12 @@ typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
                                         uint16_t action,
                                         pe_value_vec_t *probabilities);
 
+typedef enum
+{
+    PE_PLO4_CERT_ACTION_EV_UNAVAILABLE = 0,
+    PE_PLO4_CERT_ACTION_EV_EXACT_FROZEN_CONTINUATION = 1
+} pe_plo4_cert_action_ev_kind_t;
+
 /*
  * A bounded batch of concrete-combo rows from one frozen PLO4 policy.
  * reach_weights[i] is the exact joint-range probability that this decision
@@ -137,8 +143,11 @@ typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
  *
  * action_probabilities is action-major: action a, row i is at
  * action_probabilities[a * combo_count + i]. The action descriptors and
- * decision-context fields identify the exact one-street node. Conditional
- * action EVs are deliberately not inferred by this export.
+ * decision-context fields identify the exact one-street node. When requested,
+ * conditional_action_ev contains action-major EVs under the frozen
+ * continuation policy, conditional on this combo and the legal opponent
+ * distribution at this context. An unavailable entry is distinguished from
+ * a zero EV by conditional_action_ev_available.
  *
  * All pointers are borrowed for the synchronous callback only. A callback
  * error stops the operation; callers that persist rows should write to a
@@ -162,6 +171,10 @@ typedef struct
     const mask_t *combo_masks;
     const double *reach_weights;
     const double *action_probabilities;
+    /* Chips per hero hand, conditional on the current context and combo. */
+    const double *conditional_action_ev;
+    const uint8_t *conditional_action_ev_available;
+    pe_plo4_cert_action_ev_kind_t conditional_action_ev_kind;
     pe_action_t actions[PE_PLO4_CERT_ACTION_COUNT];
 } pe_plo4_cert_strategy_rows_v1_t;
 
@@ -174,6 +187,10 @@ typedef struct
     size_t max_batch_combos;
     /* Required cap for the immutable 8 * combo_count policy snapshot. */
     size_t max_policy_bytes;
+    /* Optional cap for exact conditional action EV workspace and output
+       batches. Zero disables EV calculation and leaves its row pointers NULL.
+       Delta-sweep terminal approximations cannot be used when enabled. */
+    size_t max_action_ev_bytes;
     /* Four complete source identities indexed by infoset key 0..3. The
        caller supplies canonical hashes; the evaluator checks compatibility
        with the declared PLO4 board, actors, actions and shared game fields. */
@@ -399,8 +416,11 @@ pe_solver_status_t pe_plo4_cert_evaluate(
  * refer to byte-for-byte identical behavioral probabilities.
  *
  * This reports local source-policy probabilities and exact root-to-decision
- * reach for the declared turn/river ranges. It does not claim per-action EV
- * provenance or a certificate outside the declared one-street game.
+ * reach for the declared turn/river ranges. When max_action_ev_bytes is set,
+ * it also reports exact continuation-policy EVs for each legal action, under
+ * the same frozen policy and declared one-street game. These are computed
+ * values, not imported source-EV provenance, and do not extend the certificate
+ * outside the declared game.
  */
 pe_solver_status_t pe_plo4_cert_evaluate_profile_rows_v1(
     const pe_plo4_cert_spec_t *spec,

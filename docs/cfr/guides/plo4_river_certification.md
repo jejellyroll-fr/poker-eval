@@ -87,8 +87,20 @@ probabilities, the two legal actions, and the per-action probabilities from
 the frozen policy. Zero-reach combos remain present. Reach probabilities are
 unconditional under the legal root joint range mass; they are not renormalized
 within a decision node. Facing-bet rows report the pot, investments and stacks
-after the preceding bet. This API does not infer conditional action EVs or
-extend the certificate beyond the declared one-street, heads-up game.
+after the preceding bet.
+
+Conditional action EVs are opt-in: set `max_action_ev_bytes` to a nonzero
+budget. The API then evaluates each action against the same frozen continuation
+policy and the legal opponent range at that context. Values are chips per hero
+hand, conditional on the concrete combo; `conditional_action_ev_available`
+distinguishes missing legal opponent mass from a zero value, and
+`conditional_action_ev_kind` identifies the result as an exact frozen-policy
+continuation. These values are solver-computed, not imported source-EV
+provenance, counterfactual regrets, or best-response values. The budget covers
+the bounded workspace and callback EV batches. An insufficient budget is
+rejected before rows are emitted. Delta-sweep approximations are not used by
+this export. None of these rows extend the certificate beyond the declared
+one-street, heads-up game.
 
 Callbacks are synchronous and borrow their row buffers only until returning.
 If the callback persists rows, it should stage them and publish the artifact
