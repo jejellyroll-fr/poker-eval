@@ -706,6 +706,17 @@ static int plo4_solver_average_strategy(
     return 0;
 }
 
+/* Strategy snapshot callbacks use the narrower certification-port shape.
+ * Keep the solver's vector-game callback behind this domain adapter instead
+ * of exposing solver internals through the profile-row API. */
+static int plo4_solver_average_profile_strategy(
+    void *user, uint16_t infoset, uint16_t action,
+    pe_value_vec_t *probabilities)
+{
+    return plo4_solver_average_strategy(NULL, (uint64_t)infoset, action,
+                                        probabilities, user);
+}
+
 /* Root compatible mass: player 0's prior times the mass of legal player 1
  * hands, so the pair normaliser costs one showdown sweep rather than n0*n1
  * pair visits. */
@@ -1899,7 +1910,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     const pe_plo4_cert_observer_t *observer,
     int use_delta_sweep, pe_plo4_cert_solve_result_t *out_result,
     int *out_delta_sweep_used,
-    pe_plo4_cert_delta_metrics_t out_delta_sweep[PE_PLO4_CERT_PLAYERS])
+    pe_plo4_cert_delta_metrics_t out_delta_sweep[PE_PLO4_CERT_PLAYERS],
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options)
 {
     plo4_cert_ctx_t ctx;
     pe_betting_rules_t rules;
@@ -1913,6 +1925,10 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     pe_metrics_t metrics;
     pe_exploitability_vector_result_t final_measurement;
     pe_best_response_vector_config_t final_br_config;
+    pe_plo4_cert_spec_t solved_spec;
+    pe_plo4_cert_spec_t frozen_spec;
+    cert_policy_snapshot_t snapshot_context;
+    double *policy_snapshot = NULL;
     pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
     pe_solver_status_t status;
     double joint_mass = 0.0;
@@ -1925,7 +1941,12 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     memset(out_result, 0, sizeof(*out_result));
     if (!valid_spec(spec, 0) ||
         (use_delta_sweep &&
-         mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
+         mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS) ||
+        (rows_options && use_delta_sweep))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (rows_options &&
+        (!rows_options->on_rows || rows_options->max_batch_combos == 0u ||
+         rows_options->max_policy_bytes == 0u))
         return PE_SOLVER_ERR_INVALID_CONFIG;
     cfg = config ? *config : pe_solver_config_default();
     if (use_delta_sweep)
@@ -2039,10 +2060,11 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     out_result->terminal_showdown_batches = ctx.terminal_showdown_batches;
     collect_delta_metrics(&ctx, out_delta_sweep_used, out_delta_sweep);
 
-    if (use_delta_sweep)
+    if (use_delta_sweep || rows_options)
     {
-        /* Do not fold the independent best-response traversal into the delta
-         * counters: the reach trace above now contains solver traversals only. */
+        /* Measure the actual final average policy, rather than relying on the
+         * solver's last periodic metric (which may predate the final
+         * iteration). Profile callbacks below use this same average policy. */
         ctx.use_delta_sweep = 0;
         ctx.average_solver = solver;
         game.vector.strategy = plo4_solver_average_strategy;
@@ -2056,6 +2078,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             free_ctx(&ctx);
             return status;
         }
+        /* Do not fold the independent best-response traversal into the delta
+         * counters: the reach trace above contains CFR traversals only. */
         out_result->nash_conv = 0.0;
         for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
         {
@@ -2078,6 +2102,45 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             out_result->exploitability / spec->pot * 100.0;
     }
 
+    if (rows_options)
+    {
+        pe_solver_status_t row_status;
+
+        /* Freeze the solver-owned average strategy once, then use that
+         * immutable snapshot for both emitted probabilities and conditional
+         * action EVs. The independent BR measurement above queried the same
+         * solver strategy before any subsequent solver query can invalidate
+         * its borrowed view. */
+        solved_spec = *spec;
+        solved_spec.strategy = plo4_solver_average_profile_strategy;
+        solved_spec.strategy_user = &game.vector;
+        memset(&snapshot_context, 0, sizeof(snapshot_context));
+        row_status = cert_validate_action_ev_budget(
+            (size_t)ctx.combo_count, rows_options->max_batch_combos,
+            rows_options->max_action_ev_bytes);
+        if (row_status == PE_SOLVER_OK)
+            row_status = cert_validate_row_contexts(&solved_spec,
+                                                   rows_options);
+        if (row_status == PE_SOLVER_OK)
+            row_status = cert_freeze_strategy(
+                &solved_spec, ctx.combo_count, rows_options->max_policy_bytes,
+                &frozen_spec, &snapshot_context, &policy_snapshot);
+        if (row_status == PE_SOLVER_OK)
+        {
+            ctx.spec = &frozen_spec;
+            row_status = cert_emit_strategy_rows(
+                &ctx, joint_mass, rows_options, policy_snapshot);
+        }
+        free(policy_snapshot);
+        if (row_status != PE_SOLVER_OK)
+        {
+            pe_solver_destroy(solver);
+            pe_betting_vector_game_destroy(&game);
+            free_ctx(&ctx);
+            return row_status;
+        }
+    }
+
     pe_solver_destroy(solver);
     pe_betting_vector_game_destroy(&game);
     free_ctx(&ctx);
@@ -2089,7 +2152,7 @@ pe_solver_status_t pe_plo4_cert_solve(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL);
+                                   NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed(
@@ -2098,7 +2161,18 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL);
+                                   NULL, NULL, NULL);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_profile_v1(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!rows_options)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
+                                   NULL, rows_options);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
@@ -2110,7 +2184,7 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     memset(out_result, 0, sizeof(*out_result));
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, 1, &out_result->solve,
-        &out_result->delta_sweep_used, out_result->delta_sweep);
+        &out_result->delta_sweep_used, out_result->delta_sweep, NULL);
 }
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)
