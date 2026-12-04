@@ -302,6 +302,34 @@ pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
     double uncertainty_multiplier,
     pe_strategy_decision_score_v1_t *out_score);
 
+typedef struct pe_strategy_mixed_decision_score_v1_t {
+    pe_strategy_decision_classification_v1_t classification;
+    uint32_t best_action;
+    uint8_t uncertainty_available;
+    double expected_policy_ev;
+    double estimated_ev_loss;
+    double uncertainty;
+    double loss_lower_bound;
+    double loss_upper_bound;
+} pe_strategy_mixed_decision_score_v1_t;
+
+/**
+ * Score a mixed policy by its expected EV, not by its most frequent action.
+ * The probability vector must describe the legal action distribution in the
+ * same frozen context as the conditional EVs. When standard errors are
+ * supplied, bounds use conservative per-action intervals and the weighted
+ * interval of the policy; no independence assumption is made. Missing EVs
+ * produce EV_UNAVAILABLE after validating the policy distribution.
+ */
+pe_strategy_decision_score_status_v1_t pe_strategy_mixed_decision_score_v1(
+    const double *policy_probabilities,
+    const double *conditional_action_ev,
+    const double *action_ev_standard_error,
+    size_t action_count,
+    double ev_tolerance,
+    double uncertainty_multiplier,
+    pe_strategy_mixed_decision_score_v1_t *out_score);
+
 #ifdef __cplusplus
 }
 #endif

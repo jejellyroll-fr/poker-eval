@@ -408,3 +408,25 @@ the source hash, evidence provenance and whether its digest was independently
 checked, units, tolerance, coverage, unknown rows,
 per-decision classifications and local EV loss. It makes no global
 equilibrium or exploitability claim. Legacy session summaries remain readable.
+
+## Scoring a mixed policy economically
+
+Library consumers that score a policy distribution rather than one sampled
+answer can use `pe_strategy_mixed_decision_score_v1`. Given legal action
+probabilities `p[a]` and conditional action EVs `Q[a]` from the same frozen
+context, it computes the policy's expected value and local regret:
+
+```text
+V(policy) = sum_a p[a] * Q[a]
+regret    = max_a Q[a] - V(policy)
+```
+
+Thus a 70/30 mix between equal-EV actions has zero point-estimate regret; its
+frequency split is handled separately by
+`pe_strategy_frequency_fidelity_v1`. If action standard errors are supplied,
+the scorer uses conservative per-action intervals and the weighted policy
+interval to classify the regret as within tolerance, materially worse, or
+uncertain. Without standard errors it reports the point estimate but leaves
+the classification uncertain. Missing EVs produce `EV_UNAVAILABLE`; action
+frequency never substitutes for economic evidence. The score is local to one
+decision and makes no equilibrium or global exploitability claim.
