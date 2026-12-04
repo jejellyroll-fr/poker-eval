@@ -177,12 +177,12 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
             if os.name == "nt":
                 completed = subprocess.run(
                     ["pe-population-robust.exe", str(input_path)],
-                    cwd=evaluator.parent, capture_output=True, text=True,
+                    executable=str(evaluator), capture_output=True, text=True,
                     timeout=60, check=False)
             else:
                 completed = subprocess.run(
-                    ["./pe-population-robust", str(input_path)],
-                    cwd=evaluator.parent, capture_output=True, text=True,
+                    ["pe-population-robust", str(input_path)],
+                    executable=str(evaluator), capture_output=True, text=True,
                     timeout=60, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
             fail(f"cannot run robust evaluator: {exc}")
