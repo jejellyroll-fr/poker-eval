@@ -1453,7 +1453,14 @@ int main(int argc, char **argv)
             view, events, event_count,
             ev_evidence_path ? &ev_evidence : NULL,
             &session_metrics) != 0)
+    {
         fprintf(stderr, "Unable to summarize observed mix economics\n");
+        pe_sol_close_mmap(view);
+        pe_trainer_ev_evidence_destroy(&ev_evidence);
+        free(labels);
+        free(events);
+        return 1;
+    }
     if (session_metrics.frequency_contexts > 0u)
         printf("Frequency fidelity: mean per-context total variation %.4f across %zu/%zu eligible spots.\n",
                session_metrics.frequency_total_variation_sum /
