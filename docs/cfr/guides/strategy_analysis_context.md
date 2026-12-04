@@ -430,3 +430,13 @@ uncertain. Without standard errors it reports the point estimate but leaves
 the classification uncertain. Missing EVs produce `EV_UNAVAILABLE`; action
 frequency never substitutes for economic evidence. The score is local to one
 decision and makes no equilibrium or global exploitability claim.
+
+In `mix-practice`, `--ev-evidence` optionally enables an additional
+`observed_mix_economics` session summary. The trainer scores the learner's
+empirical action distribution only for contexts encountered at least twice,
+and only after the sidecar's context and action labels match. Its EV loss is
+reported separately from sampled-action matches and target-frequency fidelity.
+Single-observation contexts are omitted; missing EV rows are counted as
+unavailable, never as zero. This is descriptive for the current invocation,
+not an estimate of population behavior or a strategy certificate. Session
+schema v3 writes `null` for the mean when no repeated context has usable EV.

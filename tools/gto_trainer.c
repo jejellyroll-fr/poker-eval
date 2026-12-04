@@ -75,6 +75,12 @@ typedef struct trainer_session_metrics_t
     double estimated_ev_loss_sum;
     size_t mix_sampled_actions;
     size_t mix_matched_actions;
+    size_t observed_mix_ev_contexts;
+    size_t observed_mix_ev_unavailable_contexts;
+    size_t observed_mix_ev_within_tolerance;
+    size_t observed_mix_ev_materially_worse;
+    size_t observed_mix_ev_uncertain;
+    double observed_mix_ev_loss_sum;
 } trainer_session_metrics_t;
 
 static void usage(const char *program)
@@ -577,6 +583,112 @@ static int frequency_fidelity_summary(
     return 0;
 }
 
+/* Score the learner's observed distribution only after it has made repeated
+ * choices at the same infoset. This is descriptive session data: it is not a
+ * sample of the target population and it is separate from target-frequency
+ * fidelity and single-action economic grades. */
+static int observed_mix_economics_summary(
+    pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
+    const pe_trainer_ev_evidence_t *evidence,
+    trainer_session_metrics_t *metrics)
+{
+    const trainer_event_t **ordered = NULL;
+    if (!view || !metrics || (event_count > 0u && !events)) return -1;
+    if (event_count == 0u) return 0;
+    if (event_count > SIZE_MAX / sizeof(*ordered)) return -1;
+    ordered = (const trainer_event_t **)malloc(event_count * sizeof(*ordered));
+    if (!ordered) return -1;
+    for (size_t i = 0u; i < event_count; ++i) ordered[i] = &events[i];
+    qsort(ordered, event_count, sizeof(*ordered), compare_event_key);
+    for (size_t begin = 0u; begin < event_count;)
+    {
+        size_t end = begin + 1u;
+        while (end < event_count && ordered[end]->key == ordered[begin]->key)
+            ++end;
+        const trainer_event_t *first = ordered[begin];
+        const size_t action_count = first->action_count > 0
+            ? (size_t)first->action_count : 0u;
+        if (end - begin >= 2u && action_count > 0u &&
+            action_count <= PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        {
+            size_t observed[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0u};
+            double probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+            double target[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+            uint64_t stored_key = 0u;
+            int stored_actions = 0;
+            int valid = 1;
+            for (size_t i = begin; i < end; ++i)
+            {
+                if (ordered[i]->action_count != first->action_count ||
+                    ordered[i]->selected < 0 ||
+                    (size_t)ordered[i]->selected >= action_count)
+                {
+                    valid = 0;
+                    break;
+                }
+                ++observed[ordered[i]->selected];
+            }
+            if (valid &&
+                pe_sol_mmap_get_strategy(view, first->infoset_index,
+                    &stored_key, PE_STRATEGY_ANALYSIS_MAX_ACTIONS,
+                    target, &stored_actions) == 0 &&
+                stored_key == first->key &&
+                stored_actions == first->action_count)
+            {
+                const pe_trainer_ev_evidence_row_t *row = evidence
+                    ? pe_trainer_ev_evidence_find(evidence, first->key) : NULL;
+                for (size_t action = 0u; action < action_count; ++action)
+                    probabilities[action] =
+                        (double)observed[action] / (double)(end - begin);
+                if (!row || row->action_count != action_count)
+                    ++metrics->observed_mix_ev_unavailable_contexts;
+                else
+                {
+                    pe_strategy_mixed_decision_score_v1_t score;
+                    if (pe_strategy_mixed_decision_score_v1(
+                            probabilities, row->action_ev,
+                            row->has_standard_errors
+                                ? row->action_ev_standard_error : NULL,
+                            action_count, evidence->ev_tolerance,
+                            evidence->uncertainty_multiplier, &score) !=
+                        PE_STRATEGY_DECISION_SCORE_OK)
+                    {
+                        free(ordered);
+                        return -1;
+                    }
+                    if (score.classification ==
+                        PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+                        ++metrics->observed_mix_ev_unavailable_contexts;
+                    else
+                    {
+                        metrics->observed_mix_ev_loss_sum +=
+                            score.estimated_ev_loss;
+                        if (!isfinite(metrics->observed_mix_ev_loss_sum))
+                        {
+                            free(ordered);
+                            return -1;
+                        }
+                        ++metrics->observed_mix_ev_contexts;
+                        if (score.classification ==
+                            PE_STRATEGY_DECISION_WITHIN_TOLERANCE)
+                            ++metrics->observed_mix_ev_within_tolerance;
+                        else if (score.classification ==
+                                 PE_STRATEGY_DECISION_MATERIALLY_WORSE)
+                            ++metrics->observed_mix_ev_materially_worse;
+                        else
+                            ++metrics->observed_mix_ev_uncertain;
+                    }
+                }
+            }
+            else
+                ++metrics->observed_mix_ev_unavailable_contexts;
+        }
+        begin = end;
+    }
+    free(ordered);
+    return 0;
+}
+
 static void adapt_progressive_difficulty(
     pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
     uint64_t key, int *difficulty)
@@ -727,8 +839,33 @@ static int write_session(const char *path, const char *solution,
     fprintf(file,
             ",\"scope\":\"this_invocation\"},"
             "\"mix_practice\":{\"sampled_target_actions\":%zu,"
-            "\"matched_sampled_actions\":%zu,\"scope\":\"this_invocation\"}",
-            metrics->mix_sampled_actions, metrics->mix_matched_actions);
+            "\"matched_sampled_actions\":%zu,\"scope\":\"this_invocation\"},"
+            "\"observed_mix_economics\":{\"enabled\":%s,"
+            "\"repeated_contexts_scored\":%zu,"
+            "\"repeated_contexts_ev_unavailable\":%zu,"
+            "\"within_tolerance\":%zu,\"materially_worse\":%zu,"
+            "\"uncertain\":%zu,"
+            "\"mean_estimated_ev_loss\":",
+            metrics->mix_sampled_actions, metrics->mix_matched_actions,
+            scoring_mode == SCORE_MIX_PRACTICE && evidence ? "true" : "false",
+            metrics->observed_mix_ev_contexts,
+            metrics->observed_mix_ev_unavailable_contexts,
+            metrics->observed_mix_ev_within_tolerance,
+            metrics->observed_mix_ev_materially_worse,
+            metrics->observed_mix_ev_uncertain);
+    /* A repeated empirical action distribution is descriptive. It has no
+     * inferred population or equilibrium guarantee. */
+    if (metrics->observed_mix_ev_contexts > 0u)
+        fprintf(file, "%.17g", metrics->observed_mix_ev_loss_sum /
+                    (double)metrics->observed_mix_ev_contexts);
+    else
+        fputs("null", file);
+    fprintf(file, ",\"estimated_ev_loss_sum\":");
+    if (metrics->observed_mix_ev_contexts > 0u)
+        fprintf(file, "%.17g", metrics->observed_mix_ev_loss_sum);
+    else
+        fputs("null", file);
+    fputs(",\"scope\":\"descriptive_repeated_contexts_this_invocation\"}", file);
     fputs(",\"events\":[", file);
     for (size_t i = 0u; i < event_count; ++i)
     {
@@ -902,9 +1039,10 @@ int main(int argc, char **argv)
         return 2;
     }
     if ((ev_source_path && !ev_evidence_path) ||
-        (ev_evidence_path && scoring_mode != SCORE_ECONOMIC))
+        (ev_evidence_path && scoring_mode != SCORE_ECONOMIC &&
+         scoring_mode != SCORE_MIX_PRACTICE))
     {
-        fprintf(stderr, "--ev-evidence requires --scoring-mode economic; --ev-source requires --ev-evidence\n");
+        fprintf(stderr, "--ev-evidence requires --scoring-mode economic or mix-practice; --ev-source requires --ev-evidence\n");
         return 2;
     }
     if (load_labels(labels_path, &labels, &label_count) != 0)
@@ -1058,7 +1196,8 @@ int main(int argc, char **argv)
                 best = action;
 
         const pe_trainer_ev_evidence_row_t *evidence_row =
-            scoring_mode == SCORE_ECONOMIC
+            (scoring_mode == SCORE_ECONOMIC ||
+             scoring_mode == SCORE_MIX_PRACTICE)
                 ? pe_trainer_ev_evidence_find(&ev_evidence, key) : NULL;
         if (evidence_row && evidence_row->action_count != (uint32_t)actions)
         {
@@ -1309,6 +1448,12 @@ int main(int argc, char **argv)
             &session_metrics.frequency_unavailable_contexts,
             &session_metrics.frequency_total_variation_sum) != 0)
         fprintf(stderr, "Unable to summarize frequency fidelity\n");
+    if (scoring_mode == SCORE_MIX_PRACTICE &&
+        observed_mix_economics_summary(
+            view, events, event_count,
+            ev_evidence_path ? &ev_evidence : NULL,
+            &session_metrics) != 0)
+        fprintf(stderr, "Unable to summarize observed mix economics\n");
     if (session_metrics.frequency_contexts > 0u)
         printf("Frequency fidelity: mean per-context total variation %.4f across %zu/%zu eligible spots.\n",
                session_metrics.frequency_total_variation_sum /
@@ -1323,6 +1468,21 @@ int main(int argc, char **argv)
         const size_t total = scored + unavailable;
         printf("Economic scoring: EV coverage %zu/%zu; %zu decisions have unavailable EV. No loss is inferred for unknown rows.\n",
                scored, total, unavailable);
+    }
+    if (scoring_mode == SCORE_MIX_PRACTICE && ev_evidence_path)
+    {
+        printf("Observed mix EV: %zu repeated contexts scored (%zu within tolerance, %zu materially worse, %zu uncertain), %zu unavailable; ",
+               session_metrics.observed_mix_ev_contexts,
+               session_metrics.observed_mix_ev_within_tolerance,
+               session_metrics.observed_mix_ev_materially_worse,
+               session_metrics.observed_mix_ev_uncertain,
+               session_metrics.observed_mix_ev_unavailable_contexts);
+        if (session_metrics.observed_mix_ev_contexts > 0u)
+            printf("mean point-estimate loss %.6g %s. ",
+                   session_metrics.observed_mix_ev_loss_sum /
+                       (double)session_metrics.observed_mix_ev_contexts,
+                   ev_evidence.units[0] ? ev_evidence.units : "unknown units");
+        printf("Descriptive only, with no population or exploitability claim.\n");
     }
     if (session_path && write_session(session_path, solution, seed, rounds,
                                       answered, correct, probability_loss,
