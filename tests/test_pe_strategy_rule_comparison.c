@@ -50,6 +50,8 @@ int main(void)
     pe_strategy_rule_comparison_input_v1_t input = {0};
     pe_strategy_rule_comparison_v1_t result;
     pe_strategy_rule_tradeoff_point_v1_t points[4] = {{0}};
+    pe_strategy_retained_value_input_v1_t retained_input = {0};
+    pe_strategy_retained_value_v1_t retained_value;
     uint8_t frontier[4] = {0};
     uint32_t objectives = 0u;
 
@@ -221,6 +223,153 @@ int main(void)
     assert(pe_strategy_rules_pareto_front_v1(points, 4u, frontier,
                                               &objectives) ==
            PE_STRATEGY_RULE_ERR_CONTEXT);
+
+    /* A 0.02336 BB gain over a 0 BB baseline retains 73% of a 0.032 BB
+       reference improvement; the residual is 0.00864 BB. */
+    retained_input.version = PE_STRATEGY_RULES_VERSION_1;
+    retained_input.context = &context;
+    retained_input.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    retained_input.scope = PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED;
+    retained_input.uncertainty = PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+    memcpy(retained_input.source_policy_hash,
+           context.frozen_policy_hash, sizeof(retained_input.source_policy_hash));
+    set_hash(retained_input.weight_provenance_hash, 60u);
+    set_hash(retained_input.conditional_ev_provenance_hash, 61u);
+    set_hash(retained_input.common_support_hash, 62u);
+    (void)snprintf(retained_input.weight_measure,
+                   sizeof(retained_input.weight_measure), "root_realization_reach");
+    (void)snprintf(retained_input.ev_units, sizeof(retained_input.ev_units), "bb");
+    (void)snprintf(retained_input.baseline_name,
+                   sizeof(retained_input.baseline_name), "always_check");
+    (void)snprintf(retained_input.reference_name,
+                   sizeof(retained_input.reference_name), "source_policy");
+    retained_input.rows_expected = retained_input.rows_read = 2u;
+    retained_input.rows_with_complete_ev = 2u;
+    retained_input.rows_with_common_support = 2u;
+    retained_input.total_reach_weight = 1.0;
+    retained_input.common_support_reach_weight = 1.0;
+    retained_input.baseline_value_weighted_sum = 0.0;
+    retained_input.reference_value_weighted_sum = 0.032;
+    retained_input.candidate_value_weighted_sum = 0.02336;
+    retained_input.frozen_source_value_weighted_sum = 0.032;
+    retained_input.local_best_action_value_weighted_sum = 0.032;
+    retained_input.denominator_tolerance = 1e-6;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED);
+    assert(retained_value.baseline_relative_recovery_defined);
+    assert(fabs(retained_value.baseline_relative_recovery - 0.73) < 1e-12);
+    assert(fabs(retained_value.recovery_denominator - 0.032) < 1e-12);
+    assert(fabs(retained_value.recovery_numerator - 0.02336) < 1e-12);
+    assert(fabs(retained_value.residual_value_loss - 0.00864) < 1e-12);
+    assert(fabs(retained_value.local_best_action_regret - 0.00864) < 1e-12);
+    assert(retained_value.scope == PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED);
+    assert(strcmp(retained_value.ev_units, "bb") == 0);
+
+    /* Additive utility offsets and positive unit changes preserve recovery. */
+    retained_input.baseline_value_weighted_sum += 7.0;
+    retained_input.reference_value_weighted_sum += 7.0;
+    retained_input.candidate_value_weighted_sum += 7.0;
+    retained_input.frozen_source_value_weighted_sum += 7.0;
+    retained_input.local_best_action_value_weighted_sum += 7.0;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(fabs(retained_value.baseline_relative_recovery - 0.73) < 1e-12);
+    retained_input.baseline_value_weighted_sum *= 100.0;
+    retained_input.reference_value_weighted_sum *= 100.0;
+    retained_input.candidate_value_weighted_sum *= 100.0;
+    retained_input.frozen_source_value_weighted_sum *= 100.0;
+    retained_input.local_best_action_value_weighted_sum *= 100.0;
+    retained_input.denominator_tolerance *= 100.0;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(fabs(retained_value.baseline_relative_recovery - 0.73) < 1e-12);
+
+    /* Observed recoveries are never clamped to [0, 1]. */
+    retained_input.baseline_value_weighted_sum = 0.0;
+    retained_input.reference_value_weighted_sum = 3.2;
+    retained_input.candidate_value_weighted_sum = 4.0;
+    retained_input.frozen_source_value_weighted_sum = 3.2;
+    retained_input.local_best_action_value_weighted_sum = 4.0;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.baseline_relative_recovery == 1.25);
+    assert(fabs(retained_value.residual_value_loss + 0.8) < 1e-12);
+    retained_input.candidate_value_weighted_sum = -1.0;
+    retained_input.local_best_action_value_weighted_sum = 0.0;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(fabs(retained_value.baseline_relative_recovery + 0.3125) < 1e-12);
+
+    retained_input.reference_value_weighted_sum = 0.00001;
+    retained_input.candidate_value_weighted_sum = 0.000005;
+    retained_input.local_best_action_value_weighted_sum = 0.00001;
+    retained_input.denominator_tolerance = 0.001;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT);
+    assert(!retained_value.baseline_relative_recovery_defined);
+    retained_input.reference_value_weighted_sum = -0.02;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT);
+
+    /* Unknown uncertainty never turns a point denominator into a claim. */
+    retained_input.reference_value_weighted_sum = 0.032;
+    retained_input.candidate_value_weighted_sum = 0.02336;
+    retained_input.local_best_action_value_weighted_sum = 0.032;
+    retained_input.denominator_tolerance = 1e-6;
+    retained_input.uncertainty =
+        PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE);
+    assert(!retained_value.baseline_relative_recovery_defined);
+
+    /* Without paired covariance, summed standard errors bound the denominator. */
+    retained_input.uncertainty =
+        PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED;
+    retained_input.uncertainty_multiplier = 1.96;
+    retained_input.baseline_standard_error = 0.01;
+    retained_input.reference_standard_error = 0.01;
+    retained_input.candidate_standard_error = 0.01;
+    retained_input.paired_covariance_defined = 0u;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE);
+    retained_input.paired_covariance_defined = 1u;
+    retained_input.baseline_reference_covariance = 0.000099;
+    retained_input.candidate_baseline_covariance = 0.000099;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED);
+
+    /* Unit fallback and mismatched source-policy identity cannot certify value. */
+    retained_input.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_ERR_INVALID_INPUT);
+    retained_input.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    set_hash(retained_input.source_policy_hash, 99u);
+    assert(pe_strategy_retained_value_compute_v1(&retained_input,
+                                                  &retained_value) ==
+           PE_STRATEGY_RULE_ERR_INVALID_INPUT);
 
     puts("test_pe_strategy_rule_comparison: OK");
     return 0;

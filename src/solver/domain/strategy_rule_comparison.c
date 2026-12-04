@@ -227,3 +227,282 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_pareto_front_v1(
     *out_objectives = objectives;
     return PE_STRATEGY_RULE_OK;
 }
+
+static int retained_value_hash_is_valid(const char *hash)
+{
+    if (!hash || strnlen(hash, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u ||
+        memcmp(hash, "sha256:", 7u) != 0)
+        return 0;
+    for (size_t i = 7u; i < 71u; ++i)
+        if (!((hash[i] >= '0' && hash[i] <= '9') ||
+              (hash[i] >= 'a' && hash[i] <= 'f') ||
+              (hash[i] >= 'A' && hash[i] <= 'F')))
+            return 0;
+    return 1;
+}
+
+static int retained_value_hash_equal(const char *left, const char *right)
+{
+    if (!retained_value_hash_is_valid(left) ||
+        !retained_value_hash_is_valid(right))
+        return 0;
+    for (size_t i = 0u; i < 71u; ++i)
+    {
+        char a = left[i], b = right[i];
+        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
+        if (a != b) return 0;
+    }
+    return 1;
+}
+
+static size_t retained_value_text_length(const char *text, size_t capacity)
+{
+    size_t length = 0u;
+    if (!text || capacity == 0u) return capacity;
+    while (length < capacity && text[length]) ++length;
+    return length;
+}
+
+static int retained_value_copy_text(char *dst, size_t capacity,
+                                    const char *src)
+{
+    size_t length = retained_value_text_length(src, capacity);
+    if (!dst || !src || capacity == 0u || length == 0u || length >= capacity)
+        return -1;
+    memcpy(dst, src, length + 1u);
+    return 0;
+}
+
+static int retained_value_valid_weight_kind(pe_strategy_weight_kind_v1_t kind)
+{
+    return kind == PE_STRATEGY_WEIGHT_RANGE_PRIOR ||
+           kind == PE_STRATEGY_WEIGHT_REALIZATION_REACH ||
+           kind == PE_STRATEGY_WEIGHT_COUNTERFACTUAL_REACH;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
+    const pe_strategy_retained_value_input_v1_t *input,
+    pe_strategy_retained_value_v1_t *out_value)
+{
+    pe_strategy_retained_value_v1_t result;
+    double baseline, reference, candidate, source, best;
+    double denominator, numerator;
+
+    if (!out_value)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    memset(out_value, 0, sizeof(*out_value));
+    memset(&result, 0, sizeof(result));
+    if (!input || input->version != PE_STRATEGY_RULES_VERSION_1 ||
+        !input->context ||
+        !pe_strategy_context_v1_is_complete(input->context) ||
+        !retained_value_valid_weight_kind(input->weight_kind) ||
+        (input->scope != PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED &&
+         input->scope != PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL) ||
+        (input->uncertainty != PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT &&
+         input->uncertainty !=
+             PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED &&
+         input->uncertainty !=
+             PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN) ||
+        !retained_value_hash_equal(input->source_policy_hash,
+                                   input->context->frozen_policy_hash) ||
+        !retained_value_hash_is_valid(input->weight_provenance_hash) ||
+        !retained_value_hash_is_valid(input->conditional_ev_provenance_hash) ||
+        !retained_value_hash_is_valid(input->common_support_hash) ||
+        retained_value_text_length(input->weight_measure,
+                                   sizeof(input->weight_measure)) == 0u ||
+        retained_value_text_length(input->weight_measure,
+                                   sizeof(input->weight_measure)) >=
+            sizeof(input->weight_measure) ||
+        retained_value_text_length(input->ev_units,
+                                   sizeof(input->ev_units)) == 0u ||
+        retained_value_text_length(input->ev_units,
+                                   sizeof(input->ev_units)) >=
+            sizeof(input->ev_units) ||
+        retained_value_text_length(input->baseline_name,
+                                   sizeof(input->baseline_name)) == 0u ||
+        retained_value_text_length(input->baseline_name,
+                                   sizeof(input->baseline_name)) >=
+            sizeof(input->baseline_name) ||
+        retained_value_text_length(input->reference_name,
+                                   sizeof(input->reference_name)) == 0u ||
+        retained_value_text_length(input->reference_name,
+                                   sizeof(input->reference_name)) >=
+            sizeof(input->reference_name) ||
+        input->rows_expected == 0u || input->rows_read != input->rows_expected ||
+        input->rows_with_complete_ev > input->rows_read ||
+        input->rows_with_common_support == 0u ||
+        input->rows_with_common_support > input->rows_with_complete_ev ||
+        input->rows_with_zero_reach > input->rows_read ||
+        input->rows_with_missing_policy > input->rows_read ||
+        !isfinite(input->total_reach_weight) ||
+        input->total_reach_weight <= 0.0 ||
+        !isfinite(input->common_support_reach_weight) ||
+        input->common_support_reach_weight <= 0.0 ||
+        input->common_support_reach_weight > input->total_reach_weight + 1e-10 ||
+        !isfinite(input->baseline_value_weighted_sum) ||
+        !isfinite(input->reference_value_weighted_sum) ||
+        !isfinite(input->candidate_value_weighted_sum) ||
+        !isfinite(input->frozen_source_value_weighted_sum) ||
+        !isfinite(input->local_best_action_value_weighted_sum) ||
+        !isfinite(input->denominator_tolerance) ||
+        input->denominator_tolerance < 0.0 ||
+        input->paired_covariance_defined > 1u)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    if (input->uncertainty == PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED)
+    {
+        if (!isfinite(input->uncertainty_multiplier) ||
+            input->uncertainty_multiplier <= 0.0 ||
+            !isfinite(input->baseline_standard_error) ||
+            input->baseline_standard_error < 0.0 ||
+            !isfinite(input->reference_standard_error) ||
+            input->reference_standard_error < 0.0 ||
+            !isfinite(input->candidate_standard_error) ||
+            input->candidate_standard_error < 0.0)
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+        if (input->paired_covariance_defined &&
+            (!isfinite(input->baseline_reference_covariance) ||
+             !isfinite(input->candidate_baseline_covariance) ||
+             fabs(input->baseline_reference_covariance) >
+                 input->baseline_standard_error *
+                     input->reference_standard_error + 1e-12 ||
+             fabs(input->candidate_baseline_covariance) >
+                 input->candidate_standard_error *
+                     input->baseline_standard_error + 1e-12))
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    }
+    else if (input->paired_covariance_defined)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    baseline = input->baseline_value_weighted_sum /
+               input->common_support_reach_weight;
+    reference = input->reference_value_weighted_sum /
+                input->common_support_reach_weight;
+    candidate = input->candidate_value_weighted_sum /
+                input->common_support_reach_weight;
+    source = input->frozen_source_value_weighted_sum /
+             input->common_support_reach_weight;
+    best = input->local_best_action_value_weighted_sum /
+           input->common_support_reach_weight;
+    if (!isfinite(baseline) || !isfinite(reference) || !isfinite(candidate) ||
+        !isfinite(source) || !isfinite(best) ||
+        best < candidate - 1e-10)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    result.version = PE_STRATEGY_RULES_VERSION_1;
+    result.scope = input->scope;
+    result.uncertainty = input->uncertainty;
+    result.rows_expected = input->rows_expected;
+    result.rows_read = input->rows_read;
+    result.rows_with_complete_ev = input->rows_with_complete_ev;
+    result.rows_with_common_support = input->rows_with_common_support;
+    result.rows_with_zero_reach = input->rows_with_zero_reach;
+    result.rows_with_missing_policy = input->rows_with_missing_policy;
+    result.total_reach_weight = input->total_reach_weight;
+    result.common_support_reach_weight = input->common_support_reach_weight;
+    result.coverage_rate = input->common_support_reach_weight /
+                           input->total_reach_weight;
+    result.baseline_value = baseline;
+    result.reference_value = reference;
+    result.candidate_value = candidate;
+    result.frozen_source_value = source;
+    result.local_best_action_value = best;
+    result.candidate_minus_source_value = candidate - source;
+    result.local_best_action_regret = best - candidate;
+    result.recovery_numerator = candidate - baseline;
+    result.recovery_denominator = reference - baseline;
+    result.residual_value_loss = reference - candidate;
+    (void)retained_value_copy_text(result.weight_measure,
+                                   sizeof(result.weight_measure),
+                                   input->weight_measure);
+    (void)retained_value_copy_text(result.ev_units, sizeof(result.ev_units),
+                                   input->ev_units);
+    (void)retained_value_copy_text(result.baseline_name,
+                                   sizeof(result.baseline_name),
+                                   input->baseline_name);
+    (void)retained_value_copy_text(result.reference_name,
+                                   sizeof(result.reference_name),
+                                   input->reference_name);
+    memcpy(result.source_policy_hash, input->source_policy_hash,
+           sizeof(result.source_policy_hash));
+    memcpy(result.weight_provenance_hash, input->weight_provenance_hash,
+           sizeof(result.weight_provenance_hash));
+    memcpy(result.conditional_ev_provenance_hash,
+           input->conditional_ev_provenance_hash,
+           sizeof(result.conditional_ev_provenance_hash));
+    memcpy(result.common_support_hash, input->common_support_hash,
+           sizeof(result.common_support_hash));
+
+    denominator = result.recovery_denominator;
+    numerator = result.recovery_numerator;
+    if (input->uncertainty == PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT)
+    {
+        result.denominator_uncertainty_bound = 0.0;
+        result.numerator_uncertainty_bound = 0.0;
+        result.ratio_status = denominator > input->denominator_tolerance
+            ? PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED
+            : PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT;
+    }
+    else if (input->uncertainty ==
+             PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED)
+    {
+        double denominator_error;
+        double numerator_error;
+        if (input->paired_covariance_defined)
+        {
+            double denominator_variance =
+                input->reference_standard_error *
+                    input->reference_standard_error +
+                input->baseline_standard_error *
+                    input->baseline_standard_error -
+                2.0 * input->baseline_reference_covariance;
+            double numerator_variance =
+                input->candidate_standard_error *
+                    input->candidate_standard_error +
+                input->baseline_standard_error *
+                    input->baseline_standard_error -
+                2.0 * input->candidate_baseline_covariance;
+            if (denominator_variance < -1e-12 || numerator_variance < -1e-12)
+                return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            denominator_error = sqrt(fmax(0.0, denominator_variance));
+            numerator_error = sqrt(fmax(0.0, numerator_variance));
+        }
+        else
+        {
+            /* Without paired covariance, sum standard errors as a conservative bound. */
+            denominator_error = input->reference_standard_error +
+                                input->baseline_standard_error;
+            numerator_error = input->candidate_standard_error +
+                              input->baseline_standard_error;
+        }
+        result.denominator_uncertainty_bound =
+            input->uncertainty_multiplier * denominator_error;
+        result.numerator_uncertainty_bound =
+            input->uncertainty_multiplier * numerator_error;
+        if (denominator - result.denominator_uncertainty_bound >
+            input->denominator_tolerance)
+            result.ratio_status = PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED;
+        else if (denominator + result.denominator_uncertainty_bound <=
+                 input->denominator_tolerance)
+            result.ratio_status =
+                PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT;
+        else
+            result.ratio_status =
+                PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE;
+    }
+    else
+    {
+        result.ratio_status = PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE;
+    }
+
+    if (result.ratio_status == PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED)
+    {
+        if (!(denominator > 0.0) || !isfinite(numerator / denominator))
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+        result.baseline_relative_recovery = numerator / denominator;
+        result.baseline_relative_recovery_defined = 1u;
+    }
+    *out_value = result;
+    return PE_STRATEGY_RULE_OK;
+}

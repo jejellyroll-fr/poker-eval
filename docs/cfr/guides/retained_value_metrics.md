@@ -1,0 +1,68 @@
+# Retained strategic value metrics
+
+Issue #553 adds a solver-domain contract for reporting how much of a named
+reference policy's improvement over a simple baseline a candidate retains. It
+reuses the existing strategy context and analysis row contracts. The new
+`pe_strategy_retained_value_compute_v1()` function validates paired aggregate
+evidence and computes the declared metrics; it does not read rows, evaluate a
+game, or replace the independent evaluator.
+
+## Value and recovery
+
+For a frozen continuation policy `sigma`, one exact decision context, legal
+action vocabulary, and a declared hand/reach measure `w`, the input supplies
+weighted action values from the same complete-EV row support:
+
+```text
+V(policy) = sum_h w(h) * sum_a policy(a | h) * Q_sigma(h, a)
+            / sum_h w(h)
+```
+
+The contract reports separately:
+
+- Candidate value, frozen-source value, and signed candidate minus source
+  value.
+- Local best-action regret, `V(best legal action) - V(candidate)`. This is a
+  frozen-continuation, per-decision quantity, not counterfactual regret or a
+  global best response.
+- Baseline-relative recovery,
+  `(V(candidate) - V(baseline)) / (V(reference) - V(baseline))`, with the raw
+  numerator and denominator, plus residual `V(reference) - V(candidate)`.
+- Row counts, common-support reach, total reach, and coverage for the declared
+  root-weighted or decision-conditional scope.
+
+The caller supplies a common-support digest and the weighted sums. The domain
+checks that the context, frozen policy, weight/EV provenance and denominator
+agree in shape, and that support is complete for the declared row counts. The
+digest remains caller-declared until a row-producing adapter verifies it. Run
+the calculation once for root weighting and once for decision-conditional
+weighting when both measures are available; never scale a subset loss to the
+root or to bb/100 without its matching denominator.
+
+The baseline and reference names, EV units, weight measure, context and hashes
+are preserved in the result. The contract rejects unit fallback weights,
+missing common support, incomplete input rows, mismatched source-policy hashes,
+and negative local regret. It distinguishes missing EV and missing policy
+coverage instead of filling either with zero.
+
+## Denominator uncertainty
+
+A ratio is defined only when the reference improvement over baseline is
+positive and exceeds the declared denominator tolerance and uncertainty bound.
+Exact EV input uses the numerical tolerance. For estimated EVs, the caller
+supplies standard errors and a multiplier. If paired covariance is available,
+the contract uses it; otherwise it sums the standard errors as a conservative
+bound. If the denominator interval overlaps the tolerance, the result is
+`RATIO_INCONCLUSIVE`. Unknown uncertainty also leaves the ratio undefined.
+Negative or greater-than-100% observed recovery values are retained without
+clamping when the denominator is resolved.
+
+For example, a 0.032 BB improvement from baseline and a 0.02336 BB candidate
+gain produce 73% recovery and 0.00864 BB residual loss. These values describe
+only the supplied context, frozen continuation, measure and support. They do
+not establish whole-game value preservation, NashConv, exploitability, or
+transfer to another context.
+
+This is an additive domain primitive. Exporting the measurements from fitted
+rules, certifying a complete resolved profile, and integrating the contract
+into versioned JSON reports remain follow-up work for #553.
