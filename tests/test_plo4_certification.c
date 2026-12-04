@@ -1,7 +1,9 @@
 /*
  * test_plo4_certification.c - independent oracle for issue #283 tranche 1.
  *
- * The fixture is a two-combo ranges game on a river board.  The oracle below
+ * The main fixture is a two-combo ranges game on a river board. Profile-row
+ * conditional EVs are also checked on a turn board with an independent
+ * enumeration of river runouts. The oracle below
  * enumerates every legal ordered pair, derives hand strengths with the product
  * Omaha evaluator, and computes the policy value and both best responses by
  * hand instead of reusing the certification module or the showdown kernel.
@@ -259,6 +261,54 @@ static double terminal_u0(const fixture_t *fixture, terminal_t terminal,
     }
     share = left > right ? pot : (left == right ? pot * 0.5 : 0.0);
     return share - invested;
+}
+
+/* Independent turn-showdown oracle: enumerate all legal river cards rather
+ * than reusing the certifier's precomputed runout strengths. */
+static double expected_terminal_u0(const fixture_t *fixture,
+                                   terminal_t terminal, size_t h0, size_t h1)
+{
+    double pot;
+    double invested;
+    double share_sum = 0.0;
+    size_t runouts = 0u;
+    int river;
+
+    if (mask_popcount(fixture->board) == 5 ||
+        terminal == TERMINAL_FOLD_P0 || terminal == TERMINAL_FOLD_P1)
+        return terminal_u0(fixture, terminal, h0, h1);
+    if (terminal == TERMINAL_SHOWDOWN_10)
+    {
+        pot = fixture->pot;
+        invested = fixture->invested[0];
+    }
+    else
+    {
+        pot = fixture->pot + 2.0 * fixture->bet_size;
+        invested = fixture->invested[0] + fixture->bet_size;
+    }
+    for (river = 0; river < MODERN_DECK_SIZE; ++river)
+    {
+        mask_t river_board;
+        HandVal left = HandVal_NOTHING;
+        HandVal right = HandVal_NOTHING;
+        if (mask_is_set(fixture->board, river) ||
+            mask_is_set(fixture->combos[0][h0].cards, river) ||
+            mask_is_set(fixture->combos[1][h1].cards, river))
+            continue;
+        river_board = mask_set(fixture->board, river);
+        if (StdDeck_OmahaHi_EVAL(
+                to_std_mask(fixture->combos[0][h0].cards),
+                to_std_mask(river_board), &left) != 0 ||
+            StdDeck_OmahaHi_EVAL(
+                to_std_mask(fixture->combos[1][h1].cards),
+                to_std_mask(river_board), &right) != 0)
+            return NAN;
+        share_sum += left > right ? pot
+                                   : (left == right ? pot * 0.5 : 0.0);
+        ++runouts;
+    }
+    return runouts > 0u ? share_sum / (double)runouts - invested : NAN;
 }
 
 /* P0 utility under the policy for one legal pair. */
@@ -889,8 +939,8 @@ static double expected_profile_action_ev(const fixture_t *fixture,
                                           h1, 1u);
             if (action == 0u)
                 payoff = p1_check *
-                             terminal_u0(fixture, TERMINAL_SHOWDOWN_10, h0,
-                                         h1) +
+                             expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_10, h0, h1) +
                          p1_bet *
                              (strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0,
                                             h0, 0u) *
@@ -898,25 +948,27 @@ static double expected_profile_action_ev(const fixture_t *fixture,
                                               h1) +
                               strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0,
                                             h0, 1u) *
-                                  terminal_u0(fixture, TERMINAL_SHOWDOWN_20,
-                                              h0, h1));
+                                  expected_terminal_u0(
+                                      fixture, TERMINAL_SHOWDOWN_20, h0, h1));
             else
                 payoff = strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P1, h1,
                                        0u) *
                              terminal_u0(fixture, TERMINAL_FOLD_P1, h0, h1) +
                          strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P1, h1,
                                        1u) *
-                             terminal_u0(fixture, TERMINAL_SHOWDOWN_20, h0,
-                                         h1);
+                             expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_20, h0, h1);
         }
         else if (infoset == PE_PLO4_CERT_INFOSET_FACING_P0)
             payoff = action == 0u
                          ? -fixture->invested[0]
-                         : terminal_u0(fixture, TERMINAL_SHOWDOWN_20, h0, h1);
+                         : expected_terminal_u0(
+                               fixture, TERMINAL_SHOWDOWN_20, h0, h1);
         else if (infoset == PE_PLO4_CERT_INFOSET_OPEN_P1)
         {
             if (action == 0u)
-                payoff = -terminal_u0(fixture, TERMINAL_SHOWDOWN_10, h0, h1);
+                payoff = -expected_terminal_u0(
+                    fixture, TERMINAL_SHOWDOWN_10, h0, h1);
             else
                 payoff = strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0, h0,
                                        0u) *
@@ -924,13 +976,14 @@ static double expected_profile_action_ev(const fixture_t *fixture,
                                            h1)) +
                          strategy_prob(PE_PLO4_CERT_INFOSET_FACING_P0, h0,
                                        1u) *
-                             (-terminal_u0(fixture, TERMINAL_SHOWDOWN_20, h0,
-                                           h1));
+                             (-expected_terminal_u0(
+                                 fixture, TERMINAL_SHOWDOWN_20, h0, h1));
         }
         else
             payoff = action == 0u
                          ? -fixture->invested[1]
-                         : -terminal_u0(fixture, TERMINAL_SHOWDOWN_20, h0, h1);
+                         : -expected_terminal_u0(
+                               fixture, TERMINAL_SHOWDOWN_20, h0, h1);
         denominator += weight;
         numerator += weight * payoff;
     }
@@ -1153,6 +1206,18 @@ static void test_profile_strategy_row_export(void)
           "profile row export failed with exact action EVs enabled");
     CHECK(capture.calls == 8u && !capture.invalid,
           "conditional action EV rows differ from independent pairwise oracle");
+
+    fixture.board &= ~card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    make_profile_contexts(contexts, &fixture);
+    memset(&capture, 0, sizeof(capture));
+    capture.fixture = &fixture;
+    capture.require_action_ev = 1;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "turn profile export failed with exact action EVs enabled");
+    CHECK(capture.calls == 8u && !capture.invalid,
+          "turn conditional action EVs differ from independent runout oracle");
 
     contexts[3].frozen_policy_hash[8] =
         contexts[3].frozen_policy_hash[8] == 'a' ? 'b' : 'a';
