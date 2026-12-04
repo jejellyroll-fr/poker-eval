@@ -119,6 +119,46 @@ def write_contexts(path: Path) -> tuple[str, str, str]:
     return hashes[0], hashes[2], hashes[3]
 
 
+def write_verified_contexts(
+    root: Path, solution: Path, contexts_path: Path, artifacts_path: Path
+) -> tuple[str, str, str]:
+    roles = (
+        "canonical_game", "game_tree", "frozen_policy", "ordered_history",
+        "seat_state", "pot_commitments_stacks", "rules", "payoff", "rake",
+        "antes", "legal_actions", "range_provenance", "chance_provenance",
+    )
+    context_hash = "sha256:" + hashlib.sha256(b"trainer-context").hexdigest()
+    role_hashes: dict[str, str] = {}
+    artifact_rows = [
+        "schema\tpe-strategy-context-artifacts/v1\n",
+        "decision_context_hash\trole\tartifact_path\n",
+    ]
+    for role in roles:
+        artifact = root / f"context-{role}.bin"
+        artifact.write_bytes(
+            solution.read_bytes() if role == "frozen_policy" else role.encode()
+        )
+        role_hashes[role] = "sha256:" + hashlib.sha256(artifact.read_bytes()).hexdigest()
+        artifact_rows.append(f"{context_hash}\t{role}\t{artifact}\n")
+    columns = (
+        "decision_context_hash,game_id,variant_id,deck_card_count,street_id,"
+        "acting_seat,seat_count,board_card_count,board_mask,legal_action_count,"
+        "canonical_game_hash,game_tree_hash,frozen_policy_hash,"
+        "ordered_history_hash,seat_state_hash,pot_commitments_stacks_hash,"
+        "rules_hash,payoff_hash,rake_hash,antes_hash,legal_actions_hash,"
+        "range_provenance_hash,chance_provenance_hash"
+    )
+    values = [context_hash, "1", "2", "52", "1", "0", "2", "3", "0x7", "2"]
+    values.extend(role_hashes[role] for role in roles)
+    contexts_path.write_text(
+        "schema,pe-strategy-context/v1\n" + columns + "\n"
+        + ",".join(values) + "\n",
+        encoding="utf-8",
+    )
+    artifacts_path.write_text("".join(artifact_rows), encoding="utf-8")
+    return context_hash, role_hashes["game_tree"], role_hashes["frozen_policy"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tool", type=Path, required=True)
@@ -471,6 +511,47 @@ def main() -> int:
             text=True,
         )
         assert failed.returncode != 0, "complete contexts require explicit legal action descriptors"
+
+        # Trainer action labels come only from a native solution with a full,
+        # hash-verified context manifest. Source action order must be preserved.
+        trainer_contexts = root / "trainer_contexts.csv"
+        trainer_artifacts = root / "trainer_context_artifacts.tsv"
+        trainer_metadata = root / "trainer_metadata.csv"
+        trainer_labels = root / "trainer_labels.csv"
+        context_id, tree_hash, policy_hash = write_verified_contexts(
+            root, solution, trainer_contexts, trainer_artifacts
+        )
+        trainer_metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,1.0,AsKd2c,,fold|call,{context_id},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,{context_id},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        exported = subprocess.run(
+            [str(tool), "--solution", str(solution), "--metadata", str(trainer_metadata),
+             "--contexts", str(trainer_contexts), "--context-artifacts", str(trainer_artifacts),
+             "--trainer-labels", str(trainer_labels)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert exported.returncode == 0, exported.stderr
+        assert trainer_labels.read_text(encoding="utf-8").splitlines() == [
+            "key,street,board,action,label,next_key,decision_context_hash",
+            f"0x0000000000000001,flop,AsKd2c,0,fold,-,{context_id}",
+            f"0x0000000000000001,flop,AsKd2c,1,call,-,{context_id}",
+            f"0x0000000000000002,flop,AsKd2c,0,call,-,{context_id}",
+            f"0x0000000000000002,flop,AsKd2c,1,fold,-,{context_id}",
+        ]
+        missing_manifest = root / "trainer_labels_missing_manifest.csv"
+        rejected = subprocess.run(
+            [str(tool), "--solution", str(solution), "--metadata", str(trainer_metadata),
+             "--contexts", str(trainer_contexts), "--trainer-labels", str(missing_manifest)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert rejected.returncode != 0 and not missing_manifest.exists()
     return 0
 
 

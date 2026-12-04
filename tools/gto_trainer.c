@@ -212,7 +212,7 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                 labels[used].has_pot = 1;
                 labels[used].action = atoi(fields[6]);
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[7]);
-                if (fields[8][0])
+                if (fields[8][0] && strcmp(fields[8], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[8], NULL, 0);
                     labels[used].has_next = 1;
@@ -228,7 +228,8 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                 snprintf(labels[used].board, sizeof(labels[used].board), "%s", fields[2]);
                 labels[used].action = atoi(fields[3]);
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[4]);
-                if (field_count >= 6 && fields[5][0])
+                if (field_count >= 6 && fields[5][0] &&
+                    strcmp(fields[5], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[5], NULL, 0);
                     labels[used].has_next = 1;

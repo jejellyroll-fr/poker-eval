@@ -134,7 +134,7 @@ typedef struct {
 static void usage(const char *program)
 {
     fprintf(stderr,
-            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--source-sha256 HASH] [--json FILE] [--html FILE]\n"
+            "Usage: %s --solution FILE [--metadata CSV] [--contexts CSV] [--source-sha256 HASH] [--json FILE] [--html FILE] [--trainer-labels CSV]\n"
             "       %s --solution FILE --metadata CSV --contexts CSV --context-artifacts TSV\n"
             "       %s --monker-tree TREE --monker-mkr MKR [--tree-sha256 HASH --mkr-sha256 HASH] [--entry NAME]\n"
             "       %s --decode-key HEX [--packed-board-shift N --packed-board-cards N]\n"
@@ -142,6 +142,7 @@ static void usage(const char *program)
             "Metadata CSV columns: key,street,board,weight[,flop,runout,actions,context_id,policy_hash,tree_hash]\n"
             "Versioned decision contexts: --contexts FILE (pe-strategy-context/v1)\n"
             "Optional source files for every context hash: --context-artifacts TSV\n"
+            "Trainer labels require a native solution, metadata, complete contexts, and verified context artifacts.\n"
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Optional --analysis-weight-kind KIND uses metadata weights as caller-declared range_prior, realization_reach, or counterfactual_reach; default is an unverified unit fallback.\n"
@@ -149,6 +150,31 @@ static void usage(const char *program)
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
             "Aggregation: --aggregate board|flop|runout (default board)\n",
             program, program, program, program, program);
+}
+
+static int write_trainer_labels(FILE *file, uint64_t key,
+                                const metadata_row_t *meta,
+                                const pe_strategy_context_v1_t *context,
+                                int action_count,
+                                char action_names[PE_REPORT_MAX_ACTIONS]
+                                                [PE_REPORT_ACTION_NAME_BYTES])
+{
+    if (!file || !meta || !context || !meta->street[0] || !meta->board[0] ||
+        !context->decision_context_hash[0] ||
+        action_count <= 0 || action_count > PE_REPORT_MAX_ACTIONS)
+        return -1;
+    for (int action = 0; action < action_count; ++action)
+    {
+        const char *label = action_names[action];
+        /* The trainer currently accepts an unquoted CSV subset. Reject fields
+         * outside that subset instead of emitting a lossy action map. */
+        if (!label[0] || strpbrk(label, ",\r\n\"\t")) return -1;
+        if (fprintf(file, "0x%016" PRIx64 ",%s,%s,%d,%s,-,%s\n",
+                    key, meta->street, meta->board, action, label,
+                    context->decision_context_hash) < 0)
+            return -1;
+    }
+    return 0;
 }
 
 static int valid_source_hash(const char *hash)
@@ -1682,6 +1708,7 @@ int main(int argc, char **argv)
     pe_strategy_weight_kind_v1_t analysis_weight_kind =
         PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
     int analysis_weight_kind_set = 0;
+    const char *trainer_labels_path = NULL;
     const char *json_path = NULL, *html_path = NULL;
     const char *monker_tree = NULL, *monker_mkr = NULL, *monker_entry = NULL;
     const char *source_sha256 = NULL, *tree_sha256 = NULL, *mkr_sha256 = NULL;
@@ -1725,6 +1752,8 @@ int main(int argc, char **argv)
             }
             analysis_weight_kind_set = 1;
         }
+        else if (strcmp(argv[i], "--trainer-labels") == 0 && i + 1 < argc)
+            trainer_labels_path = argv[++i];
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) json_path = argv[++i];
         else if (strcmp(argv[i], "--html") == 0 && i + 1 < argc) html_path = argv[++i];
         else if (strcmp(argv[i], "--monker-tree") == 0 && i + 1 < argc) monker_tree = argv[++i];
@@ -1792,6 +1821,9 @@ int main(int argc, char **argv)
     }
     if ((!solution && (!monker_tree || !monker_mkr)) ||
         (solution && (monker_tree || monker_mkr)) ||
+        (trainer_labels_path &&
+         (!solution || !metadata_path || !contexts_path ||
+          !context_artifacts_path || monker_tree || monker_mkr)) ||
         (contexts_path && (!solution || !metadata_path)) ||
         (context_artifacts_path && (!contexts_path || !solution || !metadata_path)) ||
         ((analysis_context_hash || analysis_jsonl_path) &&
@@ -2140,6 +2172,73 @@ int main(int argc, char **argv)
             int target = action_semantics_known ? action_map[a] : a;
             group->actions[target] += probs[a] * (meta ? meta->weight : 1.0);
         }
+    }
+    if (trainer_labels_path)
+    {
+        size_t path_length = strlen(trainer_labels_path);
+        char *temporary_path = (char *)malloc(path_length + 5u);
+        int labels_status = 0;
+        if (!temporary_path)
+        {
+            free(contexts);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
+        (void)snprintf(temporary_path, path_length + 5u, "%s.tmp",
+                       trainer_labels_path);
+        out = fopen(temporary_path, "w");
+        if (!out || fputs("key,street,board,action,label,next_key,decision_context_hash\n",
+                          out) == EOF)
+            labels_status = -1;
+        for (size_t i = 0u; labels_status == 0 &&
+             i < pe_sol_mmap_infoset_count(view); ++i)
+        {
+            uint64_t key = 0u;
+            double probabilities[PE_REPORT_MAX_ACTIONS];
+            int actions = 0;
+            int strategy_present = 0;
+            int action_map[PE_REPORT_MAX_ACTIONS];
+            char action_names[PE_REPORT_MAX_ACTIONS][PE_REPORT_ACTION_NAME_BYTES];
+            char canonical_actions[PE_REPORT_ACTION_SPEC_BYTES];
+            const metadata_row_t *meta;
+            const pe_strategy_context_v1_t *context;
+            if (pe_sol_mmap_get_strategy_with_presence(
+                    view, i, &key, PE_REPORT_MAX_ACTIONS, probabilities,
+                    &actions, &strategy_present) != 0 || !strategy_present)
+            {
+                labels_status = -1;
+                break;
+            }
+            meta = find_metadata(metadata, metadata_count, key);
+            context = meta ? find_context(contexts, context_count,
+                                          meta->context_id) : NULL;
+            if (!meta || !context || !meta->action_spec ||
+                canonicalize_action_spec(meta->action_spec,
+                                         meta->action_spec_size, actions,
+                                         action_names, action_map,
+                                         canonical_actions) != 0 ||
+                context->legal_action_count != (uint32_t)actions ||
+                strcmp(meta->tree_hash, context->game_tree_hash) != 0 ||
+                strcmp(meta->policy_hash, context->frozen_policy_hash) != 0 ||
+                write_trainer_labels(out, key, meta, context, actions,
+                                     action_names) != 0)
+                labels_status = -1;
+        }
+        if (out && fclose(out) != 0) labels_status = -1;
+        if (labels_status == 0 && rename(temporary_path, trainer_labels_path) != 0)
+            labels_status = -1;
+        if (labels_status != 0)
+        {
+            (void)remove(temporary_path);
+            fprintf(stderr, "Unable to write verified trainer action/context labels\n");
+            free(temporary_path);
+            free(contexts);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 1;
+        }
+        free(temporary_path);
     }
     if (solution) pe_sol_close_mmap(view);
     free(contexts);

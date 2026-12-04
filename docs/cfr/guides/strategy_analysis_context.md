@@ -291,6 +291,14 @@ trainer sidecar. The export marks both facts directly and does not invent the
 missing hashes. A native `.pe_sol` or Monker source adapter that can bind
 conditional EV to those identities remains outstanding.
 
+For native `.pe_sol` files, `pe-solution-report --trainer-labels FILE` exports
+the indexed action map needed by the trainer. It requires `--metadata`,
+`--contexts`, and `--context-artifacts`; all 13 artifact roles are verified
+before it writes one row per legal action in the original solution action
+order. Each row carries the context hash. The `next_key` value is `-` because
+the export does not assert a state transition. This supplies action semantics
+and context mapping only; it does not supply reaches or conditional EVs.
+
 ## Trainer EV evidence sidecar (#456)
 
 Pass the sidecar only in economic mode:
