@@ -1077,7 +1077,8 @@ static pe_solver_status_t cert_action_opponent_mass(
         &path);
     if (status != PE_SOLVER_OK)
         return status;
-    memcpy(out_mass, ctx->mass, width * sizeof(*out_mass));
+    for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
+        out_mass[combo] = ctx->mass[combo];
     return PE_SOLVER_OK;
 }
 
