@@ -153,7 +153,8 @@ static int token_uint32(const json_doc_t *doc, int index, uint32_t *out)
         if (doc->text[doc->tokens[index].start + (int)i] < '0' ||
             doc->text[doc->tokens[index].start + (int)i] > '9')
             return 0;
-    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    for (size_t i = 0u; i < length; ++i)
+        buffer[i] = doc->text[doc->tokens[index].start + (int)i];
     buffer[length] = '\0';
     errno = 0;
     value = strtoull(buffer, &end, 10);
