@@ -2208,6 +2208,7 @@ int main(int argc, char **argv)
     const char *analysis_weight_provenance_sha256 = NULL;
     pe_strategy_analysis_summary_v1_t analysis_summary = {0};
     pe_strategy_action_vocabulary_t analysis_actions = {0};
+    pe_strategy_context_v1_t analysis_context_storage = {0};
     const pe_strategy_context_v1_t *analysis_context = NULL;
     const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
@@ -2451,6 +2452,13 @@ int main(int argc, char **argv)
         free_metadata(metadata, metadata_count);
         free(groups);
         return 1;
+    }
+    /* export_native_analysis_rows returns a borrowed pointer into `contexts`.
+       Keep the selected context alive after freeing that sidecar below. */
+    if (analysis_context)
+    {
+        analysis_context_storage = *analysis_context;
+        analysis_context = &analysis_context_storage;
     }
     if (analysis_jsonl_path)
         analysis_weight_provenance_sha256 =
