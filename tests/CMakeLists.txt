@@ -861,6 +861,9 @@ set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysi
 add_poker_test(test_pe_strategy_transferability)
 set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;analysis;preflop;issue459")
 
+add_poker_test(test_pe_population_predictive_score)
+set_tests_properties(test_pe_population_predictive_score PROPERTIES LABELS "solver;population;issue460")
+
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457;issue458")
 
@@ -877,6 +880,12 @@ if(Python3_Interpreter_FOUND)
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
     set_tests_properties(pe_population_calibration_heldout_splits PROPERTIES
         LABELS "research;population;issue460")
+    add_test(NAME pe_population_calibration_evaluation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_evaluation.py
+            $<TARGET_FILE:pe-population-calibrate>)
+    set_tests_properties(pe_population_calibration_evaluation PROPERTIES
+        LABELS "research;population;issue460" TIMEOUT 60)
 endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules

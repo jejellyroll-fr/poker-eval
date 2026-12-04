@@ -155,6 +155,75 @@ pe_population_model_status_v1_t pe_population_calibrate_frequencies_v1(
     return PE_POPULATION_MODEL_OK;
 }
 
+pe_population_model_status_v1_t pe_population_score_frequencies_v1(
+    const double *predicted_probabilities, const uint64_t *observed_counts,
+    size_t action_count, uint64_t opportunities,
+    pe_population_predictive_score_v1_t *out)
+{
+    pe_population_predictive_score_v1_t result;
+    uint64_t observed = 0u;
+    double probability_sum = 0.0;
+    double probability_square_sum = 0.0;
+    double predicted_observed_mass = 0.0;
+    double log_loss_sum = 0.0;
+
+    if (!predicted_probabilities || !observed_counts || !out ||
+        action_count == 0u || action_count > PE_POPULATION_MODEL_MAX_ACTIONS ||
+        opportunities > PE_POPULATION_MAX_EXACT_COUNT)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        double probability = predicted_probabilities[action];
+        if (!pe_finite_double(probability) || probability < 0.0 || probability > 1.0 ||
+            UINT64_MAX - observed < observed_counts[action])
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        observed += observed_counts[action];
+        probability_sum += probability;
+        probability_square_sum += probability * probability;
+        predicted_observed_mass += (double)observed_counts[action] * probability;
+        if (observed_counts[action] > 0u && probability > 0.0)
+            log_loss_sum -= (double)observed_counts[action] * log(probability);
+    }
+    if (observed > opportunities || observed > PE_POPULATION_MAX_EXACT_COUNT ||
+        !pe_finite_double(probability_sum) || fabs(probability_sum - 1.0) > 1e-8 ||
+        !pe_finite_double(probability_square_sum) ||
+        !pe_finite_double(predicted_observed_mass))
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    memset(&result, 0, sizeof(result));
+    result.version = 1u;
+    result.action_count = (uint32_t)action_count;
+    result.opportunities = opportunities;
+    result.observed = observed;
+    result.observation_coverage = opportunities == 0u ? 0.0 :
+        (double)observed / (double)opportunities;
+    result.score_available = observed > 0u;
+    if (observed > 0u)
+    {
+        result.brier_score = 1.0 + probability_square_sum -
+            2.0 * predicted_observed_mass / (double)observed;
+        /* Roundoff may put a theoretically non-negative score just below 0. */
+        if (result.brier_score < 0.0 && result.brier_score > -1e-12)
+            result.brier_score = 0.0;
+        if (!pe_finite_double(result.brier_score) || result.brier_score < 0.0 ||
+            result.brier_score > 2.0 + 1e-12)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        result.log_loss_available = 1u;
+        for (size_t action = 0u; action < action_count; ++action)
+            if (observed_counts[action] > 0u && predicted_probabilities[action] <= 0.0)
+                result.log_loss_available = 0u;
+        if (result.log_loss_available)
+        {
+            result.log_loss = log_loss_sum / (double)observed;
+            if (!pe_finite_double(result.log_loss) || result.log_loss < 0.0)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+        }
+    }
+    *out = result;
+    return PE_POPULATION_MODEL_OK;
+}
+
 pe_population_model_status_v1_t pe_population_robust_evaluate_v1(
     const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
     size_t action_count, double uncertainty_multiplier,

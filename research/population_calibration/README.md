@@ -58,7 +58,26 @@ chronologically ordered. These are dataset-level assignments: campaign
 authors must define groups that represent independent sampling units and must
 not split one source artifact into multiple manifests to bypass the boundary.
 
-The report is an assignment artifact, not a calibration or EV result. It does
+Evaluate aggregate frequency predictions on the same deterministic split with
+the C-domain calibration and scoring implementation:
+
+```bash
+python3 research/population_calibration/evaluate_campaign.py campaign.json \
+  --calibrator build/tools/pe-population-calibrate \
+  --output build/population-calibration-evaluation.json
+```
+
+The evaluation report compares the train-smoothed distribution with a uniform
+baseline using held-out multiclass Brier score and log loss, exposes train and
+held-out action intervals and coverage, and records unmatched contexts and
+their held-out counts. Scores use only observed actions; missing opportunities
+are not imputed. The tool has explicit dataset/context/action-row caps. Its
+versioned artifact schema is `evaluation-report.schema.json`. Score uncertainty
+is not estimated because the aggregated input does not preserve per-session
+clusters. This is aggregate prediction evidence, not strategy EV, private-card
+inference, population validity, or an equilibrium guarantee.
+
+The split report is an assignment artifact, not a calibration or EV result. It does
 not correct selection bias, infer private cards, or establish population,
 equilibrium or exploitability claims. The existing JSON validator continues
 to reject malformed or duplicate context identities, unsupported variants,

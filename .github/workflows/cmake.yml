@@ -118,7 +118,9 @@ jobs:
       run: cmake --preset ${{ matrix.preset }}
     
     - name: Build
-      run: cmake --build --preset ${{ matrix.preset }} --parallel
+      run: |
+        cmake --build --preset ${{ matrix.preset }} --parallel
+        cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
 
     - name: Add MinGW build DLLs to PATH
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
