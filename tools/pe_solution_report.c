@@ -2180,6 +2180,7 @@ int main(int argc, char **argv)
         int labels_status = 0;
         if (!temporary_path)
         {
+            if (solution) pe_sol_close_mmap(view);
             free(contexts);
             free_metadata(metadata, metadata_count);
             free(groups);
@@ -2233,6 +2234,7 @@ int main(int argc, char **argv)
             (void)remove(temporary_path);
             fprintf(stderr, "Unable to write verified trainer action/context labels\n");
             free(temporary_path);
+            if (solution) pe_sol_close_mmap(view);
             free(contexts);
             free_metadata(metadata, metadata_count);
             free(groups);
