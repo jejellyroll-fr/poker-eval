@@ -127,6 +127,7 @@ def run_analysis_export(
     context_id: str,
     output: Path,
     weight_kind: str | None = None,
+    ev_evidence: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
     command = [
             str(tool),
@@ -143,6 +144,8 @@ def run_analysis_export(
         ]
     if weight_kind is not None:
         command.extend(["--analysis-weight-kind", weight_kind])
+    if ev_evidence is not None:
+        command.extend(["--ev-evidence", str(ev_evidence)])
     return subprocess.run(
         command,
         check=False,
@@ -185,6 +188,7 @@ def write_ev_evidence(
     policy_hash: str,
     legal_actions_hash: str,
     ev_provenance_hash: str,
+    include_second_row: bool = True,
 ) -> None:
     solution_hash = "sha256:" + hashlib.sha256(solution.read_bytes()).hexdigest()
     path.write_text(
@@ -199,8 +203,11 @@ def write_ev_evidence(
         "conditional_action_ev\taction_ev_standard_error\n"
         f"row\t1\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
         "fold|call\t0|10\t0.1|0.2\n"
-        f"row\t2\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
-        "call|fold\t5|0\t-\n",
+        + (
+            f"row\t2\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
+            "call|fold\t5|0\t-\n"
+            if include_second_row else ""
+        ),
         encoding="utf-8",
     )
 
@@ -300,6 +307,67 @@ def main() -> int:
             "rows_with_ev_uncertainty": 0,
             "status": "not_provided_by_source",
         }
+
+        # Native analysis summaries use the domain reach aggregator, retain
+        # zero-reach rows in coverage, and keep partial EV coverage explicit.
+        contexts = root / "contexts.csv"
+        solution_policy_hash = "sha256:" + hashlib.sha256(
+            solution.read_bytes()
+        ).hexdigest()
+        context_hash, tree_hash, policy_hash, legal_actions_hash = \
+            write_contexts(contexts, solution_policy_hash)
+        metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,2.0,AsKd2c,,fold|call,"
+              f"{context_hash},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,0.0,AsKd2c,,call|fold,"
+              f"{context_hash},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        ev_evidence = root / "conditional-ev.tsv"
+        write_ev_evidence(
+            ev_evidence, solution, context_hash, policy_hash,
+            legal_actions_hash, "sha256:" + "e" * 64,
+            include_second_row=False,
+        )
+        analysis_rows = root / "analysis-rows.jsonl"
+        analysis_result = run_analysis_export(
+            tool, solution, metadata, contexts, context_hash, analysis_rows,
+            weight_kind="realization_reach", ev_evidence=ev_evidence,
+        )
+        assert analysis_result.returncode == 0, analysis_result.stderr
+        analysis_report = json.loads(analysis_result.stdout)
+        assert analysis_report["schema"] == "pe-solution-report/v9"
+        summary = analysis_report["strategy_analysis"]
+        assert summary["weight_kind"] == "realization_reach"
+        assert summary["weight_semantics_status"] == "caller_declared_unverified"
+        assert summary["coverage"]["rows_expected"] == 2
+        assert summary["coverage"]["rows_read"] == 2
+        assert summary["coverage"]["rows_positive_reach"] == 1
+        assert summary["coverage"]["rows_zero_reach"] == 1
+        assert summary["coverage"]["reach_weight_sum"] == 2.0
+        assert summary["coverage"]["conditional_ev"]["rows_with_ev"] == 1
+        assert summary["coverage"]["rows_without_ev"] == 1
+        assert summary["coverage"]["conditional_ev_coverage_rate"] == 0.5
+        assert summary["coverage"]["conditional_ev"]["status"] == "partial_source_coverage"
+        assert summary["actions"][0]["action"] == "call"
+        assert summary["actions"][0]["weighted_probability"] == 0.0
+        assert summary["actions"][0]["mean_conditional_ev"] == 10.0
+        assert summary["actions"][1]["action"] == "fold"
+        assert summary["actions"][1]["weighted_probability"] == 1.0
+        assert summary["actions"][1]["mean_conditional_ev"] == 0.0
+        assert summary["complete_ev"]["mean_policy_value"] == 0.0
+        assert summary["complete_ev"]["mean_best_action_value"] == 10.0
+        assert summary["complete_ev"]["mean_regret"] == 10.0
+        exported_rows = [
+            json.loads(line) for line in analysis_rows.read_text(
+                encoding="utf-8"
+            ).splitlines()
+        ]
+        assert len(exported_rows) == 2
+        assert exported_rows[0]["conditional_action_ev_available"] is True
+        assert exported_rows[0]["ev_source_digest_verified"] is False
+        assert exported_rows[1]["conditional_action_ev_available"] is False
 
         # 60-byte valid source forces SHA-256 padding across an extra block.
         boundary_solution = root / "sha_padding_boundary.pe_sol"
@@ -654,7 +722,7 @@ def main() -> int:
             assert row["weight_provenance_sha256"] == computed_hash
             assert row["reach_weight"] == 1
             assert row["conditional_action_ev_available"] is False
-            assert row["conditional_action_ev_status"] == "not_provided_by_source"
+            assert row["conditional_action_ev_status"] == "not_provided_for_row"
             expected_action = "fold" if row["hand_id"].endswith("1") else "call"
             expected_probabilities = {
                 "call": [

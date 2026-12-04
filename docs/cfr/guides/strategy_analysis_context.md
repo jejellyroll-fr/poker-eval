@@ -51,7 +51,7 @@ optional `--source-sha256`, `--tree-sha256`, and `--mkr-sha256` flags assert
 expected digests; a mismatch fails before report generation. The report marks
 digests as `computed` or `verified_expected`.
 
-## Native abstraction-row export
+## Native abstraction-row export and weighted summary
 
 `pe-solution-report` can stream the rows for one complete context through the
 solver-domain analysis contract and write versioned JSON Lines:
@@ -72,15 +72,17 @@ contains the full context, source artifact digest, infoset key, canonical
 action descriptors and probabilities, plus an explicit context-verification
 status. If `--context-artifacts` is supplied, every row also carries the
 verified manifest digest; otherwise it says `complete_references_unverified`.
+The accompanying `pe-solution-report/v9` JSON includes a `strategy_analysis`
+summary from the solver-domain aggregator: reach-weighted action probability
+mass and frequencies, zero/positive weight row counts, conditional EV coverage,
+per-action weighted EV means, and complete-vector policy value, best-action
+value and regret.
 
 This is an abstraction-row adapter: the infoset key is not a concrete hand
-mask, and the exported weight is explicitly `unit_fallback_unverified`. The
-native `.pe_sol` format does not supply verified reach or conditional action
-EV, so each row marks EV unavailable. Consumers may use the rows for
-descriptive analysis, but must not treat them as concrete-combo coverage,
-observed reach, or economic regret evidence. A caller-provided complete
-context sidecar is still a reference; add `--context-artifacts` when its
-component files are available for byte-level verification.
+mask. The native `.pe_sol` format does not supply reach weights or conditional
+action EV. Without declared metadata weights, the report uses
+`unit_fallback_unverified`; consumers must not treat that fallback as
+observed reach or concrete-combo coverage.
 
 If the metadata `weight` column contains externally computed per-infoset
 weights, `--analysis-weight-kind range_prior|realization_reach|counterfactual_reach`
@@ -88,6 +90,16 @@ streams those values and records the metadata file's SHA-256 as their
 provenance. Their semantics are marked `caller_declared_unverified`: the
 report verifies the exact bytes and context join, not how the caller computed
 the weights. The default remains the explicit unverified unit fallback.
+
+When `--ev-evidence` is also supplied, action EV rows are joined only when
+their solution digest, frozen context, frozen policy, legal-action digest and
+semantic action order match. Matching EV vectors and optional standard errors
+are included in the JSONL rows and reach-weighted summary. Missing EV rows
+remain absent and reduce the separately reported EV coverage; zero-weight rows
+still count toward row coverage but contribute no EV mass. `--ev-source`
+additionally verifies the digest of the underlying EV source. The summary keeps
+the declared weight kind and provenance hash, and labels caller-computed
+weights unverified.
 
 ## Complete context sidecar
 

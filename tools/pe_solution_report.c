@@ -63,10 +63,15 @@ typedef struct {
     const pe_strategy_context_v1_t *context;
     const pe_strategy_action_vocabulary_t *actions;
     pe_strategy_weight_kind_v1_t weight_kind;
+    const pe_trainer_ev_evidence_t *ev_evidence;
     uint64_t scan_index;
     uint64_t emitted;
     double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
                         [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    double conditional_action_evs[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                                 [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    double action_ev_standard_errors[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                                    [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
     pe_strategy_analysis_row_v1_t rows[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS];
 } native_analysis_adapter_t;
 
@@ -76,6 +81,7 @@ typedef struct {
     const char *weight_provenance_sha256;
     pe_strategy_weight_kind_v1_t weight_kind;
     const char *context_artifact_manifest_sha256;
+    const pe_trainer_ev_evidence_t *ev_evidence;
 } analysis_writer_t;
 
 static const char *analysis_weight_kind_name(
@@ -1216,6 +1222,32 @@ static int native_analysis_read_batch(void *user_data, uint64_t offset,
                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                 ? 1.0 : meta->weight;
         rows[count].action_probabilities = adapter->probabilities[count];
+        if (adapter->ev_evidence)
+        {
+            const pe_trainer_ev_evidence_row_t *ev_row =
+                pe_trainer_ev_evidence_find(adapter->ev_evidence, key);
+            if (ev_row)
+            {
+                if (!strategy_present ||
+                    !ev_evidence_matches_context(ev_row, context,
+                                                 action_names, action_count))
+                    return -1;
+                for (int action = 0; action < action_count; ++action)
+                {
+                    int canonical = source_to_canonical[action];
+                    adapter->conditional_action_evs[count][canonical] =
+                        ev_row->action_ev[action];
+                    if (ev_row->has_standard_errors)
+                        adapter->action_ev_standard_errors[count][canonical] =
+                            ev_row->action_ev_standard_error[action];
+                }
+                rows[count].conditional_action_ev =
+                    adapter->conditional_action_evs[count];
+                if (ev_row->has_standard_errors)
+                    rows[count].action_ev_standard_error =
+                        adapter->action_ev_standard_errors[count];
+            }
+        }
         ++count;
         ++adapter->emitted;
     }
@@ -1236,7 +1268,9 @@ static int write_analysis_batch(
     if (!out || !context || !actions || !rows ||
         hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY ||
         weight_kind != writer->weight_kind ||
-        ev_kind != PE_STRATEGY_EV_UNKNOWN)
+        (ev_kind != PE_STRATEGY_EV_UNKNOWN &&
+         (ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+          !writer->ev_evidence)))
         return -1;
     for (size_t row_index = 0u; row_index < row_count; ++row_index)
     {
@@ -1272,17 +1306,42 @@ static int write_analysis_batch(
                          ? "synthetic_unverified_fallback"
                          : "caller_declared_unverified");
         fprintf(out, ",\"reach_weight\":%.17g,"
-                     "\"conditional_action_ev_available\":false,"
-                     "\"conditional_action_ev_status\":\"not_provided_by_source\","
-                     "\"action_probabilities\":[",
-                row->reach_weight);
+                     "\"conditional_action_ev_available\":%s,"
+                     "\"conditional_action_ev_status\":\"%s\",",
+                row->reach_weight,
+                row->conditional_action_ev ? "true" : "false",
+                row->conditional_action_ev
+                    ? "bound_to_solution_context_and_actions"
+                    : "not_provided_for_row");
+        if (row->conditional_action_ev)
+        {
+            fputs("\"conditional_action_ev_provenance_sha256\":", out);
+            json_string(out, writer->ev_evidence->ev_provenance_hash);
+            fputs(",\"conditional_action_ev_units\":", out);
+            json_string(out, writer->ev_evidence->units);
+            fprintf(out, ",\"ev_source_digest_verified\":%s,"
+                         "\"action_probabilities\":[",
+                    writer->ev_evidence->ev_source_digest_verified
+                        ? "true" : "false");
+        }
+        else
+            fputs("\"action_probabilities\":[", out);
         for (size_t action = 0u; action < actions->count; ++action)
         {
             if (action) fputc(',', out);
             fputs("{\"action\":", out);
             json_string(out, actions->descriptors[action]);
-            fprintf(out, ",\"probability\":%.17g}",
+            fprintf(out, ",\"probability\":%.17g",
                     row->action_probabilities[action]);
+            if (row->conditional_action_ev)
+            {
+                fprintf(out, ",\"conditional_action_ev\":%.17g",
+                        row->conditional_action_ev[action]);
+                if (row->action_ev_standard_error)
+                    fprintf(out, ",\"standard_error\":%.17g",
+                            row->action_ev_standard_error[action]);
+            }
+            fputc('}', out);
         }
         fputs("]}\n", out);
     }
@@ -1295,7 +1354,11 @@ static int export_native_analysis_rows(
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *context_artifact_manifest_sha256,
     pe_sol_mmap_t *view, const metadata_row_t *metadata, size_t metadata_count,
-    const context_row_t *contexts, size_t context_count)
+    const context_row_t *contexts, size_t context_count,
+    const pe_trainer_ev_evidence_t *ev_evidence,
+    pe_strategy_analysis_summary_v1_t *out_summary,
+    pe_strategy_action_vocabulary_t *out_actions,
+    const pe_strategy_context_v1_t **out_context)
 {
     native_analysis_adapter_t *adapter = NULL;
     pe_strategy_analysis_source_v1_t source;
@@ -1310,7 +1373,8 @@ static int export_native_analysis_rows(
     memset(&source, 0, sizeof(source));
     memset(&actions, 0, sizeof(actions));
     context = find_context(contexts, context_count, context_hash);
-    if (!context || !pe_strategy_context_v1_is_complete(context) ||
+    if (!out_summary || !out_actions || !out_context || !context ||
+        !pe_strategy_context_v1_is_complete(context) ||
         !valid_source_hash(source_sha256) ||
         !valid_source_hash(weight_provenance_sha256) ||
         !analysis_weight_kind_name(weight_kind))
@@ -1416,6 +1480,7 @@ static int export_native_analysis_rows(
     adapter->context = context;
     adapter->actions = &actions;
     adapter->weight_kind = weight_kind;
+    adapter->ev_evidence = ev_evidence;
     source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
     source.context = context;
     source.actions = &actions;
@@ -1426,11 +1491,30 @@ static int export_native_analysis_rows(
     snprintf(source.weight_provenance_hash,
              sizeof(source.weight_provenance_hash), "%s",
              weight_provenance_sha256);
-    source.ev_kind = PE_STRATEGY_EV_UNKNOWN;
+    source.ev_kind = ev_evidence ? PE_STRATEGY_EV_CONDITIONAL_ACTION
+                                 : PE_STRATEGY_EV_UNKNOWN;
+    if (ev_evidence)
+    {
+        snprintf(source.ev_provenance_hash,
+                 sizeof(source.ev_provenance_hash), "%s",
+                 ev_evidence->ev_provenance_hash);
+        snprintf(source.uncertainty_provenance_hash,
+                 sizeof(source.uncertainty_provenance_hash), "%s",
+                 ev_evidence->ev_provenance_hash);
+    }
     source.row_count = selected_rows;
     source.batch_rows = PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS;
     source.read_batch = native_analysis_read_batch;
     source.user_data = adapter;
+    if (pe_strategy_analysis_summarize_v1(&source, out_summary) !=
+        PE_STRATEGY_ANALYSIS_OK)
+    {
+        free(adapter);
+        return 1;
+    }
+    /* Summary and JSONL export use separate bounded passes over the source. */
+    adapter->scan_index = 0u;
+    adapter->emitted = 0u;
     out = fopen(path, "w");
     if (!out)
     {
@@ -1443,16 +1527,151 @@ static int export_native_analysis_rows(
     writer.weight_kind = weight_kind;
     writer.context_artifact_manifest_sha256 =
         context_artifact_manifest_sha256;
+    writer.ev_evidence = ev_evidence;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
         status = 0;
     if (fclose(out) != 0)
         status = 1;
+    if (status == 0)
+    {
+        *out_actions = actions;
+        *out_context = context;
+    }
     free(adapter);
     if (status != 0)
         (void)remove(path);
     return status;
+}
+
+static void write_analysis_summary_json(
+    FILE *out, const pe_strategy_analysis_summary_v1_t *summary,
+    const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    const char *source_sha256,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    const char *weight_provenance_sha256,
+    const pe_trainer_ev_evidence_t *ev_evidence)
+{
+    if (!out || !summary || !context || !actions ||
+        summary->action_count != actions->count)
+        return;
+    fputs(",\"strategy_analysis\":{\"schema\":"
+          "\"pe-strategy-analysis-summary/v1\",\"decision_context_hash\":",
+          out);
+    json_string(out, context->decision_context_hash);
+    fputs(",\"source_sha256\":", out);
+    json_string(out, source_sha256);
+    fputs(",\"weight_kind\":", out);
+    json_string(out, analysis_weight_kind_name(weight_kind));
+    fputs(",\"weight_provenance_sha256\":", out);
+    json_string(out, weight_provenance_sha256);
+    fputs(",\"weight_semantics_status\":", out);
+    json_string(out, weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                         ? "synthetic_unverified_fallback"
+                         : "caller_declared_unverified");
+    fprintf(out,
+            ",\"coverage\":{\"rows_expected\":%" PRIu64
+            ",\"rows_read\":%" PRIu64
+            ",\"rows_positive_reach\":%" PRIu64
+            ",\"rows_zero_reach\":%" PRIu64
+            ",\"reach_weight_sum\":%.17g"
+            ",\"conditional_ev\":{\"rows_with_ev\":%" PRIu64
+            ",\"rows_with_uncertainty\":%" PRIu64
+            ",\"values\":%" PRIu64
+            ",\"reach_weight_sum\":%.17g,\"status\":\"%s\"},"
+            "\"rows_without_ev\":%" PRIu64
+            ",\"conditional_ev_coverage_rate\":",
+            summary->coverage.rows_expected,
+            summary->coverage.rows_read,
+            summary->coverage.rows_positive_reach,
+            summary->coverage.rows_zero_reach,
+            summary->coverage.reach_weight_sum,
+            summary->coverage.rows_with_conditional_ev,
+            summary->coverage.rows_with_ev_uncertainty,
+            summary->coverage.conditional_ev_values,
+            summary->coverage.conditional_ev_weight_sum,
+            !ev_evidence ? "not_provided_by_source" :
+            (summary->coverage.rows_with_conditional_ev ==
+                     summary->coverage.rows_expected
+                 ? "complete_source_coverage" : "partial_source_coverage"),
+            summary->coverage.rows_expected -
+                summary->coverage.rows_with_conditional_ev);
+    if (summary->coverage.rows_expected > 0u)
+        fprintf(out, "%.17g",
+                (double)summary->coverage.rows_with_conditional_ev /
+                    (double)summary->coverage.rows_expected);
+    else
+        fputs("null", out);
+    fputs("},\"actions\":[", out);
+    for (size_t action = 0u; action < actions->count; ++action)
+    {
+        double mass = summary->action_probability_reach_mass[action];
+        double ev_weight = summary->action_ev_reach_weight[action];
+        if (action) fputc(',', out);
+        fputs("{\"action\":", out);
+        json_string(out, actions->descriptors[action]);
+        fprintf(out, ",\"probability_reach_mass\":%.17g,"
+                    "\"weighted_probability\":",
+                mass);
+        if (summary->coverage.reach_weight_sum > 0.0)
+            fprintf(out, "%.17g",
+                    mass / summary->coverage.reach_weight_sum);
+        else
+            fputs("null", out);
+        fprintf(out, ",\"conditional_ev_reach_weight\":%.17g,"
+                    "\"conditional_ev_reach_weighted_sum\":%.17g,"
+                    "\"mean_conditional_ev\":",
+                ev_weight,
+                summary->action_ev_reach_weighted_sum[action]);
+        if (ev_weight > 0.0)
+            fprintf(out, "%.17g",
+                    summary->action_ev_reach_weighted_sum[action] / ev_weight);
+        else
+            fputs("null", out);
+        fputc('}', out);
+    }
+    fputs("],\"complete_ev\":{\"reach_weight\":", out);
+    fprintf(out, "%.17g,\"policy_value_reach_weighted_sum\":%.17g,"
+                 "\"best_action_value_reach_weighted_sum\":%.17g,"
+                 "\"regret_reach_weighted_sum\":%.17g,"
+                 "\"mean_policy_value\":",
+            summary->complete_ev_reach_weight,
+            summary->policy_value_reach_weighted_sum,
+            summary->best_action_value_reach_weighted_sum,
+            summary->regret_reach_weighted_sum);
+    if (summary->complete_ev_reach_weight > 0.0)
+        fprintf(out, "%.17g",
+                summary->policy_value_reach_weighted_sum /
+                    summary->complete_ev_reach_weight);
+    else
+        fputs("null", out);
+    fputs(",\"mean_best_action_value\":", out);
+    if (summary->complete_ev_reach_weight > 0.0)
+        fprintf(out, "%.17g",
+                summary->best_action_value_reach_weighted_sum /
+                    summary->complete_ev_reach_weight);
+    else
+        fputs("null", out);
+    fputs(",\"mean_regret\":", out);
+    if (summary->complete_ev_reach_weight > 0.0)
+        fprintf(out, "%.17g",
+                summary->regret_reach_weighted_sum /
+                    summary->complete_ev_reach_weight);
+    else
+        fputs("null", out);
+    fputc('}', out);
+    if (ev_evidence)
+    {
+        fputs(",\"conditional_ev_provenance_sha256\":", out);
+        json_string(out, ev_evidence->ev_provenance_hash);
+        fputs(",\"conditional_ev_units\":", out);
+        json_string(out, ev_evidence->units);
+        fprintf(out, ",\"ev_source_digest_verified\":%s",
+                ev_evidence->ev_source_digest_verified ? "true" : "false");
+    }
+    fputc('}', out);
 }
 
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
@@ -1463,11 +1682,17 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        size_t context_artifacts_verified,
                        size_t contexts_verified,
                        const char *ev_evidence_sha256,
-                       const pe_trainer_ev_evidence_t *ev_evidence)
+                       const pe_trainer_ev_evidence_t *ev_evidence,
+                       const pe_strategy_analysis_summary_v1_t *analysis_summary,
+                       const pe_strategy_context_v1_t *analysis_context,
+                       const pe_strategy_action_vocabulary_t *analysis_actions,
+                       const char *analysis_context_hash,
+                       pe_strategy_weight_kind_v1_t analysis_weight_kind,
+                       const char *analysis_weight_provenance_sha256)
 {
     fprintf(out, "{\"schema\":\"pe-solution-report/v%d\",\"aggregation\":",
-            ev_evidence ? 8 :
-            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5)));
+            analysis_summary ? 9 : (ev_evidence ? 8 :
+            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5))));
     json_string(out, aggregation);
     fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
     if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
@@ -1491,6 +1716,15 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
         fprintf(out, ",\"contexts_verified\":%zu,\"files_verified\":%zu}",
                 contexts_verified, context_artifacts_verified);
     }
+    if (analysis_summary && analysis_context &&
+        analysis_actions && analysis_context_hash &&
+        strcmp(analysis_context_hash,
+               analysis_context->decision_context_hash) == 0)
+        write_analysis_summary_json(out, analysis_summary, analysis_context,
+                                    analysis_actions, source_sha256,
+                                    analysis_weight_kind,
+                                    analysis_weight_provenance_sha256,
+                                    ev_evidence);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -1971,6 +2205,10 @@ int main(int argc, char **argv)
     char computed_metadata_sha256[72] = {0};
     char computed_context_artifact_manifest_sha256[72] = {0};
     char computed_ev_evidence_sha256[72] = {0};
+    const char *analysis_weight_provenance_sha256 = NULL;
+    pe_strategy_analysis_summary_v1_t analysis_summary = {0};
+    pe_strategy_action_vocabulary_t analysis_actions = {0};
+    const pe_strategy_context_v1_t *analysis_context = NULL;
     const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
     const char *aggregation = "board";
@@ -2201,7 +2439,10 @@ int main(int argc, char **argv)
              context_artifacts_path
                  ? computed_context_artifact_manifest_sha256 : NULL,
              view, metadata, metadata_count,
-             contexts, context_count) != 0))
+             contexts, context_count,
+             ev_evidence_path ? &ev_evidence : NULL,
+             &analysis_summary, &analysis_actions,
+             &analysis_context) != 0))
     {
         fprintf(stderr,
                 "Unable to export analysis rows: context, action vocabulary, strategy presence, or source contract is incomplete\n");
@@ -2211,6 +2452,11 @@ int main(int argc, char **argv)
         free(groups);
         return 1;
     }
+    if (analysis_jsonl_path)
+        analysis_weight_provenance_sha256 =
+            analysis_weight_kind ==
+                    PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                ? computed_source_sha256 : computed_metadata_sha256;
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
     {
         uint64_t key = 0u;
@@ -2620,7 +2866,11 @@ int main(int argc, char **argv)
                        ? computed_context_artifact_manifest_sha256 : NULL,
                    context_artifacts_verified, contexts_verified,
                    ev_evidence_path ? computed_ev_evidence_sha256 : NULL,
-                   ev_evidence_path ? &ev_evidence : NULL); fclose(out);
+                   ev_evidence_path ? &ev_evidence : NULL,
+                   analysis_jsonl_path ? &analysis_summary : NULL,
+                   analysis_context, &analysis_actions,
+                   analysis_context_hash, analysis_weight_kind,
+                   analysis_weight_provenance_sha256); fclose(out);
     }
     else write_json(stdout, groups, group_count, aggregation,
                     solution ? computed_source_sha256 : NULL,
@@ -2631,7 +2881,11 @@ int main(int argc, char **argv)
                         ? computed_context_artifact_manifest_sha256 : NULL,
                     context_artifacts_verified, contexts_verified,
                     ev_evidence_path ? computed_ev_evidence_sha256 : NULL,
-                    ev_evidence_path ? &ev_evidence : NULL);
+                    ev_evidence_path ? &ev_evidence : NULL,
+                    analysis_jsonl_path ? &analysis_summary : NULL,
+                    analysis_context, &analysis_actions,
+                    analysis_context_hash, analysis_weight_kind,
+                    analysis_weight_provenance_sha256);
     if (html_path)
     {
         out = fopen(html_path, "w");
