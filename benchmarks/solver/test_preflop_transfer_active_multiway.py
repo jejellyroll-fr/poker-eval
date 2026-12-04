@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import unittest
 
 from preflop_transfer_active_multiway import (
@@ -26,6 +27,56 @@ def node(node_id: str, player: int, branches: list[tuple[str, str]],
             "active": active or [1, 1, 1, 1, 1, 1],
         },
         "actions": [{"type": action, "next": child} for action, child in branches],
+    }
+
+
+def reference_range_reach(range_profiles: list[dict], history_actions: list[dict],
+                          button_seat: int = 5) -> dict:
+    """Tiny exact oracle using card sets and direct joint enumeration.
+
+    This intentionally does not share the production bit-mask or reach
+    helpers. It is an independent reference for small frozen range fixtures.
+    """
+    def cards(hand: str) -> frozenset[str]:
+        return frozenset(hand[index:index + 2].lower()
+                         for index in range(0, len(hand), 2))
+
+    profiles = {row["player"]: row["combos"] for row in range_profiles}
+    ranges = [profiles[seat] for seat in range(6)]
+    root_mass = 0.0
+    history_mass = 0.0
+    reached_by_button_hand = {row["hand"]: 0.0 for row in ranges[button_seat]}
+    legal_assignments = 0
+    for assignment in itertools.product(*ranges):
+        dealt_cards = [cards(combo["hand"]) for combo in assignment]
+        if any(dealt_cards[left] & dealt_cards[right]
+               for left in range(6) for right in range(left + 1, 6)):
+            continue
+        legal_assignments += 1
+        range_weight = 1.0
+        for combo in assignment:
+            range_weight *= combo["weight"]
+        root_mass += range_weight
+        action_likelihood = 1.0
+        for action in history_actions:
+            actor_hand = assignment[action["actor"]]["hand"]
+            action_likelihood *= action["probability_by_hand"][actor_hand]
+        reached_mass = range_weight * action_likelihood
+        history_mass += reached_mass
+        button_hand = assignment[button_seat]["hand"]
+        reached_by_button_hand[button_hand] += reached_mass
+    return {
+        "legal_joint_assignments": legal_assignments,
+        "range_joint_mass": root_mass,
+        "history_joint_mass": history_mass,
+        "history_reach_probability": history_mass / root_mass,
+        "combo_reaches": {
+            hand: {
+                "history_conditioned_weight": mass / history_mass,
+                "root_joint_reach_weight": mass / root_mass,
+            }
+            for hand, mass in reached_by_button_hand.items()
+        },
     }
 
 
@@ -167,6 +218,62 @@ class ActiveMultiwayTreeTests(unittest.TestCase):
         self.assertEqual(by_hand["QcQd"]["history_conditioned_weight"], 0.0)
         self.assertAlmostEqual(by_hand["8c9c"]["root_joint_reach_weight"], 0.6 / 9.0)
         self.assertEqual(hand_card_mask("AsKd"), hand_card_mask("KdAs"))
+
+    def test_exact_range_reach_matches_independent_joint_enumeration(self) -> None:
+        profiles = [
+            {"player": 0, "combos": [
+                {"hand": "AsKd", "weight": 1.0},
+                {"hand": "AhKc", "weight": 0.5},
+            ]},
+            {"player": 1, "combos": [
+                {"hand": "QhJc", "weight": 1.0},
+                {"hand": "QsJd", "weight": 2.0},
+            ]},
+            {"player": 2, "combos": [
+                {"hand": "Tc9d", "weight": 1.0},
+                {"hand": "Th9c", "weight": 3.0},
+            ]},
+            {"player": 3, "combos": [
+                {"hand": "8h7c", "weight": 0.75},
+                {"hand": "8d7s", "weight": 1.0},
+            ]},
+            {"player": 4, "combos": [
+                {"hand": "6d5s", "weight": 1.25},
+                {"hand": "6c5h", "weight": 0.5},
+            ]},
+            {"player": 5, "combos": [
+                {"hand": "3c2h", "weight": 2.0},
+                {"hand": "3d2s", "weight": 1.0},
+                {"hand": "AsQd", "weight": 0.75},
+            ]},
+        ]
+        history = [
+            {"actor": 2, "action": "fold", "probability_by_hand": {
+                "Tc9d": 0.5, "Th9c": 0.25,
+            }},
+            {"actor": 3, "action": "fold", "probability_by_hand": {
+                "8h7c": 0.75, "8d7s": 0.4,
+            }},
+            {"actor": 4, "action": "call", "probability_by_hand": {
+                "6d5s": 0.8, "6c5h": 0.6,
+            }},
+        ]
+
+        actual = exact_range_conditioned_reach(profiles, history)
+        reference = reference_range_reach(profiles, history)
+
+        self.assertEqual(actual["status"], "exact")
+        self.assertEqual(actual["legal_joint_assignments"],
+                         reference["legal_joint_assignments"])
+        for key in ("range_joint_mass", "history_joint_mass",
+                    "history_reach_probability"):
+            self.assertAlmostEqual(actual[key], reference[key], places=12)
+        actual_by_hand = {row["hand"]: row for row in actual["combo_reaches"]}
+        self.assertEqual(set(actual_by_hand), set(reference["combo_reaches"]))
+        for hand, expected in reference["combo_reaches"].items():
+            for metric, value in expected.items():
+                self.assertAlmostEqual(actual_by_hand[hand][metric], value,
+                                       places=12)
 
     def test_range_reach_over_budget_is_explicit_and_never_partial(self) -> None:
         profiles = [
