@@ -3,8 +3,9 @@
 
 This checks scenario identity, ordered preflop history, reach arithmetic,
 contributions, pot size, legal raise bounds over the declared stack sweep and
-explicit action translations. It does not run a poker solver or claim
-population frequencies or EV results.
+explicit action translations, including caller-validated many-to-one
+translations. It does not run a poker solver or claim population frequencies
+or EV results.
 """
 
 from __future__ import annotations
@@ -157,9 +158,8 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
         fail(case_id, "every source action must have one explicit target mapping")
     mapped = list(mapping.values())
     if (any(not isinstance(action, str) for action in mapped) or
-            len(mapped) != len(set(mapped)) or
             any(action not in target for action in mapped)):
-        fail(case_id, "action mappings must be one-to-one and reference legal target actions")
+        fail(case_id, "action mappings must reference legal target actions")
     mapping_payload = {
         "variant": variant,
         "source_actions": source,
@@ -171,7 +171,7 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
     ).encode("utf-8")
     expected_mapping_hash = "sha256:" + hashlib.sha256(canonical_mapping).hexdigest()
     if case.get("mapping_hash") != expected_mapping_hash:
-        fail(case_id, "mapping_hash must match the canonical variant/action mapping")
+        fail(case_id, "mapping_hash must match the canonical explicit action mapping")
 
     stack_sweep = case.get("stack_sweep_bb")
     if (not isinstance(stack_sweep, list) or not stack_sweep or
