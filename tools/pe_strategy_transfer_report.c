@@ -123,11 +123,59 @@ static int token_uint64(const json_doc_t *doc, int index, uint64_t *out)
 
 static int token_uint32(const json_doc_t *doc, int index, uint32_t *out)
 {
-    double value;
-    if (!token_number(doc, index, &value) || value < 0.0 ||
-        value > 4294967295.0 || floor(value) != value)
+    char buffer[32];
+    char *end = NULL;
+    unsigned long long value;
+    size_t length;
+    if (index < 0 || index >= doc->count || !out ||
+        doc->tokens[index].type != JSMN_PRIMITIVE)
+        return 0;
+    length = (size_t)(doc->tokens[index].end - doc->tokens[index].start);
+    if (length == 0u || length >= sizeof(buffer))
+        return 0;
+    for (size_t i = 0u; i < length; ++i)
+        if (doc->text[doc->tokens[index].start + (int)i] < '0' ||
+            doc->text[doc->tokens[index].start + (int)i] > '9')
+            return 0;
+    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    buffer[length] = '\0';
+    errno = 0;
+    value = strtoull(buffer, &end, 10);
+    if (errno != 0 || !end || *end != '\0' || value > UINT32_MAX)
         return 0;
     *out = (uint32_t)value;
+    return 1;
+}
+
+static int token_int16(const json_doc_t *doc, int index, int16_t *out)
+{
+    char buffer[32];
+    char *end = NULL;
+    long value;
+    size_t length;
+    size_t first_digit = 0u;
+    if (index < 0 || index >= doc->count || !out ||
+        doc->tokens[index].type != JSMN_PRIMITIVE)
+        return 0;
+    length = (size_t)(doc->tokens[index].end - doc->tokens[index].start);
+    if (length == 0u || length >= sizeof(buffer))
+        return 0;
+    if (doc->text[doc->tokens[index].start] == '-')
+        first_digit = 1u;
+    if (first_digit == length)
+        return 0;
+    for (size_t i = first_digit; i < length; ++i)
+        if (doc->text[doc->tokens[index].start + (int)i] < '0' ||
+            doc->text[doc->tokens[index].start + (int)i] > '9')
+            return 0;
+    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    buffer[length] = '\0';
+    errno = 0;
+    value = strtol(buffer, &end, 10);
+    if (errno != 0 || !end || *end != '\0' ||
+        value < INT16_MIN || value > INT16_MAX)
+        return 0;
+    *out = (int16_t)value;
     return 1;
 }
 
@@ -227,12 +275,10 @@ static int read_integer_array(const json_doc_t *doc, int array,
     item = array + 1;
     while (item < doc->count && doc->tokens[item].start < doc->tokens[array].end)
     {
-        double value;
         if (n >= PE_STRATEGY_ANALYSIS_MAX_ACTIONS ||
-            !token_number(doc, item, &value) || floor(value) != value ||
-            value < -1.0 || value > INT16_MAX)
+            !token_int16(doc, item, &values[n]) || values[n] < -1)
             return 0;
-        values[n++] = (int16_t)value;
+        ++n;
         item = token_after(doc, item);
     }
     return n == expected;
