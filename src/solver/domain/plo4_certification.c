@@ -717,6 +717,14 @@ static int plo4_solver_average_profile_strategy(
                                         probabilities, user);
 }
 
+static int plo4_frozen_profile_strategy(
+    const void *state, uint64_t infoset_key, uint16_t action,
+    pe_value_vec_t *probabilities, void *user)
+{
+    return plo4_strategy((const pe_betting_state_t *)state, infoset_key,
+                         action, probabilities, user);
+}
+
 /* Root compatible mass: player 0's prior times the mass of legal player 1
  * hands, so the pair normaliser costs one showdown sweep rather than n0*n1
  * pair visits. */
@@ -2060,6 +2068,37 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     out_result->terminal_showdown_batches = ctx.terminal_showdown_batches;
     collect_delta_metrics(&ctx, out_delta_sweep_used, out_delta_sweep);
 
+    if (rows_options)
+    {
+        pe_solver_status_t row_status;
+
+        /* Freeze the solver-owned average strategy before measuring it. The
+         * exact BR below and the streamed rows then consume the very same
+         * immutable probability snapshot. */
+        solved_spec = *spec;
+        solved_spec.strategy = plo4_solver_average_profile_strategy;
+        solved_spec.strategy_user = &game.vector;
+        memset(&snapshot_context, 0, sizeof(snapshot_context));
+        row_status = cert_validate_action_ev_budget(
+            (size_t)ctx.combo_count, rows_options->max_batch_combos,
+            rows_options->max_action_ev_bytes);
+        if (row_status == PE_SOLVER_OK)
+            row_status = cert_validate_row_contexts(&solved_spec,
+                                                   rows_options);
+        if (row_status == PE_SOLVER_OK)
+            row_status = cert_freeze_strategy(
+                &solved_spec, ctx.combo_count, rows_options->max_policy_bytes,
+                &frozen_spec, &snapshot_context, &policy_snapshot);
+        if (row_status != PE_SOLVER_OK)
+        {
+            pe_solver_destroy(solver);
+            pe_betting_vector_game_destroy(&game);
+            free_ctx(&ctx);
+            return row_status;
+        }
+        ctx.spec = &frozen_spec;
+    }
+
     if (use_delta_sweep || rows_options)
     {
         /* Measure the actual final average policy, rather than relying on the
@@ -2067,7 +2106,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
          * iteration). Profile callbacks below use this same average policy. */
         ctx.use_delta_sweep = 0;
         ctx.average_solver = solver;
-        game.vector.strategy = plo4_solver_average_strategy;
+        game.vector.strategy = rows_options ? plo4_frozen_profile_strategy
+                                            : plo4_solver_average_strategy;
         final_br_config = pe_best_response_vector_config_default();
         status = pe_exploitability_vector(&game.vector, &final_br_config,
                                           &final_measurement);
@@ -2104,33 +2144,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
 
     if (rows_options)
     {
-        pe_solver_status_t row_status;
-
-        /* Freeze the solver-owned average strategy once, then use that
-         * immutable snapshot for both emitted probabilities and conditional
-         * action EVs. The independent BR measurement above queried the same
-         * solver strategy before any subsequent solver query can invalidate
-         * its borrowed view. */
-        solved_spec = *spec;
-        solved_spec.strategy = plo4_solver_average_profile_strategy;
-        solved_spec.strategy_user = &game.vector;
-        memset(&snapshot_context, 0, sizeof(snapshot_context));
-        row_status = cert_validate_action_ev_budget(
-            (size_t)ctx.combo_count, rows_options->max_batch_combos,
-            rows_options->max_action_ev_bytes);
-        if (row_status == PE_SOLVER_OK)
-            row_status = cert_validate_row_contexts(&solved_spec,
-                                                   rows_options);
-        if (row_status == PE_SOLVER_OK)
-            row_status = cert_freeze_strategy(
-                &solved_spec, ctx.combo_count, rows_options->max_policy_bytes,
-                &frozen_spec, &snapshot_context, &policy_snapshot);
-        if (row_status == PE_SOLVER_OK)
-        {
-            ctx.spec = &frozen_spec;
-            row_status = cert_emit_strategy_rows(
-                &ctx, joint_mass, rows_options, policy_snapshot);
-        }
+        pe_solver_status_t row_status = cert_emit_strategy_rows(
+            &ctx, joint_mass, rows_options, policy_snapshot);
         free(policy_snapshot);
         if (row_status != PE_SOLVER_OK)
         {
