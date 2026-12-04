@@ -33,7 +33,9 @@ def write_single_action_solution(path: Path) -> None:
             solution.write(struct.pack("<H", 65535))
 
 
-def write_monker_fixture(tree: Path, mkr: Path, raise_code: int = 3) -> None:
+def write_monker_fixture(
+    tree: Path, mkr: Path, raise_code: int = 3, include_missing: bool = True
+) -> None:
     tree_bytes = bytearray(4)
     for value in (33487, 1, 2, 0, 1, 0, 10000, 10000):
         tree_bytes.extend(struct.pack(">I", value))
@@ -51,7 +53,7 @@ def write_monker_fixture(tree: Path, mkr: Path, raise_code: int = 3) -> None:
     payload.extend(b"\x02\x00\x00\x78\x70")
     payload.extend(struct.pack(">I", class_count * 2))
     for class_index in range(class_count):
-        if class_index == 0:
+        if class_index == 0 and include_missing:
             payload.extend((0, 0))
         elif class_index == 1:
             payload.extend((129, 128))
@@ -185,11 +187,15 @@ def run_exact_reach_report(
 
 
 def write_contexts(
-    path: Path, frozen_policy_hash: str | None = None
+    path: Path,
+    frozen_policy_hash: str | None = None,
+    game_tree_hash: str | None = None,
 ) -> tuple[str, str, str, str]:
     hashes = [f"sha256:{value:064x}" for value in range(1, 15)]
     if frozen_policy_hash is not None:
         hashes[3] = frozen_policy_hash
+    if game_tree_hash is not None:
+        hashes[2] = game_tree_hash
     columns = (
         "decision_context_hash,game_id,variant_id,deck_card_count,street_id,"
         "acting_seat,seat_count,board_card_count,board_mask,legal_action_count,"
@@ -661,6 +667,120 @@ def main() -> int:
                        (256 + 1 / 16431)) < 1e-9
             assert provenance["probabilities_normalized_from_raw_bytes"] is True
             assert provenance["quantization_error_bound"] is None
+
+            # The analysis stream only exports a class when the source has a
+            # stored byte row and its exact tree/policy/context hashes bind.
+            analysis_tree = root / "analysis.tree"
+            analysis_mkr = root / "analysis.mkr"
+            write_monker_fixture(
+                analysis_tree, analysis_mkr, include_missing=False
+            )
+            analysis_tree_hash = "sha256:" + hashlib.sha256(
+                analysis_tree.read_bytes()
+            ).hexdigest()
+            analysis_mkr_hash = "sha256:" + hashlib.sha256(
+                analysis_mkr.read_bytes()
+            ).hexdigest()
+            monker_contexts = root / "monker-contexts.csv"
+            monker_context_hash, _, _, _ = write_contexts(
+                monker_contexts, analysis_mkr_hash, analysis_tree_hash
+            )
+            monker_metadata = root / "monker-metadata.csv"
+            metadata_rows = [
+                "key,street,board,weight,flop,runout,actions,context_id,"
+                "policy_hash,tree_hash"
+            ]
+            metadata_rows.extend(
+                f"{class_index},flop,AsKd2c,1.0,AsKd2c,,"
+                f"fold|all_in_raise_to:100bb:reopens,{monker_context_hash},"
+                f"{analysis_mkr_hash},{analysis_tree_hash}"
+                for class_index in range(16432)
+            )
+            monker_metadata.write_text(
+                "\n".join(metadata_rows) + "\n", encoding="utf-8"
+            )
+            monker_analysis_rows = root / "monker-analysis.jsonl"
+            monker_analysis = subprocess.run(
+                [
+                    str(tool), "--monker-tree", str(analysis_tree),
+                    "--monker-mkr", str(analysis_mkr),
+                    "--metadata", str(monker_metadata),
+                    "--contexts", str(monker_contexts),
+                    "--analysis-context", monker_context_hash,
+                    "--analysis-jsonl", str(monker_analysis_rows),
+                ],
+                check=False, capture_output=True, text=True,
+            )
+            assert monker_analysis.returncode == 0, monker_analysis.stderr
+            monker_document = json.loads(monker_analysis.stdout)
+            monker_summary = monker_document["strategy_analysis"]
+            assert monker_summary["source_sha256"] == analysis_mkr_hash
+            assert monker_summary["weight_kind"] == "unit_fallback_unverified"
+            assert monker_summary["weight_semantics_status"] == (
+                "synthetic_unverified_fallback"
+            )
+            assert monker_summary["coverage"]["rows_expected"] == 16432
+            assert monker_summary["coverage"]["rows_read"] == 16432
+            assert monker_summary["coverage"]["conditional_ev"][
+                "rows_with_ev"
+            ] == 0
+            assert monker_summary["actions"][0]["action"].startswith(
+                "all_in_raise_to:"
+            )
+            with monker_analysis_rows.open(encoding="utf-8") as analysis_file:
+                first_monker_row = json.loads(analysis_file.readline())
+            assert first_monker_row["hand_mapping"] == "abstraction_key"
+            assert first_monker_row["hand_id"] == "0x0000000000000000"
+            assert first_monker_row["source_row_encoding"] == "byte_quantized"
+            assert first_monker_row["conditional_action_ev_available"] is False
+            assert first_monker_row["decision_context"]["hashes"]["game_tree"] == (
+                analysis_tree_hash
+            )
+
+            missing_tree = root / "missing-analysis.tree"
+            missing_mkr = root / "missing-analysis.mkr"
+            write_monker_fixture(missing_tree, missing_mkr)
+            missing_tree_hash = "sha256:" + hashlib.sha256(
+                missing_tree.read_bytes()
+            ).hexdigest()
+            missing_mkr_hash = "sha256:" + hashlib.sha256(
+                missing_mkr.read_bytes()
+            ).hexdigest()
+            missing_contexts = root / "missing-monker-contexts.csv"
+            missing_context_hash, _, _, _ = write_contexts(
+                missing_contexts, missing_mkr_hash, missing_tree_hash
+            )
+            missing_metadata = root / "missing-monker-metadata.csv"
+            missing_metadata.write_text(
+                "\n".join([
+                    "key,street,board,weight,flop,runout,actions,context_id,"
+                    "policy_hash,tree_hash",
+                    *(
+                        f"{class_index},flop,AsKd2c,1.0,AsKd2c,,"
+                        f"fold|all_in_raise_to:100bb:reopens,"
+                        f"{missing_context_hash},{missing_mkr_hash},"
+                        f"{missing_tree_hash}"
+                        for class_index in range(16432)
+                    ),
+                ]) + "\n", encoding="utf-8"
+            )
+            missing_output = root / "missing-monker-analysis.jsonl"
+            missing_output.write_text("preserve this file\n", encoding="utf-8")
+            missing_analysis = subprocess.run(
+                [
+                    str(tool), "--monker-tree", str(missing_tree),
+                    "--monker-mkr", str(missing_mkr),
+                    "--metadata", str(missing_metadata),
+                    "--contexts", str(missing_contexts),
+                    "--analysis-context", missing_context_hash,
+                    "--analysis-jsonl", str(missing_output),
+                ],
+                check=False, capture_output=True, text=True,
+            )
+            assert missing_analysis.returncode != 0
+            assert missing_output.read_text(encoding="utf-8") == (
+                "preserve this file\n"
+            )
 
             # Preserve source-level pot fractions without claiming canonical
             # domain action semantics that require the full betting context.
