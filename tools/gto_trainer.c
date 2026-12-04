@@ -205,10 +205,13 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
     while (fgets(line, sizeof(line), file))
     {
         char *fields[10] = {0};
-        size_t line_length = strlen(line);
+        size_t line_length = 0u;
         int field_count = 1;
         fields[0] = line;
-        if (!strchr(line, '\n') && !feof(file))
+        while (line_length < sizeof(line) && line[line_length] != '\0')
+            ++line_length;
+        if (line_length == sizeof(line) ||
+            (!memchr(line, '\n', line_length) && !feof(file)))
         {
             free(labels);
             fclose(file);
