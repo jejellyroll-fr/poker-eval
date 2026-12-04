@@ -1478,24 +1478,28 @@ options->checkpoint_interval =0u;
             const char *cursor = value;
             options->root_post_count = 0;
             while (*cursor) {
-                const char *comma = strchr(cursor, ',');
-                size_t length = comma ? (size_t)(comma - cursor) : strlen(cursor);
+                size_t length = 0u;
                 char number[64];
-                if (length == 0u || length >= sizeof(number) ||
+                while (cursor[length] != '\0' && cursor[length] != ',') {
+                    if (length + 1u >= sizeof(number))
+                        return -1;
+                    number[length] = cursor[length];
+                    ++length;
+                }
+                if (length == 0u ||
                     options->root_post_count >= PE_PREFLOP_ALLIN_MAX_PLAYERS)
                     return -1;
-                memcpy(number, cursor, length);
                 number[length] = '\0';
                 if (parse_nonnegative_double(
                         number,
                         &options->root_posts[options->root_post_count]) != 0)
                     return -1;
                 ++options->root_post_count;
-                if (!comma)
+                if (cursor[length] == '\0')
                     break;
-                if (comma[1] == '\0')
+                if (cursor[length + 1u] == '\0')
                     return -1;
-                cursor = comma + 1;
+                cursor += length + 1u;
             }
             options->have_root_posts = options->root_post_count > 0;
         } else if (strcmp(arg, "--root-dead-money") == 0) {

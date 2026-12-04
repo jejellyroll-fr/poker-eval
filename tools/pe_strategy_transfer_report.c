@@ -124,7 +124,8 @@ static int token_uint64(const json_doc_t *doc, int index, uint64_t *out)
     size_t length = (size_t)(doc->tokens[index].end - doc->tokens[index].start);
     if (length == 0u || length >= sizeof(buffer))
         return 0;
-    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    for (size_t i = 0u; i < length; ++i)
+        buffer[i] = doc->text[doc->tokens[index].start + (int)i];
     buffer[length] = '\0';
     if (buffer[0] == '-')
         return 0;
