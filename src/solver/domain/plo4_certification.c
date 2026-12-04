@@ -874,10 +874,11 @@ static int cert_snapshot_strategy(void *user, uint16_t infoset,
     width = snapshot->combo_count;
     if (probabilities->n != width)
         return -1;
-    memcpy(probabilities->v,
-           snapshot->values +
-               ((size_t)infoset * PE_PLO4_CERT_ACTION_COUNT + action) * width,
-           width * sizeof(*snapshot->values));
+    for (size_t combo = 0u; combo < probabilities->n; ++combo)
+        probabilities->v[combo] =
+            snapshot->values[
+                ((size_t)infoset * PE_PLO4_CERT_ACTION_COUNT + action) *
+                    width + combo];
     return 0;
 }
 
