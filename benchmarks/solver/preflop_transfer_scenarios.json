@@ -62,19 +62,22 @@
       "source_actions": [
         "fold",
         "call",
+        "raise_to:3bb",
         "raise_to:3.5bb"
       ],
       "target_actions": [
         "fold",
         "call",
+        "raise_to:3bb",
         "raise_to:3.5bb"
       ],
       "source_to_target_action": {
         "fold": "fold",
-        "raise_to:3.5bb": "raise_to:3.5bb",
-        "call": "call"
+        "call": "call",
+        "raise_to:3bb": "raise_to:3bb",
+        "raise_to:3.5bb": "raise_to:3.5bb"
       },
-      "mapping_hash": "sha256:0d8fb91c795a00a03c65e0e65023fe83ebe2f39d0f57eff8e08e8563ac169685"
+      "mapping_hash": "sha256:0a32e47feb28b5d1be9d0469cd6f972d8ac9456faeb349eb0a39287caf9ae87f"
     },
     {
       "id": "holdem_btn_1_limper",
@@ -191,6 +194,7 @@
       "source_actions": [
         "fold",
         "call",
+        "raise_to:3bb",
         "raise_to:3.5bb"
       ],
       "target_actions": [
@@ -200,10 +204,11 @@
       ],
       "source_to_target_action": {
         "fold": "fold",
-        "raise_to:3.5bb": "raise_to:4.5bb",
-        "call": "call"
+        "call": "call",
+        "raise_to:3bb": "raise_to:4.5bb",
+        "raise_to:3.5bb": "raise_to:4.5bb"
       },
-      "mapping_hash": "sha256:3272b6a9eafb95b20b6414731db7e93610c887f2924c82a7214a2a1cf10d8558"
+      "mapping_hash": "sha256:2c36095d0e0f7a498b50e9ecbfa079916953ff459677b268b6fbdd8ae746b1e3"
     },
     {
       "id": "plo4_btn_0_limpers",
