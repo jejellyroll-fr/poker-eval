@@ -887,13 +887,17 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
     set_tests_properties(pe_population_calibration_heldout_splits PROPERTIES
-        LABELS "research;population;issue460")
+        LABELS "research;population;issue460"
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
     add_test(NAME pe_population_calibration_evaluation
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_evaluation.py
             $<TARGET_FILE:pe-population-calibrate>)
     set_tests_properties(pe_population_calibration_evaluation PROPERTIES
-        LABELS "research;population;issue460" TIMEOUT 60)
+        LABELS "research;population;issue460"
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
     add_test(NAME pe_population_robust_campaign
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_campaign.py

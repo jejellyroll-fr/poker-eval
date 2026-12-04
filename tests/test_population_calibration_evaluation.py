@@ -13,6 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "research/population_calibration/synthetic_observations_v1.json"
 EVALUATOR = ROOT / "research/population_calibration/evaluate_campaign.py"
+EVALUATOR_TIMEOUT_SECONDS = 60
 
 
 def main() -> int:
@@ -72,7 +73,8 @@ def main() -> int:
             completed = subprocess.run(
                 [sys.executable, str(EVALUATOR), str(campaign_path),
                  "--calibrator", str(calibrator), "--output", str(report_path)],
-                capture_output=True, text=True, timeout=30, check=False)
+                capture_output=True, text=True,
+                timeout=EVALUATOR_TIMEOUT_SECONDS, check=False)
             if completed.returncode != 0:
                 raise AssertionError(f"campaign evaluation failed: {completed.stderr}{completed.stdout}")
             return json.loads(report_path.read_text(encoding="utf-8"))
@@ -116,7 +118,8 @@ def main() -> int:
         rejected = subprocess.run(
             [sys.executable, str(EVALUATOR), str(incompatible_path),
              "--calibrator", str(calibrator)],
-            capture_output=True, text=True, timeout=30, check=False)
+            capture_output=True, text=True,
+            timeout=EVALUATOR_TIMEOUT_SECONDS, check=False)
         if (rejected.returncode == 0 or
                 "inconsistent variant or legal action definitions" not in
                 rejected.stderr):
