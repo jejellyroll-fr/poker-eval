@@ -738,12 +738,20 @@ int pe_strategy_analysis_summary_consume_batch_v1(
     next = *accumulator;
     if (!next.metadata_bound)
     {
+        size_t hash_length = 0u;
+
         next.metadata_bound = 1u;
         next.hand_mapping = hand_mapping;
         next.weight_kind = weight_kind;
         next.ev_kind = ev_kind;
+        while (hash_length < sizeof(context->decision_context_hash) &&
+               context->decision_context_hash[hash_length] != '\0')
+            ++hash_length;
+        if (hash_length == sizeof(context->decision_context_hash) ||
+            hash_length >= sizeof(next.decision_context_hash))
+            return -1;
         memcpy(next.decision_context_hash, context->decision_context_hash,
-               sizeof(next.decision_context_hash));
+               hash_length + 1u);
     }
     else if (strcmp(next.decision_context_hash,
                     context->decision_context_hash) != 0 ||
