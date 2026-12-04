@@ -63,8 +63,21 @@ jobs:
         shell: pwsh
         run: |
           $url = "https://github.com/libsdl-org/SDL/releases/download/release-2.30.12/SDL2-devel-2.30.12-VC.zip"
-          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\sdl2.zip"
-          Expand-Archive "$env:RUNNER_TEMP\sdl2.zip" -DestinationPath "$env:RUNNER_TEMP\sdl2"
+          $downloadPath = Join-Path $env:RUNNER_TEMP "sdl2.zip"
+          $maxAttempts = 4
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $downloadPath -ErrorAction Stop
+              break
+            } catch {
+              Remove-Item -LiteralPath $downloadPath -Force -ErrorAction SilentlyContinue
+              if ($attempt -eq $maxAttempts) { throw }
+              $delaySeconds = [Math]::Pow(2, $attempt)
+              Write-Warning "SDL2 download attempt $attempt failed; retrying in $delaySeconds seconds. $_"
+              Start-Sleep -Seconds $delaySeconds
+            }
+          }
+          Expand-Archive $downloadPath -DestinationPath "$env:RUNNER_TEMP\sdl2"
           $sdl2ArchiveRoot = Join-Path $env:RUNNER_TEMP "sdl2"
           $header = Get-ChildItem -Path $sdl2ArchiveRoot -Recurse -File -Filter "SDL.h" |
             Select-Object -First 1

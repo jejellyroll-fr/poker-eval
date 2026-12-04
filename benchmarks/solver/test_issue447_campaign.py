@@ -1,9 +1,12 @@
 import unittest
 
 from issue447_campaign import (
+    WeightedRangePair,
     build_manifest,
     parse_combo_pair,
+    parse_weighted_range_pair,
     summarize_fold_deltas,
+    weighted_range_frequencies,
 )
 
 
@@ -42,6 +45,105 @@ class ComboPairTests(unittest.TestCase):
             self.assertEqual(baseline["ranges"], intervention["ranges"])
             self.assertIn(f"combo-{pair['combo_pair_id']}", baseline["tags"])
             self.assertIn(f"combo-{pair['combo_pair_id']}", intervention["tags"])
+
+    def test_parses_weighted_concrete_ranges(self):
+        pair = parse_weighted_range_pair(
+            "sample=AsAhKdQd:1,2s2h3d4d:3=KsKhJcTc:2,AsAcJdTd:5"
+        )
+        self.assertIsInstance(pair, WeightedRangePair)
+        self.assertEqual(pair.pair_id, "sample")
+        self.assertEqual(pair.co_combos[1], ("2s2h3d4d", 3.0))
+        self.assertEqual(pair.btn_combos[1], ("AsAcJdTd", 5.0))
+        self.assertEqual(pair.co_solver_expression,
+                         "AsAhKdQd:1,2s2h3d4d:3")
+        self.assertEqual(pair.btn_solver_expression,
+                         "KsKhJcTc:2,AsAcJdTd:5")
+        for invalid in (
+            "bad=AsAhKdQd:0=KsKhJcTc:1",
+            "bad=AsAhKdQd:nan=KsKhJcTc:1",
+            "bad=AsAhKdQd:1,AsAhKdQd:2=KsKhJcTc:1",
+        ):
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                parse_weighted_range_pair(invalid)
+
+    def test_weighted_ranges_are_used_for_both_sides_of_each_pair(self):
+        pair = parse_weighted_range_pair(
+            "weighted=AsAhKdQd:1,2s2h3d4d:3=KsKhJcTc:2"
+        )
+        manifest = build_manifest(100, 8, 8, [pair])
+        self.assertEqual(len(manifest["paired_tree_controls"]), 9)
+        cases = {case["id"]: case for case in manifest["cases"]}
+        for control in manifest["paired_tree_controls"]:
+            baseline = cases[control["baseline_case"]]
+            intervention = cases[control["intervention_case"]]
+            self.assertEqual(
+                baseline["ranges"],
+                ["AsAhKdQd:1,2s2h3d4d:3", "KsKhJcTc:2"],
+            )
+            self.assertEqual(baseline["ranges"], intervention["ranges"])
+
+    def test_weighted_aggregate_conditions_on_blockers_and_path_reach(self):
+        def row(hand, node, action, probability):
+            return {
+                "hand": hand,
+                "node_index": node,
+                "action_probability": {action: probability},
+            }
+
+        rows = [
+            row("AsAhKdQd", 0, "call", 0.2),
+            row("AsAhKdQd", 3, "raise 4", 0.5),
+            row("AsAhKdQd", 5, "fold", 0.5),
+            row("2s2h3d4d", 0, "call", 0.6),
+            row("2s2h3d4d", 5, "fold", 0.25),
+            row("KsKhJcTc", 3, "raise 4", 0.5),
+            row("AsAcJdTd", 3, "raise 4", 0.4),
+        ]
+        result = weighted_range_frequencies(
+            rows,
+            (("AsAhKdQd", 1.0), ("2s2h3d4d", 3.0)),
+            (("KsKhJcTc", 2.0), ("AsAcJdTd", 5.0)),
+        )
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["compatible_combo_pair_count"], 3)
+        self.assertEqual(result["blocker_conditioned_root_weight_mass"], 23.0)
+        self.assertAlmostEqual(result["p_co_limp"], 13.0 / 23.0)
+        self.assertAlmostEqual(result["p_btn_iso_given_limp"], 5.6 / 13.0)
+        self.assertAlmostEqual(result["p_co_fold_given_limp_iso"], 1.45 / 5.6)
+        self.assertAlmostEqual(result["p_joint_limp_iso_fold_root"], 1.45 / 23.0)
+
+    def test_weighted_aggregate_marks_missing_reachable_decisions_unsupported(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 1.0}},
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 1.0}},
+        ]
+        result = weighted_range_frequencies(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),)
+        )
+        self.assertEqual(result["status"], "missing_positive_reach_decisions")
+        self.assertEqual(result["missing_positive_reach_decisions"], ["co_fold_given_limp_iso"])
+        self.assertIsNone(result["p_co_limp"])
+
+    def test_weighted_aggregate_ignores_missing_zero_reach_decisions(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 0.0, "fold": 1.0}},
+        ]
+        result = weighted_range_frequencies(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),)
+        )
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["p_co_limp"], 0.0)
+        self.assertIsNone(result["p_btn_iso_given_limp"])
+        self.assertIsNone(result["p_co_fold_given_limp_iso"])
+
+    def test_weighted_aggregate_rejects_overflowing_combo_weight_products(self):
+        with self.assertRaisesRegex(ValueError, "weight mass overflowed"):
+            weighted_range_frequencies(
+                [], (("AsAhKdQd", 1e308),), (("KsKhJcTc", 1e308),)
+            )
 
     def test_seed_summary_keeps_strata_separate_and_counts_undefined_paths(self):
         summary = summarize_fold_deltas([

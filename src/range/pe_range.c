@@ -11,6 +11,11 @@
 
 /* --- Internal Helpers --- */
 
+/* A range can enumerate every concrete PLO4 hand with per-hand weights. Keep
+ * the accepted textual form large enough for that payload while bounding all
+ * later parser operations on caller-provided C strings. */
+#define PE_RANGE_MAX_INPUT_BYTES (16u * 1024u * 1024u)
+
 static int char_to_rank(char c) {
     switch (toupper(c)) {
         case 'A': return 12;
@@ -493,11 +498,12 @@ static int plo_has_suit_suffix(const char *compact)
                             compact[length - 1u] == 'R');
 }
 
-/* ARP's Omaha grammar is intentionally four-card oriented.  PLO5/PLO6
- * still need a lossless path for concrete hands (the product-facing solver
- * uses these tokens for imported ranges and GUI presets), so keep the small
- * exact-hand tokenizer here rather than truncating a five/six-card hand to
- * four cards.  Pattern expansion remains delegated to ARP below. */
+/* ARP's Omaha grammar is intentionally four-card oriented.  The product
+ * parser also needs a lossless path for concrete PLO4/PLO5/PLO6 hands, so
+ * keep the small exact-hand tokenizer here rather than allowing a concrete
+ * card spelling to be expanded as a rank pattern.  Pattern expansion remains
+ * delegated to ARP for the historical PLO4 grammar and to the PLO5/PLO6 path
+ * below. */
 static int parse_fixed_omaha_token(pe_range_t *range, char *token,
                                    StdDeck_CardMask dead_cards,
                                    size_t expected_cards, double default_weight)
@@ -593,7 +599,8 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
 {
     char *copy;
     char *token;
-    size_t expected_cards = variant == game_omaha5 ? 5u : 6u;
+    size_t expected_cards = variant == game_omaha ? 4u :
+                            variant == game_omaha5 ? 5u : 6u;
     double default_weight = opts ? opts->default_weight : 1.0;
 
     if (!(default_weight >= 0.0) || default_weight > DBL_MAX)
@@ -615,6 +622,50 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
     }
     free(copy);
     return range->count > 0u ? PE_STATUS_OK : PE_STATUS_PARSE_ERROR;
+}
+
+/* Recognise only a comma-separated list of concrete PLO4 hands.  Keeping the
+ * dispatch narrow preserves ARP's existing PLO4 pattern and percentage
+ * vocabulary while giving concrete hands their literal card identity. */
+static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
+{
+    const char *token = range_str;
+    const char *range_end;
+    int found = 0;
+
+    if (!range_str || range_length == 0u)
+        return 0;
+    range_end = range_str + range_length;
+
+    while (token < range_end) {
+        const char *separator = (const char *)memchr(
+            token, ',', (size_t)(range_end - token));
+        const char *end = separator ? separator : range_end;
+        const char *p = token;
+        size_t cards_text_length = 0u;
+
+        while (p < end && isspace((unsigned char)*p))
+            ++p;
+        while (end > p && isspace((unsigned char)end[-1]))
+            --end;
+        if (p == end)
+            return 0;
+
+        for (; p < end && *p != ':'; ++p) {
+            if (!isspace((unsigned char)*p))
+                ++cards_text_length;
+        }
+        if (cards_text_length != 8u)
+            return 0;
+        found = 1;
+
+        if (!separator)
+            break;
+        token = separator + 1;
+        if (token == range_end)
+            return 0;
+    }
+    return found;
 }
 
 /* Comparator for pe_combo_t (sort by hand mask) */
@@ -956,6 +1007,9 @@ pe_status_t pe_range_parse(
     pe_range_t **out_range
 ) {
     if (!range_str || !out_range) return PE_STATUS_INVALID_ARG;
+    size_t range_length = strnlen(range_str, PE_RANGE_MAX_INPUT_BYTES + 1u);
+    if (range_length > PE_RANGE_MAX_INPUT_BYTES)
+        return PE_STATUS_PARSE_ERROR;
 
     pe_range_t *range;
     pe_status_t status = pe_range_create(variant, &range);
@@ -1040,6 +1094,22 @@ pe_status_t pe_range_parse(
      * the only path for 5- and 6-card Omaha, and anything it cannot honour
      * exactly is a parse error rather than a hand of the wrong width. */
     if (variant == game_omaha5 || variant == game_omaha6) {
+        pe_status_t fixed_status = parse_fixed_omaha_range(
+            variant, range_str, dead_cards, opts, range);
+        if (fixed_status != PE_STATUS_OK) {
+            pe_range_free(range);
+            *out_range = NULL;
+            return PE_STATUS_PARSE_ERROR;
+        }
+        *out_range = range;
+        return PE_STATUS_OK;
+    }
+
+    /* ARP treats a concrete PLO4 spelling as a rank/suit pattern and expands
+     * suit permutations.  Preserve exact card identity for comma-separated
+     * concrete ranges while leaving all historical pattern syntax on ARP. */
+    if (variant == game_omaha &&
+        is_concrete_omaha4_range(range_str, range_length)) {
         pe_status_t fixed_status = parse_fixed_omaha_range(
             variant, range_str, dead_cards, opts, range);
         if (fixed_status != PE_STATUS_OK) {
