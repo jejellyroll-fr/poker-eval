@@ -60,6 +60,7 @@ add_library(poker_solver
     solver/domain/omaha_turn.c
     solver/domain/plo4_certification.c
     solver/adapters/plo4_strategy_analysis.c
+    solver/adapters/plo4_strategy_rules_analysis.c
     solver/domain/hand_features.c
     solver/domain/strategy_analysis.c
     solver/domain/strategy_transferability.c

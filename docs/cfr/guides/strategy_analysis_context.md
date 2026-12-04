@@ -450,3 +450,44 @@ Single-observation contexts are omitted; missing EV rows are counted as
 unavailable, never as zero. This is descriptive for the current invocation,
 not an estimate of population behavior or a strategy certificate. Session
 schema v3 writes `null` for the mean when no repeated context has usable EV.
+## Streaming PLO4 heuristic evaluation (#458)
+
+The PLO4 profile callback can feed a distinct, complete rule set for each of
+its four frozen contexts into `pe_plo4_strategy_rules_analysis_on_batch_v1`:
+
+```c
+pe_plo4_strategy_rules_analysis_options_v1_t rule_options = {0};
+rule_options.version = PE_PLO4_STRATEGY_RULES_ANALYSIS_VERSION_1;
+for (size_t key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key) {
+    rule_options.rules[key] = &rules[key];
+    rule_options.rows_expected[key] = expected_rows[key];
+}
+pe_plo4_strategy_rules_analysis_init_v1(&rule_analysis, &rule_options);
+
+pe_plo4_strategy_analysis_options_v1_t profile_options = {0};
+profile_options.version = PE_PLO4_STRATEGY_ANALYSIS_VERSION_1;
+profile_options.contexts = contexts;
+profile_options.hand_mapping_hash = hand_mapping_hash;
+profile_options.weight_provenance_hash = reach_provenance_hash;
+profile_options.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+profile_options.ev_provenance_hash = ev_provenance_hash;
+profile_options.max_batch_rows = 256u;
+profile_options.consume = pe_plo4_strategy_rules_analysis_on_batch_v1;
+profile_options.user = &rule_analysis;
+```
+
+Initialize `rule_analysis` first with the four extracted rule results and the
+exact expected row count for each context. Keep the results and their candidate
+storage alive until the profile callback finishes. The adapter evaluates each
+borrowed batch with `pe_strategy_rules_evaluate_source_v1` and merges its
+reach-weighted coverage, action fidelity, local conditional-EV regret, and
+signed value difference into fixed-size per-context accumulators. It keeps no
+combo rows. `pe_plo4_strategy_rules_analysis_finish_v1` returns evaluations
+only after all four expected row streams are complete; an incomplete stream
+returns unresolved and cannot be reported as a complete profile evaluation.
+
+These metrics compare rules to the same frozen profile rows and are descriptive
+for the rows used to extract the rules unless the caller supplies a disjoint
+held-out profile. They do not measure original-game best response, NashConv, or
+exploitability. Abstentions remain uncovered; source-policy fallback and
+independent global certification remain separate steps.
