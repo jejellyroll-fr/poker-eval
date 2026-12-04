@@ -213,7 +213,8 @@ static int append_text(char *destination, size_t capacity, size_t *used,
     if (!destination || !used || !text || *used >= capacity ||
         length >= capacity - *used)
         return 0;
-    memcpy(destination + *used, text, length);
+    for (size_t i = 0u; i < length; ++i)
+        destination[*used + i] = text[i];
     *used += length;
     destination[*used] = '\0';
     return 1;
@@ -270,7 +271,8 @@ static int normalize_decimal(const char *number, size_t length, int percent,
         if (zeroes + digit_count >= sizeof(fraction))
             return 0;
         memset(fraction, '0', zeroes);
-        memcpy(fraction + zeroes, digits, digit_count);
+        for (size_t i = 0u; i < digit_count; ++i)
+            fraction[zeroes + i] = digits[i];
         fraction_length = zeroes + digit_count;
     }
     else if ((size_t)decimal_point >= digit_count)
@@ -279,7 +281,8 @@ static int normalize_decimal(const char *number, size_t length, int percent,
                          ((size_t)decimal_point - digit_count);
         if (integer_length >= sizeof(integer))
             return 0;
-        memcpy(integer, digits, digit_count);
+        for (size_t i = 0u; i < digit_count; ++i)
+            integer[i] = digits[i];
         memset(integer + digit_count, '0',
                integer_length - digit_count);
         fraction_length = 0u;
@@ -287,9 +290,11 @@ static int normalize_decimal(const char *number, size_t length, int percent,
     else
     {
         integer_length = (size_t)decimal_point;
-        memcpy(integer, digits, integer_length);
+        for (size_t i = 0u; i < integer_length; ++i)
+            integer[i] = digits[i];
         fraction_length = digit_count - integer_length;
-        memcpy(fraction, digits + integer_length, fraction_length);
+        for (size_t i = 0u; i < fraction_length; ++i)
+            fraction[i] = digits[integer_length + i];
     }
 
     while (first_nonzero + 1u < integer_length &&
@@ -351,7 +356,8 @@ static int canonicalize_action_descriptor(
     {
         if (length >= PE_STRATEGY_ACTION_DESCRIPTOR_BYTES)
             return 0;
-        memcpy(out, descriptor, length);
+        for (size_t i = 0u; i < length; ++i)
+            out[i] = descriptor[i];
         out[length] = '\0';
         return 1;
     }
@@ -417,7 +423,9 @@ static int canonicalize_action_descriptor(
     if (!normalize_decimal(number, number_length, percent, normalized,
                            sizeof(normalized)))
         return 0;
-    normalized_length = strlen(normalized);
+    normalized_length = strnlen(normalized, sizeof(normalized));
+    if (normalized_length >= sizeof(normalized))
+        return 0;
     out[0] = '\0';
     if (!append_text(out, PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, &used,
                      prefix, prefix_length) ||
@@ -477,7 +485,10 @@ pe_strategy_action_status_t pe_strategy_action_vocabulary_canonicalize(
     for (size_t canonical = 0u; canonical < count; ++canonical)
     {
         uint16_t source = order[canonical];
-        size_t length = strlen(normalized[source]);
+        size_t length = strnlen(normalized[source],
+                                sizeof(normalized[source]));
+        if (length >= sizeof(normalized[source]))
+            return PE_STRATEGY_ACTION_ERR_INVALID;
         for (size_t i = 0u; i <= length; ++i)
             out->descriptors[canonical][i] = normalized[source][i];
         out->source_to_canonical[source] = (uint16_t)canonical;
