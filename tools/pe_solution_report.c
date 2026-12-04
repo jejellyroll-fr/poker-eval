@@ -2175,7 +2175,18 @@ int main(int argc, char **argv)
     }
     if (trainer_labels_path)
     {
-        size_t path_length = strlen(trainer_labels_path);
+        size_t path_length = bounded_text_length(
+            trainer_labels_path, PE_REPORT_MAX_ARTIFACT_PATH_BYTES);
+        if (path_length == 0u ||
+            path_length >= PE_REPORT_MAX_ARTIFACT_PATH_BYTES)
+        {
+            fprintf(stderr, "Invalid trainer labels output path\n");
+            if (solution) pe_sol_close_mmap(view);
+            free(contexts);
+            free_metadata(metadata, metadata_count);
+            free(groups);
+            return 2;
+        }
         char *temporary_path = (char *)malloc(path_length + 5u);
         int labels_status = 0;
         if (!temporary_path)
