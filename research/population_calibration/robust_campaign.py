@@ -10,7 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
-import subprocess
+import subprocess  # nosec B404 -- invokes the validated local C adapter without a shell.
 import sys
 import tempfile
 from typing import Any
@@ -175,12 +175,12 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
         input_path.write_text(normalized_input(campaign), encoding="utf-8", newline="\n")
         try:
             if os.name == "nt":
-                completed = subprocess.run(
+                completed = subprocess.run(  # nosec B603, B607
                     ["pe-population-robust.exe", str(input_path)],
                     executable=str(evaluator), capture_output=True, text=True,
                     timeout=60, check=False)
             else:
-                completed = subprocess.run(
+                completed = subprocess.run(  # nosec B603, B607
                     ["pe-population-robust", str(input_path)],
                     executable=str(evaluator), capture_output=True, text=True,
                     timeout=60, check=False)
