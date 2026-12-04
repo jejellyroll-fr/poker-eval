@@ -248,6 +248,35 @@ def write_ev_evidence(
     )
 
 
+def write_monker_ev_evidence(
+    path: Path,
+    mkr: Path,
+    context_hash: str,
+    policy_hash: str,
+    legal_actions_hash: str,
+    ev_provenance_hash: str,
+    action_descriptors: str,
+    action_evs: str,
+    standard_errors: str = "-",
+) -> None:
+    source_hash = "sha256:" + hashlib.sha256(mkr.read_bytes()).hexdigest()
+    path.write_text(
+        "pe-strategy-ev-evidence/v2\n"
+        "source_kind\tmonker_mkr\n"
+        f"source_sha256\t{source_hash}\n"
+        "units\tbb\n"
+        f"ev_provenance_sha256\t{ev_provenance_hash}\n"
+        "ev_tolerance\t0.01\n"
+        "uncertainty_multiplier\t1.96\n"
+        "columns\trow\tinfoset_key\tdecision_context_hash\t"
+        "frozen_policy_hash\tlegal_actions_hash\taction_descriptors\t"
+        "conditional_action_ev\taction_ev_standard_error\n"
+        f"row\t0\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
+        f"{action_descriptors}\t{action_evs}\t{standard_errors}\n",
+        encoding="utf-8",
+    )
+
+
 def write_verified_contexts(
     root: Path, solution: Path, contexts_path: Path, artifacts_path: Path
 ) -> tuple[str, str, str]:
@@ -682,7 +711,7 @@ def main() -> int:
                 analysis_mkr.read_bytes()
             ).hexdigest()
             monker_contexts = root / "monker-contexts.csv"
-            monker_context_hash, _, _, _ = write_contexts(
+            monker_context_hash, _, _, monker_legal_actions_hash = write_contexts(
                 monker_contexts, analysis_mkr_hash, analysis_tree_hash
             )
             monker_metadata = root / "monker-metadata.csv"
@@ -699,6 +728,18 @@ def main() -> int:
             monker_metadata.write_text(
                 "\n".join(metadata_rows) + "\n", encoding="utf-8"
             )
+            monker_ev_source = root / "monker-ev-source.bin"
+            monker_ev_source.write_bytes(b"bounded Monker conditional EV fixture")
+            monker_ev_provenance_hash = "sha256:" + hashlib.sha256(
+                monker_ev_source.read_bytes()
+            ).hexdigest()
+            monker_ev_evidence = root / "monker-conditional-ev.tsv"
+            write_monker_ev_evidence(
+                monker_ev_evidence, analysis_mkr, monker_context_hash,
+                analysis_mkr_hash, monker_legal_actions_hash,
+                monker_ev_provenance_hash,
+                "fold|all_in_raise_to:100bb:reopens", "0|10", "0.1|0.2",
+            )
             monker_analysis_rows = root / "monker-analysis.jsonl"
             monker_analysis = subprocess.run(
                 [
@@ -708,6 +749,8 @@ def main() -> int:
                     "--contexts", str(monker_contexts),
                     "--analysis-context", monker_context_hash,
                     "--analysis-jsonl", str(monker_analysis_rows),
+                    "--ev-evidence", str(monker_ev_evidence),
+                    "--ev-source", str(monker_ev_source),
                 ],
                 check=False, capture_output=True, text=True,
             )
@@ -723,19 +766,56 @@ def main() -> int:
             assert monker_summary["coverage"]["rows_read"] == 16432
             assert monker_summary["coverage"]["conditional_ev"][
                 "rows_with_ev"
-            ] == 0
+            ] == 1
+            assert monker_summary["coverage"]["conditional_ev"][
+                "rows_with_uncertainty"
+            ] == 1
+            assert monker_summary["coverage"]["rows_without_ev"] == 16431
+            assert abs(monker_summary["coverage"]["conditional_ev_coverage_rate"] -
+                       (1 / 16432)) < 1e-12
             assert monker_summary["actions"][0]["action"].startswith(
                 "all_in_raise_to:"
             )
+            assert monker_summary["actions"][0]["conditional_ev_reach_weight"] == 1
+            assert monker_summary["actions"][0]["mean_conditional_ev"] == 10
             with monker_analysis_rows.open(encoding="utf-8") as analysis_file:
                 first_monker_row = json.loads(analysis_file.readline())
             assert first_monker_row["hand_mapping"] == "abstraction_key"
             assert first_monker_row["hand_id"] == "0x0000000000000000"
             assert first_monker_row["source_row_encoding"] == "byte_quantized"
-            assert first_monker_row["conditional_action_ev_available"] is False
+            assert first_monker_row["conditional_action_ev_available"] is True
+            assert first_monker_row["conditional_action_ev_status"] == (
+                "bound_to_source_context_and_actions"
+            )
+            assert first_monker_row["ev_source_digest_verified"] is True
+            assert [action["conditional_action_ev"] for action in
+                    first_monker_row["action_probabilities"]] == [10, 0]
             assert first_monker_row["decision_context"]["hashes"]["game_tree"] == (
                 analysis_tree_hash
             )
+
+            wrong_monker_evidence = root / "wrong-monker-actions.tsv"
+            write_monker_ev_evidence(
+                wrong_monker_evidence, analysis_mkr, monker_context_hash,
+                analysis_mkr_hash, monker_legal_actions_hash,
+                monker_ev_provenance_hash, "fold|call", "0|10",
+            )
+            preserved_monker_output = root / "preserved-monker-analysis.jsonl"
+            preserved_monker_output.write_text("keep existing output\n")
+            rejected_monker_evidence = subprocess.run(
+                [
+                    str(tool), "--monker-tree", str(analysis_tree),
+                    "--monker-mkr", str(analysis_mkr),
+                    "--metadata", str(monker_metadata),
+                    "--contexts", str(monker_contexts),
+                    "--analysis-context", monker_context_hash,
+                    "--analysis-jsonl", str(preserved_monker_output),
+                    "--ev-evidence", str(wrong_monker_evidence),
+                ],
+                check=False, capture_output=True, text=True,
+            )
+            assert rejected_monker_evidence.returncode != 0
+            assert preserved_monker_output.read_text() == "keep existing output\n"
 
             missing_tree = root / "missing-analysis.tree"
             missing_mkr = root / "missing-analysis.mkr"

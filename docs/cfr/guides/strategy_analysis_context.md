@@ -194,7 +194,7 @@ remain available only from a separately supplied, matching
 `--ev-evidence` artifact.
 
 When `--ev-evidence` is also supplied, action EV rows are joined only when
-their solution digest, frozen context, frozen policy, legal-action digest and
+their source digest, frozen context, frozen policy, legal-action digest and
 semantic action order match. Matching EV vectors and optional standard errors
 are included in the JSONL rows and reach-weighted summary. Missing EV rows
 remain absent and reduce the separately reported EV coverage; zero-weight rows
@@ -202,6 +202,28 @@ still count toward row coverage but contribute no EV mass. `--ev-source`
 additionally verifies the digest of the underlying EV source. The summary keeps
 the declared weight kind and provenance hash, and labels caller-computed
 weights unverified.
+
+The legacy `pe-trainer-ev-evidence/v1` format remains bound to a native solution
+through `solution_sha256`. Streamed analysis also accepts typed
+`pe-strategy-ev-evidence/v2` rows with an explicit source artifact:
+
+```text
+pe-strategy-ev-evidence/v2
+source_kind\tmonker_mkr
+source_sha256\tsha256:...
+units\tbb
+ev_provenance_sha256\tsha256:...
+ev_tolerance\t0.01
+uncertainty_multiplier\t1.96
+columns\trow\tinfoset_key\tdecision_context_hash\tfrozen_policy_hash\tlegal_actions_hash\taction_descriptors\tconditional_action_ev\taction_ev_standard_error
+```
+
+For `source_kind=monker_mkr`, the source digest must match the exact `.mkr`
+bytes, and rows are keyed by Monker class index. Context, frozen policy,
+legal-action hash, action count, and source-order descriptors must match the
+selected sidecar and node. `--ev-source` separately verifies the EV producer's
+source digest. This attaches caller-supplied conditional EV; the Monker adapter
+does not calculate EV from the archive or infer unsupported action sizing.
 
 ## Complete context sidecar
 
@@ -306,9 +328,9 @@ reports retain their existing v5/v6 schemas.
 
 Each specified class currently carries unit weight. The JSON labels this as
 `monker_hand_class_unit_weight_unverified`; it is not a combo count, range
-reach, or observed population weight. The `.mkr` source still does not expose
-per-action EV or a verified reach for this report, and representative hands do
-not establish concrete-combo coverage.
+reach, or observed population weight. The `.mkr` source does not expose a
+verified reach, and representative hands do not establish concrete-combo
+coverage.
 
 A single Monker decision node can also be streamed through the analysis-row
 contract when a complete metadata/context sidecar binds the exact tree and
@@ -327,9 +349,11 @@ canonical context descriptors. Ordinary Monker bet sizes remain unsupported
 because the source does not establish raise-to versus raise-by semantics. Any
 unspecified class row rejects the entire export before output is written. Each
 successful row uses the class index as an `abstraction_key`, records
-`source_row_encoding: byte_quantized`, carries an explicit unverified unit
-fallback weight, and leaves conditional EV unavailable. This lane does not
-infer concrete combos, range reach, or EVs.
+`source_row_encoding: byte_quantized` and carries an explicit unverified unit
+fallback weight. Conditional EV can be attached only through a matching typed
+v2 evidence sidecar; missing rows remain unavailable and are reflected in
+coverage. This lane does not infer concrete combos, range reach, or EVs from
+the archive.
 
 ## Remaining work for #455
 
@@ -345,10 +369,11 @@ do not establish that the producer's game semantics are correct. Native
 reach to those rows when each native key maps to one mask; conflicting masks
 fail closed. The `.pe_sol` file alone does not carry those identities.
 Conditional action EV still comes from a separate matching evidence sidecar.
-Monker reports remain representative class rows with unverified unit weights
-and no conditional action EV. A bounded analysis-row stream now supports one
-uniquely mapped node when every class row is present; concrete identity,
-verified reach, ordinary raise sizing, and conditional EV remain unsupported.
+Monker reports remain representative class rows with unverified unit weights.
+A bounded analysis-row stream supports one uniquely mapped node when every
+class row is present; a typed v2 evidence sidecar can attach matching
+conditional EV. Concrete identity, verified reach, and ordinary raise sizing
+remain unsupported.
 
 The optional `--ev-evidence` input adds context-matched per-infoset
 conditional EVs to native reports when a producer has already created the
