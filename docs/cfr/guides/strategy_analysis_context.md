@@ -300,6 +300,14 @@ trainer sidecar. The export marks both facts directly and does not invent the
 missing hashes. A native `.pe_sol` or Monker source adapter that can bind
 conditional EV to those identities remains outstanding.
 
+For native `.pe_sol` files, `pe-solution-report --trainer-labels FILE` exports
+the indexed action map needed by the trainer. It requires `--metadata`,
+`--contexts`, and `--context-artifacts`; all 13 artifact roles are verified
+before it writes one row per legal action in the original solution action
+order. Each row carries the context hash. The `next_key` value is `-` because
+the export does not assert a state transition. This supplies action semantics
+and context mapping only; it does not supply reaches or conditional EVs.
+
 ## Trainer EV evidence sidecar (#456)
 
 Pass the sidecar only in economic mode:
@@ -338,12 +346,16 @@ the context and legal-action hashes in each session event. Missing evidence
 continues to produce `EV_UNAVAILABLE`; a row with point estimates but no
 standard errors is explicitly `UNCERTAIN`.
 
-`--labels` is required whenever `--ev-evidence` is supplied. For each infoset,
-the trainer checks that every evidence descriptor maps to the same action
-index before it presents the decision or scores an answer. A reordered or
-different action vocabulary is rejected even when its action count matches.
-The compact `.pe_sol` format does not contain action labels, so this explicit
-mapping is necessary to validate the evidence's indexed action values.
+`--labels` is required whenever `--ev-evidence` is supplied. Include a
+`decision_context_hash` column after `next_key` in the labels CSV. For each
+scored infoset, the trainer checks that every evidence descriptor maps to the
+same action index and that the context hash matches before it presents the
+decision or scores an answer. A reordered action vocabulary or a sidecar from
+a different context is rejected even when its action count matches. The
+compact `.pe_sol` format does not contain action labels or context metadata,
+so accepting an EV vector without these independent mappings could assign an
+EV to the wrong legal action or decision. Labels remain optional for
+frequency-only and mix-practice sessions that do not load EV evidence.
 
 The sidecar is a provenance-bearing adapter input, not a way to reconstruct
 context or EV from a bare `.pe_sol`. Its producer is responsible for deriving

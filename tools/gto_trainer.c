@@ -22,6 +22,8 @@ typedef struct trainer_label_t
     char board[64];
     char runout[64];
     char position[32];
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    int source_column_count;
     double pot;
     int has_pot;
     uint64_t next_key;
@@ -80,10 +82,10 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
-                    " [--ev-evidence FILE [--ev-source FILE]]"
+                    " [--ev-evidence FILE --labels CSV [--ev-source FILE]]"
                     " [--resume-session FILE] [--export-html FILE]\n"
-                    "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
-                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
+                    "       labels CSV: key,action,label or key,street,board,action,label,next_key[,decision_context_hash]\n"
+                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key[,decision_context_hash]\n",
             program);
 }
 
@@ -169,6 +171,21 @@ static void json_string(FILE *file, const char *value)
     fputc('"', file);
 }
 
+static int parse_action_index(const char *text, int *out_action)
+{
+    char *end = NULL;
+    long value;
+    if (!text || !text[0] || !out_action)
+        return -1;
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value < 0 ||
+        value >= PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return -1;
+    *out_action = (int)value;
+    return 0;
+}
+
 static int load_labels(const char *path, trainer_label_t **out, size_t *count)
 {
     FILE *file;
@@ -189,6 +206,12 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
             fields[field_count++] = field;
             field = strtok(NULL, ",\r\n");
         }
+        if (field)
+        {
+            free(labels);
+            fclose(file);
+            return -1;
+        }
         if (field_count < 3 || strcmp(fields[0], "key") == 0) continue;
         if (used == capacity)
         {
@@ -198,6 +221,7 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
             labels = grown; capacity = next;
         }
         memset(&labels[used], 0, sizeof(labels[used]));
+        labels[used].source_column_count = field_count;
         labels[used].key = strtoull(fields[0], NULL, 0);
         if (field_count >= 5)
         {
@@ -209,30 +233,54 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                 snprintf(labels[used].position, sizeof(labels[used].position), "%s", fields[4]);
                 labels[used].pot = strtod(fields[5], NULL);
                 labels[used].has_pot = 1;
-                labels[used].action = atoi(fields[6]);
+                if (parse_action_index(fields[6], &labels[used].action) != 0)
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[7]);
-                if (fields[8][0])
+                if (fields[8][0] && strcmp(fields[8], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[8], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 10)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[9]);
             }
             else
             {
                 snprintf(labels[used].street, sizeof(labels[used].street), "%s", fields[1]);
                 snprintf(labels[used].board, sizeof(labels[used].board), "%s", fields[2]);
-                labels[used].action = atoi(fields[3]);
+                if (parse_action_index(fields[3], &labels[used].action) != 0)
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[4]);
-                if (field_count >= 6 && fields[5][0])
+                if (field_count >= 6 && fields[5][0] &&
+                    strcmp(fields[5], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[5], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 7)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[6]);
             }
         }
         else
         {
-            labels[used].action = atoi(fields[1]);
+            if (parse_action_index(fields[1], &labels[used].action) != 0)
+            {
+                free(labels);
+                fclose(file);
+                return -1;
+            }
             snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[2]);
         }
         ++used;
@@ -251,6 +299,23 @@ static const char *label_for(const trainer_label_t *labels, size_t count,
     return NULL;
 }
 
+static int hash_reference_equal(const char *left, const char *right)
+{
+    if (!left || !right ||
+        strnlen(left, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u ||
+        strnlen(right, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u)
+        return 0;
+    for (size_t i = 0u; i < 71u; ++i)
+    {
+        char a = left[i];
+        char b = right[i];
+        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
+        if (a != b) return 0;
+    }
+    return 1;
+}
+
 static int evidence_actions_match_labels(
     const pe_trainer_ev_evidence_row_t *evidence,
     const trainer_label_t *labels, size_t label_count)
@@ -259,17 +324,42 @@ static int evidence_actions_match_labels(
     const char *label_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
     pe_strategy_action_vocabulary_t evidence_vocabulary;
     pe_strategy_action_vocabulary_t label_vocabulary;
+    unsigned char seen[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0u};
+    size_t mapping_count = 0u;
     if (!evidence || evidence->action_count == 0u ||
         evidence->action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
         return 0;
+    for (size_t row = 0u; row < label_count; ++row)
+    {
+        if (labels[row].key != evidence->infoset_key)
+            continue;
+        if ((labels[row].source_column_count != 7 &&
+             labels[row].source_column_count != 10) ||
+            labels[row].action < 0 ||
+            (uint32_t)labels[row].action >= evidence->action_count ||
+            seen[labels[row].action] || !labels[row].label[0] ||
+            !hash_reference_equal(evidence->decision_context_hash,
+                                  labels[row].decision_context_hash))
+            return 0;
+        seen[labels[row].action] = 1u;
+        ++mapping_count;
+    }
+    if (mapping_count != evidence->action_count)
+        return 0;
     for (uint32_t action = 0u; action < evidence->action_count; ++action)
     {
-        const char *label = label_for(labels, label_count,
-                                      evidence->infoset_key, (int)action);
-        if (!label || !label[0])
+        const trainer_label_t *mapping = NULL;
+        for (size_t row = 0u; row < label_count; ++row)
+            if (labels[row].key == evidence->infoset_key &&
+                labels[row].action == (int)action)
+            {
+                mapping = &labels[row];
+                break;
+            }
+        if (!mapping || !mapping->label[0])
             return 0;
         evidence_descriptors[action] = evidence->action_descriptors[action];
-        label_descriptors[action] = label;
+        label_descriptors[action] = mapping->label;
     }
     if (pe_strategy_action_vocabulary_canonicalize(
             evidence_descriptors, evidence->action_count,
@@ -805,6 +895,12 @@ int main(int argc, char **argv)
         usage(argv[0]);
         return 2;
     }
+    if (ev_evidence_path && !labels_path)
+    {
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action order for each infoset\n");
+        return 2;
+    }
     if ((ev_source_path && !ev_evidence_path) ||
         (ev_evidence_path && scoring_mode != SCORE_ECONOMIC))
     {
@@ -978,7 +1074,7 @@ int main(int argc, char **argv)
             !evidence_actions_match_labels(evidence_row, labels, label_count))
         {
             fprintf(stderr,
-                    "EV evidence actions do not match canonical labels for infoset 0x%016llx\n",
+                    "EV evidence action/context mapping does not match labels for infoset 0x%016llx\n",
                     (unsigned long long)key);
             pe_sol_close_mmap(view);
             pe_trainer_ev_evidence_destroy(&ev_evidence);
