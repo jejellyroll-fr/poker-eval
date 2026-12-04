@@ -16,6 +16,16 @@
 #define PE_EXTERNAL_MANIFEST_ID_BYTES 128u
 #define PE_EXTERNAL_MANIFEST_HASH_BYTES 72u
 
+static size_t bounded_string_length(const char *text, size_t capacity)
+{
+    size_t length = 0u;
+    if (!text)
+        return capacity;
+    while (length < capacity && text[length] != '\0')
+        ++length;
+    return length;
+}
+
 typedef enum
 {
     MANIFEST_NODE_TERMINAL = 1,
@@ -37,19 +47,30 @@ struct pe_external_game_manifest_node_t
     char **actions;
 };
 
-static int split_tabs(char *line, char **fields, size_t capacity,
-                      size_t *out_count)
+static int split_tabs(char *line, char **fields, size_t *field_lengths,
+                      size_t capacity, size_t *out_count)
 {
     size_t count = 0u;
+    size_t line_length;
     char *cursor = line;
-    if (!line || !fields || !out_count)
+    if (!line || !fields || !field_lengths || !out_count)
+        return -1;
+    line_length = bounded_string_length(line, PE_EXTERNAL_MANIFEST_LINE_BYTES);
+    if (line_length == PE_EXTERNAL_MANIFEST_LINE_BYTES)
         return -1;
     while (count < capacity)
     {
+        char *separator;
         fields[count++] = cursor;
-        cursor = strchr(cursor, '\t');
-        if (!cursor)
+        separator = strchr(cursor, '\t');
+        if (!separator)
+        {
+            field_lengths[count - 1u] = line_length -
+                (size_t)(cursor - line);
             break;
+        }
+        field_lengths[count - 1u] = (size_t)(separator - cursor);
+        cursor = separator;
         *cursor++ = '\0';
     }
     if (cursor && strchr(cursor, '\t'))
@@ -86,10 +107,11 @@ static int parse_double(const char *text, double *out)
     return 0;
 }
 
-static int valid_hash(const char *text)
+static int valid_hash(const char *text, size_t text_length)
 {
     size_t i;
-    if (!text || strlen(text) != 71u || memcmp(text, "sha256:", 7u) != 0)
+    if (!text || text_length != 71u ||
+        memcmp(text, "sha256:", 7u) != 0)
         return 0;
     for (i = 7u; i < 71u; ++i)
         if (!((text[i] >= '0' && text[i] <= '9') ||
@@ -99,46 +121,51 @@ static int valid_hash(const char *text)
     return 1;
 }
 
-static int copy_hash(char *out, const char *text)
+static int copy_hash(char *out, size_t out_capacity, const char *text,
+                     size_t text_length)
 {
-    if (!out || !valid_hash(text))
+    if (!out || out_capacity < PE_EXTERNAL_MANIFEST_HASH_BYTES ||
+        !valid_hash(text, text_length))
         return -1;
-    memcpy(out, text, PE_EXTERNAL_MANIFEST_HASH_BYTES);
+    (void)snprintf(out, out_capacity, "%s", text);
     return 0;
 }
 
-static int parse_list_count(const char *text, char delimiter,
+static int parse_list_count(const char *text, size_t text_length,
+                            char delimiter,
                             size_t maximum, size_t *out_count)
 {
     size_t count = 1u;
-    if (!text || !*text || !out_count)
+    if (!text || text_length == 0u || !out_count)
         return -1;
-    for (const char *p = text; *p; ++p)
+    for (size_t i = 0u; i < text_length; ++i)
     {
-        if (*p == delimiter)
+        if (text[i] == delimiter)
         {
-            if (p == text || p[-1] == delimiter)
+            if (i == 0u || text[i - 1u] == delimiter)
                 return -1;
             ++count;
         }
     }
-    if (text[strlen(text) - 1u] == delimiter || count > maximum)
+    if (text[text_length - 1u] == delimiter || count > maximum)
         return -1;
     *out_count = count;
     return 0;
 }
 
-static int parse_children(const char *text, size_t count, uint32_t *children,
+static int parse_children(const char *text, size_t text_length, size_t count,
+                          uint32_t *children,
                           uint32_t node_id, size_t node_count)
 {
     char *copy, *save = NULL, *token;
     size_t index = 0u;
-    if (!text || !children || count == 0u)
+    if (!text || !children || count == 0u || text_length == 0u ||
+        text_length >= PE_EXTERNAL_MANIFEST_LINE_BYTES)
         return -1;
-    copy = (char *)malloc(strlen(text) + 1u);
+    copy = (char *)malloc(text_length + 1u);
     if (!copy)
         return -1;
-    strcpy(copy, text);
+    (void)snprintf(copy, text_length + 1u, "%s", text);
     token = strtok_r(copy, ",", &save);
     while (token)
     {
@@ -156,7 +183,8 @@ static int parse_children(const char *text, size_t count, uint32_t *children,
     return index == count ? 0 : -1;
 }
 
-static int parse_actions(const char *text, size_t count, char ***out_actions)
+static int parse_actions(const char *text, size_t text_length, size_t count,
+                         char ***out_actions)
 {
     char *copy, *save = NULL, *token;
     char **actions;
@@ -165,35 +193,36 @@ static int parse_actions(const char *text, size_t count, char ***out_actions)
         count > PE_EXTERNAL_MANIFEST_MAX_ACTIONS)
         return -1;
     actions = (char **)calloc(count, sizeof(*actions));
-    copy = (char *)malloc(strlen(text) + 1u);
+    if (text_length == 0u || text_length >= PE_EXTERNAL_MANIFEST_LINE_BYTES)
+    {
+        free(actions);
+        return -1;
+    }
+    copy = (char *)malloc(text_length + 1u);
     if (!actions || !copy)
     {
         free(actions);
         free(copy);
         return -1;
     }
-    strcpy(copy, text);
+    (void)snprintf(copy, text_length + 1u, "%s", text);
     token = strtok_r(copy, "|", &save);
     while (token)
     {
-        size_t length = strlen(token);
+        size_t length = bounded_string_length(token, 64u);
         if (index >= count || length == 0u || length >= 64u ||
             strpbrk(token, "\r\n\t,"))
             goto fail;
         actions[index] = (char *)malloc(length + 1u);
         if (!actions[index])
             goto fail;
-        memcpy(actions[index], token, length + 1u);
+        (void)snprintf(actions[index], length + 1u, "%s", token);
         ++index;
         token = strtok_r(NULL, "|", &save);
     }
-    free(copy);
     if (index != count)
-    {
-        for (size_t i = 0u; i < count; ++i) free(actions[i]);
-        free(actions);
-        return -1;
-    }
+        goto fail;
+    free(copy);
     *out_actions = actions;
     return 0;
 fail:
@@ -203,7 +232,8 @@ fail:
     return -1;
 }
 
-static int parse_chance_probabilities(const char *text, size_t count,
+static int parse_chance_probabilities(const char *text, size_t text_length,
+                                      size_t count,
                                       double *probabilities)
 {
     char *copy, *save = NULL, *token;
@@ -211,10 +241,12 @@ static int parse_chance_probabilities(const char *text, size_t count,
     double total = 0.0;
     if (!text || !probabilities || count == 0u)
         return -1;
-    copy = (char *)malloc(strlen(text) + 1u);
+    if (text_length == 0u || text_length >= PE_EXTERNAL_MANIFEST_LINE_BYTES)
+        return -1;
+    copy = (char *)malloc(text_length + 1u);
     if (!copy)
         return -1;
-    strcpy(copy, text);
+    (void)snprintf(copy, text_length + 1u, "%s", text);
     token = strtok_r(copy, "|", &save);
     while (token)
     {
@@ -234,7 +266,9 @@ static int parse_chance_probabilities(const char *text, size_t count,
 
 static int parse_header(char *line, const char *name, char **out_value)
 {
-    size_t name_length = strlen(name);
+    size_t name_length = bounded_string_length(name, 64u);
+    if (!line || name_length == 64u || !out_value)
+        return -1;
     if (strncmp(line, name, name_length) != 0 || line[name_length] != '=')
         return -1;
     *out_value = line + name_length + 1u;
@@ -245,9 +279,10 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
                       size_t expected_id, size_t node_count)
 {
     char *fields[10] = {0};
+    size_t field_lengths[10] = {0u};
     size_t field_count = 0u;
     uint64_t id;
-    if (split_tabs(line, fields, 10u, &field_count) != 0 || field_count < 3u ||
+    if (split_tabs(line, fields, field_lengths, 10u, &field_count) != 0 || field_count < 3u ||
         strcmp(fields[0], "node") != 0 || parse_u64(fields[1], &id) != 0 ||
         id != expected_id || id >= node_count)
         return -1;
@@ -264,9 +299,9 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
     {
         size_t children = 0u, probabilities = 0u;
         if (field_count != 5u ||
-            parse_list_count(fields[3], '|', node_count,
+            parse_list_count(fields[3], field_lengths[3], '|', node_count,
                              &probabilities) != 0 ||
-            parse_list_count(fields[4], ',', node_count,
+            parse_list_count(fields[4], field_lengths[4], ',', node_count,
                              &children) != 0 || children != probabilities)
             return -1;
         node->kind = MANIFEST_NODE_CHANCE;
@@ -275,9 +310,9 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
         node->chance_probabilities = (double *)calloc(
             children, sizeof(*node->chance_probabilities));
         if (!node->children || !node->chance_probabilities ||
-            parse_children(fields[4], children, node->children,
+            parse_children(fields[4], field_lengths[4], children, node->children,
                            node->id, node_count) != 0 ||
-            parse_chance_probabilities(fields[3], children,
+            parse_chance_probabilities(fields[3], field_lengths[3], children,
                                        node->chance_probabilities) != 0)
             return -1;
         return 0;
@@ -288,24 +323,26 @@ static int parse_node(char *line, pe_external_game_manifest_node_t *nodes,
         size_t actions = 0u, children = 0u;
         if (field_count != 9u || parse_u64(fields[3], &key) != 0 ||
             parse_u64(fields[4], &actor) != 0 || actor > UINT8_MAX ||
-            !fields[5][0] || strlen(fields[5]) >= sizeof(node->context_id) ||
-            !valid_hash(fields[6]) ||
-            parse_list_count(fields[7], '|', PE_EXTERNAL_MANIFEST_MAX_ACTIONS,
+            !fields[5][0] || field_lengths[5] >= sizeof(node->context_id) ||
+            !valid_hash(fields[6], field_lengths[6]) ||
+            parse_list_count(fields[7], field_lengths[7], '|', PE_EXTERNAL_MANIFEST_MAX_ACTIONS,
                              &actions) != 0 ||
-            parse_list_count(fields[8], ',', PE_EXTERNAL_MANIFEST_MAX_ACTIONS,
+            parse_list_count(fields[8], field_lengths[8], ',', PE_EXTERNAL_MANIFEST_MAX_ACTIONS,
                              &children) != 0 || children != actions)
             return -1;
         node->kind = MANIFEST_NODE_DECISION;
         node->key = key;
         node->actor = (uint8_t)actor;
         node->child_count = (uint32_t)children;
-        memcpy(node->context_id, fields[5], strlen(fields[5]) + 1u);
-        memcpy(node->context_hash, fields[6], PE_EXTERNAL_MANIFEST_HASH_BYTES);
+        (void)snprintf(node->context_id, sizeof(node->context_id), "%s", fields[5]);
+        (void)snprintf(node->context_hash, sizeof(node->context_hash), "%s",
+                       fields[6]);
         node->children = (uint32_t *)calloc(children, sizeof(*node->children));
         if (!node->children ||
-            parse_children(fields[8], children, node->children,
+            parse_children(fields[8], field_lengths[8], children, node->children,
                            node->id, node_count) != 0 ||
-            parse_actions(fields[7], actions, &node->actions) != 0)
+            parse_actions(fields[7], field_lengths[7], actions,
+                          &node->actions) != 0)
             return -1;
         return 0;
     }
@@ -415,12 +452,17 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
     if (!fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file) ||
         strcmp(line, "pe-external-game/v1\n") != 0)
         goto fail;
-    bytes = strlen(line);
+    bytes = bounded_string_length(line, PE_EXTERNAL_MANIFEST_LINE_BYTES);
+    if (bytes == PE_EXTERNAL_MANIFEST_LINE_BYTES)
+        goto fail;
     if (bytes > max_bytes)
         goto fail;
     while (fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file))
     {
-        size_t length = strlen(line);
+        size_t length = bounded_string_length(line,
+                                              PE_EXTERNAL_MANIFEST_LINE_BYTES);
+        if (length == PE_EXTERNAL_MANIFEST_LINE_BYTES)
+            goto fail;
         bytes += length;
         if (bytes > max_bytes || (!strchr(line, '\n') && !feof(file)))
             goto fail;
@@ -469,24 +511,34 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
         }
         else if (parse_header(line, "source_sha256", &value) == 0)
         {
-            if (manifest.source_sha256[0] || copy_hash(manifest.source_sha256, value) != 0)
+            if (manifest.source_sha256[0] ||
+                copy_hash(manifest.source_sha256,
+                          sizeof(manifest.source_sha256), value,
+                          length - (size_t)(value - line)) != 0)
                 goto fail;
         }
         else if (parse_header(line, "tree_sha256", &value) == 0)
         {
-            if (manifest.tree_sha256[0] || copy_hash(manifest.tree_sha256, value) != 0)
+            if (manifest.tree_sha256[0] ||
+                copy_hash(manifest.tree_sha256,
+                          sizeof(manifest.tree_sha256), value,
+                          length - (size_t)(value - line)) != 0)
                 goto fail;
         }
         else if (parse_header(line, "range_provenance_sha256", &value) == 0)
         {
             if (manifest.range_provenance_sha256[0] ||
-                copy_hash(manifest.range_provenance_sha256, value) != 0)
+                copy_hash(manifest.range_provenance_sha256,
+                          sizeof(manifest.range_provenance_sha256), value,
+                          length - (size_t)(value - line)) != 0)
                 goto fail;
         }
         else if (parse_header(line, "chance_provenance_sha256", &value) == 0)
         {
             if (manifest.chance_provenance_sha256[0] ||
-                copy_hash(manifest.chance_provenance_sha256, value) != 0)
+                copy_hash(manifest.chance_provenance_sha256,
+                          sizeof(manifest.chance_provenance_sha256), value,
+                          length - (size_t)(value - line)) != 0)
                 goto fail;
         }
         else
