@@ -185,7 +185,8 @@ static int token_int16(const json_doc_t *doc, int index, int16_t *out)
         if (doc->text[doc->tokens[index].start + (int)i] < '0' ||
             doc->text[doc->tokens[index].start + (int)i] > '9')
             return 0;
-    memcpy(buffer, doc->text + doc->tokens[index].start, length);
+    for (size_t i = 0u; i < length; ++i)
+        buffer[i] = doc->text[doc->tokens[index].start + (int)i];
     buffer[length] = '\0';
     errno = 0;
     value = strtol(buffer, &end, 10);
