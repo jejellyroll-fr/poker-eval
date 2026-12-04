@@ -72,8 +72,14 @@ Integrations that already own a fixed per-combo strategy can call
 while the independent best-response measurement runs. The API snapshots all
 four information sets first and evaluates that same immutable snapshot, so a
 stateful source callback cannot make the exported policy differ from the
-certified policy. `max_policy_bytes` bounds this snapshot and
-`max_batch_combos` bounds each synchronous callback batch.
+certified policy. The caller supplies four complete
+`pe_strategy_context_v1_t` identities, indexed by information set. The API
+checks their board, acting seat, legal action count, distinct decision hashes,
+and shared game, tree, policy, rules, payoff, range and chance provenance.
+Canonical hashes remain caller-produced references; this API checks their
+format and consistency, not the source artifacts behind them.
+`max_policy_bytes` bounds the policy snapshot and `max_batch_combos` bounds
+each synchronous callback batch.
 
 Every row contains the acting player's concrete four-card combo, the exact
 root-to-node reach probability under both declared ranges and prior action

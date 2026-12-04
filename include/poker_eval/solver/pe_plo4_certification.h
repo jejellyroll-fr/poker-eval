@@ -67,6 +67,7 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_showdown.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_vector.h>
 
@@ -146,6 +147,7 @@ typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
 typedef struct
 {
     uint64_t infoset_key;
+    pe_strategy_context_v1_t context;
     uint8_t acting_player;
     uint8_t first_to_act;
     uint16_t action_count;
@@ -172,6 +174,10 @@ typedef struct
     size_t max_batch_combos;
     /* Required cap for the immutable 8 * combo_count policy snapshot. */
     size_t max_policy_bytes;
+    /* Four complete source identities indexed by infoset key 0..3. The
+       caller supplies canonical hashes; the evaluator checks compatibility
+       with the declared PLO4 board, actors, actions and shared game fields. */
+    const pe_strategy_context_v1_t *contexts;
     pe_plo4_cert_strategy_rows_fn on_rows;
     void *user;
 } pe_plo4_cert_strategy_rows_options_v1_t;

@@ -961,6 +961,70 @@ static pe_solver_status_t cert_freeze_strategy(
     return PE_SOLVER_OK;
 }
 
+static int cert_hash_equal(const char left[PE_STRATEGY_CONTEXT_HASH_BYTES],
+                           const char right[PE_STRATEGY_CONTEXT_HASH_BYTES])
+{
+    return strcmp(left, right) == 0;
+}
+
+static pe_solver_status_t cert_validate_row_contexts(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_plo4_cert_strategy_rows_options_v1_t *options)
+{
+    const pe_strategy_context_v1_t *contexts;
+    const pe_strategy_context_v1_t *base;
+    size_t board_cards;
+    size_t key;
+
+    if (!spec || !options || !options->contexts)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    contexts = options->contexts;
+    board_cards = (size_t)mask_popcount(spec->board);
+    base = &contexts[0];
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        const pe_strategy_context_v1_t *context = &contexts[key];
+        if (!pe_strategy_context_v1_is_complete(context) ||
+            context->version != PE_STRATEGY_CONTEXT_VERSION_1 ||
+            context->acting_seat != (uint32_t)(key >> 1) ||
+            context->legal_action_count != PE_PLO4_CERT_ACTION_COUNT ||
+            context->seat_count != PE_PLO4_CERT_PLAYERS ||
+            context->board_card_count != board_cards ||
+            context->board_mask != (uint64_t)spec->board ||
+            context->game_id != base->game_id ||
+            context->variant_id != base->variant_id ||
+            context->deck_card_count != base->deck_card_count ||
+            context->street_id != base->street_id ||
+            context->seat_count != base->seat_count ||
+            context->board_card_count != base->board_card_count ||
+            context->board_mask != base->board_mask ||
+            !cert_hash_equal(context->canonical_game_hash,
+                             base->canonical_game_hash) ||
+            !cert_hash_equal(context->game_tree_hash, base->game_tree_hash) ||
+            !cert_hash_equal(context->frozen_policy_hash,
+                             base->frozen_policy_hash) ||
+            !cert_hash_equal(context->rules_hash, base->rules_hash) ||
+            !cert_hash_equal(context->payoff_hash, base->payoff_hash) ||
+            !cert_hash_equal(context->rake_hash, base->rake_hash) ||
+            !cert_hash_equal(context->antes_hash, base->antes_hash) ||
+            !cert_hash_equal(context->range_provenance_hash,
+                             base->range_provenance_hash) ||
+            !cert_hash_equal(context->chance_provenance_hash,
+                             base->chance_provenance_hash))
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        for (size_t earlier = 0u; earlier < key; ++earlier)
+            if (cert_hash_equal(context->decision_context_hash,
+                                contexts[earlier].decision_context_hash))
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    if (!cert_hash_equal(contexts[0].legal_actions_hash,
+                         contexts[2].legal_actions_hash) ||
+        !cert_hash_equal(contexts[1].legal_actions_hash,
+                         contexts[3].legal_actions_hash))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    return PE_SOLVER_OK;
+}
+
 static pe_solver_status_t cert_emit_strategy_context(
     plo4_cert_ctx_t *ctx,
     const pe_plo4_cert_strategy_rows_options_v1_t *options,
@@ -994,6 +1058,7 @@ static pe_solver_status_t cert_emit_strategy_context(
 
     memset(&rows, 0, sizeof(rows));
     rows.infoset_key = infoset_key;
+    rows.context = options->contexts[infoset_key];
     rows.acting_player = player;
     rows.first_to_act = ctx->spec->first_to_act;
     rows.action_count = PE_PLO4_CERT_ACTION_COUNT;
@@ -1206,7 +1271,9 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
             status = PE_SOLVER_ERR_INVALID_CONFIG;
         else
         {
-            status = cert_freeze_strategy(
+            status = cert_validate_row_contexts(spec, rows_options);
+            if (status == PE_SOLVER_OK)
+                status = cert_freeze_strategy(
                 spec, ctx.combo_count, rows_options->max_policy_bytes,
                 &frozen_spec, &snapshot_context, &policy_snapshot);
             if (status == PE_SOLVER_OK)
