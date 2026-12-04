@@ -161,8 +161,10 @@ static int rule_vector_strategy(const void *state, uint64_t infoset_key,
                                  source_probabilities, a->user_data) != 0 ||
                 !rule_vector_valid_policy(source_probabilities, action_count))
                 return 1;
-            memcpy(resolved_probabilities, source_probabilities,
-                   (size_t)action_count * sizeof(source_probabilities[0]));
+            for (uint16_t fallback_action = 0u;
+                 fallback_action < action_count; ++fallback_action)
+                resolved_probabilities[fallback_action] =
+                    source_probabilities[fallback_action];
         }
         out->v[combo] = resolved_probabilities[action];
     }
