@@ -5,7 +5,9 @@ from issue447_campaign import (
     build_manifest,
     parse_combo_pair,
     parse_weighted_range_pair,
+    decision_ev_diagnostics,
     summarize_fold_deltas,
+    weighted_range_decision_economics,
     weighted_range_frequencies,
 )
 
@@ -181,6 +183,113 @@ class ComboPairTests(unittest.TestCase):
         self.assertEqual(result["unsupported_action_semantics"],
                          ["co_flop_action_semantics"])
         self.assertIsNone(result["p_co_flop_lead_given_limp_iso_call"])
+
+    def test_decision_ev_separates_mix_difference_from_economic_loss(self):
+        def action_ev(mean, stderr=0.1):
+            return {"mean_bb": mean, "standard_error_bb": stderr, "samples": 100}
+
+        equal_value_mix = {
+            "action_probability": {"call": 0.7, "raise 4": 0.3},
+            "conditional_action_ev": {
+                "call": action_ev(2.0), "raise 4": action_ev(2.0),
+            },
+        }
+        material_gap_mix = {
+            "action_probability": {"call": 0.7, "raise 4": 0.3},
+            "conditional_action_ev": {
+                "call": action_ev(2.0), "raise 4": action_ev(1.0),
+            },
+        }
+
+        equal_score = decision_ev_diagnostics(equal_value_mix)
+        material_score = decision_ev_diagnostics(material_gap_mix)
+        self.assertEqual(equal_score["status"], "estimated_point_loss")
+        self.assertAlmostEqual(equal_score["estimated_local_ev_loss_bb"], 0.0)
+        self.assertEqual(material_score["best_action"], "call")
+        self.assertAlmostEqual(material_score["policy_ev_bb"], 1.7)
+        self.assertAlmostEqual(material_score["estimated_local_ev_loss_bb"], 0.3)
+        self.assertEqual(
+            material_score["scope"],
+            "single_decision_point_estimate; no confidence or exploitability claim",
+        )
+
+    def test_decision_ev_marks_missing_and_misaligned_evidence(self):
+        row = {"action_probability": {"call": 0.7, "raise 4": 0.3}}
+        self.assertEqual(
+            decision_ev_diagnostics(row)["status"],
+            "conditional_action_ev_unavailable",
+        )
+        row["conditional_action_ev"] = {
+            "call": {"mean_bb": 1.0, "standard_error_bb": 0.1, "samples": 10},
+            "bet 4": {"mean_bb": 1.0, "standard_error_bb": 0.1, "samples": 10},
+        }
+        self.assertEqual(
+            decision_ev_diagnostics(row)["status"], "action_semantics_mismatch"
+        )
+
+    def test_weighted_decision_economics_conditions_ev_loss_on_path_reach(self):
+        def action_ev(mean):
+            return {"mean_bb": mean, "standard_error_bb": 0.05, "samples": 128}
+
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 0.5, "fold": 0.5}},
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 0.4, "check": 0.6}},
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 0.1, "call": 0.8, "raise 8": 0.1},
+             "conditional_action_ev": {
+                 "fold": action_ev(-0.5), "call": action_ev(0.0),
+                 "raise 8": action_ev(0.2),
+             }},
+            {"hand": "AsAhKdQd", "node_index": 8,
+             "action_probability": {"check": 0.75, "raise 3.5": 0.25},
+             "conditional_action_ev": {
+                 "check": action_ev(3.0), "raise 3.5": action_ev(4.0),
+             }},
+        ]
+        result = weighted_range_decision_economics(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),), 8
+        )
+        self.assertEqual(result["status"], "complete_point_estimate")
+        self.assertAlmostEqual(
+            result["blocker_conditioned_reach_weight_mass"], 0.16
+        )
+        self.assertAlmostEqual(result["weighted_policy_ev_bb"], 3.25)
+        self.assertAlmostEqual(result["weighted_best_action_ev_bb"], 4.0)
+        self.assertAlmostEqual(
+            result["weighted_estimated_local_ev_loss_bb"], 0.75
+        )
+        self.assertIn("not a confidence interval", result["uncertainty_scope"])
+
+    def test_weighted_decision_economics_does_not_infer_zero_from_missing_path(self):
+        rows = [
+            {"hand": "KsKhJcTc", "node_index": 3,
+             "action_probability": {"raise 4": 1.0}},
+            {"hand": "AsAhKdQd", "node_index": 5,
+             "action_probability": {"fold": 1.0},
+             "conditional_action_ev": {
+                 "fold": {"mean_bb": -0.5, "standard_error_bb": 0.0,
+                          "samples": 10},
+             }},
+        ]
+        result = weighted_range_decision_economics(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),), 5
+        )
+        self.assertEqual(result["status"], "incomplete_reach_or_ev_evidence")
+        self.assertIn("co_limp_probability_missing", result["unsupported_rows"])
+
+    def test_weighted_decision_economics_ignores_missing_zero_reach_decisions(self):
+        rows = [
+            {"hand": "AsAhKdQd", "node_index": 0,
+             "action_probability": {"call": 0.0, "fold": 1.0}},
+        ]
+        result = weighted_range_decision_economics(
+            rows, (("AsAhKdQd", 1.0),), (("KsKhJcTc", 1.0),), 5
+        )
+        self.assertEqual(result["status"], "zero_reach")
+        self.assertEqual(result["blocker_conditioned_reach_weight_mass"], 0.0)
+        self.assertEqual(result["unsupported_rows"], [])
 
     def test_weighted_aggregate_marks_missing_reachable_decisions_unsupported(self):
         rows = [

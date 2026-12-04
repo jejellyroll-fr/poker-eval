@@ -230,9 +230,13 @@ and action-EV sampling settings. The decision report includes per-row action
 probabilities and conditional EV estimates with standard errors. Its
 blocker-conditioned range aggregates report limp, BTN isolation, CO fold, CO
 call and flop-lead frequencies with their path denominators and root joint
-masses. The baseline tree reports zero lead mass when the call path is reached;
-missing positive-reach rows and unknown flop action labels remain explicitly
-unsupported. The paired fixture adds a half-pot lead.
+  masses. It also reports reach-weighted local EV loss at the CO response and
+  flop decisions, with best-action EV, policy-weighted EV and exact reach mass.
+  Decision rows retain action-level standard errors; aggregated local losses
+  are point estimates and are not confidence intervals. The baseline tree
+  reports zero lead mass when the call path is reached; missing positive-reach
+  rows and unknown flop action labels remain explicitly unsupported. The paired
+  fixture adds a half-pot lead.
 The action EVs force an action, then
 roll out the solver's frozen average policy to terminal utility; they retain
 prior contributions (root fold is −0.5 BB here), so they are not node-
@@ -247,9 +251,11 @@ The explicit range arguments support separate discovery runs; because range
 selection can follow observed reach, those runs must be labeled exploratory
 unless their range/holdout selection was frozen in advance. The default legacy
 `--range0`/`--range1` pair remains available for a single-pair smoke campaign.
-The campaign report also summarizes conditional fold-frequency deltas by
-combo pair and stack. It counts undefined paths separately and reports only a
-descriptive sample SD across fixed seeds, not a confidence interval. The
+The campaign report uses schema v4 and also summarizes conditional
+fold-frequency deltas by combo pair and stack. It counts undefined paths
+separately and reports only a descriptive sample SD across fixed seeds, not a
+confidence interval. Local EV loss is best action EV minus policy-weighted EV
+within the same decision; prior contributions cancel in that difference. The
 report remains exploratory and does not provide the independent common-game
 evaluation or strategy lift required for a full #447 conclusion.
 
