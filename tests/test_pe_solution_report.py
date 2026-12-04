@@ -611,6 +611,24 @@ def main() -> int:
         )
         assert rejected.returncode != 0
 
+        # Matching the action order is insufficient when the declared action
+        # set itself differs from the frozen context.
+        wrong_action_identity = root / "wrong-action-identity.tsv"
+        wrong_action_identity.write_text(
+            ev_evidence.read_text(encoding="utf-8").replace(
+                "fold|call\t0|10", "fold|check\t0|10", 1
+            ),
+            encoding="utf-8",
+        )
+        rejected = subprocess.run(
+            [str(tool), "--solution", str(solution), "--metadata", str(metadata),
+             "--contexts", str(contexts), "--ev-evidence",
+             str(wrong_action_identity)],
+            capture_output=True,
+            text=True,
+        )
+        assert rejected.returncode != 0
+
         analysis_rows_path = root / "analysis-rows.jsonl"
         export = run_analysis_export(
             tool, solution, metadata, contexts, context_id, analysis_rows_path

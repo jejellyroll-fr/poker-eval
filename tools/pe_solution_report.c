@@ -980,6 +980,10 @@ static int ev_evidence_matches_context(
                      [PE_REPORT_ACTION_NAME_BYTES],
     int action_count)
 {
+    const char *evidence_descriptors[PE_REPORT_MAX_ACTIONS];
+    const char *context_descriptors[PE_REPORT_MAX_ACTIONS];
+    pe_strategy_action_vocabulary_t evidence_vocabulary;
+    pe_strategy_action_vocabulary_t context_vocabulary;
     if (!evidence || !context || action_count <= 0 ||
         evidence->action_count != (uint32_t)action_count ||
         strcmp(evidence->decision_context_hash,
@@ -990,8 +994,26 @@ static int ev_evidence_matches_context(
                context->legal_actions_hash) != 0)
         return 0;
     for (int action = 0; action < action_count; ++action)
-        if (strcmp(evidence->action_descriptors[action],
-                   action_names[action]) != 0)
+    {
+        evidence_descriptors[action] = evidence->action_descriptors[action];
+        context_descriptors[action] = action_names[action];
+    }
+    if (pe_strategy_action_vocabulary_canonicalize(
+            evidence_descriptors, (size_t)action_count,
+            &evidence_vocabulary) != PE_STRATEGY_ACTION_OK ||
+        pe_strategy_action_vocabulary_canonicalize(
+            context_descriptors, (size_t)action_count,
+            &context_vocabulary) != PE_STRATEGY_ACTION_OK)
+        return 0;
+    /* EV vectors follow source action order. Compare canonical descriptors at
+     * each source index; set equality alone could attach an EV to the wrong
+     * action, while raw spelling equality rejects equivalent descriptors. */
+    for (int action = 0; action < action_count; ++action)
+        if (strcmp(
+                evidence_vocabulary.descriptors[
+                    evidence_vocabulary.source_to_canonical[action]],
+                context_vocabulary.descriptors[
+                    context_vocabulary.source_to_canonical[action]]) != 0)
             return 0;
     return 1;
 }
