@@ -508,7 +508,7 @@ def main() -> int:
             "tree_hashes": tree_hashes(pair, manifest["cases"]),
         })
     report = {
-        "schema": "pe-issue447-campaign-report/v1",
+        "schema": "pe-issue447-campaign-report/v2",
         "campaign_metadata": {
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "repository_revision": subprocess.run(
