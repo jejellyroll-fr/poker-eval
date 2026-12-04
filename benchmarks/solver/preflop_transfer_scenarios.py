@@ -113,6 +113,12 @@ def validate_case(case: dict[str, Any], defaults: dict[str, Any]) -> None:
         fail(case_id, "limper_count disagrees with the ordered history")
     if observed_limpers not in (0, 1, 2):
         fail(case_id, "only zero, one or two limpers are in scope")
+    limper_seats = [row["seat"] for row in history if row["action"] == "limp"]
+    expected_position_profile = (
+        "rfi" if not limper_seats else "seats_" + "_".join(map(str, limper_seats))
+    )
+    if case.get("limper_position_profile") != expected_position_profile:
+        fail(case_id, "limper_position_profile must encode the ordered limper seats")
     if not close(number(case, "conditional_reach", case_id), reach):
         fail(case_id, "conditional_reach does not equal the product of history probabilities")
 
@@ -227,6 +233,22 @@ def validate_manifest(path: Path) -> dict[str, Any]:
     required = {(variant, count) for variant in ("holdem", "plo4") for count in (0, 1, 2)}
     if coverage != required:
         raise ScenarioError("scenarios must cover Hold'em and PLO4 with 0, 1 and 2 limpers exactly")
+    position_coverage = {
+        (case.get("variant"), case.get("limper_position_profile"))
+        for case in cases if isinstance(case, dict)
+    }
+    required_positions = {
+        (variant, profile)
+        for variant in ("holdem", "plo4")
+        for profile in (
+            "rfi", "seats_2", "seats_3", "seats_4",
+            "seats_2_3", "seats_2_4", "seats_3_4",
+        )
+    }
+    if not required_positions.issubset(position_coverage):
+        raise ScenarioError(
+            "scenarios must cover every pre-BTN limper-seat profile for both variants"
+        )
     for case in cases:
         validate_case(case, defaults)
     stack_variants = sum(len(case["stack_sweep_bb"]) for case in cases)

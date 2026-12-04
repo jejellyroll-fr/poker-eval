@@ -77,7 +77,8 @@
         "raise_to:3bb": "raise_to:3bb",
         "raise_to:3.5bb": "raise_to:3.5bb"
       },
-      "mapping_hash": "sha256:0a32e47feb28b5d1be9d0469cd6f972d8ac9456faeb349eb0a39287caf9ae87f"
+      "mapping_hash": "sha256:0a32e47feb28b5d1be9d0469cd6f972d8ac9456faeb349eb0a39287caf9ae87f",
+      "limper_position_profile": "rfi"
     },
     {
       "id": "holdem_btn_1_limper",
@@ -142,7 +143,8 @@
         "raise_to:3bb": "raise_to:4bb",
         "raise_to:3.5bb": "raise_to:4bb"
       },
-      "mapping_hash": "sha256:4c7876deb9b44b4a9c60553304169115471e2ae8ffec35736d4685052ea74a87"
+      "mapping_hash": "sha256:4c7876deb9b44b4a9c60553304169115471e2ae8ffec35736d4685052ea74a87",
+      "limper_position_profile": "seats_4"
     },
     {
       "id": "holdem_btn_2_limpers",
@@ -208,7 +210,8 @@
         "raise_to:3bb": "raise_to:4.5bb",
         "raise_to:3.5bb": "raise_to:4.5bb"
       },
-      "mapping_hash": "sha256:2c36095d0e0f7a498b50e9ecbfa079916953ff459677b268b6fbdd8ae746b1e3"
+      "mapping_hash": "sha256:2c36095d0e0f7a498b50e9ecbfa079916953ff459677b268b6fbdd8ae746b1e3",
+      "limper_position_profile": "seats_3_4"
     },
     {
       "id": "plo4_btn_0_limpers",
@@ -270,7 +273,8 @@
         "raise_to:3.5bb": "raise_to:3.5bb",
         "call": "call"
       },
-      "mapping_hash": "sha256:5da131bf96bd7bd9c09df03a5ac44c2365d0e1c6f90f710f2ac297357e56fd5d"
+      "mapping_hash": "sha256:5da131bf96bd7bd9c09df03a5ac44c2365d0e1c6f90f710f2ac297357e56fd5d",
+      "limper_position_profile": "rfi"
     },
     {
       "id": "plo4_btn_1_limper",
@@ -333,7 +337,8 @@
         "raise_to:3.5bb": "raise_to:4.5bb",
         "call": "call"
       },
-      "mapping_hash": "sha256:4ba87019d34cf934605f02c074109295e41a41cfa90e00bcf5ec1cb01ec10f6c"
+      "mapping_hash": "sha256:4ba87019d34cf934605f02c074109295e41a41cfa90e00bcf5ec1cb01ec10f6c",
+      "limper_position_profile": "seats_4"
     },
     {
       "id": "plo4_btn_2_limpers",
@@ -397,7 +402,532 @@
         "raise_to:3.5bb": "raise_to:5.5bb",
         "call": "call"
       },
-      "mapping_hash": "sha256:94c3a9b74401a38751802735b1308a921b4480650b846cd726bcad262ee7a524"
+      "mapping_hash": "sha256:94c3a9b74401a38751802735b1308a921b4480650b846cd726bcad262ee7a524",
+      "limper_position_profile": "seats_3_4"
+    },
+    {
+      "id": "holdem_btn_1_limpers_seats_2",
+      "variant": "holdem",
+      "limper_count": 1,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.2,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.12800000000000003,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3bb",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "call": "call",
+        "raise_to:3bb": "raise_to:4bb",
+        "raise_to:3.5bb": "raise_to:4bb"
+      },
+      "mapping_hash": "sha256:4c7876deb9b44b4a9c60553304169115471e2ae8ffec35736d4685052ea74a87",
+      "limper_position_profile": "seats_2"
+    },
+    {
+      "id": "holdem_btn_1_limpers_seats_3",
+      "variant": "holdem",
+      "limper_count": 1,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 3,
+          "action": "limp",
+          "probability": 0.2,
+          "amount": 1.0
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        0,
+        1.0,
+        0,
+        0
+      ],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.12800000000000003,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3bb",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "call": "call",
+        "raise_to:3bb": "raise_to:4bb",
+        "raise_to:3.5bb": "raise_to:4bb"
+      },
+      "mapping_hash": "sha256:4c7876deb9b44b4a9c60553304169115471e2ae8ffec35736d4685052ea74a87",
+      "limper_position_profile": "seats_3"
+    },
+    {
+      "id": "holdem_btn_2_limpers_seats_2_3",
+      "variant": "holdem",
+      "limper_count": 2,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        0,
+        0
+      ],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.008000000000000002,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3bb",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "call": "call",
+        "raise_to:3bb": "raise_to:4.5bb",
+        "raise_to:3.5bb": "raise_to:4.5bb"
+      },
+      "mapping_hash": "sha256:2c36095d0e0f7a498b50e9ecbfa079916953ff459677b268b6fbdd8ae746b1e3",
+      "limper_position_profile": "seats_2_3"
+    },
+    {
+      "id": "holdem_btn_2_limpers_seats_2_4",
+      "variant": "holdem",
+      "limper_count": 2,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 4,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        0,
+        1.0,
+        0
+      ],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.008000000000000002,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3bb",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "call": "call",
+        "raise_to:3bb": "raise_to:4.5bb",
+        "raise_to:3.5bb": "raise_to:4.5bb"
+      },
+      "mapping_hash": "sha256:2c36095d0e0f7a498b50e9ecbfa079916953ff459677b268b6fbdd8ae746b1e3",
+      "limper_position_profile": "seats_2_4"
+    },
+    {
+      "id": "plo4_btn_1_limpers_seats_2",
+      "variant": "plo4",
+      "limper_count": 1,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.2,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.12800000000000003,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "raise_to:3.5bb": "raise_to:4.5bb",
+        "call": "call"
+      },
+      "mapping_hash": "sha256:4ba87019d34cf934605f02c074109295e41a41cfa90e00bcf5ec1cb01ec10f6c",
+      "limper_position_profile": "seats_2"
+    },
+    {
+      "id": "plo4_btn_1_limpers_seats_3",
+      "variant": "plo4",
+      "limper_count": 1,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 3,
+          "action": "limp",
+          "probability": 0.2,
+          "amount": 1.0
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        0,
+        1.0,
+        0,
+        0
+      ],
+      "pot": 2.5,
+      "to_call": 1,
+      "conditional_reach": 0.12800000000000003,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:4.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "raise_to:3.5bb": "raise_to:4.5bb",
+        "call": "call"
+      },
+      "mapping_hash": "sha256:4ba87019d34cf934605f02c074109295e41a41cfa90e00bcf5ec1cb01ec10f6c",
+      "limper_position_profile": "seats_3"
+    },
+    {
+      "id": "plo4_btn_2_limpers_seats_2_3",
+      "variant": "plo4",
+      "limper_count": 2,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 4,
+          "action": "fold",
+          "probability": 0.8
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        0,
+        0
+      ],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.008000000000000002,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:5.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "raise_to:3.5bb": "raise_to:5.5bb",
+        "call": "call"
+      },
+      "mapping_hash": "sha256:94c3a9b74401a38751802735b1308a921b4480650b846cd726bcad262ee7a524",
+      "limper_position_profile": "seats_2_3"
+    },
+    {
+      "id": "plo4_btn_2_limpers_seats_2_4",
+      "variant": "plo4",
+      "limper_count": 2,
+      "stack_sweep_bb": [
+        20,
+        40,
+        100
+      ],
+      "history": [
+        {
+          "seat": 2,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        },
+        {
+          "seat": 3,
+          "action": "fold",
+          "probability": 0.8
+        },
+        {
+          "seat": 4,
+          "action": "limp",
+          "probability": 0.1,
+          "amount": 1.0
+        }
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "posts": [
+        0.5,
+        1.0,
+        1.0,
+        0,
+        1.0,
+        0
+      ],
+      "pot": 3.5,
+      "to_call": 1,
+      "conditional_reach": 0.008000000000000002,
+      "source_actions": [
+        "fold",
+        "call",
+        "raise_to:3.5bb"
+      ],
+      "target_actions": [
+        "fold",
+        "call",
+        "raise_to:5.5bb"
+      ],
+      "source_to_target_action": {
+        "fold": "fold",
+        "raise_to:3.5bb": "raise_to:5.5bb",
+        "call": "call"
+      },
+      "mapping_hash": "sha256:94c3a9b74401a38751802735b1308a921b4480650b846cd726bcad262ee7a524",
+      "limper_position_profile": "seats_2_4"
     }
   ]
 }
