@@ -45,6 +45,29 @@ combo reach as unavailable and makes no population, multiway, or global
 exploitability claim. It refuses to score rows when the solver action set,
 combo coverage, EV coverage, or declared mapping disagree.
 
+Run the separate active-limper experiment to keep each limper in the six-seat
+betting game. It follows the declared fold/limp actions to the BTN node, then
+compares that decision with the BTN first-in node from the same frozen solve:
+
+```bash
+python3 benchmarks/solver/preflop_transfer_active_multiway.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-active-multiway \
+  --iterations 2000 \
+  --ev-samples 64 \
+  --raise-cap 1
+```
+
+The campaign uses six explicit per-seat ranges, a declared one-raise cap, and
+the 20/40/100 BB sweep. The output validates that blinds, limpers and BTN are
+active at each target node and records active seats, tree node, ranges,
+policy/action evidence and scope. Rows remain per hero combo: exact combo reach
+weights and a population estimate are not inferred from the scenario's
+conditional history probabilities. The campaign is empirical and does not
+certify a full-game best response.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
