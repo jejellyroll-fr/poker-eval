@@ -17,9 +17,11 @@ static int read_one_batch(void *user, uint64_t offset,
 {
     const one_batch_source_t *source = (const one_batch_source_t *)user;
     if (!source || !rows || !out_count || offset != 0u ||
-        capacity < source->count)
+        capacity < source->count ||
+        (source->count > 0u && !source->rows))
         return -1;
-    memcpy(rows, source->rows, source->count * sizeof(*rows));
+    for (size_t i = 0u; i < source->count; ++i)
+        rows[i] = source->rows[i];
     *out_count = source->count;
     return 0;
 }
@@ -57,6 +59,22 @@ static int valid_sha256_reference(const char *text)
     return text[71] == '\0';
 }
 
+static int copy_sha256_reference(char *destination, size_t destination_size,
+                                 const char *source)
+{
+    size_t length = 0u;
+    if (!destination || destination_size == 0u ||
+        !valid_sha256_reference(source))
+        return -1;
+    while (length < PE_STRATEGY_CONTEXT_HASH_BYTES && source[length] != '\0')
+        ++length;
+    if (length >= destination_size)
+        return -1;
+    for (size_t i = 0u; i <= length; ++i)
+        destination[i] = source[i];
+    return 0;
+}
+
 static int valid_rule_result(const pe_strategy_rule_result_v1_t *rules,
                              uint64_t rows_expected)
 {
@@ -87,7 +105,7 @@ pe_strategy_rule_status_v1_t pe_plo4_strategy_rules_analysis_init_v1(
         if (!valid_rule_result(rules, expected) ||
             rules->action_count != rules->context.legal_action_count ||
             (rules->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
-             !rules->ev_provenance_hash[0]))
+             !valid_sha256_reference(rules->ev_provenance_hash)))
         {
             memset(adapter, 0, sizeof(*adapter));
             return expected > PE_STRATEGY_ANALYSIS_MAX_ROWS
@@ -203,6 +221,9 @@ int pe_plo4_strategy_rules_analysis_on_batch_v1(
     pe_strategy_rule_evaluation_v1_t *partial = NULL;
     pe_strategy_rule_source_v1_t source;
     one_batch_source_t batch;
+    char hand_mapping_hash_copy[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_provenance_hash_copy[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char uncertainty_provenance_hash_copy[PE_STRATEGY_CONTEXT_HASH_BYTES];
     size_t key;
     int status = -1;
 
@@ -252,6 +273,23 @@ int pe_plo4_strategy_rules_analysis_on_batch_v1(
                         uncertainty_provenance_hash[0]
                     ? uncertainty_provenance_hash : "") != 0))
         return -1;
+    if (!adapter->provenance_bound)
+    {
+        if (copy_sha256_reference(hand_mapping_hash_copy,
+                                  sizeof(hand_mapping_hash_copy),
+                                  hand_mapping_hash) != 0 ||
+            copy_sha256_reference(weight_provenance_hash_copy,
+                                  sizeof(weight_provenance_hash_copy),
+                                  weight_provenance_hash) != 0)
+            return -1;
+        uncertainty_provenance_hash_copy[0] = '\0';
+        if (uncertainty_provenance_hash && uncertainty_provenance_hash[0] &&
+            copy_sha256_reference(
+                uncertainty_provenance_hash_copy,
+                sizeof(uncertainty_provenance_hash_copy),
+                uncertainty_provenance_hash) != 0)
+            return -1;
+    }
 
     rule_rows = (pe_strategy_rule_row_v1_t *)calloc(row_count,
                                                      sizeof(*rule_rows));
@@ -278,8 +316,12 @@ int pe_plo4_strategy_rules_analysis_on_batch_v1(
     source.feature_dimensions = rules->feature_dimensions;
     source.ev_kind = ev_kind;
     if (ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION)
-        memcpy(source.ev_provenance_hash, rules->ev_provenance_hash,
-               PE_STRATEGY_CONTEXT_HASH_BYTES);
+    {
+        if (copy_sha256_reference(source.ev_provenance_hash,
+                                  sizeof(source.ev_provenance_hash),
+                                  rules->ev_provenance_hash) != 0)
+            goto cleanup;
+    }
     source.row_count = row_count;
     source.batch_rows = row_count;
     source.read_batch = read_one_batch;
@@ -296,14 +338,14 @@ int pe_plo4_strategy_rules_analysis_on_batch_v1(
     adapter->next_ordinal[key] += row_count;
     if (!adapter->provenance_bound)
     {
-        memcpy(adapter->hand_mapping_hash, hand_mapping_hash,
-               sizeof(adapter->hand_mapping_hash));
-        memcpy(adapter->weight_provenance_hash, weight_provenance_hash,
-               sizeof(adapter->weight_provenance_hash));
-        if (uncertainty_provenance_hash && uncertainty_provenance_hash[0])
-            memcpy(adapter->uncertainty_provenance_hash,
-                   uncertainty_provenance_hash,
-                   sizeof(adapter->uncertainty_provenance_hash));
+        for (size_t i = 0u; i < sizeof(adapter->hand_mapping_hash); ++i)
+        {
+            adapter->hand_mapping_hash[i] = hand_mapping_hash_copy[i];
+            adapter->weight_provenance_hash[i] =
+                weight_provenance_hash_copy[i];
+            adapter->uncertainty_provenance_hash[i] =
+                uncertainty_provenance_hash_copy[i];
+        }
         adapter->provenance_bound = 1u;
     }
     status = 0;
