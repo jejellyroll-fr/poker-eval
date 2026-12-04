@@ -95,6 +95,26 @@ histories, map the result into a different game tree, or establish whole-game
 quality. Those require a complete profile adapter and the independent
 original-game evaluator.
 
+`pe_strategy_rules_resolve_policy_v1` provides the row-level primitive for
+such an adapter: given one hand's features and the exact context, it returns
+the matching rule distribution or applies the explicitly selected source
+policy fallback. With abstention selected, an unmatched row returns
+`PE_STRATEGY_RULE_ERR_UNRESOLVED`. It validates normalized source and rule
+distributions and leaves all caller outputs untouched on failure.
+
+The separate `pe_strategy_rules_vector_adapter_v1_t` bridge wraps a
+`pe_vector_game_t`, forwards its chance, payoff, blocker and prior ports, and
+replaces only its strategy callback. The game adapter supplies exact
+context/features and, when requested, the frozen source policy for every
+reachable combo. Rules apply only at their exact frozen context. With source
+policy fallback selected, other contexts (including contexts with a different
+legal action count) use the supplied source policy after validating its full
+action distribution; with abstention selected, they abort evaluation.
+Invalid rules, source policies or rows abort the strategy callback, so the
+independent exploitability API refuses to publish a certificate for an
+incomplete profile. A tiny exact vector-game fixture covers full-game rule
+resolution, source fallback and abstention end to end.
+
 ## Pairwise matched tradeoff (#458)
 
 `pe_strategy_rules_compare_v1` compares two complete row evaluations only when
