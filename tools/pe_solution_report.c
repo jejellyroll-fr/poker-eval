@@ -1571,33 +1571,33 @@ static void write_analysis_summary_json(
     json_string(out, weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                          ? "synthetic_unverified_fallback"
                          : "caller_declared_unverified");
-    fprintf(out,
-            ",\"coverage\":{\"rows_expected\":%" PRIu64
-            ",\"rows_read\":%" PRIu64
-            ",\"rows_positive_reach\":%" PRIu64
-            ",\"rows_zero_reach\":%" PRIu64
-            ",\"reach_weight_sum\":%.17g"
-            ",\"conditional_ev\":{\"rows_with_ev\":%" PRIu64
-            ",\"rows_with_uncertainty\":%" PRIu64
-            ",\"values\":%" PRIu64
-            ",\"reach_weight_sum\":%.17g,\"status\":\"%s\"},"
-            "\"rows_without_ev\":%" PRIu64
-            ",\"conditional_ev_coverage_rate\":",
-            summary->coverage.rows_expected,
-            summary->coverage.rows_read,
-            summary->coverage.rows_positive_reach,
-            summary->coverage.rows_zero_reach,
-            summary->coverage.reach_weight_sum,
-            summary->coverage.rows_with_conditional_ev,
-            summary->coverage.rows_with_ev_uncertainty,
-            summary->coverage.conditional_ev_values,
-            summary->coverage.conditional_ev_weight_sum,
-            !ev_evidence ? "not_provided_by_source" :
-            (summary->coverage.rows_with_conditional_ev ==
-                     summary->coverage.rows_expected
-                 ? "complete_source_coverage" : "partial_source_coverage"),
-            summary->coverage.rows_expected -
-                summary->coverage.rows_with_conditional_ev);
+    fputs(",\"coverage\":{\"rows_expected\":", out);
+    write_u64_json(out, summary->coverage.rows_expected);
+    fputs(",\"rows_read\":", out);
+    write_u64_json(out, summary->coverage.rows_read);
+    fputs(",\"rows_positive_reach\":", out);
+    write_u64_json(out, summary->coverage.rows_positive_reach);
+    fputs(",\"rows_zero_reach\":", out);
+    write_u64_json(out, summary->coverage.rows_zero_reach);
+    fputs(",\"reach_weight_sum\":", out);
+    fprintf(out, "%.17g", summary->coverage.reach_weight_sum);
+    fputs(",\"conditional_ev\":{\"rows_with_ev\":", out);
+    write_u64_json(out, summary->coverage.rows_with_conditional_ev);
+    fputs(",\"rows_with_uncertainty\":", out);
+    write_u64_json(out, summary->coverage.rows_with_ev_uncertainty);
+    fputs(",\"values\":", out);
+    write_u64_json(out, summary->coverage.conditional_ev_values);
+    fputs(",\"reach_weight_sum\":", out);
+    fprintf(out, "%.17g", summary->coverage.conditional_ev_weight_sum);
+    fputs(",\"status\":", out);
+    json_string(out, !ev_evidence ? "not_provided_by_source" :
+                (summary->coverage.rows_with_conditional_ev ==
+                         summary->coverage.rows_expected
+                     ? "complete_source_coverage" : "partial_source_coverage"));
+    fputs("},\"rows_without_ev\":", out);
+    write_u64_json(out, summary->coverage.rows_expected -
+                             summary->coverage.rows_with_conditional_ev);
+    fputs(",\"conditional_ev_coverage_rate\":", out);
     if (summary->coverage.rows_expected > 0u)
         fprintf(out, "%.17g",
                 (double)summary->coverage.rows_with_conditional_ev /
