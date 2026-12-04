@@ -381,6 +381,18 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_observer_t *observer,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* Solve, then independently measure and stream the solver's completed
+ * average policy through the bounded profile-row callback. The exact
+ * best-response metrics and emitted rows refer to the same frozen policy.
+ * `rows_options` must provide complete context identities and explicit
+ * snapshot/batch budgets. This is post-solve analysis; it does not change the
+ * CFR traversal or its hot path. */
+pe_solver_status_t pe_plo4_cert_solve_profile_v1(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Experimental river-only solve. During CFR traversal, the showdown adapter
  * incrementally updates from the actual opponent reaches supplied by the
  * solver. Delta statistics exclude the separate exact best-response
