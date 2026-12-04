@@ -519,6 +519,7 @@ typedef struct {
     const pe_external_game_t *game;
     uint8_t br_player;
     uint16_t max_depth;
+    int validate_infoset_depth;
     uint64_t max_nodes;
     uint64_t max_time_ms;
     uint64_t nodes;
@@ -811,7 +812,8 @@ static int exact_tree_build(exact_context_t *ctx, exact_tree_t *tree,
         if (ctx->game->infoset_key)
             node->infoset_key = ctx->game->infoset_key(state,
                                                        ctx->game->user);
-        if (ctx->game->infoset_key && node->actor == (int)ctx->br_player &&
+        if (ctx->validate_infoset_depth && ctx->game->infoset_key &&
+            node->actor == (int)ctx->br_player &&
             exact_record_infoset_depth(tree, node->infoset_key, depth) != 0)
             return -1;
         for (c = 0u; c < child_count; ++c)
@@ -904,6 +906,72 @@ static int exact_reach_values(exact_context_t *ctx, const exact_tree_t *tree,
         }
     }
     return 0;
+}
+
+static int exact_realization_reach_values(
+    exact_context_t *ctx, const exact_tree_t *tree, uint32_t root_index,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    double *reach, pe_external_reach_result_t *out)
+{
+    const double probability_tolerance = 1e-9;
+    size_t i;
+
+    reach[root_index] = 1.0;
+    for (i = 0u; i < tree->count; ++i)
+    {
+        const exact_node_t *node = &tree->nodes[i];
+        uint32_t child;
+        if (exact_check_time(ctx, 0))
+            return PE_BR_ERR_BUDGET;
+        if (node->terminal)
+            continue;
+        if (node->actor < 0)
+        {
+            double probability = 1.0 / (double)node->child_count;
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                double child_reach = reach[i] * probability;
+                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                    return PE_BR_ERR_TRAVERSAL;
+                reach[node->children[child]] = child_reach;
+            }
+            continue;
+        }
+
+        {
+            double probabilities[PE_EXTERNAL_MAX_ACTIONS];
+            double probability_sum = 0.0;
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                if (exact_action_probability(
+                        ctx, node->state, node->actions, (uint16_t)child,
+                        &probabilities[child]) != 0 ||
+                    probabilities[child] > 1.0)
+                    return PE_BR_ERR_TRAVERSAL;
+                probability_sum += probabilities[child];
+            }
+            if (!pe_finite_double(probability_sum) ||
+                fabs(probability_sum - 1.0) > probability_tolerance)
+                return PE_BR_ERR_TRAVERSAL;
+
+            ++out->decision_nodes;
+            if (!(reach[i] > 0.0))
+                ++out->zero_reach_decision_nodes;
+            if (observer && observer(
+                    node->state, node->infoset_key, (uint8_t)node->actor,
+                    node->actions, probabilities, reach[i], observer_user) != 0)
+                return PE_BR_ERR_OBSERVER;
+
+            for (child = 0u; child < node->child_count; ++child)
+            {
+                double child_reach = reach[i] * probabilities[child];
+                if (!pe_finite_double(child_reach) || child_reach < 0.0)
+                    return PE_BR_ERR_TRAVERSAL;
+                reach[node->children[child]] = child_reach;
+            }
+        }
+    }
+    return PE_BR_OK;
 }
 
 /* Solve information sets from the leaves upward.  Maximising independently
@@ -1125,6 +1193,7 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
     memset(&tree, 0, sizeof(tree));
     ctx.game = game;
     ctx.br_player = br_player;
+    ctx.validate_infoset_depth = 1;
     ctx.max_depth = config->max_depth;
     ctx.max_nodes = config->max_br_nodes;
     ctx.max_time_ms = config->max_br_time_ms;
@@ -1188,6 +1257,72 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
     free(br_values);
     exact_tree_destroy(&tree, game);
     return PE_BR_OK;
+}
+
+int pe_external_realization_reach_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out)
+{
+    exact_context_t ctx;
+    exact_tree_t tree;
+    pe_external_reach_result_t result = {0};
+    double *reach;
+    long long start;
+    uint32_t root_index;
+    int rc;
+
+    if (!game || !out || !config || !game->root || game->player_count == 0u ||
+        !game->is_terminal || !game->acting_player || !game->action_count ||
+        !game->apply_action || config->max_depth == 0u)
+        return PE_BR_ERR_INVALID;
+    memset(out, 0, sizeof(*out));
+    memset(&ctx, 0, sizeof(ctx));
+    memset(&tree, 0, sizeof(tree));
+    ctx.game = game;
+    ctx.br_player = UINT8_MAX;
+    ctx.max_depth = config->max_depth;
+    ctx.max_nodes = config->max_br_nodes;
+    ctx.max_time_ms = config->max_br_time_ms;
+    if (ctx.max_time_ms)
+    {
+        start = now_ms();
+        if (start < 0) return PE_BR_ERR_INVALID;
+        ctx.deadline_ms = start + (long long)ctx.max_time_ms;
+    }
+    else
+        ctx.deadline_ms = -1;
+
+    rc = exact_tree_build(&ctx, &tree, game->root, 0u, &root_index);
+    if (rc != 0)
+    {
+        int status = ctx.chance_not_enumerable
+            ? PE_BR_ERR_CHANCE_NOT_ENUMERABLE
+            : ctx.budget_exceeded ? PE_BR_ERR_BUDGET : PE_BR_ERR_TRAVERSAL;
+        exact_tree_destroy(&tree, game);
+        return status;
+    }
+    if (tree.count > SIZE_MAX / sizeof(*reach))
+    {
+        exact_tree_destroy(&tree, game);
+        return PE_BR_ERR_TRAVERSAL;
+    }
+    reach = (double *)calloc(tree.count, sizeof(*reach));
+    if (!reach)
+    {
+        exact_tree_destroy(&tree, game);
+        return PE_BR_ERR_TRAVERSAL;
+    }
+    rc = exact_realization_reach_values(&ctx, &tree, root_index, observer,
+                                        observer_user, reach, &result);
+    free(reach);
+    if (rc == PE_BR_OK)
+    {
+        result.nodes_visited = tree.count;
+        *out = result;
+    }
+    exact_tree_destroy(&tree, game);
+    return rc;
 }
 
 /* ------------------------------------------------------------------ *

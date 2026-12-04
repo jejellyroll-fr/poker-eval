@@ -229,6 +229,16 @@ conditional EVs to native reports when a producer has already created the
 trainer sidecar. It does not generate those EVs or supply the missing reach
 weights and concrete-combo mapping.
 
+The domain API `pe_external_realization_reach_exact` now emits exact joint
+root-to-decision probabilities for an enumerable `pe_external_game_t` under
+its frozen behavioral policy. It includes every player's action probabilities
+and uniform elementary chance outcomes, preserves zero-reach decision states,
+and obeys the exact traversal's node/time budgets. It reports each concrete
+state separately so an adapter can join it to hand and context identities.
+It does not load `.pe_sol` or Monker files, infer card identities, or verify a
+policy/context hash; those native report weights therefore remain explicitly
+unverified until a source adapter binds this traversal to their artifacts.
+
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
 means the average-policy storage had no mass for that combo; it is not evidence

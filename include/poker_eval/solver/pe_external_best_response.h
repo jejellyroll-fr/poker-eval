@@ -21,6 +21,7 @@ extern "C" {
 #define PE_BR_ERR_CHANCE_NOT_ENUMERABLE (-3) /* exact BR, no chance_outcome_count */
 #define PE_BR_ERR_TRAVERSAL          (-4) /* depth exceeded or bad policy */
 #define PE_BR_ERR_INFOSET_DEPTH      (-5) /* one infoset spans tree depths */
+#define PE_BR_ERR_OBSERVER           (-6) /* exact reach observer aborted */
 #define PE_BR_OK                     0
 #define PE_EXTERNAL_ACTION_EV_MAX_SAMPLES (1u << 20)
 #define PE_EXTERNAL_ACTION_EV_MAX_DEPTH 1024u
@@ -88,6 +89,23 @@ typedef struct {
        is per decision, from that decision's bucket, as the traversal runs. */
     pe_work_priority_stats_t priority;
 } pe_external_br_result_t;
+
+/* One concrete decision history under a frozen behavioral policy. `reach` is
+   the joint root-to-history probability: uniform enumerable chance outcomes
+   multiplied by every player's behavioral action probabilities. Repeated
+   states with the same infoset_key are reported separately for the caller to
+   aggregate. `state` and `action_probabilities` are borrowed for the callback
+   only; the observer must not retain them. */
+typedef int (*pe_external_reach_observer_fn)(
+    const void *state, uint64_t infoset_key, uint8_t actor,
+    uint16_t action_count, const double *action_probabilities,
+    double reach, void *user);
+
+typedef struct {
+    size_t nodes_visited;
+    size_t decision_nodes;
+    size_t zero_reach_decision_nodes;
+} pe_external_reach_result_t;
 
 /* Fixed-work estimate of every legal action's value at one decision under
    the behavioral policy returned by game->action_probability on continuation
@@ -174,6 +192,21 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
                                     uint8_t br_player,
                                     const pe_external_br_config_t *config,
                                     pe_external_br_result_t *out);
+
+/* Enumerate exact joint realization reach for every concrete decision history
+   in an enumerable game. All players follow the frozen game->action_probability
+   policy (uniform when absent); chance outcomes are uniform elementary
+   outcomes as required by pe_external_game_t. No payoff callback is needed.
+   This is an exact root-to-node probability, not CFR average mass, a
+   counterfactual reach, or a sampled estimate. The tree is bounded by the
+   same depth, node and time limits in config; unsupported chance or a budget
+   refusal returns an explicit error. The policy must remain unchanged during
+   the call. A nonzero observer return stops enumeration with
+   PE_BR_ERR_OBSERVER. */
+int pe_external_realization_reach_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out);
 
 /*
  * Dispatch by config->mode. EXACT and SAMPLED forward to the matching

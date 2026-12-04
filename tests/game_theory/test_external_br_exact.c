@@ -532,6 +532,114 @@ static void check_sampled_calibration(pe_external_game_t *game)
     }
 }
 
+typedef struct {
+    double opening_reach_by_card[3];
+    size_t opening_states;
+    size_t zero_reach_states;
+    int invalid_row;
+    int abort;
+} reach_observer_state_t;
+
+static int observe_realization_reach(
+    const void *state, uint64_t key, uint8_t actor, uint16_t action_count,
+    const double *probabilities, double reach, void *user)
+{
+    reach_observer_state_t *observed = (reach_observer_state_t *)user;
+    (void)state;
+    if (!observed || !probabilities || action_count != 2u ||
+        !isfinite(reach) || reach < 0.0 ||
+        !isfinite(probabilities[0]) || !isfinite(probabilities[1]) ||
+        probabilities[0] < 0.0 || probabilities[1] < 0.0 ||
+        fabs(probabilities[0] + probabilities[1] - 1.0) > 1e-9)
+    {
+        if (observed) observed->invalid_row = 1;
+        return -1;
+    }
+    if (reach == 0.0)
+        ++observed->zero_reach_states;
+    if (actor == 0u && key % 16u == 0u)
+    {
+        size_t card = (size_t)(key / 16u);
+        if (card >= 3u)
+        {
+            observed->invalid_row = 1;
+            return -1;
+        }
+        observed->opening_reach_by_card[card] += reach;
+        ++observed->opening_states;
+    }
+    return observed->abort ? 1 : 0;
+}
+
+static double kuhn_deterministic_probability(const void *state,
+                                              uint64_t infoset,
+                                              uint16_t action, void *user)
+{
+    (void)state; (void)infoset; (void)user;
+    return action == 0u ? 1.0 : 0.0;
+}
+
+static double kuhn_invalid_probability(const void *state, uint64_t infoset,
+                                       uint16_t action, void *user)
+{
+    (void)state; (void)infoset; (void)action; (void)user;
+    return 0.25;
+}
+
+static void check_exact_realization_reach(pe_external_game_t *enumerable,
+                                          pe_external_game_t *opaque)
+{
+    pe_external_br_config_t cfg = pe_external_br_config_default();
+    pe_external_reach_result_t result;
+    reach_observer_state_t observed = {0};
+    pe_external_game_t game = *enumerable;
+    cfg.max_depth = 64u;
+    game.terminal_value = NULL; /* Reach enumeration does not need payoffs. */
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_OK,
+          "exact realization reach enumerates a frozen Kuhn policy");
+    CHECK(observed.opening_states == 6u,
+          "each ordered private deal reports its opening decision");
+    for (size_t card = 0u; card < 3u; ++card)
+        CHECK(fabs(observed.opening_reach_by_card[card] - 1.0 / 3.0) < 1e-12,
+              "opening reach aggregates hand calculations by private card");
+    CHECK(!observed.invalid_row && result.nodes_visited > 0u &&
+              result.decision_nodes > 0u,
+          "exact reach reports valid rows and bounded traversal totals");
+
+    memset(&observed, 0, sizeof(observed));
+    game.action_probability = kuhn_deterministic_probability;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_OK,
+          "exact reach accepts zero-probability actions");
+    CHECK(result.zero_reach_decision_nodes > 0u &&
+              observed.zero_reach_states > 0u,
+          "zero-reach decision histories remain explicit in coverage");
+
+    observed.abort = 1;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_ERR_OBSERVER,
+          "observer abort is returned explicitly");
+
+    game = *enumerable;
+    game.terminal_value = NULL;
+    game.action_probability = kuhn_invalid_probability;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, NULL, NULL, &result) == PE_BR_ERR_TRAVERSAL,
+          "non-normalized behavioral policies cannot create reaches");
+    CHECK(pe_external_realization_reach_exact(
+              opaque, &cfg, NULL, NULL, &result) ==
+              PE_BR_ERR_CHANCE_NOT_ENUMERABLE,
+          "non-enumerable chance refuses exact reach explicitly");
+    cfg.max_br_nodes = 4u;
+    CHECK(pe_external_realization_reach_exact(
+              enumerable, &cfg, NULL, NULL, &result) == PE_BR_ERR_BUDGET,
+          "exact reach obeys the node budget");
+}
+
 static void check_solver_lifecycle(pe_external_game_t *game)
 {
     pe_solver_config_t cfg = pe_solver_config_default();
@@ -591,6 +699,7 @@ int main(void)
     check_time_guard();
     check_auto_dispatch(&enumerable, &opaque);
     check_sampled_calibration(&enumerable);
+    check_exact_realization_reach(&enumerable, &opaque);
     check_solver_lifecycle(&enumerable);
 
     if (failures)
