@@ -270,9 +270,7 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_vector_adapter_init_v1(
         rules->candidate_count > rules->candidate_capacity ||
         (rules->candidate_count && !rules->candidates) ||
         (fallback != PE_STRATEGY_RULE_FALLBACK_ABSTAIN &&
-         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY) ||
-        (fallback == PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY &&
-         !source_policy))
+         fallback != PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY))
         return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
 
     memset(&adapter, 0, sizeof(adapter));
