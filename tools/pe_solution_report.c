@@ -2208,7 +2208,7 @@ int main(int argc, char **argv)
     const char *analysis_weight_provenance_sha256 = NULL;
     pe_strategy_analysis_summary_v1_t analysis_summary = {0};
     pe_strategy_action_vocabulary_t analysis_actions = {0};
-    pe_strategy_context_v1_t analysis_context_storage = {0};
+    /* Context is borrowed from `contexts` until the report summary is written. */
     const pe_strategy_context_v1_t *analysis_context = NULL;
     const char *hash_status = "not_provided";
     const char *decode_key_text = NULL;
@@ -2454,12 +2454,7 @@ int main(int argc, char **argv)
         return 1;
     }
     /* export_native_analysis_rows returns a borrowed pointer into `contexts`.
-       Keep the selected context alive after freeing that sidecar below. */
-    if (analysis_context)
-    {
-        analysis_context_storage = *analysis_context;
-        analysis_context = &analysis_context_storage;
-    }
+       Keep the sidecar alive until the report summary has been serialized. */
     if (analysis_jsonl_path)
         analysis_weight_provenance_sha256 =
             analysis_weight_kind ==
@@ -2859,12 +2854,17 @@ int main(int argc, char **argv)
         free(temporary_path);
     }
     if (solution) pe_sol_close_mmap(view);
-    free(contexts);
     free_metadata(metadata, metadata_count);
     if (json_path)
     {
         out = fopen(json_path, "w");
-        if (!out) { free(groups); return 1; }
+        if (!out)
+        {
+            free(contexts);
+            free(groups);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            return 1;
+        }
         write_json(out, groups, group_count, aggregation,
                    solution ? computed_source_sha256 : NULL,
                    monker_tree ? computed_tree_sha256 : NULL,
@@ -2897,9 +2897,16 @@ int main(int argc, char **argv)
     if (html_path)
     {
         out = fopen(html_path, "w");
-        if (!out) { free(groups); return 1; }
+        if (!out)
+        {
+            free(contexts);
+            free(groups);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            return 1;
+        }
         write_html(out, groups, group_count, aggregation); fputc('\n', out); fclose(out);
     }
+    free(contexts);
     free(groups);
     pe_trainer_ev_evidence_destroy(&ev_evidence);
     return 0;
