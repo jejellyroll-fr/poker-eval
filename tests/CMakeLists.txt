@@ -2125,11 +2125,17 @@ add_poker_test(test_pe_sol_format)
 if(TARGET pe-solution-report)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        set(PE_SOLUTION_REPORT_TEST_ARGS
+            --tool $<TARGET_FILE:pe-solution-report>
+            --monker-archive-supported ${POKER_EVAL_WITH_ZLIB})
+        if(TARGET poker-eval-trainer)
+            list(APPEND PE_SOLUTION_REPORT_TEST_ARGS
+                --trainer $<TARGET_FILE:poker-eval-trainer>)
+        endif()
         add_test(NAME pe_solution_report_semantic_actions
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_pe_solution_report.py
-                --tool $<TARGET_FILE:pe-solution-report>
-                --monker-archive-supported ${POKER_EVAL_WITH_ZLIB})
+                ${PE_SOLUTION_REPORT_TEST_ARGS})
         set_tests_properties(pe_solution_report_semantic_actions PROPERTIES
             LABELS "analysis;issue455;solution-report")
     endif()

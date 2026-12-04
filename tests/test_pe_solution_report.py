@@ -255,6 +255,7 @@ def write_verified_contexts(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tool", type=Path, required=True)
+    parser.add_argument("--trainer", type=Path)
     parser.add_argument(
         "--monker-archive-supported",
         choices=("ON", "OFF"),
@@ -262,6 +263,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     tool = args.tool.resolve()
+    trainer = args.trainer.resolve() if args.trainer else None
 
     with tempfile.TemporaryDirectory(prefix="pe-solution-report-") as temporary:
         root = Path(temporary)
@@ -861,6 +863,65 @@ def main() -> int:
             f"0x0000000000000002,flop,AsKd2c,0,call,-,{context_id}",
             f"0x0000000000000002,flop,AsKd2c,1,fold,-,{context_id}",
         ]
+        if trainer is not None:
+            # Exercise the native source -> verified labels -> EV sidecar ->
+            # trainer path. The EV values are synthetic here; this verifies
+            # that the report's per-infoset action order/context identity is
+            # the same contract the economic scorer validates.
+            ev_source = root / "trainer_ev_source.json"
+            ev_source.write_text(
+                '{"schema":"trainer-integration-source/v1"}\n',
+                encoding="utf-8",
+            )
+            ev_source_hash = hashlib.sha256(ev_source.read_bytes()).hexdigest()
+            solution_hash = hashlib.sha256(solution.read_bytes()).hexdigest()
+            evidence = root / "trainer_ev_evidence.tsv"
+            rows = (
+                ("0x0000000000000001", "fold|call"),
+                ("0x0000000000000002", "call|fold"),
+            )
+            evidence_lines = [
+                "pe-trainer-ev-evidence/v1",
+                f"solution_sha256\tsha256:{solution_hash}",
+                "units\tbb",
+                f"ev_provenance_sha256\tsha256:{ev_source_hash}",
+                "ev_tolerance\t0.01",
+                "uncertainty_multiplier\t1.96",
+                "columns\trow\tinfoset_key\tdecision_context_hash\tfrozen_policy_hash\tlegal_actions_hash\taction_descriptors\tconditional_action_ev\taction_ev_standard_error",
+            ]
+            for key, descriptors in rows:
+                legal_hash = hashlib.sha256(descriptors.encode("utf-8")).hexdigest()
+                evidence_lines.append(
+                    f"row\t{key}\t{context_id}\t{policy_hash}"
+                    f"\tsha256:{legal_hash}\t{descriptors}\t0|0\t-"
+                )
+            evidence.write_text("\n".join(evidence_lines) + "\n", encoding="utf-8")
+            trainer_answers = root / "trainer_answers.txt"
+            trainer_answers.write_text("0\n", encoding="utf-8")
+            trainer_session = root / "trainer_session.json"
+            trained = subprocess.run(
+                [
+                    str(trainer),
+                    "--solution", str(solution),
+                    "--rounds", "1",
+                    "--seed", "123",
+                    "--scoring-mode", "economic",
+                    "--labels", str(trainer_labels),
+                    "--ev-evidence", str(evidence),
+                    "--ev-source", str(ev_source),
+                    "--session-json", str(trainer_session),
+                ],
+                input=trainer_answers.read_text(encoding="utf-8"),
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            assert trained.returncode == 0, trained.stderr
+            session = json.loads(trainer_session.read_text(encoding="utf-8"))
+            assert session["scoring_mode"] == "economic"
+            assert session["ev_evidence"]["ev_source_digest_verified"] is True
+            assert session["ev_evidence"]["rows_loaded"] == 2
+            assert session["economic_scoring"]["conditional_ev_decisions"] == 1
         missing_manifest = root / "trainer_labels_missing_manifest.csv"
         rejected = subprocess.run(
             [str(tool), "--solution", str(solution), "--metadata", str(trainer_metadata),
