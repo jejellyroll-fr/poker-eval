@@ -1310,7 +1310,7 @@ static pe_solver_status_t cert_emit_strategy_context(
     size_t ev_branch_weights;
     size_t ev_branch_values;
     size_t ev_branch_mass;
-    size_t ev_values;
+    size_t ev_values = 0u;
 
     if (options->max_action_ev_bytes > 0u)
     {
