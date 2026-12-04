@@ -22,6 +22,7 @@ typedef struct trainer_label_t
     char board[64];
     char runout[64];
     char position[32];
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     double pot;
     int has_pot;
     uint64_t next_key;
@@ -82,8 +83,8 @@ static void usage(const char *program)
                     " [--scoring-mode frequency|economic|mix-practice]"
                     " [--ev-evidence FILE --labels CSV [--ev-source FILE]]"
                     " [--resume-session FILE] [--export-html FILE]\n"
-                    "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
-                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
+                    "       labels CSV: key,action,label or key,street,board,action,label,next_key[,decision_context_hash]\n"
+                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key[,decision_context_hash]\n",
             program);
 }
 
@@ -216,6 +217,10 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                     labels[used].next_key = strtoull(fields[8], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 10)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[9]);
             }
             else
             {
@@ -228,6 +233,10 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                     labels[used].next_key = strtoull(fields[5], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 7)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[6]);
             }
         }
         else
@@ -251,6 +260,23 @@ static const char *label_for(const trainer_label_t *labels, size_t count,
     return NULL;
 }
 
+static int hash_reference_equal(const char *left, const char *right)
+{
+    if (!left || !right ||
+        strnlen(left, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u ||
+        strnlen(right, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u)
+        return 0;
+    for (size_t i = 0u; i < 71u; ++i)
+    {
+        char a = left[i];
+        char b = right[i];
+        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
+        if (a != b) return 0;
+    }
+    return 1;
+}
+
 static int evidence_actions_match_labels(
     const pe_trainer_ev_evidence_row_t *evidence,
     const trainer_label_t *labels, size_t label_count)
@@ -264,12 +290,20 @@ static int evidence_actions_match_labels(
         return 0;
     for (uint32_t action = 0u; action < evidence->action_count; ++action)
     {
-        const char *label = label_for(labels, label_count,
-                                      evidence->infoset_key, (int)action);
-        if (!label || !label[0])
+        const trainer_label_t *mapping = NULL;
+        for (size_t row = 0u; row < label_count; ++row)
+            if (labels[row].key == evidence->infoset_key &&
+                labels[row].action == (int)action)
+            {
+                mapping = &labels[row];
+                break;
+            }
+        if (!mapping || !mapping->label[0] ||
+            !hash_reference_equal(evidence->decision_context_hash,
+                                  mapping->decision_context_hash))
             return 0;
         evidence_descriptors[action] = evidence->action_descriptors[action];
-        label_descriptors[action] = label;
+        label_descriptors[action] = mapping->label;
     }
     if (pe_strategy_action_vocabulary_canonicalize(
             evidence_descriptors, evidence->action_count,
@@ -984,7 +1018,7 @@ int main(int argc, char **argv)
             !evidence_actions_match_labels(evidence_row, labels, label_count))
         {
             fprintf(stderr,
-                    "EV evidence actions do not match canonical labels for infoset 0x%016llx\n",
+                    "EV evidence action/context mapping does not match labels for infoset 0x%016llx\n",
                     (unsigned long long)key);
             pe_sol_close_mmap(view);
             pe_trainer_ev_evidence_destroy(&ev_evidence);

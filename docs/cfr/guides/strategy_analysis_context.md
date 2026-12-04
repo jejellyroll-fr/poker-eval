@@ -329,14 +329,16 @@ the context and legal-action hashes in each session event. Missing evidence
 continues to produce `EV_UNAVAILABLE`; a row with point estimates but no
 standard errors is explicitly `UNCERTAIN`.
 
-`--labels` is required whenever `--ev-evidence` is supplied. For each infoset,
-the trainer checks that every evidence descriptor maps to the same action
-index before it presents the decision or scores an answer. A reordered or
-different action vocabulary is rejected even when its action count matches.
-The compact `.pe_sol` format does not contain action labels, so this explicit
-mapping is necessary to validate the evidence's indexed action values.
-Labels remain optional for frequency-only and mix-practice sessions that do not
-load EV evidence.
+`--labels` is required whenever `--ev-evidence` is supplied. Include a
+`decision_context_hash` column after `next_key` in the labels CSV. For each
+scored infoset, the trainer checks that every evidence descriptor maps to the
+same action index and that the context hash matches before it presents the
+decision or scores an answer. A reordered action vocabulary or a sidecar from
+a different context is rejected even when its action count matches. The
+compact `.pe_sol` format does not contain action labels or context metadata,
+so accepting an EV vector without these independent mappings could assign an
+EV to the wrong legal action or decision. Labels remain optional for
+frequency-only and mix-practice sessions that do not load EV evidence.
 
 The sidecar is a provenance-bearing adapter input, not a way to reconstruct
 context or EV from a bare `.pe_sol`. Its producer is responsible for deriving

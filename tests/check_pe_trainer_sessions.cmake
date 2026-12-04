@@ -42,9 +42,9 @@ set(action_labels "${WORK_DIR}/trainer_action_labels.csv")
 file(WRITE "${ev_source}" "{\"schema\":\"trainer-test-source/v1\",\"fixture\":\"frozen\"}\n")
 file(SHA256 "${ev_source}" ev_source_hash)
 file(WRITE "${action_labels}"
-    "key,action,label\n"
-    "0x1234,0,call\n"
-    "0x1234,1,raise_to:2bb\n")
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
 file(WRITE "${evidence}"
     "pe-trainer-ev-evidence/v1\n"
     "solution_sha256\tsha256:${solution_hash}\n"
@@ -93,6 +93,27 @@ if(no_labels_result EQUAL 0 OR
    NOT no_labels_error MATCHES "--ev-evidence requires --labels")
     message(FATAL_ERROR
         "Trainer accepted EV evidence without an action map: ${no_labels_error}")
+endif()
+
+# Action labels are not enough if they describe a different decision context.
+file(WRITE "${WORK_DIR}/trainer_context_mismatch_labels.csv"
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,0,call,0,sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n")
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --labels "${WORK_DIR}/trainer_context_mismatch_labels.csv"
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE context_mismatch_result
+    OUTPUT_QUIET
+    ERROR_QUIET)
+if(context_mismatch_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted EV evidence with a mismatched decision context")
 endif()
 
 file(READ "${evidence_session}" evidence_report)
@@ -225,5 +246,6 @@ file(REMOVE "${solution}" "${answers}"
     "${WORK_DIR}/trainer_mix-practice.json")
 file(REMOVE "${evidence}" "${ev_source}" "${evidence_session}" "${evidence_answers}"
     "${action_labels}"
+    "${WORK_DIR}/trainer_context_mismatch_labels.csv"
     "${loss_path}" "${loss_session}" "${uncertain_path}" "${uncertain_session}"
     "${WORK_DIR}/trainer_mismatch.tsv" "${wrong_actions_path}")
