@@ -750,8 +750,9 @@ int pe_strategy_analysis_summary_consume_batch_v1(
         if (hash_length == sizeof(context->decision_context_hash) ||
             hash_length >= sizeof(next.decision_context_hash))
             return -1;
-        memcpy(next.decision_context_hash, context->decision_context_hash,
-               hash_length + 1u);
+        for (size_t i = 0u; i <= hash_length; ++i)
+            next.decision_context_hash[i] =
+                context->decision_context_hash[i];
     }
     else if (strcmp(next.decision_context_hash,
                     context->decision_context_hash) != 0 ||
