@@ -920,7 +920,7 @@ pe_strategy_decision_score_status_v1_t pe_strategy_mixed_decision_score_v1(
     for (size_t action = 0u; action < action_count; ++action)
     {
         double ev = conditional_action_ev[action];
-        double probability = policy_probabilities[action];
+        double probability = policy_probabilities[action] / probability_sum;
         if (ev > conditional_action_ev[best_action])
             best_action = action;
         expected_ev += probability * ev;
@@ -949,7 +949,7 @@ pe_strategy_decision_score_status_v1_t pe_strategy_mixed_decision_score_v1(
                         action_ev_standard_error[action];
         double lower = ev - margin;
         double upper = ev + margin;
-        double probability = policy_probabilities[action];
+        double probability = policy_probabilities[action] / probability_sum;
         if (!isfinite(margin) || !isfinite(lower) || !isfinite(upper))
             return PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT;
         if (action == 0u || lower > best_ev_lower)
