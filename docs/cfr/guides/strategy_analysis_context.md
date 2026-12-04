@@ -148,6 +148,29 @@ that include the verified manifest use `pe-solution-report/v6` and expose
 does not derive the context ID from those component hashes, and it makes no
 solver-quality or exploitability claim.
 
+For native `.pe_sol` files, a report can also consume the trainer's strict
+conditional-EV evidence sidecar:
+
+```sh
+pe-solution-report --solution frozen.pe_sol --metadata rows.csv \
+  --contexts contexts.csv --ev-evidence frozen-ev.tsv \
+  --ev-source conditional-ev-source.bin --json report.json
+```
+
+`--metadata` and `--contexts` must identify every included infoset; evidence
+may cover a subset and the report marks that coverage as partial. The loader
+binds the evidence to the exact `.pe_sol` digest; when
+`--ev-source` is supplied, it also verifies the declared EV provenance digest
+against those source bytes. Before attaching EVs to probabilities, the report
+checks the context hash, frozen-policy hash, legal-action hash, action count,
+and source action order. Mismatches and evidence rows for unknown solution
+keys fail closed. Reports with this input use schema v8 and distinguish full
+from partial evidence coverage. Local policy EV and local regret are averaged
+once per infoset with evidence; they do not use metadata weights as reach and
+do not imply a global best-response or equilibrium guarantee. Without
+`--ev-source`, provenance remains labeled unverified. The report records the
+SHA-256 of the evidence TSV alongside the solution digest.
+
 ## Monker adapter scope
 
 Monker strategies are read through the existing strict `pe_monker_strategy`
@@ -188,6 +211,11 @@ reports remain representative class rows
 with unverified unit weights and no conditional action EV. A producer that can
 supply these values can use the bounded stream API, but the repository does not
 yet adapt either native format into verified concrete-combo rows.
+
+The optional `--ev-evidence` input adds context-matched per-infoset
+conditional EVs to native reports when a producer has already created the
+trainer sidecar. It does not generate those EVs or supply the missing reach
+weights and concrete-combo mapping.
 
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
