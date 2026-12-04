@@ -536,6 +536,26 @@ static int empty_plo4_features(
     return 0;
 }
 
+static int features_match_absolute_actor(
+    uint16_t infoset, pe_combo_id_t combo, mask_t hand, mask_t board,
+    const pe_strategy_context_v1_t *context,
+    pe_hand_features_t *out_features, void *user_data)
+{
+    const pe_omaha_range_t *ranges = (const pe_omaha_range_t *)user_data;
+    uint8_t player;
+    (void)board;
+
+    if (!ranges || !context || !out_features || infoset >= 4u ||
+        context->acting_seat != (uint8_t)(infoset >> 1u))
+        return 1;
+    player = (uint8_t)(infoset >> 1u);
+    if ((size_t)combo >= ranges[player].count ||
+        ranges[player].combos[combo].cards != hand)
+        return 1;
+    memset(out_features, 0, sizeof(*out_features));
+    return 0;
+}
+
 static void check_plo4_rule_adapter_uses_original_certifier(void)
 {
     pe_plo4_cert_strategy_rules_adapter_v1_t adapter;
@@ -545,7 +565,7 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
         pe_best_response_vector_config_default();
     pe_plo4_cert_spec_t source_spec = {0};
     pe_omaha_range_t ranges[2] = {0};
-    pe_omaha_combo_t combos[2];
+    pe_omaha_combo_t combos[3];
     pe_strategy_rule_result_v1_t rules[PE_PLO4_CERT_INFOSET_COUNT] = {0};
     pe_strategy_rule_candidate_v1_t candidates[PE_PLO4_CERT_INFOSET_COUNT] =
         {{0}};
@@ -555,10 +575,12 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     combos[0].weight = 1.0;
     combos[1].cards = ((mask_t)0xfu << 9u);
     combos[1].weight = 1.0;
+    combos[2].cards = ((mask_t)0xfu << 13u);
+    combos[2].weight = 1.0;
     ranges[0].combos = &combos[0];
     ranges[0].count = 1u;
     ranges[1].combos = &combos[1];
-    ranges[1].count = 1u;
+    ranges[1].count = 2u;
     source_spec.board = (mask_t)0x1fu;
     source_spec.ranges = ranges;
     source_spec.pot = 10.0;
@@ -577,7 +599,7 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
         pe_strategy_context_v1_t *context = &rules[infoset].context;
         make_context(context);
         context->seat_count = 2u;
-        context->acting_seat = infoset == 0u || infoset == 3u ? 0u : 1u;
+        context->acting_seat = (uint8_t)(infoset >> 1u);
         context->board_card_count = 5u;
         context->board_mask = (uint64_t)source_spec.board;
         context->legal_action_count = PE_PLO4_CERT_ACTION_COUNT;
@@ -604,8 +626,8 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
                PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
-               empty_plo4_features,
-               NULL) == PE_STRATEGY_RULE_OK);
+               features_match_absolute_actor,
+               ranges) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
            PE_SOLVER_OK);
     assert(resolved_result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED);
@@ -618,11 +640,12 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
                PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, 0u,
-               empty_plo4_features, NULL) ==
+               features_match_absolute_actor, ranges) ==
            PE_STRATEGY_RULE_ERR_INVALID_INPUT);
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
-               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, 2u * sizeof(double),
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY,
+               PE_PLO4_CERT_ACTION_COUNT * 2u * sizeof(double),
                empty_plo4_features, NULL) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
            PE_SOLVER_OK);
@@ -632,14 +655,25 @@ static void check_plo4_rule_adapter_uses_original_certifier(void)
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
                PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
-               empty_plo4_features,
-               NULL) == PE_STRATEGY_RULE_OK);
+               features_match_absolute_actor,
+               ranges) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) !=
            PE_SOLVER_OK);
     assert(resolved_result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED);
     candidates[1].qualifies = 1u;
 
-    rules[3].context.acting_seat = 1u;
+    /* Absolute info sets retain the same actor when the first-to-act seat
+     * changes. Unequal ranges make a routing error visible to the callback. */
+    source_spec.first_to_act = 1u;
+    assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
+               &adapter, &source_spec, rules,
+               PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,
+               features_match_absolute_actor,
+               ranges) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &config, &resolved_result) ==
+           PE_SOLVER_OK);
+
+    rules[3].context.acting_seat = 0u;
     assert(pe_plo4_cert_strategy_rules_adapter_init_v1(
                &adapter, &source_spec, rules,
                PE_STRATEGY_RULE_FALLBACK_ABSTAIN, 0u,

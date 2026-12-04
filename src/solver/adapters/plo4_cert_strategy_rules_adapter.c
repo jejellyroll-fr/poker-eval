@@ -8,13 +8,11 @@ static int same_hash(const char *left, const char *right)
     return left && right && strcmp(left, right) == 0;
 }
 
-static uint8_t expected_actor(uint8_t first_to_act, uint16_t infoset)
+static uint8_t expected_actor(uint16_t infoset)
 {
-    if (infoset == 0u)
-        return first_to_act;
-    if (infoset == 1u || infoset == 2u)
-        return (uint8_t)(1u - first_to_act);
-    return first_to_act;
+    /* Certification infoset keys encode the absolute acting seat in the
+     * high bit and whether that seat faces a bet in the low bit. */
+    return (uint8_t)(infoset >> 1u);
 }
 
 static pe_strategy_rule_status_v1_t validate_rules(
@@ -35,7 +33,7 @@ static pe_strategy_rule_status_v1_t validate_rules(
         if (rule->version != PE_STRATEGY_RULES_VERSION_1 || !rule->complete ||
             rule->action_count != PE_PLO4_CERT_ACTION_COUNT ||
             !pe_strategy_context_v1_is_complete(context) ||
-            context->acting_seat != expected_actor(spec->first_to_act, infoset) ||
+            context->acting_seat != expected_actor(infoset) ||
             context->seat_count != 2u ||
             context->legal_action_count != PE_PLO4_CERT_ACTION_COUNT ||
             context->board_card_count != (uint32_t)mask_popcount(spec->board) ||
@@ -102,7 +100,7 @@ static int rules_strategy(void *user, uint16_t infoset, uint16_t action,
         infoset >= PE_PLO4_CERT_INFOSET_COUNT ||
         action >= PE_PLO4_CERT_ACTION_COUNT || !out || !out->v || width == 0u)
         return 1;
-    player = expected_actor(adapter->spec.first_to_act, infoset);
+    player = expected_actor(infoset);
     declared_count = adapter->spec.ranges[player].count;
 
     for (size_t combo = 0u; combo < width; ++combo)
