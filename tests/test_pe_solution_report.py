@@ -480,6 +480,70 @@ def main() -> int:
             for row in reach_rows
         )
 
+        # Version 2 preserves concrete private-card identity while reach is
+        # aggregated over histories that share one native infoset key.
+        reach_game_v2 = root / "reach-game-v2.tsv"
+        reach_v2_lines = []
+        for line in reach_game.read_text(encoding="utf-8").splitlines():
+            if line == "pe-external-game/v1":
+                line = "pe-external-game/v2"
+            if line.startswith("nodes="):
+                reach_v2_lines.append("hand_card_count=2")
+            if line.startswith("node\t") and "\tdecision\t" in line:
+                line += "\t0x18"
+            reach_v2_lines.append(line)
+        reach_game_v2.write_text("\n".join(reach_v2_lines) + "\n",
+                                 encoding="utf-8")
+        reach_v2_output = root / "exact-reach-v2-report.json"
+        reach_v2_analysis = root / "exact-reach-v2-analysis.jsonl"
+        reach_v2_result = run_exact_reach_report(
+            tool, reach_solution, reach_metadata, reach_contexts,
+            reach_artifacts, reach_game_v2, reach_v2_output,
+            reach_context, reach_v2_analysis,
+        )
+        assert reach_v2_result.returncode == 0, reach_v2_result.stderr
+        reach_v2_rows = [
+            json.loads(line)
+            for line in reach_v2_analysis.read_text(
+                encoding="utf-8"
+            ).splitlines()
+        ]
+        assert [row["hand_mapping"] for row in reach_v2_rows] == [
+            "concrete_mask", "concrete_mask"
+        ]
+        assert [row["hand_card_count"] for row in reach_v2_rows] == [2, 2]
+        assert [row["hand_id"] for row in reach_v2_rows] == [
+            "0x0000000000000018", "0x0000000000000018"
+        ]
+        assert abs(reach_v2_rows[0]["reach_weight"] - 1.0) < 1e-12
+        assert abs(reach_v2_rows[1]["reach_weight"] - (32767 / 65535)) < 1e-12
+        assert all(
+            row["hand_mapping_sha256"] ==
+            "sha256:" + hashlib.sha256(reach_game_v2.read_bytes()).hexdigest()
+            for row in reach_v2_rows
+        )
+
+        # A native abstraction key that spans two concrete hands is rejected
+        # before the report or JSONL output is created.
+        ambiguous_game = root / "reach-game-v2-ambiguous.tsv"
+        ambiguous_lines = [
+            line.replace("\t0x18", "\t0x60")
+            if line.startswith("node\t4\tdecision\t") else line
+            for line in reach_v2_lines
+        ]
+        ambiguous_game.write_text("\n".join(ambiguous_lines) + "\n",
+                                  encoding="utf-8")
+        ambiguous_output = root / "ambiguous-v2-report.json"
+        ambiguous_analysis = root / "ambiguous-v2-analysis.jsonl"
+        ambiguous_result = run_exact_reach_report(
+            tool, reach_solution, reach_metadata, reach_contexts,
+            reach_artifacts, ambiguous_game, ambiguous_output,
+            reach_context, ambiguous_analysis,
+        )
+        assert ambiguous_result.returncode != 0
+        assert not ambiguous_output.exists()
+        assert not ambiguous_analysis.exists()
+
         # A positional action permutation is rejected by the strict adapter.
         bad_reach_game = root / "reach-game-bad-order.tsv"
         bad_reach_game.write_text(
