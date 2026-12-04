@@ -976,8 +976,8 @@ static int canonicalize_action_spec(const char *spec, size_t spec_size,
 static int ev_evidence_matches_context(
     const pe_trainer_ev_evidence_row_t *evidence,
     const pe_strategy_context_v1_t *context,
-    const char action_names[PE_REPORT_MAX_ACTIONS]
-                       [PE_REPORT_ACTION_NAME_BYTES],
+    char action_names[PE_REPORT_MAX_ACTIONS]
+                     [PE_REPORT_ACTION_NAME_BYTES],
     int action_count)
 {
     if (!evidence || !context || action_count <= 0 ||
