@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* ------------------------------------------------------------------ *
  * Kuhn poker external adapter
@@ -586,6 +587,58 @@ static double kuhn_invalid_probability(const void *state, uint64_t infoset,
     return 0.25;
 }
 
+static int tiny_terminal(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state > 1u;
+}
+
+static int tiny_actor(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state == 1u ? 0 : -1;
+}
+
+static uint16_t tiny_actions(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state == 1u ? 2u : 0u;
+}
+
+static uint64_t tiny_key(const void *state, void *user)
+{
+    (void)state; (void)user;
+    return 1u;
+}
+
+static const void *tiny_apply(const void *state, uint16_t action, void *user)
+{
+    (void)state; (void)user;
+    return action < 2u ? (const void *)(uintptr_t)(action + 2u) : NULL;
+}
+
+static void burn_cpu_for_ms(unsigned milliseconds)
+{
+    clock_t start = clock();
+    clock_t duration = (clock_t)(((double)CLOCKS_PER_SEC * milliseconds) / 1000.0);
+    volatile unsigned long spins = 0u;
+    if (start == (clock_t)-1) return;
+    if (duration < 1) duration = 1;
+    while ((clock_t)(clock() - start) < duration)
+        ++spins;
+    (void)spins;
+}
+
+static double slow_probability_once(const void *state, uint64_t infoset,
+                                    uint16_t action, void *user)
+{
+    unsigned *calls = (unsigned *)user;
+    (void)state; (void)infoset; (void)action;
+    if (calls && (*calls)++ == 0u)
+        burn_cpu_for_ms(20u);
+    return 0.5;
+}
+
 static void check_exact_realization_reach(pe_external_game_t *enumerable,
                                           pe_external_game_t *opaque)
 {
@@ -638,6 +691,25 @@ static void check_exact_realization_reach(pe_external_game_t *enumerable,
     CHECK(pe_external_realization_reach_exact(
               enumerable, &cfg, NULL, NULL, &result) == PE_BR_ERR_BUDGET,
           "exact reach obeys the node budget");
+
+    {
+        unsigned slow_calls = 0u;
+        game = *enumerable;
+        game.root = (const void *)(uintptr_t)1u;
+        game.user = &slow_calls;
+        game.is_terminal = tiny_terminal;
+        game.acting_player = tiny_actor;
+        game.action_count = tiny_actions;
+        game.infoset_key = tiny_key;
+        game.apply_action = tiny_apply;
+        game.action_probability = slow_probability_once;
+        game.chance_outcome_count = NULL;
+        cfg.max_br_nodes = 0u;
+        cfg.max_br_time_ms = 1u;
+        CHECK(pe_external_realization_reach_exact(
+                  &game, &cfg, NULL, NULL, &result) == PE_BR_ERR_BUDGET,
+              "exact reach checks its deadline after a slow final policy callback");
+    }
 }
 
 static void check_solver_lifecycle(pe_external_game_t *game)
