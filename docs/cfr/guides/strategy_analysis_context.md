@@ -310,6 +310,27 @@ reach, or observed population weight. The `.mkr` source still does not expose
 per-action EV or a verified reach for this report, and representative hands do
 not establish concrete-combo coverage.
 
+A single Monker decision node can also be streamed through the analysis-row
+contract when a complete metadata/context sidecar binds the exact tree and
+`.mkr` hashes:
+
+```sh
+pe-solution-report --monker-tree frozen.tree --monker-mkr frozen.mkr \
+  --metadata monker-metadata.csv --contexts contexts.csv \
+  --analysis-context sha256:... --analysis-jsonl analysis-rows.jsonl
+```
+
+For the selected context, metadata keys must cover every Monker class index
+exactly once, and the sidecar action order must resolve to one unambiguous tree
+node. Folds, calls/checks and explicitly sized all-in raises can be bound to
+canonical context descriptors. Ordinary Monker bet sizes remain unsupported
+because the source does not establish raise-to versus raise-by semantics. Any
+unspecified class row rejects the entire export before output is written. Each
+successful row uses the class index as an `abstraction_key`, records
+`source_row_encoding: byte_quantized`, carries an explicit unverified unit
+fallback weight, and leaves conditional EV unavailable. This lane does not
+infer concrete combos, range reach, or EVs.
+
 ## Remaining work for #455
 
 The context sidecar and domain contract represent game/rules/payoff details,
@@ -325,8 +346,9 @@ reach to those rows when each native key maps to one mask; conflicting masks
 fail closed. The `.pe_sol` file alone does not carry those identities.
 Conditional action EV still comes from a separate matching evidence sidecar.
 Monker reports remain representative class rows with unverified unit weights
-and no conditional action EV; they are not yet adapted to the bounded
-analysis-row stream.
+and no conditional action EV. A bounded analysis-row stream now supports one
+uniquely mapped node when every class row is present; concrete identity,
+verified reach, ordinary raise sizing, and conditional EV remain unsupported.
 
 The optional `--ev-evidence` input adds context-matched per-infoset
 conditional EVs to native reports when a producer has already created the
@@ -437,7 +459,7 @@ This contract lets a producer that already has trustworthy rows stream them
 through the same validation and coverage accounting. A host-supplied v2 game
 manifest can provide concrete identity and exact reach for native `.pe_sol`
 rows under the one-mask-per-key rule; those values are not inferred from the
-`.pe_sol` bytes. The current Monker report still lacks concrete row identities
+`.pe_sol` bytes. The Monker analysis stream still lacks concrete row identities
 and verified denominators. Neither source adapter currently binds conditional
 action EV and uncertainty to the analysis context, so those remain unavailable
 unless a matching evidence producer supplies them.

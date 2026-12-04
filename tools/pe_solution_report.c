@@ -82,6 +82,19 @@ typedef struct {
 } native_analysis_adapter_t;
 
 typedef struct {
+    const mpf_tree_def_t *tree;
+    const pe_monker_strategy_t *strategy;
+    const pe_monker_classes_t *classes;
+    const pe_strategy_action_vocabulary_t *actions;
+    uint32_t node_index;
+    uint32_t class_count;
+    uint64_t emitted;
+    int action_map[PE_REPORT_MAX_ACTIONS];
+    double probabilities[PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS]
+                        [PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+} monker_analysis_adapter_t;
+
+typedef struct {
     FILE *out;
     const char *source_sha256;
     const char *weight_provenance_sha256;
@@ -91,6 +104,7 @@ typedef struct {
     int exact_reach_verified;
     pe_strategy_hand_mapping_v1_t hand_mapping;
     uint32_t hand_card_count;
+    const char *source_row_encoding;
 } analysis_writer_t;
 
 static const char *analysis_weight_kind_name(
@@ -1649,6 +1663,11 @@ static int write_analysis_batch(
                              PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
                          ? "synthetic_unverified_fallback"
                          : "caller_declared_unverified");
+        if (writer->source_row_encoding)
+        {
+            fputs(",\"source_row_encoding\":", out);
+            json_string(out, writer->source_row_encoding);
+        }
         fprintf(out, ",\"reach_weight\":%.17g,"
                      "\"conditional_action_ev_available\":%s,"
                      "\"conditional_action_ev_status\":\"%s\",",
@@ -1887,6 +1906,7 @@ static int export_native_analysis_rows(
     writer.exact_reach_verified = exact_reach_verified;
     writer.hand_mapping = hand_mapping;
     writer.hand_card_count = hand_card_count;
+    writer.source_row_encoding = NULL;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -1901,6 +1921,340 @@ static int export_native_analysis_rows(
     free(adapter);
     if (status != 0)
         (void)remove(path);
+    return status;
+}
+
+static int monker_source_action_matches(const mpf_tree_node_t *node,
+                                       int action_index,
+                                       const char *descriptor)
+{
+    const mpf_tree_action_t *action;
+    size_t size;
+    if (!node || !descriptor || action_index < 0 ||
+        action_index >= node->action_count || !node->actions)
+        return 0;
+    action = &node->actions[action_index];
+    size = strlen(descriptor);
+    switch (action->type)
+    {
+    case MPF_TREE_ACTION_FOLD:
+        return strcmp(descriptor, "fold") == 0;
+    case MPF_TREE_ACTION_CALL:
+        /* Monker's source action is a call/check slot; the complete context
+         * sidecar resolves which legal semantic action applies here. */
+        return strcmp(descriptor, "call") == 0 ||
+               strcmp(descriptor, "check") == 0 ||
+               strcmp(descriptor, "all_in_call") == 0;
+    case MPF_TREE_ACTION_RAISE:
+        /* Ordinary Monker bet sizes do not state raise-to versus raise-by.
+         * Only bind an all-in source action, whose sizing semantics are
+         * explicit in the tree, to an equally explicit sidecar descriptor. */
+        if (action->size_index < 0 ||
+            action->size_index >= node->bet_size_count ||
+            !node->bet_sizes ||
+            fabs(node->bet_sizes[action->size_index] - (-1.0)) >= 1e-9)
+            return 0;
+        return (strncmp(descriptor, "all_in_raise_to:", 16u) == 0 ||
+                strncmp(descriptor, "all_in_raise_by:", 16u) == 0) &&
+               (strstr(descriptor, ":reopens") != NULL ||
+                strstr(descriptor, ":no_reopen") != NULL) && size > 16u;
+    case MPF_TREE_ACTION_CHANCE:
+    case MPF_TREE_ACTION_TERMINAL:
+    default:
+        return 0;
+    }
+}
+
+static const char *find_strategy_entry(const pe_monker_mkr_t *archive);
+
+static int monker_analysis_read_batch(void *user_data, uint64_t offset,
+                                      pe_strategy_analysis_row_v1_t *rows,
+                                      size_t capacity, size_t *out_count)
+{
+    monker_analysis_adapter_t *adapter =
+        (monker_analysis_adapter_t *)user_data;
+    size_t count = 0u;
+    if (!adapter || !rows || !out_count || offset != adapter->emitted ||
+        offset > adapter->class_count ||
+        capacity > PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS ||
+        capacity > (size_t)adapter->class_count - (size_t)offset)
+        return -1;
+    while (count < capacity)
+    {
+        uint32_t class_index = (uint32_t)(offset + count);
+        int cards[4];
+        double source_probabilities[PE_REPORT_MAX_ACTIONS];
+        pe_monker_strategy_row_provenance_v1_t provenance;
+        const mpf_tree_node_t *node =
+            &adapter->tree->nodes[adapter->node_index];
+        if (pe_monker_class_representative(adapter->classes, class_index,
+                                           cards) != PE_MONKER_OK ||
+            pe_monker_strategy_probs_with_provenance_v1(
+                adapter->strategy, (int)adapter->node_index, cards,
+                source_probabilities, PE_REPORT_MAX_ACTIONS,
+                &provenance) != PE_MONKER_OK ||
+            provenance.encoding != PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED ||
+            provenance.stored_byte_sum == 0u ||
+            provenance.action_count != (uint16_t)node->action_count ||
+            node->action_count != (int)adapter->actions->count)
+            return -1;
+        memset(&rows[count], 0, sizeof(rows[count]));
+        rows[count].ordinal = offset + count;
+        rows[count].hand_id = class_index;
+        rows[count].reach_weight = 1.0;
+        for (int action = 0; action < node->action_count; ++action)
+            adapter->probabilities[count][adapter->action_map[action]] =
+                source_probabilities[action];
+        rows[count].action_probabilities = adapter->probabilities[count];
+        ++count;
+    }
+    *out_count = count;
+    adapter->emitted += count;
+    return 0;
+}
+
+static int export_monker_analysis_rows(
+    const char *path, const char *context_hash,
+    const char *tree_sha256, const char *mkr_sha256,
+    const char *context_artifact_manifest_sha256,
+    const char *tree_path, const char *mkr_path, const char *entry_name,
+    const metadata_row_t *metadata, size_t metadata_count,
+    const context_row_t *contexts, size_t context_count,
+    pe_strategy_analysis_summary_v1_t *out_summary,
+    pe_strategy_action_vocabulary_t *out_actions,
+    const pe_strategy_context_v1_t **out_context)
+{
+    mpf_tree_def_t *tree = NULL;
+    pe_monker_mkr_t archive;
+    pe_monker_mkr_strategy_t stored;
+    pe_monker_classes_t *classes = NULL;
+    pe_monker_strategy_t *strategy = NULL;
+    monker_analysis_adapter_t *adapter = NULL;
+    pe_strategy_analysis_source_v1_t source;
+    pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_action_vocabulary_t actions;
+    analysis_writer_t writer;
+    const pe_strategy_context_v1_t *context;
+    const char *selected_entry = entry_name;
+    size_t selected_metadata = 0u;
+    uint32_t class_count = 0u;
+    int selected_node = -1;
+    FILE *out = NULL;
+    int status = 1;
+    int output_created = 0;
+
+    memset(&archive, 0, sizeof(archive));
+    memset(&stored, 0, sizeof(stored));
+    memset(&source, 0, sizeof(source));
+    memset(&actions, 0, sizeof(actions));
+    context = find_context(contexts, context_count, context_hash);
+    if (!path || !context || !pe_strategy_context_v1_is_complete(context) ||
+        !valid_source_hash(tree_sha256) || !valid_source_hash(mkr_sha256) ||
+        strcmp(context->game_tree_hash, tree_sha256) != 0 ||
+        strcmp(context->frozen_policy_hash, mkr_sha256) != 0)
+        return 1;
+
+    if (pe_monker_tree_load(tree_path, &tree) != PE_MONKER_OK || !tree ||
+        pe_monker_mkr_read(mkr_path, &archive) != PE_MONKER_MKR_OK)
+        goto cleanup;
+    if (!selected_entry) selected_entry = find_strategy_entry(&archive);
+    if (!selected_entry ||
+        pe_monker_mkr_read_strategy(&archive, selected_entry, &stored) !=
+            PE_MONKER_MKR_OK ||
+        pe_monker_classes_create(&classes) != PE_MONKER_OK || !classes ||
+        pe_monker_strategy_open(tree, &stored, classes, &strategy) !=
+            PE_MONKER_OK || !strategy)
+        goto cleanup;
+    class_count = pe_monker_strategy_class_count(strategy);
+    if (class_count == 0u ||
+        class_count > PE_STRATEGY_ANALYSIS_MAX_ROWS)
+        goto cleanup;
+
+    for (size_t i = 0u; i < metadata_count; ++i)
+    {
+        const metadata_row_t *meta = &metadata[i];
+        if (strcmp(meta->context_id, context_hash) != 0)
+            continue;
+        ++selected_metadata;
+        if (!meta->action_spec || meta->key >= class_count ||
+            strcmp(meta->tree_hash, tree_sha256) != 0 ||
+            strcmp(meta->policy_hash, mkr_sha256) != 0)
+            goto cleanup;
+        if (actions.count == 0u)
+        {
+            char action_names[PE_REPORT_MAX_ACTIONS]
+                             [PE_REPORT_ACTION_NAME_BYTES];
+            char canonical_spec[PE_REPORT_ACTION_SPEC_BYTES];
+            if (canonicalize_action_spec(
+                    meta->action_spec, meta->action_spec_size,
+                    (int)context->legal_action_count, action_names,
+                    adapter ? adapter->action_map :
+                        (int[PE_REPORT_MAX_ACTIONS]){0},
+                    canonical_spec) != 0)
+                goto cleanup;
+            {
+                char *save = NULL;
+                char *token = strtok_r(canonical_spec, "|", &save);
+                while (token && actions.count < PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+                {
+                    snprintf(actions.descriptors[actions.count],
+                             PE_STRATEGY_ACTION_DESCRIPTOR_BYTES, "%s", token);
+                    ++actions.count;
+                    token = strtok_r(NULL, "|", &save);
+                }
+                if (token || actions.count != context->legal_action_count)
+                    goto cleanup;
+            }
+        }
+    }
+    if (selected_metadata != class_count || actions.count == 0u)
+        goto cleanup;
+    for (uint32_t class_index = 0u; class_index < class_count; ++class_index)
+    {
+        const metadata_row_t *meta = find_metadata(metadata, metadata_count,
+                                                   (uint64_t)class_index);
+        if (!meta || strcmp(meta->context_id, context_hash) != 0)
+            goto cleanup;
+    }
+
+    adapter = (monker_analysis_adapter_t *)calloc(1u, sizeof(*adapter));
+    if (!adapter)
+        goto cleanup;
+    adapter->tree = tree;
+    adapter->strategy = strategy;
+    adapter->classes = classes;
+    adapter->class_count = class_count;
+
+    /* Select exactly one source node whose action kinds can be reconciled
+     * with the frozen sidecar vocabulary. Normal Monker bet sizes remain
+     * unsupported until raise-to/raise-by semantics can be proven. */
+    {
+        const metadata_row_t *first = find_metadata(metadata, metadata_count, 0u);
+        char expected_names[PE_REPORT_MAX_ACTIONS]
+                           [PE_REPORT_ACTION_NAME_BYTES];
+        char expected_spec[PE_REPORT_ACTION_SPEC_BYTES];
+        int ignored_map[PE_REPORT_MAX_ACTIONS];
+        if (!first || canonicalize_action_spec(
+                first->action_spec, first->action_spec_size,
+                (int)context->legal_action_count, expected_names,
+                ignored_map, expected_spec) != 0)
+            goto cleanup;
+        for (int node_index = 0; node_index < tree->node_count; ++node_index)
+        {
+            mpf_tree_node_t *node = &tree->nodes[node_index];
+            int matches = node->action_count == (int)context->legal_action_count;
+            for (int action = 0; matches && action < node->action_count; ++action)
+                if (!monker_source_action_matches(node, action,
+                                                  expected_names[action]))
+                    matches = 0;
+            if (matches)
+            {
+                if (selected_node >= 0)
+                    goto cleanup;
+                selected_node = node_index;
+            }
+        }
+        if (selected_node < 0)
+            goto cleanup;
+        for (size_t i = 0u; i < metadata_count; ++i)
+        {
+            const metadata_row_t *meta = &metadata[i];
+            char names[PE_REPORT_MAX_ACTIONS]
+                      [PE_REPORT_ACTION_NAME_BYTES];
+            char canonical[PE_REPORT_ACTION_SPEC_BYTES];
+            int map[PE_REPORT_MAX_ACTIONS] = {0};
+            if (strcmp(meta->context_id, context_hash) != 0)
+                continue;
+            if (canonicalize_action_spec(meta->action_spec,
+                                         meta->action_spec_size,
+                                         (int)context->legal_action_count,
+                                         names, map, canonical) != 0 ||
+                strcmp(canonical, expected_spec) != 0)
+                goto cleanup;
+            for (uint32_t action = 0u;
+                 action < context->legal_action_count; ++action)
+                if (strcmp(names[action], expected_names[action]) != 0)
+                    goto cleanup;
+            if (meta->key == 0u)
+                for (uint32_t action = 0u;
+                     action < context->legal_action_count; ++action)
+                    adapter->action_map[action] = map[action];
+        }
+        adapter->node_index = (uint32_t)selected_node;
+        adapter->actions = &actions;
+        {
+            const char *descriptors[PE_REPORT_MAX_ACTIONS];
+            pe_strategy_action_vocabulary_t canonical_actions;
+            for (size_t action = 0u; action < actions.count; ++action)
+                descriptors[action] = actions.descriptors[action];
+            if (pe_strategy_action_vocabulary_canonicalize(
+                    descriptors, actions.count, &canonical_actions) !=
+                PE_STRATEGY_ACTION_OK)
+                goto cleanup;
+            actions = canonical_actions;
+            adapter->actions = &actions;
+        }
+    }
+
+    source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+    source.context = context;
+    source.actions = &actions;
+    source.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    snprintf(source.hand_mapping_hash, sizeof(source.hand_mapping_hash),
+             "%s", mkr_sha256);
+    source.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    snprintf(source.weight_provenance_hash,
+             sizeof(source.weight_provenance_hash), "%s", mkr_sha256);
+    source.ev_kind = PE_STRATEGY_EV_UNKNOWN;
+    source.row_count = class_count;
+    source.batch_rows = PE_STRATEGY_ANALYSIS_MAX_BATCH_ROWS;
+    source.read_batch = monker_analysis_read_batch;
+    source.user_data = adapter;
+    if (pe_strategy_analysis_summarize_v1(&source, out_summary) !=
+        PE_STRATEGY_ANALYSIS_OK)
+        goto cleanup;
+
+    adapter->emitted = 0u;
+    out = fopen(path, "w");
+    if (!out)
+        goto cleanup;
+    output_created = 1;
+    writer.out = out;
+    writer.source_sha256 = mkr_sha256;
+    writer.weight_provenance_sha256 = mkr_sha256;
+    writer.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    writer.context_artifact_manifest_sha256 =
+        context_artifact_manifest_sha256;
+    writer.ev_evidence = NULL;
+    writer.exact_reach_verified = 0;
+    writer.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    writer.hand_card_count = 0u;
+    writer.source_row_encoding = "byte_quantized";
+    if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
+                                       &coverage) != PE_STRATEGY_ANALYSIS_OK ||
+        coverage.rows_read != class_count || ferror(out))
+        goto cleanup;
+    if (fclose(out) != 0)
+    {
+        out = NULL;
+        goto cleanup;
+    }
+    out = NULL;
+    *out_actions = actions;
+    *out_context = context;
+    status = 0;
+
+cleanup:
+    if (out && fclose(out) != 0)
+        status = 1;
+    if (status != 0 && output_created)
+        (void)remove(path);
+    free(adapter);
+    pe_monker_strategy_close(strategy);
+    pe_monker_classes_destroy(classes);
+    pe_monker_mkr_strategy_free(&stored);
+    pe_monker_mkr_free(&archive);
+    mpf_tree_free(tree);
     return status;
 }
 
@@ -2038,6 +2392,7 @@ static void write_analysis_summary_json(
 
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation, const char *source_sha256,
+                       const char *analysis_source_sha256,
                        const char *tree_sha256, const char *mkr_sha256,
                        const char *hash_status,
                        const char *context_artifact_manifest_sha256,
@@ -2099,7 +2454,8 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
         strcmp(analysis_context_hash,
                analysis_context->decision_context_hash) == 0)
         write_analysis_summary_json(out, analysis_summary, analysis_context,
-                                    analysis_actions, source_sha256,
+                                    analysis_actions,
+                                    analysis_source_sha256,
                                     analysis_weight_kind,
                                     analysis_weight_provenance_sha256,
                                     ev_evidence,
@@ -2765,15 +3121,20 @@ int main(int argc, char **argv)
         (trainer_labels_path &&
          (!solution || !metadata_path || !contexts_path ||
           !context_artifacts_path || monker_tree || monker_mkr)) ||
-        (contexts_path && (!solution || !metadata_path)) ||
-        (context_artifacts_path && (!contexts_path || !solution || !metadata_path)) ||
+        (contexts_path && (!metadata_path || (!solution && !analysis_jsonl_path))) ||
+        (context_artifacts_path &&
+         (!contexts_path || !metadata_path ||
+          (!solution && !analysis_jsonl_path))) ||
         (ev_evidence_path && (!contexts_path || !solution || !metadata_path)) ||
         (ev_source_path && !ev_evidence_path) ||
         ((analysis_context_hash || analysis_jsonl_path) &&
          (!analysis_context_hash || !analysis_jsonl_path || !contexts_path ||
-          !solution || !metadata_path ||
+          (!solution && !monker_tree) || !metadata_path ||
           !valid_source_hash(analysis_context_hash) ||
-          strcmp(analysis_jsonl_path, solution) == 0 ||
+          (solution && strcmp(analysis_jsonl_path, solution) == 0) ||
+          (monker_tree &&
+           (strcmp(analysis_jsonl_path, monker_tree) == 0 ||
+            strcmp(analysis_jsonl_path, monker_mkr) == 0)) ||
           strcmp(analysis_jsonl_path, metadata_path) == 0 ||
           strcmp(analysis_jsonl_path, contexts_path) == 0 ||
           (json_path && strcmp(analysis_jsonl_path, json_path) == 0) ||
@@ -2782,8 +3143,11 @@ int main(int argc, char **argv)
            strcmp(analysis_jsonl_path, context_artifacts_path) == 0) ||
           (reach_game_path &&
            strcmp(analysis_jsonl_path, reach_game_path) == 0))) ||
+        (monker_tree && analysis_jsonl_path && analysis_weight_kind_set &&
+         analysis_weight_kind != PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED) ||
         (analysis_weight_kind_set && !analysis_jsonl_path && !reach_game_path) ||
-        (solution && load_metadata(metadata_path, &metadata, &metadata_count) != 0))
+        (metadata_path &&
+         load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
         fprintf(stderr, "Use --solution FILE or --monker-tree FILE --monker-mkr FILE\n");
         free_metadata(metadata, metadata_count); return 1;
@@ -2897,29 +3261,41 @@ int main(int argc, char **argv)
         analysis_weight_provenance_sha256 = computed_reach_manifest_sha256;
     }
     if (analysis_jsonl_path &&
-        (strcmp(analysis_jsonl_path, solution) == 0 ||
-         (analysis_weight_kind !=
-                  PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED &&
-          !exact_reach_applied &&
-          pe_sha256_file(metadata_path, computed_metadata_sha256) != 0) ||
-         export_native_analysis_rows(
-             analysis_jsonl_path, analysis_context_hash,
-             computed_source_sha256,
-             exact_reach_applied
-                 ? computed_reach_manifest_sha256
-                 : analysis_weight_kind ==
-                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
-                 ? computed_source_sha256 : computed_metadata_sha256,
-             analysis_weight_kind,
-             context_artifacts_path
-                 ? computed_context_artifact_manifest_sha256 : NULL,
-             exact_reach_applied,
-            analysis_hand_mapping, analysis_hand_card_count,
-             view, metadata, metadata_count,
-             contexts, context_count,
-             ev_evidence_path ? &ev_evidence : NULL,
-             &analysis_summary, &analysis_actions,
-             &analysis_context) != 0))
+        (solution
+             ? ((analysis_weight_kind !=
+                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED &&
+                 !exact_reach_applied &&
+                 pe_sha256_file(metadata_path,
+                                computed_metadata_sha256) != 0) ||
+                export_native_analysis_rows(
+                    analysis_jsonl_path, analysis_context_hash,
+                    computed_source_sha256,
+                    exact_reach_applied
+                        ? computed_reach_manifest_sha256
+                        : analysis_weight_kind ==
+                            PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                        ? computed_source_sha256 : computed_metadata_sha256,
+                    analysis_weight_kind,
+                    context_artifacts_path
+                        ? computed_context_artifact_manifest_sha256 : NULL,
+                    exact_reach_applied,
+                    analysis_hand_mapping, analysis_hand_card_count,
+                    view, metadata, metadata_count,
+                    contexts, context_count,
+                    ev_evidence_path ? &ev_evidence : NULL,
+                    &analysis_summary, &analysis_actions,
+                    &analysis_context) != 0)
+             : (analysis_weight_kind !=
+                    PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+                export_monker_analysis_rows(
+                    analysis_jsonl_path, analysis_context_hash,
+                    computed_tree_sha256, computed_mkr_sha256,
+                    context_artifacts_path
+                        ? computed_context_artifact_manifest_sha256 : NULL,
+                    monker_tree, monker_mkr, monker_entry,
+                    metadata, metadata_count, contexts, context_count,
+                    &analysis_summary, &analysis_actions,
+                    &analysis_context) != 0)))
     {
         fprintf(stderr,
                 "Unable to export analysis rows: context, action vocabulary, strategy presence, or source contract is incomplete\n");
@@ -2932,12 +3308,13 @@ int main(int argc, char **argv)
     /* export_native_analysis_rows returns a borrowed pointer into `contexts`.
        Keep the sidecar alive until the report summary has been serialized. */
     if (analysis_jsonl_path)
-        analysis_weight_provenance_sha256 =
-            exact_reach_applied
-                ? computed_reach_manifest_sha256
-                : analysis_weight_kind ==
-                    PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
-                ? computed_source_sha256 : computed_metadata_sha256;
+        analysis_weight_provenance_sha256 = exact_reach_applied
+            ? computed_reach_manifest_sha256
+            : (solution
+                ? (analysis_weight_kind ==
+                       PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED
+                   ? computed_source_sha256 : computed_metadata_sha256)
+                : computed_mkr_sha256);
     for (size_t i = 0u; solution && i < pe_sol_mmap_infoset_count(view); ++i)
     {
         uint64_t key = 0u;
@@ -3346,6 +3723,8 @@ int main(int argc, char **argv)
         }
         write_json(out, groups, group_count, aggregation,
                    solution ? computed_source_sha256 : NULL,
+                   solution ? computed_source_sha256
+                            : (analysis_jsonl_path ? computed_mkr_sha256 : NULL),
                    monker_tree ? computed_tree_sha256 : NULL,
                    monker_mkr ? computed_mkr_sha256 : NULL,
                    hash_status,
@@ -3363,6 +3742,8 @@ int main(int argc, char **argv)
     }
     else write_json(stdout, groups, group_count, aggregation,
                     solution ? computed_source_sha256 : NULL,
+                    solution ? computed_source_sha256
+                             : (analysis_jsonl_path ? computed_mkr_sha256 : NULL),
                     monker_tree ? computed_tree_sha256 : NULL,
                     monker_mkr ? computed_mkr_sha256 : NULL,
                     hash_status,
