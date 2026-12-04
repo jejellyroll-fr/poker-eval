@@ -305,10 +305,20 @@ value, and local regret over the same complete-EV rows. Missing EV rows remain
 outside the EV denominator and are counted in coverage. These are local,
 context-specific summaries, not a whole-game exploitability certificate.
 
-Hold'em and PLO4 end-to-end source coverage, PLO5/PLO6 bounded-memory checks,
-source-backed verification of context-component hashes, and verified reach/EV
-adapters remain open acceptance work; #455 must stay open until those data
-paths are audited and supported or explicitly documented as unsupported.
+`pe_plo4_strategy_analysis` adapts the bounded PLO4 profile callback to the
+consumer-neutral analysis batch contract. It preserves four exact decision
+contexts, concrete four-card masks, exact joint reach weights, canonical
+check/bet or fold/call descriptors, and optional conditional EVs computed
+under the frozen continuation. The caller must provide complete context
+identities and provenance hashes; the adapter compares each emitted context
+with the declared one and rejects incompatible actors, boards, ordinals,
+actions, probabilities, masks, or EV kinds. It does not import a policy from
+`.pe_sol` or Monker and does not verify the caller's referenced artifacts.
+
+Hold'em and native/Monker source coverage, PLO5/PLO6 bounded-memory checks,
+source-backed verification of context-component hashes, and broader verified
+reach/EV adapters remain open acceptance work; #455 must stay open until those
+data paths are audited and supported or explicitly documented as unsupported.
 
 The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly

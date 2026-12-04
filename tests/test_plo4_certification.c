@@ -15,6 +15,7 @@
 #include <poker_eval/deck/deck_std.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_plo4_strategy_analysis.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -1125,6 +1126,106 @@ static int capture_strategy_rows(
     return 0;
 }
 
+typedef struct
+{
+    size_t calls;
+    size_t rows_by_context[PE_PLO4_CERT_INFOSET_COUNT];
+    size_t rows_with_ev;
+    const fixture_t *fixture;
+    int invalid;
+} analysis_rows_capture_t;
+
+static int capture_analysis_rows(
+    void *user, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const char *hand_mapping_hash, const char *weight_provenance_hash,
+    const char *ev_provenance_hash,
+    const char *uncertainty_provenance_hash,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    analysis_rows_capture_t *capture = (analysis_rows_capture_t *)user;
+    size_t context_key;
+    int facing;
+    int has_check = 0;
+    int has_bet = 0;
+    int has_fold = 0;
+    int has_call = 0;
+    size_t action;
+    if (!capture || !context || !actions || !rows || row_count != 1u ||
+        context->acting_seat >= 2u || actions->count != 2u ||
+        hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK ||
+        weight_kind != PE_STRATEGY_WEIGHT_REALIZATION_REACH ||
+        ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+        !hand_mapping_hash || !weight_provenance_hash || !ev_provenance_hash ||
+        uncertainty_provenance_hash)
+        goto invalid;
+    for (action = 0u; action < actions->count; ++action)
+    {
+        const char *descriptor = actions->descriptors[action];
+        if (strcmp(descriptor, "check") == 0) has_check = 1;
+        else if (strncmp(descriptor, "bet:", 4u) == 0) has_bet = 1;
+        else if (strcmp(descriptor, "fold") == 0) has_fold = 1;
+        else if (strcmp(descriptor, "call") == 0) has_call = 1;
+        else goto invalid;
+    }
+    if ((has_check && has_bet && !has_fold && !has_call) ||
+        (has_fold && has_call && !has_check && !has_bet))
+        facing = has_fold && has_call;
+    else
+        goto invalid;
+    context_key = context->acting_seat * 2u + (size_t)facing;
+    if (rows[0].ordinal != capture->rows_by_context[context_key] ||
+        rows[0].hand_id == 0u || !rows[0].action_probabilities ||
+        !isfinite(rows[0].reach_weight) || rows[0].reach_weight < 0.0 ||
+        fabs(rows[0].action_probabilities[0] +
+             rows[0].action_probabilities[1] - 1.0) > 1e-6)
+        goto invalid;
+    if (rows[0].conditional_action_ev &&
+        (!isfinite(rows[0].conditional_action_ev[0]) ||
+         !isfinite(rows[0].conditional_action_ev[1])))
+        goto invalid;
+    if (!capture->fixture)
+        goto invalid;
+    for (action = 0u; action < actions->count; ++action)
+    {
+        const int source_action =
+            strcmp(actions->descriptors[action], "check") == 0 ||
+                    strcmp(actions->descriptors[action], "fold") == 0
+                ? 0 : 1;
+        const double expected_probability = strategy_prob(
+            (uint16_t)context_key, (size_t)rows[0].ordinal,
+            (uint16_t)source_action);
+        if (fabs(rows[0].action_probabilities[action] -
+                 expected_probability) > 1e-12)
+            goto invalid;
+        if (rows[0].conditional_action_ev)
+        {
+            int expected_available = 0;
+            const double expected_ev = expected_profile_action_ev(
+                capture->fixture, (uint16_t)context_key,
+                (size_t)rows[0].ordinal, (uint16_t)source_action,
+                &expected_available);
+            if (!expected_available ||
+                fabs(rows[0].conditional_action_ev[action] - expected_ev) >
+                    1e-9)
+                goto invalid;
+        }
+    }
+    if (rows[0].conditional_action_ev)
+        ++capture->rows_with_ev;
+    ++capture->calls;
+    ++capture->rows_by_context[context_key];
+    return 0;
+
+invalid:
+    if (capture)
+        capture->invalid = 1;
+    return -1;
+}
+
 static void test_profile_strategy_row_export(void)
 {
     fixture_t fixture;
@@ -1137,6 +1238,12 @@ static void test_profile_strategy_row_export(void)
     pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
     strategy_rows_capture_t capture = {0};
     pe_plo4_cert_strategy_rows_options_v1_t options = {0};
+    pe_plo4_strategy_analysis_adapter_v1_t analysis_adapter;
+    pe_plo4_strategy_analysis_options_v1_t analysis_options = {0};
+    analysis_rows_capture_t analysis_capture = {0};
+    char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char ev_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     size_t key;
 
     if (setup_fixture(&fixture, 1) != 0)
@@ -1206,6 +1313,37 @@ static void test_profile_strategy_row_export(void)
           "profile row export failed with exact action EVs enabled");
     CHECK(capture.calls == 8u && !capture.invalid,
           "conditional action EV rows differ from independent pairwise oracle");
+
+    set_context_hash(mapping_hash, 71u);
+    set_context_hash(weight_hash, 72u);
+    set_context_hash(ev_hash, 73u);
+    analysis_options.version = PE_PLO4_STRATEGY_ANALYSIS_VERSION_1;
+    analysis_options.contexts = contexts;
+    analysis_options.hand_mapping_hash = mapping_hash;
+    analysis_options.weight_provenance_hash = weight_hash;
+    analysis_options.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    analysis_options.ev_provenance_hash = ev_hash;
+    analysis_options.max_batch_rows = 1u;
+    analysis_options.consume = capture_analysis_rows;
+    analysis_options.user = &analysis_capture;
+    analysis_capture.fixture = &fixture;
+    CHECK(pe_plo4_strategy_analysis_init_v1(&analysis_adapter,
+                                               &analysis_options) == 0,
+          "PLO4 analysis bridge rejected complete context/provenance input");
+    options.on_rows = pe_plo4_strategy_analysis_on_rows_v1;
+    options.user = &analysis_adapter;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &options, &result) == PE_SOLVER_OK,
+          "PLO4 profile rows did not stream through the analysis bridge");
+    CHECK(analysis_capture.calls == 8u && !analysis_capture.invalid,
+          "analysis bridge changed row identities, actions, reaches, or EVs");
+    CHECK(analysis_capture.rows_with_ev > 0u,
+          "analysis bridge discarded every complete conditional EV row");
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+        CHECK(analysis_capture.rows_by_context[key] == 2u,
+              "analysis bridge omitted a concrete combo from a context");
+    options.on_rows = capture_strategy_rows;
+    options.user = &capture;
 
     fixture.board &= ~card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
     build_spec(&fixture, &spec, ranges, fixture_strategy);

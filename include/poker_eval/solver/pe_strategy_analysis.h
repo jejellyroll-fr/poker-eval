@@ -242,6 +242,43 @@ typedef struct pe_strategy_analysis_summary_v1_t {
     pe_strategy_analysis_coverage_v1_t coverage;
 } pe_strategy_analysis_summary_v1_t;
 
+/** Caller-owned state for incremental reduction of one frozen context. */
+typedef struct pe_strategy_analysis_accumulator_v1_t {
+    pe_strategy_analysis_summary_v1_t summary;
+    uint32_t metadata_bound;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
+    pe_strategy_weight_kind_v1_t weight_kind;
+    pe_strategy_ev_kind_v1_t ev_kind;
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+} pe_strategy_analysis_accumulator_v1_t;
+
+/** Initialize a caller-owned incremental summary for one frozen context. */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_init_v1(
+    pe_strategy_analysis_accumulator_v1_t *accumulator,
+    uint32_t action_count,
+    uint64_t rows_expected);
+
+/**
+ * Incrementally reduce one already-validated borrowed batch into a summary.
+ * This function has the same signature as the stream consumer callback, so it
+ * can be used directly with pull streams or push adapters. Batches must arrive
+ * in ordinal order, starting at zero, and must describe the accumulator's
+ * single context. The caller initializes the expected row count before
+ * consuming. Invalid batches leave the accumulator unchanged.
+ */
+int pe_strategy_analysis_summary_consume_batch_v1(
+    void *summary, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count);
+
+/** Copy a complete accumulated summary; reject a stream with missing rows. */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_finish_v1(
+    const pe_strategy_analysis_accumulator_v1_t *accumulator,
+    pe_strategy_analysis_summary_v1_t *out_summary);
+
 /** Validate and synchronously stream a source in caller-bounded batches. */
 pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
     const pe_strategy_analysis_source_v1_t *source,
