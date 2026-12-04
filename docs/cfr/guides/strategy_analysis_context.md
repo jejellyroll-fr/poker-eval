@@ -91,6 +91,18 @@ action EV. Without declared metadata weights, the report uses
 `unit_fallback_unverified`; consumers must not treat that fallback as
 observed reach or concrete-combo coverage.
 
+The callback-driven `pe_preflop_betting` adapter can now expose an optional
+deterministic chance port and frozen behavioral-policy lookup. This lets a
+caller that can enumerate its declared deal space use the exact realization-
+reach APIs through the same external-game port used by sampled solving. Both
+chance callbacks are required together; outcome order and child construction
+must be deterministic, and the outcomes must be equiprobable elementary
+events for exact solver lanes. A weighted realization-reach call may attach
+explicit probabilities, but those probabilities do not change best-response
+semantics. The built-in range sampler remains sampled and is not promoted to
+exact enumeration. The caller must still bind the resulting reach rows to the
+same frozen strategy and complete context before using them in a report.
+
 If the metadata `weight` column contains externally computed per-infoset
 weights, `--analysis-weight-kind range_prior|realization_reach|counterfactual_reach`
 streams those values and records the metadata file's SHA-256 as their

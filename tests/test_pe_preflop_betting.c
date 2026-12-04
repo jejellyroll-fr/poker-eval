@@ -52,6 +52,42 @@ static double terminal_value(const pe_preflop_betting_state_t *state,
     return 0.0;
 }
 
+static uint32_t exact_chance_count(const pe_preflop_betting_state_t *state,
+                                   void *user)
+{
+    (void)user;
+    return state->is_chance ? 2u : 0u;
+}
+
+static int apply_exact_chance(const pe_preflop_betting_state_t *source,
+                              uint32_t outcome,
+                              pe_preflop_betting_state_t *child, void *user)
+{
+    (void)user;
+    if (!source || !source->is_chance || !child || outcome >= 2u)
+        return -1;
+    child->betting = source->betting;
+    child->board = source->board;
+    child->dead_cards = source->dead_cards;
+    child->street = source->street;
+    child->postflop_decision = source->postflop_decision;
+    child->holes[0] = mask_set(mask_set(MASK_EMPTY, (int)outcome),
+                               (int)outcome + 13);
+    child->holes[1] = mask_set(mask_set(MASK_EMPTY, (int)outcome + 1),
+                               (int)outcome + 14);
+    return 0;
+}
+
+static double frozen_action_probability(
+    const pe_preflop_betting_state_t *state, uint64_t key,
+    uint16_t action, void *user)
+{
+    (void)state;
+    (void)key;
+    (void)user;
+    return action < 2u ? 0.5 : 0.0;
+}
+
 int main(void)
 {
     const int hand0[] = {0, 13};
@@ -110,6 +146,34 @@ int main(void)
         return 1;
     }
     pe_solver_destroy(solver);
+    pe_preflop_betting_game_destroy(&game);
+
+    /* An explicit enumerator is exposed through the exact external-game port,
+       while the sampled chance path remains available to CFR. */
+    ops.chance_outcome_count = exact_chance_count;
+    ops.apply_chance = apply_exact_chance;
+    ops.action_probability = frozen_action_probability;
+    if (pe_preflop_betting_game_init(&game, &sampler, &rules, &root,
+                                     &ops, NULL) != 0)
+        return 1;
+    {
+        const pe_external_game_t *external =
+            pe_preflop_betting_external(&game);
+        const pe_preflop_betting_state_t *first;
+        const pe_preflop_betting_state_t *second;
+        if (!external || !external->chance_outcome_count ||
+            !external->apply_chance || !external->action_probability ||
+            external->chance_outcome_count(external->root, external->user) != 2u)
+            return 1;
+        first = external->apply_chance(external->root, 0, external->user);
+        second = external->apply_chance(external->root, 1, external->user);
+        if (!first || !second || first->is_chance || second->is_chance ||
+            first->holes[0] == second->holes[0] ||
+            external->action_probability(first,
+                external->infoset_key(first, external->user), 0u,
+                external->user) != 0.5)
+            return 1;
+    }
     pe_preflop_betting_game_destroy(&game);
 
     /* The same bounded adapter must also carry a three-way PLO5 deal. */
