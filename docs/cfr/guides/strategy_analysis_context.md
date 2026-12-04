@@ -51,6 +51,44 @@ optional `--source-sha256`, `--tree-sha256`, and `--mkr-sha256` flags assert
 expected digests; a mismatch fails before report generation. The report marks
 digests as `computed` or `verified_expected`.
 
+## Native abstraction-row export
+
+`pe-solution-report` can stream the rows for one complete context through the
+solver-domain analysis contract and write versioned JSON Lines:
+
+```sh
+pe-solution-report --solution frozen.pe_sol --metadata metadata.csv \
+  --contexts contexts.csv --analysis-context sha256:... \
+  --analysis-jsonl analysis-rows.jsonl
+```
+
+The selected context must resolve for every matching metadata row, with the
+same policy/tree references and a complete, unambiguous canonical action
+vocabulary. Metadata rows for the selected context must match the source rows;
+missing strategy rows, inconsistent vocabularies, incomplete contexts and
+budget overflow fail the export. Rows are pulled in batches bounded by the
+domain API (at most 1,024), without allocating a row per combo. Each JSONL row
+contains the full context, source artifact digest, infoset key, canonical
+action descriptors and probabilities, plus an explicit context-verification
+status. If `--context-artifacts` is supplied, every row also carries the
+verified manifest digest; otherwise it says `complete_references_unverified`.
+
+This is an abstraction-row adapter: the infoset key is not a concrete hand
+mask, and the exported weight is explicitly `unit_fallback_unverified`. The
+native `.pe_sol` format does not supply verified reach or conditional action
+EV, so each row marks EV unavailable. Consumers may use the rows for
+descriptive analysis, but must not treat them as concrete-combo coverage,
+observed reach, or economic regret evidence. A caller-provided complete
+context sidecar is still a reference; add `--context-artifacts` when its
+component files are available for byte-level verification.
+
+If the metadata `weight` column contains externally computed per-infoset
+weights, `--analysis-weight-kind range_prior|realization_reach|counterfactual_reach`
+streams those values and records the metadata file's SHA-256 as their
+provenance. Their semantics are marked `caller_declared_unverified`: the
+report verifies the exact bytes and context join, not how the caller computed
+the weights. The default remains the explicit unverified unit fallback.
+
 ## Complete context sidecar
 
 `--contexts FILE` opts into the versioned context contract. The file begins
@@ -135,8 +173,9 @@ fields, so its report requires a sidecar. With `--context-artifacts`, the tool
 can verify component digests against exact supplied canonical source files;
 without that manifest those references remain unverified. These byte checks
 do not establish that the producer's game semantics are correct. Native
-`.pe_sol` strategy rows still lack concrete hand identities, verified reach,
-and conditional action EV. Monker reports remain representative class rows
+`.pe_sol` strategy rows can now be exported as abstraction rows, but still lack
+concrete hand identities, verified reach, and conditional action EV. Monker
+reports remain representative class rows
 with unverified unit weights and no conditional action EV. A producer that can
 supply these values can use the bounded stream API, but the repository does not
 yet adapt either native format into verified concrete-combo rows.
