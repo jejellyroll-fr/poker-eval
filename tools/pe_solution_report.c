@@ -2206,8 +2206,10 @@ int main(int argc, char **argv)
     char computed_context_artifact_manifest_sha256[72] = {0};
     char computed_ev_evidence_sha256[72] = {0};
     const char *analysis_weight_provenance_sha256 = NULL;
-    pe_strategy_analysis_summary_v1_t analysis_summary = {0};
-    pe_strategy_action_vocabulary_t analysis_actions = {0};
+    /* This command-line tool is single-shot; keep its bounded analysis
+       workspaces out of the stack on platforms with small stack limits. */
+    static pe_strategy_analysis_summary_v1_t analysis_summary;
+    static pe_strategy_action_vocabulary_t analysis_actions;
     /* Context is borrowed from `contexts` until the report summary is written. */
     const pe_strategy_context_v1_t *analysis_context = NULL;
     const char *hash_status = "not_provided";
