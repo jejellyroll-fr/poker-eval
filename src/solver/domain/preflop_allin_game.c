@@ -67,6 +67,7 @@ struct pe_preflop_allin_game_t
     pe_external_game_t external;
     pe_storage_t *storage;
     int average_policy;
+    int average_policy_uniform_fallback;
     EvalContext *eval_ctx;
     /* Descriptions live in fixed-size chunks rather than one array.  A
      * description is ~1.3 KB and a long solve materialises millions of them,
@@ -1374,18 +1375,21 @@ static double preflop_action_probability(const void *state, uint64_t key,
     if (count == 0u || action >= count)
         return 0.0;
     if (!game->storage)
-        return game->average_policy ? NAN : 1.0 / (double)count;
+        return game->average_policy && !game->average_policy_uniform_fallback
+            ? NAN : 1.0 / (double)count;
     {
         pe_infoset_id_t id = pe_storage_find(game->storage, key);
         const double *values;
         double mass = 0.0;
         if (id == PE_INFOSET_ID_INVALID)
-            return game->average_policy ? NAN : 1.0 / (double)count;
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
         values = pe_storage_values_const(
             game->storage, id, game->average_policy ? PE_VALUES_AVERAGE
                                                     : PE_VALUES_REGRET);
         if (!values)
-            return game->average_policy ? NAN : 1.0 / (double)count;
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
         for (uint16_t i = 0u; i < count; ++i)
         {
             const double value = game->average_policy
@@ -1394,7 +1398,8 @@ static double preflop_action_probability(const void *state, uint64_t key,
                 mass += value;
         }
         if (mass <= 0.0)
-            return game->average_policy ? NAN : 1.0 / (double)count;
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
         return values[action] > 0.0 ? values[action] / mass : 0.0;
     }
 }
@@ -1841,6 +1846,13 @@ void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
 {
     if (game)
         game->average_policy = enabled != 0;
+}
+
+void pe_preflop_allin_game_set_average_policy_uniform_fallback(
+    pe_preflop_allin_game_t *game, int enabled)
+{
+    if (game)
+        game->average_policy_uniform_fallback = enabled != 0;
 }
 
 void pe_preflop_allin_game_set_desc_limit(pe_preflop_allin_game_t *game,

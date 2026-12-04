@@ -212,6 +212,38 @@ int main(void)
                 checked = 1;
             }
             assert(checked);
+
+            /* A conditional rollout may enter an infoset omitted by the
+             * sampled solve. Average-policy evaluation stays fail-closed by
+             * default, then uses the explicitly selected uniform completion. */
+            {
+                pe_preflop_infodesc_view_t view;
+                pe_preflop_betting_state_t state;
+                size_t desc_count = pe_preflop_allin_infodesc_count(game);
+                int found = 0;
+                for (size_t i = 0u; i < desc_count && !found; ++i)
+                {
+                    if (pe_preflop_allin_infodesc_view_at(game, i, &view) != 0 ||
+                        view.action_count < 2u ||
+                        pe_preflop_allin_infodesc_state_at(game, i, &state) != 0)
+                        continue;
+                    if (pe_storage_find(storage, UINT64_MAX) != PE_INFOSET_ID_INVALID)
+                        continue;
+                    pe_preflop_allin_game_set_average_policy(game, 1);
+                    assert(isnan(external->action_probability(
+                        &state, UINT64_MAX, 0u, external->user)));
+                    pe_preflop_allin_game_set_average_policy_uniform_fallback(
+                        game, 1);
+                    assert(fabs(external->action_probability(
+                        &state, UINT64_MAX, 0u, external->user) -
+                        1.0 / (double)view.action_count) < 1e-12);
+                    pe_preflop_allin_game_set_average_policy_uniform_fallback(
+                        game, 0);
+                    pe_preflop_allin_game_set_average_policy(game, 0);
+                    found = 1;
+                }
+                assert(found);
+            }
         }
 
         /* Every stored infoset carries a normalised average strategy. */
