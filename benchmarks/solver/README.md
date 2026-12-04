@@ -62,7 +62,12 @@ python3 benchmarks/solver/preflop_transfer_active_multiway.py \
 ```
 
 The campaign uses six explicit per-seat ranges, a declared one-raise cap, and
-the 20/40/100 BB sweep. The output validates that blinds, limpers and BTN are
+the 20/40/100 BB sweep. For each variant it matches the BTN actor and stack
+across RFI, every single-limper seat (seats 2, 3 and 4), and every two-limper
+seat pair. The position profiles use the same synthetic per-action weights
+within each limper count, so seat movement is not confounded with a changed
+declared response frequency. These weights are experimental controls, not
+population estimates. The output validates that blinds, limpers and BTN are
 active at each target node and records active seats, tree node, ranges,
 policy/action evidence and scope. It enumerates blocker-compatible six-seat
 range assignments and multiplies the frozen solver probabilities for each
