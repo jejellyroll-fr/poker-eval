@@ -309,6 +309,31 @@ context. The `.pe_sol` reader and Monker report still do not provide
 conditional action EV or its uncertainty. The trainer therefore accepts an
 optional, strict evidence sidecar rather than inferring EV from probabilities.
 
+## PLO4 rule-policy certification (#458)
+
+`pe_plo4_cert_strategy_rules_adapter_init_v1` adapts four complete rule results
+to the four information sets of the bounded PLO4 turn/river game. Each rule
+result must carry its own complete context identity; the adapter rejects
+context, actor, board, shared game-provenance, or legal-action mismatches. A
+game-specific callback supplies concrete-hand features. The adapter replaces
+only strategy lookup, leaving ranges, blockers, the declared one-street action
+tree, showdown payoffs, and independent best-response evaluation in the
+original PLO4 certifier.
+
+`PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY` uses the source strategy callback
+only where no rule resolves a declared hand. `PE_STRATEGY_RULE_FALLBACK_ABSTAIN`
+fails the evaluation on any unresolved declared hand; it cannot publish a
+certificate for an incomplete policy. The caller evaluates the frozen source
+spec and the adapted spec separately with `pe_plo4_cert_evaluate` or streams
+the adapted profile with `pe_plo4_cert_evaluate_profile_rows_v1`. Those results
+are comparable only when the caller uses the same original game, ranges,
+normalization, evaluator settings, and payoff units. The certificate remains
+scoped to the declared heads-up one-bet-size turn/river tree; this adapter does
+not extend it to preflop, multiway play, rake, or unsupported betting trees.
+Source-policy fallback also requires an explicit scratch-memory cap large
+enough for two action vectors over the wider declared range; the allocation is
+lazy and is skipped when every hand resolves by rule.
+
 Adapters backed by a `pe_external_game_t` can use
 `pe_external_evaluate_action_values` to force each legal root action and
 sample the continuation under the adapter's behavioral policy. It returns a
