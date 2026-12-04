@@ -223,7 +223,9 @@ static int parse_actions(const char *text, size_t text_length, size_t count,
     if (index != count)
         goto fail;
     free(copy);
+    copy = NULL;
     *out_actions = actions;
+    actions = NULL;
     return 0;
 fail:
     free(copy);
