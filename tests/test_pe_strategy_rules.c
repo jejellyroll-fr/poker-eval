@@ -394,6 +394,14 @@ static void check_source_fallback_across_context_and_action_count(void)
     assert(pe_exploitability_vector(&adapter.game, &config, &result) ==
            PE_SOLVER_OK);
     assert(fabs(result.policy_value[0] - 2.25) < 1e-12);
+
+    /* A missing source callback is acceptable until a context needs fallback. */
+    assert(pe_strategy_rules_vector_adapter_init_v1(
+               &adapter, &game, &rules,
+               PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, toy_rule_row,
+               NULL, &state) == PE_STRATEGY_RULE_OK);
+    assert(pe_exploitability_vector(&adapter.game, &config, &result) ==
+           PE_SOLVER_ERR_INVALID_STATE);
 }
 
 static int read_rows(void *user_data, uint64_t offset,
