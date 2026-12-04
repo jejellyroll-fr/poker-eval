@@ -434,7 +434,7 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
 {
     FILE *file = NULL;
     char *line;
-    size_t bytes = 0u, parsed_nodes = 0u;
+    size_t bytes = 0u, first_line_bytes = 0u, parsed_nodes = 0u;
     uint64_t root = 0u, players = 0u, node_count = 0u;
     int have_players = 0, have_root = 0, have_nodes = 0;
     char *value = NULL;
@@ -451,13 +451,20 @@ int pe_external_game_manifest_load(const char *path, size_t max_bytes,
         free(line);
         return -1;
     }
-    if (!fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file) ||
-        strcmp(line, "pe-external-game/v1\n") != 0)
+    if (!fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file))
         goto fail;
-    bytes = bounded_string_length(line, PE_EXTERNAL_MANIFEST_LINE_BYTES);
-    if (bytes == PE_EXTERNAL_MANIFEST_LINE_BYTES)
+    first_line_bytes = bounded_string_length(
+        line, PE_EXTERNAL_MANIFEST_LINE_BYTES);
+    if (first_line_bytes == PE_EXTERNAL_MANIFEST_LINE_BYTES)
         goto fail;
+    bytes = first_line_bytes;
     if (bytes > max_bytes)
+        goto fail;
+    while (first_line_bytes &&
+           (line[first_line_bytes - 1u] == '\n' ||
+            line[first_line_bytes - 1u] == '\r'))
+        line[--first_line_bytes] = '\0';
+    if (strcmp(line, "pe-external-game/v1") != 0)
         goto fail;
     while (fgets(line, PE_EXTERNAL_MANIFEST_LINE_BYTES, file))
     {

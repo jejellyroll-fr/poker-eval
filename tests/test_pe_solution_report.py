@@ -448,6 +448,7 @@ def main() -> int:
             "node\t5\tterminal\nnode\t6\tterminal\n"
             "node\t7\tterminal\nnode\t8\tterminal\n",
             encoding="utf-8",
+            newline="\r\n",
         )
         reach_output = root / "exact-reach-report.json"
         reach_analysis = root / "exact-reach-analysis.jsonl"
