@@ -14,6 +14,7 @@ import json
 import itertools
 import math
 from pathlib import Path
+import statistics
 import subprocess
 import sys
 from typing import Any
@@ -609,6 +610,107 @@ def range_weighted_transfer_summary(
     return summary
 
 
+def summarize_seed_campaigns(seed_reports: list[dict[str, Any]]) -> dict[str, Any]:
+    grouped: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
+    seeds = []
+    for report in seed_reports:
+        solver = report.get("solver", {})
+        seed = solver.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise RuntimeError("seed report is missing its integer seed")
+        seeds.append(seed)
+        for case in report.get("range_weighted_summaries", []):
+            key = (case["case_id"], case["variant"], float(case["stack_bb"]))
+            grouped.setdefault(key, []).append(case)
+
+    if len(set(seeds)) != len(seeds):
+        raise RuntimeError("seed reports contain duplicate seeds")
+
+    cases = []
+    for (case_id, variant, stack_bb), rows in sorted(grouped.items()):
+        metric_names = sorted({
+            name for row in rows for name in row.get("weighted_metrics", {})
+        })
+        metric_summary = {}
+        for name in metric_names:
+            values = [
+                float(row["weighted_metrics"][name]) for row in rows
+                if row.get("status") == "exact"
+                if isinstance(row.get("weighted_metrics", {}).get(name), (int, float))
+                and not isinstance(row["weighted_metrics"][name], bool)
+                and math.isfinite(row["weighted_metrics"][name])
+            ]
+            metric_summary[name] = {
+                "seed_count": len(values),
+                "mean": statistics.mean(values) if values else None,
+                "between_seed_sample_sd": (
+                    statistics.stdev(values) if len(values) > 1 else None
+                ),
+                "min": min(values) if values else None,
+                "max": max(values) if values else None,
+            }
+
+        tolerance = 1e-6
+        outcomes = {"supports_tighter": 0, "contradicts_tighter": 0,
+                    "within_tolerance": 0, "unsupported": 0}
+        directional_deltas = []
+        for row in rows:
+            metrics = row.get("weighted_metrics", {})
+            source_continue = metrics.get("source_continue_frequency")
+            target_continue = metrics.get("target_native_continue_frequency")
+            if (row.get("status") != "exact" or
+                    isinstance(source_continue, bool) or
+                    isinstance(target_continue, bool) or
+                    not isinstance(source_continue, (int, float)) or
+                    not isinstance(target_continue, (int, float)) or
+                    not math.isfinite(source_continue) or
+                    not math.isfinite(target_continue)):
+                outcomes["unsupported"] += 1
+                continue
+            delta = target_continue - source_continue
+            directional_deltas.append(delta)
+            if delta < -tolerance:
+                outcomes["supports_tighter"] += 1
+            elif delta > tolerance:
+                outcomes["contradicts_tighter"] += 1
+            else:
+                outcomes["within_tolerance"] += 1
+        cases.append({
+            "case_id": case_id,
+            "variant": variant,
+            "stack_bb": stack_bb,
+            "seed_count": len(rows),
+            "complete_seed_count": sum(row.get("status") == "exact" for row in rows),
+            "unsupported_seed_count": sum(row.get("status") != "exact" for row in rows),
+            "tighter_hypothesis_seed_outcomes": outcomes,
+            "target_minus_source_continue_frequency": {
+                "seed_count": len(directional_deltas),
+                "mean": statistics.mean(directional_deltas) if directional_deltas else None,
+                "between_seed_sample_sd": (
+                    statistics.stdev(directional_deltas)
+                    if len(directional_deltas) > 1 else None
+                ),
+            },
+            "weighted_metrics": metric_summary,
+        })
+    return {
+        "schema": "pe-preflop-transfer-seed-summary/v1",
+        "seeds": sorted(seeds),
+        "replicate_count": len(seeds),
+        "cases": cases,
+        "uncertainty_semantics": (
+            "between-seed sample standard deviations are descriptive dispersion "
+            "across fixed independent seeds, not confidence intervals; per-action "
+            "EV sampling uncertainty remains in each seed report"
+        ),
+        "tighter_hypothesis_semantics": (
+            "support means target-native total continue frequency is below the "
+            "first-in source frequency by more than 1e-6; contrary and unsupported "
+            "cases are counted separately without a population claim"
+        ),
+    }
+
+
 def validate_multiway_root(path: Path, *, stack: float) -> None:
     report = json.loads(path.read_text(encoding="utf-8"))
     root = report.get("root")
@@ -970,6 +1072,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--iterations", type=int, default=2000)
     parser.add_argument("--ev-samples", type=int, default=64)
     parser.add_argument("--seed", type=int, default=20261204)
+    parser.add_argument(
+        "--additional-seed", action="append", default=[], type=int,
+        help="add an independent seed replicate; repeat up to 15 times",
+    )
     parser.add_argument("--timeout-seconds", type=int, default=900)
     parser.add_argument("--raise-cap", type=int, default=1)
     parser.add_argument("--max-range-assignments", type=int, default=1_000_000)
@@ -981,10 +1087,45 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("iterations, ev-samples, timeout-seconds and max-range-assignments must be positive")
     if not 1 <= args.raise_cap <= 4:
         parser.error("raise-cap must be between 1 and 4 for the bounded multiway campaign")
+    seeds = [args.seed, *args.additional_seed]
+    if len(seeds) > 16 or len(set(seeds)) != len(seeds):
+        parser.error("seed replicates must be unique and limited to 16 total")
     args.holdem_ranges = tuple(args.holdem_ranges)
     args.plo4_ranges = tuple(args.plo4_ranges)
     try:
-        return run_campaign(args)
+        if len(seeds) == 1:
+            return run_campaign(args)
+        seed_reports = []
+        for seed in seeds:
+            replicate_args = argparse.Namespace(**vars(args))
+            replicate_args.seed = seed
+            replicate_args.output_dir = args.output_dir / f"seed-{seed}"
+            status = run_campaign(replicate_args)
+            if status != 0:
+                return status
+            report_path = replicate_args.output_dir / "active-multiway-transfer-campaign.json"
+            seed_reports.append(json.loads(report_path.read_text(encoding="utf-8")))
+        summary = summarize_seed_campaigns(seed_reports)
+        summary["replicate_reports"] = [
+            {
+                "seed": seed,
+                "report": str(
+                    args.output_dir / f"seed-{seed}" /
+                    "active-multiway-transfer-campaign.json"
+                ),
+            }
+            for seed in seeds
+        ]
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        summary_path = args.output_dir / "active-multiway-transfer-seed-summary.json"
+        summary_path.write_text(
+            json.dumps(summary, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+        )
+        print(json.dumps({
+            "status": "complete", "replicate_count": len(seeds),
+            "report": str(summary_path),
+        }))
+        return 0
     except (OSError, ValueError, ScenarioError, RuntimeError,
             subprocess.TimeoutExpired) as exc:
         print(f"active multiway preflop campaign failed: {exc}", file=sys.stderr)

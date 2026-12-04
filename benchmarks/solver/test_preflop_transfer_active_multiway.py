@@ -10,6 +10,7 @@ from preflop_transfer_active_multiway import (
     hand_card_mask,
     range_profile_provenance,
     range_weighted_transfer_summary,
+    summarize_seed_campaigns,
 )
 
 
@@ -285,6 +286,44 @@ class ActiveMultiwayTreeTests(unittest.TestCase):
         self.assertEqual(summary["status"], "unsupported_incomplete_combo_assessment")
         self.assertEqual(summary["assessment_errors"], errors)
         self.assertIsNone(summary["root_weighted_local_regret_bb"])
+
+    def test_seed_summary_reports_supporting_contrary_and_unsupported_cases(self) -> None:
+        def report(seed: int, target_continue: float | None) -> dict:
+            status = "exact" if target_continue is not None else "unsupported_missing_strategy_rows"
+            return {
+                "solver": {"seed": seed},
+                "range_weighted_summaries": [{
+                    "case_id": "one_limper", "variant": "plo4", "stack_bb": 20,
+                    "status": status,
+                    "weighted_metrics": {
+                        "source_continue_frequency": 0.5,
+                        "target_native_continue_frequency": target_continue,
+                        "target_native_minus_transferred_value_bb": 1.0 / seed,
+                    },
+                }],
+            }
+
+        summary = summarize_seed_campaigns([
+            report(1, 0.4), report(2, 0.6), report(3, None),
+        ])
+
+        self.assertEqual(summary["seeds"], [1, 2, 3])
+        self.assertEqual(summary["replicate_count"], 3)
+        case = summary["cases"][0]
+        self.assertEqual(case["complete_seed_count"], 2)
+        self.assertEqual(case["unsupported_seed_count"], 1)
+        self.assertEqual(case["tighter_hypothesis_seed_outcomes"], {
+            "supports_tighter": 1, "contradicts_tighter": 1,
+            "within_tolerance": 0, "unsupported": 1,
+        })
+        self.assertAlmostEqual(
+            case["target_minus_source_continue_frequency"]["mean"], 0.0,
+        )
+        self.assertAlmostEqual(
+            case["weighted_metrics"]["target_native_minus_transferred_value_bb"]["mean"],
+            0.75,
+        )
+        self.assertIn("not confidence intervals", summary["uncertainty_semantics"])
 
 
 if __name__ == "__main__":
