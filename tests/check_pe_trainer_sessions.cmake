@@ -116,6 +116,62 @@ if(context_mismatch_result EQUAL 0)
     message(FATAL_ERROR "Trainer accepted EV evidence with a mismatched decision context")
 endif()
 
+# An evidence map must contain exactly one label for every legal action. A
+# duplicate index or an out-of-range extra row makes the source order
+# ambiguous and must not be resolved by taking the first matching row.
+foreach(invalid_map IN ITEMS duplicate extra)
+    set(invalid_labels "${WORK_DIR}/trainer_${invalid_map}_labels.csv")
+    file(WRITE "${invalid_labels}"
+        "key,street,board,action,label,next_key,decision_context_hash\n")
+    file(APPEND "${invalid_labels}"
+        "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    if(invalid_map STREQUAL "duplicate")
+        file(APPEND "${invalid_labels}"
+            "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    endif()
+    file(APPEND "${invalid_labels}"
+        "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    if(invalid_map STREQUAL "extra")
+        file(APPEND "${invalid_labels}"
+            "0x1234,preflop,AsKdQc,2,fold,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    endif()
+    execute_process(
+        COMMAND "${TRAINER}"
+            --solution "${solution}"
+            --rounds 1
+            --scoring-mode economic
+            --labels "${invalid_labels}"
+            --ev-evidence "${evidence}"
+            --ev-source "${ev_source}"
+        INPUT_FILE "${evidence_answers}"
+        RESULT_VARIABLE invalid_map_result
+        OUTPUT_QUIET
+        ERROR_QUIET)
+    if(invalid_map_result EQUAL 0)
+        message(FATAL_ERROR "Trainer accepted ${invalid_map} action map rows")
+    endif()
+endforeach()
+
+file(WRITE "${WORK_DIR}/trainer_malformed_action_labels.csv"
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,not-an-index,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --labels "${WORK_DIR}/trainer_malformed_action_labels.csv"
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE malformed_map_result
+    OUTPUT_QUIET
+    ERROR_QUIET)
+if(malformed_map_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted a malformed action index")
+endif()
+
 file(READ "${evidence_session}" evidence_report)
 foreach(expected IN ITEMS
         "\\\"schema\\\":\\\"pe-trainer-ev-evidence/v1\\\""
