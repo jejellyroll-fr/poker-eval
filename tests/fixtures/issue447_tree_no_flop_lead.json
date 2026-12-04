@@ -2,7 +2,7 @@
   "version": 1,
   "root": "co_limp",
   "betProfiles": [
-    {"id": "lead_sizes", "sizes": [0.5], "pot_sizing": false},
+    {"id": "lead_sizes", "sizes": [0.5], "pot_sizing": true},
     {"id": "preflop_sizes", "sizes": [2.5], "pot_sizing": false}
   ],
   "nodes": [
@@ -55,7 +55,7 @@
       "actions": [
         {"type": "check", "next": "btn_after_check"}
       ],
-      "snapshot": {"pot": 5.0, "stacks": [18.0, 17.0]}
+      "snapshot": {"pot": 7.0, "stacks": [18.0, 17.0]}
     },
     {
       "id": "btn_after_check",
@@ -63,7 +63,7 @@
       "street": "FLOP",
       "player": -1,
       "actions": [],
-      "snapshot": {"pot": 5.0, "stacks": [18.0, 17.0]}
+      "snapshot": {"pot": 7.0, "stacks": [18.0, 17.0]}
     }
   ]
 }

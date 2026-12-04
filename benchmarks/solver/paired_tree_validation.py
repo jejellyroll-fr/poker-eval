@@ -29,6 +29,7 @@ REQUIRED_CASE_FIELDS = (
     "rake",
     "payoff",
     "ranges",
+    "flop_state",
 )
 
 
@@ -172,6 +173,43 @@ def _resolve_raise_size(
     }
 
 
+def _validate_flop_state(
+    case: dict[str, Any], node: dict[str, Any], case_id: str
+) -> None:
+    declared = case.get("flop_state")
+    if not isinstance(declared, dict) or set(declared) != {"pot_bb", "stacks_bb"}:
+        raise ValueError(f"{case_id}: flop_state must declare pot_bb and stacks_bb")
+    pot = declared["pot_bb"]
+    stacks = declared["stacks_bb"]
+    if (
+        isinstance(pot, bool)
+        or not isinstance(pot, (int, float))
+        or not math.isfinite(pot)
+        or pot < 0
+        or not isinstance(stacks, list)
+        or len(stacks) != 2
+        or any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value < 0
+            for value in stacks
+        )
+    ):
+        raise ValueError(
+            f"{case_id}: flop_state must contain finite nonnegative BB values"
+        )
+    snapshot = node.get("snapshot")
+    if (
+        not isinstance(snapshot, dict)
+        or snapshot.get("pot") != pot
+        or snapshot.get("stacks") != stacks
+    ):
+        raise ValueError(
+            f"{case_id}: lead-node snapshot does not match declared flop_state"
+        )
+
+
 def validate_pair(
     manifest: dict[str, Any], pair: dict[str, Any], repo_root: Path
 ) -> dict[str, Any]:
@@ -297,6 +335,8 @@ def validate_pair(
         or lead_node.get("player") != 0
     ):
         raise ValueError(f"{pair_id}: declared lead node must be a CO player node on the flop")
+    _validate_flop_state(baseline_case, lead_node, baseline_id)
+    _validate_flop_state(intervention_case, intervention_nodes[node_id], intervention_id)
 
     current_id = baseline_tree["root"]
     expected_actors = (0, 1, 0)  # CO limp, BTN isolation, CO call.

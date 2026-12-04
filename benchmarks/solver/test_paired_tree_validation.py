@@ -18,15 +18,20 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 
 def make_scenario(directory: Path) -> tuple[dict, Path]:
-    shutil.copyfile(FIXTURES / "issue447_tree_no_flop_lead.json",
-                    directory / "no-lead.tree.json")
-    shutil.copyfile(FIXTURES / "issue447_tree_with_flop_lead.json",
-                    directory / "with-lead.tree.json")
     manifest = json.loads(
         (FIXTURES / "issue447_paired_cases.json").read_text(encoding="utf-8")
     )
-    manifest["cases"][0]["tree"] = "no-lead.tree.json"
-    manifest["cases"][1]["tree"] = "with-lead.tree.json"
+    for case in manifest["cases"]:
+        tree_name = Path(case["tree"]).name
+        stack = case["effective_stack_bb"]
+        tree_kind = "no-lead" if "no_flop_lead" in tree_name else "with-lead"
+        name = (
+            f"{tree_kind}.tree.json"
+            if stack == 20
+            else f"{stack}-{tree_kind}.tree.json"
+        )
+        shutil.copyfile(FIXTURES / tree_name, directory / name)
+        case["tree"] = name
     manifest_path = directory / "cases.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     return manifest, directory
@@ -37,7 +42,25 @@ class PairedTreeValidationTests(unittest.TestCase):
         manifest = benchmark_runner.load_manifest(
             FIXTURES / "issue447_paired_cases.json"
         )
-        self.assertEqual(len(manifest["paired_tree_controls"]), 1)
+        self.assertEqual(len(manifest["paired_tree_controls"]), 3)
+
+    def test_checked_in_pairs_cover_the_declared_stack_sweep(self) -> None:
+        manifest = benchmark_runner.load_manifest(
+            FIXTURES / "issue447_paired_cases.json"
+        )
+        results = validate_manifest_pairs(manifest, ROOT)
+        self.assertEqual(
+            {result["effective_stack_bb"] for result in results}, {20, 30, 40}
+        )
+        self.assertTrue(all(result["structural_match"] for result in results))
+        self.assertEqual(
+            {result["id"] for result in results},
+            {
+                "plo4_co_flop_lead_20bb",
+                "plo4_co_flop_lead_30bb",
+                "plo4_co_flop_lead_40bb",
+            },
+        )
 
     def test_accepts_exactly_one_declared_flop_lead_and_hashes_both_trees(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -46,7 +69,7 @@ class PairedTreeValidationTests(unittest.TestCase):
             self.assertTrue(result["structural_match"])
             self.assertEqual(result["new_branch_nodes"], 4)
             self.assertEqual(result["resolved_lead_size"]["value"], 0.5)
-            self.assertFalse(result["resolved_lead_size"]["pot_sizing"])
+            self.assertTrue(result["resolved_lead_size"]["pot_sizing"])
             self.assertEqual(len(result["baseline_tree_sha256"]), 64)
             self.assertEqual(len(result["intervention_tree_sha256"]), 64)
 
@@ -98,6 +121,23 @@ class PairedTreeValidationTests(unittest.TestCase):
             manifest, root = make_scenario(Path(temporary))
             manifest["cases"][1]["rake"] = {"kind": "percent", "rate": 5}
             with self.assertRaisesRegex(ValueError, "frozen field 'rake'"):
+                validate_manifest_pairs(manifest, root)
+
+    def test_rejects_matching_but_undeclared_flop_snapshots(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest, root = make_scenario(Path(temporary))
+            for filename in ("no-lead.tree.json", "with-lead.tree.json"):
+                path = root / filename
+                tree = json.loads(path.read_text(encoding="utf-8"))
+                lead_node = next(
+                    node for node in tree["nodes"]
+                    if node["id"] == "co_flop_after_limp_iso_call"
+                )
+                lead_node["snapshot"]["pot"] = 6.0
+                path.write_text(json.dumps(tree), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError, "snapshot does not match declared flop_state"
+            ):
                 validate_manifest_pairs(manifest, root)
 
     def test_rejects_changes_to_shared_tree_nodes(self) -> None:

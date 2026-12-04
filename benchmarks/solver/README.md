@@ -124,19 +124,62 @@ validator requires identical game settings and identical common tree nodes;
 the intervention may add only the declared action and its reachable subtree.
 It verifies the CO/BTN actor and street sequence, resolves each native
 `raise` action through that node's bet profile, and records SHA-256 hashes of
-both source trees.
+both source trees. Each case also declares the flop pot and remaining stacks;
+the validator checks the lead-node snapshots against those frozen values, so
+two consistently wrong trees cannot pass as a valid pair.
 
-The checked-in synthetic contract can be checked with:
+The checked-in synthetic contract contains paired controls at 20, 30 and 40 BB.
+Each pair preserves its stack-specific flop snapshots and differs only by the
+declared lead branch. It can be checked with:
 
 ```sh
 python3 benchmarks/solver/paired_tree_validation.py \
   --manifest tests/fixtures/issue447_paired_cases.json \
-  --repo-root . --pair-id plo4_co_flop_lead_20bb
+  --repo-root .
 ```
 
 `run_benchmarks.py` validates any pairs in the selected case manifest before
-launching solver runs. The fixture proves structural control validation only;
-it is not a measured PLO4 result or a strategy-quality certificate.
+launching solver runs. These are structural fixtures only; they are not
+measured PLO4 results or strategy-quality certificates. The solver campaign,
+concrete ranges and decision-level EV/BR comparisons remain outstanding.
+
+An opt-in bounded campaign now reuses these pairs, the existing solver
+benchmark runner and the native conditional-EV sampler:
+
+```sh
+python3 benchmarks/solver/issue447_campaign.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/issue447-campaign \
+  --range0 AsAhKdQd --range1 KsKhJcTc \
+  --combo-pair double_pair=9s8s7d6d:AcAdQcQh
+```
+
+It expands the three stack pairs across three distinct fixed seeds for each
+explicitly selected combo pair (36 runs for the two strata above). CO and BTN
+combos are checked for four-card validity and card conflicts before the run.
+Each pair is reported as its own stratum; the runner does not average them into
+a population estimate. The report records the solver/backend,
+iteration, BR and action-EV sampling settings. The decision report includes
+per-row action probabilities and conditional EV estimates with standard
+errors, plus the conditional limp / isolation / fold frequencies and their
+product for this single-combo fixture. The paired fixture adds a half-pot lead.
+The action EVs force an action, then
+roll out the solver's frozen average policy to terminal utility; they retain
+prior contributions (root fold is −0.5 BB here), so they are not node-
+incremental and fold is not normalized to zero. The joint probability is a
+fixture-level path probability, not a population-weighted estimate. Results
+are marked empirical and exploratory: this tree is a simplified continuation
+ending at the declared flop branches, and the run does not provide an
+independent oracle comparison, a common-game strategy lift or a deterministic
+Nash certificate. It cannot establish a general flop-lead hypothesis or vendor
+ranking.
+The explicit range arguments support separate discovery runs; because range
+selection can follow observed reach, those runs must be labeled exploratory
+unless their range/holdout selection was frozen in advance. The default legacy
+`--range0`/`--range1` pair remains available for a single-pair smoke campaign.
+The campaign report also summarizes conditional fold-frequency deltas by
+combo pair and stack. It counts undefined paths separately and reports only a
+descriptive sample SD across fixed seeds, not a confidence interval.
 
 ## Reproducibility contract
 
