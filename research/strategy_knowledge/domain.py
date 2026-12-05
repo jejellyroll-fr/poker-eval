@@ -17,7 +17,10 @@ from typing import Any, Mapping, Sequence
 
 BUNDLE_SCHEMA = "pe-strategy-knowledge/v1"
 SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-ACTION_RE = re.compile(r"^(fold|check|call|all_in_call|bet|raise_to|pot|all_in)(?::(?:[0-9]+(?:\.[0-9]+)?)(?:bb|chips|chip|pot|%pot))?$")
+ACTION_RE = re.compile(
+    r"^(fold|check|call|all_in_call|pot|all_in)$|"
+    r"^(bet|raise_to):[0-9]+(?:\.[0-9]+)?(?:bb|chips|chip|pot|%pot)$"
+)
 
 
 class BundleError(ValueError):
@@ -655,6 +658,17 @@ def verify_bundle(bundle: Mapping[str, Any]) -> None:
                 len(probabilities) != action_count or len(conditional_ev) != action_count):
             raise BundleError("row evidence action vector does not match the context")
         rows.append(row)
+    raw_row_projection = [{
+        "evidence_id": row.get("evidence_id"),
+        "row_index": row.get("row_index"),
+        "hand_mask": row.get("hand_mask"),
+        "reach_weight": row.get("reach_weight"),
+        "action_probabilities": row.get("action_probabilities"),
+        "conditional_action_ev": row.get("conditional_action_ev"),
+    } for row in rows]
+    source_row_content = rows_artifact.get("content")
+    if not isinstance(source_row_content, Mapping) or source_row_content.get("observations") != raw_row_projection:
+        raise BundleError("bundled row evidence differs from its hashed source artifact")
     if not isinstance(bundle.get("metrics"), list):
         raise BundleError("bundle metrics section is incomplete")
     recomputed = _metrics_from_rows(rows)
@@ -777,23 +791,32 @@ def _metrics_from_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str,
             if isinstance(error, BundleError):
                 raise
             raise BundleError("row evidence is malformed") from error
-    denominator = "positive reach weight with complete conditional action EV"
     values = {
-        "rows_expected": (len(rows), "rows"),
-        "rows_positive_reach": (int(positive_rows), "rows"),
-        "rows_zero_reach": (int(zero_rows), "rows"),
-        "reach_weight_sum": (total_weight, "reach_weight"),
-        "rows_with_conditional_ev": (int(ev_row_count), "rows"),
-        "conditional_ev_row_coverage": (ev_row_count / len(rows), "fraction"),
-        "conditional_ev_reach_weight": (covered_weight, "reach_weight"),
-        "conditional_ev_reach_coverage": (covered_weight / total_weight if total_weight else None, "fraction"),
-        "mean_policy_value_when_covered": (policy_sum / covered_weight if covered_weight else None, units),
-        "mean_best_action_value_when_covered": (best_sum / covered_weight if covered_weight else None, units),
-        "mean_local_regret_when_covered": (regret_sum / covered_weight if covered_weight else None, units),
+        "rows_expected": (len(rows), "rows", "all retained strategy rows"),
+        "rows_positive_reach": (int(positive_rows), "rows", "all retained strategy rows"),
+        "rows_zero_reach": (int(zero_rows), "rows", "all retained strategy rows"),
+        "reach_weight_sum": (total_weight, "reach_weight", "all retained strategy rows"),
+        "rows_with_conditional_ev": (int(ev_row_count), "rows", "all retained strategy rows"),
+        "conditional_ev_row_coverage": (
+            ev_row_count / len(rows), "fraction", "all retained strategy rows"),
+        "conditional_ev_reach_weight": (
+            covered_weight, "reach_weight", "complete conditional EV rows with positive reach"),
+        "conditional_ev_reach_coverage": (
+            covered_weight / total_weight if total_weight else None, "fraction",
+            "total positive reach weight across all retained rows"),
+        "mean_policy_value_when_covered": (
+            policy_sum / covered_weight if covered_weight else None, units,
+            "positive reach weight with complete conditional action EV"),
+        "mean_best_action_value_when_covered": (
+            best_sum / covered_weight if covered_weight else None, units,
+            "positive reach weight with complete conditional action EV"),
+        "mean_local_regret_when_covered": (
+            regret_sum / covered_weight if covered_weight else None, units,
+            "positive reach weight with complete conditional action EV"),
     }
     return {name: {"metric": name, "value": value, "units": unit,
                    "denominator": denominator, "context_hash": context_hash}
-            for name, (value, unit) in values.items()}
+            for name, (value, unit, denominator) in values.items()}
 
 
 def _verify_examples(examples: Any, evidence_by_id: Mapping[str, Mapping[str, Any]]) -> None:

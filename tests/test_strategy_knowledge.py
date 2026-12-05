@@ -106,8 +106,8 @@ class StrategyKnowledgeTests(unittest.TestCase):
             verify_bundle(bundle)
 
         bundle = build_bundle(_inputs())
-        bundle["metrics"][0]["denominator"] = "all rows"
-        bundle["evidence"]["claim_ledger"][0]["denominator"] = "all rows"
+        bundle["metrics"][0]["denominator"] = "all historically enumerated rows"
+        bundle["evidence"]["claim_ledger"][0]["denominator"] = "all historically enumerated rows"
         bundle["bundle_sha256"] = None
         bundle["bundle_sha256"] = canonical_sha256(bundle)
         with self.assertRaisesRegex(BundleError, "recomputed row evidence"):
@@ -155,6 +155,14 @@ class StrategyKnowledgeTests(unittest.TestCase):
             build_bundle(replace(_inputs(), guarantee_scope={
                 "status": "bounded_fixture_only", "global_exploitability": "certified",
             }))
+
+    def test_row_evidence_remains_bound_to_source_artifact(self) -> None:
+        bundle = build_bundle(_inputs())
+        bundle["evidence"]["rows"][0]["reach_weight"] = 10
+        bundle["bundle_sha256"] = None
+        bundle["bundle_sha256"] = canonical_sha256(bundle)
+        with self.assertRaisesRegex(BundleError, "hashed source artifact"):
+            verify_bundle(bundle)
 
     def test_offline_manifest_build_verify_and_render_cli(self) -> None:
         data = _inputs()
