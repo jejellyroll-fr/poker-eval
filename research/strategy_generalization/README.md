@@ -95,8 +95,26 @@ source favors action 0 by frequency (3:1), while conditional EV favors action
 The separate C fixture
 `test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br`
 evaluates a complete bounded PLO4 scorecard profile with the exact same-game
-best-response certifier. It is not a global exploitability result for the
-four-row CLI comparison.
+best-response certifier. `run_bounded_study.py` runs that test with a report
+destination and combines its output with the matched held-out comparison:
+
+```sh
+python research/strategy_generalization/run_bounded_study.py \
+  --tool build/macos/tools/pe-strategy-rules \
+  --br-test build/macos/tests/test_pe_strategy_scorecard \
+  --output research/strategy_generalization/results/bounded-study-synthetic-v1.json
+```
+
+The published report records the source constant policy at NashConv 5 chips
+(exploitability 2.5) and the learned constant-action scorecard at NashConv 10
+(exploitability 5) in the same declared PLO4 river tree. This is a bounded
+synthetic comparison, separate from the four-row flop held-out fixture; it is
+not a global exploitability result for that CLI comparison. The scorecard
+ties the lower-complexity training-selected constant baseline on held-out
+local EV loss. The report therefore records NO-GO for production use of
+LLM-proposed rules: there is no real-model result, and this fixture provides
+no evidence that the extra rule complexity improves on the simpler baseline.
+This is not a conclusion that LLM candidates cannot help on other data.
 
 ## Scope and trust boundary
 
@@ -107,7 +125,10 @@ results must be recomputed by the deterministic solver evaluator for the exact
 game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
-The next layer must bind supported held-out fixtures to the existing
-scorecard/rule evaluators and the bounded same-game best-response adapter,
-then publish measured in-domain/OOD results and an explicit LLM GO/NO-GO. This
-manifest tool alone does not satisfy the remaining acceptance criteria.
+This bounded study reports in-domain synthetic results, a same-game BR pair,
+explicitly unsupported OOD transfer, uncertainty limits, and an LLM GO/NO-GO.
+It does not complete issue #555: diverse resolved PLO profiles, independent
+board/tree families, a real-model experiment when one is available, and
+cross-context uncertainty remain outstanding. Run
+`ctest -R pe_strategy_generalization_bounded_study` to reproduce the composite
+report in the build tree.

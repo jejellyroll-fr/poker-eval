@@ -1,0 +1,163 @@
+{
+  "generalization": {
+    "in_domain": {
+      "coverage": 1,
+      "scope": "four weighted hand rows in one exact decision context",
+      "scorecard_mean_local_ev_loss": 2.5,
+      "simpler_constant_mean_local_ev_loss": 2.5,
+      "status": "measured_on_synthetic_heldout_rows"
+    },
+    "out_of_domain": {
+      "reason": "only one exact board/tree/context family is measured; no compatible transfer set exists",
+      "status": "unsupported"
+    },
+    "uncertainty": {
+      "across_rows_or_contexts": "not_estimated_for_tiny_fixture_and_single_board_tree",
+      "within_bounded_br": "zero_sampling_uncertainty_exact_deterministic_evaluation"
+    }
+  },
+  "heldout_comparison": {
+    "bounded_same_game_br": {
+      "result_written_to_artifact": false,
+      "scope": "four private combos per two players; scorecard profile is evaluated by exact PLO4 best responses",
+      "status": "covered_by_existing_test_fixture",
+      "test": "test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br"
+    },
+    "comparison_contract": {
+      "complexity_rules": "qualifying_rule_count + predicate_dimensions",
+      "complexity_scorecard": "predicate_count + point_magnitude + exceptions + priority",
+      "constant_baseline_complexity_note": "the constant action is evaluated under the same complexity budget; its realized complexity is zero and therefore remains a cheaper point",
+      "constant_baseline_complexity_units": 0,
+      "heldout_rows_sha256_equal": true,
+      "local_ev_units": "source conditional action EV units",
+      "matched_complexity": true,
+      "matched_coverage": true,
+      "maximum_complexity_budget_units": 2,
+      "same_maximum_complexity_budget": true
+    },
+    "findings": {
+      "loss_reduction_vs_dominance_rule": 5.0,
+      "negative_vs_training_selected_constant_action": true,
+      "positive_vs_complexity_matched_dominance_rule": true,
+      "scorecard_improves_over_constant_action": false
+    },
+    "fixture": {
+      "decision_context_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+      "global_exploitability": "not_evaluated_in_this_CLI_comparison",
+      "heldout_rows": 4,
+      "heldout_rows_sha256": "sha256:dff199d8a6a8af0fdca4d6df0f8f6ea355e7b2061091197008117bad07d350e3",
+      "holdout": "disjoint hand rows; board/tree/context held fixed",
+      "kind": "synthetic_bounded_plo4_flop_context",
+      "scope": "four weighted hand rows in one exact decision context",
+      "training_rows": 4,
+      "training_rows_sha256": "sha256:e949597aedcdc5c8f5cb417f5b6a65c0b83a15a645104a464e9603bd98832c00",
+      "uncertainty": "not_estimated_for_tiny_synthetic_fixture"
+    },
+    "results": {
+      "constant_action_selected_on_training_ev": {
+        "action_id": 1,
+        "coverage": 1.0,
+        "frequency_total_variation_when_covered": 0.75,
+        "mean_local_ev_loss_when_covered": 2.5,
+        "policy": "constant_action_selected_by_training_conditional_ev",
+        "signed_policy_minus_source_ev_when_covered": 7.5,
+        "training_action_mean_ev": [
+          2.5,
+          7.5
+        ],
+        "training_source_action_mass": [
+          3.0,
+          1.0
+        ],
+        "training_source_majority_action": 0
+      },
+      "dominance_rule_sweep": {
+        "complexity_units": 2,
+        "coverage": 1,
+        "dominance_fraction": 0.1,
+        "frequency_total_variation_when_covered": 0.25,
+        "mean_local_ev_loss_when_covered": 7.5,
+        "signed_rule_minus_source_when_covered": 2.5
+      },
+      "integer_scorecard": {
+        "complexity_units": 2,
+        "coverage": 1,
+        "frequency_total_variation_when_covered": 0.75,
+        "mean_local_ev_loss_when_covered": 2.5,
+        "signed_scorecard_minus_source_when_covered": 7.5
+      }
+    },
+    "runtime_dependencies_added": [],
+    "schema": "pe-strategy-scorecard-comparison/v1"
+  },
+  "limitations": [
+    "The four-row scorecard comparison and the bounded PLO4 river BR are separate fixtures.",
+    "The BR result is limited to the declared two-combo ranges, one board, one tree and one bet size.",
+    "No OOD transfer or population-level exploitability claim is made.",
+    "A real LLM experiment and diverse resolved PLO profiles remain outstanding."
+  ],
+  "llm_candidate_generation": {
+    "production_decision": "NO_GO",
+    "real_model_experiment": "not_run_no_model_or_user_configuration_supplied",
+    "reason": "no real-model evidence is available, and the scorecard ties the cheaper training-selected constant baseline on this fixture",
+    "typed_offline_replay": "available_in_candidate_replay_module"
+  },
+  "protocol": "offline; deterministic evaluators; bounded synthetic fixtures",
+  "runtime_dependencies_added": [],
+  "same_game_best_response": {
+    "delta_simplified_minus_source_nash_conv_chips": 5,
+    "game": {
+      "bet_size_chips": 5,
+      "big_blind_chips": 2,
+      "board_mask": "0x0002000400021001",
+      "context_hashes": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000064",
+        "sha256:0000000000000000000000000000000000000000000000000000000000000065",
+        "sha256:0000000000000000000000000000000000000000000000000000000000000066",
+        "sha256:0000000000000000000000000000000000000000000000000000000000000067"
+      ],
+      "invested_chips": [
+        5,
+        5
+      ],
+      "pot_chips": 10,
+      "range_combos_per_player": [
+        2,
+        2
+      ],
+      "stacks_chips": [
+        5,
+        5
+      ],
+      "street": "river",
+      "variant_id": 4
+    },
+    "measurement": {
+      "algorithm": "exact PLO4 river best response",
+      "between_context_uncertainty": "not_estimable_from_one_board_and_tree",
+      "sampled": false,
+      "within_game_uncertainty": 0
+    },
+    "schema": "pe-strategy-generalization-plo4-br/v1",
+    "simplified": {
+      "br_gap_chips": [
+        10,
+        0
+      ],
+      "exploitability_chips": 5,
+      "nash_conv_chips": 10
+    },
+    "simplified_policy": "learned_scorecard_action_0",
+    "source": {
+      "br_gap_chips": [
+        5,
+        0
+      ],
+      "exploitability_chips": 2.5,
+      "nash_conv_chips": 5
+    },
+    "source_policy": "constant_action_1",
+    "status": "certified"
+  },
+  "schema": "pe-strategy-generalization-bounded-study/v1"
+}
