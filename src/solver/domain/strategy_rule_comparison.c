@@ -336,6 +336,9 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
              PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN) ||
         !retained_value_hash_equal(input->source_policy_hash,
                                    input->context->frozen_policy_hash) ||
+        !retained_value_hash_is_valid(input->baseline_policy_hash) ||
+        !retained_value_hash_is_valid(input->reference_policy_hash) ||
+        !retained_value_hash_is_valid(input->candidate_policy_hash) ||
         !retained_value_hash_is_valid(input->weight_provenance_hash) ||
         !retained_value_hash_is_valid(input->conditional_ev_provenance_hash) ||
         !retained_value_hash_is_valid(input->common_support_hash) ||
@@ -384,6 +387,7 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     {
         if (!isfinite(input->uncertainty_multiplier) ||
             input->uncertainty_multiplier <= 0.0 ||
+            !retained_value_hash_is_valid(input->uncertainty_provenance_hash) ||
             !isfinite(input->baseline_standard_error) ||
             input->baseline_standard_error < 0.0 ||
             !isfinite(input->reference_standard_error) ||
@@ -393,13 +397,7 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
             return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
         if (input->paired_covariance_defined &&
             (!isfinite(input->baseline_reference_covariance) ||
-             !isfinite(input->candidate_baseline_covariance) ||
-             fabs(input->baseline_reference_covariance) >
-                 input->baseline_standard_error *
-                     input->reference_standard_error + 1e-12 ||
-             fabs(input->candidate_baseline_covariance) >
-                 input->candidate_standard_error *
-                     input->baseline_standard_error + 1e-12))
+             !isfinite(input->candidate_baseline_covariance)))
             return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
     }
     else if (input->paired_covariance_defined)
@@ -424,6 +422,12 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     result.scope = input->scope;
     result.uncertainty = input->uncertainty;
     result.context = *input->context;
+    memcpy(result.baseline_policy_hash, input->baseline_policy_hash,
+           sizeof(result.baseline_policy_hash));
+    memcpy(result.reference_policy_hash, input->reference_policy_hash,
+           sizeof(result.reference_policy_hash));
+    memcpy(result.candidate_policy_hash, input->candidate_policy_hash,
+           sizeof(result.candidate_policy_hash));
     result.rows_expected = input->rows_expected;
     result.rows_read = input->rows_read;
     result.rows_with_complete_ev = input->rows_with_complete_ev;
@@ -462,6 +466,10 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     memcpy(result.conditional_ev_provenance_hash,
            input->conditional_ev_provenance_hash,
            sizeof(result.conditional_ev_provenance_hash));
+    if (retained_value_hash_is_valid(input->uncertainty_provenance_hash))
+        memcpy(result.uncertainty_provenance_hash,
+               input->uncertainty_provenance_hash,
+               sizeof(result.uncertainty_provenance_hash));
     memcpy(result.common_support_hash, input->common_support_hash,
            sizeof(result.common_support_hash));
 
@@ -509,6 +517,9 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
             input->uncertainty_multiplier * denominator_error;
         result.numerator_uncertainty_bound =
             input->uncertainty_multiplier * numerator_error;
+        if (!isfinite(result.denominator_uncertainty_bound) ||
+            !isfinite(result.numerator_uncertainty_bound))
+            return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
         if (denominator - result.denominator_uncertainty_bound >
             input->denominator_tolerance)
             result.ratio_status = PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED;
@@ -534,4 +545,332 @@ pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     }
     *out_value = result;
     return PE_STRATEGY_RULE_OK;
+}
+
+typedef struct retained_value_stream_state_v1_t {
+    const pe_strategy_retained_value_stream_options_v1_t *options;
+    pe_strategy_retained_value_input_v1_t aggregate;
+    double baseline_error_sum;
+    double reference_error_sum;
+    double candidate_error_sum;
+    int uncertainty_complete;
+    pe_strategy_rule_status_v1_t status;
+} retained_value_stream_state_v1_t;
+
+static int retained_value_policy_value(
+    const double *probabilities, uint32_t action_count,
+    const double *conditional_action_ev, double *out_value,
+    double *out_error_bound, const double *action_ev_standard_error)
+{
+    double probability_sum = 0.0;
+    double value = 0.0;
+    double error_bound = 0.0;
+
+    if (!probabilities || !conditional_action_ev || !out_value ||
+        !out_error_bound || action_count == 0u ||
+        action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return -1;
+    for (uint32_t action = 0u; action < action_count; ++action)
+    {
+        double probability = probabilities[action];
+        double ev = conditional_action_ev[action];
+        if (!isfinite(probability) || probability < 0.0 || probability > 1.0 ||
+            !isfinite(ev))
+            return -1;
+        probability_sum += probability;
+        value += probability * ev;
+        if (action_ev_standard_error)
+        {
+            double standard_error = action_ev_standard_error[action];
+            if (!isfinite(standard_error) || standard_error < 0.0)
+                return -1;
+            error_bound += probability * standard_error;
+        }
+    }
+    if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-6 ||
+        !isfinite(value) || !isfinite(error_bound))
+        return -1;
+    *out_value = value;
+    *out_error_bound = error_bound;
+    return 0;
+}
+
+static int retained_value_stream_consume_v1(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    retained_value_stream_state_v1_t *state = user_data;
+    const pe_strategy_retained_value_stream_options_v1_t *options;
+    if (!state || !state->options || !context || !actions || !rows ||
+        row_count == 0u)
+        return -1;
+    options = state->options;
+    if (hand_mapping != options->source->hand_mapping ||
+        weight_kind != options->source->weight_kind ||
+        ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+        pe_strategy_context_v1_compare(context, options->source->context,
+                                       NULL) != PE_STRATEGY_CONTEXT_EXACT_MATCH)
+    {
+        state->status = PE_STRATEGY_RULE_ERR_CONTEXT;
+        return -1;
+    }
+
+    for (size_t row_index = 0u; row_index < row_count; ++row_index)
+    {
+        const pe_strategy_analysis_row_v1_t *row = &rows[row_index];
+        double baseline_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+        double reference_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+        double candidate_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+        double baseline_value, reference_value, candidate_value, source_value;
+        double best_value, unused_error;
+        int baseline_status, reference_status = 0, candidate_status;
+
+        ++state->aggregate.rows_read;
+        if (row->reach_weight <= 0.0)
+            ++state->aggregate.rows_with_zero_reach;
+        state->aggregate.total_reach_weight += row->reach_weight;
+        if (!isfinite(state->aggregate.total_reach_weight))
+        {
+            state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            return -1;
+        }
+        if (!row->conditional_action_ev)
+            continue;
+
+        ++state->aggregate.rows_with_complete_ev;
+        baseline_status = options->baseline_policy(
+            options->policy_user_data, context, actions, row->hand_id,
+            baseline_probabilities);
+        candidate_status = options->candidate_policy(
+            options->policy_user_data, context, actions, row->hand_id,
+            candidate_probabilities);
+        if (options->reference_policy)
+            reference_status = options->reference_policy(
+                options->policy_user_data, context, actions, row->hand_id,
+                reference_probabilities);
+        else
+            memcpy(reference_probabilities, row->action_probabilities,
+                   actions->count * sizeof(reference_probabilities[0]));
+
+        if (baseline_status < 0 || baseline_status > 1 ||
+            candidate_status < 0 || candidate_status > 1 ||
+            reference_status < 0 || reference_status > 1)
+        {
+            state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            return -1;
+        }
+        if (baseline_status == 1 || candidate_status == 1 ||
+            reference_status == 1)
+        {
+            ++state->aggregate.rows_with_missing_policy;
+            continue;
+        }
+
+        if (retained_value_policy_value(
+                baseline_probabilities, actions->count,
+                row->conditional_action_ev, &baseline_value, &unused_error,
+                NULL) != 0 ||
+            retained_value_policy_value(
+                reference_probabilities, actions->count,
+                row->conditional_action_ev, &reference_value, &unused_error,
+                NULL) != 0 ||
+            retained_value_policy_value(
+                candidate_probabilities, actions->count,
+                row->conditional_action_ev, &candidate_value, &unused_error,
+                NULL) != 0)
+        {
+            state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            return -1;
+        }
+        best_value = row->conditional_action_ev[0];
+        source_value = 0.0;
+        for (uint32_t action = 0u; action < actions->count; ++action)
+        {
+            if (row->conditional_action_ev[action] > best_value)
+                best_value = row->conditional_action_ev[action];
+            source_value += row->action_probabilities[action] *
+                            row->conditional_action_ev[action];
+        }
+        if (!isfinite(source_value))
+        {
+            state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            return -1;
+        }
+
+        state->aggregate.baseline_value_weighted_sum +=
+            row->reach_weight * baseline_value;
+        state->aggregate.reference_value_weighted_sum +=
+            row->reach_weight * reference_value;
+        state->aggregate.candidate_value_weighted_sum +=
+            row->reach_weight * candidate_value;
+        state->aggregate.frozen_source_value_weighted_sum +=
+            row->reach_weight * source_value;
+        state->aggregate.local_best_action_value_weighted_sum +=
+            row->reach_weight * best_value;
+        state->aggregate.common_support_reach_weight += row->reach_weight;
+        ++state->aggregate.rows_with_common_support;
+        if (!isfinite(state->aggregate.baseline_value_weighted_sum) ||
+            !isfinite(state->aggregate.reference_value_weighted_sum) ||
+            !isfinite(state->aggregate.candidate_value_weighted_sum) ||
+            !isfinite(state->aggregate.frozen_source_value_weighted_sum) ||
+            !isfinite(state->aggregate.local_best_action_value_weighted_sum) ||
+            !isfinite(state->aggregate.common_support_reach_weight))
+        {
+            state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+            return -1;
+        }
+
+        if (options->uncertainty ==
+            PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED)
+        {
+            double baseline_error, reference_error, candidate_error;
+            if (!row->action_ev_standard_error ||
+                retained_value_policy_value(
+                    baseline_probabilities, actions->count,
+                    row->conditional_action_ev, &baseline_value,
+                    &baseline_error, row->action_ev_standard_error) != 0 ||
+                retained_value_policy_value(
+                    reference_probabilities, actions->count,
+                    row->conditional_action_ev, &reference_value,
+                    &reference_error, row->action_ev_standard_error) != 0 ||
+                retained_value_policy_value(
+                    candidate_probabilities, actions->count,
+                    row->conditional_action_ev, &candidate_value,
+                    &candidate_error, row->action_ev_standard_error) != 0)
+            {
+                state->uncertainty_complete = 0;
+            }
+            else
+            {
+                state->baseline_error_sum += row->reach_weight * baseline_error;
+                state->reference_error_sum += row->reach_weight * reference_error;
+                state->candidate_error_sum += row->reach_weight * candidate_error;
+                if (!isfinite(state->baseline_error_sum) ||
+                    !isfinite(state->reference_error_sum) ||
+                    !isfinite(state->candidate_error_sum))
+                {
+                    state->status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+                    return -1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+pe_strategy_rule_status_v1_t pe_strategy_retained_value_stream_v1(
+    const pe_strategy_retained_value_stream_options_v1_t *options,
+    pe_strategy_retained_value_v1_t *out_value)
+{
+    retained_value_stream_state_v1_t state;
+    pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_analysis_status_v1_t stream_status;
+
+    if (!out_value)
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    memset(out_value, 0, sizeof(*out_value));
+    memset(&state, 0, sizeof(state));
+    memset(&coverage, 0, sizeof(coverage));
+    state.status = PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+    state.uncertainty_complete = 1;
+
+    if (!options || options->version != PE_STRATEGY_RULES_VERSION_1 ||
+        !options->source || !options->source->context ||
+        options->source->ev_kind !=
+            PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+        options->source->weight_kind ==
+            PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        options->scope < PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED ||
+        options->scope > PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL ||
+        options->uncertainty < PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT ||
+        options->uncertainty > PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN ||
+        !options->baseline_policy || !options->candidate_policy ||
+        (!options->reference_policy &&
+         !retained_value_hash_equal(options->reference_policy_hash,
+                                    options->source->context->frozen_policy_hash)))
+        return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+
+    state.options = options;
+    state.aggregate.version = PE_STRATEGY_RULES_VERSION_1;
+    state.aggregate.context = options->source->context;
+    state.aggregate.weight_kind = options->source->weight_kind;
+    state.aggregate.scope = options->scope;
+    state.aggregate.uncertainty = options->uncertainty;
+    memcpy(state.aggregate.source_policy_hash,
+           options->source->context->frozen_policy_hash,
+           sizeof(state.aggregate.source_policy_hash));
+    memcpy(state.aggregate.baseline_policy_hash, options->baseline_policy_hash,
+           sizeof(state.aggregate.baseline_policy_hash));
+    memcpy(state.aggregate.reference_policy_hash, options->reference_policy_hash,
+           sizeof(state.aggregate.reference_policy_hash));
+    memcpy(state.aggregate.candidate_policy_hash, options->candidate_policy_hash,
+           sizeof(state.aggregate.candidate_policy_hash));
+    memcpy(state.aggregate.weight_provenance_hash,
+           options->source->weight_provenance_hash,
+           sizeof(state.aggregate.weight_provenance_hash));
+    memcpy(state.aggregate.conditional_ev_provenance_hash,
+           options->source->ev_provenance_hash,
+           sizeof(state.aggregate.conditional_ev_provenance_hash));
+    memcpy(state.aggregate.uncertainty_provenance_hash,
+           options->source->uncertainty_provenance_hash,
+           sizeof(state.aggregate.uncertainty_provenance_hash));
+    memcpy(state.aggregate.common_support_hash, options->common_support_hash,
+           sizeof(state.aggregate.common_support_hash));
+    (void)retained_value_copy_text(state.aggregate.weight_measure,
+                                   sizeof(state.aggregate.weight_measure),
+                                   options->weight_measure);
+    (void)retained_value_copy_text(state.aggregate.ev_units,
+                                   sizeof(state.aggregate.ev_units),
+                                   options->ev_units);
+    (void)retained_value_copy_text(state.aggregate.baseline_name,
+                                   sizeof(state.aggregate.baseline_name),
+                                   options->baseline_name);
+    (void)retained_value_copy_text(state.aggregate.reference_name,
+                                   sizeof(state.aggregate.reference_name),
+                                   options->reference_name);
+    state.aggregate.rows_expected = options->source->row_count;
+    state.aggregate.denominator_tolerance = options->denominator_tolerance;
+    state.aggregate.uncertainty_multiplier = options->uncertainty_multiplier;
+
+    stream_status = pe_strategy_analysis_stream_v1(
+        options->source, retained_value_stream_consume_v1, &state, &coverage);
+    if (stream_status != PE_STRATEGY_ANALYSIS_OK)
+        return state.status == PE_STRATEGY_RULE_ERR_CONTEXT
+            ? state.status : PE_STRATEGY_RULE_ERR_UNRESOLVED;
+    state.aggregate.rows_read = coverage.rows_read;
+    state.aggregate.rows_expected = coverage.rows_expected;
+    state.aggregate.rows_with_complete_ev = coverage.rows_with_conditional_ev;
+    state.aggregate.rows_with_zero_reach = coverage.rows_zero_reach;
+    state.aggregate.total_reach_weight = coverage.reach_weight_sum;
+    if (options->uncertainty ==
+        PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED)
+    {
+        if (!state.uncertainty_complete ||
+            !retained_value_hash_is_valid(
+                options->source->uncertainty_provenance_hash))
+            state.aggregate.uncertainty =
+                PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN;
+        else if (state.aggregate.common_support_reach_weight > 0.0)
+        {
+            state.aggregate.baseline_standard_error =
+                state.baseline_error_sum /
+                state.aggregate.common_support_reach_weight;
+            state.aggregate.reference_standard_error =
+                state.reference_error_sum /
+                state.aggregate.common_support_reach_weight;
+            state.aggregate.candidate_standard_error =
+                state.candidate_error_sum /
+                state.aggregate.common_support_reach_weight;
+            if (!isfinite(state.aggregate.baseline_standard_error) ||
+                !isfinite(state.aggregate.reference_standard_error) ||
+                !isfinite(state.aggregate.candidate_standard_error))
+                return PE_STRATEGY_RULE_ERR_INVALID_INPUT;
+        }
+    }
+
+    return pe_strategy_retained_value_compute_v1(&state.aggregate, out_value);
 }
