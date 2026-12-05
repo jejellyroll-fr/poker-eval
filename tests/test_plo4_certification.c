@@ -16,6 +16,7 @@
 #include <poker_eval/games/eval_omaha.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
 #include <poker_eval/solver/pe_plo4_strategy_analysis.h>
+#include <poker_eval/solver/pe_strategy_rules.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -1369,6 +1370,343 @@ static void test_profile_strategy_row_export(void)
           "invalid context metadata must be rejected before row callbacks");
 }
 
+typedef struct
+{
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_action_vocabulary_t actions[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_analysis_row_v1_t rows[PE_PLO4_CERT_INFOSET_COUNT]
+                                      [FIXTURE_MAX_COMBOS];
+    double probabilities[PE_PLO4_CERT_INFOSET_COUNT]
+                        [FIXTURE_MAX_COMBOS][PE_PLO4_CERT_ACTION_COUNT];
+    double action_ev[PE_PLO4_CERT_INFOSET_COUNT]
+                    [FIXTURE_MAX_COMBOS][PE_PLO4_CERT_ACTION_COUNT];
+    size_t row_count[PE_PLO4_CERT_INFOSET_COUNT];
+    int invalid;
+} retained_profile_capture_t;
+
+typedef struct
+{
+    const retained_profile_capture_t *profile;
+    size_t context_key;
+} retained_profile_source_view_t;
+
+static int capture_retained_profile_rows(
+    void *user, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const char *hand_mapping_hash, const char *weight_provenance_hash,
+    const char *ev_provenance_hash,
+    const char *uncertainty_provenance_hash,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count)
+{
+    retained_profile_capture_t *capture = user;
+    size_t key;
+    size_t index;
+    int facing = 0;
+    int passive_action = 0;
+    int aggressive_action = 0;
+
+    if (!capture || !context || !actions || !rows || row_count == 0u ||
+        actions->count != PE_PLO4_CERT_ACTION_COUNT ||
+        hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK ||
+        weight_kind != PE_STRATEGY_WEIGHT_REALIZATION_REACH ||
+        ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+        !hand_mapping_hash || !weight_provenance_hash || !ev_provenance_hash ||
+        uncertainty_provenance_hash)
+        goto invalid;
+
+    for (index = 0u; index < actions->count; ++index)
+    {
+        const char *descriptor = actions->descriptors[index];
+        if (strcmp(descriptor, "check") == 0 ||
+            strcmp(descriptor, "fold") == 0)
+            passive_action = 1;
+        else if (strncmp(descriptor, "bet:", 4u) == 0 ||
+                 strcmp(descriptor, "call") == 0)
+            aggressive_action = 1;
+        else
+            goto invalid;
+        if (strcmp(descriptor, "fold") == 0 ||
+            strcmp(descriptor, "call") == 0)
+            facing = 1;
+    }
+    if (!passive_action || !aggressive_action)
+        goto invalid;
+    key = (size_t)context->acting_seat * 2u + (size_t)facing;
+    if (key >= PE_PLO4_CERT_INFOSET_COUNT ||
+        context->acting_seat != key / 2u ||
+        context->legal_action_count != actions->count ||
+        row_count > FIXTURE_MAX_COMBOS - capture->row_count[key])
+        goto invalid;
+
+    if (capture->row_count[key] == 0u)
+    {
+        capture->contexts[key] = *context;
+        capture->actions[key] = *actions;
+    }
+    else if (pe_strategy_context_v1_compare(
+                 &capture->contexts[key], context, NULL) !=
+                 PE_STRATEGY_CONTEXT_EXACT_MATCH ||
+             capture->actions[key].count != actions->count)
+        goto invalid;
+    else
+        for (index = 0u; index < actions->count; ++index)
+            if (strcmp(capture->actions[key].descriptors[index],
+                       actions->descriptors[index]) != 0 ||
+                capture->actions[key].source_to_canonical[index] !=
+                    actions->source_to_canonical[index])
+                goto invalid;
+
+    for (index = 0u; index < row_count; ++index)
+    {
+        size_t ordinal = capture->row_count[key] + index;
+        pe_strategy_analysis_row_v1_t *stored = &capture->rows[key][ordinal];
+        if (rows[index].ordinal != ordinal || rows[index].hand_id == 0u ||
+            !rows[index].action_probabilities ||
+            !rows[index].conditional_action_ev ||
+            !isfinite(rows[index].reach_weight) ||
+            rows[index].reach_weight < 0.0)
+            goto invalid;
+        *stored = rows[index];
+        memcpy(capture->probabilities[key][ordinal],
+               rows[index].action_probabilities,
+               sizeof(capture->probabilities[key][ordinal]));
+        memcpy(capture->action_ev[key][ordinal],
+               rows[index].conditional_action_ev,
+               sizeof(capture->action_ev[key][ordinal]));
+        stored->action_probabilities = capture->probabilities[key][ordinal];
+        stored->conditional_action_ev = capture->action_ev[key][ordinal];
+        stored->action_ev_standard_error = NULL;
+    }
+    capture->row_count[key] += row_count;
+    return 0;
+
+invalid:
+    if (capture)
+        capture->invalid = 1;
+    return -1;
+}
+
+static int read_retained_profile_context(
+    void *user, uint64_t offset, pe_strategy_analysis_row_v1_t *rows,
+    size_t capacity, size_t *out_count)
+{
+    retained_profile_source_view_t *view = user;
+    const retained_profile_capture_t *profile;
+    size_t count;
+
+    if (!view || !view->profile || !rows || !out_count || capacity == 0u ||
+        view->context_key >= PE_PLO4_CERT_INFOSET_COUNT)
+        return -1;
+    profile = view->profile;
+    if (offset >= profile->row_count[view->context_key])
+        return -1;
+    count = profile->row_count[view->context_key] - (size_t)offset;
+    if (count > capacity)
+        count = capacity;
+    memcpy(rows, &profile->rows[view->context_key][offset],
+           count * sizeof(*rows));
+    *out_count = count;
+    return 0;
+}
+
+static int retained_profile_select_policy(
+    int aggressive, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    uint32_t selected = UINT32_MAX;
+    uint32_t action;
+    (void)context;
+    (void)hand_id;
+
+    if (!actions || !out_action_probabilities || actions->count != 2u)
+        return -1;
+    for (action = 0u; action < actions->count; ++action)
+    {
+        const char *descriptor = actions->descriptors[action];
+        const int is_aggressive = strncmp(descriptor, "bet:", 4u) == 0 ||
+                                  strcmp(descriptor, "call") == 0;
+        const int is_passive = strcmp(descriptor, "check") == 0 ||
+                               strcmp(descriptor, "fold") == 0;
+        if ((aggressive && is_aggressive) || (!aggressive && is_passive))
+            selected = action;
+    }
+    if (selected == UINT32_MAX)
+        return -1;
+    for (action = 0u; action < actions->count; ++action)
+        out_action_probabilities[action] = action == selected ? 1.0 : 0.0;
+    return 0;
+}
+
+static int retained_profile_passive_policy(
+    void *user, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    (void)user;
+    return retained_profile_select_policy(
+        0, context, actions, hand_id,
+        out_action_probabilities);
+}
+
+static int retained_profile_aggressive_policy(
+    void *user, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    (void)user;
+    return retained_profile_select_policy(
+        1, context, actions, hand_id,
+        out_action_probabilities);
+}
+
+static void test_retained_value_against_bounded_plo4_br(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_plo4_cert_result_t certificate;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_plo4_cert_strategy_rows_options_v1_t profile_options = {0};
+    pe_plo4_strategy_analysis_options_v1_t bridge_options = {0};
+    pe_plo4_strategy_analysis_adapter_v1_t bridge;
+    retained_profile_capture_t profile = {0};
+    pe_strategy_analysis_source_v1_t source = {0};
+    pe_strategy_retained_value_stream_options_v1_t retained_options = {0};
+    pe_strategy_retained_value_v1_t retained[PE_PLO4_CERT_INFOSET_COUNT];
+    retained_profile_source_view_t views[PE_PLO4_CERT_INFOSET_COUNT];
+    char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char ev_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    double local_gap_by_player[2] = {0.0, 0.0};
+    size_t key;
+
+    if (setup_fixture(&fixture, 1) != 0)
+    {
+        CHECK(0, "could not build bounded PLO4 retained-value fixture");
+        return;
+    }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    make_profile_contexts(contexts, &fixture);
+    set_context_hash(mapping_hash, 81u);
+    set_context_hash(weight_hash, 82u);
+    set_context_hash(ev_hash, 83u);
+
+    bridge_options.version = PE_PLO4_STRATEGY_ANALYSIS_VERSION_1;
+    bridge_options.contexts = contexts;
+    bridge_options.hand_mapping_hash = mapping_hash;
+    bridge_options.weight_provenance_hash = weight_hash;
+    bridge_options.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    bridge_options.ev_provenance_hash = ev_hash;
+    bridge_options.max_batch_rows = 1u;
+    bridge_options.consume = capture_retained_profile_rows;
+    bridge_options.user = &profile;
+    CHECK(pe_plo4_strategy_analysis_init_v1(&bridge, &bridge_options) == 0,
+          "PLO4 analysis bridge rejected retained-value provenance");
+
+    profile_options.max_batch_combos = 1u;
+    profile_options.max_policy_bytes =
+        4u * PE_PLO4_CERT_ACTION_COUNT * 2u * sizeof(double);
+    profile_options.max_action_ev_bytes = 256u;
+    profile_options.contexts = contexts;
+    profile_options.on_rows = pe_plo4_strategy_analysis_on_rows_v1;
+    profile_options.user = &bridge;
+    CHECK(pe_plo4_cert_evaluate_profile_rows_v1(
+              &spec, &config, &profile_options, &certificate) == PE_SOLVER_OK,
+          "bounded PLO4 profile did not stream with exact continuation EVs");
+    CHECK(certificate.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED &&
+              strcmp(certificate.guarantee, "nash") == 0,
+          "PLO4 profile did not receive its exact two-player BR guarantee");
+    CHECK(!profile.invalid,
+          "analysis bridge rows failed retained-value fixture validation");
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+        CHECK(profile.row_count[key] == fixture.count[key / 2u],
+              "retained-value stream did not capture every PLO4 combo row");
+
+    retained_options.version = PE_STRATEGY_RULES_VERSION_1;
+    retained_options.scope = PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL;
+    retained_options.uncertainty = PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+    retained_options.baseline_policy = retained_profile_passive_policy;
+    retained_options.candidate_policy = retained_profile_aggressive_policy;
+    retained_options.denominator_tolerance = 1e-9;
+    (void)snprintf(retained_options.ev_units,
+                   sizeof(retained_options.ev_units), "chips");
+    (void)snprintf(retained_options.weight_measure,
+                   sizeof(retained_options.weight_measure),
+                   "plo4_root_to_decision_reach");
+    (void)snprintf(retained_options.baseline_name,
+                   sizeof(retained_options.baseline_name), "check_or_fold");
+    (void)snprintf(retained_options.reference_name,
+                   sizeof(retained_options.reference_name), "frozen_source");
+    set_context_hash(retained_options.baseline_policy_hash, 84u);
+    set_context_hash(retained_options.candidate_policy_hash, 85u);
+
+    for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
+    {
+        int passive = 0;
+        size_t action;
+        views[key].profile = &profile;
+        views[key].context_key = key;
+        source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+        source.context = &profile.contexts[key];
+        source.actions = &profile.actions[key];
+        source.hand_mapping = PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK;
+        source.hand_card_count = 4u;
+        memcpy(source.hand_mapping_hash, mapping_hash, sizeof(mapping_hash));
+        source.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+        memcpy(source.weight_provenance_hash, weight_hash, sizeof(weight_hash));
+        source.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+        memcpy(source.ev_provenance_hash, ev_hash, sizeof(ev_hash));
+        source.uncertainty_provenance_hash[0] = '\0';
+        source.row_count = profile.row_count[key];
+        source.batch_rows = 1u;
+        source.read_batch = read_retained_profile_context;
+        source.user_data = &views[key];
+
+        for (action = 0u; action < source.actions->count; ++action)
+            if (strcmp(source.actions->descriptors[action], "check") == 0 ||
+                strcmp(source.actions->descriptors[action], "fold") == 0)
+                passive = 1;
+        CHECK(passive, "PLO4 action vocabulary lost check/fold baseline");
+        retained_options.source = &source;
+        set_context_hash(retained_options.common_support_hash,
+                         (unsigned)(86u + key));
+        memcpy(retained_options.reference_policy_hash,
+               source.context->frozen_policy_hash,
+               sizeof(retained_options.reference_policy_hash));
+        CHECK(pe_strategy_retained_value_stream_v1(&retained_options,
+                                                    &retained[key]) ==
+                  PE_STRATEGY_RULE_OK,
+              "retained-value reduction rejected exact PLO4 rows");
+        CHECK(retained[key].rows_read == source.row_count &&
+                  retained[key].rows_with_complete_ev == source.row_count &&
+                  retained[key].rows_with_common_support == source.row_count,
+              "PLO4 retained-value metrics lost complete common support");
+        CHECK(retained[key].scope ==
+                  PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL &&
+                  retained[key].local_best_action_regret >= 0.0,
+              "PLO4 decision-local regret was not labeled or nonnegative");
+        CHECK(fabs(retained[key].reference_value -
+                   retained[key].frozen_source_value) < 1e-9,
+              "source reference differs from the frozen source policy value");
+        local_gap_by_player[key / 2u] +=
+            retained[key].local_best_action_regret *
+            retained[key].common_support_reach_weight;
+    }
+
+    CHECK(fabs(certificate.nashconv -
+               (certificate.br_gap[0] + certificate.br_gap[1])) < 1e-9,
+          "bounded PLO4 NashConv does not equal its exact unilateral gaps");
+    CHECK(fabs(local_gap_by_player[0] - certificate.br_gap[0]) > 1e-8 ||
+              fabs(local_gap_by_player[1] - certificate.br_gap[1]) > 1e-8,
+          "fixture failed to distinguish frozen-continuation local regret from global BR");
+}
+
 int main(void)
 {
     test_weighted_fixture();
@@ -1379,6 +1717,7 @@ int main(void)
     test_invalid_inputs();
     test_live_cfr_terminal_reach_observer();
     test_profile_strategy_row_export();
+    test_retained_value_against_bounded_plo4_br();
     if (failures)
         fprintf(stderr, "test_plo4_certification: %d failure(s)\n", failures);
     else

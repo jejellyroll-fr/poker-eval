@@ -78,6 +78,21 @@ only the supplied context, frozen continuation, measure and support. They do
 not establish whole-game value preservation, NashConv, exploitability, or
 transfer to another context.
 
+## Bounded PLO4 cross-check
+
+`test_plo4_certification` also sends the existing bounded PLO4 river fixture
+through `pe_plo4_cert_evaluate_profile_rows_v1` and the PLO4-to-analysis
+adapter. For each of its four decision contexts, the retained-value stream
+compares the frozen source policy with a check/fold baseline and a
+bet/call candidate using the exact frozen-continuation action EVs. The same
+call returns the existing independent exact best-response certificate for
+that fixed profile. The regression checks both the per-context local metrics
+and the certificate's unilateral gaps/NashConv, and requires at least one
+local-regret aggregate to differ from its global BR gap. This keeps local
+frozen-continuation regret distinct from game-level BR or exploitability.
+The fixture is a bounded two-combo-per-player PLO4 river game; it makes no
+claim about a larger game or an external solve.
+
 This is an additive domain primitive. Exporting the measurements from fitted
 rules, certifying a complete resolved profile, and integrating the contract
 into versioned JSON reports remain follow-up work for #553.
