@@ -14,7 +14,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404: a fixed repository CLI is invoked without a shell
 import sys
 from typing import Any
 
@@ -126,8 +126,10 @@ def _constant_baseline(training: list[dict[str, Any]], heldout: list[dict[str, A
 
 def _run_json(command: list[str], label: str) -> dict[str, Any]:
     try:
+        # All CLI options are constructed above from fixed choices and trusted
+        # fixture paths; shell parsing is deliberately disabled.
         result = subprocess.run(command, capture_output=True, text=True,
-                                check=False, timeout=60)
+                                check=False, timeout=60)  # nosec B603
     except subprocess.TimeoutExpired as error:
         raise ComparisonError(f"{label} command exceeded its 60-second budget") from error
     if result.returncode != 0:
@@ -143,6 +145,8 @@ def _run_json(command: list[str], label: str) -> dict[str, Any]:
 
 def compare(tool: Path, root: Path) -> dict[str, Any]:
     tool = tool.resolve()
+    if tool.name not in {"pe-strategy-rules", "pe-strategy-rules.exe"} or not tool.is_file():
+        raise ComparisonError("--tool must point to the built pe-strategy-rules executable")
     root = root.resolve()
     fixtures = root / "tests" / "fixtures"
     context = fixtures / "strategy_scorecard_context.csv"
