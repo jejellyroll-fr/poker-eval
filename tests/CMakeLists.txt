@@ -875,6 +875,9 @@ set_tests_properties(test_pe_population_predictive_score PROPERTIES LABELS "solv
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457;issue458")
 
+add_poker_test(test_pe_strategy_scorecard)
+set_tests_properties(test_pe_strategy_scorecard PROPERTIES LABELS "solver;analysis;strategy;issue554")
+
 add_poker_test(test_pe_strategy_rule_comparison)
 set_tests_properties(test_pe_strategy_rule_comparison PROPERTIES LABELS "solver;analysis;strategy;issue458")
 
@@ -917,6 +920,23 @@ add_test(NAME pe_strategy_rules_reference_smoke
 set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
     PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
+    TIMEOUT 30)
+add_test(NAME pe_strategy_scorecard_report_smoke
+    COMMAND pe-strategy-rules
+        --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_rows.csv
+        --conditional-ev-provenance sha256:0000000000000000000000000000000000000000000000000000000000000014
+        --feature-dimensions 0x400
+        --scorecard --scorecard-predicates 0x0400000400000000
+        --scorecard-max-predicates 1 --scorecard-max-abs-points 1
+        --scorecard-max-total-point-magnitude 1
+        --scorecard-min-ev-support-combos 1 --scorecard-min-ev-support-weight 1
+        --scorecard-threshold-min -1 --scorecard-threshold-max 1
+        --scorecard-tie-action 0 --scorecard-min-ev-coverage 1
+        --scorecard-max-states 100)
+set_tests_properties(pe_strategy_scorecard_report_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue554"
+    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-scorecard/v1\".*\"status\":\"complete\".*\"global_exploitability\":null"
     TIMEOUT 30)
 add_test(NAME pe_strategy_rules_cost_sensitive_sweep
     COMMAND ${CMAKE_COMMAND}

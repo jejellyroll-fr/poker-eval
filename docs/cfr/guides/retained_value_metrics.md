@@ -101,5 +101,7 @@ common-support hashes. Reports without the option keep their prior schema
 version. The section labels its scope as decision-conditional and explicitly
 leaves independent global BR, NashConv, and exploitability unevaluated.
 
-Exporting measurements from fitted rules and certifying a complete resolved
-profile remain follow-up work for #553.
+Fitted strategy representations can be measured by the offline scorecard
+research lane described in `strategy_scorecards.md`. That lane remains
+experimental until held-out evaluation and independent PLO4 best-response
+certification are integrated.
