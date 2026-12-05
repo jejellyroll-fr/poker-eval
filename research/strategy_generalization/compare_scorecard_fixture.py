@@ -124,12 +124,13 @@ def _constant_baseline(training: list[dict[str, Any]], heldout: list[dict[str, A
     }
 
 
-def _run_json(command: list[str], label: str) -> dict[str, Any]:
+def _run_json(tool: Path, arguments: list[str], label: str) -> dict[str, Any]:
     try:
         # All CLI options are constructed above from fixed choices and trusted
         # fixture paths; shell parsing is deliberately disabled.
-        result = subprocess.run(command, capture_output=True, text=True,
-                                check=False, timeout=60)  # nosec B603
+        result = subprocess.run(["pe-strategy-rules", *arguments], executable=str(tool),
+                                capture_output=True, text=True, check=False,
+                                timeout=60)  # nosec B603
     except subprocess.TimeoutExpired as error:
         raise ComparisonError(f"{label} command exceeded its 60-second budget") from error
     if result.returncode != 0:
@@ -161,7 +162,7 @@ def compare(tool: Path, root: Path) -> dict[str, Any]:
         raise ComparisonError("training and held-out rows must be distinct exports")
 
     common = [
-        str(tool), "--context-csv", str(context), "--rows-csv", str(training_path),
+        "--context-csv", str(context), "--rows-csv", str(training_path),
         "--conditional-ev-provenance", EV_PROVENANCE, "--feature-dimensions", "0x400",
     ]
     scorecard_command = common + [
@@ -185,8 +186,8 @@ def compare(tool: Path, root: Path) -> dict[str, Any]:
         "--sweep-min-coverage", "1", "--sweep-max-total-variation", "1",
         "--sweep-max-rules", "1", "--sweep-max-rule-complexity", "1",
     ]
-    scorecard_report = _run_json(scorecard_command, "scorecard")
-    rules_report = _run_json(rules_command, "dominance rule sweep")
+    scorecard_report = _run_json(tool, scorecard_command, "scorecard")
+    rules_report = _run_json(tool, rules_command, "dominance rule sweep")
     if scorecard_report.get("schema") != "pe-strategy-scorecard/v1" or scorecard_report.get("status") != "complete":
         raise ComparisonError("scorecard search is incomplete")
     if rules_report.get("schema") != "pe-strategy-rule-sweep/v2" or rules_report.get("status") != "complete":
