@@ -611,7 +611,7 @@ pe_strategy_rule_status_v1_t pe_strategy_scorecard_validate_v1(
             }
             result.rows_evaluated++;
             result.total_reach_weight += row->reach_weight;
-            if (row->reach_weight == 0.0)
+            if (!(row->reach_weight > 0.0))
                 result.zero_reach_rows++;
             if (!isfinite(result.total_reach_weight))
             {
