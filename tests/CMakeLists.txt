@@ -907,6 +907,13 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-robust>)
     set_tests_properties(pe_population_robust_campaign PROPERTIES
         LABELS "research;population;issue460" TIMEOUT 60)
+    add_test(NAME pe_strategy_generalization_grouped_splits
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_generalization_splits.py)
+    set_tests_properties(pe_strategy_generalization_grouped_splits PROPERTIES
+        LABELS "research;strategy;issue555"
+        RUN_SERIAL TRUE
+        TIMEOUT 60)
 endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
