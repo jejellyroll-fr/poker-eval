@@ -150,6 +150,7 @@ static int all_action_one_strategy(void *user, uint16_t infoset,
 }
 
 static void write_bounded_generalization_br_report(
+    unsigned profile_id,
     const pe_plo4_cert_spec_t *spec,
     const pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT],
     const pe_plo4_cert_result_t *source,
@@ -163,21 +164,37 @@ static void write_bounded_generalization_br_report(
     out = fopen(path, "w");
     assert(out != NULL);
     fprintf(out,
-            "{\"schema\":\"pe-strategy-generalization-plo4-br/v1\","
+            "{\"schema\":\"pe-strategy-generalization-plo4-br/v2\","
             "\"status\":\"certified\","
+            "\"profile_id\":\"plo4-river-profile-%u\","
             "\"source_policy\":\"constant_action_1\","
             "\"simplified_policy\":\"learned_scorecard_action_0\","
             "\"game\":{\"variant_id\":4,\"street\":\"river\","
+            "\"board_family\":\"rank-pattern-%u\","
+            "\"tree_family\":\"plo4-river-fold-call-v1\","
+            "\"range_family\":\"four-combo-profile-%u\","
             "\"board_mask\":\"0x%016llx\",\"pot_chips\":%.17g,"
             "\"invested_chips\":[%.17g,%.17g],"
             "\"stacks_chips\":[%.17g,%.17g],"
             "\"bet_size_chips\":%.17g,\"big_blind_chips\":%.17g,"
             "\"range_combos_per_player\":[2,2],"
+            "\"range_weights\":[%.17g,%.17g,%.17g,%.17g],"
+            "\"range_combo_masks\":[\"0x%016llx\",\"0x%016llx\","
+            "\"0x%016llx\",\"0x%016llx\"],"
             "\"context_hashes\":[",
+            profile_id, profile_id, profile_id,
             (unsigned long long)spec->board, spec->pot,
             spec->invested[0], spec->invested[1],
             spec->stacks[0], spec->stacks[1], spec->bet_size,
-            spec->big_blind);
+            spec->big_blind,
+            spec->ranges[0].combos[0].weight,
+            spec->ranges[0].combos[1].weight,
+            spec->ranges[1].combos[0].weight,
+            spec->ranges[1].combos[1].weight,
+            (unsigned long long)spec->ranges[0].combos[0].cards,
+            (unsigned long long)spec->ranges[0].combos[1].cards,
+            (unsigned long long)spec->ranges[1].combos[0].cards,
+            (unsigned long long)spec->ranges[1].combos[1].cards);
     for (size_t i = 0u; i < PE_PLO4_CERT_INFOSET_COUNT; ++i)
     {
         if (i) fputc(',', out);
@@ -190,14 +207,74 @@ static void write_bounded_generalization_br_report(
             "\"exploitability_chips\":%.17g,\"br_gap_chips\":[%.17g,%.17g]},"
             "\"delta_simplified_minus_source_nash_conv_chips\":%.17g,"
             "\"measurement\":{\"algorithm\":\"exact PLO4 river best response\","
-            "\"sampled\":false,\"within_game_uncertainty\":0,"
-            "\"between_context_uncertainty\":\"not_estimable_from_one_board_and_tree\"}}\n",
+            "\"sampled\":false,\"within_profile_uncertainty\":0,"
+            "\"between_profile_uncertainty\":\"descriptive_only\"}}\n",
             source->nashconv, source->exploitability,
             source->br_gap[0], source->br_gap[1],
             simplified->nashconv, simplified->exploitability,
             simplified->br_gap[0], simplified->br_gap[1],
             simplified->nashconv - source->nashconv);
     assert(fclose(out) == 0);
+}
+
+static mask_t profile_board(unsigned profile_id)
+{
+    switch (profile_id)
+    {
+    case 0u:
+        return card(0u, 0u) | card(4u, 1u) | card(8u, 2u) |
+               card(10u, 3u) | card(12u, 0u);
+    case 1u:
+        return card(0u, 2u) | card(3u, 0u) | card(6u, 3u) |
+               card(9u, 1u) | card(12u, 2u);
+    case 2u:
+        return card(1u, 3u) | card(4u, 0u) | card(7u, 2u) |
+               card(10u, 1u) | card(12u, 3u);
+    default:
+        assert(profile_id < 3u);
+        abort();
+        return 0u;
+    }
+}
+
+static void make_profile_hands(unsigned profile_id, mask_t board,
+                               mask_t hands[4])
+{
+    size_t combo = 0u;
+    size_t card_in_combo = 0u;
+
+    memset(hands, 0, sizeof(mask_t) * 4u);
+    for (unsigned offset = 0u; offset < 52u && combo < 4u; ++offset)
+    {
+        unsigned card_id = (offset + profile_id * 7u) % 52u;
+        mask_t selected = card(card_id % 13u, card_id / 13u);
+        if (board & selected)
+            continue;
+        hands[combo] |= selected;
+        if (++card_in_combo == 4u)
+        {
+            ++combo;
+            card_in_combo = 0u;
+        }
+    }
+    assert(combo == 4u && card_in_combo == 0u);
+}
+
+static unsigned generalization_profile_id(void)
+{
+    const char *value = getenv("PE_STRATEGY_GENERALIZATION_PROFILE");
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (!value || !value[0])
+        return 0u;
+    parsed = strtoul(value, &end, 10);
+    if (end == value || *end != '\0' || parsed >= 3u)
+    {
+        fputs("invalid PE_STRATEGY_GENERALIZATION_PROFILE\n", stderr);
+        abort();
+    }
+    return (unsigned)parsed;
 }
 
 static pe_strategy_rule_source_v1_t make_source(
@@ -304,6 +381,12 @@ static void check_heldout_validation(mask_t board_mask)
 
 static void check_scorecard_profile_uses_independent_plo4_br(void)
 {
+    static const double profile_weights[3][4] = {
+        {1.0, 1.0, 1.0, 1.0},
+        {1.0, 0.5, 0.75, 1.25},
+        {1.5, 0.5, 1.0, 0.25}
+    };
+    unsigned profile_id = generalization_profile_id();
     pe_plo4_cert_strategy_scorecard_adapter_v1_t adapter;
     pe_plo4_cert_spec_t spec = {0};
     pe_plo4_cert_result_t source_result = {0};
@@ -318,19 +401,15 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
     pe_strategy_scorecard_v1_t scorecards[PE_PLO4_CERT_INFOSET_COUNT];
     pe_strategy_scorecard_v1_t invalid_scorecards[PE_PLO4_CERT_INFOSET_COUNT];
     plo4_training_rows_t training[PE_PLO4_CERT_INFOSET_COUNT] = {0};
-    mask_t board = card(0u, 0u) | card(4u, 1u) | card(8u, 2u) |
-                   card(10u, 3u) | card(12u, 0u);
-    const mask_t hands[4] = {
-        card(1u, 1u) | card(1u, 2u) | card(1u, 3u) | card(2u, 0u),
-        card(3u, 1u) | card(3u, 2u) | card(4u, 3u) | card(5u, 0u),
-        card(7u, 0u) | card(7u, 1u) | card(9u, 2u) | card(9u, 3u),
-        card(11u, 0u) | card(11u, 1u) | card(5u, 2u) | card(5u, 3u)
-    };
+    mask_t board = profile_board(profile_id);
+    mask_t hands[4];
+
+    make_profile_hands(profile_id, board, hands);
 
     for (size_t i = 0u; i < 4u; ++i)
     {
         combos[i].cards = hands[i];
-        combos[i].weight = 1.0;
+        combos[i].weight = profile_weights[profile_id][i];
     }
     ranges[0].combos = &combos[0];
     ranges[0].count = 2u;
@@ -338,12 +417,12 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
     ranges[1].count = 2u;
     spec.board = board;
     spec.ranges = ranges;
-    spec.pot = 10.0;
-    spec.invested[0] = 5.0;
-    spec.invested[1] = 5.0;
-    spec.stacks[0] = 5.0;
-    spec.stacks[1] = 5.0;
-    spec.bet_size = 5.0;
+    spec.pot = profile_id == 0u ? 10.0 : (profile_id == 1u ? 18.0 : 20.0);
+    spec.invested[0] = spec.pot * 0.5;
+    spec.invested[1] = spec.pot * 0.5;
+    spec.stacks[0] = profile_id == 0u ? 5.0 : (profile_id == 1u ? 6.0 : 10.0);
+    spec.stacks[1] = profile_id == 0u ? 5.0 : (profile_id == 1u ? 6.0 : 8.0);
+    spec.bet_size = profile_id == 0u ? 5.0 : (profile_id == 1u ? 4.0 : 7.0);
     spec.big_blind = 2.0;
     spec.first_to_act = 0u;
     spec.strategy = all_action_one_strategy;
@@ -371,10 +450,15 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
         contexts[infoset].seat_count = 2u;
         contexts[infoset].board_card_count = 5u;
         contexts[infoset].legal_action_count = 2u;
-        set_hash(contexts[infoset].decision_context_hash, 100u + infoset);
-        set_hash(contexts[infoset].ordered_history_hash, 200u + infoset);
-        set_hash(contexts[infoset].seat_state_hash, 300u + infoset);
-        set_hash(contexts[infoset].pot_commitments_stacks_hash, 400u + infoset);
+        unsigned profile_hash_offset = 1000u * (profile_id + 1u);
+        set_hash(contexts[infoset].decision_context_hash,
+                 profile_hash_offset + 100u + infoset);
+        set_hash(contexts[infoset].ordered_history_hash,
+                 profile_hash_offset + 200u + infoset);
+        set_hash(contexts[infoset].seat_state_hash,
+                 profile_hash_offset + 300u + infoset);
+        set_hash(contexts[infoset].pot_commitments_stacks_hash,
+                 profile_hash_offset + 400u + infoset);
         set_hash(contexts[infoset].legal_actions_hash,
                  (infoset & 1u) ? 12u : 11u);
         training[infoset].hands[0] = hands[player * 2u];
@@ -424,8 +508,8 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
     assert(fabs(result.nashconv - result.br_gap[0] - result.br_gap[1]) <
            1e-12);
     assert(fabs(result.exploitability - result.nashconv * 0.5) < 1e-12);
-    write_bounded_generalization_br_report(&spec, contexts, &source_result,
-                                          &result);
+    write_bounded_generalization_br_report(profile_id, &spec, contexts,
+                                           &source_result, &result);
 
     memcpy(invalid_scorecards, scorecards, sizeof(invalid_scorecards));
     invalid_scorecards[3].context.acting_seat = 0u;

@@ -92,32 +92,38 @@ baseline at 2.5, so it shows no gain over that simpler policy. The training
 source favors action 0 by frequency (3:1), while conditional EV favors action
 1 (7.5 versus 2.5). No variance estimate is justified by four rows.
 
-The separate C fixture
-`test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br`
-evaluates a complete bounded PLO4 scorecard profile with the exact same-game
-best-response certifier. CTest runs the C fixture with a report destination,
-then passes that validated report to `run_bounded_study.py` for combination
-with the matched held-out comparison:
+## Bounded exact PLO4 profile matrix
+
+CTest runs the scorecard fixture three times with deterministic profile IDs.
+The profiles vary rank-pattern board, disjoint two-combo ranges and weights,
+pot, stacks, and bet size; each has fresh decision-context hashes. Each source
+and simplified policy is evaluated by the exact same-game PLO4 river
+best-response certifier. The study adapter rejects duplicate profile, board,
+range, or context identities and publishes per-profile NashConv plus
+descriptive min/max/mean deltas:
 
 ```sh
-PE_STRATEGY_GENERALIZATION_BR_REPORT=/tmp/plo4-br.json \
-  build/macos/tests/test_pe_strategy_scorecard
+for profile in 0 1 2; do
+  PE_STRATEGY_GENERALIZATION_PROFILE="$profile" \
+  PE_STRATEGY_GENERALIZATION_BR_REPORT="/tmp/plo4-br-$profile.json" \
+    build/macos/tests/test_pe_strategy_scorecard
+done
 python research/strategy_generalization/run_bounded_study.py \
   --tool build/macos/tools/pe-strategy-rules \
-  --br-report /tmp/plo4-br.json \
-  --output research/strategy_generalization/results/bounded-study-synthetic-v1.json
+  --br-report /tmp/plo4-br-0.json /tmp/plo4-br-1.json /tmp/plo4-br-2.json \
+  --output research/strategy_generalization/results/bounded-study-synthetic-v2.json
 ```
 
-The published report records the source constant policy at NashConv 5 chips
-(exploitability 2.5) and the learned constant-action scorecard at NashConv 10
-(exploitability 5) in the same declared PLO4 river tree. This is a bounded
-synthetic comparison, separate from the four-row flop held-out fixture; it is
-not a global exploitability result for that CLI comparison. The scorecard
-ties the lower-complexity training-selected constant baseline on held-out
-local EV loss. The report therefore records NO-GO for production use of
-LLM-proposed rules: there is no real-model result, and this fixture provides
-no evidence that the extra rule complexity improves on the simpler baseline.
-This is not a conclusion that LLM candidates cannot help on other data.
+In this fixed synthetic matrix, the simplified policy has a larger NashConv
+than its source in all three profiles: the paired increase ranges from 7.5 to
+18.25 chips (mean 13.25). This is an exact result for these declared fixtures,
+not a confidence interval, population estimate, or proof about other PLO
+games. The matrix shares one fold/call tree family; it does not establish
+cross-context transfer. The separate four-row flop comparison still ties the
+lower-complexity training-selected constant baseline. The report retains
+NO-GO for production use of LLM-proposed rules because no real-model result is
+available and the current fixtures provide no benefit over the simpler
+baseline.
 
 ## Scope and trust boundary
 
@@ -128,10 +134,10 @@ results must be recomputed by the deterministic solver evaluator for the exact
 game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
-This bounded study reports in-domain synthetic results, a same-game BR pair,
+This study reports synthetic in-domain rows, three exact PLO4 BR fixtures,
 explicitly unsupported OOD transfer, uncertainty limits, and an LLM GO/NO-GO.
-It does not complete issue #555: diverse resolved PLO profiles, independent
-board/tree families, a real-model experiment when one is available, and
-cross-context uncertainty remain outstanding. Run
+It does not complete issue #555: the strategy rows are not yet produced from
+diverse solver-resolved profiles, the river matrix shares one tree family, and
+cross-context held-out transfer is not measured. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
