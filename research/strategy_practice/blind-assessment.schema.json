@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-practice-blind-assessment-v1.json",
+  "title": "Learner-facing blind strategy practice assessment",
+  "type": "object",
+  "required": ["schema", "view_sha256", "plan_sha256", "session_budget", "exercise_split", "exercises", "human_learning_effectiveness"],
+  "properties": {
+    "schema": {"const": "pe-strategy-practice-blind-assessment/v1"},
+    "view_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "plan_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "session_budget": {"type": "integer", "minimum": 1},
+    "exercise_split": {"const": "assessment"},
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["exercise_id", "category", "answer_mode", "difficulty", "contexts", "prompt"],
+        "properties": {
+          "exercise_id": {"type": "string"},
+          "category": {"type": "string"},
+          "answer_mode": {"enum": ["frequency_and_decision", "compare"]},
+          "difficulty": {"type": "integer", "minimum": 1},
+          "contexts": {
+            "type": "array",
+            "items": {"type": "object", "required": ["game_id", "variant_id", "deck_card_count", "street_id", "acting_seat", "seat_count", "board_card_count", "board_mask", "hand_mask", "legal_actions"]}
+          },
+          "prompt": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "human_learning_effectiveness": {"type": "object", "required": ["status", "claim"], "properties": {"status": {"const": "not_evaluated"}, "claim": {"const": "none"}}}
+  },
+  "additionalProperties": false
+}

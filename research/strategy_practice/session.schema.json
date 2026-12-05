@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-practice-session-v1.json",
+  "title": "Offline strategy practice assessment session",
+  "type": "object",
+  "required": ["schema", "session_sha256", "plan_sha256", "source_bundles", "responses_recorded", "metrics", "results", "human_learning_effectiveness"],
+  "properties": {
+    "schema": {"const": "pe-strategy-practice-session/v1"},
+    "session_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "plan_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "source_bundles": {"type": "array", "items": {"type": "string"}},
+    "responses_recorded": {"type": "integer", "minimum": 0},
+    "metrics": {"type": "object"},
+    "results": {"type": "array"},
+    "human_learning_effectiveness": {"type": "object", "required": ["status", "claim"], "properties": {"status": {"const": "not_evaluated"}, "claim": {"const": "none"}}}
+  },
+  "additionalProperties": false
+}
