@@ -192,9 +192,11 @@ paired root evaluation when action values and baseline/candidate policies vary
 by hand or decision row. It requires the same context, action order, row IDs
 and normalized range weights across each finite model set; row-specific reach
 is retained through the root aggregation. The fixture establishes the
-hand-conditional aggregation contract. Native solver-report projection into
-this row API remains open; caller-supplied row values do not become verified
-solver evidence merely by using the domain function.
+hand-conditional aggregation contract. The native solver-report projection
+described below feeds this API only after checking the solver report, analysis
+rows, exact rule-row CSV, and resolved candidate policy artifact. The generic
+campaign path remains caller-supplied and is not upgraded to solver evidence
+merely by using the domain function.
 
 The row API is now available through `pe-population-root-rows` and the
 `root_policy_rows.py` research adapter. Its versioned campaign format is
@@ -217,3 +219,27 @@ them; this campaign format still accepts caller-supplied row values. Parsing
 native `pe-solution-report/v9/v10` plus `pe-strategy-analysis-row/v1` artifacts
 into verified denominators and candidate policies remains outstanding for
 #558, as does pre-stack-off fold-conditioned policy reconstruction.
+
+For native solver evidence, `pe-strategy-rules` can export resolved per-hand
+candidate policies with `--policy-rows-jsonl FILE`. The native adapter then
+joins that artifact with the v9/v10 solution report, native analysis JSONL,
+validated rule report, and the exact rule-row CSV:
+
+```bash
+build/tools/pe-strategy-rules --context-csv context.csv --rows-csv rows.csv \
+  --conditional-ev-provenance sha256:... --policy-rows-jsonl resolved.jsonl
+python3 research/population_calibration/native_root_policy_campaign.py \
+  --source-report solution-report.json --analysis-rows analysis-rows.jsonl \
+  --rule-report rules.json --rule-rows rows.csv \
+  --resolved-policy-rows resolved.jsonl \
+  --evaluator build/tools/pe-population-root-rows \
+  --output build/native-root-impact.json
+```
+
+The adapter fails closed unless context artifacts, exact traversal reach, row
+identity, source policy, action order, and per-action EV provenance agree. It
+reports a single frozen-solver scenario with unchanged upstream reach. It does
+not have population observation denominators and explicitly marks population
+validity unsupported; it is a local solver-profile comparison, not a population
+exploit or a global strategy-improvement claim. Multi-model held-out evidence
+and fold-conditioned pre-stack-off policy reconstruction remain open for #558.

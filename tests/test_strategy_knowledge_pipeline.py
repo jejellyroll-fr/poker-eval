@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the native solver-to-verified-knowledge adapter boundary."""
+"""Exercise native solver knowledge and resolved root-impact adapters."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--solution-report", type=Path, required=True)
     parser.add_argument("--rules-tool", type=Path, required=True)
+    parser.add_argument("--population-evaluator", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, required=True)
     args = parser.parse_args()
     repo_root = args.repo_root.resolve()
@@ -138,6 +139,7 @@ def main() -> int:
                 writer.writerow((row["hand_id"], row["reach_weight"], probabilities, evs))
 
         rule_report = root / "rule-report.json"
+        resolved_rows = root / "resolved-policy-rows.jsonl"
         result = subprocess.run(
             [
                 str(args.rules_tool), "--context-csv", str(contexts),
@@ -146,12 +148,26 @@ def main() -> int:
                 "--feature-dimensions", "0x700", "--max-criteria", "2",
                 "--max-candidates", "1000", "--max-rules", "16",
                 "--mode", "dominant", "--json", str(rule_report),
+                "--policy-rows-jsonl", str(resolved_rows),
             ],
             capture_output=True,
             text=True,
         )
         assert result.returncode == 0, result.stderr
         assert json.loads(rule_report.read_text(encoding="utf-8"))["status"] == "complete"
+
+        from research.population_calibration.native_root_policy_campaign import (
+            run_native_campaign,
+        )
+
+        impact = run_native_campaign(
+            source_report, analysis_rows, rule_report, rule_rows_path,
+            resolved_rows, args.population_evaluator,
+            uncertainty_multiplier=1.0)
+        assert impact["schema"] == "pe-population-root-impact-rows-result/v1"
+        assert impact["row_count"] == len(exported_rows)
+        assert impact["scope"]["native_solver_evidence"] is True
+        assert impact["scope"]["population_observation_denominator_present"] is False
 
         bundle = root / "knowledge.json"
         assert knowledge_main([

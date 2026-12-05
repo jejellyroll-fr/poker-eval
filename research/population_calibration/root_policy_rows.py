@@ -94,7 +94,9 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         if (not isinstance(source_id, str) or not ID_RE.fullmatch(source_id) or
                 source_id in source_ids or not isinstance(role, str) or role not in {
                     "decision_context", "population_observations", "baseline_policy",
-                    "candidate_policy", "range_reach", "conditional_ev"} or
+                    "candidate_policy", "range_reach", "conditional_ev",
+                    "solver_profile", "solver_reach", "native_analysis_rows",
+                    "strategy_rows"} or
                 not isinstance(source["path"], str) or not source["path"]):
             fail(f"sources[{index}] has invalid identity or path")
         expected = valid_hash(source["sha256"], f"sources[{index}].sha256")
@@ -110,10 +112,12 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         source_roles[source_id] = role
         source_artifacts.append({"id": source_id, "role": role,
                                  "path": source["path"], "sha256": actual})
-    required_roles = {"decision_context", "population_observations", "baseline_policy",
-                      "candidate_policy", "range_reach", "conditional_ev"}
+    required_roles = {"decision_context", "baseline_policy", "candidate_policy",
+                      "conditional_ev"}
     if not required_roles.issubset(set(source_roles.values())):
-        fail("sources must bind context, denominator, policies, reach, and conditional EV")
+        fail("sources must bind context, policies, and conditional EV")
+    if not {"population_observations", "solver_reach"}.intersection(source_roles.values()):
+        fail("sources must identify population observation or solver traversal reach")
 
     scenarios = value["scenarios"]
     if not isinstance(scenarios, list) or not 1 <= len(scenarios) <= MAX_SCENARIOS:
