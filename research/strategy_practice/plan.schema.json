@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-practice-plan-v1.json",
+  "title": "Offline strategy practice plan",
+  "type": "object",
+  "required": ["schema", "plan_sha256", "seed", "exercise_split", "session_budget", "exercises", "coverage", "leakage", "source_bundles", "selection_config", "selection_policy"],
+  "properties": {
+    "schema": {"const": "pe-strategy-practice-plan/v1"},
+    "plan_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "seed": {"type": "integer", "minimum": 0},
+    "exercise_split": {"enum": ["practice", "assessment"]},
+    "session_budget": {"type": "integer", "minimum": 1},
+    "exercises": {"type": "array", "items": {"type": "object", "required": ["exercise_id", "category", "answer_mode", "evidence_ids", "family_assignments", "difficulty", "explanation"]}},
+    "coverage": {"type": "object"},
+    "leakage": {"type": "object", "required": ["status", "practice_families", "assessment_families"]},
+    "source_bundles": {"type": "array", "items": {"type": "string"}},
+    "selection_config": {"type": "object", "required": ["quotas", "exercise_split"], "properties": {"quotas": {"type": "object"}, "exercise_split": {"enum": ["practice", "assessment"]}}},
+    "selection_policy": {"type": "object"}
+  },
+  "additionalProperties": false
+}
