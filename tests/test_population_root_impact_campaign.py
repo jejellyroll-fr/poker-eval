@@ -42,7 +42,7 @@ def check_frequency_gap_can_misrank_economic_impact() -> None:
     # Decision B has a smaller frequency gap but greater opportunity and EV.
     smaller_gap = [0.3, 0.3, 0.3, 0.3]
     smaller_gap_delta = exact_hand_conditioned_root_delta(
-        equal_weights, [0.5] * 4, smaller_gap, [0.0] * 4, [1.0] * 4, 100.0,
+        equal_weights, [0.1] * 4, smaller_gap, [0.0] * 4, [1.0] * 4, 100.0,
     )
     assert abs((0.9 - 0.1) - (0.5 - 0.3)) > 1e-12
     assert large_gap_delta == 0.8
