@@ -64,7 +64,12 @@ the concerns:
 - `br_mode` (`pe_br_mode_t`) — how the measurement was produced:
   - `PE_BR_EXACT`: deterministic full traversal. The numbers are
     ground truth (up to floating-point round-off).
-  - `PE_BR_SAMPLED`: empirical estimate from random trajectories.
+  - `PE_BR_SAMPLED`: empirical estimate from random trajectories. It deals
+    every player's cards at the root and picks the best action per dealt
+    history, so the best responder sees the opponents' cards (issue #579).
+    That makes it an upper bound that does not converge to the true value:
+    on a river-root game it stays 8-230x above the exact NashConv whatever
+    the iteration count or `--br-samples`.
   - `PE_BR_AUTO`: resolved to one of the two; the result reports the mode
     actually used.
 - `guarantee` (`pe_guarantee_t`) — what the measurement certifies:
@@ -116,6 +121,13 @@ promotes "target reached" into a guarantee.
 
 ## CLI / Studio
 
+- `pe_preflop_solve` accepts `--br-mode sampled|exact|auto` (default
+  `sampled`). `exact` enumerates the game and fails with an explicit error
+  when it cannot; `auto` tries exact and falls back to sampled, and the
+  report says which ran (`br_mode=`). A tree-driven river root over explicit
+  Hold'em ranges of equal weight enumerates its deals, so `--br-mode exact`
+  measures it exactly (issue #579); other Lane B roots still deal by sampling
+  and refuse `exact`.
 - `pe_preflop_solve` accepts `--target-nash-conv-mbb N` and
   `--target-max-br-gap-mbb N`; its final `guarantee=...` line appends
   `nash_conv_raw`, `nash_conv_mbb`, `max_br_gap_mbb`, `mean_br_gap_mbb`,
