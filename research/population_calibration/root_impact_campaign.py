@@ -14,7 +14,7 @@ import hashlib
 import json
 import math
 import re
-import subprocess
+import subprocess  # nosec B404: invokes the validated local evaluator without a shell
 import sys
 import tempfile
 from pathlib import Path
@@ -257,7 +257,7 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
         input_path = Path(temporary) / "root-impact.tsv"
         input_path.write_bytes(normalized_input(campaign).encode("utf-8"))
         try:
-            completed = subprocess.run(
+            completed = subprocess.run(  # nosec B603, B607: absolute validated evaluator path
                 [str(evaluator), str(input_path)], capture_output=True, text=True,
                 check=False, timeout=120,
             )
