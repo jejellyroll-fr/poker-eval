@@ -747,16 +747,16 @@ static void write_application(FILE *out,
     write_json_vector(out, summary->source_action_mass_covered, action_count);
     fputs(",\"source_action_mass_omitted\":", out);
     {
-        double omitted[PE_HF_MAX_ACTIONS];
+        double omitted[PE_HF_MAX_ACTIONS] = {0.0};
         for (uint32_t a = 0u; a < action_count; ++a)
             omitted[a] = summary->actions[a].uncovered_source_action_mass;
         write_json_vector(out, omitted, action_count);
     }
     fputs(",\"predicted_action_mass_covered\":", out);
     {
-        double predicted[PE_HF_MAX_ACTIONS];
-        double matched[PE_HF_MAX_ACTIONS];
-        double omitted[PE_HF_MAX_ACTIONS];
+        double predicted[PE_HF_MAX_ACTIONS] = {0.0};
+        double matched[PE_HF_MAX_ACTIONS] = {0.0};
+        double omitted[PE_HF_MAX_ACTIONS] = {0.0};
         for (uint32_t a = 0u; a < action_count; ++a)
         {
             predicted[a] = summary->actions[a].predicted_action_mass;

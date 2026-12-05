@@ -354,19 +354,6 @@ def _load_native_inputs(
     )
 
 
-def load_native_inputs(
-    source_report_path: str | Path, analysis_rows_path: str | Path,
-    rule_report_path: str | Path, rule_rows_path: str | Path, *,
-    feature_schema_revision: str, holdout_description: str,
-) -> KnowledgeInputs:
-    """Validate and project native reports for other offline research adapters."""
-    return _load_native_inputs(
-        source_report_path, analysis_rows_path, rule_report_path, rule_rows_path,
-        feature_schema_revision=feature_schema_revision,
-        holdout_description=holdout_description,
-    )
-
-
 def read_bundle(path: str | Path) -> dict[str, Any]:
     try:
         value = json.loads(Path(path).read_text(encoding="utf-8"))
