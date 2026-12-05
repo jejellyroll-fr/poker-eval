@@ -80,3 +80,13 @@ profiles over small synthetic rows and check mixed strategies, zero reach,
 missing EVs, evidence-linked metrics and the explicit absence of a global
 best-response certificate. They are pipeline contract tests, not strategic
 quality results or a large-profile memory benchmark.
+
+`pe-strategy-rules` can also export the resolved candidate policy for every
+input row with `--policy-rows-jsonl FILE`. The JSONL starts with a manifest and
+then writes one record per source hand, including the source and resolved
+action distributions, source row digest, context and policy hashes, reach
+weight, rule coverage, and any conditional action EVs. Uncovered rows use the
+declared source-policy fallback. The record shapes are defined in
+`policy_rows.schema.json`; this artifact is intended for downstream paired
+root-impact evaluation and does not by itself establish population reach or
+an exploitability result.

@@ -45,6 +45,7 @@ typedef struct rule_cli_options_t
     const char *heldout_rows_path;
     const char *heldout_split_id;
     const char *json_path;
+    const char *policy_rows_jsonl_path;
     const char *ev_provenance_hash;
     uint32_t hand_card_count;
     uint32_t feature_dimensions;
@@ -128,6 +129,7 @@ static void usage(const char *program)
         "       [--scorecard-low-action N] [--scorecard-high-action N]\n"
         "       [--scorecard-tie-action N|abstain]\n"
         "       [--scorecard-min-ev-coverage N] [--scorecard-max-states N]\n"
+        "       [--policy-rows-jsonl FILE]\n"
         "       [--conditional-ev-provenance sha256:HEX]\n"
         "Context CSV: pe-strategy-context/v1 sidecar emitted by pe-solution-report.\n"
         "Rows CSV: pe-strategy-rule-rows/v1; row columns are\n"
@@ -1176,6 +1178,8 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
             options->rows_path = argv[++i];
         else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc)
             options->json_path = argv[++i];
+        else if (strcmp(argv[i], "--policy-rows-jsonl") == 0 && i + 1 < argc)
+            options->policy_rows_jsonl_path = argv[++i];
         else if (strcmp(argv[i], "--mode") == 0 && i + 1 < argc)
         {
             value = argv[++i];
@@ -1405,6 +1409,12 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         (!options->scorecard_mode ||
          (options->ev_provenance_hash && options->sweep_count == 0u &&
           (!options->heldout_rows_path || options->heldout_context_path))) &&
+        (!options->policy_rows_jsonl_path ||
+         (!options->scorecard_mode && options->sweep_count == 0u &&
+          strcmp(options->policy_rows_jsonl_path, options->rows_path) != 0 &&
+          strcmp(options->policy_rows_jsonl_path, options->context_path) != 0 &&
+          (!options->json_path || strcmp(options->policy_rows_jsonl_path,
+                                         options->json_path) != 0))) &&
         (options->sweep_count == 0u ||
          (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
           options->max_candidates <= 20000u &&
@@ -1903,6 +1913,97 @@ static int write_sweep_report(
     return ferror(out) ? 1 : 0;
 }
 
+static int write_policy_rows_jsonl(
+    const char *path, const pe_strategy_rule_source_v1_t *source,
+    const pe_strategy_rule_result_v1_t *rules, rule_rows_t *rows,
+    const char source_rows_sha256[72])
+{
+    FILE *out = NULL;
+    pe_hf_board_t board;
+    pe_strategy_rule_row_v1_t batch[RULES_TOOL_BATCH_ROWS];
+    uint64_t offset = 0u;
+    int status = -1;
+    if (!path || !source || !source->context || !rules || !rules->complete ||
+        !rows || !source_rows_sha256 ||
+        pe_hf_board_prepare((mask_t)source->context->board_mask, &board) !=
+            PE_SOLVER_OK || reset_rule_rows(rows) != 0)
+        return -1;
+    out = fopen(path, "w");
+    if (!out) return -1;
+    fprintf(out,
+            "{\"schema\":\"pe-strategy-policy-rows/v1\","
+            "\"decision_context_hash\":\"%s\","
+            "\"source_policy_sha256\":\"%s\","
+            "\"source_rows_sha256\":\"%s\","
+            "\"hand_card_count\":%u,\"action_count\":%u,"
+            "\"row_count\":%llu,\"fallback\":\"source_policy\"}\n",
+            source->context->decision_context_hash,
+            source->context->frozen_policy_hash, source_rows_sha256,
+            source->hand_card_count, source->action_count,
+            (unsigned long long)source->row_count);
+    while (offset < source->row_count)
+    {
+        size_t count = 0u;
+        if (read_rows_batch(rows, offset, batch, RULES_TOOL_BATCH_ROWS,
+                            &count) != 0 || count == 0u ||
+            count > RULES_TOOL_BATCH_ROWS || count > source->row_count - offset)
+            goto cleanup;
+        for (size_t index = 0u; index < count; ++index)
+        {
+            pe_hand_features_t features;
+            double candidate[PE_HF_MAX_ACTIONS] = {0.0};
+            size_t overlaps = 0u;
+            uint8_t applied = 0u;
+            uint8_t conflict = 0u;
+            pe_strategy_rule_status_v1_t resolve_status;
+            if (!batch[index].action_probabilities ||
+                pe_hand_features_compute(&board, batch[index].hand,
+                                         &features) != PE_SOLVER_OK ||
+                features.hole_count != source->hand_card_count)
+                goto cleanup;
+            resolve_status = pe_strategy_rules_resolve_policy_v1(
+                rules, source->context, &features,
+                batch[index].action_probabilities,
+                PE_STRATEGY_RULE_FALLBACK_SOURCE_POLICY, candidate,
+                PE_HF_MAX_ACTIONS, &applied, &overlaps, &conflict);
+            if (resolve_status != PE_STRATEGY_RULE_OK)
+                goto cleanup;
+            fprintf(out,
+                    "{\"schema\":\"pe-strategy-policy-row/v1\","
+                    "\"decision_context_hash\":\"%s\","
+                    "\"source_policy_sha256\":\"%s\","
+                    "\"source_rows_sha256\":\"%s\","
+                    "\"ordinal\":%llu,\"hand_id\":\"0x%016llx\","
+                    "\"reach_weight\":%.17g,\"rule_applied\":%s,"
+                    "\"overlap_count\":%zu,\"conflict\":%s,"
+                    "\"source_action_probabilities\":",
+                    source->context->decision_context_hash,
+                    source->context->frozen_policy_hash, source_rows_sha256,
+                    (unsigned long long)(offset + index),
+                    (unsigned long long)batch[index].hand,
+                    batch[index].reach_weight, applied ? "true" : "false",
+                    overlaps, conflict ? "true" : "false");
+            write_json_vector(out, batch[index].action_probabilities,
+                              source->action_count);
+            fputs(",\"candidate_action_probabilities\":", out);
+            write_json_vector(out, candidate, source->action_count);
+            fputs(",\"conditional_action_ev\":", out);
+            if (batch[index].conditional_action_ev)
+                write_json_vector(out, batch[index].conditional_action_ev,
+                                  source->action_count);
+            else
+                fputs("null", out);
+            fputs("}\n", out);
+            if (ferror(out)) goto cleanup;
+        }
+        offset += count;
+    }
+    status = 0;
+cleanup:
+    if (fclose(out) != 0) status = -1;
+    return status;
+}
+
 int main(int argc, char **argv)
 {
     rule_cli_options_t cli;
@@ -2210,6 +2311,18 @@ int main(int argc, char **argv)
                 exit_code = 1;
             else
                 application_ptr = &application;
+        }
+        if (cli.policy_rows_jsonl_path)
+        {
+            if (exit_code != 0 || !result.complete ||
+                write_policy_rows_jsonl(cli.policy_rows_jsonl_path, &source,
+                                        &result, rows, source_rows_hash) != 0)
+            {
+                fprintf(stderr,
+                        "Unable to write complete resolved policy rows: %s\n",
+                        cli.policy_rows_jsonl_path);
+                exit_code = 1;
+            }
         }
         write_report(output, &result, rows->row_count, cli.ev_provenance_hash,
                      source_rows_hash,

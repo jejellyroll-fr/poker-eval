@@ -975,6 +975,15 @@ set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
     PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"source_rows_sha256\":\"sha256:.*\"status\":\"complete\""
     TIMEOUT 30)
+add_test(NAME pe_strategy_policy_rows_export
+    COMMAND Python3::Interpreter
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_policy_rows_export.py
+        $<TARGET_FILE:pe-strategy-rules>
+        ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows_ev.csv)
+set_tests_properties(pe_strategy_policy_rows_export PROPERTIES
+    LABELS "solver;analysis;strategy;issue558"
+    TIMEOUT 30)
 add_test(NAME pe_strategy_scorecard_report_smoke
     COMMAND pe-strategy-rules
         --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
@@ -2251,15 +2260,16 @@ if(TARGET pe-solution-report)
             LABELS "research;strategy;issue455;issue556"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             TIMEOUT 60)
-        if(TARGET pe-strategy-rules)
+        if(TARGET pe-strategy-rules AND TARGET pe-population-root-rows)
             add_test(NAME pe_solution_report_to_strategy_knowledge
                 COMMAND Python3::Interpreter
                     ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge_pipeline.py
                     --solution-report $<TARGET_FILE:pe-solution-report>
                     --rules-tool $<TARGET_FILE:pe-strategy-rules>
+                    --population-evaluator $<TARGET_FILE:pe-population-root-rows>
                     --repo-root ${PROJECT_SOURCE_DIR})
             set_tests_properties(pe_solution_report_to_strategy_knowledge PROPERTIES
-                LABELS "research;analysis;issue455;issue556"
+                LABELS "research;analysis;issue455;issue556;issue558"
                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
                 TIMEOUT 90)
         endif()
