@@ -881,6 +881,8 @@ pe_population_model_status_v1_t pe_population_fit_observed_policy_rows_v1(
     double baseline_mass = 0.0;
     double candidate_mass = 0.0;
     double range_weight_sum = 0.0;
+    double baseline_probability_sum = 0.0;
+    double candidate_probability_sum = 0.0;
     uint64_t observed = 0u;
 
     if (!rows || !observed_counts || !out || row_count == 0u ||
@@ -953,6 +955,24 @@ pe_population_model_status_v1_t pe_population_fit_observed_policy_rows_v1(
             result.candidate_predicted[action] +=
                 candidate_weight * row->candidate_policy[action];
         }
+    }
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        baseline_probability_sum += result.baseline_predicted[action];
+        candidate_probability_sum += result.candidate_predicted[action];
+    }
+    if (!pe_finite_double(baseline_probability_sum) ||
+        baseline_probability_sum <= 0.0 ||
+        !pe_finite_double(candidate_probability_sum) ||
+        candidate_probability_sum <= 0.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    /* Reach-weighted probabilities are a distribution mathematically. Renormalize
+     * the accumulated doubles so roundoff cannot make a component exceed 1 and
+     * be rejected by the predictive scorer. */
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        result.baseline_predicted[action] /= baseline_probability_sum;
+        result.candidate_predicted[action] /= candidate_probability_sum;
     }
     if (pe_population_calibrate_frequencies_v1(
             observed_counts, action_count, opportunities, prior_per_action,

@@ -267,6 +267,27 @@ static void test_observed_policy_row_fit(void)
               result.observed_mean[0] <= result.observed_upper[0],
           "reported uncertainty interval does not contain its smoothed mean");
     {
+        const double always_first[] = {1.0, 0.0};
+        const uint64_t unanimous_counts[] = {6u, 0u};
+        const pe_population_observed_policy_row_v1_t repeated_rows[] = {
+            {"hand-0", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-1", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-2", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-3", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-4", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-5", 1.0 / 6.0, 1.0, 1.0, always_first, always_first}
+        };
+        CHECK(pe_population_fit_observed_policy_rows_v1(
+                  repeated_rows, 6u, 2u, unanimous_counts, 6u, 0.5, 0.95,
+                  &result) == PE_POPULATION_MODEL_OK,
+              "roundoff in a six-row unanimous policy broke predictive scoring");
+        CHECK(result.baseline_predicted[0] <= 1.0 &&
+                  result.candidate_predicted[0] <= 1.0 &&
+                  close_to(result.baseline_predicted[0], 1.0) &&
+                  close_to(result.candidate_predicted[0], 1.0),
+              "roundoff normalization changed a unanimous aggregate policy");
+    }
+    {
         pe_population_observed_policy_row_v1_t invalid[2];
         memcpy(invalid, rows, sizeof(invalid));
         invalid[0].row_id = invalid[1].row_id;
