@@ -20,8 +20,8 @@ from typing import Any
 SCHEMA = "pe-strategy-generalization-campaign/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-split-report/v1"
 MAX_CASES = 100_000
-GROUP_FIELDS = ("game_context_sha256", "tree_family", "board_isomorphism_class",
-                "range_family", "trajectory_id")
+GROUP_FIELDS = ("game_context_sha256", "rows_sha256", "tree_family",
+                "board_isomorphism_class", "range_family", "trajectory_id")
 
 
 class CampaignError(ValueError):
@@ -56,7 +56,8 @@ def _sha256(value: Any, label: str) -> str:
 
 def load_campaign(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     try:
-        campaign = json.loads(path.read_text(encoding="utf-8"))
+        raw_campaign = path.read_bytes()
+        campaign = json.loads(raw_campaign.decode("utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise CampaignError(f"cannot read campaign manifest: {error}") from error
     _object(campaign, {"schema", "campaign_id", "seed", "holdout_fraction", "cases"},
@@ -75,8 +76,8 @@ def load_campaign(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if not isinstance(cases, list) or not 4 <= len(cases) <= MAX_CASES:
         raise CampaignError("cases must contain between 4 and 100000 entries")
 
-    metadata = {"campaign_id": campaign_id, "seed": seed,
-                "holdout_fraction": float(fraction)}
+    metadata = {"campaign_id": campaign_id, "campaign_sha256": hashlib.sha256(raw_campaign).hexdigest(),
+                "seed": seed, "holdout_fraction": float(fraction)}
     records: list[dict[str, Any]] = []
     ids: set[str] = set()
     contexts: dict[str, str] = {}

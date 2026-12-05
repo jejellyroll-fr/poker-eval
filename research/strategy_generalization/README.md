@@ -10,10 +10,10 @@ runtime behavior.
 records hashes for its exact game context and exported rows, plus stable IDs
 for its solver tree family, board/suit-isomorphism class, range family, and
 trajectory. Cases sharing any one of these protected identifiers are joined
-into one connected group. This prevents duplicate contexts, suit-isomorphic
-boards, sibling trees/ranges, or checkpoints from the same trajectory crossing
-a split. An exact context hash cannot be assigned to two different board
-isomorphism classes.
+into one connected group. This prevents duplicate row exports or contexts,
+suit-isomorphic boards, sibling trees/ranges, or checkpoints from the same
+trajectory crossing a split. An exact context hash cannot be assigned to two
+different board isomorphism classes.
 
 The campaign seed deterministically assigns whole groups to training,
 validation, and a final test partition. The report includes all source hashes,
@@ -45,14 +45,38 @@ minimum ensures train, validation, and test are each non-empty. A shared
 identifier joins cases transitively, so a group that becomes too large fails
 instead of silently leaking across partitions.
 
+## Typed replay candidates
+
+`candidate_replay.py` accepts only bounded integer score rules over a caller
+provided feature allowlist. It rejects fabricated features, illegal actions,
+duplicate predicates, contradictory overlapping rules, malformed claims, and
+context transfers without an exact SHA-256 match. There is no model client;
+the same interface can replay a checked-in/mock proposal in CI.
+
+For supported fixture rows, the verifier selects actions and recomputes
+coverage, local regret, EV delta versus the source, and total variation from
+reach weights, action EVs, and source probabilities. It hashes candidate
+claims for audit, flags false and unsupported claims, and never consumes their
+values as evidence. Its report states that it contains no certificate and
+that independent best response is unsupported.
+These finite-fixture metrics do not substitute for the bounded PLO4 profile
+certifier.
+
+`evaluate_deterministic_baselines` measures uniform legal action and
+lowest-action-ID policies on the same held-out rows. A validated integer
+scorecard proposal can be passed through `evaluate_candidate`, which recomputes
+the same metrics over its covered rows. The caller must pass rows from the
+final held-out partition; this module does not promote training or validation
+rows into test evidence.
+
 ## Scope and trust boundary
 
-This split tool provides provenance and leakage controls only. It does not
-claim out-of-domain poker performance, compute EV/regret, learn the integer
-scorecard, parse model proposals, or certify a complete strategy. Those results
-must be recomputed by the deterministic solver evaluator for the exact game
-and action mapping. Incompatible contexts remain unsupported. The report must
-not treat candidate-supplied certificates or numerical claims as evidence.
+These research tools provide provenance, leakage controls, typed mock
+candidate replay, and finite-fixture local metrics. They do not claim
+out-of-domain poker performance or certify a complete strategy. Production
+results must be recomputed by the deterministic solver evaluator for the exact
+game and action mapping. Incompatible contexts remain unsupported. Reports
+must not treat candidate-supplied certificates or numerical claims as evidence.
 
 The next layer must bind supported held-out fixtures to the existing
 scorecard/rule evaluators and the bounded same-game best-response adapter,
