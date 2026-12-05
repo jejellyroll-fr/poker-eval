@@ -512,3 +512,156 @@ cleanup:
     free(baseline_lowers);
     return status;
 }
+
+pe_population_model_status_v1_t pe_population_compare_root_policies_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    const double *baseline_policy, const double *candidate_policy,
+    const double *baseline_root_reach, const double *candidate_root_reach,
+    const double *opportunity_mass,
+    pe_population_root_policy_comparison_v1_t *out)
+{
+    pe_population_policy_comparison_v1_t local_comparison;
+    pe_population_root_policy_comparison_v1_t result;
+    pe_population_weighted_value_t *baseline_lowers = NULL;
+    pe_population_weighted_value_t *candidate_lowers = NULL;
+    pe_population_weighted_value_t *paired_deltas = NULL;
+    double baseline_root_sum = 0.0;
+    double candidate_root_sum = 0.0;
+    double baseline_opportunity_sum = 0.0;
+    double candidate_opportunity_sum = 0.0;
+    double baseline_worst_lower = INFINITY;
+    double candidate_worst_lower = INFINITY;
+    double worst_delta = INFINITY;
+    pe_population_model_status_v1_t status = PE_POPULATION_MODEL_ERR_INVALID;
+
+    if (!out || !baseline_root_reach || !candidate_root_reach ||
+        !opportunity_mass || scenario_count == 0u ||
+        scenario_count > SIZE_MAX / sizeof(*baseline_lowers))
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    if (pe_population_compare_policies_v1(
+            scenarios, scenario_count, action_count, uncertainty_multiplier,
+            baseline_policy, candidate_policy, &local_comparison) !=
+        PE_POPULATION_MODEL_OK)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    for (size_t scenario = 0u; scenario < scenario_count; ++scenario)
+        if (!pe_finite_double(baseline_root_reach[scenario]) ||
+            !pe_finite_double(candidate_root_reach[scenario]) ||
+            !pe_finite_double(opportunity_mass[scenario]) ||
+            baseline_root_reach[scenario] < 0.0 ||
+            baseline_root_reach[scenario] > 1.0 ||
+            candidate_root_reach[scenario] < 0.0 ||
+            candidate_root_reach[scenario] > 1.0 ||
+            opportunity_mass[scenario] < 0.0)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+
+    baseline_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*baseline_lowers));
+    candidate_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*candidate_lowers));
+    paired_deltas = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*paired_deltas));
+    if (!baseline_lowers || !candidate_lowers || !paired_deltas)
+        goto cleanup;
+
+    memset(&result, 0, sizeof(result));
+    result.version = 1u;
+    result.scenario_count = (uint32_t)scenario_count;
+    result.normalized_weight_sum = local_comparison.normalized_weight_sum;
+    for (size_t model = 0u; model < scenario_count; ++model)
+    {
+        const pe_population_ev_scenario_v1_t *scenario = &scenarios[model];
+        double baseline_ev = 0.0;
+        double candidate_ev = 0.0;
+        double baseline_se = 0.0;
+        double candidate_se = 0.0;
+        double baseline_mass = baseline_root_reach[model] *
+                               opportunity_mass[model];
+        double candidate_mass = candidate_root_reach[model] *
+                                opportunity_mass[model];
+        double baseline_lower;
+        double candidate_lower;
+        double delta;
+
+        for (size_t action = 0u; action < action_count; ++action)
+        {
+            baseline_ev += baseline_policy[action] * scenario->action_ev[action];
+            candidate_ev += candidate_policy[action] * scenario->action_ev[action];
+            if (scenario->action_ev_standard_error)
+            {
+                baseline_se += baseline_policy[action] *
+                    scenario->action_ev_standard_error[action];
+                candidate_se += candidate_policy[action] *
+                    scenario->action_ev_standard_error[action];
+            }
+        }
+        baseline_lower = baseline_mass *
+            (baseline_ev - uncertainty_multiplier * baseline_se);
+        candidate_lower = candidate_mass *
+            (candidate_ev - uncertainty_multiplier * candidate_se);
+        delta = candidate_mass * candidate_ev - baseline_mass * baseline_ev;
+        if (!pe_finite_double(baseline_mass) ||
+            !pe_finite_double(candidate_mass) ||
+            !pe_finite_double(baseline_lower) ||
+            !pe_finite_double(candidate_lower) || !pe_finite_double(delta))
+            goto cleanup;
+
+        baseline_lowers[model].value = baseline_lower;
+        candidate_lowers[model].value = candidate_lower;
+        paired_deltas[model].value = delta;
+        baseline_lowers[model].weight = scenario->weight;
+        candidate_lowers[model].weight = scenario->weight;
+        paired_deltas[model].weight = scenario->weight;
+        baseline_root_sum += scenario->weight * baseline_mass * baseline_ev;
+        candidate_root_sum += scenario->weight * candidate_mass * candidate_ev;
+        baseline_opportunity_sum += scenario->weight * baseline_mass;
+        candidate_opportunity_sum += scenario->weight * candidate_mass;
+        if (baseline_lower < baseline_worst_lower)
+            baseline_worst_lower = baseline_lower;
+        if (candidate_lower < candidate_worst_lower)
+            candidate_worst_lower = candidate_lower;
+        if (delta < worst_delta)
+            worst_delta = delta;
+    }
+
+    result.baseline.nominal_root_ev =
+        baseline_root_sum / result.normalized_weight_sum;
+    result.candidate.nominal_root_ev =
+        candidate_root_sum / result.normalized_weight_sum;
+    result.baseline.root_opportunity_mass =
+        baseline_opportunity_sum / result.normalized_weight_sum;
+    result.candidate.root_opportunity_mass =
+        candidate_opportunity_sum / result.normalized_weight_sum;
+    result.baseline.worst_case_lower_root_ev = baseline_worst_lower;
+    result.candidate.worst_case_lower_root_ev = candidate_worst_lower;
+    result.baseline.weighted_q10_lower_root_ev = weighted_lower_quantile(
+        baseline_lowers, scenario_count, result.normalized_weight_sum, 0.10);
+    result.candidate.weighted_q10_lower_root_ev = weighted_lower_quantile(
+        candidate_lowers, scenario_count, result.normalized_weight_sum, 0.10);
+    result.nominal_delta_root_ev = result.candidate.nominal_root_ev -
+                                   result.baseline.nominal_root_ev;
+    result.worst_case_delta_root_ev = worst_delta;
+    result.weighted_q10_delta_root_ev = weighted_lower_quantile(
+        paired_deltas, scenario_count, result.normalized_weight_sum, 0.10);
+    if (!pe_finite_double(result.baseline.nominal_root_ev) ||
+        !pe_finite_double(result.baseline.worst_case_lower_root_ev) ||
+        !pe_finite_double(result.baseline.weighted_q10_lower_root_ev) ||
+        !pe_finite_double(result.candidate.nominal_root_ev) ||
+        !pe_finite_double(result.candidate.worst_case_lower_root_ev) ||
+        !pe_finite_double(result.candidate.weighted_q10_lower_root_ev) ||
+        !pe_finite_double(result.baseline.root_opportunity_mass) ||
+        !pe_finite_double(result.candidate.root_opportunity_mass) ||
+        !pe_finite_double(result.nominal_delta_root_ev) ||
+        !pe_finite_double(result.worst_case_delta_root_ev) ||
+        !pe_finite_double(result.weighted_q10_delta_root_ev))
+        goto cleanup;
+    *out = result;
+    status = PE_POPULATION_MODEL_OK;
+
+cleanup:
+    free(paired_deltas);
+    free(candidate_lowers);
+    free(baseline_lowers);
+    return status;
+}

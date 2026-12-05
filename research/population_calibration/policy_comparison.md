@@ -37,3 +37,21 @@ it is not a full-game best response, exploitability certificate or guarantee
 outside the supplied scenarios. A research adapter may evaluate train and
 validation partitions separately using the split artifact, but those results
 must keep their source model hashes and selection-bias limitations attached.
+
+## Root impact when reach changes (#558)
+
+`pe_population_compare_root_policies_v1` extends the paired comparison for a
+single decision context where an intervention changes how often that context
+is reached. For each fixed opponent scenario, the caller provides baseline
+and candidate root reach plus one shared opportunity mass. The domain computes
+root contribution as `reach * opportunity_mass * conditional_policy_ev`, then
+reports paired nominal, worst-case, and weighted lower-decile deltas. A
+candidate can improve conditional EV and still reduce expected root value when
+it makes the decision less likely to occur.
+
+The API reuses the same finite scenario and policy validation as the local
+comparison. It rejects non-finite or out-of-range reach and negative
+opportunity mass. The caller remains responsible for binding these values to
+verified observation denominators and reach/range provenance. This result is
+one context over one declared finite model set; it must not be added across
+overlapping decisions or described as a global strategy improvement.

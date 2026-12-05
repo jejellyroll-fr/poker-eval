@@ -117,6 +117,62 @@ static void test_training_benefit_and_misspecification_downside(void)
           "held-out shift did not expose the 0.75 EV downside");
 }
 
+static void test_scenario_dependent_root_reach(void)
+{
+    /* The candidate improves conditional EV by 0.85 over the weighted model
+     * set, but loses root EV when the intervention reduces its reach. */
+    const double aggressive_ev[] = {1.0, 2.25};
+    const double loose_ev[] = {2.0, 1.25};
+    const pe_population_ev_scenario_v1_t scenarios[] = {
+        {k_context_hash, k_actions_hash, k_aggressive_hash, 0.8,
+         aggressive_ev, NULL},
+        {k_context_hash, k_actions_hash, k_loose_hash, 0.2,
+         loose_ev, NULL}
+    };
+    const double baseline_policy[] = {1.0, 0.0};
+    const double candidate_policy[] = {0.0, 1.0};
+    const double baseline_reach[] = {0.5, 0.1};
+    const double candidate_reach[] = {0.1, 0.05};
+    const double opportunity_mass[] = {100.0, 100.0};
+    pe_population_policy_comparison_v1_t local;
+    pe_population_root_policy_comparison_v1_t root;
+
+    CHECK(pe_population_compare_policies_v1(
+              scenarios, 2u, 2u, 0.0, baseline_policy, candidate_policy,
+              &local) == PE_POPULATION_MODEL_OK,
+          "valid local policy comparison was rejected");
+    CHECK(close_to(local.nominal_delta_ev, 0.85),
+          "conditional candidate delta is %.12g, expected 0.85",
+          local.nominal_delta_ev);
+    CHECK(pe_population_compare_root_policies_v1(
+              scenarios, 2u, 2u, 0.0, baseline_policy, candidate_policy,
+              baseline_reach, candidate_reach, opportunity_mass, &root) ==
+              PE_POPULATION_MODEL_OK,
+          "scenario-dependent root-reach comparison was rejected");
+    CHECK(close_to(root.baseline.nominal_root_ev, 44.0) &&
+              close_to(root.candidate.nominal_root_ev, 19.25),
+          "root EVs are %.12g / %.12g, expected 44 / 19.25",
+          root.baseline.nominal_root_ev, root.candidate.nominal_root_ev);
+    CHECK(close_to(root.baseline.root_opportunity_mass, 42.0) &&
+              close_to(root.candidate.root_opportunity_mass, 9.0),
+          "root opportunity masses are %.12g / %.12g, expected 42 / 9",
+          root.baseline.root_opportunity_mass,
+          root.candidate.root_opportunity_mass);
+    CHECK(close_to(root.nominal_delta_root_ev, -24.75) &&
+              close_to(root.worst_case_delta_root_ev, -27.5) &&
+              close_to(root.weighted_q10_delta_root_ev, -27.5),
+          "reach-adjusted paired root deltas are incorrect");
+
+    {
+        const double invalid_reach[] = {1.01, 0.1};
+        CHECK(pe_population_compare_root_policies_v1(
+                  scenarios, 2u, 2u, 0.0, baseline_policy, candidate_policy,
+                  invalid_reach, candidate_reach, opportunity_mass, &root) ==
+                  PE_POPULATION_MODEL_ERR_INVALID,
+              "root reach above one was accepted");
+    }
+}
+
 static void test_conservative_policy_uncertainty(void)
 {
     const double action_ev[] = {2.0, 1.0};
@@ -164,6 +220,7 @@ int main(void)
 {
     test_paired_model_comparison();
     test_training_benefit_and_misspecification_downside();
+    test_scenario_dependent_root_reach();
     test_conservative_policy_uncertainty();
     test_rejects_infeasible_policies();
     if (failures != 0)

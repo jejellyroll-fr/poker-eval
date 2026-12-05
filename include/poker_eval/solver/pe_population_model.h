@@ -157,6 +157,44 @@ pe_population_model_status_v1_t pe_population_compare_policies_v1(
     const double *baseline_policy, const double *candidate_policy,
     pe_population_policy_comparison_v1_t *out);
 
+/** Paired root-value comparison when an intervention changes context reach. */
+typedef struct pe_population_root_policy_metrics_v1_t {
+    double nominal_root_ev;
+    double worst_case_lower_root_ev;
+    double weighted_q10_lower_root_ev;
+    double root_opportunity_mass;
+} pe_population_root_policy_metrics_v1_t;
+
+typedef struct pe_population_root_policy_comparison_v1_t {
+    uint32_t version;
+    uint32_t scenario_count;
+    double normalized_weight_sum;
+    pe_population_root_policy_metrics_v1_t baseline;
+    pe_population_root_policy_metrics_v1_t candidate;
+    double nominal_delta_root_ev;
+    double worst_case_delta_root_ev;
+    double weighted_q10_delta_root_ev;
+} pe_population_root_policy_comparison_v1_t;
+
+/**
+ * Compare paired root contributions for one decision context. Each scenario
+ * supplies the conditional action EVs and model weight; callers also provide
+ * baseline/candidate reach and a common opportunity mass for each scenario.
+ * Root value is reach * opportunity mass * conditional EV. Reach must be in
+ * [0, 1] and may differ between policies to reflect changed upstream paths.
+ * The existing fixed-opponent policy comparison validates the context, action
+ * values and policy distributions. Observation denominators and range/reach
+ * provenance still need validation by the research adapter. This remains a
+ * finite-model, one-context result, not a global strategy improvement claim.
+ */
+pe_population_model_status_v1_t pe_population_compare_root_policies_v1(
+    const pe_population_ev_scenario_v1_t *scenarios, size_t scenario_count,
+    size_t action_count, double uncertainty_multiplier,
+    const double *baseline_policy, const double *candidate_policy,
+    const double *baseline_root_reach, const double *candidate_root_reach,
+    const double *opportunity_mass,
+    pe_population_root_policy_comparison_v1_t *out);
+
 #ifdef __cplusplus
 }
 #endif
