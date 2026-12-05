@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-knowledge-input-v1.json",
+  "title": "Strategy knowledge offline input manifest",
+  "type": "object",
+  "required": ["schema", "context", "source_profile", "validated_rule", "observations", "artifacts", "feature_schema_revision", "holdout_description", "guarantee_scope"],
+  "properties": {
+    "schema": {"const": "pe-strategy-knowledge-input/v1"},
+    "context": {"type": "object", "required": ["decision_context_hash", "game_id", "variant_id", "deck_card_count", "street_id", "acting_seat", "seat_count", "board_card_count", "board_mask", "legal_actions", "hashes"]},
+    "source_profile": {"type": "object", "required": ["schema", "artifact_sha256", "solution_sha256", "decision_context_hash", "weight_kind", "weight_semantics_status", "rows_expected", "rows_read", "rows_positive_reach", "rows_zero_reach", "rows_with_ev", "reach_weight_sum", "actions", "action_weighted_probability", "source_truth_claim"]},
+    "validated_rule": {"type": "object", "required": ["schema", "artifact_sha256", "decision_context_hash", "status", "complete", "action_count", "feature_dimensions", "rows_read", "source_rows_sha256", "rules", "exceptions", "fallback"]},
+    "observations": {"type": "array", "items": {"type": "object", "required": ["evidence_id", "row_index", "hand_mask", "reach_weight", "action_probabilities", "conditional_action_ev"]}},
+    "artifacts": {"type": "array", "items": {"type": "object", "required": ["artifact_id", "kind", "schema", "sha256", "content"]}},
+    "feature_schema_revision": {"type": "string", "minLength": 1},
+    "holdout_description": {"type": "string"},
+    "guarantee_scope": {"type": "object"}
+  },
+  "additionalProperties": false
+}
