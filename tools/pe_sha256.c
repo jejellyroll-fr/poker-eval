@@ -198,7 +198,13 @@ int pe_sha256_bytes(const void *data, size_t size, char out_hash[72])
     if (size != 0u)
         pe_sha256_update(&ctx, (const unsigned char *)data, size);
     pe_sha256_final(&ctx, digest);
-    memcpy(out_hash, "sha256:", 7u);
+    out_hash[0] = 's';
+    out_hash[1] = 'h';
+    out_hash[2] = 'a';
+    out_hash[3] = '2';
+    out_hash[4] = '5';
+    out_hash[5] = '6';
+    out_hash[6] = ':';
     for (size_t i = 0u; i < sizeof(digest); ++i)
     {
         out_hash[7u + i * 2u] = hex[digest[i] >> 4];
