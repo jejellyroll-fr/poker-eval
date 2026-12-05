@@ -3,6 +3,7 @@
 #include <poker_eval/solver/pe_hand_features.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_strategy_rules.h>
+#include <poker_eval/solver/pe_strategy_scorecard.h>
 #include "pe_sha256.h"
 
 #include <errno.h>
@@ -60,6 +61,11 @@ typedef struct rule_cli_options_t
     double sweep_max_ev_loss;
     size_t sweep_max_rules;
     uint64_t sweep_max_rule_complexity;
+    uint64_t scorecard_keys[PE_STRATEGY_SCORECARD_MAX_PREDICATES];
+    pe_strategy_scorecard_options_v1_t scorecard;
+    int scorecard_mode;
+    int scorecard_max_predicates_set;
+    int scorecard_max_point_magnitude_set;
     int sweep_has_max_ev_loss;
     double sweep_fractions[RULES_TOOL_MAX_SWEEP_POINTS];
     size_t sweep_count;
@@ -89,6 +95,8 @@ typedef struct sweep_point_t
 
 typedef pe_strategy_rule_evaluation_v1_t rule_application_summary_t;
 
+static int reset_rule_rows(rule_rows_t *rows);
+
 static void usage(const char *program)
 {
     fprintf(stderr,
@@ -109,6 +117,15 @@ static void usage(const char *program)
         "       [--sweep-min-coverage N] [--sweep-max-total-variation N]\n"
         "       [--sweep-max-ev-loss N] [--sweep-max-rules N]\n"
         "       [--sweep-max-rule-complexity N]\n"
+        "       [--scorecard --scorecard-predicates KEY,...]\n"
+        "       [--scorecard-max-predicates N] [--scorecard-max-abs-points N]\n"
+        "       [--scorecard-max-total-point-magnitude N]\n"
+        "       [--scorecard-min-ev-support-combos N]\n"
+        "       [--scorecard-min-ev-support-weight N]\n"
+        "       [--scorecard-threshold-min N] [--scorecard-threshold-max N]\n"
+        "       [--scorecard-low-action N] [--scorecard-high-action N]\n"
+        "       [--scorecard-tie-action N|abstain]\n"
+        "       [--scorecard-min-ev-coverage N] [--scorecard-max-states N]\n"
         "       [--conditional-ev-provenance sha256:HEX]\n"
         "Context CSV: pe-strategy-context/v1 sidecar emitted by pe-solution-report.\n"
         "Rows CSV: pe-strategy-rule-rows/v1; row columns are\n"
@@ -227,6 +244,47 @@ static int parse_u32(const char *text, uint32_t *out)
     if (parse_u64(text, &value) != 0 || value > UINT32_MAX)
         return -1;
     *out = (uint32_t)value;
+    return 0;
+}
+
+static int parse_i32(const char *text, int32_t *out)
+{
+    char *end = NULL;
+    long value;
+    if (!text || !*text || !out)
+        return -1;
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if (errno || end == text || *end != '\0' ||
+        value < INT32_MIN || value > INT32_MAX)
+        return -1;
+    *out = (int32_t)value;
+    return 0;
+}
+
+static int parse_scorecard_keys(
+    const char *text,
+    uint64_t keys[PE_STRATEGY_SCORECARD_MAX_PREDICATES], size_t *out_count)
+{
+    char copy[1024];
+    char *save = NULL;
+    char *token;
+    size_t count = 0u;
+    if (!text || !*text || strlen(text) >= sizeof(copy) || !keys || !out_count)
+        return -1;
+    memcpy(copy, text, strlen(text) + 1u);
+    token = strtok_r(copy, ",", &save);
+    while (token)
+    {
+        if (count == PE_STRATEGY_SCORECARD_MAX_PREDICATES ||
+            parse_u64(token, &keys[count]) != 0)
+            return -1;
+        ++count;
+        token = strtok_r(NULL, ",", &save);
+    }
+    if (count == 0u)
+        return -1;
+    *out_count = count;
     return 0;
 }
 
@@ -474,7 +532,8 @@ static int read_rows_batch(void *user_data, uint64_t offset,
     char line[RULES_TOOL_MAX_LINE];
     char *fields[4];
     if (!source || !rows || !out_count || capacity > RULES_TOOL_BATCH_ROWS ||
-        offset != source->next_offset)
+        (offset != source->next_offset &&
+         !(offset == 0u && reset_rule_rows(source) == 0)))
         return -1;
     while (count < capacity && source->next_offset < source->row_count)
     {
@@ -852,6 +911,127 @@ static void write_report(FILE *out, const pe_strategy_rule_result_v1_t *result,
     fputs("]}\n", out);
 }
 
+static void write_scorecard_report(
+    FILE *out, const pe_strategy_context_v1_t *context,
+    const pe_strategy_scorecard_options_v1_t *options,
+    const pe_strategy_scorecard_v1_t *scorecard,
+    uint64_t rows_expected,
+    pe_strategy_rule_status_v1_t search_status)
+{
+    uint64_t point_magnitude = 0u;
+    int has_model = scorecard->version == PE_STRATEGY_SCORECARD_VERSION_1;
+    const char *status = search_status == PE_STRATEGY_RULE_OK
+        ? "complete" : search_status == PE_STRATEGY_RULE_ERR_BUDGET
+        ? "search_incomplete" : "no_feasible_scorecard";
+    fputs("{\"schema\":\"pe-strategy-scorecard/v1\",\"status\":", out);
+    write_json_string(out, status);
+    fprintf(out, ",\"complete\":%s,\"optimality\":",
+            has_model && scorecard->complete ? "true" : "false");
+    write_json_string(out, has_model && scorecard->complete
+        ? "exhaustive_over_declared_integer_space" : "not_proven");
+    fprintf(out, ",\"rows_expected\":%llu,\"source\":{"
+                 "\"context_hash\":",
+            (unsigned long long)rows_expected);
+    write_json_string(out, context->decision_context_hash);
+    fputs(",\"policy_hash\":", out);
+    write_json_string(out, context->frozen_policy_hash);
+    fputs(",\"legal_actions_hash\":", out);
+    write_json_string(out, context->legal_actions_hash);
+    fprintf(out, ",\"board_mask\":\"0x%016llx\","
+                 "\"board_card_count\":%u,\"feature_dimensions\":%u},"
+                 "\"conditional_ev_provenance\":",
+            (unsigned long long)context->board_mask,
+            context->board_card_count,
+            has_model ? scorecard->feature_dimensions : 0u);
+    if (has_model)
+        write_json_string(out, scorecard->ev_provenance_hash);
+    else
+        fputs("null", out);
+    fputs(",\"search_budget\":{\"max_states\":", out);
+    fprintf(out, "%llu,\"states_examined\":%llu,\"exhausted\":%s},",
+            (unsigned long long)options->max_search_states,
+            (unsigned long long)(has_model ? scorecard->search_states_examined : 0u),
+            has_model && scorecard->budget_exhausted ? "true" : "false");
+    fputs("\"constraints\":{\"candidate_predicates\":[", out);
+    for (size_t i = 0u; i < options->predicate_count; ++i)
+    {
+        char predicate[512];
+        if (i) fputc(',', out);
+        (void)pe_hf_key_format(options->predicate_keys[i], predicate,
+                               sizeof(predicate));
+        fprintf(out, "{\"key\":\"0x%016llx\",\"predicate\":",
+                (unsigned long long)options->predicate_keys[i]);
+        write_json_string(out, predicate);
+        fputc('}', out);
+    }
+    fprintf(out, "],\"max_predicates\":%u,\"max_abs_points\":%d,"
+                 "\"max_total_point_magnitude\":%llu,"
+                 "\"minimum_ev_support_combos\":%llu,"
+                 "\"minimum_ev_support_weight\":%.17g,"
+                 "\"threshold_min\":%d,\"threshold_max\":%d,"
+                 "\"minimum_ev_coverage\":%.17g},\"actions\":{"
+                 "\"low_score\":%u,\"high_score\":%u,\"tie\":",
+            options->max_predicates, options->max_abs_points,
+            (unsigned long long)options->max_total_point_magnitude,
+            (unsigned long long)options->minimum_ev_support_combos,
+            options->minimum_ev_support_weight,
+            options->threshold_min, options->threshold_max,
+            options->minimum_ev_coverage,
+            options->low_score_action, options->high_score_action);
+    if (options->tie_action < 0)
+        write_json_string(out, "abstain");
+    else
+        fprintf(out, "%d", options->tie_action);
+    fputs("},\"scorecard\":", out);
+    if (!has_model)
+        fputs("null", out);
+    else
+    {
+        fprintf(out, "{\"version\":%u,\"feature_revision\":%u,"
+                     "\"threshold\":%d,\"threshold_min\":%d,"
+                     "\"threshold_max\":%d,\"priority\":%u,"
+                     "\"exception_count\":%u,\"validation_status\":%s,"
+                     "\"predicates\":[",
+                scorecard->version, scorecard->feature_revision,
+                scorecard->threshold, scorecard->threshold_min,
+                scorecard->threshold_max, scorecard->priority,
+                scorecard->exception_count,
+                scorecard->validation_status ? "\"validated\"" : "\"incomplete\"");
+        for (uint32_t i = 0u; i < scorecard->predicate_count; ++i)
+        {
+            char predicate[512];
+            if (i) fputc(',', out);
+            (void)pe_hf_key_format(scorecard->predicates[i].feature_key,
+                                   predicate, sizeof(predicate));
+            fprintf(out, "{\"key\":\"0x%016llx\",\"predicate\":",
+                    (unsigned long long)scorecard->predicates[i].feature_key);
+            write_json_string(out, predicate);
+            fprintf(out, ",\"points\":%d}",
+                    scorecard->predicates[i].points);
+            point_magnitude += (uint64_t)abs(scorecard->predicates[i].points);
+        }
+        fprintf(out, "],\"complexity\":{\"predicate_count\":%u,"
+                     "\"point_magnitude\":%llu,\"exceptions\":%u,"
+                     "\"priority\":%u}},\"metrics\":{"
+                     "\"ev_coverage\":%.17g,\"mean_local_ev_loss\":%.17g,"
+                     "\"signed_scorecard_minus_source\":%.17g,"
+                     "\"uncertainty\":\"not_provided_by_source\","
+                     "\"known_ev_reach\":%.17g,\"covered_ev_reach\":%.17g,"
+                     "\"rows_with_ev\":%llu,\"rows_without_ev\":%llu}",
+                scorecard->predicate_count,
+                (unsigned long long)point_magnitude,
+                scorecard->exception_count, scorecard->priority,
+                scorecard->ev_coverage, scorecard->mean_local_ev_loss,
+                scorecard->signed_source_delta,
+                scorecard->total_ev_reach_weight,
+                scorecard->covered_ev_reach_weight,
+                (unsigned long long)scorecard->rows_with_ev,
+                (unsigned long long)scorecard->rows_without_ev);
+    }
+    fputs(",\"game_certificate\":{\"status\":\"not_evaluated\","
+          "\"global_exploitability\":null}}\n", out);
+}
+
 static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
 {
     memset(options, 0, sizeof(*options));
@@ -867,6 +1047,18 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
     options->extraction.minimum_dominant_combo_fraction = 0.70;
     options->extraction.minimum_probability_margin = 0.10;
     options->extraction.mode = PE_STRATEGY_RULE_MIXED_DISTRIBUTION;
+    options->scorecard.version = PE_STRATEGY_SCORECARD_VERSION_1;
+    options->scorecard.predicate_keys = options->scorecard_keys;
+    options->scorecard.max_predicates = 0u;
+    options->scorecard.max_abs_points = 2;
+    options->scorecard.minimum_ev_support_combos = 1u;
+    options->scorecard.threshold_min = -8;
+    options->scorecard.threshold_max = 8;
+    options->scorecard.low_score_action = 0u;
+    options->scorecard.high_score_action = 1u;
+    options->scorecard.tie_action = 0;
+    options->scorecard.minimum_ev_coverage = 1.0;
+    options->scorecard.max_search_states = 100000u;
     options->sweep_baseline_fraction = 0.70;
     options->sweep_coverage_tolerance = 0.02;
     options->sweep_ev_loss_tolerance = 0.01;
@@ -1013,9 +1205,93 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
             options->heldout_split_id = argv[++i];
         else if (strcmp(argv[i], "--conditional-ev-provenance") == 0 && i + 1 < argc)
             options->ev_provenance_hash = argv[++i];
+        else if (strcmp(argv[i], "--scorecard") == 0)
+            options->scorecard_mode = 1;
+        else if (strcmp(argv[i], "--scorecard-predicates") == 0 && i + 1 < argc)
+        {
+            if (parse_scorecard_keys(argv[++i], options->scorecard_keys,
+                                     &options->scorecard.predicate_count) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-max-predicates") == 0 && i + 1 < argc)
+        {
+            if (parse_u32(argv[++i], &options->scorecard.max_predicates) != 0)
+                return 0;
+            options->scorecard_max_predicates_set = 1;
+        }
+        else if (strcmp(argv[i], "--scorecard-max-abs-points") == 0 && i + 1 < argc)
+        {
+            if (parse_i32(argv[++i], &options->scorecard.max_abs_points) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-max-total-point-magnitude") == 0 && i + 1 < argc)
+        {
+            if (parse_u64(argv[++i],
+                          &options->scorecard.max_total_point_magnitude) != 0)
+                return 0;
+            options->scorecard_max_point_magnitude_set = 1;
+        }
+        else if (strcmp(argv[i], "--scorecard-min-ev-support-combos") == 0 && i + 1 < argc)
+        {
+            if (parse_u64(argv[++i],
+                          &options->scorecard.minimum_ev_support_combos) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-min-ev-support-weight") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i],
+                             &options->scorecard.minimum_ev_support_weight) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-threshold-min") == 0 && i + 1 < argc)
+        {
+            if (parse_i32(argv[++i], &options->scorecard.threshold_min) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-threshold-max") == 0 && i + 1 < argc)
+        {
+            if (parse_i32(argv[++i], &options->scorecard.threshold_max) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-low-action") == 0 && i + 1 < argc)
+        {
+            if (parse_u32(argv[++i], &options->scorecard.low_score_action) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-high-action") == 0 && i + 1 < argc)
+        {
+            if (parse_u32(argv[++i], &options->scorecard.high_score_action) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-tie-action") == 0 && i + 1 < argc)
+        {
+            const char *tie = argv[++i];
+            if (strcmp(tie, "abstain") == 0)
+                options->scorecard.tie_action = -1;
+            else if (parse_i32(tie, &options->scorecard.tie_action) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-min-ev-coverage") == 0 && i + 1 < argc)
+        {
+            if (parse_double(argv[++i], &options->scorecard.minimum_ev_coverage) != 0)
+                return 0;
+        }
+        else if (strcmp(argv[i], "--scorecard-max-states") == 0 && i + 1 < argc)
+        {
+            if (parse_u64(argv[++i], &options->scorecard.max_search_states) != 0)
+                return 0;
+        }
         else
             return 0;
     }
+    options->scorecard.predicate_keys = options->scorecard_keys;
+    if (!options->scorecard_max_predicates_set)
+        options->scorecard.max_predicates =
+            (uint32_t)options->scorecard.predicate_count;
+    if (!options->scorecard_max_point_magnitude_set)
+        options->scorecard.max_total_point_magnitude =
+            (uint64_t)options->scorecard.max_predicates *
+            (uint64_t)options->scorecard.max_abs_points;
     return options->context_path && options->rows_path &&
         options->max_candidates > 0u &&
         options->max_candidates <= RULES_TOOL_MAX_CANDIDATES &&
@@ -1024,6 +1300,9 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         ((!options->heldout_rows_path && !options->heldout_split_id) ||
          (options->heldout_rows_path && options->heldout_split_id &&
           options->heldout_split_id[0] != '\0' && options->sweep_count > 0u)) &&
+        (!options->scorecard_mode ||
+         (options->ev_provenance_hash && options->sweep_count == 0u &&
+          !options->heldout_rows_path && !options->heldout_split_id)) &&
         (options->sweep_count == 0u ||
          (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
           options->max_candidates <= 20000u &&
@@ -1534,8 +1813,9 @@ int main(int argc, char **argv)
     pe_strategy_rule_source_v1_t source;
     pe_strategy_rule_source_v1_t evaluation_source;
     rule_rows_t *evaluation_rows;
-    pe_strategy_rule_candidate_v1_t *candidates;
+    pe_strategy_rule_candidate_v1_t *candidates = NULL;
     pe_strategy_rule_result_v1_t result;
+    pe_strategy_scorecard_v1_t scorecard;
     rule_application_summary_t application;
     rule_application_summary_t *application_ptr = NULL;
     FILE *output = stdout;
@@ -1587,15 +1867,6 @@ int main(int argc, char **argv)
         }
         output_owned = 1;
     }
-    candidates = (pe_strategy_rule_candidate_v1_t *)calloc(
-        cli.max_candidates, sizeof(*candidates));
-    if (!candidates)
-    {
-        if (output_owned) fclose(output);
-        fclose(rows->file);
-        free(rows);
-        return 1;
-    }
     memset(&source, 0, sizeof(source));
     source.version = PE_STRATEGY_RULES_VERSION_1;
     source.context = &context;
@@ -1611,6 +1882,45 @@ int main(int argc, char **argv)
     source.batch_rows = RULES_TOOL_BATCH_ROWS;
     source.read_batch = read_rows_batch;
     source.user_data = rows;
+    if (cli.scorecard_mode)
+    {
+        cli.scorecard.predicate_keys = cli.scorecard_keys;
+        status = pe_strategy_scorecard_learn_v1(&source, &cli.scorecard,
+                                                &scorecard);
+        if (status != PE_STRATEGY_RULE_OK &&
+            status != PE_STRATEGY_RULE_ERR_BUDGET &&
+            status != PE_STRATEGY_RULE_ERR_UNRESOLVED)
+        {
+            fprintf(stderr, "Scorecard learning failed with status %d.\n",
+                    (int)status);
+            exit_code = 1;
+        }
+        else
+        {
+            write_scorecard_report(output, &context, &cli.scorecard,
+                                   &scorecard, rows->row_count, status);
+            if (status == PE_STRATEGY_RULE_ERR_BUDGET)
+                exit_code = 3;
+            else if (status == PE_STRATEGY_RULE_ERR_UNRESOLVED)
+                exit_code = 4;
+            if (ferror(output))
+                exit_code = 1;
+        }
+        fclose(rows->file);
+        free(rows);
+        if (output_owned && fclose(output) != 0)
+            exit_code = 1;
+        return exit_code;
+    }
+    candidates = (pe_strategy_rule_candidate_v1_t *)calloc(
+        cli.max_candidates, sizeof(*candidates));
+    if (!candidates)
+    {
+        if (output_owned) fclose(output);
+        fclose(rows->file);
+        free(rows);
+        return 1;
+    }
     if (cli.sweep_count > 0u)
     {
         if (pe_sha256_file(cli.rows_path, training_hash) != 0)
