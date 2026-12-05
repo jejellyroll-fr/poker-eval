@@ -69,6 +69,35 @@ the same metrics over its covered rows. The caller must pass rows from the
 final held-out partition; this module does not promote training or validation
 rows into test evidence.
 
+## Issue #554 comparison fixture
+
+`compare_scorecard_fixture.py` runs the existing C `pe-strategy-rules` CLI
+twice on the versioned four-row PLO4 flop fixture: once for the integer
+scorecard and once for the dominance-rule sweep. It also selects a constant
+action using training EV only and evaluates it on the identical held-out rows.
+It rejects the comparison unless scorecard and dominance rule share the same
+context, held-out rows, coverage, and declared complexity units. Both are
+evaluated with a maximum complexity budget of two units. The constant-action
+baseline is evaluated under that same budget; its realized complexity is zero,
+so it is reported as a cheaper point rather than mislabeled as an equal-size
+model.
+
+The recorded result is in
+[`results/scorecard-comparison-synthetic-v1.json`](results/scorecard-comparison-synthetic-v1.json).
+On this tiny synthetic fixture, the scorecard and dominance rule each have
+complexity 2 and 100% coverage; held-out mean local EV loss is 2.5 for the
+scorecard and 7.5 for the rule. The scorecard therefore improves by 5 EV units
+per reach over the matched rule. It ties the training-selected constant action
+baseline at 2.5, so it shows no gain over that simpler policy. The training
+source favors action 0 by frequency (3:1), while conditional EV favors action
+1 (7.5 versus 2.5). No variance estimate is justified by four rows.
+
+The separate C fixture
+`test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br`
+evaluates a complete bounded PLO4 scorecard profile with the exact same-game
+best-response certifier. It is not a global exploitability result for the
+four-row CLI comparison.
+
 ## Scope and trust boundary
 
 These research tools provide provenance, leakage controls, typed mock
