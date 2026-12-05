@@ -75,6 +75,7 @@ typedef struct {
     int allow_nonallin_call;
     int postflop_streets;
     uint64_t br_samples;
+    pe_br_mode_t br_mode;
     uint64_t exploitability_interval;
     double target_mbb;
     double target_nash_conv_mbb;
@@ -859,6 +860,16 @@ static void usage(FILE *stream)
         "  --threads N                  worker threads for cpu_par\n"
         "  --show-capabilities          print detected CPU/SIMD/backend capabilities\n"
         "  --br-samples N               sampled unilateral BR rollouts\n"
+        "  --br-mode NAME               sampled (default), exact or auto: how the\n"
+        "                               exploitability is measured.  exact walks the\n"
+        "                               whole game and fails when its chance cannot\n"
+        "                               be enumerated (only a river root over equal-\n"
+        "                               weight Hold'em ranges can be today); auto\n"
+        "                               tries exact, then falls back to sampled and\n"
+        "                               reports br_mode=sampled.  The sampled BR\n"
+        "                               decides from the dealt history, so it sees\n"
+        "                               the opponents' cards (issue #579): use exact\n"
+        "                               on any game small enough to enumerate.\n"
         "  --br-priority-KEY VALUE      how the BR sample cap is spread over the\n"
         "                               decisions (issue #271): policy, min-visits,\n"
         "                               epsilon, buckets, bucket-ratio,\n"
@@ -1269,6 +1280,7 @@ static int parse_options(int argc, char **argv, options_t *options)
     options->ante = 0.0;
     options->min_raise = DEFAULT_MIN_RAISE;
     options->br_samples = 256u;
+    options->br_mode = PE_BR_SAMPLED;
     /* Issue #274: the default measurement is the confidence-guided one,
        whose bias is bounded; --br-max-samples 0 selects the historical
        one-rollout estimator explicitly. */
@@ -1402,6 +1414,20 @@ options->checkpoint_interval =0u;
             if (parse_u64(value, &options->br_samples) != 0 ||
                 options->br_samples == 0u || options->br_samples > UINT32_MAX)
                 return -1;
+        } else if (strcmp(arg, "--br-mode") == 0) {
+            /* Tested before the --br- branch below, which would otherwise
+               claim the prefix. */
+            if (strcmp(value, "sampled") == 0)
+                options->br_mode = PE_BR_SAMPLED;
+            else if (strcmp(value, "exact") == 0)
+                options->br_mode = PE_BR_EXACT;
+            else if (strcmp(value, "auto") == 0)
+                options->br_mode = PE_BR_AUTO;
+            else {
+                fprintf(stderr, "invalid --br-mode value: %s "
+                                "(sampled, exact or auto)\n", value);
+                return -1;
+            }
         } else if (strncmp(arg, "--br-priority-", 14) == 0) {
             /* Issue #271: --br-priority-policy, --br-priority-min-visits,
                --br-priority-epsilon, --br-priority-buckets,
@@ -2288,6 +2314,7 @@ int main(int argc, char **argv)
     config.target_max_br_gap_mbb = options.target_max_br_gap_mbb;
     config.exploitability_interval = options.exploitability_interval;
     config.br_samples = (uint32_t)options.br_samples;
+    config.br_mode = options.br_mode;
     config.br_sampling = options.br_sampling;
     config.br_priority = options.br_priority;
     config.seed = options.seed;

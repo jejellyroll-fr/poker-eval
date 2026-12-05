@@ -51,6 +51,23 @@ telemetry sink: `pe-preflop-solve` installs it unconditionally, while
 `mpf_run_with_metrics` turns it on with `--br-*`, `--br-priority-*` or
 `--sampling-policy`, so a bare `--lane-b` run keeps its output unchanged.
 
+## What it does not fix: the sampled BR is clairvoyant (issue #579)
+
+The confidence-guided rule removes the bias of taking a maximum over noisy
+draws. It does not remove a second one. The sampled traversal deals every
+player's hole cards at the root, then values each of the best responder's
+actions **from that dealt history**. The maximum is taken per history, not
+per information set, so the best responder plays as if it saw the opponents'
+cards. No sample count lowers that gain.
+
+On a polarised river spot (`tests/test_preflop_river_exact_br.c`: three sets
+and six air hands betting into three bluff-catchers), the reported
+exploitability stays between 3.6 and 7.6 chips from 2,000 to 200,000
+iterations. Over the same range the exact NashConv of the same strategies
+falls from 0.59 to 0.02. Use `--br-mode exact` on any game small enough to
+enumerate. A river root over explicit, equally weighted Hold'em ranges
+enumerates its deals.
+
 ## Selecting it
 
 ```c
