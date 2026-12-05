@@ -124,3 +124,34 @@ finite-set contract example, not a poker-tree or population measurement.
 
 Private-card inference, lock enforcement in solver lanes and matched poker EV
 campaigns remain open work for #460.
+
+## Reach-adjusted paired root impact (#558)
+
+`root_impact_campaign.schema.json` defines an offline, finite-model comparison
+of a declared baseline and candidate policy in one exact decision context. The
+adapter verifies SHA-256 digests for every referenced evidence file, requires
+identical ordered legal actions across policies and scenarios, validates
+scenario-dependent root reaches and opportunity mass, then passes normalized
+rows to `pe_population_compare_root_policies_v1` through the
+`pe-population-robust` CLI:
+
+```bash
+python3 research/population_calibration/root_impact_campaign.py campaign.json \
+  --evaluator build/tools/pe-population-robust \
+  --output build/population-root-impact.json
+```
+
+The paired deltas use the same finite opponent-model scenarios for baseline
+and candidate. Root reach may change per scenario; opportunity mass remains
+explicit. The report includes nominal, worst-case lower and weighted-q10 root
+EV, paired deltas, coverage mass, source byte digests and standard-error
+availability. The adapter verifies byte identity only: a digest does not
+authenticate its source or verify that caller-supplied values came from that
+source. The report therefore labels the inputs as caller-supplied and does not
+claim a global strategy improvement, exploitability result or validity beyond
+the declared finite model set.
+
+This is the adapter and bounded contract layer. Connecting native solver
+reports and validated population observation denominators into representative
+paired campaigns, held-out misspecification studies, and blocker-aware
+multiway side-pot fixtures remain open acceptance work for #558.

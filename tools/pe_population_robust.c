@@ -18,6 +18,9 @@ typedef struct {
     double weight;
     double action_ev[PE_POPULATION_MODEL_MAX_ACTIONS];
     double action_ev_standard_error[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double baseline_root_reach;
+    double candidate_root_reach;
+    double opportunity_mass;
     int has_standard_errors;
 } input_scenario_t;
 
@@ -30,6 +33,12 @@ typedef struct {
     size_t scenario_count;
     input_scenario_t *scenario_rows;
     pe_population_ev_scenario_v1_t *scenarios;
+    double baseline_policy[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double candidate_policy[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double *baseline_root_reach;
+    double *candidate_root_reach;
+    double *opportunity_mass;
+    int root_impact;
 } input_t;
 
 static size_t bounded_length(const char *text, size_t capacity)
@@ -184,10 +193,11 @@ static int parse_values(char *text, size_t expected, double *values,
 
 static int parse_scenario(char *line, input_t *input, size_t index)
 {
-    char *fields[6];
+    char *fields[9];
     size_t count = 0u;
     input_scenario_t *row = &input->scenario_rows[index];
-    if (split_fields(line, fields, 6u, &count) != 0 || count != 6u ||
+    const size_t expected_fields = input->root_impact ? 9u : 6u;
+    if (split_fields(line, fields, 9u, &count) != 0 || count != expected_fields ||
         strcmp(fields[0], "scenario") != 0 || !valid_hash(fields[1]) ||
         !valid_hash(fields[2]) || parse_double(fields[3], &row->weight) != 0 ||
         row->weight < 0.0)
@@ -211,6 +221,22 @@ static int parse_scenario(char *line, input_t *input, size_t index)
             return -1;
         row->has_standard_errors = 1;
     }
+    if (input->root_impact)
+    {
+        double values[1];
+        if (parse_values(fields[6], 1u, values, 1) != 0 || values[0] > 1.0)
+            return -1;
+        row->baseline_root_reach = values[0];
+        if (parse_values(fields[7], 1u, values, 1) != 0 || values[0] > 1.0)
+            return -1;
+        row->candidate_root_reach = values[0];
+        if (parse_values(fields[8], 1u, values, 1) != 0)
+            return -1;
+        row->opportunity_mass = values[0];
+        input->baseline_root_reach[index] = row->baseline_root_reach;
+        input->candidate_root_reach[index] = row->candidate_root_reach;
+        input->opportunity_mass[index] = row->opportunity_mass;
+    }
     input->scenarios[index].context_hash = input->context_hash;
     input->scenarios[index].legal_actions_hash = input->legal_actions_hash;
     input->scenarios[index].scenario_hash = row->scenario_hash;
@@ -224,8 +250,13 @@ static int parse_scenario(char *line, input_t *input, size_t index)
 static int read_input(FILE *file, char *line, input_t *input)
 {
     char *value = NULL;
-    if (read_line(file, line, INPUT_LINE_BYTES) != 1 ||
-        strcmp(line, "pe-population-robust-input/v1") != 0 ||
+    if (read_line(file, line, INPUT_LINE_BYTES) != 1)
+        return -1;
+    if (strcmp(line, "pe-population-root-impact-input/v1") == 0)
+        input->root_impact = 1;
+    else if (strcmp(line, "pe-population-robust-input/v1") != 0)
+        return -1;
+    if (
         read_key(file, line, INPUT_LINE_BYTES, "context_sha256", &value) != 0 ||
         !valid_hash(value))
         return -1;
@@ -245,6 +276,23 @@ static int read_input(FILE *file, char *line, input_t *input)
     if (read_key(file, line, INPUT_LINE_BYTES, "action_ids", &value) != 0 ||
         parse_action_ids(value, input) != 0)
         return -1;
+    if (input->root_impact)
+    {
+        if (read_key(file, line, INPUT_LINE_BYTES, "baseline_policy", &value) != 0 ||
+            parse_values(value, input->action_count, input->baseline_policy, 1) != 0 ||
+            read_key(file, line, INPUT_LINE_BYTES, "candidate_policy", &value) != 0 ||
+            parse_values(value, input->action_count, input->candidate_policy, 1) != 0)
+            return -1;
+        input->baseline_root_reach = (double *)calloc(
+            MAX_SCENARIOS, sizeof(*input->baseline_root_reach));
+        input->candidate_root_reach = (double *)calloc(
+            MAX_SCENARIOS, sizeof(*input->candidate_root_reach));
+        input->opportunity_mass = (double *)calloc(
+            MAX_SCENARIOS, sizeof(*input->opportunity_mass));
+        if (!input->baseline_root_reach || !input->candidate_root_reach ||
+            !input->opportunity_mass)
+            return -1;
+    }
     input->scenario_rows = (input_scenario_t *)calloc(
         MAX_SCENARIOS, sizeof(*input->scenario_rows));
     input->scenarios = (pe_population_ev_scenario_v1_t *)calloc(
@@ -298,12 +346,68 @@ static int write_report(const input_t *input,
     return ferror(stdout) ? -1 : 0;
 }
 
+static int write_root_impact_report(
+    const input_t *input,
+    const pe_population_root_policy_comparison_v1_t *result)
+{
+    printf("{\"schema\":\"pe-population-root-impact-result/v1\","
+           "\"context_sha256\":\"%s\",\"legal_actions_sha256\":\"%s\","
+           "\"uncertainty_multiplier\":%.17g,\"scenario_count\":%u,"
+           "\"normalized_weight_sum\":%.17g,\"scope\":{"
+           "\"opponent_model_set\":\"declared finite scenarios only\","
+           "\"global_strategy_improvement\":false,"
+           "\"source_hashes_are_attestations\":false},"
+           "\"baseline\":{\"nominal_root_ev\":%.17g,"
+           "\"worst_case_lower_root_ev\":%.17g,"
+           "\"weighted_q10_lower_root_ev\":%.17g,"
+           "\"root_opportunity_mass\":%.17g},"
+           "\"candidate\":{\"nominal_root_ev\":%.17g,"
+           "\"worst_case_lower_root_ev\":%.17g,"
+           "\"weighted_q10_lower_root_ev\":%.17g,"
+           "\"root_opportunity_mass\":%.17g},"
+           "\"nominal_delta_root_ev\":%.17g,"
+           "\"worst_case_delta_root_ev\":%.17g,"
+           "\"weighted_q10_delta_root_ev\":%.17g,\"scenarios\":[",
+           input->context_hash, input->legal_actions_hash,
+           input->uncertainty_multiplier, result->scenario_count,
+           result->normalized_weight_sum,
+           result->baseline.nominal_root_ev,
+           result->baseline.worst_case_lower_root_ev,
+           result->baseline.weighted_q10_lower_root_ev,
+           result->baseline.root_opportunity_mass,
+           result->candidate.nominal_root_ev,
+           result->candidate.worst_case_lower_root_ev,
+           result->candidate.weighted_q10_lower_root_ev,
+           result->candidate.root_opportunity_mass,
+           result->nominal_delta_root_ev,
+           result->worst_case_delta_root_ev,
+           result->weighted_q10_delta_root_ev);
+    for (size_t index = 0u; index < input->scenario_count; ++index)
+    {
+        if (index) putchar(',');
+        printf("{\"scenario_sha256\":\"%s\",\"model_sha256\":\"%s\","
+               "\"weight\":%.17g,\"baseline_root_reach\":%.17g,"
+               "\"candidate_root_reach\":%.17g,\"opportunity_mass\":%.17g,"
+               "\"has_standard_errors\":%s}",
+               input->scenario_rows[index].scenario_hash,
+               input->scenario_rows[index].model_hash,
+               input->scenario_rows[index].weight,
+               input->scenario_rows[index].baseline_root_reach,
+               input->scenario_rows[index].candidate_root_reach,
+               input->scenario_rows[index].opportunity_mass,
+               input->scenario_rows[index].has_standard_errors ? "true" : "false");
+    }
+    puts("]}");
+    return ferror(stdout) ? -1 : 0;
+}
+
 int main(int argc, char **argv)
 {
     FILE *file = NULL;
     char *line = (char *)malloc(INPUT_LINE_BYTES);
     input_t input = {0};
     pe_population_robust_result_v1_t result;
+    pe_population_root_policy_comparison_v1_t root_result;
     int exit_status = 2;
     if (argc != 2)
     {
@@ -326,14 +430,32 @@ int main(int argc, char **argv)
         fprintf(stderr, "invalid population robust-evaluation input\n");
         goto done;
     }
-    if (pe_population_robust_evaluate_v1(
-            input.scenarios, input.scenario_count, input.action_count,
-            input.uncertainty_multiplier, &result) != PE_POPULATION_MODEL_OK)
+    if (input.root_impact)
+    {
+        if (pe_population_compare_root_policies_v1(
+                input.scenarios, input.scenario_count, input.action_count,
+                input.uncertainty_multiplier, input.baseline_policy,
+                input.candidate_policy, input.baseline_root_reach,
+                input.candidate_root_reach, input.opportunity_mass,
+                &root_result) != PE_POPULATION_MODEL_OK)
+        {
+            fprintf(stderr, "population root-impact comparison rejected the scenario set\n");
+            goto done;
+        }
+        if (write_root_impact_report(&input, &root_result) != 0)
+        {
+            fprintf(stderr, "could not write population root-impact report\n");
+            goto done;
+        }
+    }
+    else if (pe_population_robust_evaluate_v1(
+                 input.scenarios, input.scenario_count, input.action_count,
+                 input.uncertainty_multiplier, &result) != PE_POPULATION_MODEL_OK)
     {
         fprintf(stderr, "population robust evaluation rejected the scenario set\n");
         goto done;
     }
-    if (write_report(&input, &result) != 0)
+    else if (write_report(&input, &result) != 0)
     {
         fprintf(stderr, "could not write population robust-evaluation report\n");
         goto done;
@@ -343,6 +465,9 @@ done:
     if (file) fclose(file);
     free(input.scenarios);
     free(input.scenario_rows);
+    free(input.baseline_root_reach);
+    free(input.candidate_root_reach);
+    free(input.opportunity_mass);
     free(line);
     return exit_status;
 }

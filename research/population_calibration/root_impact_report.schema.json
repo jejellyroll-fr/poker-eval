@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-root-impact-report-v1.json",
+  "title": "Finite-model reach-adjusted population impact report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "campaign_id", "campaign_sha256", "context_sha256",
+    "legal_actions_sha256", "uncertainty_multiplier", "scenario_count",
+    "normalized_weight_sum", "scope", "baseline", "candidate",
+    "nominal_delta_root_ev", "worst_case_delta_root_ev",
+    "weighted_q10_delta_root_ev", "scenarios", "sources"
+  ],
+  "properties": {
+    "schema": { "const": "pe-population-root-impact-result/v1" },
+    "campaign_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "campaign_sha256": { "$ref": "#/definitions/sha256" },
+    "context_sha256": { "$ref": "#/definitions/sha256" },
+    "legal_actions_sha256": { "$ref": "#/definitions/sha256" },
+    "uncertainty_multiplier": { "type": "number", "minimum": 0, "maximum": 100 },
+    "scenario_count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+    "normalized_weight_sum": { "type": "number", "exclusiveMinimum": 0 },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["opponent_model_set", "source_hashes_are_attestations",
+                   "caller_supplied_values", "global_strategy_improvement", "model_set"],
+      "properties": {
+        "opponent_model_set": { "const": "declared finite scenarios only" },
+        "source_hashes_are_attestations": { "const": false },
+        "caller_supplied_values": { "const": true },
+        "global_strategy_improvement": { "const": false },
+        "model_set": { "const": "declared finite scenarios only" }
+      }
+    },
+    "baseline": { "$ref": "#/definitions/metrics" },
+    "candidate": { "$ref": "#/definitions/metrics" },
+    "nominal_delta_root_ev": { "type": "number" },
+    "worst_case_delta_root_ev": { "type": "number" },
+    "weighted_q10_delta_root_ev": { "type": "number" },
+    "scenarios": {
+      "type": "array", "minItems": 1, "maxItems": 10000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["scenario_sha256", "model_sha256", "weight",
+                     "baseline_root_reach", "candidate_root_reach",
+                     "opportunity_mass", "has_standard_errors"],
+        "properties": {
+          "scenario_sha256": { "$ref": "#/definitions/sha256" },
+          "model_sha256": { "$ref": "#/definitions/sha256" },
+          "weight": { "type": "number", "minimum": 0 },
+          "baseline_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
+          "candidate_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
+          "opportunity_mass": { "type": "number", "minimum": 0 },
+          "has_standard_errors": { "type": "boolean" }
+        }
+      }
+    },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "role", "path", "sha256"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$" },
+          "role": { "enum": ["decision_context", "population_observations", "baseline_policy",
+                               "candidate_policy", "range_reach", "conditional_ev"] },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "$ref": "#/definitions/sha256" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nominal_root_ev", "worst_case_lower_root_ev",
+                   "weighted_q10_lower_root_ev", "root_opportunity_mass"],
+      "properties": {
+        "nominal_root_ev": { "type": "number" },
+        "worst_case_lower_root_ev": { "type": "number" },
+        "weighted_q10_lower_root_ev": { "type": "number" },
+        "root_opportunity_mass": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
