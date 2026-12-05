@@ -43,6 +43,7 @@
                      "candidate_root_reach", "opportunity_mass", "source_ids"],
         "properties": {
           "model_sha256": { "$ref": "#/definitions/sha256" },
+          "model_split": { "enum": ["in_domain", "held_out", "misspecified", "unspecified"] },
           "weight": { "type": "number", "minimum": 0 },
           "action_ev": { "$ref": "#/definitions/action_values" },
           "standard_errors": { "$ref": "#/definitions/action_values" },

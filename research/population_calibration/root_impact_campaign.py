@@ -25,6 +25,7 @@ HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 ACTION_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,96}$")
 MAX_SCENARIOS = 10_000
 MAX_ACTIONS = 256
+MODEL_SPLITS = {"in_domain", "held_out", "misspecified", "unspecified"}
 
 
 class CampaignError(ValueError):
@@ -151,9 +152,12 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
     for index, scenario in enumerate(scenarios):
         required_scenario = {"model_sha256", "weight", "action_ev", "baseline_root_reach",
                              "candidate_root_reach", "opportunity_mass", "source_ids"}
-        allowed_scenario = required_scenario | {"standard_errors"}
+        allowed_scenario = required_scenario | {"standard_errors", "model_split"}
         exact_keys(scenario, required_scenario, allowed_scenario, f"scenarios[{index}]")
         model_hash = valid_hash(scenario["model_sha256"], f"scenarios[{index}].model_sha256")
+        model_split = scenario.get("model_split", "unspecified")
+        if not isinstance(model_split, str) or model_split not in MODEL_SPLITS:
+            fail(f"scenarios[{index}].model_split is unsupported")
         if model_hash in seen_models:
             fail("model hashes must be unique within the finite model set")
         seen_models.add(model_hash)
@@ -189,6 +193,7 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
             "context_sha256": value["context_sha256"],
             "legal_actions_sha256": value["legal_actions_sha256"],
             "model_sha256": model_hash,
+            "model_split": model_split,
             "weight": weight,
             "actions": actions,
             "action_ev": evs,
@@ -202,6 +207,7 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         normalized_scenarios.append({
             "scenario_sha256": scenario_hash,
             "model_sha256": model_hash,
+            "model_split": model_split,
             "weight": weight,
             "action_ev": evs,
             "standard_errors": errors,
@@ -279,6 +285,45 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
     domain["campaign_id"] = campaign["campaign_id"]
     domain["campaign_sha256"] = "sha256:" + hashlib.sha256(raw).hexdigest()
     domain["sources"] = campaign["sources"]
+    split_results: dict[str, list[float]] = {}
+    negative_models: list[dict[str, str | float]] = []
+    for row, scenario in zip(domain["scenarios"], campaign["scenarios"]):
+        baseline_ev = sum(policy * ev for policy, ev in zip(
+            campaign["baseline_policy"], scenario["action_ev"]))
+        candidate_ev = sum(policy * ev for policy, ev in zip(
+            campaign["candidate_policy"], scenario["action_ev"]))
+        baseline_root_ev = (scenario["baseline_root_reach"] *
+                            scenario["opportunity_mass"] * baseline_ev)
+        candidate_root_ev = (scenario["candidate_root_reach"] *
+                             scenario["opportunity_mass"] * candidate_ev)
+        paired_delta = candidate_root_ev - baseline_root_ev
+        model_split = scenario["model_split"]
+        row["model_split"] = model_split
+        row["baseline_root_ev"] = baseline_root_ev
+        row["candidate_root_ev"] = candidate_root_ev
+        row["paired_delta_root_ev"] = paired_delta
+        split_results.setdefault(model_split, []).append(paired_delta)
+        if paired_delta < 0.0:
+            negative_models.append({
+                "model_sha256": scenario["model_sha256"],
+                "model_split": model_split,
+                "paired_delta_root_ev": paired_delta,
+            })
+    domain["validation"] = {
+        "model_splits": {
+            split: {
+                "scenario_count": len(deltas),
+                "worst_case_paired_delta_root_ev": min(deltas),
+                "negative_scenario_count": sum(delta < 0.0 for delta in deltas),
+            }
+            for split, deltas in sorted(split_results.items())
+        },
+        "negative_findings": negative_models,
+        "unsupported_cases": [
+            "caller-supplied EV, reach, and opportunity values are bound to source bytes but not semantically derived from them",
+            "results do not transfer beyond the declared finite model splits",
+        ],
+    }
     domain["scope"]["source_hashes_are_attestations"] = False
     domain["scope"]["caller_supplied_values"] = True
     domain["scope"]["global_strategy_improvement"] = False

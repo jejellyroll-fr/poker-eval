@@ -97,15 +97,23 @@ def main() -> int:
             "sources": sources,
             "scenarios": [
                 {"model_sha256": "sha256:" + "3" * 64, "weight": 0.5,
+                 "model_split": "in_domain",
                  "action_ev": {"check": -1.0, "bet": 2.0},
                  "standard_errors": {"check": 0.1, "bet": 0.2},
                  "baseline_root_reach": 0.5, "candidate_root_reach": 0.4,
                  "opportunity_mass": 10.0, "source_ids": ["source-0", "source-1",
                      "source-2", "source-3", "source-4", "source-5"]},
                 {"model_sha256": "sha256:" + "4" * 64, "weight": 0.5,
-                 "action_ev": {"check": -2.0, "bet": 1.5},
+                 "model_split": "misspecified",
+                 "action_ev": {"check": -2.0, "bet": -4.0},
                  "baseline_root_reach": 0.8, "candidate_root_reach": 0.8,
                  "opportunity_mass": 5.0, "source_ids": ["source-0", "source-1",
+                     "source-2", "source-3", "source-4", "source-5"]},
+                {"model_sha256": "sha256:" + "5" * 64, "weight": 0.5,
+                 "model_split": "held_out",
+                 "action_ev": {"check": 0.0, "bet": 1.0},
+                 "baseline_root_reach": 0.7, "candidate_root_reach": 0.7,
+                 "opportunity_mass": 10.0, "source_ids": ["source-0", "source-1",
                      "source-2", "source-3", "source-4", "source-5"]},
             ],
         }
@@ -113,16 +121,39 @@ def main() -> int:
         campaign_path.write_text(json.dumps(campaign), encoding="utf-8")
         report = run_campaign(campaign_path, evaluator)
         assert report["schema"] == "pe-population-root-impact-result/v1"
-        assert report["scenario_count"] == 2
+        assert report["scenario_count"] == 3
         assert report["campaign_id"] == campaign["campaign_id"]
         assert report["sources"][0]["sha256"] == campaign["sources"][0]["sha256"]
-        assert abs(report["baseline"]["nominal_root_ev"] - 0.75) < 1e-12
-        assert abs(report["candidate"]["nominal_root_ev"] - 7.0) < 1e-12
-        assert abs(report["nominal_delta_root_ev"] - 6.25) < 1e-12
-        assert abs(report["baseline"]["root_opportunity_mass"] - 4.5) < 1e-12
-        assert abs(report["candidate"]["root_opportunity_mass"] - 4.0) < 1e-12
+        assert abs(report["baseline"]["nominal_root_ev"] + 2.0) < 1e-12
+        assert abs(report["candidate"]["nominal_root_ev"] + (1.0 / 3.0)) < 1e-12
+        assert abs(report["nominal_delta_root_ev"] - (5.0 / 3.0)) < 1e-12
+        assert abs(report["worst_case_delta_root_ev"] + 4.0) < 1e-12
+        assert abs(report["baseline"]["root_opportunity_mass"] - (16.0 / 3.0)) < 1e-12
+        assert abs(report["candidate"]["root_opportunity_mass"] - 5.0) < 1e-12
         assert report["scope"]["caller_supplied_values"] is True
         assert report["scope"]["global_strategy_improvement"] is False
+        assert report["validation"]["model_splits"]["in_domain"]["scenario_count"] == 1
+        misspecified = report["validation"]["model_splits"]["misspecified"]
+        assert misspecified["scenario_count"] == 1
+        assert abs(misspecified["worst_case_paired_delta_root_ev"] + 4.0) < 1e-12
+        assert misspecified["negative_scenario_count"] == 1
+        held_out = report["validation"]["model_splits"]["held_out"]
+        assert held_out["scenario_count"] == 1
+        assert abs(held_out["worst_case_paired_delta_root_ev"] - 3.5) < 1e-12
+        assert held_out["negative_scenario_count"] == 0
+        assert len(report["validation"]["negative_findings"]) == 1
+        assert report["validation"]["negative_findings"][0]["model_split"] == "misspecified"
+
+        invalid_campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+        invalid_campaign["scenarios"][0]["model_split"] = []
+        invalid_path = root / "invalid-model-split.json"
+        invalid_path.write_text(json.dumps(invalid_campaign), encoding="utf-8")
+        try:
+            run_campaign(invalid_path, evaluator)
+        except CampaignError as error:
+            assert "model_split is unsupported" in str(error)
+        else:
+            raise AssertionError("incomplete model-split semantics must fail closed")
 
         evidence = root / campaign["sources"][0]["path"]
         evidence.write_bytes(b"mutated evidence")

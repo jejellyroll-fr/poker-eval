@@ -1441,7 +1441,7 @@ set_tests_properties(test_pe_holdem_river_ranges PROPERTIES LABELS "solver;solve
 set_tests_properties(test_plo4_river_oracle PROPERTIES LABELS "solver;solver-v3;plo4;river;oracle;showdown;iss280" TIMEOUT 120)
 set_tests_properties(test_plo4_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;iss283" TIMEOUT 120)
 set_tests_properties(test_plo4_turn_oracle PROPERTIES LABELS "solver;solver-v3;plo4;turn;chance;oracle;iss285" TIMEOUT 120)
-set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332" TIMEOUT 120)
+set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332;issue558" TIMEOUT 120)
 set_tests_properties(test_wide_sweep PROPERTIES LABELS "solver;solver-v3;omaha;blockers;sweep;iss332" TIMEOUT 120)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND AND TARGET pe-omaha-turn-bench)
