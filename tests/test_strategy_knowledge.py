@@ -7,7 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from research.strategy_knowledge.adapter import load_inputs, load_native_inputs, read_bundle
 from research.strategy_knowledge.cli import main

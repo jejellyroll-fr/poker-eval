@@ -2225,6 +2225,25 @@ if(TARGET pe-solution-report)
                 ${PE_SOLUTION_REPORT_TEST_ARGS})
         set_tests_properties(pe_solution_report_semantic_actions PROPERTIES
             LABELS "analysis;issue455;solution-report")
+        add_test(NAME pe_strategy_knowledge_contracts
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge.py)
+        set_tests_properties(pe_strategy_knowledge_contracts PROPERTIES
+            LABELS "research;strategy;issue455;issue556"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 60)
+        if(TARGET pe-strategy-rules)
+            add_test(NAME pe_solution_report_to_strategy_knowledge
+                COMMAND Python3::Interpreter
+                    ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge_pipeline.py
+                    --solution-report $<TARGET_FILE:pe-solution-report>
+                    --rules-tool $<TARGET_FILE:pe-strategy-rules>
+                    --repo-root ${PROJECT_SOURCE_DIR})
+            set_tests_properties(pe_solution_report_to_strategy_knowledge PROPERTIES
+                LABELS "research;analysis;issue455;issue556"
+                WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                TIMEOUT 90)
+        endif()
     endif()
 endif()
 if(TARGET test_pe_sol_format)
