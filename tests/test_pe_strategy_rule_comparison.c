@@ -541,6 +541,18 @@ int main(void)
     assert(retained_value.ratio_status ==
            PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE);
 
+    /* Accept source distributions within the analysis stream's float tolerance. */
+    stream_fixture.weights[0] = 0.25;
+    stream_fixture.weights[1] = 0.75;
+    stream_fixture.source_probabilities[0][0] = 0.73f;
+    stream_fixture.source_probabilities[0][1] = 0.27f;
+    stream_fixture.source_probabilities[1][0] = 0.73f;
+    stream_fixture.source_probabilities[1][1] = 0.27f;
+    stream_options.uncertainty = PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+    assert(pe_strategy_retained_value_stream_v1(&stream_options,
+                                                 &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+
     puts("test_pe_strategy_rule_comparison: OK");
     return 0;
 }

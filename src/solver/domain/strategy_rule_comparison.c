@@ -587,7 +587,7 @@ static int retained_value_policy_value(
             error_bound += probability * standard_error;
         }
     }
-    if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-8 ||
+    if (!isfinite(probability_sum) || fabs(probability_sum - 1.0) > 1e-6 ||
         !isfinite(value) || !isfinite(error_bound))
         return -1;
     *out_value = value;
@@ -630,7 +630,7 @@ static int retained_value_stream_consume_v1(
         int baseline_status, reference_status = 0, candidate_status;
 
         ++state->aggregate.rows_read;
-        if (row->reach_weight == 0.0)
+        if (row->reach_weight <= 0.0)
             ++state->aggregate.rows_with_zero_reach;
         state->aggregate.total_reach_weight += row->reach_weight;
         if (!isfinite(state->aggregate.total_reach_weight))
