@@ -153,8 +153,18 @@ the declared finite model set.
 
 This is the adapter and bounded contract layer. Connecting native solver
 reports and validated population observation denominators into representative
-paired campaigns, held-out misspecification studies, and blocker-aware
-multiway side-pot fixtures remain open acceptance work for #558.
+paired campaigns, fold-conditioned pre-stack-off policies, and broader
+multiway side-pot scenarios remain open acceptance work for #558.
+
+Each scenario can be labeled `in_domain`, `held_out`, or `misspecified`. The
+report preserves per-scenario paired root EV and summarizes the worst paired
+delta and negative findings separately for each split. The integration fixture
+shows a positive in-domain result (+5.5) and a negative misspecified result
+(-4.0), plus a held-out result of +3.5. Across the three equally weighted
+scenarios, the average is +5/3 while the declared finite-set worst case is
+-4.0. This is a bounded negative finding, not a population estimate. Reports
+also name the unsupported claim that supplied EV, reach, and opportunity
+values were semantically derived from their hashed files.
 
 The campaign integration test also includes an independent four-hand payoff
 oracle. It gives a frequency gap of 0.8 only 0.8 root-EV units at opportunity
@@ -164,3 +174,15 @@ aggregate continuation frequency, continuing the two high-value hands yields
 finite-table calculations that demonstrate ranking and hand-selection
 ambiguity; they are not poker-tree measurements or evidence of population
 profitability.
+
+The PLO4 river regression now compares two continuing ranges with equal
+aggregate weight 2.0 against the same fixed two-combo ranges for the other
+players. Exact joint-deal enumeration gives blocker-conditioned masses 8.0 and
+4.0 and player-0 root EVs of -10 and +20 chips. Its per-deal reference prices a
+30-chip main pot eligible to all three players and a 20-chip side pot eligible
+only to the two covering players. A separate exact tie fixture shares a
+Broadway made from A-K and the T-J-Q board: the main pot ties three ways, the
+side pot ties between its two eligible players, and all three net payoffs are
+zero after 10/20/20-chip commitments. The fixtures condition on the declared
+continuing ranges; they do not infer pre-stack-off fold policies or claim
+population validity.

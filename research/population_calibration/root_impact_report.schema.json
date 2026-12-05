@@ -9,7 +9,7 @@
     "legal_actions_sha256", "uncertainty_multiplier", "scenario_count",
     "normalized_weight_sum", "scope", "baseline", "candidate",
     "nominal_delta_root_ev", "worst_case_delta_root_ev",
-    "weighted_q10_delta_root_ev", "scenarios", "sources"
+    "weighted_q10_delta_root_ev", "scenarios", "sources", "validation"
   ],
   "properties": {
     "schema": { "const": "pe-population-root-impact-result/v1" },
@@ -43,7 +43,8 @@
         "type": "object", "additionalProperties": false,
         "required": ["scenario_sha256", "model_sha256", "weight",
                      "baseline_root_reach", "candidate_root_reach",
-                     "opportunity_mass", "has_standard_errors"],
+                     "opportunity_mass", "has_standard_errors", "model_split",
+                     "baseline_root_ev", "candidate_root_ev", "paired_delta_root_ev"],
         "properties": {
           "scenario_sha256": { "$ref": "#/definitions/sha256" },
           "model_sha256": { "$ref": "#/definitions/sha256" },
@@ -51,8 +52,44 @@
           "baseline_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
           "candidate_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
           "opportunity_mass": { "type": "number", "minimum": 0 },
-          "has_standard_errors": { "type": "boolean" }
+          "has_standard_errors": { "type": "boolean" },
+          "model_split": { "enum": ["in_domain", "held_out", "misspecified", "unspecified"] },
+          "baseline_root_ev": { "type": "number" },
+          "candidate_root_ev": { "type": "number" },
+          "paired_delta_root_ev": { "type": "number" }
         }
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model_splits", "negative_findings", "unsupported_cases"],
+      "properties": {
+        "model_splits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false,
+            "required": ["scenario_count", "worst_case_paired_delta_root_ev",
+                         "negative_scenario_count"],
+            "properties": {
+              "scenario_count": { "type": "integer", "minimum": 1 },
+              "worst_case_paired_delta_root_ev": { "type": "number" },
+              "negative_scenario_count": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "negative_findings": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["model_sha256", "model_split", "paired_delta_root_ev"],
+            "properties": {
+              "model_sha256": { "$ref": "#/definitions/sha256" },
+              "model_split": { "enum": ["in_domain", "held_out", "misspecified", "unspecified"] },
+              "paired_delta_root_ev": { "type": "number", "exclusiveMaximum": 0 }
+            }
+          }
+        },
+        "unsupported_cases": { "type": "array", "items": { "type": "string" } }
       }
     },
     "sources": {
