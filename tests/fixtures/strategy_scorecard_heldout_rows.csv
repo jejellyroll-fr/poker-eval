@@ -1,0 +1,6 @@
+schema,pe-strategy-rule-rows/v1
+hand_mask,reach_weight,action_probabilities,conditional_action_ev
+0x0008001000100080,1.0,1|0,0|10
+0x0000100000200102,1.0,1|0,0|10
+0x0000200000400204,1.0,1|0,0|10
+0x0000400000800408,1.0,0|1,10|0

@@ -1,4 +1,5 @@
 #include <poker_eval/solver/pe_strategy_scorecard.h>
+#include <poker_eval/solver/pe_plo4_cert_strategy_scorecard_adapter.h>
 
 #include <assert.h>
 #include <math.h>
@@ -13,6 +14,12 @@ typedef struct fixture_t {
     size_t order[4];
     int omit_ev_row;
 } fixture_t;
+
+typedef struct plo4_training_rows_t {
+    mask_t hands[2];
+    double probabilities[2][2];
+    double ev[2][2];
+} plo4_training_rows_t;
 
 static void set_hash(char hash[PE_STRATEGY_CONTEXT_HASH_BYTES], unsigned id)
 {
@@ -108,6 +115,39 @@ static void init_fixture(fixture_t *fixture, mask_t board)
     (void)board;
 }
 
+static int read_plo4_training_rows(void *user_data, uint64_t offset,
+                                  pe_strategy_rule_row_v1_t *rows,
+                                  size_t capacity, size_t *out_count)
+{
+    plo4_training_rows_t *training = (plo4_training_rows_t *)user_data;
+    if (!training || !rows || !out_count || offset >= 2u || capacity == 0u)
+        return -1;
+    *out_count = 2u - (size_t)offset;
+    if (*out_count > capacity)
+        *out_count = capacity;
+    for (size_t i = 0u; i < *out_count; ++i)
+    {
+        size_t row = (size_t)offset + i;
+        rows[i].hand = training->hands[row];
+        rows[i].reach_weight = 1.0;
+        rows[i].action_probabilities = training->probabilities[row];
+        rows[i].conditional_action_ev = training->ev[row];
+    }
+    return 0;
+}
+
+static int all_action_one_strategy(void *user, uint16_t infoset,
+                                   uint16_t action, pe_value_vec_t *out)
+{
+    (void)user;
+    (void)infoset;
+    if (action > 1u || !out || !out->v)
+        return 1;
+    for (size_t i = 0u; i < out->n; ++i)
+        out->v[i] = action == 1u ? 1.0 : 0.0;
+    return 0;
+}
+
 static pe_strategy_rule_source_v1_t make_source(
     pe_strategy_context_v1_t *context, fixture_t *fixture)
 {
@@ -125,6 +165,214 @@ static pe_strategy_rule_source_v1_t make_source(
     source.read_batch = read_rows;
     source.user_data = fixture;
     return source;
+}
+
+static void check_heldout_validation(mask_t board_mask)
+{
+    fixture_t training, heldout;
+    pe_strategy_context_v1_t context, mismatched_context;
+    pe_strategy_rule_source_v1_t training_source, heldout_source;
+    pe_strategy_scorecard_options_v1_t options = {0};
+    pe_strategy_scorecard_v1_t model;
+    pe_strategy_scorecard_validation_v1_t validation;
+    const uint64_t pair_key = UINT64_C(0x0400000400000000);
+
+    make_context(&context, board_mask);
+    init_fixture(&training, board_mask);
+    training_source = make_source(&context, &training);
+    options.version = PE_STRATEGY_SCORECARD_VERSION_1;
+    options.predicate_keys = &pair_key;
+    options.predicate_count = 1u;
+    options.max_predicates = 1u;
+    options.max_abs_points = 1;
+    options.max_total_point_magnitude = 1u;
+    options.threshold_min = -1;
+    options.threshold_max = 1;
+    options.low_score_action = 0u;
+    options.high_score_action = 1u;
+    options.tie_action = 0;
+    options.minimum_ev_support_combos = 1u;
+    options.minimum_ev_support_weight = 1.0;
+    options.minimum_ev_coverage = 1.0;
+    options.max_search_states = 100u;
+    assert(pe_strategy_scorecard_learn_v1(&training_source, &options,
+                                          &model) == PE_STRATEGY_RULE_OK);
+
+    init_fixture(&heldout, board_mask);
+    heldout.hands[0] = card(2u, 0u) | card(2u, 1u) |
+                       card(8u, 2u) | card(10u, 3u);
+    heldout.hands[1] = card(3u, 0u) | card(3u, 1u) |
+                       card(9u, 2u) | card(11u, 3u);
+    heldout.hands[2] = card(10u, 0u) | card(10u, 1u) |
+                       card(7u, 2u) | card(12u, 3u);
+    heldout.hands[3] = card(2u, 0u) | card(5u, 1u) |
+                       card(8u, 2u) | card(12u, 3u);
+    heldout_source = make_source(&context, &heldout);
+    assert(pe_strategy_scorecard_validate_v1(&model, &heldout_source,
+                                             &validation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(validation.complete && validation.rows_expected == 4u);
+    assert(validation.rows_evaluated == 4u && validation.rows_with_ev == 4u);
+    assert(validation.rows_resolved == 4u && validation.rows_abstained == 0u);
+    assert(validation.policy_coverage == 1.0);
+    assert(validation.ev_coverage == 1.0);
+    assert(validation.mean_local_ev_loss_when_covered <= 1e-12);
+    assert(validation.signed_scorecard_minus_source_when_covered > 0.0);
+    assert(validation.mean_frequency_total_variation_when_covered > 0.0);
+
+    heldout.omit_ev_row = 0;
+    heldout_source.user_data = &heldout;
+    assert(pe_strategy_scorecard_validate_v1(&model, &heldout_source,
+                                             &validation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(validation.rows_with_ev == 3u && validation.rows_without_ev == 1u);
+    assert(validation.ev_coverage == 1.0);
+    assert(validation.mean_frequency_total_variation_when_resolved > 0.0);
+
+    model.predicate_count = 0u;
+    model.tie_action = -1;
+    model.threshold = 0;
+    heldout.omit_ev_row = -1;
+    heldout_source.user_data = &heldout;
+    assert(pe_strategy_scorecard_validate_v1(&model, &heldout_source,
+                                             &validation) ==
+           PE_STRATEGY_RULE_OK);
+    assert(validation.rows_abstained == 4u && validation.rows_resolved == 0u);
+    assert(validation.ev_coverage == 0.0);
+    assert(validation.policy_coverage == 0.0);
+    assert(!validation.has_covered_ev_reach);
+
+    mismatched_context = context;
+    set_hash(mismatched_context.decision_context_hash, 100u);
+    heldout_source.context = &mismatched_context;
+    assert(pe_strategy_scorecard_validate_v1(&model, &heldout_source,
+                                             &validation) ==
+           PE_STRATEGY_RULE_ERR_CONTEXT);
+}
+
+static void check_scorecard_profile_uses_independent_plo4_br(void)
+{
+    pe_plo4_cert_strategy_scorecard_adapter_v1_t adapter;
+    pe_plo4_cert_spec_t spec = {0};
+    pe_plo4_cert_result_t result = {0};
+    pe_best_response_vector_config_t br_config =
+        pe_best_response_vector_config_default();
+    pe_omaha_range_t ranges[2] = {{0}};
+    pe_omaha_combo_t combos[4] = {{0}};
+    pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_rule_source_v1_t sources[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_scorecard_options_v1_t options = {0};
+    pe_strategy_scorecard_v1_t scorecards[PE_PLO4_CERT_INFOSET_COUNT];
+    pe_strategy_scorecard_v1_t invalid_scorecards[PE_PLO4_CERT_INFOSET_COUNT];
+    plo4_training_rows_t training[PE_PLO4_CERT_INFOSET_COUNT] = {0};
+    mask_t board = card(0u, 0u) | card(4u, 1u) | card(8u, 2u) |
+                   card(10u, 3u) | card(12u, 0u);
+    const mask_t hands[4] = {
+        card(1u, 1u) | card(1u, 2u) | card(1u, 3u) | card(2u, 0u),
+        card(3u, 1u) | card(3u, 2u) | card(4u, 3u) | card(5u, 0u),
+        card(7u, 0u) | card(7u, 1u) | card(9u, 2u) | card(9u, 3u),
+        card(11u, 0u) | card(11u, 1u) | card(5u, 2u) | card(5u, 3u)
+    };
+
+    for (size_t i = 0u; i < 4u; ++i)
+    {
+        combos[i].cards = hands[i];
+        combos[i].weight = 1.0;
+    }
+    ranges[0].combos = &combos[0];
+    ranges[0].count = 2u;
+    ranges[1].combos = &combos[2];
+    ranges[1].count = 2u;
+    spec.board = board;
+    spec.ranges = ranges;
+    spec.pot = 10.0;
+    spec.invested[0] = 5.0;
+    spec.invested[1] = 5.0;
+    spec.stacks[0] = 5.0;
+    spec.stacks[1] = 5.0;
+    spec.bet_size = 5.0;
+    spec.big_blind = 2.0;
+    spec.first_to_act = 0u;
+    spec.strategy = all_action_one_strategy;
+
+    options.version = PE_STRATEGY_SCORECARD_VERSION_1;
+    options.max_predicates = 0u;
+    options.max_abs_points = 1;
+    options.max_total_point_magnitude = 0u;
+    options.threshold_min = 0;
+    options.threshold_max = 0;
+    options.low_score_action = 0u;
+    options.high_score_action = 1u;
+    options.tie_action = 0;
+    options.minimum_ev_support_combos = 1u;
+    options.minimum_ev_support_weight = 1.0;
+    options.minimum_ev_coverage = 1.0;
+    options.max_search_states = 10u;
+
+    for (uint16_t infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT;
+         ++infoset)
+    {
+        size_t player = infoset >> 1u;
+        make_context(&contexts[infoset], board);
+        contexts[infoset].acting_seat = (uint8_t)player;
+        contexts[infoset].seat_count = 2u;
+        contexts[infoset].board_card_count = 5u;
+        contexts[infoset].legal_action_count = 2u;
+        set_hash(contexts[infoset].decision_context_hash, 100u + infoset);
+        set_hash(contexts[infoset].ordered_history_hash, 200u + infoset);
+        set_hash(contexts[infoset].seat_state_hash, 300u + infoset);
+        set_hash(contexts[infoset].pot_commitments_stacks_hash, 400u + infoset);
+        set_hash(contexts[infoset].legal_actions_hash,
+                 (infoset & 1u) ? 12u : 11u);
+        training[infoset].hands[0] = hands[player * 2u];
+        training[infoset].hands[1] = hands[player * 2u + 1u];
+        for (size_t row = 0u; row < 2u; ++row)
+        {
+            training[infoset].probabilities[row][1] = 1.0;
+            training[infoset].ev[row][0] = 1.0;
+            training[infoset].ev[row][1] = 0.0;
+        }
+        memset(&sources[infoset], 0, sizeof(sources[infoset]));
+        sources[infoset].version = PE_STRATEGY_RULES_VERSION_1;
+        sources[infoset].context = &contexts[infoset];
+        sources[infoset].hand_card_count = 4u;
+        sources[infoset].action_count = 2u;
+        sources[infoset].feature_dimensions = PE_HF_DIM_PAIRS;
+        sources[infoset].ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+        set_hash(sources[infoset].ev_provenance_hash, 500u);
+        sources[infoset].row_count = 2u;
+        sources[infoset].batch_rows = 2u;
+        sources[infoset].read_batch = read_plo4_training_rows;
+        sources[infoset].user_data = &training[infoset];
+        assert(pe_strategy_scorecard_learn_v1(
+                   &sources[infoset], &options, &scorecards[infoset]) ==
+               PE_STRATEGY_RULE_OK);
+    }
+
+    assert(pe_plo4_cert_strategy_scorecard_adapter_init_v1(
+               &adapter, &spec, scorecards) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &br_config, &result) ==
+           PE_SOLVER_OK);
+    assert(result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED);
+    assert(isfinite(result.br_gap[0]) && isfinite(result.br_gap[1]));
+    assert(result.br_gap[0] >= 0.0 && result.br_gap[1] >= 0.0);
+    assert(fabs(result.nashconv - result.br_gap[0] - result.br_gap[1]) <
+           1e-12);
+    assert(fabs(result.exploitability - result.nashconv * 0.5) < 1e-12);
+
+    memcpy(invalid_scorecards, scorecards, sizeof(invalid_scorecards));
+    invalid_scorecards[3].context.acting_seat = 0u;
+    assert(pe_plo4_cert_strategy_scorecard_adapter_init_v1(
+               &adapter, &spec, invalid_scorecards) ==
+           PE_STRATEGY_RULE_ERR_CONTEXT);
+
+    memcpy(invalid_scorecards, scorecards, sizeof(invalid_scorecards));
+    invalid_scorecards[0].tie_action = -1;
+    assert(pe_plo4_cert_strategy_scorecard_adapter_init_v1(
+               &adapter, &spec, invalid_scorecards) == PE_STRATEGY_RULE_OK);
+    assert(pe_plo4_cert_evaluate(&adapter.spec, &br_config, &result) !=
+           PE_SOLVER_OK);
+    assert(result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED);
 }
 
 static double brute_force_oracle(const pe_strategy_rule_source_v1_t *source,
@@ -461,6 +709,8 @@ int main(void)
     assert(pe_strategy_scorecard_learn_v1(&source, &options, &permuted) ==
            PE_STRATEGY_RULE_ERR_INVALID_INPUT);
 
+    check_heldout_validation(board_mask);
+    check_scorecard_profile_uses_independent_plo4_br();
     puts("test_pe_strategy_scorecard: OK");
     return 0;
 }

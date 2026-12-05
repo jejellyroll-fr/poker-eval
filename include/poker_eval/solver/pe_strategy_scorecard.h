@@ -88,6 +88,37 @@ typedef struct pe_strategy_scorecard_v1_t {
     uint8_t budget_exhausted;
 } pe_strategy_scorecard_v1_t;
 
+/* Metrics on a caller-declared held-out row group from the exact same
+ * decision context. EV and fidelity metrics are reported only on rows where
+ * the scorecard resolves to a legal action; coverage makes each denominator
+ * explicit. The API does not infer split membership. */
+typedef struct pe_strategy_scorecard_validation_v1_t {
+    uint32_t version;
+    uint64_t rows_expected;
+    uint64_t rows_evaluated;
+    uint64_t rows_with_ev;
+    uint64_t rows_without_ev;
+    uint64_t rows_resolved;
+    uint64_t rows_abstained;
+    uint64_t zero_reach_rows;
+    double total_reach_weight;
+    double resolved_reach_weight;
+    double policy_coverage;
+    double known_ev_reach_weight;
+    double covered_ev_reach_weight;
+    double ev_coverage;
+    double mean_local_ev_loss_when_covered;
+    double signed_scorecard_minus_source_when_covered;
+    double mean_frequency_total_variation_when_covered;
+    double mean_frequency_total_variation_when_resolved;
+    uint8_t has_total_reach_weight;
+    uint8_t has_resolved_reach_weight;
+    uint8_t has_frequency_reach;
+    uint8_t has_known_ev_reach;
+    uint8_t has_covered_ev_reach;
+    uint8_t complete;
+} pe_strategy_scorecard_validation_v1_t;
+
 /**
  * Exhaustively optimize a binary scorecard over the supplied one-feature
  * predicates, signed point range, and threshold interval. The source must
@@ -111,6 +142,15 @@ pe_strategy_rule_status_v1_t pe_strategy_scorecard_apply_v1(
     double *out_action_probabilities,
     size_t action_capacity,
     int32_t *out_action);
+
+/** Evaluate a complete scorecard on a held-out source from its exact context.
+ * The supplied source must carry conditional action EV and the same EV
+ * provenance hash. Missing EV is counted but never inferred. Abstentions are
+ * reported separately and excluded from covered-row loss/fidelity averages. */
+pe_strategy_rule_status_v1_t pe_strategy_scorecard_validate_v1(
+    const pe_strategy_scorecard_v1_t *scorecard,
+    const pe_strategy_rule_source_v1_t *heldout_source,
+    pe_strategy_scorecard_validation_v1_t *out_validation);
 
 #ifdef __cplusplus
 }

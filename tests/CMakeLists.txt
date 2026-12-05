@@ -938,6 +938,26 @@ set_tests_properties(pe_strategy_scorecard_report_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue554"
     PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-scorecard/v1\".*\"status\":\"complete\".*\"global_exploitability\":null"
     TIMEOUT 30)
+add_test(NAME pe_strategy_scorecard_heldout_report_smoke
+    COMMAND pe-strategy-rules
+        --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_rows.csv
+        --heldout-context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --heldout-rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_heldout_rows.csv
+        --heldout-split-id disjoint-combo-fixture-v1
+        --conditional-ev-provenance sha256:0000000000000000000000000000000000000000000000000000000000000014
+        --feature-dimensions 0x400
+        --scorecard --scorecard-predicates 0x0400000400000000
+        --scorecard-max-predicates 1 --scorecard-max-abs-points 1
+        --scorecard-max-total-point-magnitude 1
+        --scorecard-min-ev-support-combos 1 --scorecard-min-ev-support-weight 1
+        --scorecard-threshold-min -1 --scorecard-threshold-max 1
+        --scorecard-tie-action 0 --scorecard-min-ev-coverage 1
+        --scorecard-max-states 100)
+set_tests_properties(pe_strategy_scorecard_heldout_report_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue554"
+    PASS_REGULAR_EXPRESSION "\"evaluation_split\":\{\"kind\":\"held_out\".*\"heldout_validation\":\{\"status\":\"complete\".*\"ev_coverage\":1"
+    TIMEOUT 30)
 add_test(NAME pe_strategy_rules_cost_sensitive_sweep
     COMMAND ${CMAKE_COMMAND}
         -DTOOL=$<TARGET_FILE:pe-strategy-rules>

@@ -41,6 +41,7 @@ typedef struct rule_cli_options_t
 {
     const char *context_path;
     const char *rows_path;
+    const char *heldout_context_path;
     const char *heldout_rows_path;
     const char *heldout_split_id;
     const char *json_path;
@@ -111,7 +112,8 @@ static void usage(const char *program)
         "       [--sweep-dominance-fractions N,N,...]\n"
         "       [--sweep-baseline-dominance-fraction N]\n"
         "       [--sweep-coverage-tolerance N] [--sweep-ev-loss-tolerance N]\n"
-        "       [--heldout-rows-csv FILE --heldout-split-id LABEL]\n"
+        "       [--heldout-context-csv FILE --heldout-rows-csv FILE\n"
+        "        --heldout-split-id LABEL]\n"
         "       [--sweep-weight-ev-loss N] [--sweep-weight-uncovered N]\n"
         "       [--sweep-weight-frequency-tv N] [--sweep-weight-complexity N]\n"
         "       [--sweep-min-coverage N] [--sweep-max-total-variation N]\n"
@@ -916,7 +918,11 @@ static void write_scorecard_report(
     const pe_strategy_scorecard_options_v1_t *options,
     const pe_strategy_scorecard_v1_t *scorecard,
     uint64_t rows_expected,
-    pe_strategy_rule_status_v1_t search_status)
+    pe_strategy_rule_status_v1_t search_status,
+    const char *training_hash, const char *heldout_split_id,
+    const char *heldout_hash,
+    const pe_strategy_scorecard_validation_v1_t *heldout_validation,
+    pe_strategy_rule_status_v1_t validation_status)
 {
     uint64_t point_magnitude = 0u;
     int has_model = scorecard->version == PE_STRATEGY_SCORECARD_VERSION_1;
@@ -1029,7 +1035,91 @@ static void write_scorecard_report(
                 (unsigned long long)scorecard->rows_without_ev);
     }
     fputs(",\"game_certificate\":{\"status\":\"not_evaluated\","
-          "\"global_exploitability\":null}}\n", out);
+          "\"global_exploitability\":null},\"training_rows_sha256\":", out);
+    if (training_hash)
+        write_json_string(out, training_hash);
+    else
+        fputs("null", out);
+    fputs(",\"evaluation_split\":{\"kind\":", out);
+    write_json_string(out, heldout_hash ? "held_out" : "not_run");
+    fputs(",\"id\":", out);
+    if (heldout_split_id)
+        write_json_string(out, heldout_split_id);
+    else
+        fputs("null", out);
+    fputs(",\"membership\":", out);
+    write_json_string(out, heldout_hash ? "caller_declared" : "not_applicable");
+    fputs(",\"rows_sha256\":", out);
+    if (heldout_hash)
+        write_json_string(out, heldout_hash);
+    else
+        fputs("null", out);
+    fputs("},\"heldout_validation\":", out);
+    if (!heldout_validation)
+        fputs("{\"status\":\"not_run\"}", out);
+    else
+    {
+        const char *validation_name =
+            validation_status == PE_STRATEGY_RULE_OK ? "complete" :
+            validation_status == PE_STRATEGY_RULE_ERR_UNRESOLVED
+                ? "no_positive_ev_support" : "incomplete";
+        fputs("{\"status\":", out);
+        write_json_string(out, validation_name);
+        fprintf(out,
+                ",\"complete\":%s,\"rows_expected\":%llu,"
+                "\"rows_evaluated\":%llu,\"rows_with_ev\":%llu,"
+                "\"rows_without_ev\":%llu,\"rows_resolved\":%llu,"
+                "\"rows_abstained\":%llu,\"zero_reach_rows\":%llu,"
+                "\"total_reach_weight\":%.17g,"
+                "\"resolved_reach_weight\":%.17g,"
+                "\"has_reach_evidence\":%s,\"policy_coverage\":%.17g,"
+                "\"known_ev_reach_weight\":%.17g,"
+                "\"covered_ev_reach_weight\":%.17g,\"ev_coverage\":",
+                heldout_validation->complete ? "true" : "false",
+                (unsigned long long)heldout_validation->rows_expected,
+                (unsigned long long)heldout_validation->rows_evaluated,
+                (unsigned long long)heldout_validation->rows_with_ev,
+                (unsigned long long)heldout_validation->rows_without_ev,
+                (unsigned long long)heldout_validation->rows_resolved,
+                (unsigned long long)heldout_validation->rows_abstained,
+                (unsigned long long)heldout_validation->zero_reach_rows,
+                heldout_validation->total_reach_weight,
+                heldout_validation->resolved_reach_weight,
+                heldout_validation->has_total_reach_weight ? "true" : "false",
+                heldout_validation->policy_coverage,
+                heldout_validation->known_ev_reach_weight,
+                heldout_validation->covered_ev_reach_weight);
+        if (heldout_validation->has_known_ev_reach)
+            fprintf(out, "%.17g", heldout_validation->ev_coverage);
+        else
+            fputs("null", out);
+        fputs(",\"mean_local_ev_loss_when_covered\":", out);
+        if (heldout_validation->has_covered_ev_reach)
+            fprintf(out, "%.17g",
+                    heldout_validation->mean_local_ev_loss_when_covered);
+        else
+            fputs("null", out);
+        fputs(",\"signed_scorecard_minus_source_when_covered\":", out);
+        if (heldout_validation->has_covered_ev_reach)
+            fprintf(out, "%.17g",
+                    heldout_validation->signed_scorecard_minus_source_when_covered);
+        else
+            fputs("null", out);
+        fputs(",\"frequency_total_variation_when_covered\":", out);
+        if (heldout_validation->has_covered_ev_reach)
+            fprintf(out, "%.17g",
+                    heldout_validation->mean_frequency_total_variation_when_covered);
+        else
+            fputs("null", out);
+        fputs(",\"frequency_total_variation_when_resolved\":", out);
+        if (heldout_validation->has_frequency_reach)
+            fprintf(out, "%.17g",
+                    heldout_validation->mean_frequency_total_variation_when_resolved);
+        else
+            fputs("null", out);
+        fputs("}", out);
+    }
+    fputs("}\n", out);
 }
 
 static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
@@ -1201,6 +1291,8 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         }
         else if (strcmp(argv[i], "--heldout-rows-csv") == 0 && i + 1 < argc)
             options->heldout_rows_path = argv[++i];
+        else if (strcmp(argv[i], "--heldout-context-csv") == 0 && i + 1 < argc)
+            options->heldout_context_path = argv[++i];
         else if (strcmp(argv[i], "--heldout-split-id") == 0 && i + 1 < argc)
             options->heldout_split_id = argv[++i];
         else if (strcmp(argv[i], "--conditional-ev-provenance") == 0 && i + 1 < argc)
@@ -1297,12 +1389,16 @@ static int parse_cli(int argc, char **argv, rule_cli_options_t *options)
         options->max_candidates <= RULES_TOOL_MAX_CANDIDATES &&
         options->extraction.max_rules <= options->max_candidates &&
         options->extraction.max_rules > 0u &&
-        ((!options->heldout_rows_path && !options->heldout_split_id) ||
+        ((!options->heldout_context_path && !options->heldout_rows_path &&
+          !options->heldout_split_id) ||
          (options->heldout_rows_path && options->heldout_split_id &&
-          options->heldout_split_id[0] != '\0' && options->sweep_count > 0u)) &&
+          options->heldout_split_id[0] != '\0' &&
+          ((options->sweep_count > 0u && !options->scorecard_mode &&
+            !options->heldout_context_path) ||
+           (options->scorecard_mode && options->heldout_context_path)))) &&
         (!options->scorecard_mode ||
          (options->ev_provenance_hash && options->sweep_count == 0u &&
-          !options->heldout_rows_path && !options->heldout_split_id)) &&
+          (!options->heldout_rows_path || options->heldout_context_path))) &&
         (options->sweep_count == 0u ||
          (options->extraction.mode == PE_STRATEGY_RULE_DOMINANT_ACTION &&
           options->max_candidates <= 20000u &&
@@ -1805,6 +1901,7 @@ int main(int argc, char **argv)
 {
     rule_cli_options_t cli;
     pe_strategy_context_v1_t context;
+    pe_strategy_context_v1_t heldout_context;
     char checked_ev_provenance[PE_STRATEGY_CONTEXT_HASH_BYTES] = {0};
     char training_hash[72];
     char evaluation_hash[72];
@@ -1816,10 +1913,13 @@ int main(int argc, char **argv)
     pe_strategy_rule_candidate_v1_t *candidates = NULL;
     pe_strategy_rule_result_v1_t result;
     pe_strategy_scorecard_v1_t scorecard;
+    pe_strategy_scorecard_validation_v1_t heldout_validation;
     rule_application_summary_t application;
     rule_application_summary_t *application_ptr = NULL;
     FILE *output = stdout;
     pe_strategy_rule_status_v1_t status;
+    pe_strategy_rule_status_v1_t validation_status =
+        PE_STRATEGY_RULE_ERR_UNRESOLVED;
     int output_owned = 0;
     int exit_code = 0;
     if (!parse_cli(argc, argv, &cli))
@@ -1884,6 +1984,9 @@ int main(int argc, char **argv)
     source.user_data = rows;
     if (cli.scorecard_mode)
     {
+        const char *training_hash_ptr = NULL;
+        const char *heldout_hash_ptr = NULL;
+        const pe_strategy_scorecard_validation_v1_t *validation_ptr = NULL;
         cli.scorecard.predicate_keys = cli.scorecard_keys;
         status = pe_strategy_scorecard_learn_v1(&source, &cli.scorecard,
                                                 &scorecard);
@@ -1895,16 +1998,96 @@ int main(int argc, char **argv)
                     (int)status);
             exit_code = 1;
         }
+        if (pe_sha256_file(cli.rows_path, training_hash) != 0)
+        {
+            fprintf(stderr, "Unable to hash scorecard training rows.\n");
+            exit_code = 1;
+        }
         else
+            training_hash_ptr = training_hash;
+
+        if (exit_code == 0 && cli.heldout_rows_path)
+        {
+            if (read_context(cli.heldout_context_path, &heldout_context) != 0 ||
+                pe_strategy_context_v1_compare(&context, &heldout_context,
+                                               NULL) !=
+                    PE_STRATEGY_CONTEXT_EXACT_MATCH ||
+                strcmp(cli.rows_path, cli.heldout_rows_path) == 0)
+            {
+                fprintf(stderr,
+                        "Held-out scorecard rows require a distinct file and "
+                        "the exact training decision context.\n");
+                exit_code = 2;
+            }
+            else
+            {
+                heldout_rows = open_rule_rows(
+                    cli.heldout_rows_path, context.legal_action_count);
+                if (!heldout_rows ||
+                    pe_sha256_file(cli.heldout_rows_path, evaluation_hash) != 0)
+                {
+                    fprintf(stderr,
+                            "Unable to read or hash held-out scorecard rows.\n");
+                    exit_code = 1;
+                }
+                else if (strcmp(training_hash, evaluation_hash) == 0)
+                {
+                    fprintf(stderr,
+                            "Training and held-out row files must have "
+                            "different content hashes.\n");
+                    exit_code = 2;
+                }
+                else
+                {
+                    heldout_hash_ptr = evaluation_hash;
+                    if (scorecard.version ==
+                            PE_STRATEGY_SCORECARD_VERSION_1 &&
+                        scorecard.complete && scorecard.validation_status)
+                    {
+                        evaluation_source = source;
+                        evaluation_source.context = &heldout_context;
+                        evaluation_source.row_count = heldout_rows->row_count;
+                        evaluation_source.user_data = heldout_rows;
+                        validation_status = pe_strategy_scorecard_validate_v1(
+                            &scorecard, &evaluation_source,
+                            &heldout_validation);
+                        if (validation_status != PE_STRATEGY_RULE_OK &&
+                            validation_status !=
+                                PE_STRATEGY_RULE_ERR_UNRESOLVED)
+                        {
+                            fprintf(stderr,
+                                    "Held-out scorecard validation failed "
+                                    "with status %d.\n",
+                                    (int)validation_status);
+                            exit_code = 1;
+                        }
+                        else
+                        {
+                            validation_ptr = &heldout_validation;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (exit_code == 0)
         {
             write_scorecard_report(output, &context, &cli.scorecard,
-                                   &scorecard, rows->row_count, status);
+                                   &scorecard, rows->row_count, status,
+                                   training_hash_ptr, cli.heldout_split_id,
+                                   heldout_hash_ptr, validation_ptr,
+                                   validation_status);
             if (status == PE_STRATEGY_RULE_ERR_BUDGET)
                 exit_code = 3;
             else if (status == PE_STRATEGY_RULE_ERR_UNRESOLVED)
                 exit_code = 4;
             if (ferror(output))
                 exit_code = 1;
+        }
+        if (heldout_rows)
+        {
+            fclose(heldout_rows->file);
+            free(heldout_rows);
         }
         fclose(rows->file);
         free(rows);
