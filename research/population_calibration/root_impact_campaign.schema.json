@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-root-impact-campaign-v1.json",
+  "title": "Finite-model reach-adjusted population impact campaign",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "campaign_id", "context_sha256", "legal_actions_sha256",
+    "uncertainty_multiplier", "actions", "baseline_policy", "candidate_policy",
+    "sources", "scenarios"
+  ],
+  "properties": {
+    "schema": { "const": "pe-population-root-impact-campaign/v1" },
+    "campaign_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "context_sha256": { "$ref": "#/definitions/sha256" },
+    "legal_actions_sha256": { "$ref": "#/definitions/sha256" },
+    "uncertainty_multiplier": { "type": "number", "minimum": 0, "maximum": 100 },
+    "actions": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$" }
+    },
+    "baseline_policy": { "$ref": "#/definitions/policy" },
+    "candidate_policy": { "$ref": "#/definitions/policy" },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "role", "path", "sha256"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$" },
+          "role": { "enum": ["decision_context", "population_observations", "baseline_policy",
+                               "candidate_policy", "range_reach", "conditional_ev"] },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "$ref": "#/definitions/sha256" }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array", "minItems": 1, "maxItems": 10000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["model_sha256", "weight", "action_ev", "baseline_root_reach",
+                     "candidate_root_reach", "opportunity_mass", "source_ids"],
+        "properties": {
+          "model_sha256": { "$ref": "#/definitions/sha256" },
+          "weight": { "type": "number", "minimum": 0 },
+          "action_ev": { "$ref": "#/definitions/action_values" },
+          "standard_errors": { "$ref": "#/definitions/action_values" },
+          "baseline_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
+          "candidate_root_reach": { "type": "number", "minimum": 0, "maximum": 1 },
+          "opportunity_mass": { "type": "number", "minimum": 0 },
+          "source_ids": { "type": "array", "minItems": 1, "uniqueItems": true,
+                          "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "policy": { "type": "object", "minProperties": 1,
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+    "action_values": { "type": "object", "minProperties": 1,
+      "additionalProperties": { "type": "number" } }
+  }
+}
