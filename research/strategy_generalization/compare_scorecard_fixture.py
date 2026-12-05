@@ -130,7 +130,7 @@ def _run_json(tool: Path, arguments: list[str], label: str) -> dict[str, Any]:
         # fixture paths; shell parsing is deliberately disabled.
         result = subprocess.run(["pe-strategy-rules", *arguments], executable=str(tool),
                                 capture_output=True, text=True, check=False,
-                                timeout=60)  # nosec B603
+                                timeout=60)  # nosec B603, B607: executable is an absolute validated build path
     except subprocess.TimeoutExpired as error:
         raise ComparisonError(f"{label} command exceeded its 60-second budget") from error
     if result.returncode != 0:
