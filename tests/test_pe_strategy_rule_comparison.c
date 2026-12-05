@@ -38,6 +38,66 @@ static void make_context(pe_strategy_context_v1_t *context)
     set_hash(context->chance_provenance_hash, 14u);
 }
 
+typedef struct retained_stream_fixture_t {
+    double weights[2];
+    double source_probabilities[2][2];
+    double action_values[2][2];
+    int omit_first_ev;
+    int omit_first_candidate;
+} retained_stream_fixture_t;
+
+static int read_retained_stream_fixture(
+    void *user_data, uint64_t offset, pe_strategy_analysis_row_v1_t *rows,
+    size_t capacity, size_t *out_count)
+{
+    retained_stream_fixture_t *fixture = user_data;
+    if (!fixture || !rows || !out_count || offset >= 2u || capacity == 0u)
+        return -1;
+    *out_count = 1u;
+    rows[0].ordinal = offset;
+    rows[0].hand_id = offset + 1u;
+    rows[0].reach_weight = fixture->weights[offset];
+    rows[0].action_probabilities = fixture->source_probabilities[offset];
+    rows[0].conditional_action_ev =
+        (fixture->omit_first_ev && offset == 0u)
+            ? NULL : fixture->action_values[offset];
+    rows[0].action_ev_standard_error = NULL;
+    return 0;
+}
+
+static int retained_check_policy(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    (void)user_data;
+    (void)context;
+    (void)hand_id;
+    if (!actions || actions->count != 2u)
+        return -1;
+    for (uint32_t action = 0u; action < actions->count; ++action)
+        out_action_probabilities[action] =
+            strcmp(actions->descriptors[action], "check") == 0 ? 1.0 : 0.0;
+    return 0;
+}
+
+static int retained_candidate_policy(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    retained_stream_fixture_t *fixture = user_data;
+    (void)context;
+    if (!fixture || !actions || actions->count != 2u)
+        return -1;
+    if (fixture->omit_first_candidate && hand_id == 1u)
+        return 1;
+    for (uint32_t action = 0u; action < actions->count; ++action)
+        out_action_probabilities[action] =
+            strcmp(actions->descriptors[action], "bet:1bb") == 0 ? 0.73 : 0.27;
+    return 0;
+}
+
 int main(void)
 {
     pe_strategy_context_v1_t context;
@@ -52,6 +112,14 @@ int main(void)
     pe_strategy_rule_tradeoff_point_v1_t points[4] = {{0}};
     pe_strategy_retained_value_input_v1_t retained_input = {0};
     pe_strategy_retained_value_v1_t retained_value;
+    pe_strategy_action_vocabulary_t actions = {0};
+    pe_strategy_analysis_source_v1_t analysis_source = {0};
+    pe_strategy_retained_value_stream_options_v1_t stream_options = {0};
+    retained_stream_fixture_t stream_fixture = {
+        .weights = {0.25, 0.75},
+        .source_probabilities = {{1.0, 0.0}, {1.0, 0.0}},
+        .action_values = {{0.04, 0.0}, {0.02, 0.0}}
+    };
     uint8_t frontier[4] = {0};
     uint32_t objectives = 0u;
 
@@ -233,6 +301,9 @@ int main(void)
     retained_input.uncertainty = PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
     memcpy(retained_input.source_policy_hash,
            context.frozen_policy_hash, sizeof(retained_input.source_policy_hash));
+    set_hash(retained_input.baseline_policy_hash, 70u);
+    set_hash(retained_input.reference_policy_hash, 71u);
+    set_hash(retained_input.candidate_policy_hash, 72u);
     set_hash(retained_input.weight_provenance_hash, 60u);
     set_hash(retained_input.conditional_ev_provenance_hash, 61u);
     set_hash(retained_input.common_support_hash, 62u);
@@ -342,6 +413,7 @@ int main(void)
     /* Without paired covariance, summed standard errors bound the denominator. */
     retained_input.uncertainty =
         PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED;
+    set_hash(retained_input.uncertainty_provenance_hash, 63u);
     retained_input.uncertainty_multiplier = 1.96;
     retained_input.baseline_standard_error = 0.01;
     retained_input.reference_standard_error = 0.01;
@@ -381,6 +453,93 @@ int main(void)
     assert(pe_strategy_retained_value_compute_v1(&retained_input,
                                                   &retained_value) ==
            PE_STRATEGY_RULE_ERR_INVALID_INPUT);
+
+    /* Stream paired policy values over unequal reach weights in one-row batches. */
+    {
+        const char *action_descriptors[] = {"bet:1bb", "check"};
+        assert(pe_strategy_action_vocabulary_canonicalize(
+                   action_descriptors, 2u, &actions) == PE_STRATEGY_ACTION_OK);
+    }
+    analysis_source.version = PE_STRATEGY_ANALYSIS_VERSION_1;
+    analysis_source.context = &context;
+    analysis_source.actions = &actions;
+    analysis_source.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    set_hash(analysis_source.hand_mapping_hash, 64u);
+    analysis_source.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    set_hash(analysis_source.weight_provenance_hash, 60u);
+    analysis_source.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    set_hash(analysis_source.ev_provenance_hash, 61u);
+    set_hash(analysis_source.uncertainty_provenance_hash, 65u);
+    analysis_source.row_count = 2u;
+    analysis_source.batch_rows = 1u;
+    analysis_source.read_batch = read_retained_stream_fixture;
+    analysis_source.user_data = &stream_fixture;
+    stream_options.version = PE_STRATEGY_RULES_VERSION_1;
+    stream_options.source = &analysis_source;
+    stream_options.scope = PE_STRATEGY_RETAINED_VALUE_ROOT_WEIGHTED;
+    stream_options.uncertainty = PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+    set_hash(stream_options.common_support_hash, 66u);
+    set_hash(stream_options.baseline_policy_hash, 70u);
+    memcpy(stream_options.reference_policy_hash,
+           context.frozen_policy_hash,
+           sizeof(stream_options.reference_policy_hash));
+    set_hash(stream_options.candidate_policy_hash, 72u);
+    (void)snprintf(stream_options.weight_measure,
+                   sizeof(stream_options.weight_measure), "root_realization_reach");
+    (void)snprintf(stream_options.ev_units, sizeof(stream_options.ev_units), "bb");
+    (void)snprintf(stream_options.baseline_name,
+                   sizeof(stream_options.baseline_name), "always_check");
+    (void)snprintf(stream_options.reference_name,
+                   sizeof(stream_options.reference_name), "source_policy");
+    stream_options.denominator_tolerance = 1e-6;
+    stream_options.baseline_policy = retained_check_policy;
+    stream_options.candidate_policy = retained_candidate_policy;
+    stream_options.policy_user_data = &stream_fixture;
+    assert(pe_strategy_retained_value_stream_v1(&stream_options,
+                                                 &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.rows_read == 2u);
+    assert(retained_value.rows_with_common_support == 2u);
+    assert(fabs(retained_value.total_reach_weight - 1.0) < 1e-12);
+    assert(fabs(retained_value.common_support_reach_weight - 1.0) < 1e-12);
+    assert(fabs(retained_value.reference_value - 0.025) < 1e-12);
+    assert(fabs(retained_value.baseline_relative_recovery - 0.73) < 1e-12);
+
+    /* Incomplete EV remains visible in coverage while common support shrinks. */
+    stream_fixture.omit_first_ev = 1;
+    set_hash(stream_options.common_support_hash, 67u);
+    assert(pe_strategy_retained_value_stream_v1(&stream_options,
+                                                 &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.rows_with_complete_ev == 1u);
+    assert(retained_value.rows_with_common_support == 1u);
+    assert(fabs(retained_value.reference_value - 0.02) < 1e-12);
+    assert(fabs(retained_value.coverage_rate - 0.75) < 1e-12);
+
+    /* A missing candidate policy excludes that row instead of filling it in. */
+    stream_fixture.omit_first_ev = 0;
+    stream_fixture.omit_first_candidate = 1;
+    set_hash(stream_options.common_support_hash, 68u);
+    assert(pe_strategy_retained_value_stream_v1(&stream_options,
+                                                 &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.rows_with_missing_policy == 1u);
+    assert(retained_value.rows_with_common_support == 1u);
+    assert(fabs(retained_value.coverage_rate - 0.75) < 1e-12);
+
+    stream_fixture.omit_first_candidate = 0;
+    stream_fixture.weights[0] = 0.0;
+    stream_fixture.weights[1] = 1.0;
+    stream_options.uncertainty =
+        PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED;
+    assert(pe_strategy_retained_value_stream_v1(&stream_options,
+                                                 &retained_value) ==
+           PE_STRATEGY_RULE_OK);
+    assert(retained_value.rows_with_zero_reach == 1u);
+    assert(retained_value.uncertainty ==
+           PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN);
+    assert(retained_value.ratio_status ==
+           PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE);
 
     puts("test_pe_strategy_rule_comparison: OK");
     return 0;

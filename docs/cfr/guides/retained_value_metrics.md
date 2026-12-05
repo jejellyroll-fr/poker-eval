@@ -7,6 +7,17 @@ reuses the existing strategy context and analysis row contracts. The new
 evidence and computes the declared metrics; it does not read rows, evaluate a
 game, or replace the independent evaluator.
 
+`pe_strategy_retained_value_stream_v1()` reuses the bounded strategy-analysis
+row stream. It obtains baseline, reference and candidate action distributions
+from policy callbacks (the reference defaults to the source distribution in
+each row), evaluates each against that row's conditional action EVs, and
+reduces the shared support with constant memory. A callback can mark a policy
+missing for a row; that row is excluded from all policy values and remains in
+the coverage diagnostics. The caller still supplies a digest for the support
+contract. When estimated action-EV errors are provided, the stream sums their
+policy-weighted absolute bounds across rows; without complete uncertainty
+coverage the ratio stays inconclusive.
+
 ## Value and recovery
 
 For a frozen continuation policy `sigma`, one exact decision context, legal
@@ -42,8 +53,12 @@ root or to bb/100 without its matching denominator.
 The baseline and reference names, EV units, weight measure, context and hashes
 are preserved in the result. The contract rejects unit fallback weights,
 missing common support, incomplete input rows, mismatched source-policy hashes,
-and negative local regret. It distinguishes missing EV and missing policy
-coverage instead of filling either with zero.
+and negative local regret. Baseline, reference, candidate, source, weight, EV,
+uncertainty and common-support identities are retained; when the reference
+defaults to the source row policy, their hashes must match. It also retains
+uncertainty provenance when supplied.
+It distinguishes missing EV and missing policy coverage instead of filling
+either with zero.
 
 ## Denominator uncertainty
 

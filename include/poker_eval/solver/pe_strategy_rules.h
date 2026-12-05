@@ -284,8 +284,12 @@ typedef struct pe_strategy_retained_value_input_v1_t {
     pe_strategy_retained_value_scope_v1_t scope;
     pe_strategy_retained_value_uncertainty_v1_t uncertainty;
     char source_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char baseline_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char reference_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char candidate_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char conditional_ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char uncertainty_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     /* Caller-declared digest identifying the common row support. */
     char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
@@ -321,6 +325,9 @@ typedef struct pe_strategy_retained_value_v1_t {
     pe_strategy_retained_value_ratio_status_v1_t ratio_status;
     pe_strategy_retained_value_uncertainty_v1_t uncertainty;
     pe_strategy_context_v1_t context;
+    char baseline_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char reference_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char candidate_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
     char ev_units[PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES];
     char baseline_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
@@ -328,6 +335,7 @@ typedef struct pe_strategy_retained_value_v1_t {
     char source_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char conditional_ev_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char uncertainty_provenance_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     uint64_t rows_expected;
     uint64_t rows_read;
@@ -354,8 +362,44 @@ typedef struct pe_strategy_retained_value_v1_t {
     uint8_t baseline_relative_recovery_defined;
 } pe_strategy_retained_value_v1_t;
 
+/**
+ * Return 0 and fill a legal action distribution, 1 when no policy is defined
+ * for this row, or a negative value on callback failure.
+ */
+typedef int (*pe_strategy_retained_value_policy_v1_fn)(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS]);
+
+/** Configuration for a bounded-memory reduction over strategy-analysis rows. */
+typedef struct pe_strategy_retained_value_stream_options_v1_t {
+    uint32_t version;
+    const pe_strategy_analysis_source_v1_t *source;
+    pe_strategy_retained_value_scope_v1_t scope;
+    pe_strategy_retained_value_uncertainty_v1_t uncertainty;
+    char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char baseline_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char reference_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char candidate_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    char weight_measure[PE_STRATEGY_RETAINED_VALUE_MEASURE_BYTES];
+    char ev_units[PE_STRATEGY_RETAINED_VALUE_UNIT_BYTES];
+    char baseline_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    char reference_name[PE_STRATEGY_RETAINED_VALUE_LABEL_BYTES];
+    double denominator_tolerance;
+    double uncertainty_multiplier;
+    pe_strategy_retained_value_policy_v1_fn baseline_policy;
+    /* NULL selects the source probabilities already present in each row. */
+    pe_strategy_retained_value_policy_v1_fn reference_policy;
+    pe_strategy_retained_value_policy_v1_fn candidate_policy;
+    void *policy_user_data;
+} pe_strategy_retained_value_stream_options_v1_t;
+
 pe_strategy_rule_status_v1_t pe_strategy_retained_value_compute_v1(
     const pe_strategy_retained_value_input_v1_t *input,
+    pe_strategy_retained_value_v1_t *out_value);
+
+pe_strategy_rule_status_v1_t pe_strategy_retained_value_stream_v1(
+    const pe_strategy_retained_value_stream_options_v1_t *options,
     pe_strategy_retained_value_v1_t *out_value);
 
 /**
