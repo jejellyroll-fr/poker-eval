@@ -7,6 +7,7 @@
 #include <poker_eval/solver/pe_monker_key.h>
 #include <poker_eval/solver/pe_monker_strategy.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
+#include <poker_eval/solver/pe_strategy_rules.h>
 
 #include "pe_trainer_ev_evidence.h"
 #include "pe_sha256.h"
@@ -116,6 +117,11 @@ typedef struct {
     const char *source_row_encoding;
 } analysis_writer_t;
 
+typedef struct {
+    const char *baseline_action;
+    const char *candidate_action;
+} retained_action_policy_pair_t;
+
 static const char *analysis_weight_kind_name(
     pe_strategy_weight_kind_v1_t weight_kind)
 {
@@ -147,6 +153,107 @@ static int parse_analysis_weight_kind(const char *text,
     else
         return -1;
     return 0;
+}
+
+static int parse_nonnegative_double_argument(const char *text, double *out)
+{
+    char *end = NULL;
+    double value;
+    if (!text || !out)
+        return -1;
+    errno = 0;
+    value = strtod(text, &end);
+    if (errno == ERANGE || end == text || *end != '\0' ||
+        !isfinite(value) || value < 0.0)
+        return -1;
+    *out = value;
+    return 0;
+}
+
+static int retained_action_policy(
+    const char *selected_action,
+    const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    uint32_t selected = UINT32_MAX;
+
+    (void)context;
+    if (!selected_action || !actions || !out_action_probabilities ||
+        actions->count == 0u ||
+        actions->count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return -1;
+    for (uint32_t action = 0u; action < actions->count; ++action)
+        if (strcmp(actions->descriptors[action], selected_action) == 0)
+        {
+            selected = action;
+            break;
+        }
+    if (selected == UINT32_MAX)
+        return 1;
+    for (uint32_t action = 0u; action < actions->count; ++action)
+        out_action_probabilities[action] = action == selected ? 1.0 : 0.0;
+    return 0;
+}
+
+static int retained_baseline_policy(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    const retained_action_policy_pair_t *policies = user_data;
+    (void)hand_id;
+    return retained_action_policy(
+        policies ? policies->baseline_action : NULL, context, actions,
+        out_action_probabilities);
+}
+
+static int retained_candidate_policy(
+    void *user_data, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions, uint64_t hand_id,
+    double out_action_probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS])
+{
+    const retained_action_policy_pair_t *policies = user_data;
+    (void)hand_id;
+    return retained_action_policy(
+        policies ? policies->candidate_action : NULL, context, actions,
+        out_action_probabilities);
+}
+
+static int retained_identity_hash(const char *kind,
+                                  const pe_strategy_context_v1_t *context,
+                                  const char *action, char out_hash[72])
+{
+    char identity[PE_STRATEGY_CONTEXT_HASH_BYTES +
+                  PE_STRATEGY_ACTION_DESCRIPTOR_BYTES + 96u];
+    int length;
+
+    if (!kind || !context || !action || !out_hash)
+        return -1;
+    length = snprintf(identity, sizeof(identity),
+                      "pe-strategy-retained-%s/v1\ncontext=%s\naction=%s\n",
+                      kind, context->decision_context_hash, action);
+    if (length < 0 || (size_t)length >= sizeof(identity))
+        return -1;
+    return pe_sha256_bytes(identity, (size_t)length, out_hash);
+}
+
+static int retained_actions_are_legal(
+    const pe_strategy_action_vocabulary_t *actions,
+    const char *baseline_action, const char *candidate_action)
+{
+    int baseline_found = 0;
+    int candidate_found = 0;
+    if (!actions || !baseline_action || !candidate_action)
+        return 0;
+    for (uint32_t action = 0u; action < actions->count; ++action)
+    {
+        baseline_found |= strcmp(actions->descriptors[action],
+                                 baseline_action) == 0;
+        candidate_found |= strcmp(actions->descriptors[action],
+                                  candidate_action) == 0;
+    }
+    return baseline_found && candidate_found;
 }
 
 static int parse_size_argument(const char *text, size_t *out)
@@ -227,6 +334,8 @@ static void usage(const char *program)
             "Use canonical action descriptors separated by | (e.g. fold|call|raise_to:6bb).\n"
             "Use context_id only for an immutable full decision-context identity.\n"
             "Optional --analysis-weight-kind KIND uses metadata weights as caller-declared range_prior, realization_reach, or counterfactual_reach; default is an unverified unit fallback.\n"
+            "Optional retained-value JSON fields require native conditional EV evidence and explicit weights: --retained-value-baseline-action ACTION --retained-value-candidate-action ACTION [--retained-value-denominator-tolerance TOL].\n"
+            "Retained-value actions must be canonical action descriptors; local frozen-continuation metrics do not replace global BR/NashConv.\n"
             "--reach-game traverses an explicit host-supplied tree; it does not infer ranges, boards, payoffs, or tree semantics from .pe_sol. Reach weights are exact and bound to the solution, context sidecar, action order, and context artifacts.\n"
             "Without context_id, native infosets are reported separately by key.\n"
             "Source SHA-256 values are computed from the input files; optional hash flags assert expected values.\n"
@@ -1736,11 +1845,17 @@ static int export_native_analysis_rows(
     const pe_trainer_ev_evidence_t *ev_evidence,
     pe_strategy_analysis_summary_v1_t *out_summary,
     pe_strategy_action_vocabulary_t *out_actions,
-    const pe_strategy_context_v1_t **out_context)
+    const pe_strategy_context_v1_t **out_context,
+    const char *retained_baseline_action,
+    const char *retained_candidate_action,
+    double retained_denominator_tolerance,
+    pe_strategy_retained_value_v1_t *out_retained_value)
 {
     native_analysis_adapter_t *adapter = NULL;
     pe_strategy_analysis_source_v1_t source;
     pe_strategy_analysis_coverage_v1_t coverage;
+    pe_strategy_retained_value_stream_options_v1_t retained_options;
+    retained_action_policy_pair_t retained_policies;
     pe_strategy_action_vocabulary_t actions;
     analysis_writer_t writer;
     const pe_strategy_context_v1_t *context;
@@ -1750,6 +1865,8 @@ static int export_native_analysis_rows(
     int status = 1;
     memset(&source, 0, sizeof(source));
     memset(&actions, 0, sizeof(actions));
+    memset(&retained_options, 0, sizeof(retained_options));
+    memset(&retained_policies, 0, sizeof(retained_policies));
     context = find_context(contexts, context_count, context_hash);
     if (!out_summary || !out_actions || !out_context || !context ||
         !pe_strategy_context_v1_is_complete(context) ||
@@ -1761,7 +1878,13 @@ static int export_native_analysis_rows(
         (hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
          (hand_card_count < 2u || hand_card_count > 6u)) ||
         (hand_mapping == PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY &&
-         hand_card_count != 0u))
+         hand_card_count != 0u) ||
+        ((retained_baseline_action || retained_candidate_action) &&
+         (!retained_baseline_action || !retained_candidate_action ||
+          !out_retained_value || !ev_evidence ||
+          weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+          !isfinite(retained_denominator_tolerance) ||
+          retained_denominator_tolerance < 0.0)))
         return 1;
     for (size_t index = 0u; index < metadata_count; ++index)
         if (strcmp(metadata[index].context_id, context_hash) == 0)
@@ -1898,6 +2021,107 @@ static int export_native_analysis_rows(
     {
         free(adapter);
         return 1;
+    }
+    if (retained_baseline_action && retained_candidate_action)
+    {
+        char baseline_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+        char candidate_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+        char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+        char support_identity[PE_STRATEGY_CONTEXT_HASH_BYTES * 4u + 160u];
+        size_t support_identity_length;
+        int estimated_uncertainty = 0;
+        int formatted;
+
+        if (!retained_actions_are_legal(&actions, retained_baseline_action,
+                                        retained_candidate_action) ||
+            retained_identity_hash("baseline", context,
+                                   retained_baseline_action,
+                                   baseline_policy_hash) != 0 ||
+            retained_identity_hash("candidate", context,
+                                   retained_candidate_action,
+                                   candidate_policy_hash) != 0)
+        {
+            free(adapter);
+            return 1;
+        }
+        for (size_t row = 0u; row < ev_evidence->row_count; ++row)
+            if (strcmp(ev_evidence->rows[row].decision_context_hash,
+                       context->decision_context_hash) == 0 &&
+                ev_evidence->rows[row].has_standard_errors)
+                estimated_uncertainty = 1;
+        formatted = snprintf(
+            support_identity, sizeof(support_identity),
+            "pe-strategy-retained-support/v1\nsource=%s\ncontext=%s\n"
+            "weight=%s\nev=%s\nrows=%" PRIu64 "\n",
+            source_sha256, context->decision_context_hash,
+            weight_provenance_sha256, ev_evidence->ev_provenance_hash,
+            source.row_count);
+        if (formatted < 0 || (size_t)formatted >= sizeof(support_identity))
+        {
+            free(adapter);
+            return 1;
+        }
+        support_identity_length = (size_t)formatted;
+        if (pe_sha256_bytes(support_identity, support_identity_length,
+                            common_support_hash) != 0)
+        {
+            free(adapter);
+            return 1;
+        }
+
+        retained_policies.baseline_action = retained_baseline_action;
+        retained_policies.candidate_action = retained_candidate_action;
+        retained_options.version = PE_STRATEGY_RULES_VERSION_1;
+        retained_options.source = &source;
+        retained_options.scope =
+            PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL;
+        retained_options.uncertainty = estimated_uncertainty
+            ? PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED
+            : PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+        snprintf(retained_options.common_support_hash,
+                 sizeof(retained_options.common_support_hash), "%s",
+                 common_support_hash);
+        snprintf(retained_options.baseline_policy_hash,
+                 sizeof(retained_options.baseline_policy_hash), "%s",
+                 baseline_policy_hash);
+        snprintf(retained_options.reference_policy_hash,
+                 sizeof(retained_options.reference_policy_hash), "%s",
+                 context->frozen_policy_hash);
+        snprintf(retained_options.candidate_policy_hash,
+                 sizeof(retained_options.candidate_policy_hash), "%s",
+                 candidate_policy_hash);
+        snprintf(retained_options.weight_measure,
+                 sizeof(retained_options.weight_measure), "%s",
+                 analysis_weight_kind_name(weight_kind));
+        snprintf(retained_options.ev_units,
+                 sizeof(retained_options.ev_units), "%s",
+                 ev_evidence->units);
+        snprintf(retained_options.baseline_name,
+                 sizeof(retained_options.baseline_name),
+                 "constant_action_baseline");
+        snprintf(retained_options.reference_name,
+                 sizeof(retained_options.reference_name),
+                 "frozen_source_policy");
+        retained_options.denominator_tolerance =
+            retained_denominator_tolerance;
+        retained_options.uncertainty_multiplier =
+            ev_evidence->uncertainty_multiplier;
+        retained_options.baseline_policy = retained_baseline_policy;
+        retained_options.candidate_policy = retained_candidate_policy;
+        retained_options.policy_user_data = &retained_policies;
+        /* The preceding summary pass consumed this adapter already. */
+        adapter->scan_index = 0u;
+        adapter->emitted = 0u;
+        {
+            pe_strategy_rule_status_v1_t retained_status =
+                pe_strategy_retained_value_stream_v1(&retained_options,
+                                                      out_retained_value);
+            if (retained_status != PE_STRATEGY_RULE_OK)
+            {
+                free(adapter);
+                return 1;
+            }
+        }
     }
     /* Summary and JSONL export use separate bounded passes over the source. */
     adapter->scan_index = 0u;
@@ -2449,6 +2673,136 @@ static void write_analysis_summary_json(
     fputc('}', out);
 }
 
+static const char *retained_ratio_status_name(
+    pe_strategy_retained_value_ratio_status_v1_t status)
+{
+    switch (status)
+    {
+    case PE_STRATEGY_RETAINED_VALUE_RATIO_DEFINED: return "defined";
+    case PE_STRATEGY_RETAINED_VALUE_NO_REFERENCE_IMPROVEMENT:
+        return "no_reference_improvement";
+    case PE_STRATEGY_RETAINED_VALUE_RATIO_INCONCLUSIVE:
+        return "inconclusive";
+    default: return "unknown";
+    }
+}
+
+static const char *retained_uncertainty_name(
+    pe_strategy_retained_value_uncertainty_v1_t uncertainty)
+{
+    switch (uncertainty)
+    {
+    case PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT: return "exact";
+    case PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED:
+        return "estimated";
+    case PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN: return "unknown";
+    default: return "unknown";
+    }
+}
+
+static void write_retained_value_json(
+    FILE *out, const pe_strategy_retained_value_v1_t *value,
+    const pe_strategy_context_v1_t *context,
+    const char *baseline_action, const char *candidate_action,
+    double denominator_tolerance, double uncertainty_multiplier)
+{
+    if (!out || !value || !context || !baseline_action || !candidate_action)
+        return;
+    fputs(",\"retained_value\":{\"schema\":"
+          "\"pe-strategy-retained-value/v1\",\"scope\":"
+          "\"decision_conditional\",\"decision_context_hash\":",
+          out);
+    json_string(out, context->decision_context_hash);
+    fputs(",\"weight_measure\":", out);
+    json_string(out, value->weight_measure);
+    fputs(",\"ev_units\":", out);
+    json_string(out, value->ev_units);
+    fputs(",\"uncertainty\":{\"status\":", out);
+    json_string(out, retained_uncertainty_name(value->uncertainty));
+    fprintf(out, ",\"denominator_tolerance\":%.17g,\"multiplier\":",
+            denominator_tolerance);
+    if (value->uncertainty ==
+        PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED)
+        fprintf(out, "%.17g", uncertainty_multiplier);
+    else if (value->uncertainty ==
+             PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT)
+        fputs("0", out);
+    else
+        fputs("null", out);
+    fputs("},\"policies\":{\"baseline\":{\"name\":", out);
+    json_string(out, value->baseline_name);
+    fputs(",\"action\":", out);
+    json_string(out, baseline_action);
+    fputs(",\"policy_sha256\":", out);
+    json_string(out, value->baseline_policy_hash);
+    fprintf(out, ",\"value\":%.17g},\"reference\":{\"name\":",
+            value->baseline_value);
+    json_string(out, value->reference_name);
+    fputs(",\"policy_sha256\":", out);
+    json_string(out, value->reference_policy_hash);
+    fprintf(out, ",\"value\":%.17g},\"candidate\":{\"action\":",
+            value->reference_value);
+    json_string(out, candidate_action);
+    fputs(",\"policy_sha256\":", out);
+    json_string(out, value->candidate_policy_hash);
+    fprintf(out, ",\"value\":%.17g,\"minus_source\":%.17g}},"
+                 "\"frozen_source_value\":%.17g,"
+                 "\"local_best_action\":{\"value\":%.17g,"
+                 "\"regret\":%.17g},\"recovery\":{\"status\":",
+            value->candidate_value, value->candidate_minus_source_value,
+            value->frozen_source_value, value->local_best_action_value,
+            value->local_best_action_regret);
+    json_string(out, retained_ratio_status_name(value->ratio_status));
+    fprintf(out, ",\"defined\":%s,\"numerator\":%.17g,"
+                 "\"denominator\":%.17g,\"ratio\":",
+            value->baseline_relative_recovery_defined ? "true" : "false",
+            value->recovery_numerator, value->recovery_denominator);
+    if (value->baseline_relative_recovery_defined)
+        fprintf(out, "%.17g", value->baseline_relative_recovery);
+    else
+        fputs("null", out);
+    fprintf(out, ",\"residual_value_loss\":%.17g,"
+                 "\"numerator_uncertainty_bound\":%.17g,"
+                 "\"denominator_uncertainty_bound\":%.17g},"
+                 "\"coverage\":{\"rows_expected\":",
+            value->residual_value_loss, value->numerator_uncertainty_bound,
+            value->denominator_uncertainty_bound);
+    write_u64_json(out, value->rows_expected);
+    fputs(",\"rows_read\":", out);
+    write_u64_json(out, value->rows_read);
+    fputs(",\"rows_with_complete_ev\":", out);
+    write_u64_json(out, value->rows_with_complete_ev);
+    fputs(",\"rows_with_common_support\":", out);
+    write_u64_json(out, value->rows_with_common_support);
+    fputs(",\"rows_with_zero_reach\":", out);
+    write_u64_json(out, value->rows_with_zero_reach);
+    fputs(",\"rows_with_missing_policy\":", out);
+    write_u64_json(out, value->rows_with_missing_policy);
+    fprintf(out, ",\"total_reach_weight\":%.17g,"
+                 "\"common_support_reach_weight\":%.17g,"
+                 "\"coverage_rate\":%.17g},\"provenance\":{"
+                 "\"source_policy_sha256\":",
+            value->total_reach_weight, value->common_support_reach_weight,
+            value->coverage_rate);
+    json_string(out, value->source_policy_hash);
+    fputs(",\"weight_sha256\":", out);
+    json_string(out, value->weight_provenance_hash);
+    fputs(",\"conditional_ev_sha256\":", out);
+    json_string(out, value->conditional_ev_provenance_hash);
+    fputs(",\"uncertainty_sha256\":", out);
+    if (value->uncertainty_provenance_hash[0])
+        json_string(out, value->uncertainty_provenance_hash);
+    else
+        fputs("null", out);
+    fputs(",\"common_support_sha256\":", out);
+    json_string(out, value->common_support_hash);
+    fputs("},\"independent_global_evaluation\":{"
+          "\"status\":\"not_evaluated_by_pe-solution-report\","
+          "\"policy_ev\":null,\"br_gap\":null,\"nashconv\":null,"
+          "\"exploitability\":null}}",
+          out);
+}
+
 static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *aggregation, const char *source_sha256,
                        const char *analysis_source_sha256,
@@ -2466,12 +2820,17 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        pe_strategy_weight_kind_v1_t analysis_weight_kind,
                        const char *analysis_weight_provenance_sha256,
                        const char *exact_reach_manifest_sha256,
-                       const pe_external_reach_result_t *exact_reach_result)
+                       const pe_external_reach_result_t *exact_reach_result,
+                       const pe_strategy_retained_value_v1_t *retained_value,
+                       const char *retained_baseline_action,
+                       const char *retained_candidate_action,
+                       double retained_denominator_tolerance,
+                       double retained_uncertainty_multiplier)
 {
     fprintf(out, "{\"schema\":\"pe-solution-report/v%d\",\"aggregation\":",
-            exact_reach_result ? 10 :
+            retained_value ? 11 : (exact_reach_result ? 10 :
             (analysis_summary ? 9 : (ev_evidence ? 8 :
-            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5)))));
+            (mkr_sha256 ? 7 : (context_artifact_manifest_sha256 ? 6 : 5))))));
     json_string(out, aggregation);
     fputs(",\"source_artifacts\":{\"solution_sha256\":", out);
     if (source_sha256) json_string(out, source_sha256); else fputs("null", out);
@@ -2519,6 +2878,13 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                                     analysis_weight_provenance_sha256,
                                     ev_evidence,
                                     exact_reach_result != NULL);
+    if (retained_value && analysis_context && retained_baseline_action &&
+        retained_candidate_action)
+        write_retained_value_json(out, retained_value, analysis_context,
+                                  retained_baseline_action,
+                                  retained_candidate_action,
+                                  retained_denominator_tolerance,
+                                  retained_uncertainty_multiplier);
     fputs(",\"groups\":[", out);
     for (size_t i = 0u; i < count; ++i)
     {
@@ -2987,6 +3353,10 @@ int main(int argc, char **argv)
     const char *ev_evidence_path = NULL;
     const char *ev_source_path = NULL;
     const char *analysis_context_hash = NULL, *analysis_jsonl_path = NULL;
+    const char *retained_baseline_action = NULL;
+    const char *retained_candidate_action = NULL;
+    double retained_denominator_tolerance = 1e-9;
+    int retained_value_requested = 0;
     const char *reach_game_path = NULL;
     size_t reach_max_bytes = 64u * 1024u * 1024u;
     size_t reach_max_nodes = 100000u;
@@ -3016,6 +3386,7 @@ int main(int argc, char **argv)
        workspaces out of the stack on platforms with small stack limits. */
     static pe_strategy_analysis_summary_v1_t analysis_summary;
     static pe_strategy_action_vocabulary_t analysis_actions;
+    static pe_strategy_retained_value_v1_t retained_value;
     /* Context is borrowed from `contexts` until the report summary is written. */
     const pe_strategy_context_v1_t *analysis_context = NULL;
     const char *hash_status = "not_provided";
@@ -3048,6 +3419,23 @@ int main(int argc, char **argv)
             analysis_context_hash = argv[++i];
         else if (strcmp(argv[i], "--analysis-jsonl") == 0 && i + 1 < argc)
             analysis_jsonl_path = argv[++i];
+        else if (strcmp(argv[i], "--retained-value-baseline-action") == 0 &&
+                 i + 1 < argc)
+            retained_baseline_action = argv[++i];
+        else if (strcmp(argv[i], "--retained-value-candidate-action") == 0 &&
+                 i + 1 < argc)
+            retained_candidate_action = argv[++i];
+        else if (strcmp(argv[i], "--retained-value-denominator-tolerance") == 0 &&
+                 i + 1 < argc)
+        {
+            if (parse_nonnegative_double_argument(
+                    argv[++i], &retained_denominator_tolerance) != 0)
+            {
+                fprintf(stderr,
+                        "Invalid --retained-value-denominator-tolerance value\n");
+                return 2;
+            }
+        }
         else if (strcmp(argv[i], "--reach-game") == 0 && i + 1 < argc)
             reach_game_path = argv[++i];
         else if (strcmp(argv[i], "--reach-max-bytes") == 0 && i + 1 < argc)
@@ -3118,6 +3506,8 @@ int main(int argc, char **argv)
         }
         else { usage(argv[0]); return 2; }
     }
+    retained_value_requested = retained_baseline_action != NULL ||
+                               retained_candidate_action != NULL;
     if (strcmp(aggregation, "board") != 0 && strcmp(aggregation, "flop") != 0 &&
         strcmp(aggregation, "runout") != 0)
     {
@@ -3207,6 +3597,13 @@ int main(int argc, char **argv)
         (monker_tree && analysis_jsonl_path && analysis_weight_kind_set &&
          analysis_weight_kind != PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED) ||
         (analysis_weight_kind_set && !analysis_jsonl_path && !reach_game_path) ||
+        ((retained_baseline_action || retained_candidate_action) &&
+         (!retained_baseline_action || !retained_candidate_action ||
+          !solution || !analysis_jsonl_path || !ev_evidence_path ||
+          (!analysis_weight_kind_set && !reach_game_path) ||
+          (analysis_weight_kind_set && !reach_game_path &&
+           analysis_weight_kind ==
+               PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED))) ||
         (metadata_path &&
          load_metadata(metadata_path, &metadata, &metadata_count) != 0))
     {
@@ -3352,7 +3749,11 @@ int main(int argc, char **argv)
                     contexts, context_count,
                     ev_evidence_path ? &ev_evidence : NULL,
                     &analysis_summary, &analysis_actions,
-                    &analysis_context) != 0)
+                    &analysis_context,
+                    retained_baseline_action,
+                    retained_candidate_action,
+                    retained_denominator_tolerance,
+                    &retained_value) != 0)
              : (analysis_weight_kind !=
                     PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
                 export_monker_analysis_rows(
@@ -3808,7 +4209,11 @@ int main(int argc, char **argv)
                    analysis_context_hash, analysis_weight_kind,
                    analysis_weight_provenance_sha256,
                    exact_reach_applied ? computed_reach_manifest_sha256 : NULL,
-                   exact_reach_applied ? &exact_reach_result : NULL); fclose(out);
+                   exact_reach_applied ? &exact_reach_result : NULL,
+                   retained_value_requested ? &retained_value : NULL,
+                   retained_baseline_action, retained_candidate_action,
+                   retained_denominator_tolerance,
+                   ev_evidence.uncertainty_multiplier); fclose(out);
     }
     else write_json(stdout, groups, group_count, aggregation,
                     solution ? computed_source_sha256 : NULL,
@@ -3827,7 +4232,11 @@ int main(int argc, char **argv)
                     analysis_context_hash, analysis_weight_kind,
                     analysis_weight_provenance_sha256,
                     exact_reach_applied ? computed_reach_manifest_sha256 : NULL,
-                    exact_reach_applied ? &exact_reach_result : NULL);
+                    exact_reach_applied ? &exact_reach_result : NULL,
+                    retained_value_requested ? &retained_value : NULL,
+                    retained_baseline_action, retained_candidate_action,
+                    retained_denominator_tolerance,
+                    ev_evidence.uncertainty_multiplier);
     if (html_path)
     {
         out = fopen(html_path, "w");
