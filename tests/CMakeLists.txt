@@ -919,6 +919,12 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-root-rows>)
     set_tests_properties(pe_population_root_policy_rows PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_observed_policy_rows
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_observed_policy_rows.py
+            $<TARGET_FILE:pe-population-observed-rows>)
+    set_tests_properties(pe_population_observed_policy_rows PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
     add_test(NAME pe_strategy_generalization_grouped_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_generalization_splits.py)
@@ -2260,13 +2266,15 @@ if(TARGET pe-solution-report)
             LABELS "research;strategy;issue455;issue556"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             TIMEOUT 60)
-        if(TARGET pe-strategy-rules AND TARGET pe-population-root-rows)
+        if(TARGET pe-strategy-rules AND TARGET pe-population-root-rows AND
+           TARGET pe-population-observed-rows)
             add_test(NAME pe_solution_report_to_strategy_knowledge
                 COMMAND Python3::Interpreter
                     ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge_pipeline.py
                     --solution-report $<TARGET_FILE:pe-solution-report>
                     --rules-tool $<TARGET_FILE:pe-strategy-rules>
                     --population-evaluator $<TARGET_FILE:pe-population-root-rows>
+                    --frequency-evaluator $<TARGET_FILE:pe-population-observed-rows>
                     --repo-root ${PROJECT_SOURCE_DIR})
             set_tests_properties(pe_solution_report_to_strategy_knowledge PROPERTIES
                 LABELS "research;analysis;issue455;issue556;issue558"

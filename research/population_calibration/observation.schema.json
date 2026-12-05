@@ -75,6 +75,7 @@
             }
           },
           "context_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "solver_decision_context_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
           "opportunity_definition": {"type": "string", "minLength": 1, "maxLength": 1024},
           "opportunities": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
           "legal_actions": {
@@ -84,6 +85,7 @@
               "required": ["id", "kind", "size_bb"],
               "properties": {
                 "id": {"type": "string", "minLength": 1, "maxLength": 96},
+                "solver_descriptor": {"type": "string", "minLength": 1, "maxLength": 96},
                 "kind": {"enum": ["fold", "check", "call", "limp", "raise", "bet", "all_in"]},
                 "size_bb": {"type": ["number", "null"], "minimum": 0}
               }

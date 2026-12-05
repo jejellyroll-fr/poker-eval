@@ -235,6 +235,72 @@ static void test_hand_conditional_root_rows(void)
     }
 }
 
+static void test_observed_policy_row_fit(void)
+{
+    const double first_action[] = {1.0, 0.0};
+    const double second_action[] = {0.0, 1.0};
+    const uint64_t observed_counts[] = {80u, 20u};
+    const pe_population_observed_policy_row_v1_t rows[] = {
+        {"hand-a", 0.5, 1.0, 1.0, first_action, first_action},
+        {"hand-b", 0.5, 1.0, 0.25, second_action, second_action}
+    };
+    pe_population_observed_policy_fit_v1_t result;
+
+    CHECK(pe_population_fit_observed_policy_rows_v1(
+              rows, 2u, 2u, observed_counts, 120u, 0.5, 0.95,
+              &result) == PE_POPULATION_MODEL_OK,
+          "valid reach-weighted observation fit was rejected");
+    CHECK(result.opportunities == 120u && result.observed == 100u &&
+              close_to(result.observation_coverage, 100.0 / 120.0),
+          "observation opportunity denominator or coverage was lost");
+    CHECK(result.frequency_gap_available &&
+              close_to(result.baseline_predicted[0], 0.5) &&
+              close_to(result.candidate_predicted[0], 0.8) &&
+              close_to(result.candidate_absolute_frequency_gap[0], 0.0) &&
+              close_to(result.baseline_absolute_frequency_gap[0], 0.3),
+          "reach-conditioned policy frequencies or empirical gaps are incorrect");
+    CHECK(result.baseline_brier_available && result.candidate_brier_available &&
+              result.candidate_brier_score < result.baseline_brier_score &&
+              result.candidate_log_loss < result.baseline_log_loss,
+          "candidate predictive scores did not reflect the closer aggregate fit");
+    CHECK(result.observed_lower[0] <= result.observed_mean[0] &&
+              result.observed_mean[0] <= result.observed_upper[0],
+          "reported uncertainty interval does not contain its smoothed mean");
+    {
+        const double always_first[] = {1.0, 0.0};
+        const uint64_t unanimous_counts[] = {6u, 0u};
+        const pe_population_observed_policy_row_v1_t repeated_rows[] = {
+            {"hand-0", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-1", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-2", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-3", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-4", 1.0 / 6.0, 1.0, 1.0, always_first, always_first},
+            {"hand-5", 1.0 / 6.0, 1.0, 1.0, always_first, always_first}
+        };
+        CHECK(pe_population_fit_observed_policy_rows_v1(
+                  repeated_rows, 6u, 2u, unanimous_counts, 6u, 0.5, 0.95,
+                  &result) == PE_POPULATION_MODEL_OK,
+              "roundoff in a six-row unanimous policy broke predictive scoring");
+        CHECK(result.baseline_predicted[0] <= 1.0 &&
+                  result.candidate_predicted[0] <= 1.0 &&
+                  close_to(result.baseline_predicted[0], 1.0) &&
+                  close_to(result.candidate_predicted[0], 1.0),
+              "roundoff normalization changed a unanimous aggregate policy");
+    }
+    {
+        pe_population_observed_policy_row_v1_t invalid[2];
+        memcpy(invalid, rows, sizeof(invalid));
+        invalid[0].row_id = invalid[1].row_id;
+        memset(&result, 0xA5, sizeof(result));
+        CHECK(pe_population_fit_observed_policy_rows_v1(
+                  invalid, 2u, 2u, observed_counts, 120u, 0.5, 0.95,
+                  &result) == PE_POPULATION_MODEL_ERR_INVALID,
+              "duplicate policy row IDs were accepted");
+        CHECK(((const unsigned char *)&result)[0] == 0xA5,
+              "failed observation fit partially modified its output");
+    }
+}
+
 static void test_conservative_policy_uncertainty(void)
 {
     const double action_ev[] = {2.0, 1.0};
@@ -284,6 +350,7 @@ int main(void)
     test_training_benefit_and_misspecification_downside();
     test_scenario_dependent_root_reach();
     test_hand_conditional_root_rows();
+    test_observed_policy_row_fit();
     test_conservative_policy_uncertainty();
     test_rejects_infeasible_policies();
     if (failures != 0)

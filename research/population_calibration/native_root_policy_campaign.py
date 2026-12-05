@@ -7,6 +7,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import subprocess  # nosec B404: invokes the validated local native evaluator without a shell
 import sys
 import tempfile
 from pathlib import Path
@@ -14,6 +16,7 @@ from typing import Any
 
 from research.strategy_knowledge.adapter import BundleError, load_native_inputs
 from research.population_calibration.root_policy_rows import CampaignError, run_campaign
+from research.population_calibration.validate_observations import validate_dataset
 
 
 def fail(message: str) -> None:
@@ -45,6 +48,117 @@ def read_jsonl(path: Path, label: str) -> tuple[list[dict[str, Any]], bytes]:
 
 def digest(path: Path) -> str:
     return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_observed_policy_input(campaign: dict[str, Any],
+                                observations_path: Path) -> tuple[str, dict[str, Any]]:
+    try:
+        raw = observations_path.read_bytes()
+        dataset = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        fail(f"cannot read population observation dataset: {error}")
+    try:
+        validate_dataset(dataset)
+    except ValueError as error:
+        fail(f"population observation dataset failed validation: {error}")
+    records = dataset.get("observations")
+    if not isinstance(records, list) or len(records) != 1:
+        fail("native root impact requires exactly one population observation context")
+    observation = records[0]
+    if observation.get("solver_decision_context_sha256") != campaign["context_sha256"]:
+        fail("observation lacks an exact declared binding to the native decision context")
+    actions = campaign["actions"]
+    legal_actions = observation.get("legal_actions")
+    if (not isinstance(legal_actions, list) or
+            [action.get("id") for action in legal_actions] != actions or
+            [action.get("solver_descriptor") for action in legal_actions] != actions):
+        fail("observation solver descriptors/order do not match native semantic actions")
+    observation_context = observation.get("context", {})
+    if observation_context.get("variant") != "plo4":
+        fail("native PLO4 root impact cannot join an observation from another variant")
+    solver_rows_source = next(
+        item for item in campaign["sources"] if item["role"] == "solver_reach")
+    try:
+        with Path(solver_rows_source["path"]).open(encoding="utf-8") as native_rows:
+            first_native_row = json.loads(next(native_rows))
+    except (OSError, UnicodeError, json.JSONDecodeError, IndexError) as error:
+        fail(f"cannot verify native observation context dimensions: {error}")
+    native_context = first_native_row.get("decision_context")
+    if (not isinstance(native_context, dict) or
+            observation_context.get("table_size") != native_context.get("seat_count")):
+        fail("observation table size differs from the native decision context")
+
+    counts = observation["observed_counts"]
+    scenarios = campaign["scenarios"]
+    if len(scenarios) != 1:
+        fail("native observation fit currently requires one frozen native solver profile")
+    rows = scenarios[0]["rows"]
+    lines = [
+        "pe-population-observed-policy-rows-input/v1",
+        f"context_sha256\t{campaign['context_sha256']}",
+        f"legal_actions_sha256\t{campaign['legal_actions_sha256']}",
+        f"opportunities\t{observation['opportunities']}",
+        f"prior_per_action\t{dataset['uncertainty']['prior_per_action']:.17g}",
+        f"confidence_level\t{dataset['uncertainty']['confidence_level']:.17g}",
+        "action_ids\t" + "|".join(actions),
+        "observed_counts\t" + "|".join(str(counts[action]) for action in actions),
+        f"row_count\t{len(rows)}",
+    ]
+    for row in rows:
+        encode = lambda key: "|".join(f"{value:.17g}" for value in row[key].values())
+        lines.append("\t".join((
+            "row", row["row_id"], f"{row['range_weight']:.17g}",
+            f"{row['baseline_root_reach']:.17g}",
+            f"{row['candidate_root_reach']:.17g}",
+            encode("baseline_policy"), encode("candidate_policy"),
+        )))
+    artifact_sha256 = "sha256:" + hashlib.sha256(raw).hexdigest()
+    campaign["sources"].append({
+        "id": "population_observations", "role": "population_observations",
+        "path": str(observations_path.resolve()), "sha256": artifact_sha256,
+    })
+    metadata = {
+        "dataset_id": dataset["dataset_id"],
+        "artifact_sha256": artifact_sha256,
+        "observation_context_sha256": observation["context_sha256"],
+        "solver_decision_context_sha256": campaign["context_sha256"],
+        "context_binding": "dataset_declared_native_context_hash",
+        "opportunity_definition": observation["opportunity_definition"],
+        "opportunities": observation["opportunities"],
+        "observed_counts": counts,
+        "source_kind": dataset["source"]["kind"],
+        "selection": dataset["selection"],
+    }
+    return "\n".join(lines) + "\n", metadata
+
+
+def run_observed_policy_fit(input_text: str, evaluator: Path,
+                            context_hash: str, actions: list[str]) -> dict[str, Any]:
+    evaluator = evaluator.resolve()
+    if not evaluator.is_file():
+        fail(f"observed policy-row evaluator does not exist: {evaluator}")
+    with tempfile.TemporaryDirectory(prefix="pe-native-observed-policy-") as temporary:
+        input_path = Path(temporary) / "observation-fit.tsv"
+        input_path.write_text(input_text, encoding="utf-8")
+        executable_name = ("pe-population-observed-rows.exe" if os.name == "nt"
+                           else "pe-population-observed-rows")
+        try:
+            completed = subprocess.run(  # nosec B603, B607: absolute validated executable
+                [executable_name, str(input_path)], executable=str(evaluator),
+                capture_output=True, text=True, check=False, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            fail(f"cannot complete observed policy-row evaluation: {error}")
+        if completed.returncode != 0:
+            fail(f"observed policy-row evaluator rejected the input: {completed.stderr.strip()}")
+        try:
+            result = json.loads(completed.stdout)
+        except json.JSONDecodeError as error:
+            fail(f"observed policy-row evaluator returned invalid JSON: {error}")
+    if (result.get("schema") != "pe-population-observed-policy-rows-result/v1" or
+            result.get("context_sha256") != context_hash or
+            result.get("action_ids") != actions):
+        fail("observed policy-row output does not match the native context/actions")
+    return result
 
 
 def close_vector(left: Any, right: Any, label: str) -> list[float]:
@@ -226,17 +340,37 @@ def run_native_campaign(
     rule_report_path: Path, rule_rows_path: Path,
     resolved_policy_rows_path: Path, evaluator: Path, *,
     uncertainty_multiplier: float,
+    observations_path: Path | None = None,
+    observation_evaluator: Path | None = None,
 ) -> dict[str, Any]:
     campaign = build_native_campaign(
         source_report_path, analysis_rows_path, rule_report_path, rule_rows_path,
         resolved_policy_rows_path, uncertainty_multiplier=uncertainty_multiplier)
+    observed_fit_input = None
+    observed_fit_metadata = None
+    if observations_path is not None:
+        if observation_evaluator is None:
+            fail("--frequency-evaluator is required with --observations")
+        observed_fit_input, observed_fit_metadata = build_observed_policy_input(
+            campaign, observations_path)
     with tempfile.TemporaryDirectory(prefix="pe-native-root-impact-") as temporary:
         path = Path(temporary) / "campaign.json"
         path.write_text(json.dumps(campaign, allow_nan=False), encoding="utf-8")
         result = run_campaign(path, evaluator)
+    if observed_fit_input is not None and observed_fit_metadata is not None:
+        fit = run_observed_policy_fit(
+            observed_fit_input, observation_evaluator,
+            campaign["context_sha256"], campaign["actions"])
+        result["population_observation_fit"] = {
+            **observed_fit_metadata,
+            "calibration": fit,
+            "denominator_status": "count_consistent_in_digest_bound_input",
+            "source_authenticated": False,
+            "private_hand_policy_identified": False,
+        }
     result["scope"].update({
         "native_solver_evidence": True,
-        "population_observation_denominator_present": False,
+        "population_observation_denominator_present": observations_path is not None,
         "reach_basis": "verified exact traversal reach for the supplied frozen game/context",
         "upstream_reach_changed": False,
         "population_validity": "unsupported",
@@ -255,7 +389,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rule-report", type=Path, required=True)
     parser.add_argument("--rule-rows", type=Path, required=True)
     parser.add_argument("--resolved-policy-rows", type=Path, required=True)
+    parser.add_argument("--observations", type=Path,
+                        help="optional versioned population aggregate observation dataset")
     parser.add_argument("--evaluator", type=Path, required=True)
+    parser.add_argument("--frequency-evaluator", type=Path,
+                        help="pe-population-observed-rows for --observations")
     parser.add_argument("--uncertainty-multiplier", type=float, default=1.0)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
@@ -265,13 +403,19 @@ def main(argv: list[str] | None = None) -> int:
             args.rule_report.resolve(), args.rule_rows.resolve(),
             args.resolved_policy_rows.resolve(),
             args.evaluator,
-            uncertainty_multiplier=args.uncertainty_multiplier)
+            uncertainty_multiplier=args.uncertainty_multiplier,
+            observations_path=args.observations.resolve() if args.observations else None,
+            observation_evaluator=args.frequency_evaluator)
         rendered = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
         if args.output:
             output = args.output.resolve()
             protected = {args.source_report.resolve(), args.analysis_rows.resolve(),
                          args.rule_report.resolve(), args.rule_rows.resolve(),
                          args.resolved_policy_rows.resolve(), args.evaluator.resolve()}
+            if args.observations:
+                protected.add(args.observations.resolve())
+            if args.frequency_evaluator:
+                protected.add(args.frequency_evaluator.resolve())
             if output in protected:
                 fail("report output must not overwrite an evidence input or evaluator")
             output.parent.mkdir(parents=True, exist_ok=True)

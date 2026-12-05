@@ -56,6 +56,58 @@ pe_population_model_status_v1_t pe_population_calibrate_frequencies_v1(
     uint64_t opportunities, double prior_per_action,
     double confidence_level, pe_population_frequency_v1_t *out);
 
+/** Hand-conditional policy rows for comparison with aggregate observations. */
+typedef struct pe_population_observed_policy_row_v1_t {
+    const char *row_id;
+    double range_weight;
+    double baseline_root_reach;
+    double candidate_root_reach;
+    const double *baseline_policy;
+    const double *candidate_policy;
+} pe_population_observed_policy_row_v1_t;
+
+/** Aggregate observation fit for a pair of reach-weighted policies. */
+typedef struct pe_population_observed_policy_fit_v1_t {
+    uint32_t version;
+    uint32_t action_count;
+    uint32_t row_count;
+    uint64_t opportunities;
+    uint64_t observed;
+    double observation_coverage;
+    double prior_per_action;
+    double confidence_level;
+    double observed_mean[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double observed_lower[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double observed_upper[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double baseline_predicted[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double candidate_predicted[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double baseline_absolute_frequency_gap[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double candidate_absolute_frequency_gap[PE_POPULATION_MODEL_MAX_ACTIONS];
+    double baseline_brier_score;
+    double candidate_brier_score;
+    double baseline_log_loss;
+    double candidate_log_loss;
+    uint8_t frequency_gap_available;
+    uint8_t baseline_brier_available;
+    uint8_t candidate_brier_available;
+    uint8_t baseline_log_loss_available;
+    uint8_t candidate_log_loss_available;
+} pe_population_observed_policy_fit_v1_t;
+
+/**
+ * Fit aggregate action counts against two hand-conditional policies. Policy
+ * predictions are weighted by range weight times each policy's root reach;
+ * each policy is normalized over its own reachable rows. `opportunities` is
+ * the declared observation denominator; unobserved opportunities affect
+ * coverage and are not imputed. Aggregate observations never identify a
+ * unique private-hand policy, and this result does not correct selection bias.
+ */
+pe_population_model_status_v1_t pe_population_fit_observed_policy_rows_v1(
+    const pe_population_observed_policy_row_v1_t *rows, size_t row_count,
+    size_t action_count, const uint64_t *observed_counts,
+    uint64_t opportunities, double prior_per_action, double confidence_level,
+    pe_population_observed_policy_fit_v1_t *out);
+
 /** Predictive score of a frozen action distribution on observed outcomes. */
 typedef struct pe_population_predictive_score_v1_t {
     uint32_t version;

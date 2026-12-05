@@ -21,6 +21,7 @@ def main() -> int:
     parser.add_argument("--solution-report", type=Path, required=True)
     parser.add_argument("--rules-tool", type=Path, required=True)
     parser.add_argument("--population-evaluator", type=Path, required=True)
+    parser.add_argument("--frequency-evaluator", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, required=True)
     args = parser.parse_args()
     repo_root = args.repo_root.resolve()
@@ -159,15 +160,76 @@ def main() -> int:
         from research.population_calibration.native_root_policy_campaign import (
             run_native_campaign,
         )
+        from research.population_calibration.root_policy_rows import CampaignError
+        from research.population_calibration.validate_observations import context_hash
+
+        population_observations = root / "population-observations.json"
+        observation_context = {
+            "variant": "plo4", "stakes_bb": 100.0, "rake_pct": 0.0,
+            "rake_cap_bb": 0.0, "table_size": exported_rows[0]["decision_context"]["seat_count"],
+            "actor_position": "BTN", "ordered_history": [],
+        }
+        observation = {
+            "context": observation_context,
+            "context_sha256": context_hash(observation_context),
+            "solver_decision_context_sha256": exported_rows[0]["decision_context"][
+                "decision_context_hash"],
+            "opportunity_definition": "actor reached the exact native decision context",
+            "opportunities": 120,
+            "legal_actions": [
+                {"id": "call", "solver_descriptor": "call",
+                 "kind": "call", "size_bb": None},
+                {"id": "fold", "solver_descriptor": "fold",
+                 "kind": "fold", "size_bb": None},
+            ],
+            "observed_counts": {"fold": 20, "call": 80},
+        }
+        population_observations.write_text(json.dumps({
+            "schema": "pe-population-observations/v1",
+            "dataset_id": "native-observation-fixture",
+            "source": {"kind": "synthetic", "reference": "test fixture",
+                       "artifact_sha256": None},
+            "sampling_window": {"start_utc": "2026-01-01T00:00:00Z",
+                                "end_utc": "2026-01-02T00:00:00Z"},
+            "selection": {"private_cards_observed": False, "showdown_only": False,
+                          "censoring": "none in synthetic fixture",
+                          "selection_bias_corrected": False},
+            "uncertainty": {"method": "wilson-marginal-dirichlet-symmetric-v1",
+                            "confidence_level": 0.95, "prior_per_action": 0.5},
+            "observations": [observation],
+        }), encoding="utf-8")
 
         impact = run_native_campaign(
             source_report, analysis_rows, rule_report, rule_rows_path,
             resolved_rows, args.population_evaluator,
-            uncertainty_multiplier=1.0)
+            uncertainty_multiplier=1.0,
+            observations_path=population_observations,
+            observation_evaluator=args.frequency_evaluator)
         assert impact["schema"] == "pe-population-root-impact-rows-result/v1"
         assert impact["row_count"] == len(exported_rows)
         assert impact["scope"]["native_solver_evidence"] is True
-        assert impact["scope"]["population_observation_denominator_present"] is False
+        assert impact["scope"]["population_observation_denominator_present"] is True
+        fit = impact["population_observation_fit"]
+        assert fit["denominator_status"] == "count_consistent_in_digest_bound_input"
+        assert fit["opportunities"] == 120
+        assert fit["calibration"]["observed"] == 100
+        assert abs(fit["calibration"]["observation_coverage"] - 100 / 120) < 1e-12
+        assert fit["private_hand_policy_identified"] is False
+        invalid_dataset = json.loads(population_observations.read_text(encoding="utf-8"))
+        invalid_dataset["observations"][0]["solver_decision_context_sha256"] = (
+            "sha256:" + "f" * 64
+        )
+        population_observations.write_text(json.dumps(invalid_dataset), encoding="utf-8")
+        try:
+            run_native_campaign(
+                source_report, analysis_rows, rule_report, rule_rows_path,
+                resolved_rows, args.population_evaluator, uncertainty_multiplier=1.0,
+                observations_path=population_observations,
+                observation_evaluator=args.frequency_evaluator)
+        except CampaignError as error:
+            assert "native decision context" in str(error)
+        else:
+            raise AssertionError("mismatched observation/native context binding must fail closed")
 
         bundle = root / "knowledge.json"
         assert knowledge_main([
