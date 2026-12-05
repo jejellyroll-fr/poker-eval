@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct fixture_t {
@@ -148,6 +149,57 @@ static int all_action_one_strategy(void *user, uint16_t infoset,
     return 0;
 }
 
+static void write_bounded_generalization_br_report(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_strategy_context_v1_t contexts[PE_PLO4_CERT_INFOSET_COUNT],
+    const pe_plo4_cert_result_t *source,
+    const pe_plo4_cert_result_t *simplified)
+{
+    const char *path = getenv("PE_STRATEGY_GENERALIZATION_BR_REPORT");
+    FILE *out;
+
+    if (!path || !path[0])
+        return;
+    out = fopen(path, "w");
+    assert(out != NULL);
+    fprintf(out,
+            "{\"schema\":\"pe-strategy-generalization-plo4-br/v1\","
+            "\"status\":\"certified\","
+            "\"source_policy\":\"constant_action_1\","
+            "\"simplified_policy\":\"learned_scorecard_action_0\","
+            "\"game\":{\"variant_id\":4,\"street\":\"river\","
+            "\"board_mask\":\"0x%016llx\",\"pot_chips\":%.17g,"
+            "\"invested_chips\":[%.17g,%.17g],"
+            "\"stacks_chips\":[%.17g,%.17g],"
+            "\"bet_size_chips\":%.17g,\"big_blind_chips\":%.17g,"
+            "\"range_combos_per_player\":[2,2],"
+            "\"context_hashes\":[",
+            (unsigned long long)spec->board, spec->pot,
+            spec->invested[0], spec->invested[1],
+            spec->stacks[0], spec->stacks[1], spec->bet_size,
+            spec->big_blind);
+    for (size_t i = 0u; i < PE_PLO4_CERT_INFOSET_COUNT; ++i)
+    {
+        if (i) fputc(',', out);
+        fprintf(out, "\"%s\"", contexts[i].decision_context_hash);
+    }
+    fprintf(out,
+            "]},\"source\":{\"nash_conv_chips\":%.17g,"
+            "\"exploitability_chips\":%.17g,\"br_gap_chips\":[%.17g,%.17g]},"
+            "\"simplified\":{\"nash_conv_chips\":%.17g,"
+            "\"exploitability_chips\":%.17g,\"br_gap_chips\":[%.17g,%.17g]},"
+            "\"delta_simplified_minus_source_nash_conv_chips\":%.17g,"
+            "\"measurement\":{\"algorithm\":\"exact PLO4 river best response\","
+            "\"sampled\":false,\"within_game_uncertainty\":0,"
+            "\"between_context_uncertainty\":\"not_estimable_from_one_board_and_tree\"}}\n",
+            source->nashconv, source->exploitability,
+            source->br_gap[0], source->br_gap[1],
+            simplified->nashconv, simplified->exploitability,
+            simplified->br_gap[0], simplified->br_gap[1],
+            simplified->nashconv - source->nashconv);
+    assert(fclose(out) == 0);
+}
+
 static pe_strategy_rule_source_v1_t make_source(
     pe_strategy_context_v1_t *context, fixture_t *fixture)
 {
@@ -254,6 +306,7 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
 {
     pe_plo4_cert_strategy_scorecard_adapter_v1_t adapter;
     pe_plo4_cert_spec_t spec = {0};
+    pe_plo4_cert_result_t source_result = {0};
     pe_plo4_cert_result_t result = {0};
     pe_best_response_vector_config_t br_config =
         pe_best_response_vector_config_default();
@@ -349,6 +402,18 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
                PE_STRATEGY_RULE_OK);
     }
 
+    assert(pe_plo4_cert_evaluate(&spec, &br_config, &source_result) ==
+           PE_SOLVER_OK);
+    assert(source_result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED);
+    assert(isfinite(source_result.nashconv) && source_result.nashconv >= 0.0);
+    assert(isfinite(source_result.br_gap[0]) &&
+           isfinite(source_result.br_gap[1]));
+    assert(source_result.br_gap[0] >= 0.0 && source_result.br_gap[1] >= 0.0);
+    assert(fabs(source_result.nashconv - source_result.br_gap[0] -
+                source_result.br_gap[1]) < 1e-12);
+    assert(fabs(source_result.exploitability - source_result.nashconv * 0.5) <
+           1e-12);
+
     assert(pe_plo4_cert_strategy_scorecard_adapter_init_v1(
                &adapter, &spec, scorecards) == PE_STRATEGY_RULE_OK);
     assert(pe_plo4_cert_evaluate(&adapter.spec, &br_config, &result) ==
@@ -359,6 +424,8 @@ static void check_scorecard_profile_uses_independent_plo4_br(void)
     assert(fabs(result.nashconv - result.br_gap[0] - result.br_gap[1]) <
            1e-12);
     assert(fabs(result.exploitability - result.nashconv * 0.5) < 1e-12);
+    write_bounded_generalization_br_report(&spec, contexts, &source_result,
+                                          &result);
 
     memcpy(invalid_scorecards, scorecards, sizeof(invalid_scorecards));
     invalid_scorecards[3].context.acting_seat = 0u;

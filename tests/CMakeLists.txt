@@ -924,6 +924,17 @@ if(Python3_Interpreter_FOUND)
         LABELS "research;strategy;issue554"
         RUN_SERIAL TRUE
         TIMEOUT 90)
+    add_test(NAME pe_strategy_generalization_bounded_study
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/research/strategy_generalization/run_bounded_study.py
+            --tool $<TARGET_FILE:pe-strategy-rules>
+            --br-test $<TARGET_FILE:test_pe_strategy_scorecard>
+            --root ${PROJECT_SOURCE_DIR}
+            --output ${CMAKE_CURRENT_BINARY_DIR}/issue555-bounded-study.json)
+    set_tests_properties(pe_strategy_generalization_bounded_study PROPERTIES
+        LABELS "research;strategy;issue555"
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
 endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
