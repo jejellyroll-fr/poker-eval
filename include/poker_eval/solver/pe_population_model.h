@@ -195,6 +195,44 @@ pe_population_model_status_v1_t pe_population_compare_root_policies_v1(
     const double *opportunity_mass,
     pe_population_root_policy_comparison_v1_t *out);
 
+/** One native row of a hand-conditional root policy comparison. */
+typedef struct pe_population_root_policy_row_v1_t {
+    const char *row_id;
+    double range_weight;
+    double baseline_root_reach;
+    double candidate_root_reach;
+    const double *baseline_policy;
+    const double *candidate_policy;
+    const double *action_ev;
+    /* Optional conservative per-action standard errors. */
+    const double *action_ev_standard_error;
+} pe_population_root_policy_row_v1_t;
+
+/** A finite-model scenario containing hand-conditional decision rows. */
+typedef struct pe_population_root_policy_rows_scenario_v1_t {
+    const char *context_hash;
+    const char *legal_actions_hash;
+    const char *model_hash;
+    const char *scenario_hash;
+    double weight;
+    double opportunity_mass;
+    const pe_population_root_policy_row_v1_t *rows;
+    size_t row_count;
+} pe_population_root_policy_rows_scenario_v1_t;
+
+/**
+ * Compare root contributions where action distributions and EVs vary by
+ * hand/context row. Range weights must sum to one per scenario; root reach
+ * may vary by row and policy. The same row IDs and legal action order are
+ * required in every model. EV uncertainty uses a conservative sum of
+ * policy-weighted standard errors. This is a finite-set result over the
+ * supplied rows and models only.
+ */
+pe_population_model_status_v1_t pe_population_compare_root_policy_rows_v1(
+    const pe_population_root_policy_rows_scenario_v1_t *scenarios,
+    size_t scenario_count, size_t action_count, double uncertainty_multiplier,
+    pe_population_root_policy_comparison_v1_t *out);
+
 #ifdef __cplusplus
 }
 #endif
