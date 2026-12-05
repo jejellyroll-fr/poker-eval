@@ -92,7 +92,7 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         source_id = source["id"]
         role = source["role"]
         if (not isinstance(source_id, str) or not ID_RE.fullmatch(source_id) or
-                source_id in source_ids or role not in {
+                source_id in source_ids or not isinstance(role, str) or role not in {
                     "decision_context", "population_observations", "baseline_policy",
                     "candidate_policy", "range_reach", "conditional_ev"} or
                 not isinstance(source["path"], str) or not source["path"]):
@@ -129,7 +129,8 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
                    f"scenarios[{scenario_index}]")
         model_hash = valid_hash(scenario["model_sha256"], "model_sha256")
         split = scenario.get("model_split", "unspecified")
-        if split not in {"in_domain", "held_out", "misspecified", "unspecified"}:
+        if (not isinstance(split, str) or
+                split not in {"in_domain", "held_out", "misspecified", "unspecified"}):
             fail("model_split is unsupported")
         if model_hash in models:
             fail("model hashes must be unique")
@@ -172,7 +173,8 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
             errors = vector("standard_errors", 0.0) if "standard_errors" in row else None
             row_sources = row["source_ids"]
             if (not isinstance(row_sources, list) or not row_sources or
-                    any(item not in source_ids for item in row_sources) or
+                    any(not isinstance(item, str) or item not in source_ids
+                        for item in row_sources) or
                     len(set(row_sources)) != len(row_sources) or
                     not any(source_roles[item] == "conditional_ev" for item in row_sources)):
                 fail(f"row {row_id} must reference its conditional EV source")

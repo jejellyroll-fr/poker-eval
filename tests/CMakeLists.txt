@@ -913,6 +913,12 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-robust>)
     set_tests_properties(pe_population_root_impact_campaign PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_root_policy_rows
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_root_policy_rows.py
+            $<TARGET_FILE:pe-population-root-rows>)
+    set_tests_properties(pe_population_root_policy_rows PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
     add_test(NAME pe_strategy_generalization_grouped_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_generalization_splits.py)

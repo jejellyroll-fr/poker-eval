@@ -46,9 +46,29 @@ typedef struct {
     size_t total_rows;
 } input_t;
 
+static size_t bounded_length(const char *text, size_t capacity)
+{
+    size_t length = 0u;
+    if (!text) return 0u;
+    while (length < capacity && text[length] != '\0') ++length;
+    return length;
+}
+
+static int copy_text(char *destination, size_t capacity, const char *source)
+{
+    size_t length;
+    if (!destination || !source || capacity == 0u) return -1;
+    length = bounded_length(source, capacity);
+    if (length >= capacity) return -1;
+    for (size_t index = 0u; index < length; ++index)
+        destination[index] = source[index];
+    destination[length] = '\0';
+    return 0;
+}
+
 static int valid_hash(const char *text)
 {
-    if (!text || strlen(text) != HASH_BYTES - 1u ||
+    if (!text || bounded_length(text, HASH_BYTES) != HASH_BYTES - 1u ||
         memcmp(text, "sha256:", 7u) != 0)
         return 0;
     for (size_t i = 7u; i < HASH_BYTES - 1u; ++i)
@@ -74,7 +94,7 @@ static int read_line(FILE *file, char *line)
 {
     size_t length;
     if (!fgets(line, (int)LINE_BYTES, file)) return feof(file) ? 0 : -1;
-    length = strlen(line);
+    length = bounded_length(line, LINE_BYTES);
     if (length == LINE_BYTES - 1u && line[length - 1u] != '\n' && !feof(file))
         return -1;
     if (length && line[length - 1u] == '\n') line[--length] = '\0';
@@ -163,7 +183,7 @@ static int parse_actions(char *text, input_t *input)
         char *separator = strchr(cursor, '|');
         size_t length;
         if (separator) *separator = '\0';
-        length = strlen(cursor);
+        length = bounded_length(cursor, 97u);
         if (length == 0u || length > 96u ||
             count >= PE_POPULATION_MODEL_MAX_ACTIONS)
             return -1;
@@ -179,7 +199,8 @@ static int parse_actions(char *text, input_t *input)
             if (strcmp(input->actions[previous], cursor) == 0) return -1;
         input->actions[count] = (char *)malloc(length + 1u);
         if (!input->actions[count]) return -1;
-        memcpy(input->actions[count], cursor, length + 1u);
+        if (copy_text(input->actions[count], length + 1u, cursor) != 0)
+            return -1;
         ++count;
         cursor = separator ? separator + 1 : NULL;
     }
@@ -195,11 +216,13 @@ static int read_campaign(FILE *file, char *line, input_t *input)
         read_key(file, line, "context_sha256", &value) != 0 ||
         !valid_hash(value))
         return -1;
-    memcpy(input->context_hash, value, HASH_BYTES);
+    if (copy_text(input->context_hash, sizeof(input->context_hash), value) != 0)
+        return -1;
     if (read_key(file, line, "legal_actions_sha256", &value) != 0 ||
         !valid_hash(value))
         return -1;
-    memcpy(input->actions_hash, value, HASH_BYTES);
+    if (copy_text(input->actions_hash, sizeof(input->actions_hash), value) != 0)
+        return -1;
     if (read_key(file, line, "uncertainty_multiplier", &value) != 0 ||
         parse_number(value, &input->uncertainty_multiplier) != 0 ||
         input->uncertainty_multiplier < 0.0 ||
@@ -244,8 +267,11 @@ static int read_campaign(FILE *file, char *line, input_t *input)
             input->action_count > MAX_ROW_ACTION_CELLS /
                                       (input->total_rows + row_count))
             return -1;
-        memcpy(scenario->scenario_hash, fields[1], HASH_BYTES);
-        memcpy(scenario->model_hash, fields[2], HASH_BYTES);
+        if (copy_text(scenario->scenario_hash,
+                      sizeof(scenario->scenario_hash), fields[1]) != 0 ||
+            copy_text(scenario->model_hash,
+                      sizeof(scenario->model_hash), fields[2]) != 0)
+            return -1;
         for (size_t previous = 0u; previous < input->scenario_count; ++previous)
             if (strcmp(input->scenarios[previous].scenario_hash,
                        scenario->scenario_hash) == 0 ||
@@ -267,9 +293,10 @@ static int read_campaign(FILE *file, char *line, input_t *input)
                 &scenario->domain_rows[row_index];
             if (read_line(file, line) != 1 || split(line, row_fields, 9u) != 9u ||
                 strcmp(row_fields[0], "row") != 0 || !row_fields[1][0] ||
-                strlen(row_fields[1]) >= ID_BYTES)
+                bounded_length(row_fields[1], ID_BYTES) >= ID_BYTES)
                 return -1;
-            memcpy(row->id, row_fields[1], strlen(row_fields[1]) + 1u);
+            if (copy_text(row->id, sizeof(row->id), row_fields[1]) != 0)
+                return -1;
             for (size_t previous = 0u; previous < row_index; ++previous)
                 if (strcmp(scenario->rows[previous].id, row->id) == 0)
                     return -1;
