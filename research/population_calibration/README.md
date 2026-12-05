@@ -195,3 +195,25 @@ is retained through the root aggregation. The fixture establishes the
 hand-conditional aggregation contract. Native solver-report projection into
 this row API remains open; caller-supplied row values do not become verified
 solver evidence merely by using the domain function.
+
+The row API is now available through `pe-population-root-rows` and the
+`root_policy_rows.py` research adapter. Its versioned campaign format is
+`root_policy_rows.schema.json`; each finite model carries a complete set of
+hand rows with baseline/candidate policies, action EVs, ranges, and policy
+reach. The adapter checks source-byte digests and rejects mismatched row IDs,
+action vectors, incomplete provenance, and resource overages before calling
+the C domain evaluator:
+
+```bash
+cmake --build build --target pe-population-root-rows --parallel
+python3 research/population_calibration/root_policy_rows.py campaign.json \
+  --evaluator build/tools/pe-population-root-rows \
+  --output build/population-root-policy-rows.json
+```
+
+This makes hand-conditional aggregation usable without collapsing policies to
+one global action vector. Source digests bind bytes but do not authenticate
+them; this campaign format still accepts caller-supplied row values. Parsing
+native `pe-solution-report/v9/v10` plus `pe-strategy-analysis-row/v1` artifacts
+into verified denominators and candidate policies remains outstanding for
+#558, as does pre-stack-off fold-conditioned policy reconstruction.
