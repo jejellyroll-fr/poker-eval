@@ -166,6 +166,7 @@ int main(void)
     pe_strategy_scorecard_options_v1_t options;
     pe_strategy_scorecard_v1_t scorecard, permuted, negative, incomplete;
     pe_strategy_scorecard_v1_t baseline, conflicting, covered_scorecard;
+    pe_strategy_scorecard_v1_t no_feasible_budget;
     pe_strategy_rule_options_v1_t rule_options;
     pe_strategy_rule_candidate_v1_t rule_candidates[64];
     pe_strategy_rule_result_v1_t rules;
@@ -375,11 +376,41 @@ int main(void)
     assert(negative.predicates[0].points == -1);
     assert(negative.mean_local_ev_loss <= 1e-12);
 
+    /* Training and application use the same documented tolerance at the
+     * minimum-coverage boundary for very small reach weights. */
+    {
+        fixture_t tiny_uncovered = fixture;
+        tiny_uncovered.weights[3] = 1e-13;
+        source.user_data = &tiny_uncovered;
+        options.low_score_action = 0u;
+        options.high_score_action = 1u;
+        options.predicate_count = 1u;
+        options.threshold_min = 0;
+        options.threshold_max = 0;
+        options.tie_action = -1;
+        options.minimum_ev_coverage = 1.0;
+        options.max_search_states = 100u;
+        assert(pe_strategy_scorecard_learn_v1(&source, &options, &permuted) ==
+               PE_STRATEGY_RULE_OK);
+        assert(permuted.ev_coverage < 1.0);
+        assert(permuted.ev_coverage + 1e-12 >= 1.0);
+        assert(pe_hand_features_compute(&board, tiny_uncovered.hands[0],
+                                        &features) == PE_SOLVER_OK);
+        assert(pe_strategy_scorecard_apply_v1(
+                   &permuted, &context,
+                   PE_STRATEGY_SCORECARD_FEATURE_REVISION_1, &features,
+                   predicted, 2u, &action) == PE_STRATEGY_RULE_OK);
+    }
+
     /* Unknown EV is reported and excluded, never inferred from frequencies. */
     fixture.omit_ev_row = 0;
     source.user_data = &fixture;
     options.low_score_action = 0u;
     options.high_score_action = 1u;
+    options.threshold_min = -1;
+    options.threshold_max = 1;
+    options.tie_action = 0;
+    options.minimum_ev_coverage = 1.0;
     status = pe_strategy_scorecard_learn_v1(&source, &options, &permuted);
     assert(status == PE_STRATEGY_RULE_OK);
     assert(permuted.rows_with_ev == 3u && permuted.rows_without_ev == 1u);
@@ -401,6 +432,18 @@ int main(void)
     assert(status == PE_STRATEGY_RULE_ERR_BUDGET);
     assert(!incomplete.complete && !incomplete.validation_status);
     assert(incomplete.budget_exhausted && incomplete.search_states_examined == 1u);
+
+    /* A budget can expire before any candidate meets coverage; diagnostics
+     * still report actual work even though there is no model to serialize. */
+    options.tie_action = -1;
+    options.minimum_ev_coverage = 1.0;
+    options.max_search_states = 1u;
+    assert(pe_strategy_scorecard_learn_v1(&source, &options,
+                                          &no_feasible_budget) ==
+           PE_STRATEGY_RULE_ERR_BUDGET);
+    assert(no_feasible_budget.version == 0u);
+    assert(no_feasible_budget.budget_exhausted);
+    assert(no_feasible_budget.search_states_examined == 1u);
 
     /* Incompatible feature dimensions and non-binary actions are rejected. */
     options.max_search_states = 100u;

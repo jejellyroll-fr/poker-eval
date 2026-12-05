@@ -950,8 +950,8 @@ static void write_scorecard_report(
     fputs(",\"search_budget\":{\"max_states\":", out);
     fprintf(out, "%llu,\"states_examined\":%llu,\"exhausted\":%s},",
             (unsigned long long)options->max_search_states,
-            (unsigned long long)(has_model ? scorecard->search_states_examined : 0u),
-            has_model && scorecard->budget_exhausted ? "true" : "false");
+            (unsigned long long)scorecard->search_states_examined,
+            scorecard->budget_exhausted ? "true" : "false");
     fputs("\"constraints\":{\"candidate_predicates\":[", out);
     for (size_t i = 0u; i < options->predicate_count; ++i)
     {
