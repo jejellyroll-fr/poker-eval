@@ -11,11 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 from pathlib import Path
-import subprocess  # nosec B404: invokes validated repository executables
 import sys
-import tempfile
 from typing import Any
 
 from compare_scorecard_fixture import ComparisonError, compare
@@ -28,31 +25,12 @@ class StudyError(ValueError):
     pass
 
 
-def _read_br_report(executable: Path) -> dict[str, Any]:
-    executable = executable.resolve()
-    if not executable.is_file() or executable.name not in {
-        "test_pe_strategy_scorecard",
-        "test_pe_strategy_scorecard.exe",
-    }:
-        raise StudyError("--br-test must point to test_pe_strategy_scorecard")
-    with tempfile.TemporaryDirectory(prefix="pe-issue555-") as temp_dir:
-        report_path = Path(temp_dir) / "plo4-br.json"
-        environment = os.environ.copy()
-        environment["PE_STRATEGY_GENERALIZATION_BR_REPORT"] = str(report_path)
-        try:
-            result = subprocess.run([str(executable)], env=environment,
-                                    capture_output=True, text=True, check=False,
-                                    timeout=120)  # nosec B603: validated build target, no shell
-        except subprocess.TimeoutExpired as error:
-            raise StudyError("bounded PLO4 BR test exceeded its 120-second budget") from error
-        if result.returncode != 0:
-            raise StudyError(
-                f"bounded PLO4 BR test failed ({result.returncode}): {result.stderr.strip()}"
-            )
-        try:
-            report = json.loads(report_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError) as error:
-            raise StudyError(f"bounded PLO4 BR test emitted no valid report: {error}") from error
+def _read_br_report(report_path: Path) -> dict[str, Any]:
+    report_path = report_path.resolve()
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise StudyError(f"cannot read a valid bounded PLO4 BR report at {report_path}: {error}") from error
     if not isinstance(report, dict) or report.get("schema") != "pe-strategy-generalization-plo4-br/v1":
         raise StudyError("bounded PLO4 BR report has an unsupported schema")
     if report.get("status") != "certified":
@@ -91,12 +69,12 @@ def _read_br_report(executable: Path) -> dict[str, Any]:
     return report
 
 
-def build_report(tool: Path, br_test: Path, root: Path) -> dict[str, Any]:
+def build_report(tool: Path, br_report_path: Path, root: Path) -> dict[str, Any]:
     try:
         comparison = compare(tool, root)
     except (ComparisonError, OSError, KeyError, TypeError, json.JSONDecodeError) as error:
         raise StudyError(f"held-out comparison failed: {error}") from error
-    br_report = _read_br_report(br_test)
+    br_report = _read_br_report(br_report_path)
     scorecard_loss = comparison["results"]["integer_scorecard"]["mean_local_ev_loss_when_covered"]
     constant_loss = comparison["results"]["constant_action_selected_on_training_ev"][
         "mean_local_ev_loss_when_covered"
@@ -145,12 +123,12 @@ def build_report(tool: Path, br_test: Path, root: Path) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tool", type=Path, required=True)
-    parser.add_argument("--br-test", type=Path, required=True)
+    parser.add_argument("--br-report", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        report = build_report(args.tool, args.br_test, args.root)
+        report = build_report(args.tool, args.br_report, args.root)
         encoded = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
         if args.output:
             output = args.output.resolve()

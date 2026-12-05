@@ -95,13 +95,16 @@ source favors action 0 by frequency (3:1), while conditional EV favors action
 The separate C fixture
 `test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br`
 evaluates a complete bounded PLO4 scorecard profile with the exact same-game
-best-response certifier. `run_bounded_study.py` runs that test with a report
-destination and combines its output with the matched held-out comparison:
+best-response certifier. CTest runs the C fixture with a report destination,
+then passes that validated report to `run_bounded_study.py` for combination
+with the matched held-out comparison:
 
 ```sh
+PE_STRATEGY_GENERALIZATION_BR_REPORT=/tmp/plo4-br.json \
+  build/macos/tests/test_pe_strategy_scorecard
 python research/strategy_generalization/run_bounded_study.py \
   --tool build/macos/tools/pe-strategy-rules \
-  --br-test build/macos/tests/test_pe_strategy_scorecard \
+  --br-report /tmp/plo4-br.json \
   --output research/strategy_generalization/results/bounded-study-synthetic-v1.json
 ```
 
@@ -130,5 +133,5 @@ explicitly unsupported OOD transfer, uncertainty limits, and an LLM GO/NO-GO.
 It does not complete issue #555: diverse resolved PLO profiles, independent
 board/tree families, a real-model experiment when one is available, and
 cross-context uncertainty remain outstanding. Run
-`ctest -R pe_strategy_generalization_bounded_study` to reproduce the composite
-report in the build tree.
+`ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
+and composite report in the build tree.
