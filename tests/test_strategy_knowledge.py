@@ -7,7 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from research.strategy_knowledge.adapter import load_inputs, load_native_inputs, read_bundle
 from research.strategy_knowledge.cli import main
@@ -160,7 +163,10 @@ class StrategyKnowledgeTests(unittest.TestCase):
             source_path.write_text(json.dumps(source_report), encoding="utf-8")
             analysis_path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
             rule_path.write_text(json.dumps(rule_report), encoding="utf-8")
-            rows_path.write_text(rule_rows, encoding="utf-8")
+            # The report digest binds exact source bytes. Path.write_text uses
+            # platform newline translation on Windows, so write the declared
+            # LF fixture bytes directly on every host.
+            rows_path.write_bytes(rule_rows.encode("utf-8"))
             inputs = load_native_inputs(source_path, analysis_path, rule_path, rows_path,
                                         feature_schema_revision="plo4-v1")
             bundle = build_bundle(inputs)
@@ -185,7 +191,7 @@ class StrategyKnowledgeTests(unittest.TestCase):
                                    feature_schema_revision="plo4-v1")
             analysis_path.write_text("".join(json.dumps(row) + "\n" for row in rows),
                                      encoding="utf-8")
-            rows_path.write_text(rule_rows + "# changed after certification\n", encoding="utf-8")
+            rows_path.write_bytes((rule_rows + "# changed after certification\n").encode("utf-8"))
             with self.assertRaisesRegex(BundleError, "digest"):
                 load_native_inputs(source_path, analysis_path, rule_path, rows_path,
                                    feature_schema_revision="plo4-v1")

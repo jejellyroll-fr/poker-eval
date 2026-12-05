@@ -155,8 +155,9 @@ def _load_native_inputs(
     source_report, _source_bytes = read_json(source_report_path, "native solution report")
     rule_report, _rule_bytes = read_json(rule_report_path, "native rule report")
     try:
-        if source_report.get("schema") != "pe-solution-report/v9":
-            raise BundleError("native solution report must use pe-solution-report/v9")
+        if source_report.get("schema") not in {
+                "pe-solution-report/v9", "pe-solution-report/v10"}:
+            raise BundleError("native solution report must use pe-solution-report/v9 or v10")
         summary = source_report["strategy_analysis"]
         if summary.get("schema") != "pe-strategy-analysis-summary/v1":
             raise BundleError("native report has no supported strategy analysis summary")
