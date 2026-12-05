@@ -33,7 +33,8 @@ static int copy_text(char *dst, size_t capacity, const char *src)
 {
     size_t length = bounded_length(src, capacity);
     if (!dst || !src || capacity == 0u || length >= capacity) return -1;
-    memcpy(dst, src, length);
+    for (size_t index = 0u; index < length; ++index)
+        dst[index] = src[index];
     dst[length] = '\0';
     return 0;
 }
