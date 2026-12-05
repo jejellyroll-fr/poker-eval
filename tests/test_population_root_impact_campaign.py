@@ -13,6 +13,59 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from research.population_calibration.root_impact_campaign import CampaignError, run_campaign
 
 
+def exact_hand_conditioned_root_delta(
+    weights: list[float],
+    baseline_continue: list[float],
+    candidate_continue: list[float],
+    fold_ev: list[float],
+    continue_ev: list[float],
+    opportunity_mass: float,
+) -> float:
+    """Independent exact finite-hand oracle; no frequency-gap proxy is used."""
+    return opportunity_mass * sum(
+        weight * (candidate - baseline) * (continue_value - fold_value)
+        for weight, baseline, candidate, fold_value, continue_value in zip(
+            weights, baseline_continue, candidate_continue, fold_ev, continue_ev,
+        )
+    )
+
+
+def check_frequency_gap_can_misrank_economic_impact() -> None:
+    equal_weights = [0.25] * 4
+    no_continuation = [0.0] * 4
+
+    # Decision A has the largest frequency gap but a small exact payoff delta.
+    large_gap = [0.9, 0.9, 0.9, 0.9]
+    large_gap_delta = exact_hand_conditioned_root_delta(
+        equal_weights, [0.1] * 4, large_gap, [0.0] * 4, [0.1] * 4, 10.0,
+    )
+    # Decision B has a smaller frequency gap but greater opportunity and EV.
+    smaller_gap = [0.3, 0.3, 0.3, 0.3]
+    smaller_gap_delta = exact_hand_conditioned_root_delta(
+        equal_weights, [0.5] * 4, smaller_gap, [0.0] * 4, [1.0] * 4, 100.0,
+    )
+    assert abs((0.9 - 0.1) - (0.5 - 0.3)) > 1e-12
+    assert large_gap_delta == 0.8
+    assert smaller_gap_delta == 20.0
+    assert smaller_gap_delta > large_gap_delta
+
+    # Equal aggregate continuation frequency, different selected hands and EV.
+    continue_high_value = [1.0, 1.0, 0.0, 0.0]
+    continue_low_value = [0.0, 0.0, 1.0, 1.0]
+    hand_ev = [4.0, 4.0, 0.2, 0.2]
+    high_value_delta = exact_hand_conditioned_root_delta(
+        equal_weights, no_continuation, continue_high_value, [0.0] * 4,
+        hand_ev, 1.0,
+    )
+    low_value_delta = exact_hand_conditioned_root_delta(
+        equal_weights, no_continuation, continue_low_value, [0.0] * 4,
+        hand_ev, 1.0,
+    )
+    assert sum(continue_high_value) / 4 == sum(continue_low_value) / 4 == 0.5
+    assert high_value_delta == 2.0
+    assert low_value_delta == 0.1
+
+
 def sha256(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
@@ -20,6 +73,7 @@ def sha256(data: bytes) -> str:
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("usage: test_population_root_impact_campaign.py ROOT_IMPACT_EVALUATOR")
+    check_frequency_gap_can_misrank_economic_impact()
     evaluator = Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory(prefix="pe-population-root-impact-test-") as temporary:
         root = Path(temporary)

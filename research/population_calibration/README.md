@@ -155,3 +155,12 @@ This is the adapter and bounded contract layer. Connecting native solver
 reports and validated population observation denominators into representative
 paired campaigns, held-out misspecification studies, and blocker-aware
 multiway side-pot fixtures remain open acceptance work for #558.
+
+The campaign integration test also includes an independent four-hand payoff
+oracle. It gives a frequency gap of 0.8 only 0.8 root-EV units at opportunity
+mass 10, while a gap of 0.2 yields 20 units at mass 100. With the same 0.5
+aggregate continuation frequency, continuing the two high-value hands yields
+2 units while continuing the two low-value hands yields 0.1. These are exact
+finite-table calculations that demonstrate ranking and hand-selection
+ambiguity; they are not poker-tree measurements or evidence of population
+profitability.
