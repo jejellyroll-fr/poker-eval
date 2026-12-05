@@ -45,8 +45,8 @@ def check_frequency_gap_can_misrank_economic_impact() -> None:
         equal_weights, [0.1] * 4, smaller_gap, [0.0] * 4, [1.0] * 4, 100.0,
     )
     assert abs((0.9 - 0.1) - (0.5 - 0.3)) > 1e-12
-    assert large_gap_delta == 0.8
-    assert smaller_gap_delta == 20.0
+    assert abs(large_gap_delta - 0.8) < 1e-12
+    assert abs(smaller_gap_delta - 20.0) < 1e-12
     assert smaller_gap_delta > large_gap_delta
 
     # Equal aggregate continuation frequency, different selected hands and EV.
@@ -62,8 +62,8 @@ def check_frequency_gap_can_misrank_economic_impact() -> None:
         hand_ev, 1.0,
     )
     assert sum(continue_high_value) / 4 == sum(continue_low_value) / 4 == 0.5
-    assert high_value_delta == 2.0
-    assert low_value_delta == 0.1
+    assert abs(high_value_delta - 2.0) < 1e-12
+    assert abs(low_value_delta - 0.1) < 1e-12
 
 
 def sha256(data: bytes) -> str:
