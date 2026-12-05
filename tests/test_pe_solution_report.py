@@ -455,8 +455,9 @@ def main() -> int:
         assert exported_rows[1]["conditional_action_ev_available"] is False
 
         # Retained-value fields are opt-in. The native report binds the
-        # fixed-action policies to the same complete EV/reach support and
-        # keeps the local ratio distinct from global game evaluation.
+        # fixed-action policies to the same complete EV/reach support. Since
+        # absent standard errors do not establish exactness, the value remains
+        # reportable while recovery is marked inconclusive.
         retained_metadata = root / "retained-metadata.csv"
         retained_metadata.write_text(
             prefix
@@ -488,16 +489,16 @@ def main() -> int:
         assert retained["schema"] == "pe-strategy-retained-value/v1"
         assert retained["scope"] == "decision_conditional"
         assert retained["uncertainty"] == {
-            "status": "exact",
+            "status": "unknown",
             "denominator_tolerance": 0.001,
-            "multiplier": 0.0,
+            "multiplier": None,
         }
         assert retained["policies"]["baseline"]["value"] == 0.0
         assert retained["policies"]["reference"]["value"] == 5.0 / 3.0
         assert retained["policies"]["candidate"]["value"] == 25.0 / 3.0
         assert retained["policies"]["candidate"]["minus_source"] == 20.0 / 3.0
-        assert retained["recovery"]["status"] == "defined"
-        assert retained["recovery"]["ratio"] == 5.0
+        assert retained["recovery"]["status"] == "inconclusive"
+        assert retained["recovery"]["ratio"] is None
         assert retained["coverage"]["rows_with_common_support"] == 2
         assert retained["coverage"]["coverage_rate"] == 1.0
         assert retained["provenance"]["common_support_sha256"].startswith(
@@ -530,6 +531,27 @@ def main() -> int:
         assert estimated["uncertainty"]["status"] == "estimated"
         assert estimated["uncertainty"]["multiplier"] == 1.96
         assert estimated["recovery"]["status"] == "defined"
+
+        partial_evidence = root / "retained-partial-uncertainty-ev.tsv"
+        write_ev_evidence(
+            partial_evidence, solution, context_hash, policy_hash,
+            legal_actions_hash, "sha256:" + "b" * 64,
+            first_row_standard_errors="0.1|0.2",
+            second_row_standard_errors="-",
+        )
+        partial_result = run_analysis_export(
+            tool, solution, retained_metadata, contexts, context_hash,
+            analysis_rows, weight_kind="realization_reach",
+            ev_evidence=partial_evidence,
+            retained_baseline_action="fold",
+            retained_candidate_action="call",
+        )
+        assert partial_result.returncode == 0, partial_result.stderr
+        partial = json.loads(partial_result.stdout)["retained_value"]
+        assert partial["uncertainty"]["status"] == "unknown"
+        assert partial["uncertainty"]["multiplier"] is None
+        assert partial["recovery"]["status"] == "inconclusive"
+        assert partial["recovery"]["ratio"] is None
 
         invalid_action_result = run_analysis_export(
             tool, solution, retained_metadata, contexts, context_hash,

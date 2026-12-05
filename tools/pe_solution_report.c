@@ -2029,7 +2029,7 @@ static int export_native_analysis_rows(
         char common_support_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
         char support_identity[PE_STRATEGY_CONTEXT_HASH_BYTES * 4u + 160u];
         size_t support_identity_length;
-        int estimated_uncertainty = 0;
+        int has_uncertainty_estimates = 0;
         int formatted;
 
         if (!retained_actions_are_legal(&actions, retained_baseline_action,
@@ -2048,7 +2048,7 @@ static int export_native_analysis_rows(
             if (strcmp(ev_evidence->rows[row].decision_context_hash,
                        context->decision_context_hash) == 0 &&
                 ev_evidence->rows[row].has_standard_errors)
-                estimated_uncertainty = 1;
+                has_uncertainty_estimates = 1;
         formatted = snprintf(
             support_identity, sizeof(support_identity),
             "pe-strategy-retained-support/v1\nsource=%s\ncontext=%s\n"
@@ -2075,9 +2075,9 @@ static int export_native_analysis_rows(
         retained_options.source = &source;
         retained_options.scope =
             PE_STRATEGY_RETAINED_VALUE_DECISION_CONDITIONAL;
-        retained_options.uncertainty = estimated_uncertainty
+        retained_options.uncertainty = has_uncertainty_estimates
             ? PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_ESTIMATED
-            : PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_EXACT;
+            : PE_STRATEGY_RETAINED_VALUE_UNCERTAINTY_UNKNOWN;
         snprintf(retained_options.common_support_hash,
                  sizeof(retained_options.common_support_hash), "%s",
                  common_support_hash);
