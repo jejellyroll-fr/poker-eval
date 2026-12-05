@@ -222,8 +222,12 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
         observation_label = f"observation[{index}]"
         exact_keys(observation,
                    {"context", "context_sha256", "opportunity_definition", "opportunities", "legal_actions", "observed_counts"},
-                   {"context", "context_sha256", "opportunity_definition", "opportunities", "legal_actions", "observed_counts"},
+                   {"context", "context_sha256", "opportunity_definition", "opportunities", "legal_actions", "observed_counts", "solver_decision_context_sha256"},
                    observation_label)
+        solver_context_hash = observation.get("solver_decision_context_sha256")
+        if solver_context_hash is not None and not (
+                isinstance(solver_context_hash, str) and HASH_RE.fullmatch(solver_context_hash)):
+            fail(f"observation[{index}] solver_decision_context_sha256 is invalid")
         context = observation.get("context")
         exact_keys(context,
                    {"variant", "stakes_bb", "rake_pct", "rake_cap_bb", "table_size", "actor_position", "ordered_history"},
@@ -276,7 +280,8 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
             fail(f"observation[{index}] legal_actions must contain between 1 and 256 actions")
         action_ids: list[str] = []
         for action in actions:
-            exact_keys(action, {"id", "kind", "size_bb"}, {"id", "kind", "size_bb"},
+            exact_keys(action, {"id", "kind", "size_bb"},
+                       {"id", "kind", "size_bb", "solver_descriptor"},
                        f"observation[{index}] legal action")
             if (not isinstance(action, dict) or not isinstance(action.get("id"), str) or
                     not action["id"] or len(action["id"].encode("utf-8")) >= ACTION_ID_BYTES or
@@ -285,6 +290,11 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
             action_id, kind, size = action["id"], action.get("kind"), action.get("size_bb")
             if action_id in action_ids or not isinstance(kind, str) or kind not in {"fold", "check", "call", "limp", "raise", "bet", "all_in"}:
                 fail(f"observation[{index}] action ids must be unique and kinds recognized")
+            solver_descriptor = action.get("solver_descriptor")
+            if solver_descriptor is not None and (
+                    not isinstance(solver_descriptor, str) or not solver_descriptor or
+                    len(solver_descriptor.encode("utf-8")) >= ACTION_ID_BYTES):
+                fail(f"observation[{index}] solver_descriptor must be a bounded string")
             if kind in {"raise", "bet", "limp", "all_in"}:
                 if not finite_number(size) or size <= 0.0:
                     fail(f"observation[{index}] sizing action {action_id} needs a positive size_bb")

@@ -867,3 +867,144 @@ cleanup:
     free(baseline_lowers);
     return status;
 }
+
+pe_population_model_status_v1_t pe_population_fit_observed_policy_rows_v1(
+    const pe_population_observed_policy_row_v1_t *rows, size_t row_count,
+    size_t action_count, const uint64_t *observed_counts,
+    uint64_t opportunities, double prior_per_action, double confidence_level,
+    pe_population_observed_policy_fit_v1_t *out)
+{
+    pe_population_observed_policy_fit_v1_t result;
+    pe_population_frequency_v1_t observed_frequency;
+    pe_population_predictive_score_v1_t baseline_score;
+    pe_population_predictive_score_v1_t candidate_score;
+    double baseline_mass = 0.0;
+    double candidate_mass = 0.0;
+    double range_weight_sum = 0.0;
+    uint64_t observed = 0u;
+
+    if (!rows || !observed_counts || !out || row_count == 0u ||
+        row_count > UINT32_MAX || action_count == 0u ||
+        action_count > PE_POPULATION_MODEL_MAX_ACTIONS ||
+        row_count > SIZE_MAX / sizeof(*rows) ||
+        opportunities > PE_POPULATION_MAX_EXACT_COUNT)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        if (UINT64_MAX - observed < observed_counts[action])
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        observed += observed_counts[action];
+    }
+    if (observed > opportunities || observed > PE_POPULATION_MAX_EXACT_COUNT)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    memset(&result, 0, sizeof(result));
+    for (size_t row_index = 0u; row_index < row_count; ++row_index)
+    {
+        const pe_population_observed_policy_row_v1_t *row = &rows[row_index];
+        double baseline_sum = 0.0;
+        double candidate_sum = 0.0;
+        if (!row->row_id || !row->row_id[0] || !row->baseline_policy ||
+            !row->candidate_policy ||
+            !pe_finite_double(row->range_weight) || row->range_weight < 0.0 ||
+            !pe_finite_double(row->baseline_root_reach) ||
+            row->baseline_root_reach < 0.0 || row->baseline_root_reach > 1.0 ||
+            !pe_finite_double(row->candidate_root_reach) ||
+            row->candidate_root_reach < 0.0 || row->candidate_root_reach > 1.0)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t previous = 0u; previous < row_index; ++previous)
+            if (strcmp(rows[previous].row_id, row->row_id) == 0)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t action = 0u; action < action_count; ++action)
+        {
+            const double baseline = row->baseline_policy[action];
+            const double candidate = row->candidate_policy[action];
+            if (!pe_finite_double(baseline) || !pe_finite_double(candidate) ||
+                baseline < 0.0 || baseline > 1.0 ||
+                candidate < 0.0 || candidate > 1.0)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            baseline_sum += baseline;
+            candidate_sum += candidate;
+        }
+        if (fabs(baseline_sum - 1.0) > 1e-9 ||
+            fabs(candidate_sum - 1.0) > 1e-9)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        range_weight_sum += row->range_weight;
+        baseline_mass += row->range_weight * row->baseline_root_reach;
+        candidate_mass += row->range_weight * row->candidate_root_reach;
+    }
+    if (!pe_finite_double(range_weight_sum) ||
+        fabs(range_weight_sum - 1.0) > 1e-9 ||
+        !pe_finite_double(baseline_mass) || baseline_mass <= 0.0 ||
+        !pe_finite_double(candidate_mass) || candidate_mass <= 0.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    for (size_t row_index = 0u; row_index < row_count; ++row_index)
+    {
+        const pe_population_observed_policy_row_v1_t *row = &rows[row_index];
+        const double baseline_weight = row->range_weight * row->baseline_root_reach /
+                                       baseline_mass;
+        const double candidate_weight = row->range_weight * row->candidate_root_reach /
+                                        candidate_mass;
+        for (size_t action = 0u; action < action_count; ++action)
+        {
+            result.baseline_predicted[action] +=
+                baseline_weight * row->baseline_policy[action];
+            result.candidate_predicted[action] +=
+                candidate_weight * row->candidate_policy[action];
+        }
+    }
+    if (pe_population_calibrate_frequencies_v1(
+            observed_counts, action_count, opportunities, prior_per_action,
+            confidence_level, &observed_frequency) != PE_POPULATION_MODEL_OK ||
+        pe_population_score_frequencies_v1(
+            result.baseline_predicted, observed_counts, action_count,
+            opportunities, &baseline_score) != PE_POPULATION_MODEL_OK ||
+        pe_population_score_frequencies_v1(
+            result.candidate_predicted, observed_counts, action_count,
+            opportunities, &candidate_score) != PE_POPULATION_MODEL_OK)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    result.version = 1u;
+    result.action_count = (uint32_t)action_count;
+    result.row_count = (uint32_t)row_count;
+    result.opportunities = opportunities;
+    result.observed = observed;
+    result.observation_coverage = observed_frequency.observation_coverage;
+    result.prior_per_action = prior_per_action;
+    result.confidence_level = confidence_level;
+    result.frequency_gap_available = observed > 0u;
+    result.baseline_brier_available = baseline_score.score_available;
+    result.candidate_brier_available = candidate_score.score_available;
+    result.baseline_log_loss_available = baseline_score.log_loss_available;
+    result.candidate_log_loss_available = candidate_score.log_loss_available;
+    result.baseline_brier_score = baseline_score.brier_score;
+    result.candidate_brier_score = candidate_score.brier_score;
+    result.baseline_log_loss = baseline_score.log_loss;
+    result.candidate_log_loss = candidate_score.log_loss;
+    for (size_t action = 0u; action < action_count; ++action)
+    {
+        const double empirical = observed > 0u
+            ? (double)observed_counts[action] / (double)observed : 0.0;
+        result.observed_mean[action] = observed_frequency.mean[action];
+        result.observed_lower[action] = observed_frequency.lower[action];
+        result.observed_upper[action] = observed_frequency.upper[action];
+        if (observed > 0u)
+        {
+            result.baseline_absolute_frequency_gap[action] =
+                fabs(result.baseline_predicted[action] - empirical);
+            result.candidate_absolute_frequency_gap[action] =
+                fabs(result.candidate_predicted[action] - empirical);
+        }
+        if (!pe_finite_double(result.baseline_predicted[action]) ||
+            !pe_finite_double(result.candidate_predicted[action]) ||
+            !pe_finite_double(result.observed_mean[action]) ||
+            !pe_finite_double(result.observed_lower[action]) ||
+            !pe_finite_double(result.observed_upper[action]) ||
+            !pe_finite_double(result.baseline_absolute_frequency_gap[action]) ||
+            !pe_finite_double(result.candidate_absolute_frequency_gap[action]))
+            return PE_POPULATION_MODEL_ERR_INVALID;
+    }
+    *out = result;
+    return PE_POPULATION_MODEL_OK;
+}

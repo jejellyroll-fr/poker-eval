@@ -49,6 +49,10 @@ add_executable(pe-population-root-rows pe_population_root_rows.c)
 target_include_directories(pe-population-root-rows PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-population-root-rows PRIVATE poker_eval_modular m)
 
+add_executable(pe-population-observed-rows pe_population_observed_rows.c)
+target_include_directories(pe-population-observed-rows PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-population-observed-rows PRIVATE poker_eval_modular m)
+
 add_executable(pe-strategy-rules pe_strategy_rules_report.c pe_sha256.c)
 target_include_directories(pe-strategy-rules PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-strategy-rules PRIVATE poker_eval_modular m)
