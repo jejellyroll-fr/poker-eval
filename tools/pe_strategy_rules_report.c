@@ -837,6 +837,7 @@ static void write_application(FILE *out,
 
 static void write_report(FILE *out, const pe_strategy_rule_result_v1_t *result,
                          uint64_t row_count, const char *ev_hash,
+                         const char *source_rows_sha256,
                          size_t candidate_capacity,
                          const rule_application_summary_t *application,
                          const pe_strategy_rule_options_v1_t *options)
@@ -847,6 +848,11 @@ static void write_report(FILE *out, const pe_strategy_rule_result_v1_t *result,
                       result->budget_exhausted ? "budget_exhausted" : "incomplete");
     fputs(",\"mode\":", out);
     write_json_string(out, mode_name(result->mode));
+    fputs(",\"source_rows_sha256\":", out);
+    if (source_rows_sha256)
+        write_json_string(out, source_rows_sha256);
+    else
+        fputs("null", out);
     fprintf(out, ",\"complete\":%s,\"budget_exhausted\":%s,"
                  "\"rules_limited\":%s,\"rows_expected\":%llu,"
                  "\"rows_read\":%llu,\"candidate_count\":%zu,"
@@ -1905,6 +1911,7 @@ int main(int argc, char **argv)
     char checked_ev_provenance[PE_STRATEGY_CONTEXT_HASH_BYTES] = {0};
     char training_hash[72];
     char evaluation_hash[72];
+    char source_rows_hash[72];
     rule_rows_t *rows;
     rule_rows_t *heldout_rows = NULL;
     pe_strategy_rule_source_v1_t source;
@@ -1943,6 +1950,13 @@ int main(int argc, char **argv)
     if (!rows)
     {
         fprintf(stderr, "Unable to read the versioned strategy rows CSV.\n");
+        return 1;
+    }
+    if (pe_sha256_file(cli.rows_path, source_rows_hash) != 0)
+    {
+        fprintf(stderr, "Unable to hash strategy rule source rows.\n");
+        fclose(rows->file);
+        free(rows);
         return 1;
     }
     if (cli.ev_provenance_hash)
@@ -2198,6 +2212,7 @@ int main(int argc, char **argv)
                 application_ptr = &application;
         }
         write_report(output, &result, rows->row_count, cli.ev_provenance_hash,
+                     source_rows_hash,
                      cli.max_candidates, application_ptr, &cli.extraction);
         if (ferror(output))
             exit_code = 1;

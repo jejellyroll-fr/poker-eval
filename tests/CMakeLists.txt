@@ -936,7 +936,7 @@ add_test(NAME pe_strategy_rules_reference_smoke
         --mode dominant)
 set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
-    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
+    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"source_rows_sha256\":\"sha256:.*\"status\":\"complete\""
     TIMEOUT 30)
 add_test(NAME pe_strategy_scorecard_report_smoke
     COMMAND pe-strategy-rules
