@@ -398,10 +398,13 @@ pe_strategy_rule_status_v1_t pe_strategy_scorecard_learn_v1(
 
     status = scorecard_visit_points(&search, 0u, 0u, 0u);
     free(search.batch);
+    out_scorecard->search_states_examined = search.states;
+    out_scorecard->budget_exhausted = search.budget_exhausted;
     if (search.have_best)
     {
         *out_scorecard = search.best;
         out_scorecard->search_states_examined = search.states;
+        out_scorecard->budget_exhausted = search.budget_exhausted;
     }
     if (status == PE_STRATEGY_RULE_ERR_BUDGET || search.budget_exhausted)
     {
@@ -451,7 +454,8 @@ pe_strategy_rule_status_v1_t pe_strategy_scorecard_apply_v1(
         !isfinite(scorecard->minimum_ev_support_weight) ||
         scorecard->minimum_ev_support_weight < 0.0 ||
         !isfinite(scorecard->ev_coverage) ||
-        scorecard->ev_coverage < scorecard->minimum_ev_coverage ||
+        scorecard->ev_coverage + 1e-12 <
+            scorecard->minimum_ev_coverage ||
         scorecard->ev_coverage > 1.0 ||
         !isfinite(scorecard->total_ev_reach_weight) ||
         scorecard->total_ev_reach_weight <
