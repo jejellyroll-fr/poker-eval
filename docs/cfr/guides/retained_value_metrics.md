@@ -93,6 +93,13 @@ frozen-continuation regret distinct from game-level BR or exploitability.
 The fixture is a bounded two-combo-per-player PLO4 river game; it makes no
 claim about a larger game or an external solve.
 
-This is an additive domain primitive. Exporting the measurements from fitted
-rules, certifying a complete resolved profile, and integrating the contract
-into versioned JSON reports remain follow-up work for #553.
+The native `pe-solution-report` CLI can opt in to a versioned retained-value
+section with constant baseline and candidate actions. It requires a complete
+decision context, explicit non-fallback weights, and conditional action-EV
+evidence. The report binds the measurements to source, context, EV, weight and
+common-support hashes. Reports without the option keep their prior schema
+version. The section labels its scope as decision-conditional and explicitly
+leaves independent global BR, NashConv, and exploitability unevaluated.
+
+Exporting measurements from fitted rules and certifying a complete resolved
+profile remain follow-up work for #553.

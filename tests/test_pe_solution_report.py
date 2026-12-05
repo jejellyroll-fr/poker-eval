@@ -130,6 +130,9 @@ def run_analysis_export(
     output: Path,
     weight_kind: str | None = None,
     ev_evidence: Path | None = None,
+    retained_baseline_action: str | None = None,
+    retained_candidate_action: str | None = None,
+    retained_denominator_tolerance: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     command = [
             str(tool),
@@ -148,6 +151,19 @@ def run_analysis_export(
         command.extend(["--analysis-weight-kind", weight_kind])
     if ev_evidence is not None:
         command.extend(["--ev-evidence", str(ev_evidence)])
+    if retained_baseline_action is not None:
+        command.extend([
+            "--retained-value-baseline-action", retained_baseline_action,
+        ])
+    if retained_candidate_action is not None:
+        command.extend([
+            "--retained-value-candidate-action", retained_candidate_action,
+        ])
+    if retained_denominator_tolerance is not None:
+        command.extend([
+            "--retained-value-denominator-tolerance",
+            retained_denominator_tolerance,
+        ])
     return subprocess.run(
         command,
         check=False,
@@ -225,6 +241,8 @@ def write_ev_evidence(
     legal_actions_hash: str,
     ev_provenance_hash: str,
     include_second_row: bool = True,
+    first_row_standard_errors: str = "0.1|0.2",
+    second_row_standard_errors: str = "-",
 ) -> None:
     solution_hash = "sha256:" + hashlib.sha256(solution.read_bytes()).hexdigest()
     path.write_text(
@@ -238,10 +256,10 @@ def write_ev_evidence(
         "frozen_policy_hash\tlegal_actions_hash\taction_descriptors\t"
         "conditional_action_ev\taction_ev_standard_error\n"
         f"row\t1\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
-        "fold|call\t0|10\t0.1|0.2\n"
+        f"fold|call\t0|10\t{first_row_standard_errors}\n"
         + (
             f"row\t2\t{context_hash}\t{policy_hash}\t{legal_actions_hash}\t"
-            "call|fold\t5|0\t-\n"
+            f"call|fold\t5|0\t{second_row_standard_errors}\n"
             if include_second_row else ""
         ),
         encoding="utf-8",
@@ -435,6 +453,114 @@ def main() -> int:
         assert exported_rows[0]["conditional_action_ev_available"] is True
         assert exported_rows[0]["ev_source_digest_verified"] is False
         assert exported_rows[1]["conditional_action_ev_available"] is False
+
+        # Retained-value fields are opt-in. The native report binds the
+        # fixed-action policies to the same complete EV/reach support. Since
+        # absent standard errors do not establish exactness, the value remains
+        # reportable while recovery is marked inconclusive.
+        retained_metadata = root / "retained-metadata.csv"
+        retained_metadata.write_text(
+            prefix
+            + f"1,flop,AsKd2c,2.0,AsKd2c,,fold|call,"
+              f"{context_hash},{policy_hash},{tree_hash}\n"
+            + f"2,flop,AsKd2c,1.0,AsKd2c,,call|fold,"
+              f"{context_hash},{policy_hash},{tree_hash}\n",
+            encoding="utf-8",
+        )
+        retained_evidence = root / "retained-conditional-ev.tsv"
+        write_ev_evidence(
+            retained_evidence, solution, context_hash, policy_hash,
+            legal_actions_hash, "sha256:" + "f" * 64,
+            first_row_standard_errors="-",
+            second_row_standard_errors="-",
+        )
+        retained_result = run_analysis_export(
+            tool, solution, retained_metadata, contexts, context_hash,
+            analysis_rows, weight_kind="realization_reach",
+            ev_evidence=retained_evidence,
+            retained_baseline_action="fold",
+            retained_candidate_action="call",
+            retained_denominator_tolerance="0.001",
+        )
+        assert retained_result.returncode == 0, retained_result.stderr
+        retained_report = json.loads(retained_result.stdout)
+        assert retained_report["schema"] == "pe-solution-report/v11"
+        retained = retained_report["retained_value"]
+        assert retained["schema"] == "pe-strategy-retained-value/v1"
+        assert retained["scope"] == "decision_conditional"
+        assert retained["uncertainty"] == {
+            "status": "unknown",
+            "denominator_tolerance": 0.001,
+            "multiplier": None,
+        }
+        assert retained["policies"]["baseline"]["value"] == 0.0
+        assert retained["policies"]["reference"]["value"] == 5.0 / 3.0
+        assert retained["policies"]["candidate"]["value"] == 25.0 / 3.0
+        assert retained["policies"]["candidate"]["minus_source"] == 20.0 / 3.0
+        assert retained["recovery"]["status"] == "inconclusive"
+        assert retained["recovery"]["ratio"] is None
+        assert retained["coverage"]["rows_with_common_support"] == 2
+        assert retained["coverage"]["coverage_rate"] == 1.0
+        assert retained["provenance"]["common_support_sha256"].startswith(
+            "sha256:"
+        )
+        assert retained["independent_global_evaluation"] == {
+            "status": "not_evaluated_by_pe-solution-report",
+            "policy_ev": None,
+            "br_gap": None,
+            "nashconv": None,
+            "exploitability": None,
+        }
+        estimated_evidence = root / "retained-estimated-ev.tsv"
+        write_ev_evidence(
+            estimated_evidence, solution, context_hash, policy_hash,
+            legal_actions_hash, "sha256:" + "a" * 64,
+            first_row_standard_errors="0.1|0.2",
+            second_row_standard_errors="0.3|0.4",
+        )
+        estimated_result = run_analysis_export(
+            tool, solution, retained_metadata, contexts, context_hash,
+            analysis_rows, weight_kind="realization_reach",
+            ev_evidence=estimated_evidence,
+            retained_baseline_action="fold",
+            retained_candidate_action="call",
+            retained_denominator_tolerance="0.001",
+        )
+        assert estimated_result.returncode == 0, estimated_result.stderr
+        estimated = json.loads(estimated_result.stdout)["retained_value"]
+        assert estimated["uncertainty"]["status"] == "estimated"
+        assert estimated["uncertainty"]["multiplier"] == 1.96
+        assert estimated["recovery"]["status"] == "defined"
+
+        partial_evidence = root / "retained-partial-uncertainty-ev.tsv"
+        write_ev_evidence(
+            partial_evidence, solution, context_hash, policy_hash,
+            legal_actions_hash, "sha256:" + "b" * 64,
+            first_row_standard_errors="0.1|0.2",
+            second_row_standard_errors="-",
+        )
+        partial_result = run_analysis_export(
+            tool, solution, retained_metadata, contexts, context_hash,
+            analysis_rows, weight_kind="realization_reach",
+            ev_evidence=partial_evidence,
+            retained_baseline_action="fold",
+            retained_candidate_action="call",
+        )
+        assert partial_result.returncode == 0, partial_result.stderr
+        partial = json.loads(partial_result.stdout)["retained_value"]
+        assert partial["uncertainty"]["status"] == "unknown"
+        assert partial["uncertainty"]["multiplier"] is None
+        assert partial["recovery"]["status"] == "inconclusive"
+        assert partial["recovery"]["ratio"] is None
+
+        invalid_action_result = run_analysis_export(
+            tool, solution, retained_metadata, contexts, context_hash,
+            analysis_rows, weight_kind="realization_reach",
+            ev_evidence=retained_evidence,
+            retained_baseline_action="all_in",
+            retained_candidate_action="call",
+        )
+        assert invalid_action_result.returncode != 0
 
         # Exact realization reach joins a caller-supplied tree to native
         # strategy rows only after source, context, actor, and action-order

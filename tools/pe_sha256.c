@@ -184,3 +184,26 @@ int pe_sha256_file(const char *path, char out_hash[72])
     out_hash[71] = '\0';
     return 0;
 }
+
+int pe_sha256_bytes(const void *data, size_t size, char out_hash[72])
+{
+    static const char hex[] = "0123456789abcdef";
+    pe_sha256_ctx_t ctx;
+    unsigned char digest[32];
+
+    if ((!data && size != 0u) || !out_hash ||
+        (uint64_t)size > UINT64_MAX / 8u)
+        return -1;
+    pe_sha256_init(&ctx);
+    if (size != 0u)
+        pe_sha256_update(&ctx, (const unsigned char *)data, size);
+    pe_sha256_final(&ctx, digest);
+    memcpy(out_hash, "sha256:", 7u);
+    for (size_t i = 0u; i < sizeof(digest); ++i)
+    {
+        out_hash[7u + i * 2u] = hex[digest[i] >> 4];
+        out_hash[8u + i * 2u] = hex[digest[i] & 0x0fu];
+    }
+    out_hash[71] = '\0';
+    return 0;
+}
