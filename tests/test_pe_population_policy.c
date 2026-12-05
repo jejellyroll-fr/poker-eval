@@ -173,6 +173,68 @@ static void test_scenario_dependent_root_reach(void)
     }
 }
 
+static void test_hand_conditional_root_rows(void)
+{
+    const double always_first[] = {1.0, 0.0};
+    const double always_second[] = {0.0, 1.0};
+    const double ev_a_row0[] = {4.0, 0.0};
+    const double ev_a_row1[] = {0.0, 4.0};
+    const double ev_b_row0[] = {0.0, 4.0};
+    const double ev_b_row1[] = {4.0, 0.0};
+    const double se[] = {0.1, 0.2};
+    const pe_population_root_policy_row_v1_t model_a_rows[] = {
+        {"hand-a", 0.5, 1.0, 0.5, always_first, always_second, ev_a_row0, se},
+        {"hand-b", 0.5, 0.5, 1.0, always_second, always_first, ev_a_row1, se}
+    };
+    const pe_population_root_policy_row_v1_t model_b_rows[] = {
+        {"hand-a", 0.5, 1.0, 1.0, always_first, always_second, ev_b_row0, se},
+        {"hand-b", 0.5, 1.0, 1.0, always_second, always_first, ev_b_row1, se}
+    };
+    const pe_population_root_policy_rows_scenario_v1_t scenarios[] = {
+        {k_context_hash, k_actions_hash, k_loose_hash, k_aggressive_hash,
+         0.5, 10.0, model_a_rows, 2u},
+        {k_context_hash, k_actions_hash, k_aggressive_hash, k_loose_hash,
+         0.5, 10.0, model_b_rows, 2u}
+    };
+    pe_population_root_policy_comparison_v1_t result;
+
+    CHECK(pe_population_compare_root_policy_rows_v1(
+              scenarios, 2u, 2u, 2.0, &result) == PE_POPULATION_MODEL_OK,
+          "valid hand-conditional root rows were rejected");
+    CHECK(close_to(result.baseline.nominal_root_ev, 15.0) &&
+              close_to(result.candidate.nominal_root_ev, 20.0),
+          "row-wise paired root values are %.12g / %.12g, expected 15 / 20",
+          result.baseline.nominal_root_ev, result.candidate.nominal_root_ev);
+    CHECK(close_to(result.baseline.root_opportunity_mass, 8.75) &&
+              close_to(result.candidate.root_opportunity_mass, 8.75),
+          "row-wise opportunity mass is %.12g / %.12g, expected 8.75 / 8.75",
+          result.baseline.root_opportunity_mass,
+          result.candidate.root_opportunity_mass);
+    CHECK(close_to(result.nominal_delta_root_ev, 5.0) &&
+              close_to(result.worst_case_delta_root_ev, -30.0) &&
+              close_to(result.weighted_q10_delta_root_ev, -30.0),
+          "row-wise held-out downside was not retained in paired results");
+    CHECK(close_to(result.baseline.worst_case_lower_root_ev, -3.0) &&
+              close_to(result.candidate.worst_case_lower_root_ev, -2.0),
+          "row-wise conservative uncertainty bounds were not retained");
+    {
+        pe_population_root_policy_row_v1_t invalid_rows[2];
+        pe_population_root_policy_rows_scenario_v1_t invalid_scenario[2];
+        memcpy(invalid_rows, model_a_rows, sizeof(invalid_rows));
+        invalid_rows[0].range_weight = 0.6;
+        invalid_rows[1].range_weight = 0.5;
+        memcpy(invalid_scenario, scenarios, sizeof(invalid_scenario));
+        invalid_scenario[0].rows = invalid_rows;
+        memset(&result, 0xA5, sizeof(result));
+        CHECK(pe_population_compare_root_policy_rows_v1(
+                  invalid_scenario, 2u, 2u, 0.0, &result) ==
+                  PE_POPULATION_MODEL_ERR_INVALID,
+              "range weights that do not sum to one were accepted");
+        CHECK(((const unsigned char *)&result)[0] == 0xA5,
+              "failed row comparison partially modified the output structure");
+    }
+}
+
 static void test_conservative_policy_uncertainty(void)
 {
     const double action_ev[] = {2.0, 1.0};
@@ -221,6 +283,7 @@ int main(void)
     test_paired_model_comparison();
     test_training_benefit_and_misspecification_downside();
     test_scenario_dependent_root_reach();
+    test_hand_conditional_root_rows();
     test_conservative_policy_uncertainty();
     test_rejects_infeasible_policies();
     if (failures != 0)

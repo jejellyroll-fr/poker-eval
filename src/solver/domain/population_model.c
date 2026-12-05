@@ -665,3 +665,205 @@ cleanup:
     free(baseline_lowers);
     return status;
 }
+
+pe_population_model_status_v1_t pe_population_compare_root_policy_rows_v1(
+    const pe_population_root_policy_rows_scenario_v1_t *scenarios,
+    size_t scenario_count, size_t action_count, double uncertainty_multiplier,
+    pe_population_root_policy_comparison_v1_t *out)
+{
+    pe_population_root_policy_comparison_v1_t result;
+    pe_population_weighted_value_t *baseline_lowers = NULL;
+    pe_population_weighted_value_t *candidate_lowers = NULL;
+    pe_population_weighted_value_t *paired_deltas = NULL;
+    double weight_sum = 0.0;
+    double baseline_sum = 0.0;
+    double candidate_sum = 0.0;
+    double baseline_mass_sum = 0.0;
+    double candidate_mass_sum = 0.0;
+    double baseline_worst = INFINITY;
+    double candidate_worst = INFINITY;
+    double worst_delta = INFINITY;
+    pe_population_model_status_v1_t status = PE_POPULATION_MODEL_ERR_INVALID;
+
+    if (!scenarios || !out || scenario_count == 0u ||
+        scenario_count > UINT32_MAX ||
+        scenario_count > SIZE_MAX / sizeof(*baseline_lowers) ||
+        action_count == 0u || action_count > PE_POPULATION_MODEL_MAX_ACTIONS ||
+        !pe_finite_double(uncertainty_multiplier) ||
+        uncertainty_multiplier < 0.0 || uncertainty_multiplier > 100.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+    for (size_t scenario = 0u; scenario < scenario_count; ++scenario)
+    {
+        const pe_population_root_policy_rows_scenario_v1_t *model =
+            &scenarios[scenario];
+        double range_weight_sum = 0.0;
+        if (!valid_hash(model->context_hash) ||
+            !valid_hash(model->legal_actions_hash) ||
+            !valid_hash(model->model_hash) || !valid_hash(model->scenario_hash) ||
+            !pe_finite_double(model->weight) || model->weight < 0.0 ||
+            !pe_finite_double(model->opportunity_mass) ||
+            model->opportunity_mass < 0.0 || !model->rows ||
+            model->row_count == 0u)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t previous = 0u; previous < scenario; ++previous)
+            if (!equal_hash(scenarios[previous].context_hash,
+                            model->context_hash) ||
+                !equal_hash(scenarios[previous].legal_actions_hash,
+                            model->legal_actions_hash) ||
+                equal_hash(scenarios[previous].scenario_hash,
+                           model->scenario_hash))
+                return PE_POPULATION_MODEL_ERR_INVALID;
+        if (scenario > 0u && model->row_count != scenarios[0].row_count)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        for (size_t row_index = 0u; row_index < model->row_count; ++row_index)
+        {
+            const pe_population_root_policy_row_v1_t *row = &model->rows[row_index];
+            double baseline_policy_sum = 0.0;
+            double candidate_policy_sum = 0.0;
+            if (!row->row_id || !row->row_id[0] || !row->baseline_policy ||
+                !row->candidate_policy || !row->action_ev ||
+                !pe_finite_double(row->range_weight) || row->range_weight < 0.0 ||
+                !pe_finite_double(row->baseline_root_reach) ||
+                !pe_finite_double(row->candidate_root_reach) ||
+                row->baseline_root_reach < 0.0 || row->baseline_root_reach > 1.0 ||
+                row->candidate_root_reach < 0.0 || row->candidate_root_reach > 1.0)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            if (scenario > 0u &&
+                strcmp(row->row_id, scenarios[0].rows[row_index].row_id) != 0)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            for (size_t previous = 0u; previous < row_index; ++previous)
+                if (strcmp(model->rows[previous].row_id, row->row_id) == 0)
+                    return PE_POPULATION_MODEL_ERR_INVALID;
+            for (size_t action = 0u; action < action_count; ++action)
+            {
+                double baseline_probability = row->baseline_policy[action];
+                double candidate_probability = row->candidate_policy[action];
+                if (!pe_finite_double(baseline_probability) ||
+                    !pe_finite_double(candidate_probability) ||
+                    baseline_probability < 0.0 || baseline_probability > 1.0 ||
+                    candidate_probability < 0.0 || candidate_probability > 1.0 ||
+                    !pe_finite_double(row->action_ev[action]) ||
+                    (row->action_ev_standard_error &&
+                     (!pe_finite_double(row->action_ev_standard_error[action]) ||
+                      row->action_ev_standard_error[action] < 0.0)))
+                    return PE_POPULATION_MODEL_ERR_INVALID;
+                baseline_policy_sum += baseline_probability;
+                candidate_policy_sum += candidate_probability;
+            }
+            if (fabs(baseline_policy_sum - 1.0) > 1e-9 ||
+                fabs(candidate_policy_sum - 1.0) > 1e-9)
+                return PE_POPULATION_MODEL_ERR_INVALID;
+            range_weight_sum += row->range_weight;
+        }
+        if (!pe_finite_double(range_weight_sum) ||
+            fabs(range_weight_sum - 1.0) > 1e-9)
+            return PE_POPULATION_MODEL_ERR_INVALID;
+        weight_sum += model->weight;
+    }
+    if (!pe_finite_double(weight_sum) || weight_sum <= 0.0)
+        return PE_POPULATION_MODEL_ERR_INVALID;
+
+    baseline_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*baseline_lowers));
+    candidate_lowers = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*candidate_lowers));
+    paired_deltas = (pe_population_weighted_value_t *)calloc(
+        scenario_count, sizeof(*paired_deltas));
+    if (!baseline_lowers || !candidate_lowers || !paired_deltas)
+        goto cleanup;
+    memset(&result, 0, sizeof(result));
+    result.version = 1u;
+    result.scenario_count = (uint32_t)scenario_count;
+    result.normalized_weight_sum = weight_sum;
+    for (size_t scenario = 0u; scenario < scenario_count; ++scenario)
+    {
+        const pe_population_root_policy_rows_scenario_v1_t *model =
+            &scenarios[scenario];
+        double baseline_ev = 0.0;
+        double candidate_ev = 0.0;
+        double baseline_se = 0.0;
+        double candidate_se = 0.0;
+        double baseline_mass = 0.0;
+        double candidate_mass = 0.0;
+        for (size_t row_index = 0u; row_index < model->row_count; ++row_index)
+        {
+            const pe_population_root_policy_row_v1_t *row = &model->rows[row_index];
+            double row_baseline_ev = 0.0;
+            double row_candidate_ev = 0.0;
+            double row_baseline_se = 0.0;
+            double row_candidate_se = 0.0;
+            for (size_t action = 0u; action < action_count; ++action)
+            {
+                row_baseline_ev += row->baseline_policy[action] * row->action_ev[action];
+                row_candidate_ev += row->candidate_policy[action] * row->action_ev[action];
+                if (row->action_ev_standard_error)
+                {
+                    row_baseline_se += row->baseline_policy[action] *
+                        row->action_ev_standard_error[action];
+                    row_candidate_se += row->candidate_policy[action] *
+                        row->action_ev_standard_error[action];
+                }
+            }
+            const double baseline_row_mass = row->range_weight *
+                row->baseline_root_reach * model->opportunity_mass;
+            const double candidate_row_mass = row->range_weight *
+                row->candidate_root_reach * model->opportunity_mass;
+            baseline_ev += baseline_row_mass * row_baseline_ev;
+            candidate_ev += candidate_row_mass * row_candidate_ev;
+            baseline_se += baseline_row_mass * row_baseline_se;
+            candidate_se += candidate_row_mass * row_candidate_se;
+            baseline_mass += baseline_row_mass;
+            candidate_mass += candidate_row_mass;
+        }
+        const double baseline_lower = baseline_ev - uncertainty_multiplier * baseline_se;
+        const double candidate_lower = candidate_ev - uncertainty_multiplier * candidate_se;
+        const double delta = candidate_ev - baseline_ev;
+        if (!pe_finite_double(baseline_ev) || !pe_finite_double(candidate_ev) ||
+            !pe_finite_double(baseline_lower) || !pe_finite_double(candidate_lower) ||
+            !pe_finite_double(delta) || !pe_finite_double(baseline_mass) ||
+            !pe_finite_double(candidate_mass))
+            goto cleanup;
+        baseline_lowers[scenario] = (pe_population_weighted_value_t){
+            baseline_lower, model->weight};
+        candidate_lowers[scenario] = (pe_population_weighted_value_t){
+            candidate_lower, model->weight};
+        paired_deltas[scenario] = (pe_population_weighted_value_t){
+            delta, model->weight};
+        baseline_sum += model->weight * baseline_ev;
+        candidate_sum += model->weight * candidate_ev;
+        baseline_mass_sum += model->weight * baseline_mass;
+        candidate_mass_sum += model->weight * candidate_mass;
+        if (baseline_lower < baseline_worst) baseline_worst = baseline_lower;
+        if (candidate_lower < candidate_worst) candidate_worst = candidate_lower;
+        if (delta < worst_delta) worst_delta = delta;
+    }
+    result.baseline.nominal_root_ev = baseline_sum / weight_sum;
+    result.candidate.nominal_root_ev = candidate_sum / weight_sum;
+    result.baseline.root_opportunity_mass = baseline_mass_sum / weight_sum;
+    result.candidate.root_opportunity_mass = candidate_mass_sum / weight_sum;
+    result.baseline.worst_case_lower_root_ev = baseline_worst;
+    result.candidate.worst_case_lower_root_ev = candidate_worst;
+    result.baseline.weighted_q10_lower_root_ev = weighted_lower_quantile(
+        baseline_lowers, scenario_count, weight_sum, 0.10);
+    result.candidate.weighted_q10_lower_root_ev = weighted_lower_quantile(
+        candidate_lowers, scenario_count, weight_sum, 0.10);
+    result.nominal_delta_root_ev = result.candidate.nominal_root_ev -
+                                   result.baseline.nominal_root_ev;
+    result.worst_case_delta_root_ev = worst_delta;
+    result.weighted_q10_delta_root_ev = weighted_lower_quantile(
+        paired_deltas, scenario_count, weight_sum, 0.10);
+    if (!pe_finite_double(result.baseline.nominal_root_ev) ||
+        !pe_finite_double(result.candidate.nominal_root_ev) ||
+        !pe_finite_double(result.baseline.root_opportunity_mass) ||
+        !pe_finite_double(result.candidate.root_opportunity_mass) ||
+        !pe_finite_double(result.worst_case_delta_root_ev) ||
+        !pe_finite_double(result.weighted_q10_delta_root_ev))
+        goto cleanup;
+    *out = result;
+    status = PE_POPULATION_MODEL_OK;
+cleanup:
+    free(paired_deltas);
+    free(candidate_lowers);
+    free(baseline_lowers);
+    return status;
+}

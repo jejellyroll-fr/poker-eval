@@ -186,3 +186,12 @@ side pot ties between its two eligible players, and all three net payoffs are
 zero after 10/20/20-chip commitments. The fixtures condition on the declared
 continuing ranges; they do not infer pre-stack-off fold policies or claim
 population validity.
+
+The domain now also exposes `pe_population_compare_root_policy_rows_v1` for
+paired root evaluation when action values and baseline/candidate policies vary
+by hand or decision row. It requires the same context, action order, row IDs
+and normalized range weights across each finite model set; row-specific reach
+is retained through the root aggregation. The fixture establishes the
+hand-conditional aggregation contract. Native solver-report projection into
+this row API remains open; caller-supplied row values do not become verified
+solver evidence merely by using the domain function.
