@@ -7,8 +7,10 @@ contract; adapters project existing solver reports into these values.
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
 import hashlib
+import io
 import json
 import math
 import re
@@ -147,6 +149,77 @@ def canonical_sha256(value: Mapping[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 
+def _validate_rule_row_binding(
+    artifacts: Sequence[Mapping[str, Any]], normalized_rows: Sequence[Mapping[str, Any]],
+    source_rows_sha256: str | None,
+) -> None:
+    """Bind the rule input CSV to both its raw digest and normalized observations.
+
+    Legacy manifests bind ``source_rows_sha256`` directly to the normalized row
+    artifact. Native ingestion keeps the exact CSV bytes so portable verification
+    can recompute its digest and confirm it encodes the same observations.
+    """
+    by_id = {item.get("artifact_id"): item for item in artifacts}
+    rows_artifact = by_id.get("strategy_rows")
+    if not isinstance(rows_artifact, Mapping):
+        raise BundleError("rule rows digest does not match its provenance artifact")
+    projected = rows_artifact.get("content")
+    if not isinstance(projected, Mapping) or projected.get("observations") != list(normalized_rows):
+        raise BundleError("normalized observations differ from the hashed source rows")
+    csv_artifact = by_id.get("rule_rows_csv")
+    if csv_artifact is None:
+        if rows_artifact.get("sha256") != source_rows_sha256:
+            raise BundleError("rule rows digest does not match its provenance artifact")
+        return
+    content = csv_artifact.get("content")
+    if not isinstance(content, Mapping) or content.get("schema") != "pe-strategy-rule-source/v1":
+        raise BundleError("native rule source artifact has an unsupported schema")
+    raw = content.get("raw_utf8")
+    if not isinstance(raw, str):
+        raise BundleError("native rule source artifact does not preserve its CSV bytes")
+    raw_digest = "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    if raw_digest != source_rows_sha256 or content.get("source_bytes_sha256") != raw_digest:
+        raise BundleError("rule report source rows digest does not match the retained CSV")
+    if content.get("normalized_strategy_rows_sha256") != rows_artifact.get("sha256"):
+        raise BundleError("rule CSV is not linked to the normalized strategy rows")
+    by_mask = {str(row.get("hand_mask")): row for row in normalized_rows}
+    if len(by_mask) != len(normalized_rows):
+        raise BundleError("normalized strategy rows contain duplicate hand masks")
+    try:
+        parsed = list(csv.reader(io.StringIO(raw, newline="")))
+        if len(parsed) < 3 or parsed[0] != ["schema", "pe-strategy-rule-rows/v1"]:
+            raise BundleError("native rule CSV schema header is invalid")
+        if parsed[1] != ["hand_mask", "reach_weight", "action_probabilities", "conditional_action_ev"]:
+            raise BundleError("native rule CSV columns are invalid")
+        seen: set[str] = set()
+        for line_number, fields in enumerate(parsed[2:], start=3):
+            if not fields or not any(item.strip() for item in fields):
+                continue
+            if fields[0].lstrip().startswith("#"):
+                continue
+            fields = [item.strip() for item in fields]
+            if len(fields) != 4:
+                raise BundleError(f"native rule CSV row {line_number} is malformed")
+            mask = f"0x{int(fields[0], 0):016x}"
+            row = by_mask.get(mask)
+            if row is None or mask in seen:
+                raise BundleError("native rule CSV hand masks differ from strategy evidence")
+            seen.add(mask)
+            probabilities = [float(item) for item in fields[2].split("|")]
+            ev = ([None] * len(probabilities) if fields[3] == "" else
+                  [None if item == "" else float(item) for item in fields[3].split("|")])
+            if (float(fields[1]) != float(row["reach_weight"]) or
+                    probabilities != row["action_probabilities"] or
+                    ev != row["conditional_action_ev"]):
+                raise BundleError("native rule CSV values differ from strategy evidence")
+        if seen != set(by_mask):
+            raise BundleError("native rule CSV omits strategy evidence rows")
+    except (ValueError, OverflowError, TypeError, csv.Error) as error:
+        if isinstance(error, BundleError):
+            raise
+        raise BundleError("native rule CSV contains invalid values") from error
+
+
 def _seal(bundle: dict[str, Any]) -> dict[str, Any]:
     bundle["bundle_sha256"] = None
     bundle["bundle_sha256"] = canonical_sha256(bundle)
@@ -225,11 +298,6 @@ def _validate_inputs(inputs: KnowledgeInputs) -> None:
         raise BundleError("source and rule EV units do not match")
     if rules.source_rows_sha256 is not None:
         _require_hash(rules.source_rows_sha256, "rule source rows digest")
-    if rules.source_rows_sha256 is not None and not any(
-        artifact.kind == "strategy_rows" and artifact.sha256 == rules.source_rows_sha256
-        for artifact in inputs.artifacts
-    ):
-        raise BundleError("rule source rows digest does not identify a supplied evidence artifact")
     for artifact in inputs.artifacts:
         if not artifact.artifact_id or not artifact.kind or not artifact.schema:
             raise BundleError("source artifact identity is incomplete")
@@ -244,17 +312,17 @@ def _validate_inputs(inputs: KnowledgeInputs) -> None:
         raise BundleError("source report digest does not match its provenance artifact")
     if artifacts_by_id.get("validated_rule") is None or artifacts_by_id["validated_rule"].sha256 != rules.artifact_sha256:
         raise BundleError("rule report digest does not match its provenance artifact")
-    rows_artifact = artifacts_by_id.get("strategy_rows")
-    if rows_artifact is None or rows_artifact.sha256 != rules.source_rows_sha256:
-        raise BundleError("rule rows digest does not match its provenance artifact")
     projected_rows = [{
         "evidence_id": row.evidence_id, "row_index": row.row_index,
         "hand_mask": f"0x{row.hand_mask:016x}", "reach_weight": row.reach_weight,
         "action_probabilities": list(row.action_probabilities),
         "conditional_action_ev": list(row.conditional_action_ev),
     } for row in inputs.observations]
-    if rows_artifact.content.get("observations") != projected_rows:
-        raise BundleError("normalized observations differ from the hashed source rows")
+    _validate_rule_row_binding(
+        [{"artifact_id": item.artifact_id, "sha256": item.sha256,
+          "content": item.content} for item in inputs.artifacts],
+        projected_rows, rules.source_rows_sha256,
+    )
     scope_keys = {"status", "scope", "artifact_id", "artifact_sha256"}
     if set(inputs.guarantee_scope) - scope_keys:
         raise BundleError("independent best-response scope contains unverified claims")
@@ -593,8 +661,11 @@ def verify_bundle(bundle: Mapping[str, Any]) -> None:
     if (source_artifact.get("sha256") != source_profile.get("artifact_sha256") or
             rule_artifact.get("sha256") != validated_rule.get("artifact_sha256")):
         raise BundleError("source or rule artifact digest reference does not match")
-    if rows_artifact.get("sha256") != validated_rule.get("source_rows_sha256"):
-        raise BundleError("rule report does not reference the bundled source rows")
+    normalized_rows = rows_artifact.get("content", {}).get("observations")
+    if not isinstance(normalized_rows, list):
+        raise BundleError("normalized strategy rows are missing")
+    _validate_rule_row_binding(artifacts, normalized_rows,
+                               validated_rule.get("source_rows_sha256"))
     if (source_profile.get("solution_sha256") != context.get("hashes", {}).get("frozen_policy") or
             source_profile.get("artifact_sha256") is None or
             validated_rule.get("status") != "complete"):

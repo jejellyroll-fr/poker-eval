@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from research.strategy_knowledge.adapter import load_inputs
+from research.strategy_knowledge.adapter import load_inputs, load_native_inputs, read_bundle
 from research.strategy_knowledge.cli import main
 from research.strategy_knowledge.domain import (
     Action, BundleError, Context, EvidenceArtifact, KnowledgeInputs, Observation,
@@ -75,6 +76,120 @@ def _inputs() -> KnowledgeInputs:
 
 
 class StrategyKnowledgeTests(unittest.TestCase):
+    def test_native_plo4_exports_build_a_bound_knowledge_bundle(self) -> None:
+        data = _inputs()
+        context = {
+            "schema": "pe-strategy-context/v1",
+            "decision_context_hash": data.context.decision_context_hash,
+            "game_id": data.context.game_id, "variant_id": 4, "deck_card_count": 52,
+            "street_id": data.context.street_id, "acting_seat": data.context.acting_seat,
+            "seat_count": data.context.seat_count, "board_card_count": data.context.board_card_count,
+            "board_mask": f"0x{data.context.board_mask:016x}", "legal_action_count": 2,
+            "hashes": dict(data.context.hashes),
+        }
+        context["hashes"]["ordered_history"] = _digest(8)
+        source_hash = data.context.hashes["frozen_policy"]
+        ev_hash = _digest(5)
+        rows = []
+        for item in data.observations:
+            vector = []
+            for index, action in enumerate(data.context.legal_actions):
+                cell = {"action": action.descriptor,
+                        "probability": item.action_probabilities[index]}
+                ev = item.conditional_action_ev[index]
+                if ev is not None:
+                    cell["conditional_action_ev"] = ev
+                    cell["standard_error"] = 0.1
+                vector.append(cell)
+            rows.append({
+                "schema": "pe-strategy-analysis-row/v1", "decision_context": context,
+                "context_identity_status": "component_artifacts_verified",
+                "source_sha256": source_hash, "hand_mapping_sha256": _digest(6),
+                "weight_provenance_sha256": _digest(7), "ordinal": item.row_index,
+                "hand_mapping": "concrete_mask", "hand_card_count": 4,
+                "hand_id": f"0x{item.hand_mask:016x}", "weight_kind": "realization_reach",
+                "weight_semantics_status": "exact_traversal_for_supplied_game_and_context_artifacts_verified",
+                "reach_weight": item.reach_weight,
+                "conditional_action_ev_available": all(x is not None for x in item.conditional_action_ev),
+                "conditional_action_ev_status": ("bound_to_source_context_and_actions"
+                                                  if all(x is not None for x in item.conditional_action_ev)
+                                                  else "not_provided_for_row"),
+                "action_probabilities": vector,
+            })
+            if all(x is not None for x in item.conditional_action_ev):
+                rows[-1]["conditional_action_ev_provenance_sha256"] = ev_hash
+                rows[-1]["conditional_action_ev_units"] = "bb"
+                rows[-1]["ev_source_digest_verified"] = True
+        summary = {
+            "schema": "pe-strategy-analysis-summary/v1", "decision_context_hash": context["decision_context_hash"],
+            "source_sha256": source_hash, "weight_kind": "realization_reach",
+            "weight_semantics_status": "exact_traversal_for_supplied_game_and_context_artifacts_verified",
+            "coverage": {"rows_expected": 3, "rows_read": 3, "rows_positive_reach": 2,
+                         "rows_zero_reach": 1, "reach_weight_sum": 3.0,
+                         "conditional_ev": {"rows_with_ev": 2}},
+            "actions": [{"action": "check", "weighted_probability": 2 / 3},
+                        {"action": "bet:5bb", "weighted_probability": 1 / 3}],
+            "complete_ev": {"mean_regret": 10 / 3},
+            "conditional_ev_provenance_sha256": ev_hash, "conditional_ev_units": "bb",
+        }
+        source_report = {"schema": "pe-solution-report/v9", "strategy_analysis": summary}
+        rule_rows = (
+            "schema,pe-strategy-rule-rows/v1\n"
+            "hand_mask,reach_weight,action_probabilities,conditional_action_ev\n"
+            "0x00000000000000f0,2.0,0.5|0.5,10.0|0.0\n"
+            "0x0000000000000f00,0.0,0.0|1.0,\n"
+            "0x000000000000f000,1.0,1.0|0.0,4.0|2.0\n"
+        )
+        rule_report = {
+            "schema": "pe-strategy-rules/v1", "status": "complete", "complete": True,
+            "source_rows_sha256": "sha256:" + hashlib.sha256(rule_rows.encode()).hexdigest(),
+            "rows_read": 3, "context": {"decision_context_hash": context["decision_context_hash"],
+                "acting_seat": context["acting_seat"], "board_mask": context["board_mask"],
+                "ordered_history_hash": context["hashes"]["ordered_history"],
+                "legal_action_count": 2, "feature_dimensions": 3},
+            "conditional_ev": {"kind": "conditional_action", "provenance_hash": ev_hash},
+            "application": {"source_policy_fallback_profile": {"scope": "frozen_source_rows", "complete": True}},
+            "candidates": [{"qualifies": True, "predicate": "feature", "dominant_action": 1}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_path = root / "source.json"
+            analysis_path = root / "analysis.jsonl"
+            rule_path = root / "rules.json"
+            rows_path = root / "rule_rows.csv"
+            source_path.write_text(json.dumps(source_report), encoding="utf-8")
+            analysis_path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            rule_path.write_text(json.dumps(rule_report), encoding="utf-8")
+            rows_path.write_text(rule_rows, encoding="utf-8")
+            inputs = load_native_inputs(source_path, analysis_path, rule_path, rows_path,
+                                        feature_schema_revision="plo4-v1")
+            bundle = build_bundle(inputs)
+            verify_bundle(bundle)
+            native_bundle_path = root / "native-bundle.json"
+            self.assertEqual(main([
+                "build-native", "--source-report", str(source_path),
+                "--analysis-rows", str(analysis_path), "--rule-report", str(rule_path),
+                "--rule-rows", str(rows_path), "--feature-schema-revision", "plo4-v1",
+                "--output", str(native_bundle_path),
+            ]), 0)
+            verify_bundle(read_bundle(native_bundle_path))
+            retained = next(item for item in bundle["evidence"]["artifacts"]
+                            if item["artifact_id"] == "strategy_analysis_rows")
+            self.assertEqual(retained["content"]["rows"][0]["action_probabilities"][0]["standard_error"], 0.1)
+            abstraction_rows = [dict(row) for row in rows]
+            abstraction_rows[0]["hand_mapping"] = "abstraction_key"
+            analysis_path.write_text("".join(json.dumps(row) + "\n" for row in abstraction_rows),
+                                     encoding="utf-8")
+            with self.assertRaisesRegex(BundleError, "not concrete PLO4"):
+                load_native_inputs(source_path, analysis_path, rule_path, rows_path,
+                                   feature_schema_revision="plo4-v1")
+            analysis_path.write_text("".join(json.dumps(row) + "\n" for row in rows),
+                                     encoding="utf-8")
+            rows_path.write_text(rule_rows + "# changed after certification\n", encoding="utf-8")
+            with self.assertRaisesRegex(BundleError, "digest"):
+                load_native_inputs(source_path, analysis_path, rule_path, rows_path,
+                                   feature_schema_revision="plo4-v1")
+
     def test_bounded_plo4_bundle_preserves_caveats_and_recomputes(self) -> None:
         bundle = build_bundle(_inputs())
         verify_bundle(bundle)

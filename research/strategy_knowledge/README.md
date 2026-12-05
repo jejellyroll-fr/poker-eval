@@ -25,14 +25,19 @@ Each artifact has `artifact_id`, `kind`, `schema`, `content`, and `sha256`.
 sorted keys, compact separators, non-ASCII preserved, NaN/Infinity forbidden).
 The required IDs are `source_profile`, `validated_rule`, and `strategy_rows`.
 The row artifact's `content.observations` must exactly equal the normalized
-rows, and the rule report's source-row digest must point to it. This binds the
-portable input to the projections it claims to summarize; it does not certify
-that a solver's source truth is correct.
+rows. Legacy manifests point the rule report's source-row digest at this
+projection. Native ingestion also retains `rule_rows_csv`, verifies the exact
+CSV byte digest emitted by `pe-strategy-rules`, and reparses it to confirm that
+its concrete hands, reach weights, action probabilities and conditional EVs
+match the normalized observations. This binds the portable input to the
+projections it claims to summarize; it does not certify that a solver's source
+truth is correct.
 
 The manifest is intentionally an adapter contract, not a second solver report
-format. Existing solver and rule report producers remain authoritative; an
-offline caller projects their versioned output and retained row sidecar into
-this contract. No producer or consumer needs modification.
+format. Existing solver and rule report producers remain authoritative. The
+`build-native` adapter projects their versioned outputs directly and rejects
+ambiguous or unsupported evidence rather than requiring users to hand-build a
+second manifest.
 
 ## Commands
 
@@ -40,6 +45,14 @@ Run from the repository root:
 
 ```sh
 python3 -m research.strategy_knowledge.cli build --input INPUT.json --output BUNDLE.json
+python3 -m research.strategy_knowledge.cli build-native \
+  --source-report SOLUTION_REPORT.json \
+  --analysis-rows ANALYSIS_ROWS.jsonl \
+  --rule-report RULE_REPORT.json \
+  --rule-rows RULE_ROWS.csv \
+  --feature-schema-revision plo4-v1 \
+  --holdout-description "frozen PLO4 turn profile" \
+  --output BUNDLE.json
 python3 -m research.strategy_knowledge.cli verify --bundle BUNDLE.json
 python3 -m research.strategy_knowledge.cli render --bundle BUNDLE.json --profile one_page_summary
 python3 -m research.strategy_knowledge.cli render --bundle BUNDLE.json --profile detailed_study_guide
@@ -59,8 +72,11 @@ port; generated prose cannot introduce digits or guarantee/optimality claims.
 Any renderer error or unsupported assertion falls back to exactly the same
 deterministic template. Quantitative values always come from verified claims.
 
-The included bounded PLO4 test uses a frozen-profile projection and a complete
-validated-rule projection over a small synthetic row fixture. It checks mixed
-strategies, one zero-reach row, missing EVs, a rule exception, evidence-linked
-local metrics and the explicit absence of a global best-response certificate.
-It is a pipeline contract test, not a strategic-quality result.
+The `build-native` path accepts concrete-mask PLO4 rows only, rejects synthetic
+unit fallback weights, and checks report/row context, action order, EV
+provenance and the exact rule CSV digest. It preserves the native JSONL records,
+including standard errors and context identity status. The tests use frozen
+profiles over small synthetic rows and check mixed strategies, zero reach,
+missing EVs, evidence-linked metrics and the explicit absence of a global
+best-response certificate. They are pipeline contract tests, not strategic
+quality results or a large-profile memory benchmark.
