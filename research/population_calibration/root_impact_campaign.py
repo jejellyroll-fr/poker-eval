@@ -258,7 +258,8 @@ def run_campaign(path: Path, evaluator: Path) -> dict[str, Any]:
         input_path.write_bytes(normalized_input(campaign).encode("utf-8"))
         try:
             completed = subprocess.run(  # nosec B603, B607: absolute validated evaluator path
-                [str(evaluator), str(input_path)], capture_output=True, text=True,
+                ["pe-population-robust", str(input_path)],
+                executable=str(evaluator), capture_output=True, text=True,
                 check=False, timeout=120,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
