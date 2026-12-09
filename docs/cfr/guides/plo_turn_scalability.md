@@ -344,7 +344,8 @@ that is the absolute value residue, and the scale-relative one is six orders
 smaller.
 
 `test_wide_sweep` prints those residues every time it passes, so they are read
-from a log instead of from a patched copy:
+from a log instead of from a patched copy. The line below is one Release run on
+macOS arm64:
 
 ```text
 test_wide_sweep: ok (mass 9.09e-12 abs / 9.68e-15 of scale, value 4.91e-10 abs
@@ -354,9 +355,11 @@ test_wide_sweep: ok (mass 9.09e-12 abs / 9.68e-15 of scale, value 4.91e-10 abs
 
 Apple silicon with clang and Linux amd64 with gcc 13.3 print the forty-combo
 figures identically, printed precision included, so none of them is a property
-of one toolchain. The 2,000-combo figures are read from one run: what they
-report is a longer sum, and the specification is the bound the checks assert,
-not the printed digits.
+of one toolchain. The 2,000-combo figures are not portable: the Linux lane
+prints `mass 8.98e-12 abs / 9.56e-15 of scale` where macOS prints `9.09e-12`
+and `9.68e-15`, while every value figure matches. What they report is a longer
+sum, and the specification is the bound the checks assert, not the printed
+digits.
 
 The last three belong to the thin-mass ladder (`LADDER_THIN_MASS`, two cases):
 every opponent but one carries a card of hero 0, which leaves that combo a
