@@ -398,8 +398,13 @@ int main(int argc, char **argv)
             if ((hero_masks[i] & dead) != 0)
                 expected_mass = 0.0;
 
+            /* The bound published in pe_showdown.h, factor for factor:
+               mass  <= 1e-9 * (1 + sum of opponent reach)
+               value <= 1e-9 * (1 + pot * (2^holes - 1) * sum of opponent reach).
+               Dropping pot here would hold the sweep to a stronger bound than
+               the API promises, so a real excess could pass unnoticed. */
             double mass_scale = 1.0 + scale;
-            double value_scale = 1.0 + scale * (double)subsets;
+            double value_scale = 1.0 + pot * scale * (double)subsets;
             double dm = fabs(mass[i] - expected_mass);
             double dv = fabs(sweep.v[i] - pairwise.v[i]);
 
