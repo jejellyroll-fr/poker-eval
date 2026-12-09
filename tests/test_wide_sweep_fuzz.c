@@ -14,6 +14,7 @@
 #include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_vector.h>
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +22,13 @@
 #include <time.h>
 
 #define MAXN 64
+
+/* The value canary asserted in main() is deliberately stricter than the bound
+ * published in pe_showdown.h. It is measured in ulp of the value scale, which
+ * is the size of one rounding step in the terms both paths add, so the number
+ * says how far a residue moved from representation error rather than from pot
+ * and range size. See the assertion for the margin it leaves. */
+#define VALUE_CANARY_ULPS 100.0
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15ull;
 
@@ -183,6 +191,9 @@ int main(int argc, char **argv)
 
     double worst_dm = 0.0;
     double worst_dv = 0.0;
+    /* Worst value residue in ulp of its own value scale, so the canary's
+     * margin is read from the log instead of guessed. */
+    double worst_dv_ulps = 0.0;
     unsigned long skipped = 0;
 
     while (1)
@@ -407,11 +418,17 @@ int main(int argc, char **argv)
             double value_scale = 1.0 + pot * scale * (double)subsets;
             double dm = fabs(mass[i] - expected_mass);
             double dv = fabs(sweep.v[i] - pairwise.v[i]);
+            /* One rounding step in the terms both paths add. The value scale
+               carries pot and the subset count, so this is the scale of the
+               numbers being summed, not of the tolerance. */
+            double dv_ulps = dv / (DBL_EPSILON * value_scale);
 
             if (dm > worst_dm)
                 worst_dm = dm;
             if (dv > worst_dv)
                 worst_dv = dv;
+            if (dv_ulps > worst_dv_ulps)
+                worst_dv_ulps = dv_ulps;
 
             /* blocked hero: exact zeros */
             if ((hero_masks[i] & dead) != 0)
@@ -450,6 +467,30 @@ int main(int argc, char **argv)
                           opp_masks, opp_strength, opp_reach);
                 return 1;
             }
+
+            /* Canary, deliberately stricter than the API promises. The bound
+               above leaves six to nine orders of margin at these sizes, so a
+               drift in the value would pass it. Both paths add the same terms
+               in a different order, so the residue stays within a few ulp of
+               the value scale: five million draws peak at 0.25 ulp. The canary
+               sits at 100 ulp, about 400 times above that and 45,000 times
+               below the contract, since 1e-9 of the scale is ~4.5e6 ulp. This asserts nothing the header promises:
+               the check above is the contract, this one is the regression
+               alarm, and a failure here means the value drifted, not that the
+               sweep broke its word. */
+            double value_canary = VALUE_CANARY_ULPS * DBL_EPSILON * value_scale;
+            if (!(dv <= value_canary))
+            {
+                fprintf(stderr,
+                        "\niter %lu: hero %zu value canary tripped: "
+                        "dv=%.17g canary=%.17g (%.0f ulp) contract=%.17g\n",
+                        iter, i, dv, value_canary, VALUE_CANARY_ULPS,
+                        1e-9 * value_scale);
+                dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
+                          hero_masks, hero_strength,
+                          opp_masks, opp_strength, opp_reach);
+                return 1;
+            }
         }
 
         /* path check (small n always fits the table) */
@@ -473,8 +514,10 @@ int main(int argc, char **argv)
     }
 
     fprintf(stderr, "\nFUZZ OK: %lu iters, %lu skipped, worst_dm=%.6g, "
-                    "worst_dv=%.6g (seed=0x%016llx)\n",
-            iter, skipped, worst_dm, worst_dv, (unsigned long long)seed);
+                    "worst_dv=%.6g (%.3g ulp of its value scale, canary %.0f), "
+                    "seed=0x%016llx\n",
+            iter, skipped, worst_dm, worst_dv, worst_dv_ulps,
+            VALUE_CANARY_ULPS, (unsigned long long)seed);
     pe_vec_free(&sweep);
     pe_vec_free(&pairwise);
     return 0;
