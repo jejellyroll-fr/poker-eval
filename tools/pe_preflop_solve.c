@@ -806,6 +806,8 @@ static void usage(FILE *stream)
         "  --tree FILE                 import a Monker preflop tree and run it to showdown\n"
         "  --root-posts CSV --root-dead-money BB\n"
         "                              explicit preflop JSON-tree commitments\n"
+        "  --root-dead-money BB         externally funded splash on the blinds root\n"
+        "                              (with --root-posts: the tree's dead money)\n"
         "  --interactive               after the report, keep running and answer\n"
         "                              \"query <cards>\" lines on stdin with that board\'s\n"
         "                              hand table; \"quit\" or EOF ends the process.\n"
@@ -1686,8 +1688,7 @@ static void write_report_root(FILE *file, const options_t *options,
             "\"pot\":%.17g,\"dead_money\":%.17g,\"min_raise\":%.17g,"
             "\"posts\":[",
             source, root.street, root.first_to_act, root.pot,
-            rules->has_root_posts ? rules->root_dead_money : 0.0,
-            root.min_raise);
+            root.dead_money, root.min_raise);
     for (int player = 0; player < options->players; ++player)
         fprintf(file, "%s%.17g", player ? "," : "", root.posts[player]);
     fprintf(file, "],\"stacks\":[");
@@ -1829,18 +1830,28 @@ int main(int argc, char **argv)
             return 2;
         }
     }
-    if (options.have_root_posts || options.have_root_dead_money)
+    /* A dead money amount can stand alone: the classic blind root plus a
+     * room-funded splash needs no per-seat post.  Seat-by-seat posts still
+     * need their matching amount and a preflop JSON tree. */
+    if (options.have_root_posts &&
+        (!options.have_root_dead_money || !options.tree ||
+         !tree_path_is_json(options.tree) ||
+         options.root_post_count != options.players ||
+         (options.street && strcmp(options.street, "preflop") != 0)))
     {
-        if (!options.have_root_posts || !options.have_root_dead_money ||
-            !options.tree || !tree_path_is_json(options.tree) ||
-            options.root_post_count != options.players ||
-            (options.street && strcmp(options.street, "preflop") != 0))
-        {
-            fprintf(stderr,
-                    "explicit root posts require matching --root-posts and "
-                    "--root-dead-money with a preflop JSON tree\n");
-            return 2;
-        }
+        fprintf(stderr,
+                "explicit root posts require matching --root-posts and "
+                "--root-dead-money with a preflop JSON tree\n");
+        return 2;
+    }
+    if (!options.have_root_posts && options.have_root_dead_money &&
+        options.street && strcmp(options.street, "preflop") != 0)
+    {
+        fprintf(stderr,
+                "--root-dead-money without --root-posts roots the preflop "
+                "from the blinds; --street %s posts nothing\n",
+                options.street);
+        return 2;
     }
     if (options.show_capabilities)
     {
@@ -1973,11 +1984,6 @@ int main(int argc, char **argv)
             fprintf(stderr,
                     "--root-posts and --root-dead-money require a preflop "
                     "JSON tree and one post per player\n");
-            goto fail;
-        }
-        if (options.have_root_dead_money && !options.have_root_posts)
-        {
-            fprintf(stderr, "--root-dead-money requires --root-posts\n");
             goto fail;
         }
         /* A tree may span several streets: when the round-closing action of
@@ -2172,6 +2178,9 @@ int main(int argc, char **argv)
         for (int player = 0; player < options.players; ++player)
             rules.root_posts[player] = options.root_posts[player];
     }
+    else if (options.have_root_dead_money)
+        /* Blinds root plus a room-funded splash: no seat is debited. */
+        rules.root_dead_money = options.root_dead_money;
     /* A Monker .tree stores no actor per node; the reader labels each one
      * "the next seat", which misses folded and all-in seats.  Let the game
      * replay the tree through the betting engine instead.  JSON trees name

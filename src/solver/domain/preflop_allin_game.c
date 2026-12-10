@@ -1595,13 +1595,19 @@ pe_preflop_allin_game_t *pe_preflop_allin_game_create(
     }
     else if (rules->root_street == 0)
     {
+        /* The classic blind root takes an external splash: it enters the pot
+         * and leaves every post, the bet to call and the minimum raise where
+         * the blinds put them. */
         if (!(rules->small_blind > 0.0) || !(rules->big_blind > 0.0) ||
             rules->big_blind < rules->small_blind ||
             !(rules->ante >= 0.0) || rules->ante > DBL_MAX ||
-            rules->ante >= rules->big_blind)
+            rules->ante >= rules->big_blind ||
+            !(rules->root_dead_money >= 0.0) ||
+            rules->root_dead_money > DBL_MAX)
             return NULL;
     }
     else if (!(rules->root_pot > 0.0) ||
+             fabs(rules->root_dead_money) > 0.0 ||
              mask_popcount((mask_t)rules->root_board) !=
                  (rules->root_street == (int)PE_HOLDEM_FLOP ? 3u :
                   rules->root_street == (int)PE_HOLDEM_TURN ? 4u : 5u))
@@ -1834,8 +1840,10 @@ pe_preflop_allin_game_t *pe_preflop_allin_game_create(
     for (player = 0; player < rules->player_count; ++player)
         game->root_betting.betting.pot += posts[player];
     /* Dead money is in the pot but nobody's investment: pot-sized actions
-     * count it and the payoffs hand it to the winner as a carried pot. */
-    if (rules->root_street == 0 && rules->has_root_posts)
+     * count it and the payoffs hand it to the winner as a carried pot.  It
+     * sits outside every seat's invested amount, so with or without
+     * postflop play the sum of the terminal utilities is the splash. */
+    if (rules->root_street == 0)
         game->root_betting.betting.pot += rules->root_dead_money;
 
     if (rules->root_street != 0)
@@ -1971,6 +1979,8 @@ int pe_preflop_allin_root_view(const pe_preflop_allin_game_t *game,
     out->street = (int)game->root_betting.street;
     out->first_to_act = betting->to_act;
     out->pot = betting->pot;
+    out->dead_money = game->rules.root_street == 0
+                          ? game->rules.root_dead_money : 0.0;
     out->min_raise = betting->min_raise;
     for (int player = 0; player < game->rules.player_count; ++player)
     {

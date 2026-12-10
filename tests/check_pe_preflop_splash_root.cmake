@@ -1,0 +1,60 @@
+if(NOT DEFINED PE_SOLVE OR NOT DEFINED WORK_DIR)
+    message(FATAL_ERROR "PE_SOLVE and WORK_DIR are required")
+endif()
+
+file(MAKE_DIRECTORY "${WORK_DIR}/pe-preflop-splash-root")
+set(report "${WORK_DIR}/pe-preflop-splash-root/report.json")
+
+# SB 0.5, BB 1 and a room-funded 10 BB splash: no seat post, no tree.
+execute_process(
+    COMMAND "${PE_SOLVE}"
+        --game holdem --players 2 --iterations 1 --samples 1
+        --br-samples 1 --ev-samples 2 --algorithm external-mccfr
+        --backend cpu_ref --precision f64 --threads 1 --target-mbb 0
+        --seed 123 --max-ram 512 --desc-limit 64 --report-rows 0
+        --sb 0.5 --bb 1 --range0 AsAh --range1 KcKd
+        --stack 100 --stack 100 --root-dead-money 10 --output "${report}"
+    RESULT_VARIABLE solve_result
+    OUTPUT_VARIABLE solve_stdout
+    ERROR_VARIABLE solve_stderr)
+if(NOT solve_result EQUAL 0)
+    message(FATAL_ERROR "splash solve failed: ${solve_stdout}${solve_stderr}")
+endif()
+
+file(READ "${report}" report_json)
+string(JSON root_source GET "${report_json}" root source)
+string(JSON root_pot GET "${report_json}" root pot)
+string(JSON dead_money GET "${report_json}" root dead_money)
+string(JSON min_raise GET "${report_json}" root min_raise)
+string(JSON actor GET "${report_json}" root first_to_act)
+string(JSON post0 GET "${report_json}" root posts 0)
+string(JSON post1 GET "${report_json}" root posts 1)
+string(JSON stack0 GET "${report_json}" root stacks 0)
+string(JSON stack1 GET "${report_json}" root stacks 1)
+if(NOT root_source STREQUAL "blinds" OR NOT root_pot STREQUAL "11.5" OR
+   NOT dead_money STREQUAL "10" OR NOT min_raise STREQUAL "1" OR
+   NOT actor STREQUAL "0" OR NOT post0 STREQUAL "0.5" OR
+   NOT post1 STREQUAL "1" OR NOT stack0 STREQUAL "100" OR
+   NOT stack1 STREQUAL "100")
+    message(FATAL_ERROR "splash root is not SB 0.5 + BB 1 + 10: ${report_json}")
+endif()
+
+# A negative amount is not a splash.
+execute_process(
+    COMMAND "${PE_SOLVE}" --game holdem --players 2 --iterations 1
+        --range0 AsAh --range1 KcKd --root-dead-money -5
+    RESULT_VARIABLE negative_result
+    OUTPUT_QUIET ERROR_QUIET)
+if(negative_result EQUAL 0)
+    message(FATAL_ERROR "solver accepted a negative splash")
+endif()
+
+# A postflop root posts nothing, so it cannot take an external splash.
+execute_process(
+    COMMAND "${PE_SOLVE}" --game holdem --players 2 --iterations 1
+        --range0 AsAh --range1 KcKd --street flop --root-dead-money 5
+    RESULT_VARIABLE postflop_result
+    OUTPUT_QUIET ERROR_QUIET)
+if(postflop_result EQUAL 0)
+    message(FATAL_ERROR "solver accepted a splash on a postflop root")
+endif()
