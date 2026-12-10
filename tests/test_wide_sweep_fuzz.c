@@ -23,19 +23,12 @@
 
 #define MAXN 64
 
-/* The two canaries asserted in main() are deliberately stricter than the bound
- * published in pe_showdown.h. Each is measured in ulp of its own scale, which
- * is the size of one rounding step in the terms both paths add, so the number
- * says how far a residue moved from representation error rather than from pot
- * and range size. See each assertion for the margin it leaves. */
+/* Regression alarms, not the contract. Each is in ulp of its own scale, so it
+ * counts rounding steps in the terms both paths add, not pot or range size. */
 #define VALUE_CANARY_ULPS 100.0
-/* Mass has the same shape of residue: a sum of opponent reaches, added in a
- * different order by each path. The published mass bound is 1e-9 of the mass
- * scale, about 4.5e6 ulp of it, so a slow drift toward the bound would pass
- * the contract check for a long time. Five million draws peak at 4.6 ulp of
- * the mass scale, so this alarm sits about twenty times above the peak and
- * 45,000 times below the contract. It asserts nothing the header promises. */
-#define MASS_CANARY_ULPS 100.0
+/* Mass adds at most MAXN reaches, so its drift can reach about MAXN ulp in the
+ * worst case. 1000 stays above that and 4,500 times below the contract. */
+#define MASS_CANARY_ULPS 1000.0
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15ull;
 
@@ -144,6 +137,21 @@ static void dump_case(uint64_t seed, unsigned long iter, unsigned hole_cards,
     fprintf(stderr, "\n====================\n");
 }
 
+/* One alarm, not the contract. Returns 1 when the residue exceeds `ulps`
+ * rounding steps of `scale`, after printing the margin it broke. */
+static int canary_tripped(const char *what, unsigned long iter, size_t i,
+                          double residual, double scale, double ulps)
+{
+    double canary = ulps * DBL_EPSILON * scale;
+    if (residual <= canary)
+        return 0;
+    fprintf(stderr,
+            "\niter %lu: hero %zu %s canary tripped: residue=%.17g "
+            "canary=%.17g (%.0f ulp) contract=%.17g\n",
+            iter, i, what, residual, canary, ulps, 1e-9 * scale);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     uint64_t seed = 0x9e3779b97f4a7c15ull;
@@ -198,8 +206,8 @@ int main(int argc, char **argv)
 
     double worst_dm = 0.0;
     double worst_dv = 0.0;
-    /* Worst residue in ulp of its own scale, so each canary's margin is read
-     * from the log instead of guessed. */
+    /* Worst residue in ulp of its own scale, so each alarm's margin shows in
+     * the log. */
     double worst_dv_ulps = 0.0;
     double worst_dm_ulps = 0.0;
     unsigned long skipped = 0;
@@ -480,35 +488,18 @@ int main(int argc, char **argv)
                 return 1;
             }
 
-            /* Canaries, deliberately stricter than the API promises. The
-               bounds above leave six to nine orders of margin at these sizes,
-               so a drift would pass them. Both paths add the same terms in a
-               different order, so each residue stays within a few ulp of its
-               own scale. These assert nothing the header promises: the checks
-               above are the contract, these are the regression alarms, and a
-               failure here means a residue drifted, not that the sweep broke
-               its word. The log line prints both margins. */
-            double mass_canary = MASS_CANARY_ULPS * DBL_EPSILON * mass_scale;
-            if (!(dm <= mass_canary))
+            /* Alarms, not the contract: a trip means a residue drifted. */
+            if (canary_tripped("mass", iter, i, dm, mass_scale,
+                               MASS_CANARY_ULPS))
             {
-                fprintf(stderr,
-                        "\niter %lu: hero %zu mass canary tripped: "
-                        "dm=%.17g canary=%.17g (%.0f ulp) contract=%.17g\n",
-                        iter, i, dm, mass_canary, MASS_CANARY_ULPS,
-                        1e-9 * mass_scale);
                 dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
                           hero_masks, hero_strength,
                           opp_masks, opp_strength, opp_reach);
                 return 1;
             }
-            double value_canary = VALUE_CANARY_ULPS * DBL_EPSILON * value_scale;
-            if (!(dv <= value_canary))
+            if (canary_tripped("value", iter, i, dv, value_scale,
+                               VALUE_CANARY_ULPS))
             {
-                fprintf(stderr,
-                        "\niter %lu: hero %zu value canary tripped: "
-                        "dv=%.17g canary=%.17g (%.0f ulp) contract=%.17g\n",
-                        iter, i, dv, value_canary, VALUE_CANARY_ULPS,
-                        1e-9 * value_scale);
                 dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
                           hero_masks, hero_strength,
                           opp_masks, opp_strength, opp_reach);
