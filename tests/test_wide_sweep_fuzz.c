@@ -23,12 +23,19 @@
 
 #define MAXN 64
 
-/* The value canary asserted in main() is deliberately stricter than the bound
- * published in pe_showdown.h. It is measured in ulp of the value scale, which
+/* The two canaries asserted in main() are deliberately stricter than the bound
+ * published in pe_showdown.h. Each is measured in ulp of its own scale, which
  * is the size of one rounding step in the terms both paths add, so the number
  * says how far a residue moved from representation error rather than from pot
- * and range size. See the assertion for the margin it leaves. */
+ * and range size. See each assertion for the margin it leaves. */
 #define VALUE_CANARY_ULPS 100.0
+/* Mass has the same shape of residue: a sum of opponent reaches, added in a
+ * different order by each path. The published mass bound is 1e-9 of the mass
+ * scale, about 4.5e6 ulp of it, so a slow drift toward the bound would pass
+ * the contract check for a long time. Five million draws peak at 4.6 ulp of
+ * the mass scale, so this alarm sits about twenty times above the peak and
+ * 45,000 times below the contract. It asserts nothing the header promises. */
+#define MASS_CANARY_ULPS 100.0
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15ull;
 
@@ -191,9 +198,10 @@ int main(int argc, char **argv)
 
     double worst_dm = 0.0;
     double worst_dv = 0.0;
-    /* Worst value residue in ulp of its own value scale, so the canary's
-     * margin is read from the log instead of guessed. */
+    /* Worst residue in ulp of its own scale, so each canary's margin is read
+     * from the log instead of guessed. */
     double worst_dv_ulps = 0.0;
+    double worst_dm_ulps = 0.0;
     unsigned long skipped = 0;
 
     while (1)
@@ -422,6 +430,8 @@ int main(int argc, char **argv)
                carries pot and the subset count, so this is the scale of the
                numbers being summed, not of the tolerance. */
             double dv_ulps = dv / (DBL_EPSILON * value_scale);
+            /* Same reading for mass: the scale the summed reaches live on. */
+            double dm_ulps = dm / (DBL_EPSILON * mass_scale);
 
             if (dm > worst_dm)
                 worst_dm = dm;
@@ -429,6 +439,8 @@ int main(int argc, char **argv)
                 worst_dv = dv;
             if (dv_ulps > worst_dv_ulps)
                 worst_dv_ulps = dv_ulps;
+            if (dm_ulps > worst_dm_ulps)
+                worst_dm_ulps = dm_ulps;
 
             /* blocked hero: exact zeros */
             if ((hero_masks[i] & dead) != 0)
@@ -468,16 +480,27 @@ int main(int argc, char **argv)
                 return 1;
             }
 
-            /* Canary, deliberately stricter than the API promises. The bound
-               above leaves six to nine orders of margin at these sizes, so a
-               drift in the value would pass it. Both paths add the same terms
-               in a different order, so the residue stays within a few ulp of
-               the value scale: five million draws peak at 0.25 ulp. The canary
-               sits at 100 ulp, about 400 times above that and 45,000 times
-               below the contract, since 1e-9 of the scale is ~4.5e6 ulp. This asserts nothing the header promises:
-               the check above is the contract, this one is the regression
-               alarm, and a failure here means the value drifted, not that the
-               sweep broke its word. */
+            /* Canaries, deliberately stricter than the API promises. The
+               bounds above leave six to nine orders of margin at these sizes,
+               so a drift would pass them. Both paths add the same terms in a
+               different order, so each residue stays within a few ulp of its
+               own scale. These assert nothing the header promises: the checks
+               above are the contract, these are the regression alarms, and a
+               failure here means a residue drifted, not that the sweep broke
+               its word. The log line prints both margins. */
+            double mass_canary = MASS_CANARY_ULPS * DBL_EPSILON * mass_scale;
+            if (!(dm <= mass_canary))
+            {
+                fprintf(stderr,
+                        "\niter %lu: hero %zu mass canary tripped: "
+                        "dm=%.17g canary=%.17g (%.0f ulp) contract=%.17g\n",
+                        iter, i, dm, mass_canary, MASS_CANARY_ULPS,
+                        1e-9 * mass_scale);
+                dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
+                          hero_masks, hero_strength,
+                          opp_masks, opp_strength, opp_reach);
+                return 1;
+            }
             double value_canary = VALUE_CANARY_ULPS * DBL_EPSILON * value_scale;
             if (!(dv <= value_canary))
             {
@@ -513,11 +536,13 @@ int main(int argc, char **argv)
                     iter, worst_dm, worst_dv, skipped);
     }
 
-    fprintf(stderr, "\nFUZZ OK: %lu iters, %lu skipped, worst_dm=%.6g, "
+    fprintf(stderr, "\nFUZZ OK: %lu iters, %lu skipped, worst_dm=%.6g "
+                    "(%.3g ulp of its mass scale, canary %.0f), "
                     "worst_dv=%.6g (%.3g ulp of its value scale, canary %.0f), "
                     "seed=0x%016llx\n",
-            iter, skipped, worst_dm, worst_dv, worst_dv_ulps,
-            VALUE_CANARY_ULPS, (unsigned long long)seed);
+            iter, skipped, worst_dm, worst_dm_ulps, MASS_CANARY_ULPS,
+            worst_dv, worst_dv_ulps, VALUE_CANARY_ULPS,
+            (unsigned long long)seed);
     pe_vec_free(&sweep);
     pe_vec_free(&pairwise);
     return 0;
