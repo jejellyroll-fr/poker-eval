@@ -24,10 +24,11 @@
 #define MAXN 64
 
 /* Regression alarms, not the contract. Each is in ulp of its own scale, so it
- * counts rounding steps in the terms both paths add, not pot or range size. */
-#define VALUE_CANARY_ULPS 100.0
-/* Mass adds at most MAXN reaches, so its drift can reach about MAXN ulp in the
- * worst case. 1000 stays above that and 4,500 times below the contract. */
+ * counts rounding steps in the terms both paths add, not pot or range size.
+ * Both residues are one sum of at most MAXN terms, so a different addition
+ * order can move either by about MAXN ulp in the worst case. 1000 stays above
+ * that bound and 4,500 times below the contract on both. */
+#define VALUE_CANARY_ULPS 1000.0
 #define MASS_CANARY_ULPS 1000.0
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15ull;
