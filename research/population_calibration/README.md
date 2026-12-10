@@ -151,10 +151,10 @@ source. The report therefore labels the inputs as caller-supplied and does not
 claim a global strategy improvement, exploitability result or validity beyond
 the declared finite model set.
 
-This is the adapter and bounded contract layer. Connecting native solver
-reports and validated population observation denominators into representative
-paired campaigns, fold-conditioned pre-stack-off policies, and broader
-multiway side-pot scenarios remain open acceptance work for #558.
+This is the adapter and bounded contract layer. Representative multi-model
+paired campaigns, source-authenticated observation/context provenance,
+fold-conditioned pre-stack-off policies, and broader multiway side-pot
+scenarios remain open acceptance work for #558.
 
 Each scenario can be labeled `in_domain`, `held_out`, or `misspecified`. The
 report preserves per-scenario paired root EV and summarizes the worst paired
@@ -215,10 +215,11 @@ python3 research/population_calibration/root_policy_rows.py campaign.json \
 
 This makes hand-conditional aggregation usable without collapsing policies to
 one global action vector. Source digests bind bytes but do not authenticate
-them; this campaign format still accepts caller-supplied row values. Parsing
-native `pe-solution-report/v9/v10` plus `pe-strategy-analysis-row/v1` artifacts
-into verified denominators and candidate policies remains outstanding for
-#558, as does pre-stack-off fold-conditioned policy reconstruction.
+them; this campaign format still accepts caller-supplied row values. The native
+adapter below can join count-consistent observation denominators through a
+dataset-declared context hash and native per-hand rows. The context binding is
+not authenticated by the observation source. Pre-stack-off fold-conditioned
+policy reconstruction remains outstanding for #558.
 
 For native solver evidence, `pe-strategy-rules` can export resolved per-hand
 candidate policies with `--policy-rows-jsonl FILE`. The native adapter then
@@ -238,8 +239,38 @@ python3 research/population_calibration/native_root_policy_campaign.py \
 
 The adapter fails closed unless context artifacts, exact traversal reach, row
 identity, source policy, action order, and per-action EV provenance agree. It
-reports a single frozen-solver scenario with unchanged upstream reach. It does
-not have population observation denominators and explicitly marks population
-validity unsupported; it is a local solver-profile comparison, not a population
-exploit or a global strategy-improvement claim. Multi-model held-out evidence
-and fold-conditioned pre-stack-off policy reconstruction remain open for #558.
+reports a single frozen-solver scenario with unchanged upstream reach. Without
+an observation dataset it has no population observation denominator. It keeps
+population validity unsupported and remains a local solver-profile comparison,
+not a population exploit or a global strategy-improvement claim. Multi-model
+held-out evidence and fold-conditioned pre-stack-off policy reconstruction
+remain open for #558.
+
+An optional aggregate observation dataset can now be supplied to the native
+adapter. Each observation must carry the native decision-context hash in
+`solver_decision_context_sha256`, the same ordered action IDs and exact native
+`solver_descriptor` values, and a count-consistent opportunity denominator.
+The adapter verifies the observation
+schema, counts, dataset digest, PLO4 variant, table size, native context hash,
+and action ordering before it calls `pe_population_fit_observed_policy_rows_v1`
+through `pe-population-observed-rows`:
+
+```bash
+python3 research/population_calibration/native_root_policy_campaign.py \
+  --source-report solution-report.json --analysis-rows analysis-rows.jsonl \
+  --rule-report rules.json --rule-rows rows.csv \
+  --resolved-policy-rows resolved.jsonl \
+  --observations observations.json \
+  --evaluator build/tools/pe-population-root-rows \
+  --frequency-evaluator build/tools/pe-population-observed-rows \
+  --output build/native-root-impact.json
+```
+
+The report keeps the observed opportunity denominator, count coverage,
+frequency intervals, source/candidate predicted frequencies, action gaps, and
+held-out predictive scores alongside paired root EV. The native context hash
+binding is declared by the dataset and is not authenticated by the observation
+source; the report preserves that limitation. Aggregate frequencies still do
+not identify a private-hand policy, selection bias remains uncorrected, and
+population validity stays unsupported. Pre-stack-off fold-conditioned policy
+reconstruction remains open for #558.
