@@ -336,27 +336,30 @@ same double. Where the weights are not representable the last bits move, and
 the size at which they move is the size the gate runs. On `test_wide_sweep`,
 whose weights are thirds and sevenths, the worst residue at the 2,000-combo
 size is **9.1e-12 absolute** on the compatible mass (9.7e-15 of the opponent
-mass on that case) and **3.3e-10 absolute** on the values, 1.1e-14 of the mass
-scale times `2^holes - 1`: the subset sums of the five-card case that produced
+mass on that case) and **4.9e-10 absolute** on the values, 2.7e-16 of the mass
+scale times `pot * (2^holes - 1)`: the subset sums of the case that produced
 it. At forty combos the same fixtures land at 1.6e-14 absolute and 5.4e-16 of
 scale; an earlier reading of that smaller run called `5.4e-13` *relative*, but
 that is the absolute value residue, and the scale-relative one is six orders
 smaller.
 
 `test_wide_sweep` prints those residues every time it passes, so they are read
-from a log instead of from a patched copy:
+from a log instead of from a patched copy. The line below is one Release run on
+macOS arm64:
 
 ```text
-test_wide_sweep: ok (mass 9.09e-12 abs / 9.68e-15 of scale, value 3.27e-10 abs
-/ 1.13e-14 of scale, per-combo relative 1.8e-14 at mass 428.905, thin combo
+test_wide_sweep: ok (mass 9.09e-12 abs / 9.68e-15 of scale, value 4.91e-10 abs
+/ 2.68e-16 of scale, per-combo relative 1.85e-14 at mass 417.667, thin combo
 9.71e-15 at mass 0.142857 whose allowed relative error is 1.4e-07)
 ```
 
 Apple silicon with clang and Linux amd64 with gcc 13.3 print the forty-combo
 figures identically, printed precision included, so none of them is a property
-of one toolchain. The 2,000-combo figures are read from one run: what they
-report is a longer sum, and the specification is the bound the checks assert,
-not the printed digits.
+of one toolchain. The 2,000-combo figures are not portable: the Linux lane
+prints `mass 8.98e-12 abs / 9.56e-15 of scale` where macOS prints `9.09e-12`
+and `9.68e-15`, while every value figure matches. What they report is a longer
+sum, and the specification is the bound the checks assert, not the printed
+digits.
 
 The last three belong to the thin-mass ladder (`LADDER_THIN_MASS`, two cases):
 every opponent but one carries a card of hero 0, which leaves that combo a
