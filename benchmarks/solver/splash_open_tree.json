@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "root": "sb_open",
+  "betProfiles": [
+    {"id": "open_sizes", "sizes": [5.5], "pot_sizing": false}
+  ],
+  "nodes": [
+    {
+      "id": "sb_open",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 0,
+      "bet_profile": "open_sizes",
+      "actions": [
+        {"type": "fold", "next": "sb_folded"},
+        {"type": "raise", "size_index": 0, "next": "bb_facing_open"}
+      ]
+    },
+    {"id": "sb_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {
+      "id": "bb_facing_open",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 1,
+      "bet_profile": "open_sizes",
+      "actions": [
+        {"type": "fold", "next": "bb_folded"},
+        {"type": "call", "next": "bb_called"}
+      ]
+    },
+    {"id": "bb_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {"id": "bb_called", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []}
+  ]
+}

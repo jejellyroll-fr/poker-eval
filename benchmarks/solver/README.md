@@ -99,7 +99,11 @@ reference field.
 externally funded splash. `splash_sensitivity.py` solves one fixed heads-up
 game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
 blinds, stacks, ranges, seed and budgets, then measures how far each policy
-moved from the zero-splash baseline:
+moved from the zero-splash baseline. The game is the committed preflop JSON
+tree `benchmarks/solver/splash_open_tree.json`: the small blind folds or opens
+and the big blind folds or calls, so a splash moves a voluntary open and not
+only fold and all-in. Pass `--no-tree` to solve the generated fold/all-in lane
+instead.
 
 ```bash
 python3 benchmarks/solver/splash_sensitivity.py \
@@ -114,6 +118,15 @@ minimum raise stays 1 BB, the small blind still loses exactly 0.5 BB by
 folding, and every root decision must see that pot. Each splash is solved twice
 and the two frozen policies must agree bit for bit. A failed check or a
 non-reproducible run stops the sweep and no artifact is written.
+
+With the tree, the sweep also checks the open from its own arithmetic. A tree
+raise size is the chip increment over the current 1 BB bet, and the opener pays
+the new bet minus its own post. The fixture raises by 5.5 BB, so the small
+blind pays 6 BB, and the node after the open must show the root pot plus those
+6 BB and a 6.5 BB bet for the big blind. With the 10 BB splash that node shows
+a pot of 17.5 BB. The `voluntary_open_after_splash` check repeats the
+comparison on the published rows; a missing open node or a different pot or
+bet fails the sweep.
 
 Each report carries a `game_fingerprint` that covers the solved root as well
 as the options: the game and players, the street and board, the blinds, ante,
@@ -148,12 +161,15 @@ would not be detected.
 
 The policy movement is the mean total-variation distance between the zero and
 nonzero splash action probabilities over the infosets both runs share, with
-that coverage reported. EV deltas are differences of sampled conditional action
-EVs. The lane is heads-up and keeps fold and all-in only: the 6 BB open case in
-the issue needs an explicit preflop JSON tree and is not measured here. The
-checked-in `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this
-command; its best-response values are sampled estimates without a confidence
-interval, so they show movement, not a Nash certificate.
+that coverage reported. Two runs are compared per seat and hand class, because
+the export names each class with one sampled combo and a splash can change
+which combo that is; the class is the same infoset. EV deltas are differences
+of sampled conditional action EVs. The opener is the small blind, which has
+already posted 0.5 BB, so an unposted opener (which would leave the big blind
+matching 6 BB instead of 6.5 BB) needs a three-seat root and is not measured.
+The checked-in `benchmarks/baseline/pe_splash_sensitivity.json` is one run of
+this command; its best-response values are sampled estimates without a
+confidence interval, so they show movement, not a Nash certificate.
 
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.

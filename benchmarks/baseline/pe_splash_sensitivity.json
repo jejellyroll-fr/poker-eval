@@ -30,7 +30,13 @@
     "precision": "f64",
     "threads": 1,
     "target_mbb": 0,
-    "lane": "generated preflop fold/all-in, heads-up"
+    "lane": "explicit preflop JSON tree, heads-up: small blind fold or raise by 5.5 BB (pays 6 BB), big blind fold or call"
+  },
+  "tree": {
+    "file": "splash_open_tree.json",
+    "sha256": "sha256:4af082e9867374f6ffda1034308d4340c1242ac3ec59c3e56e4a4cfddbd4e0a0",
+    "root_node": 0,
+    "root_raise_increment_bb": 5.5
   },
   "baseline": {
     "splash_bb": 0.0,
@@ -53,45 +59,45 @@
     "metrics": {
       "guarantee": "empirical",
       "br_mode": "sampled",
-      "nash_conv_bb_per_game": 0.7109375,
-      "max_br_gap_bb_per_game": 0.7109375,
-      "mean_br_gap_bb_per_game": 0.35546875,
+      "nash_conv_bb_per_game": 0.302734375,
+      "max_br_gap_bb_per_game": 0.302734375,
+      "mean_br_gap_bb_per_game": 0.1513671875,
       "sample_count": 128,
       "standard_error_bb": null,
       "confidence_interval_95_bb": null,
       "uncertainty": "not_computed_by_this_report",
       "measurement_iteration": 200000
     },
-    "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892",
-    "game_fingerprint": "0x0657623b9269d2ad"
+    "strategy_fingerprint": "sha256:0c0ac0b86eaf379f5b875e94dff7511f2af765bbc5482973860d9801b0172868",
+    "game_fingerprint": "0x9d53bec252da5000"
   },
   "decision_structure": {
     "identical": true,
-    "baseline_fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+    "baseline_fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
     "fingerprints_by_splash": [
       {
         "splash_bb": 0.0,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       },
       {
         "splash_bb": 0.5,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       },
       {
         "splash_bb": 1.0,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       },
       {
         "splash_bb": 2.0,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       },
       {
         "splash_bb": 5.0,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       },
       {
         "splash_bb": 10.0,
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2"
       }
     ],
     "problems": []
@@ -118,9 +124,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 0.7109375,
-        "max_br_gap_bb_per_game": 0.7109375,
-        "mean_br_gap_bb_per_game": 0.35546875,
+        "nash_conv_bb_per_game": 0.302734375,
+        "max_br_gap_bb_per_game": 0.302734375,
+        "mean_br_gap_bb_per_game": 0.1513671875,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -129,33 +135,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892",
-      "game_fingerprint": "0x0657623b9269d2ad",
+      "strategy_fingerprint": "sha256:0c0ac0b86eaf379f5b875e94dff7511f2af765bbc5482973860d9801b0172868",
+      "game_fingerprint": "0x9d53bec252da5000",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -189,6 +195,17 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 7.5,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "baseline",
         "coverage": 1.0,
@@ -216,9 +233,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 3.14453125,
-        "max_br_gap_bb_per_game": 1.70703125,
-        "mean_br_gap_bb_per_game": 1.572265625,
+        "nash_conv_bb_per_game": 2.58349609375,
+        "max_br_gap_bb_per_game": 1.6171875,
+        "mean_br_gap_bb_per_game": 1.291748046875,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -227,33 +244,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:7601f8f20651268b012e949653e3563fd6a137fad3c4a30cc020b5e31e538f92",
-      "game_fingerprint": "0xb89d2db137c6fc80",
+      "strategy_fingerprint": "sha256:a54540d8aebb7b65a4b34fd9c1aba4a41518329f6d28c7a011de098eee10d6f5",
+      "game_fingerprint": "0x89783f1dbe3ea677",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -287,21 +304,32 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 8,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
         "compared_infosets": 42,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.03662948668399551,
-        "max_total_variation": 0.6409132511562077,
-        "infosets_over_0_05_total_variation": 3,
+        "mean_total_variation": 0.09375090243809432,
+        "max_total_variation": 0.8329718656848628,
+        "infosets_over_0_05_total_variation": 8,
         "mean_probability_shift_by_action": {
-          "all-in": 0.03319758789403219,
-          "call": -0.003353415544531459,
-          "fold": -0.029844172349500715
+          "RAISE 5.50": 0.03070410697270462,
+          "call": 0.057434490843440746,
+          "fold": -0.08813859781614537
         },
-        "mean_abs_ev_delta_bb": 0.28334263392857134,
+        "mean_abs_ev_delta_bb": 0.62158203125,
         "ev_delta_samples": 84
       }
     },
@@ -326,9 +354,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 3.5078125,
-        "max_br_gap_bb_per_game": 1.796875,
-        "mean_br_gap_bb_per_game": 1.75390625,
+        "nash_conv_bb_per_game": 0.95703125,
+        "max_br_gap_bb_per_game": 0.95703125,
+        "mean_br_gap_bb_per_game": 0.478515625,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -337,33 +365,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:940f70cb14f7a3f2804ac721294d430012948032f268454429caa001ffd6b4b5",
-      "game_fingerprint": "0xeb2423f53739eaf0",
+      "strategy_fingerprint": "sha256:3ba9e2ea369fa3335d51fde6e741c2d89594a5bd449a0b2ecfec34bc1e702758",
+      "game_fingerprint": "0xe228fe28a3986267",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -397,21 +425,32 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 8.5,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
         "compared_infosets": 42,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.07857991264976587,
-        "max_total_variation": 0.8943687776392899,
-        "infosets_over_0_05_total_variation": 8,
+        "mean_total_variation": 0.1881026661563287,
+        "max_total_variation": 0.9835000337397183,
+        "infosets_over_0_05_total_variation": 14,
         "mean_probability_shift_by_action": {
-          "all-in": 0.07284194091183614,
-          "call": -0.0030100758703386216,
-          "fold": -0.06983186504149752
+          "RAISE 5.50": 0.055897175413425704,
+          "call": 0.12226188741072923,
+          "fold": -0.17815906282415492
         },
-        "mean_abs_ev_delta_bb": 0.529482886904762,
+        "mean_abs_ev_delta_bb": 1.0226004464285714,
         "ev_delta_samples": 84
       }
     },
@@ -436,9 +475,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 5.765625,
-        "max_br_gap_bb_per_game": 3.359375,
-        "mean_br_gap_bb_per_game": 2.8828125,
+        "nash_conv_bb_per_game": 0.775390625,
+        "max_br_gap_bb_per_game": 0.775390625,
+        "mean_br_gap_bb_per_game": 0.3876953125,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -447,33 +486,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:9e78653172aaa6d87923d30897e36c95a1eecb5349633aa0acee023d13e8719d",
-      "game_fingerprint": "0x65e5aea8147c986d",
+      "strategy_fingerprint": "sha256:82c68ed11ef285f211c9c2aae5eef4f7547285913f1b1a07dae05d81fc06171f",
+      "game_fingerprint": "0xdf7b53c3f350efc0",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -507,21 +546,32 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 9.5,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
         "compared_infosets": 42,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.10081278758637267,
-        "max_total_variation": 0.9175166333043188,
-        "infosets_over_0_05_total_variation": 7,
+        "mean_total_variation": 0.2976686858890482,
+        "max_total_variation": 0.9954924783856931,
+        "infosets_over_0_05_total_variation": 17,
         "mean_probability_shift_by_action": {
-          "all-in": 0.07799256757942231,
-          "call": 0.014063102960439791,
-          "fold": -0.09205567053986208
+          "RAISE 5.50": 0.08442770662730936,
+          "call": 0.20456835484009273,
+          "fold": -0.2889960614674021
         },
-        "mean_abs_ev_delta_bb": 1.3470052083333333,
+        "mean_abs_ev_delta_bb": 1.1893136160714286,
         "ev_delta_samples": 84
       }
     },
@@ -546,9 +596,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 11.3046875,
-        "max_br_gap_bb_per_game": 6.16796875,
-        "mean_br_gap_bb_per_game": 5.65234375,
+        "nash_conv_bb_per_game": 2.27734375,
+        "max_br_gap_bb_per_game": 1.67578125,
+        "mean_br_gap_bb_per_game": 1.138671875,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -557,33 +607,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:085238fc27f11406379959ef2ad7ff8298289ab554717b1c48c3ce2cc05b0d41",
-      "game_fingerprint": "0xa82112a89bf8f359",
+      "strategy_fingerprint": "sha256:25b4fbe038c2b2515c52121e3ade541f03f46ea96b19a493cda4b9bb09996172",
+      "game_fingerprint": "0x5f8cc92481fcc5fc",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -617,21 +667,32 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 12.5,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
         "compared_infosets": 42,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.2085009248162932,
-        "max_total_variation": 0.9951581647442151,
-        "infosets_over_0_05_total_variation": 14,
+        "mean_total_variation": 0.41853376852364216,
+        "max_total_variation": 0.9996605961346315,
+        "infosets_over_0_05_total_variation": 20,
         "mean_probability_shift_by_action": {
-          "all-in": 0.15733592279026654,
-          "call": 0.04663853520046789,
-          "fold": -0.20397445799073444
+          "RAISE 5.50": 0.15480968121226518,
+          "call": 0.26371057592988745,
+          "fold": -0.4185202571421527
         },
-        "mean_abs_ev_delta_bb": 2.4361049107142856,
+        "mean_abs_ev_delta_bb": 1.8791852678571428,
         "ev_delta_samples": 84
       }
     },
@@ -656,9 +717,9 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 6.146484375,
-        "max_br_gap_bb_per_game": 5.927734375,
-        "mean_br_gap_bb_per_game": 3.0732421875,
+        "nash_conv_bb_per_game": 1.484375,
+        "max_br_gap_bb_per_game": 1.484375,
+        "mean_br_gap_bb_per_game": 0.7421875,
         "sample_count": 128,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
@@ -667,33 +728,33 @@
       },
       "infosets": 42,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:b057d53c591c6ad386eb61c06d6c1713e16e7d06f0c566e500bcf92eece05e3f",
-      "game_fingerprint": "0xfe2a911b6e00b6a9",
+      "strategy_fingerprint": "sha256:c691e35e545a5a59ccd15aba525778c069619fa635a29a8eee41ea0b7673126d",
+      "game_fingerprint": "0x56ad2ff2ee47024c",
       "decision_structure": {
-        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "fingerprint": "sha256:097fb02f34e1ac3a0d342109abb58e911ed765e9a287157deb9c6109e94565b2",
         "decision_nodes": 2,
         "actors": [
           0,
           1
         ],
         "legal_actions": [
-          "all-in",
+          "RAISE 5.50",
           "call",
           "fold"
         ],
         "infosets": 42,
         "nodes": [
           {
-            "node": -1,
+            "node": 0,
             "actor": 0,
             "board": null,
             "actions": [
-              "all-in",
+              "RAISE 5.50",
               "fold"
             ]
           },
           {
-            "node": 0,
+            "node": 2,
             "actor": 1,
             "board": null,
             "actions": [
@@ -727,21 +788,32 @@
         -0.5,
         -0.5
       ],
+      "voluntary_open": {
+        "node": 2,
+        "actor": 1,
+        "opener": 0,
+        "increment_bb": 5.5,
+        "bet_after_bb": 6.5,
+        "paid_bb": 6.0,
+        "opener_post_bb": 0.5,
+        "pot_bb": 17.5,
+        "to_call_bb": 6.5
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
         "compared_infosets": 42,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.29806622891415957,
-        "max_total_variation": 0.995959308184486,
-        "infosets_over_0_05_total_variation": 17,
+        "mean_total_variation": 0.4188475447463282,
+        "max_total_variation": 0.9998491239321594,
+        "infosets_over_0_05_total_variation": 20,
         "mean_probability_shift_by_action": {
-          "all-in": 0.19485547944394938,
-          "call": 0.10003379491875959,
-          "fold": -0.2948892743627089
+          "RAISE 5.50": 0.15499426988242848,
+          "call": 0.263842418854669,
+          "fold": -0.41883668873709745
         },
-        "mean_abs_ev_delta_bb": 4.351422991071429,
+        "mean_abs_ev_delta_bb": 3.2139136904761907,
         "ev_delta_samples": 84
       }
     }
@@ -771,11 +843,16 @@
       "name": "splash_changes_the_policy",
       "passed": true,
       "detail": "at least one nonzero splash moved the frozen policy"
+    },
+    {
+      "name": "voluntary_open_after_splash",
+      "passed": true,
+      "detail": "every splash reached the seat after a 5.5 BB raise that pays 6 BB: at splash 10 the pot is 17.5 BB and the next seat matches 6.5 BB"
     }
   ],
   "limitations": [
     "Heads-up only. Multiway splash roots are not covered by this sweep and remain an open #586 acceptance item.",
-    "The generated preflop lane keeps fold and all-in actions only. A voluntary open (for example 6 BB after the 10 BB splash) needs an explicit preflop JSON tree and is not measured here.",
+    "The opener is the small blind, which has already posted 0.5 BB: it pays 6 BB and the raise is 5.5 BB over the 1 BB bet, so the big blind must match 6.5 BB. An opener with no post (which would leave the big blind matching 6 BB) needs a three-seat root and is not measured here.",
     "Ranges are declared once and reuse the same text for both seats, so no population, range-prior or reach weight is claimed.",
     "Best-response values are sampled estimates (br_mode=sampled) with the reported sample count and no confidence guarantee. A low nash_conv is not an equilibrium certificate.",
     "Conditional action EVs are empirical frozen-policy continuation samples in big blinds, with the reported standard error and sample count.",
