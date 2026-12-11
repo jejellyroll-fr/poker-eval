@@ -64,6 +64,37 @@
     },
     "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892"
   },
+  "decision_structure": {
+    "identical": true,
+    "baseline_fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+    "fingerprints_by_splash": [
+      {
+        "splash_bb": 0.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 0.5,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 1.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 2.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 5.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 10.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      }
+    ],
+    "problems": []
+  },
   "cases": [
     {
       "splash_bb": 0.0,
@@ -98,6 +129,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -161,6 +226,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:7601f8f20651268b012e949653e3563fd6a137fad3c4a30cc020b5e31e538f92",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -236,6 +335,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:940f70cb14f7a3f2804ac721294d430012948032f268454429caa001ffd6b4b5",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -311,6 +444,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:9e78653172aaa6d87923d30897e36c95a1eecb5349633aa0acee023d13e8719d",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -386,6 +553,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:085238fc27f11406379959ef2ad7ff8298289ab554717b1c48c3ce2cc05b0d41",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -461,6 +662,40 @@
       "infosets": 42,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:b057d53c591c6ad386eb61c06d6c1713e16e7d06f0c566e500bcf92eece05e3f",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
       "repeat_count": 2,
       "fold_ev_bb": [
         -0.5,
@@ -505,6 +740,11 @@
     }
   ],
   "checks": [
+    {
+      "name": "decision_structure_stable",
+      "passed": true,
+      "detail": "every run solved the same 2 decision nodes, the same actors and the same legal actions as the zero-splash baseline"
+    },
     {
       "name": "root_matches_declared_splash",
       "passed": true,

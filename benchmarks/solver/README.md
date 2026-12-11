@@ -115,6 +115,18 @@ folding, and every root decision must see that pot. Each splash is solved twice
 and the two frozen policies must agree bit for bit. A failed check or a
 non-reproducible run stops the sweep and no artifact is written.
 
+Each run also records its decision structure: every decision node, the seat
+that acts at that node, the board and the sorted legal action labels, plus a
+SHA-256 fingerprint of that list. The pot and the probabilities are excluded,
+because the splash changes the pot by design. The structure of every splash
+run must equal the zero-splash structure; a missing node, a moved actor or a
+different legal action set fails the `decision_structure_stable` check, so a
+measured policy movement cannot come from a changed tree. Each case keeps its
+own structure under `decision_structure`, and the top-level `decision_structure`
+block carries one fingerprint per splash. This checks the exported decision
+rows, not the solver's internal tree: a change no exported decision row sees
+would not be detected.
+
 The policy movement is the mean total-variation distance between the zero and
 nonzero splash action probabilities over the infosets both runs share, with
 that coverage reported. EV deltas are differences of sampled conditional action

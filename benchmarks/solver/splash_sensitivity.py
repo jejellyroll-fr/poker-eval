@@ -10,8 +10,12 @@ from the zero-splash baseline.
 Every run is checked against an independently stated root before its numbers
 are used: the pot must grow by exactly the splash, no seat may be debited, the
 amount to call and the minimum raise must not change, and a folded small blind
-must still lose exactly 0.5 BB. The script fails closed instead of publishing a
-report built on a root it cannot verify.
+must still lose exactly 0.5 BB. The script also records the decision structure
+of every run -- the decision nodes, the seat that acts at each one and the
+legal action labels -- and fails when two splash amounts solved a different
+tree, so a policy movement cannot be caused by a changed game. The script fails
+closed instead of publishing a report built on a root or a tree it cannot
+verify.
 """
 
 from __future__ import annotations
@@ -141,6 +145,98 @@ def validate_decision_rows(rows: list[dict[str, Any]],
         if not _close(total, 1.0, 1e-9):
             raise SweepError("%s action probabilities sum to %r" %
                              (row.get("hand"), total))
+
+
+def decision_structure(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Canonical decision tree of a run: nodes, actors and legal actions.
+
+    The pot, the dead money, the stacks and the amount to call are excluded on
+    purpose: the splash changes the pot, that is the intervention. If the shape
+    of the tree changed as well, a policy movement could not be attributed to
+    the splash. A node may not be played by two seats, carry two boards or list
+    two different legal action sets within one run.
+    """
+    nodes: dict[int, dict[str, Any]] = {}
+    infosets: set[tuple[Any, str]] = set()
+    for row in rows:
+        if row.get("record") != "decision":
+            continue
+        node = row.get("tree_node_index")
+        actor = row.get("actor")
+        hand = row.get("hand")
+        if not isinstance(node, int) or not isinstance(actor, int):
+            raise SweepError("a decision row has no node or actor")
+        if not isinstance(hand, str) or not hand:
+            raise SweepError("node %d has a decision row without a hand" % node)
+        actions = row.get("actions")
+        if not isinstance(actions, list) or not actions:
+            raise SweepError("node %d reports no legal actions" % node)
+        descriptors: list[str] = []
+        for action in actions:
+            name = action.get("descriptor")
+            if not isinstance(name, str) or not name:
+                raise SweepError("node %d has an action without a descriptor" % node)
+            if name in descriptors:
+                raise SweepError("node %d lists the action %r twice" % (node, name))
+            descriptors.append(name)
+        board = row.get("board")
+        entry = nodes.get(node)
+        if entry is None:
+            nodes[node] = {"node": node, "actor": actor, "board": board,
+                           "actions": sorted(descriptors)}
+        else:
+            if entry["actor"] != actor:
+                raise SweepError("node %d is played by P%d and P%d" %
+                                 (node, entry["actor"], actor))
+            if entry["board"] != board:
+                raise SweepError("node %d reports more than one board" % node)
+            if entry["actions"] != sorted(descriptors):
+                raise SweepError("node %d reports more than one legal action set"
+                                 % node)
+        infosets.add((actor, hand))
+    if not nodes:
+        raise SweepError("the run reported no decision nodes")
+    ordered = [nodes[index] for index in sorted(nodes)]
+    digest = hashlib.sha256()
+    digest.update(json.dumps(ordered, sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=True).encode("utf-8"))
+    return {
+        "fingerprint": "sha256:" + digest.hexdigest(),
+        "decision_nodes": len(ordered),
+        "actors": sorted({entry["actor"] for entry in ordered}),
+        "legal_actions": sorted({name for entry in ordered
+                                 for name in entry["actions"]}),
+        "infosets": len(infosets),
+        "nodes": ordered,
+    }
+
+
+def structure_differences(baseline: dict[str, Any],
+                          other: dict[str, Any]) -> list[str]:
+    """Node-, actor- and action-level differences between two structures."""
+    base_nodes = {entry["node"]: entry for entry in baseline.get("nodes") or []}
+    other_nodes = {entry["node"]: entry for entry in other.get("nodes") or []}
+    differences: list[str] = []
+    for node in sorted(set(base_nodes) - set(other_nodes)):
+        differences.append("node %d %s is missing" %
+                           (node, ",".join(base_nodes[node]["actions"])))
+    for node in sorted(set(other_nodes) - set(base_nodes)):
+        differences.append("node %d %s is new" %
+                           (node, ",".join(other_nodes[node]["actions"])))
+    for node in sorted(set(base_nodes) & set(other_nodes)):
+        base = base_nodes[node]
+        case = other_nodes[node]
+        if base["actor"] != case["actor"]:
+            differences.append("node %d actor P%d -> P%d" %
+                               (node, base["actor"], case["actor"]))
+        if base["board"] != case["board"]:
+            differences.append("node %d board %r -> %r" %
+                               (node, base["board"], case["board"]))
+        if base["actions"] != case["actions"]:
+            differences.append("node %d actions %s -> %s" %
+                               (node, ",".join(base["actions"]),
+                                ",".join(case["actions"])))
+    return differences
 
 
 def fold_evs(rows: list[dict[str, Any]], actor: int = 0) -> list[float]:
@@ -304,6 +400,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
     expected = expected_root(splash, options.sb, options.bb,
                              [options.stack, options.stack])
     digests: list[str] = []
+    structures: list[dict[str, Any]] = []
     runs: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
     for repeat in range(options.repeat):
         case_dir = output_dir / ("splash-%g" % splash) / ("run-%d" % (repeat + 1))
@@ -324,10 +421,17 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         if not metrics.get("metrics_available"):
             raise SweepError("splash %g has no convergence measurement" % splash)
         digests.append(fingerprint(rows))
+        structures.append(decision_structure(rows))
         runs.append((report, rows))
     if len(set(digests)) != 1:
         raise SweepError("splash %g is not reproducible at seed %d" %
                          (splash, options.seed))
+    for repeat in range(1, len(structures)):
+        differences = structure_differences(structures[0], structures[repeat])
+        if differences:
+            raise SweepError("splash %g changed its own decision structure "
+                             "between repeats: %s" %
+                             (splash, "; ".join(differences)))
 
     report, rows = runs[0]
     metrics = report.get("metrics") or {}
@@ -352,6 +456,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "infosets": report.get("infosets"),
         "iterations": report.get("iterations"),
         "strategy_fingerprint": digests[0],
+        "decision_structure": structures[0],
         "repeat_count": len(runs),
         "fold_ev_bb": fold_evs(rows),
         "_rows": rows,
@@ -381,7 +486,26 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             continue
         case["comparison"] = compare(baseline["_rows"], case["_rows"])
 
+    base_structure = baseline["decision_structure"]
+    structure_problems: list[dict[str, Any]] = []
+    for case in cases:
+        if case["splash_bb"] == 0.0:
+            continue
+        differences = structure_differences(base_structure,
+                                            case["decision_structure"])
+        if differences:
+            structure_problems.append({"splash_bb": case["splash_bb"],
+                                       "differences": differences})
+
     checks: list[dict[str, Any]] = [
+        {"name": "decision_structure_stable",
+         "passed": not structure_problems,
+         "detail": ("every run solved the same %d decision nodes, the same "
+                    "actors and the same legal actions as the zero-splash "
+                    "baseline" % base_structure["decision_nodes"]
+                    if not structure_problems else
+                    "the decision structure differs by splash: %s" %
+                    json.dumps(structure_problems))},
         {"name": "root_matches_declared_splash", "passed": True,
          "detail": "every run matched pot, dead money, posts, stacks, "
                    "to-call and minimum raise to the declared inputs"},
@@ -440,6 +564,15 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "root": baseline["root"],
             "metrics": baseline["metrics"],
             "strategy_fingerprint": baseline["strategy_fingerprint"],
+        },
+        "decision_structure": {
+            "identical": not structure_problems,
+            "baseline_fingerprint": base_structure["fingerprint"],
+            "fingerprints_by_splash": [
+                {"splash_bb": case["splash_bb"],
+                 "fingerprint": case["decision_structure"]["fingerprint"]}
+                for case in cases],
+            "problems": structure_problems,
         },
         "cases": cases,
         "checks": checks,

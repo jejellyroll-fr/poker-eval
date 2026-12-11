@@ -9,13 +9,20 @@ fail before the sweep publishes an artifact.
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
+import splash_sensitivity
 from splash_sensitivity import (
+    build_artifact,
     SweepError,
     compare,
+    decision_structure,
     expected_root,
     fold_evs,
     parse_splashes,
+    structure_differences,
     validate_decision_rows,
     validate_root,
 )
@@ -94,6 +101,125 @@ class RootTest(unittest.TestCase):
         rows[0]["pot_bb"] = 1.5
         with self.assertRaises(SweepError):
             validate_decision_rows(rows, self.expected)
+
+
+class StructureTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.rows = [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+            decision("KsKh", 0, 1.5, [("all-in", 0.1, 0.2), ("fold", 0.9, -0.5)]),
+            decision("AsAh", 1, 11.5, [("fold", 1.0, 0.5), ("call", 0.0, 0.4)], node=7),
+            {"record": "manifest", "schema": "pe-preflop-action-ev/v1"},
+        ]
+
+    def test_records_nodes_actors_and_legal_actions(self) -> None:
+        structure = decision_structure(self.rows)
+        self.assertEqual(structure["decision_nodes"], 2)
+        self.assertEqual(structure["actors"], [0, 1])
+        self.assertEqual(structure["legal_actions"], ["all-in", "call", "fold"])
+        self.assertEqual(structure["infosets"], 3)
+        self.assertEqual([entry["node"] for entry in structure["nodes"]], [-1, 7])
+        self.assertEqual(structure["nodes"][0]["actions"], ["all-in", "fold"])
+        self.assertTrue(structure["fingerprint"].startswith("sha256:"))
+
+    def test_pot_and_probabilities_are_not_part_of_the_structure(self) -> None:
+        other = [
+            decision("AsAh", 0, 11.5, [("fold", 0.1, -0.5), ("all-in", 0.9, 1.0)]),
+            decision("KsKh", 0, 11.5, [("all-in", 0.4, 0.2), ("fold", 0.6, -0.5)]),
+            decision("AsAh", 1, 21.5, [("call", 0.9, 0.4), ("fold", 0.1, 0.5)], node=7),
+        ]
+        self.assertEqual(decision_structure(self.rows)["fingerprint"],
+                         decision_structure(other)["fingerprint"])
+        self.assertEqual(
+            structure_differences(decision_structure(self.rows),
+                                  decision_structure(other)), [])
+
+    def test_a_missing_or_new_node_is_a_difference(self) -> None:
+        other = [row for row in self.rows if row.get("tree_node_index") != 7]
+        differences = structure_differences(decision_structure(self.rows),
+                                           decision_structure(other))
+        self.assertEqual(differences, ["node 7 call,fold is missing"])
+
+    def test_a_changed_actor_or_action_set_is_a_difference(self) -> None:
+        moved = [row for row in self.rows if row.get("tree_node_index") != 7] + [
+            decision("AsAh", 0, 11.5, [("fold", 1.0, -0.5), ("all-in", 0.0, 0.4)], node=7),
+        ]
+        differences = structure_differences(decision_structure(self.rows),
+                                           decision_structure(moved))
+        self.assertEqual(differences, ["node 7 actor P1 -> P0",
+                                       "node 7 actions call,fold -> all-in,fold"])
+
+    def test_a_run_may_not_describe_one_node_twice(self) -> None:
+        conflicting = self.rows + [
+            decision("QsQh", 1, 1.5, [("fold", 1.0, -0.5)], node=-1),
+        ]
+        with self.assertRaises(SweepError):
+            decision_structure(conflicting)
+        conflicting = self.rows + [
+            decision("QsQh", 0, 1.5, [("jab", 1.0, -0.5)], node=-1),
+        ]
+        with self.assertRaises(SweepError):
+            decision_structure(conflicting)
+
+    def test_a_run_without_decisions_is_rejected(self) -> None:
+        with self.assertRaises(SweepError):
+            decision_structure([{"record": "manifest"}])
+
+
+class FailClosedTest(unittest.TestCase):
+    def _case(self, splash: float, rows: list[dict]) -> dict:
+        return {
+            "splash_bb": splash,
+            "root": {"pot": 1.5 + splash},
+            "metrics": {"nash_conv_bb_per_game": 1.0},
+            "infosets": len(rows),
+            "iterations": 10,
+            "strategy_fingerprint": "sha256:test",
+            "decision_structure": decision_structure(rows),
+            "repeat_count": 1,
+            "fold_ev_bb": [-0.5],
+            "_rows": rows,
+        }
+
+    def test_a_changed_tree_fails_the_sweep(self) -> None:
+        baseline = self._case(0.0, [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+        ])
+        changed = self._case(10.0, [
+            decision("AsAh", 0, 11.5, [("fold", 1.0, -0.5)], node=4),
+        ])
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", seed=1, iterations=10, samples=1, br_samples=1,
+            ev_samples=1, desc_limit=16, repeat=1)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[baseline, changed]):
+            with self.assertRaises(SweepError) as raised:
+                build_artifact(Path("solver"), options, Path("out"))
+        self.assertIn("decision_structure_stable", str(raised.exception))
+        self.assertIn("node 4 fold is new", str(raised.exception))
+
+    def test_an_unchanged_tree_passes(self) -> None:
+        baseline = self._case(0.0, [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+        ])
+        moved = self._case(10.0, [
+            decision("AsAh", 0, 11.5, [("fold", 0.2, -0.5), ("all-in", 0.8, 1.0)]),
+        ])
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", seed=1, iterations=10, samples=1, br_samples=1,
+            ev_samples=1, desc_limit=16, repeat=1)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[baseline, moved]):
+            artifact = build_artifact(Path("solver"), options, Path("out"))
+        self.assertTrue(artifact["decision_structure"]["identical"])
+        self.assertEqual(len(artifact["decision_structure"]
+                             ["fingerprints_by_splash"]), 2)
+        self.assertEqual(artifact["decision_structure"]
+                         ["fingerprints_by_splash"][0]["fingerprint"],
+                         artifact["decision_structure"]
+                         ["fingerprints_by_splash"][1]["fingerprint"])
 
 
 class ComparisonTest(unittest.TestCase):
