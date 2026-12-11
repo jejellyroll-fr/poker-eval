@@ -10,7 +10,10 @@ from the zero-splash baseline.
 Every run is checked against an independently stated root before its numbers
 are used: the pot must grow by exactly the splash, no seat may be debited, the
 amount to call and the minimum raise must not change, and a folded small blind
-must still lose exactly 0.5 BB. The script also records the decision structure
+must still lose exactly 0.5 BB. Each report must also carry a game fingerprint
+that names its own root: two splash amounts that report the same identity are
+a reused result, not a measurement, and the sweep fails. The script also
+records the decision structure
 of every run -- the decision nodes, the seat that acts at each one and the
 legal action labels -- and fails when two splash amounts solved a different
 tree, so a policy movement cannot be caused by a changed game. The script fails
@@ -435,6 +438,10 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
 
     report, rows = runs[0]
     metrics = report.get("metrics") or {}
+    game_fingerprint = report.get("game_fingerprint")
+    if not isinstance(game_fingerprint, str) or not game_fingerprint:
+        raise SweepError("splash %g report has no game fingerprint, so its "
+                         "result cannot be tied to the game it solved" % splash)
     return {
         "splash_bb": splash,
         "root": report.get("root"),
@@ -456,6 +463,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "infosets": report.get("infosets"),
         "iterations": report.get("iterations"),
         "strategy_fingerprint": digests[0],
+        "game_fingerprint": game_fingerprint,
         "decision_structure": structures[0],
         "repeat_count": len(runs),
         "fold_ev_bb": fold_evs(rows),
@@ -486,6 +494,19 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             continue
         case["comparison"] = compare(baseline["_rows"], case["_rows"])
 
+    # A report reused from another splash would carry that game's identity.
+    # Two splash amounts that name the same game cannot both be measurements
+    # of their own root.
+    identity_problems: list[dict[str, Any]] = []
+    seen_identities: dict[str, float] = {}
+    for case in cases:
+        seen = seen_identities.get(case["game_fingerprint"])
+        if seen is not None:
+            identity_problems.append({"splash_bb": case["splash_bb"],
+                                      "same_game_as_splash_bb": seen})
+        else:
+            seen_identities[case["game_fingerprint"]] = case["splash_bb"]
+
     base_structure = baseline["decision_structure"]
     structure_problems: list[dict[str, Any]] = []
     for case in cases:
@@ -498,6 +519,12 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                                        "differences": differences})
 
     checks: list[dict[str, Any]] = [
+        {"name": "game_identity_distinguishes_splash",
+         "passed": not identity_problems,
+         "detail": ("every splash amount published its own game fingerprint"
+                    if not identity_problems else
+                    "a result was reused across splash amounts: %s" %
+                    json.dumps(identity_problems))},
         {"name": "decision_structure_stable",
          "passed": not structure_problems,
          "detail": ("every run solved the same %d decision nodes, the same "
@@ -564,6 +591,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "root": baseline["root"],
             "metrics": baseline["metrics"],
             "strategy_fingerprint": baseline["strategy_fingerprint"],
+            "game_fingerprint": baseline["game_fingerprint"],
         },
         "decision_structure": {
             "identical": not structure_problems,

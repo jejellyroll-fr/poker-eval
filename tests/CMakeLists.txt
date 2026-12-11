@@ -2546,6 +2546,17 @@ if(TARGET pe-preflop-solve)
     set_tests_properties(pe_preflop_solve_splash_root PROPERTIES
         LABELS "product;solver;lane-b;preflop;root"
         TIMEOUT 60)
+    # Issue #586: a checkpoint or report from one splash game must not be
+    # reused for another.  The identity covers the root, so a changed splash,
+    # stack or range is refused instead of silently resumed.
+    add_test(NAME pe_preflop_solve_checkpoint_identity
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_checkpoint_identity.cmake)
+    set_tests_properties(pe_preflop_solve_checkpoint_identity PROPERTIES
+        LABELS "product;solver;lane-b;preflop;root;checkpoint"
+        TIMEOUT 120)
     add_test(NAME pe_preflop_solve_external_dcfr_smoke
         COMMAND pe-preflop-solve
             --game holdem

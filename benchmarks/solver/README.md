@@ -115,6 +115,18 @@ folding, and every root decision must see that pot. Each splash is solved twice
 and the two frozen policies must agree bit for bit. A failed check or a
 non-reproducible run stops the sweep and no artifact is written.
 
+Each report carries a `game_fingerprint` that covers the solved root as well
+as the options: the game and players, the street and board, the blinds, ante,
+minimum raise, stacks, root posts, the externally funded dead money and the
+ranges. The sweep refuses a report without one, and refuses two splash amounts
+that publish the same fingerprint, because that is one result reused, not two
+measurements. The same value keys the solver checkpoint: `--resume` refuses a
+checkpoint whose game fingerprint differs, so a run that was checkpointed with
+zero splash cannot continue a splash solve. The checked-in fixture
+`tests/check_pe_preflop_checkpoint_identity.cmake` proves both directions
+(0 to 10 BB, 10 to 0, 0 to 0.5 BB, and changed stack or range) and that the
+same game resumes.
+
 Each run also records its decision structure: every decision node, the seat
 that acts at that node, the board and the sorted legal action labels, plus a
 SHA-256 fingerprint of that list. The pot and the probabilities are excluded,
@@ -350,8 +362,10 @@ build/solver-benchmarks/
 ```
 
 `solver-report.json` is the native `pe-preflop-solve/v1` report.
-Its `stack`, `small_blind`, `big_blind` and `ante` fields echo the command
-line. The `root` object describes the root that was actually solved, which a
+Its `game_fingerprint` names the solved game (root posts, dead money/splash,
+stacks, blinds, ranges and tree content) and equals the checkpoint game hash,
+so a report and a checkpoint cannot name different games. Its `stack`,
+`small_blind`, `big_blind` and `ante` fields echo the command line. The `root` object describes the root that was actually solved, which a
 tree can override: `source` (`blinds`, `tree-header` for a native Monker
 preflop tree seated from its header, or `postflop`), `street`,
 `first_to_act`, `pot` (posts plus dead money, or the postflop pot),

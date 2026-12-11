@@ -897,7 +897,8 @@ static void usage(FILE *stream)
 "  --seed N                     deterministic RNG seed\n"
         "  --output FILE                write a JSON run report\n"
 "  --checkpoint FILE            save a v2 checkpoint (at completion and every --checkpoint-interval\\n"
-        "  --resume FILE               load a v2 checkpoint and continue the solve\\n"
+        "  --resume FILE               load a v2 checkpoint and continue the solve; refused when\\n"
+        "                              the game fingerprint differs (splash, posts, stacks, ranges)\\n"
         "  --checkpoint-interval N     save a checkpoint every N iterations (0=off\\n"
         "  --help                       show this help\n", stream);
     /* Split out: the single usage literal was over the 4095-char limit C99
@@ -959,7 +960,9 @@ typedef struct {
     pthread_mutex_t lock;
 } solver_runner_t;
 
-static uint64_t spot_hash(const options_t *options, const mpf_tree_def_t *tree);
+static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
+                          const options_t *options,
+                          const mpf_tree_def_t *tree);
 
 /* A stop requested by SIGINT/SIGTERM only sets this flag (async-signal-safe) ;
  * a dedicated watcher thread calls pe_solver_stop() fromits own stack so the
@@ -1002,7 +1005,7 @@ static int i_solver_runner_done(solver_runner_t *runner)
 }
 
 static int i_save_checkpoint(pe_solver_t *solver, const options_t *options,
-                             const mpf_tree_def_t *tree)
+                             uint64_t game_fingerprint)
 {
     pe_persist_target_t target;
     pe_progress_t progress;
@@ -1011,7 +1014,7 @@ static int i_save_checkpoint(pe_solver_t *solver, const options_t *options,
         return 0;
     memset(&target, 0, sizeof(target));
     target.path = options->checkpoint_path;
-    target.game_hash = spot_hash(options, tree);
+    target.game_hash = game_fingerprint;
     target.tree_hash = target.game_hash;
     if (pe_solver_save(solver, &target) != PE_SOLVER_OK)
     {
@@ -1036,6 +1039,26 @@ static void i_hash_str(uint64_t *hash, const char *text)
         return;
     for (const unsigned char *p = (const unsigned char *)text; *p; ++p)
         i_hash_byte(hash, *p);
+}
+
+static void i_hash_u64(uint64_t *hash, uint64_t value)
+{
+    for (unsigned i = 0; i < 8u; ++i)
+        i_hash_byte(hash, (unsigned char)((value >> (8u * i)) & 0xFFu));
+}
+
+static void i_hash_i32(uint64_t *hash, int value)
+{
+    i_hash_u64(hash, (uint64_t)(int64_t)value);
+}
+
+/* Doubles enter the hash as their bit pattern.  No comparison is made, so a
+ * 0.0 and a -0.0 stay distinguishable and no float equality is needed. */
+static void i_hash_double(uint64_t *hash, double value)
+{
+    uint64_t bits = 0u;
+    memcpy(&bits, &value, sizeof(bits));
+    i_hash_u64(hash, bits);
 }
 
 /* Board abstraction levels, in the vocabulary board_texture.h already uses.
@@ -1093,15 +1116,65 @@ static int range_is_complete(const char *text)
     return strcmp(text, "100%") == 0 || strcmp(text, "random") == 0;
 }
 
-/* Deterministic fingerprint of the solve spot; the checkpoint adapter stores it
- * so it can refuse to resume a checkpoint saved on a different spot. */
-static uint64_t spot_hash(const options_t *options, const mpf_tree_def_t *tree)
+/* Deterministic fingerprint of the solved game.  The checkpoint adapter stores
+ * it so it can refuse to resume a checkpoint saved on a different spot, and
+ * the report publishes it so a consumer can tell which game a result belongs
+ * to.
+ *
+ * The ROOT is part of the identity, not just the command line.  A room's
+ * externally funded splash only changes the root dead money (and pot), while
+ * every option stays the same, so without these fields a checkpoint trained
+ * on a zero-splash game was accepted for a splash run and silently resumed. */
+static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
+                          const options_t *options,
+                          const mpf_tree_def_t *tree)
 {
     uint64_t h = UINT64_C(0x50455f5052464c42);
     i_hash_str(&h, options->game);
     i_hash_str(&h, options->tree);
     i_hash_str(&h, options->street);
     i_hash_str(&h, options->board);
+    i_hash_str(&h, options->board_abstraction);
+    for (int player = 0; player < options->players &&
+                            player < PE_PREFLOP_ALLIN_MAX_PLAYERS; ++player)
+        i_hash_str(&h, options->range[player]);
+    if (rules)
+    {
+        i_hash_i32(&h, (int)rules->variant);
+        i_hash_i32(&h, rules->player_count);
+        i_hash_i32(&h, rules->postflop_streets);
+        i_hash_i32(&h, rules->raise_cap);
+        i_hash_i32(&h, rules->raise_count);
+        i_hash_i32(&h, rules->allow_nonallin_call);
+        i_hash_i32(&h, rules->root_street);
+        i_hash_i32(&h, rules->root_to_act);
+        i_hash_i32(&h, rules->has_root_posts);
+        i_hash_i32(&h, rules->tree_actors_from_betting);
+        i_hash_i32(&h, rules->board_texture_level);
+        i_hash_u64(&h, rules->root_board);
+        i_hash_double(&h, rules->small_blind);
+        i_hash_double(&h, rules->big_blind);
+        i_hash_double(&h, rules->ante);
+        i_hash_double(&h, rules->min_raise);
+        i_hash_double(&h, rules->root_ante);
+        /* The splash lives here: an externally funded dead-money root is a
+         * different game even when every other option is identical. */
+        i_hash_double(&h, rules->root_dead_money);
+        i_hash_double(&h, rules->root_pot);
+        if (rules->player_count > 0 &&
+            rules->player_count <= PE_PREFLOP_ALLIN_MAX_PLAYERS)
+        {
+            for (int player = 0; player < rules->player_count; ++player)
+            {
+                i_hash_double(&h, rules->root_posts[player]);
+                i_hash_double(&h, rules->stacks[player]);
+            }
+        }
+        for (size_t i = 0u;
+             i < sizeof(rules->raise_sizes) / sizeof(rules->raise_sizes[0]);
+             ++i)
+            i_hash_double(&h, rules->raise_sizes[i]);
+    }
     {
         double v = options->target_mbb;
         for (unsigned i = 0; i < sizeof(v); ++i)
@@ -1701,16 +1774,22 @@ static void write_report_root(FILE *file, const options_t *options,
 static void write_report(const char *path, const options_t *options,
                          const pe_preflop_allin_rules_t *rules,
                          const pe_preflop_allin_game_t *game,
+                         uint64_t game_fingerprint,
                          const pe_metrics_t *metrics, pe_progress_t *progress,
                          size_t infosets, simd_capability_t detected_simd,
                          int metrics_measured)
 {
     FILE *file = fopen(path, "w");
-    if (!file) {
+    if (!file)
+    {
         fprintf(stderr, "cannot write %s: %s\n", path, strerror(errno));
         return;
     }
-    fputs("{\"schema\":\"pe-preflop-solve/v1\",", file);
+    /* The same value the checkpoint stores as its game hash.  A report can
+     * name another splash game, but it cannot pretend to be this one. */
+    fprintf(file, "{\"schema\":\"pe-preflop-solve/v1\","
+                  "\"game_fingerprint\":\"0x%016" PRIx64 "\",",
+            game_fingerprint);
     write_report_root(file, options, rules, game);
     fprintf(file,
         "\"game\":\"%s\",\"players\":%d,"
@@ -2235,6 +2314,9 @@ int main(int argc, char **argv)
     }
     for (size_t i = 0u; i < sizeof(rules.raise_sizes) / sizeof(rules.raise_sizes[0]); ++i)
         rules.raise_sizes[i] = options.raise_sizes[i];
+    /* One fingerprint for the whole run: it keys the checkpoint and it is
+     * published in the report, so the two cannot name different games. */
+    const uint64_t game_fingerprint = spot_hash(&rules, &options, tree);
     game = pe_preflop_allin_game_create(&rules, ranges);
     if (game)
     {
@@ -2345,10 +2427,15 @@ int main(int argc, char **argv)
         pe_persist_source_t src;
         memset(&src, 0, sizeof(src));
         src.path = options.resume_path;
-        src.game_hash = spot_hash(&options, tree);
+        src.game_hash = game_fingerprint;
         src.tree_hash = src.game_hash;
         if (pe_solver_load(solver, &src) != PE_SOLVER_OK) {
-            fprintf(stderr, "could not resume checkpoint %s\n", options.resume_path);
+            fprintf(stderr,
+                    "could not resume checkpoint %s: it belongs to a "
+                    "different game or configuration (a changed splash/dead "
+                    "money, root posts, stacks, ranges, tree or solver "
+                    "setting).  This run is 0x%016" PRIx64 "\n",
+                    options.resume_path, game_fingerprint);
             status = PE_SOLVER_ERR_EXECUTION;
         } else {
             pe_progress_t p;
@@ -2390,7 +2477,8 @@ int main(int argc, char **argv)
                     {
                         pe_progress_t checkpoint_progress;
                         (void)pe_solver_progress(solver, &checkpoint_progress);
-                        (void)i_save_checkpoint(solver, &options, tree);
+                        (void)i_save_checkpoint(solver, &options,
+                                                game_fingerprint);
                         next_checkpoint = checkpoint_progress.iteration +
                                           options.checkpoint_interval;
                         if (!i_solver_runner_done(&runner) && !g_stop_requested)
@@ -2424,7 +2512,7 @@ int main(int argc, char **argv)
         g_stop_requested = 1;
         if (stop_watcher_started)
             pthread_join(g_stop_watcher,NULL);
-        (void)i_save_checkpoint(solver, &options, tree);
+        (void)i_save_checkpoint(solver, &options, game_fingerprint);
         g_solver = NULL;
     }
     if (solver)
@@ -2583,7 +2671,8 @@ int main(int argc, char **argv)
             }
         }
         if (options.output)
-            write_report(options.output, &options, &rules, game, &metrics,
+            write_report(options.output, &options, &rules, game,
+                         game_fingerprint, &metrics,
                          &progress, infosets, detected_simd, metrics_measured);
     }
     pe_solver_destroy(solver);

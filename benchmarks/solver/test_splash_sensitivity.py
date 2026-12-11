@@ -167,7 +167,8 @@ class StructureTest(unittest.TestCase):
 
 
 class FailClosedTest(unittest.TestCase):
-    def _case(self, splash: float, rows: list[dict]) -> dict:
+    def _case(self, splash: float, rows: list[dict],
+              fingerprint: str | None = None) -> dict:
         return {
             "splash_bb": splash,
             "root": {"pot": 1.5 + splash},
@@ -175,11 +176,30 @@ class FailClosedTest(unittest.TestCase):
             "infosets": len(rows),
             "iterations": 10,
             "strategy_fingerprint": "sha256:test",
+            "game_fingerprint": (fingerprint if fingerprint is not None
+                                 else "0x%016x" % (int(splash * 16) + 1)),
             "decision_structure": decision_structure(rows),
             "repeat_count": 1,
             "fold_ev_bb": [-0.5],
             "_rows": rows,
         }
+
+    def test_a_reused_game_identity_fails_the_sweep(self) -> None:
+        rows = [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+        ]
+        baseline = self._case(0.0, rows, fingerprint="0x00000000000000aa")
+        reused = self._case(10.0, rows, fingerprint="0x00000000000000aa")
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", seed=1, iterations=10, samples=1, br_samples=1,
+            ev_samples=1, desc_limit=16, repeat=1)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[baseline, reused]):
+            with self.assertRaises(SweepError) as raised:
+                build_artifact(Path("solver"), options, Path("out"))
+        self.assertIn("game_identity_distinguishes_splash", str(raised.exception))
+        self.assertIn("same_game_as_splash_bb", str(raised.exception))
 
     def test_a_changed_tree_fails_the_sweep(self) -> None:
         baseline = self._case(0.0, [
@@ -214,6 +234,8 @@ class FailClosedTest(unittest.TestCase):
                               side_effect=[baseline, moved]):
             artifact = build_artifact(Path("solver"), options, Path("out"))
         self.assertTrue(artifact["decision_structure"]["identical"])
+        self.assertEqual(artifact["baseline"]["game_fingerprint"],
+                         artifact["cases"][0]["game_fingerprint"])
         self.assertEqual(len(artifact["decision_structure"]
                              ["fingerprints_by_splash"]), 2)
         self.assertEqual(artifact["decision_structure"]
