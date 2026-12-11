@@ -72,9 +72,13 @@ foreach(splash 0 10)
         message(FATAL_ERROR
             "--br-mode exact finished on a splash ${splash} root: ${exact_stdout}")
     endif()
-    if(NOT exact_stderr MATCHES "preflop solve failed")
+    if(NOT exact_stderr MATCHES "cannot enumerate the deals of this root")
         message(FATAL_ERROR
-            "the refused exact run did not say why: ${exact_stderr}")
+            "the refused exact run did not say the deals cannot be enumerated: ${exact_stderr}")
+    endif()
+    if(NOT exact_stderr MATCHES "Use --br-mode sampled or --br-mode auto")
+        message(FATAL_ERROR
+            "the refused exact run did not name the alternative modes: ${exact_stderr}")
     endif()
     if(EXISTS "${exact_report}")
         message(FATAL_ERROR

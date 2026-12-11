@@ -152,9 +152,10 @@ promotes "target reached" into a guarantee.
 ## CLI / Studio
 
 - `pe_preflop_solve` accepts `--br-mode sampled|exact|auto` (default
-  `sampled`). `exact` enumerates the game and fails with an explicit error
-  when it cannot; `auto` tries exact and falls back to sampled, and the
-  report says which ran (`br_mode=`). A tree-driven river root over explicit
+  `sampled`). `exact` enumerates the game; when the root's deals cannot be
+  enumerated it refuses before solving, with a message that names
+  `--br-mode sampled` and `--br-mode auto`. `auto` tries exact and falls back
+  to sampled, and the report says which ran (`br_mode=`). A tree-driven river root over explicit
   Hold'em ranges of equal weight enumerates its deals, so `--br-mode exact`
   measures it exactly (issue #579); other Lane B roots still deal by sampling
   and refuse `exact`.
