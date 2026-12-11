@@ -5,6 +5,7 @@
 #include <poker_eval/range.h>
 #include <poker_eval/solver/pe_preflop_allin_game.h>
 #include <poker_eval/solver/pe_range.h>
+#include <poker_eval/solver/pe_rng.h>
 #include <poker_eval/solver/pe_storage.h>
 
 #include <assert.h>
@@ -387,6 +388,78 @@ int main(void)
         pe_preflop_allin_game_destroy(game);
         pe_range_free(ranges[0]);
         pe_range_free(ranges[1]);
+    }
+
+    /* ---- Externally funded splash at the classic blind root (#586) ---- */
+    {
+        pe_range_t *ranges[2];
+        pe_preflop_allin_game_t *game;
+        pe_preflop_root_view_t root;
+
+        ranges[0] = range_aa;
+        ranges[1] = range_kk;
+        fill_rules(&rules, 100.0, 1);
+        rules.root_dead_money = 10.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL);
+        assert(pe_preflop_allin_root_view(game, &root) == 0);
+        /* SB 0.5, BB 1, room splash 10: pot 11.5, 1 to call, no seat debited,
+           and the splash cannot raise the bet to call or the minimum raise. */
+        assert(root.street == 0 && root.first_to_act == 0);
+        assert(fabs(root.pot - 11.5) < 1e-12);
+        assert(fabs(root.dead_money - 10.0) < 1e-12);
+        assert(fabs(root.min_raise - 1.0) < 1e-12);
+        assert(fabs(root.posts[0] - 0.5) < 1e-12);
+        assert(fabs(root.posts[1] - 1.0) < 1e-12);
+        assert(fabs(root.behind[0] - 99.5) < 1e-12);
+        assert(fabs(root.behind[1] - 99.0) < 1e-12);
+
+        /* The splash is carried, not invested: the SB folds and the BB wins
+           the pot, so the two terminal utilities sum to the 10 in the middle. */
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            pe_rng_t rng = pe_solver_rng_root(0x586u);
+            pe_chance_sample_t sample;
+            const void *dealt = external->sample_chance_child(
+                external->root, &rng, &sample, external->user);
+            const void *folded = dealt
+                ? external->apply_action(dealt, 0u, external->user) : NULL;
+            assert(folded != NULL);
+            assert(fabs(external->terminal_value(folded, 1, external->user) -
+                        10.5) < 1e-9);
+            assert(fabs(external->terminal_value(folded, 0, external->user) +
+                        0.5) < 1e-9);
+            external->release_state(folded, external->user);
+            external->release_state(dealt, external->user);
+        }
+        pe_preflop_allin_game_destroy(game);
+
+        /* Zero splash is the classic root, unchanged. */
+        rules.root_dead_money = 0.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL && pe_preflop_allin_root_view(game, &root) == 0);
+        assert(fabs(root.pot - 1.5) < 1e-12);
+        assert(fabs(root.dead_money) < 1e-12);
+        pe_preflop_allin_game_destroy(game);
+
+        /* Negative, NaN and postflop roots fail instead of guessing. */
+        rules.root_dead_money = -1.0;
+        assert(pe_preflop_allin_game_create(&rules, ranges) == NULL);
+        rules.root_dead_money = NAN;
+        assert(pe_preflop_allin_game_create(&rules, ranges) == NULL);
+        {
+            const int ranks[3] = {StdDeck_Rank_QUEEN, StdDeck_Rank_JACK,
+                                  StdDeck_Rank_TEN};
+            const int suits[3] = {StdDeck_Suit_SPADES, StdDeck_Suit_HEARTS,
+                                  StdDeck_Suit_DIAMONDS};
+            rules.root_dead_money = 1.0;
+            rules.root_street = (int)PE_HOLDEM_FLOP;
+            rules.root_board =
+                (uint64_t)cardmask_to_mask_t(make_mask_n(ranks, suits, 3u));
+            rules.root_pot = 5.0;
+            assert(pe_preflop_allin_game_create(&rules, ranges) == NULL);
+        }
     }
 
     pe_range_free(range_aa);

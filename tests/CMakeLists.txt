@@ -2538,6 +2538,14 @@ if(TARGET pe-preflop-solve)
             LABELS "product;solver;lane-b;preflop;root"
             TIMEOUT 60)
     endif()
+    add_test(NAME pe_preflop_solve_splash_root
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_splash_root.cmake)
+    set_tests_properties(pe_preflop_solve_splash_root PROPERTIES
+        LABELS "product;solver;lane-b;preflop;root"
+        TIMEOUT 60)
     add_test(NAME pe_preflop_solve_external_dcfr_smoke
         COMMAND pe-preflop-solve
             --game holdem
