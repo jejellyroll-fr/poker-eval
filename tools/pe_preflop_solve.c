@@ -1876,6 +1876,10 @@ int main(int argc, char **argv)
     pe_range_t *ranges[PE_PREFLOP_ALLIN_MAX_PLAYERS] = {NULL};
     pe_preflop_allin_rules_t rules;
     pe_preflop_allin_game_t *game = NULL;
+    /* Assigned once the root rules are final.  Declared here, not at the
+     * assignment, because main has goto fail cleanups after that point and a
+     * jump may not skip a variable's initialization. */
+    uint64_t game_fingerprint = 0u;
     pe_solver_config_t config;
     pe_solver_deps_t deps;
     pe_telemetry_ops_t telemetry_sink;
@@ -2316,7 +2320,7 @@ int main(int argc, char **argv)
         rules.raise_sizes[i] = options.raise_sizes[i];
     /* One fingerprint for the whole run: it keys the checkpoint and it is
      * published in the report, so the two cannot name different games. */
-    const uint64_t game_fingerprint = spot_hash(&rules, &options, tree);
+    game_fingerprint = spot_hash(&rules, &options, tree);
     game = pe_preflop_allin_game_create(&rules, ranges);
     if (game)
     {
