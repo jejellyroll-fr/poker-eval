@@ -170,10 +170,12 @@ which combo that is; the class is the same infoset. EV deltas are differences
 of sampled conditional action EVs. The class key also carries the node. The
 seats between the opener and the big blind can only fold to the open, because
 the case is the big blind facing it, so a call or reraise there is not
-measured. The artifact also carries `open_sensitivity`: the unweighted mean of
-the root raise probability over the exported root rows, per splash, with its
-shift from the zero-splash run. That one number answers what the splash does to
-the open. The checked-in
+measured. The artifact also carries `open_sensitivity`: the root raise
+probability per splash, with its shift from the zero-splash run. It is given
+two ways: `range_probability`, weighted by each exported class's combo count
+(6 for a pair, 4 suited, 12 offsuit), which says what the range opens; and
+`mean_probability`, the plain mean over the exported classes. That number
+answers what the splash does to the open. The checked-in
 `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
 its best-response values are sampled estimates without a confidence interval,
 so they show movement, not a Nash certificate.

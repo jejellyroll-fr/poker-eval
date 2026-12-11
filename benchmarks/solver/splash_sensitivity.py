@@ -291,26 +291,48 @@ def open_rows(rows: list[dict[str, Any]], node: int) -> list[dict[str, Any]]:
             row.get("tree_node_index") == node]
 
 
+def class_combos(class_name: str) -> int:
+    """Combos of a hand class: 6 for a pair, 4 suited, 12 offsuit."""
+    if len(class_name) == 2:
+        return 6
+    return 4 if class_name.endswith("s") else 12
+
+
 def open_frequency(rows: list[dict[str, Any]],
                    root_node: int) -> dict[str, Any] | None:
-    """Mean probability of the root raise over the root rows.
+    """How often the root opens, from the root rows.
 
-    One number per splash answers what the splash does to the open, without a
-    per-hand table. It is the unweighted mean over the exported root rows.
+    Two numbers answer what the splash does to the open. The range probability
+    weights each exported class by its combo count (6 for a pair, 4 suited, 12
+    offsuit), so it says what the range opens. The mean probability is the
+    plain average over the exported rows. Each class keeps its full combo
+    weight whatever number of its rows the export holds, and the weights are
+    normalised over the classes the export contains.
     """
     label: str | None = None
-    values: list[float] = []
+    by_class: dict[str, list[float]] = {}
     for row in open_rows(rows, root_node):
+        class_name = hand_class(str(row.get("hand")))
         for action in row.get("actions") or []:
             descriptor = str(action.get("descriptor", ""))
-            if descriptor.startswith("RAISE"):
-                label = descriptor
-                values.append(float(action.get("probability", 0.0)))
-                break
-    if not values:
+            if not descriptor.startswith("RAISE"):
+                continue
+            label = descriptor
+            by_class.setdefault(class_name, []).append(
+                float(action.get("probability", 0.0)))
+            break
+    if not by_class:
         return None
+    weighted = 0.0
+    weight_sum = 0.0
+    for class_name, values in by_class.items():
+        combos = float(class_combos(class_name))
+        weighted += combos * (sum(values) / float(len(values)))
+        weight_sum += combos
+    every = [value for values in by_class.values() for value in values]
     return {"action": label,
-            "mean_probability": sum(values) / float(len(values))}
+            "range_probability": weighted / weight_sum,
+            "mean_probability": sum(every) / float(len(every))}
 
 
 def _close(left: Any, right: Any, tolerance: float = 1e-9) -> bool:
@@ -818,13 +840,18 @@ def open_sensitivity_report(cases: list[dict[str, Any]],
         return None
     by_splash = [
         {"splash_bb": case["splash_bb"],
+         "range_probability": case["open_frequency"]["range_probability"],
+         "range_shift": (case["open_frequency"]["range_probability"] -
+                         base["range_probability"]),
          "mean_probability": case["open_frequency"]["mean_probability"],
-         "shift": (case["open_frequency"]["mean_probability"] -
-                   base["mean_probability"])}
+         "mean_shift": (case["open_frequency"]["mean_probability"] -
+                        base["mean_probability"])}
         for case in cases if case.get("open_frequency") is not None]
     if not by_splash:
         return None
     return {"action": base["action"],
+            "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)",
+            "baseline_range_probability": base["range_probability"],
             "baseline_mean_probability": base["mean_probability"],
             "by_splash": by_splash}
 
@@ -950,9 +977,11 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         checks.append({
             "name": "open_frequency_reported",
             "passed": len(sensitivity["by_splash"]) == len(cases),
-            "detail": ("the mean open probability is reported for every splash: "
-                       "%.4f at %g BB, %.4f at %g BB" %
-                       (first["mean_probability"], first["splash_bb"],
+            "detail": ("the range-weighted and mean open probabilities are "
+                       "reported for every splash: %.4f (mean %.4f) at %g BB, "
+                       "%.4f (mean %.4f) at %g BB" %
+                       (first["range_probability"], first["mean_probability"],
+                        first["splash_bb"], last["range_probability"],
                         last["mean_probability"], last["splash_bb"])),
         })
     if open_case is not None:
@@ -1052,9 +1081,9 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "Sampled best response and sampled conditional action EVs. The "
             "policy movement and EV deltas are conditional on the declared "
             "ranges, seed, iteration budget and the tree this lane solves. The "
-            "open frequency is the unweighted mean of the root raise "
-            "probability over the exported root rows, not a range-weighted "
-            "frequency. They are "
+            "open frequency is reported two ways: weighted by each exported "
+            "class's combo count, which approximates what the range opens, and "
+            "the plain mean over the exported classes. They are "
             "not a population estimate, a Nash certificate or a universal "
             "strategic direction."),
     }
@@ -1091,10 +1120,12 @@ def summarize(artifact: dict[str, Any]) -> str:
     if sensitivity:
         first = sensitivity["by_splash"][0]
         last = sensitivity["by_splash"][-1]
-        lines.append("open frequency: %.4f at %g BB, %.4f at %g BB (shift %+.4f)" %
-                     (first["mean_probability"], first["splash_bb"],
-                      last["mean_probability"], last["splash_bb"],
-                      last["shift"]))
+        lines.append("open: range %.4f at %g BB, %.4f at %g BB (shift %+.4f); "
+                     "mean %.4f -> %.4f" %
+                     (first["range_probability"], first["splash_bb"],
+                      last["range_probability"], last["splash_bb"],
+                      last["range_shift"], first["mean_probability"],
+                      last["mean_probability"]))
     for check in artifact["checks"]:
         lines.append("check %-34s %s" % (check["name"],
                                          "pass" if check["passed"] else "FAIL"))

@@ -24,6 +24,7 @@ from splash_sensitivity import (
     expected_root,
     fold_evs,
     load_tree,
+    class_combos,
     open_frequency,
     open_sensitivity_report,
     parse_splashes,
@@ -205,16 +206,36 @@ class TreeOpenTest(unittest.TestCase):
 class OpenFrequencyTest(unittest.TestCase):
     """The one-number answer to what the splash does to the open."""
 
-    def test_mean_of_the_root_raise_probabilities(self) -> None:
+    def test_range_and_mean_of_the_root_raise_probabilities(self) -> None:
         rows = [
             decision("AsAh", 2, 11.5,
                      [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0),
-            decision("KsKh", 2, 11.5,
+            decision("AsKs", 2, 11.5,
                      [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
         ]
         result = open_frequency(rows, 0)
         self.assertEqual(result["action"], "RAISE 5.00")
         self.assertAlmostEqual(result["mean_probability"], 0.5)
+        # A pair has 6 combos and a suited class 4, so the pair counts more.
+        self.assertAlmostEqual(result["range_probability"], 0.45)
+
+    def test_a_class_keeps_its_weight_however_many_rows_it_has(self) -> None:
+        rows = [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0),
+            decision("AdAc", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+            decision("AsKs", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+        ]
+        result = open_frequency(rows, 0)
+        # Pairs average 0.5 and hold 6 combos; the suited class holds 4.
+        self.assertAlmostEqual(result["range_probability"], 0.6)
+
+    def test_class_combos_follow_the_hand_shape(self) -> None:
+        self.assertEqual(class_combos("AA"), 6)
+        self.assertEqual(class_combos("AKs"), 4)
+        self.assertEqual(class_combos("AKo"), 12)
 
     def test_a_lane_without_a_raise_reports_nothing(self) -> None:
         rows = [decision("AsAh", 0, 1.5,
@@ -223,14 +244,18 @@ class OpenFrequencyTest(unittest.TestCase):
 
     def test_shift_is_measured_against_the_baseline(self) -> None:
         baseline = {"open_frequency": {"action": "RAISE 5.00",
-                                       "mean_probability": 0.6}}
+                                       "range_probability": 0.6,
+                                       "mean_probability": 0.5}}
         cases = [{"splash_bb": 0.0,
-                  "open_frequency": {"mean_probability": 0.6}},
+                  "open_frequency": {"range_probability": 0.6,
+                                     "mean_probability": 0.5}},
                  {"splash_bb": 5.0,
-                  "open_frequency": {"mean_probability": 0.9}}]
+                  "open_frequency": {"range_probability": 0.9,
+                                     "mean_probability": 0.8}}]
         report = open_sensitivity_report(cases, baseline)
         self.assertEqual(report["action"], "RAISE 5.00")
-        self.assertAlmostEqual(report["by_splash"][1]["shift"], 0.3)
+        self.assertAlmostEqual(report["by_splash"][1]["range_shift"], 0.3)
+        self.assertAlmostEqual(report["by_splash"][1]["mean_shift"], 0.3)
         self.assertIsNone(open_sensitivity_report([], baseline))
 
 

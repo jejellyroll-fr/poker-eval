@@ -44,37 +44,51 @@
   },
   "open_sensitivity": {
     "action": "RAISE 5.00",
+    "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)",
+    "baseline_range_probability": 0.5828565505140126,
     "baseline_mean_probability": 0.6357525199355071,
     "by_splash": [
       {
         "splash_bb": 0.0,
+        "range_probability": 0.5828565505140126,
+        "range_shift": 0.0,
         "mean_probability": 0.6357525199355071,
-        "shift": 0.0
+        "mean_shift": 0.0
       },
       {
         "splash_bb": 0.5,
+        "range_probability": 0.6464011613851381,
+        "range_shift": 0.0635446108711255,
         "mean_probability": 0.6887063120366875,
-        "shift": 0.05295379210118045
+        "mean_shift": 0.05295379210118045
       },
       {
         "splash_bb": 1.0,
+        "range_probability": 0.7185625009854898,
+        "range_shift": 0.13570595047147715,
         "mean_probability": 0.7528239533400263,
-        "shift": 0.1170714334045192
+        "mean_shift": 0.1170714334045192
       },
       {
         "splash_bb": 2.0,
+        "range_probability": 0.790981017097342,
+        "range_shift": 0.2081244665833294,
         "mean_probability": 0.8064804149744911,
-        "shift": 0.170727895038984
+        "mean_shift": 0.170727895038984
       },
       {
         "splash_bb": 5.0,
+        "range_probability": 0.9976475298057121,
+        "range_shift": 0.4147909792916995,
         "mean_probability": 0.9973669804672863,
-        "shift": 0.36161446053177926
+        "mean_shift": 0.36161446053177926
       },
       {
         "splash_bb": 10.0,
+        "range_probability": 0.9996427102849843,
+        "range_shift": 0.41678615977097166,
         "mean_probability": 0.9995659009390815,
-        "shift": 0.3638133810035744
+        "mean_shift": 0.3638133810035744
       }
     ]
   },
@@ -282,6 +296,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.5828565505140126,
         "mean_probability": 0.6357525199355071
       },
       "comparison": {
@@ -425,6 +440,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.6464011613851381,
         "mean_probability": 0.6887063120366875
       },
       "comparison": {
@@ -580,6 +596,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.7185625009854898,
         "mean_probability": 0.7528239533400263
       },
       "comparison": {
@@ -735,6 +752,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.790981017097342,
         "mean_probability": 0.8064804149744911
       },
       "comparison": {
@@ -890,6 +908,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.9976475298057121,
         "mean_probability": 0.9973669804672863
       },
       "comparison": {
@@ -1045,6 +1064,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
+        "range_probability": 0.9996427102849843,
         "mean_probability": 0.9995659009390815
       },
       "comparison": {
@@ -1095,7 +1115,7 @@
     {
       "name": "open_frequency_reported",
       "passed": true,
-      "detail": "the mean open probability is reported for every splash: 0.6358 at 0 BB, 0.9996 at 10 BB"
+      "detail": "the range-weighted and mean open probabilities are reported for every splash: 0.5829 (mean 0.6358) at 0 BB, 0.9996 (mean 0.9996) at 10 BB"
     },
     {
       "name": "voluntary_open_after_splash",
@@ -1115,5 +1135,5 @@
     "hardware": "macOS-27.0.1-arm64-arm-64bit",
     "note": "The frozen strategy identities are checked to repeat inside one build. Sampled best-response values can move between compilers and platforms, so this file is a reference run, not a cross-machine expected value."
   },
-  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and the tree this lane solves. The open frequency is the unweighted mean of the root raise probability over the exported root rows, not a range-weighted frequency. They are not a population estimate, a Nash certificate or a universal strategic direction."
+  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and the tree this lane solves. The open frequency is reported two ways: weighted by each exported class's combo count, which approximates what the range opens, and the plain mean over the exported classes. They are not a population estimate, a Nash certificate or a universal strategic direction."
 }
