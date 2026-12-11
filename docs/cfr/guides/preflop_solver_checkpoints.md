@@ -13,8 +13,15 @@ Each solve computes one game fingerprint. It covers:
 - the blinds, the ante and the minimum raise;
 - every stack;
 - the per-seat root posts and the externally funded dead money (the splash);
+- the postflop root pot;
 - the ranges;
-- the solver tree content.
+- the solver tree content;
+- the stopping targets (exploitability, NashConv and the maximum
+  best-response gap).
+
+The fingerprint covers the game that was parsed, not the spelling of the
+command line: `--street preflop` and no `--street` are the same game, and a
+tree is named by its content, not by its path.
 
 The checkpoint stores the fingerprint as its game hash. The report writes the
 same value as `game_fingerprint`, and the `--ev-output` JSONL manifest writes
@@ -22,8 +29,9 @@ it as `context_identity` (`context_identity_kind: game_fingerprint`). A
 consumer can compare the three and refuse an artifact from another game.
 
 `--resume` loads a checkpoint only when its stored fingerprint equals the
-fingerprint of the current run. A different splash, root post, stack, range,
-tree or solver setting is refused with a non-zero exit and no report.
+fingerprint of the current run. A different splash, root post, blind, stack,
+range, board, tree or stopping target is refused with a non-zero exit and no
+report.
 
 ## Checkpoints from before this change
 

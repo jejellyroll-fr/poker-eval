@@ -211,7 +211,8 @@ class EvIdentityTest(unittest.TestCase):
 
 class FailClosedTest(unittest.TestCase):
     def _case(self, splash: float, rows: list[dict],
-              fingerprint: str | None = None) -> dict:
+              fingerprint: str | None = None,
+              fold_ev_bb: list[float] | None = None) -> dict:
         return {
             "splash_bb": splash,
             "root": {"pot": 1.5 + splash},
@@ -223,9 +224,25 @@ class FailClosedTest(unittest.TestCase):
                                  else "0x%016x" % (int(splash * 16) + 1)),
             "decision_structure": decision_structure(rows),
             "repeat_count": 1,
-            "fold_ev_bb": [-0.5],
+            "fold_ev_bb": [-0.5] if fold_ev_bb is None else fold_ev_bb,
             "_rows": rows,
         }
+
+    def test_a_missing_or_wrong_fold_loss_fails_the_sweep(self) -> None:
+        rows = [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+        ]
+        options = SimpleNamespace(
+            splashes="0", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", seed=1, iterations=10, samples=1, br_samples=1,
+            ev_samples=1, desc_limit=16, repeat=1)
+        for fold_ev_bb in ([], [-0.3]):
+            case = self._case(0.0, rows, fold_ev_bb=fold_ev_bb)
+            with mock.patch.object(splash_sensitivity, "run_case",
+                                  side_effect=[case]):
+                with self.assertRaises(SweepError) as raised:
+                    build_artifact(Path("solver"), options, Path("out"))
+            self.assertIn("fold", str(raised.exception))
 
     def test_a_reused_game_identity_fails_the_sweep(self) -> None:
         rows = [

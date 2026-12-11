@@ -1031,6 +1031,9 @@ static int i_save_checkpoint(pe_solver_t *solver, const options_t *options,
         return 0;
     memset(&target, 0, sizeof(target));
     target.path = options->checkpoint_path;
+    /* The v2 header stores two hashes and the loader compares both.  The game
+     * fingerprint already covers the tree content, so one value serves for
+     * both; a second hash would only repeat it. */
     target.game_hash = game_fingerprint;
     target.tree_hash = target.game_hash;
     if (pe_solver_save(solver, &target) != PE_SOLVER_OK)
@@ -1160,11 +1163,12 @@ static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
                           const mpf_tree_def_t *tree)
 {
     uint64_t h = UINT64_C(0x50455f5052464c42);
-    i_hash_str(&h, options->game);
-    i_hash_str(&h, options->tree);
-    i_hash_str(&h, options->street);
-    i_hash_str(&h, options->board);
-    i_hash_str(&h, options->board_abstraction);
+    /* The game, street, board and abstraction enter in parsed form through
+     * `rules` below, so "" and "preflop" -- the same game -- hash the same.
+     * The tree's PATH is not hashed either; its content is, so two copies of
+     * one tree name one game.  Only the ranges have no parsed form here. */
+    if (!rules)
+        i_hash_str(&h, options->game);
     for (int player = 0; player < options->players &&
                             player < PE_PREFLOP_ALLIN_MAX_PLAYERS; ++player)
         i_hash_str(&h, options->range[player]);
@@ -1205,26 +1209,12 @@ static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
              ++i)
             i_hash_double(&h, rules->raise_sizes[i]);
     }
-    {
-        double v = options->target_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
-    {
-        double v = options->target_nash_conv_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
-    {
-        double v = options->target_max_br_gap_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
-    {
-        double v = options->have_pot ? options->pot : 0.0;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
+    /* Stopping targets are not gameplay, but a resume must not swap one
+     * run's stopping rule for another's.  The postflop root pot is already
+     * hashed with the rest of the root. */
+    i_hash_double(&h, options->target_mbb);
+    i_hash_double(&h, options->target_nash_conv_mbb);
+    i_hash_double(&h, options->target_max_br_gap_mbb);
     /* The tree's CONTENT, not just its path.  Editing a tree in place --
      * changing a bet size, rewiring an action -- leaves the path identical,
      * so without this a checkpoint full of regrets for the old betting was
@@ -2470,8 +2460,8 @@ int main(int argc, char **argv)
             fprintf(stderr,
                     "could not resume checkpoint %s: it belongs to a "
                     "different game or configuration (a changed splash/dead "
-                    "money, root posts, stacks, ranges, tree or solver "
-                    "setting).  This run is %s\n",
+                    "money, root posts, blinds, stacks, ranges, board, tree "
+                    "or stopping target).  This run is %s\n",
                     options.resume_path, fingerprint_hex);
             status = PE_SOLVER_ERR_EXECUTION;
         } else {

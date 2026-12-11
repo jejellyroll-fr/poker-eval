@@ -41,8 +41,8 @@ DEFAULT_SPLASHES = "0,0.5,1,2,5,10"
 # keeps fold and all-in only. The 6 BB open case in #586 needs an explicit
 # preflop JSON tree and is out of scope here.
 LIMITATIONS = [
-    "Heads-up only. Multiway splash roots are covered by the pot-slice and "
-    "Monker fixtures, not by this sweep.",
+    "Heads-up only. Multiway splash roots are not covered by this sweep and "
+    "remain an open #586 acceptance item.",
     "The generated preflop lane keeps fold and all-in actions only. A voluntary "
     "open (for example 6 BB after the 10 BB splash) needs an explicit preflop "
     "JSON tree and is not measured here.",
@@ -282,7 +282,27 @@ def fold_evs(rows: list[dict[str, Any]], actor: int = 0) -> list[float]:
     return values
 
 
-def fingerprint(rows: list[dict[str, Any]]) -> str:
+def validate_fold_loss(cases: list[dict[str, Any]], small_blind: float) -> None:
+    """Reject a run whose small blind does not lose exactly its post by folding.
+
+    Checked against the blind, not against the baseline: a value copied from
+    another splash game would agree with itself and still be wrong.  A run
+    without a root fold EV is unverified, so it fails too.
+    """
+    for case in cases:
+        values = case.get("fold_ev_bb") or []
+        if not values:
+            raise SweepError("splash %g reported no root fold EV, so the "
+                             "splash-free fold loss is unverified" %
+                             case["splash_bb"])
+        for value in values:
+            if not _close(value, -small_blind):
+                raise SweepError("splash %g: folding the small blind reports "
+                                 "%r BB, expected %r" %
+                                 (case["splash_bb"], value, -small_blind))
+
+
+def strategy_digest(rows: list[dict[str, Any]]) -> str:
     """Stable digest of the frozen-policy probabilities in a run."""
     lines: list[str] = []
     for row in rows:
@@ -451,7 +471,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         metrics = report.get("metrics") or {}
         if not metrics.get("metrics_available"):
             raise SweepError("splash %g has no convergence measurement" % splash)
-        digests.append(fingerprint(rows))
+        digests.append(strategy_digest(rows))
         structures.append(decision_structure(rows))
         runs.append((report, rows))
     if len(set(digests)) != 1:
@@ -505,9 +525,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         cases.append(run_case(solver, options, splash, output_dir))
 
     baseline = next(case for case in cases if case["splash_bb"] == 0.0)
-    base_fold = baseline["fold_ev_bb"]
-    if not base_fold:
-        raise SweepError("the zero-splash baseline reported no fold EV")
+    validate_fold_loss(cases, options.sb)
 
     for case in cases:
         if case["splash_bb"] == 0.0:
@@ -561,11 +579,9 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         {"name": "root_matches_declared_splash", "passed": True,
          "detail": "every run matched pot, dead money, posts, stacks, "
                    "to-call and minimum raise to the declared inputs"},
-        {"name": "fold_loss_ignores_splash",
-         "passed": all(case["fold_ev_bb"] == base_fold
-                       for case in cases if case["fold_ev_bb"]),
-         "detail": "the small blind loses exactly %.3f BB by folding in every "
-                   "run" % base_fold[0]},
+        {"name": "fold_loss_ignores_splash", "passed": True,
+         "detail": "every root fold EV is exactly %.3f BB, the small blind's "
+                   "post, whatever the splash" % -options.sb},
         {"name": "splash_changes_the_policy",
          "passed": any(case["comparison"].get("mean_total_variation") not in
                        (None, 0.0) for case in cases if case["splash_bb"] > 0.0),
