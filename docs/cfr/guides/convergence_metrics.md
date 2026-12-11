@@ -84,6 +84,32 @@ the concerns:
   - `PE_GUARANTEE_UNSPECIFIED`: no game topology was available to classify
     the measurement.
 
+## Externally funded dead money (a splash)
+
+A room-funded splash is carried money: it is added to the root pot without
+debiting any seat, so it is in no player's invested amount. Every payout path
+hands the pot to the live winners, minus each seat's own investment, and the
+terminal utilities of a rake-free splash game therefore sum to the splash on
+fold-outs and showdowns alike. They do not sum to zero. A test fixture walks
+every terminal of a dealt heads-up splash game and checks that sum
+(`tests/test_preflop_allin_game.c`); the side-pot fixtures in
+`tests/test_pe_pots.c` check the award split, including a folded seat.
+
+That constant sum does not weaken the metrics above:
+
+- `br_gap[i]` is a difference of two payoffs of the same player, so adding a
+  constant to that player's utility changes neither term. `nash_conv`,
+  `max_br_gap` and `mean_br_gap` keep their meaning and their unit for a
+  constant-sum game.
+- A two-player constant-sum game is strategically equivalent to the zero-sum
+  game obtained by subtracting the constant, so an exact two-player
+  measurement still certifies Nash. `PE_GUARANTEE_NASH` remains valid for
+  that case.
+- In practice every lane that can carry a splash deals by sampling, so its
+  guarantee is `PE_GUARANTEE_EMPIRICAL`. No splash solve claims a Nash
+  certificate. Multiplayer keeps `PE_GUARANTEE_NO_REGRET_ONLY` for the same
+  reason as a zero-sum multiplayer game.
+
 ## Sampling metadata
 
 When `br_mode == PE_BR_SAMPLED`, `pe_metrics_t` also carries:
