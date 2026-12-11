@@ -175,7 +175,11 @@ probability per splash, with its shift from the zero-splash run. It is given
 two ways: `range_probability`, weighted by each exported class's combo count
 (6 for a pair, 4 suited, 12 offsuit), which says what the range opens; and
 `mean_probability`, the plain mean over the exported classes. That number
-answers what the splash does to the open. The checked-in
+answers what the splash does to the open. Because the weighting normalises
+over the exported classes, the sweep also checks that those classes are
+exactly the opener's declared range: a class missing from the export, or a
+class the range does not name, fails `open_range_matches_declared` instead of
+quietly changing the number. The checked-in
 `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
 its best-response values are sampled estimates without a confidence interval,
 so they show movement, not a Nash certificate.

@@ -603,6 +603,98 @@ def hand_class(label: Any) -> str:
     return high + low + ("s" if label[1] == label[3] else "o")
 
 
+def _range_part(part: str, raw: str) -> tuple[int, int, str]:
+    """Read one range part as (high rank, low rank, shape).
+
+    The shape is 's', 'o', or '' for both suits. An empty shape with equal
+    ranks is a pair. Anything else is refused, so no class is guessed.
+    """
+    shape = part[2] if len(part) == 3 else ""
+    if len(part) not in (2, 3) or shape not in ("", "s", "o"):
+        raise SweepError("%r is not a hold'em range the sweep can expand" % raw)
+    if part[0] not in RANKS or part[1] not in RANKS:
+        raise SweepError("%r does not name two ranks" % raw)
+    high, low = RANKS.index(part[0]), RANKS.index(part[1])
+    if high < low:
+        high, low = low, high
+    if high == low and shape:
+        raise SweepError("%r is a pair and cannot be suited or offsuit" % raw)
+    return high, low, shape
+
+
+def _range_token(token: str, raw: str) -> list[str]:
+    """Classes of one range token: '88+', 'AK-AJ', 'AJs', 'KQ'."""
+    plus = token.endswith("+")
+    if plus:
+        token = token[:-1]
+    head, dash, tail = token.partition("-")
+    if plus and dash:
+        raise SweepError("%r has both a dash and a plus" % raw)
+    high, low, shape = _range_part(head, raw)
+    if high == low:
+        if dash:
+            other_high, other_low, other_shape = _range_part(tail, raw)
+            if other_high != other_low or other_shape:
+                raise SweepError("%r must join two pairs, such as '99-77'" % raw)
+            ranks = range(min(low, other_low), max(low, other_low) + 1)
+        elif plus:
+            ranks = range(low, len(RANKS))
+        else:
+            ranks = range(low, low + 1)
+        return [RANKS[rank] * 2 for rank in ranks]
+    if dash:
+        other_high, other_low, other_shape = _range_part(tail, raw)
+        if other_high != high or other_shape != shape:
+            raise SweepError("%r must keep one high card and one shape, such "
+                             "as 'AK-AJ'" % raw)
+        ranks = range(min(low, other_low), max(low, other_low) + 1)
+        ranks = [rank for rank in ranks if rank != high]
+    elif plus:
+        ranks = range(low, high)
+    else:
+        ranks = range(low, low + 1)
+    shapes = [shape] if shape else ["s", "o"]
+    return [RANKS[high] + RANKS[rank] + suit
+            for rank in ranks for suit in shapes]
+
+
+def range_classes(text: str) -> list[str]:
+    """Hand classes of a hold'em range, in the solver's token grammar.
+
+    A token names a pair, a hand, or a dash or plus range of either: 'AA',
+    '22-55', '88+', 'AKs', 'AKo', 'AK', 'AJs+', 'AK-AJ', 'KQ'. A concrete combo
+    such as 'AsKh' names its class. A weight (':0.5') does not change the class
+    set and is dropped. A token this sweep cannot expand is refused, so the
+    check never runs on a guess.
+    """
+    classes: list[str] = []
+    for item in text.split(","):
+        raw = item.strip()
+        token = raw.split(":", 1)[0].strip()
+        if not token:
+            continue
+        if "%" in token:
+            raise SweepError("%r is a share of hands, which the sweep cannot "
+                             "expand to classes" % raw)
+        if len(token) == 4 and token[1] in "cdhs" and token[3] in "cdhs":
+            found = [hand_class(token)]
+        else:
+            found = _range_token(token, raw)
+        for name in found:
+            if name not in classes:
+                classes.append(name)
+    if not classes:
+        raise SweepError("the range %r names no hand" % text)
+    return classes
+
+
+def seat_range(options: argparse.Namespace, seat: int) -> str:
+    """The declared range of one seat."""
+    third = getattr(options, "range2", None) or options.range0
+    fourth = getattr(options, "range3", None) or options.range0
+    return [options.range0, options.range1, third, fourth][seat]
+
+
 def _index_rows(rows: list[dict[str, Any]], key_field: str) -> \
         dict[tuple[Any, Any, Any], dict[str, float]]:
     table: dict[tuple[Any, Any, Any], dict[str, float]] = {}
@@ -828,8 +920,32 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "fold_ev_bb": fold_evs(rows, root_actor, root_node),
         "voluntary_open": measured_open,
         "open_frequency": open_frequency(rows, root_node),
+        "open_classes": (sorted({hand_class(str(row.get("hand")))
+                                 for row in open_rows(rows, root_node)})
+                         if open_case is not None else None),
         "_rows": rows,
     }
+
+
+def open_range_gaps(cases: list[dict[str, Any]], options: argparse.Namespace,
+                    open_case: dict[str, Any]
+                    ) -> tuple[list[str], list[dict[str, Any]]]:
+    """Classes of the opener's range, and each splash where the export differs.
+
+    The weighted open normalises over the exported classes, so a class that
+    is missing from the export would quietly change the number. This names the
+    gap instead.
+    """
+    declared = range_classes(seat_range(options, open_case["opener"]))
+    gaps: list[dict[str, Any]] = []
+    for case in cases:
+        exported = list(case.get("open_classes") or [])
+        missing = [name for name in declared if name not in exported]
+        extra = sorted(set(exported) - set(declared))
+        if missing or extra:
+            gaps.append({"splash_bb": case["splash_bb"],
+                         "missing": missing, "extra": extra})
+    return declared, gaps
 
 
 def open_sensitivity_report(cases: list[dict[str, Any]],
@@ -1000,6 +1116,19 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                        if not open_problems else
                        "the open does not match its arithmetic: %s" %
                        json.dumps(open_problems)),
+        })
+        range_text = seat_range(options, open_case["opener"])
+        declared, range_gaps = open_range_gaps(cases, options, open_case)
+        checks.append({
+            "name": "open_range_matches_declared",
+            "passed": not range_gaps,
+            "detail": ("every exported root class is one of the %d classes of "
+                       "the opener's range %s, and every one of them is "
+                       "exported" % (len(declared), range_text)
+                       if not range_gaps else
+                       "the exported root classes do not match the opener's "
+                       "range %s, so the weighted open would change: %s" %
+                       (range_text, json.dumps(range_gaps))),
         })
 
     for case in cases:
