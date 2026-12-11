@@ -373,8 +373,9 @@ Its `game_fingerprint` names the solved game (root posts, dead money/splash,
 stacks, blinds, ranges and tree content) and equals the checkpoint game hash,
 so a report and a checkpoint cannot name different games. Its `stack`,
 `small_blind`, `big_blind` and `ante` fields echo the command line. The `root` object describes the root that was actually solved, which a
-tree can override: `source` (`blinds`, `tree-header` for a native Monker
-preflop tree seated from its header, or `postflop`), `street`,
+tree can override: `source` (`blinds`, `explicit-posts` for a `--root-posts`
+root or a native Monker preflop tree seated from its header, or `postflop`),
+`street`,
 `first_to_act`, `pot` (posts plus dead money, or the postflop pot),
 `dead_money`, `min_raise` (the smallest raise increment at the root, e.g.
 the straddle over a straddled header), and per-seat `posts` and `stacks`
