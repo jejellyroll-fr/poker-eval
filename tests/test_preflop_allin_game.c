@@ -87,6 +87,44 @@ static int root_pot_limit_raise_legal(const pe_preflop_root_view_t *root,
     return pe_betting_action_is_legal(&state, &rules, &raise) == PE_BETTING_OK;
 }
 
+/* Walk every terminal path of one dealt splash game and check that the two
+ * terminal utilities sum to the externally funded dead money.  The room's
+ * money is carried: it is in no seat's invested amount, so the sum of payouts
+ * minus investments is the splash on a fold-out and on a showdown alike.
+ * `showdowns` counts the terminals where both seats were all in, which tells
+ * the caller that the walk reached the call branch and not only the folds. */
+static void check_splash_terminals(const pe_external_game_t *external,
+                                   const void *state, int depth,
+                                   int *terminals, int *showdowns)
+{
+    uint16_t count;
+    assert(depth < 4);
+    if (external->is_terminal(state, external->user))
+    {
+        const pe_preflop_betting_state_t *betting = state;
+        double seat0 = external->terminal_value(state, 0, external->user);
+        double seat1 = external->terminal_value(state, 1, external->user);
+        assert(fabs(seat0 + seat1 - 10.0) < 1e-6);
+        /* betting.terminal marks a fold-out; a completed round is a
+         * showdown, which is the path that must split the carried pot. */
+        if (!betting->betting.terminal)
+            ++*showdowns;
+        ++*terminals;
+        return;
+    }
+    count = external->action_count(state, external->user);
+    assert(count > 0u);
+    for (uint16_t action = 0u; action < count; ++action)
+    {
+        const void *child = external->apply_action(state, action,
+                                                   external->user);
+        assert(child != NULL);
+        check_splash_terminals(external, child, depth + 1, terminals,
+                               showdowns);
+        external->release_state(child, external->user);
+    }
+}
+
 static int run_solve(pe_preflop_allin_game_t *game, int iterations,
                      uint64_t seed, pe_storage_t **out_storage)
 {
@@ -430,6 +468,60 @@ int main(void)
         pe_range_free(ranges[1]);
     }
 
+    /* ---- PLO4 with an externally funded splash (#586) ---- */
+    {
+        pe_range_t *ranges[2] = {NULL, NULL};
+        pe_preflop_allin_game_t *game;
+        pe_preflop_root_view_t root;
+
+        assert(pe_solver_range_parse(game_omaha, "AsAhKsKh", dead,
+                                     &ranges[0]) == PE_SOLVER_OK);
+        assert(pe_solver_range_parse(game_omaha, "QdQcJdJc", dead,
+                                     &ranges[1]) == PE_SOLVER_OK);
+        memset(&rules, 0, sizeof(rules));
+        rules.variant = PE_PREFLOP_PLO4;
+        rules.player_count = 2;
+        rules.stacks[0] = rules.stacks[1] = 100.0;
+        rules.small_blind = 0.5;
+        rules.big_blind = 1.0;
+        rules.min_raise = 1.0;
+        rules.raise_cap = 4;
+        rules.allow_nonallin_call = 1;
+        rules.showdown_samples = 64;
+        rules.showdown_seed = 0x9A11u;
+        rules.root_dead_money = 10.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL);
+        assert(pe_preflop_allin_root_view(game, &root) == 0);
+        assert(fabs(root.pot - 11.5) < 1e-12);
+        assert(fabs(root.dead_money - 10.0) < 1e-12);
+        assert(fabs(root.min_raise - 1.0) < 1e-12);
+        assert(fabs(root.posts[0] - 0.5) < 1e-12);
+        assert(fabs(root.posts[1] - 1.0) < 1e-12);
+        /* Pot-limit at the splash root, in a four-card game: the SB calls
+           0.5 into a 12.0 pot, so 12.0 is its largest raise increment. */
+        assert(root_pot_limit_raise_legal(&root, 2, 0, 12.0));
+        assert(!root_pot_limit_raise_legal(&root, 2, 0, 12.001));
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            pe_rng_t rng = pe_solver_rng_root(0x974u);
+            pe_chance_sample_t sample;
+            const void *dealt = external->sample_chance_child(
+                external->root, &rng, &sample, external->user);
+            int terminals = 0;
+            int showdowns = 0;
+            assert(dealt != NULL);
+            check_splash_terminals(external, dealt, 0, &terminals, &showdowns);
+            assert(terminals >= 2);
+            assert(showdowns > 0);
+            external->release_state(dealt, external->user);
+        }
+        pe_preflop_allin_game_destroy(game);
+        pe_range_free(ranges[0]);
+        pe_range_free(ranges[1]);
+    }
+
     /* ---- Externally funded splash at the classic blind root (#586) ---- */
     {
         pe_range_t *ranges[2];
@@ -482,6 +574,29 @@ int main(void)
                         0.5) < 1e-9);
             external->release_state(folded, external->user);
             external->release_state(dealt, external->user);
+        }
+
+        /* Conservation on every terminal path of a dealt splash game.  A
+           shove and a call put 100 BB of each stack in the pot, so this also
+           walks a showdown, not only the fold lines. */
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            for (uint64_t trial = 0u; trial < 4u; ++trial)
+            {
+                pe_rng_t rng = pe_solver_rng_root(0x58600u + trial);
+                pe_chance_sample_t sample;
+                const void *dealt = external->sample_chance_child(
+                    external->root, &rng, &sample, external->user);
+                int terminals = 0;
+                int showdowns = 0;
+                assert(dealt != NULL);
+                check_splash_terminals(external, dealt, 0, &terminals,
+                                       &showdowns);
+                assert(terminals >= 2);
+                assert(showdowns > 0);
+                external->release_state(dealt, external->user);
+            }
         }
         pe_preflop_allin_game_destroy(game);
 

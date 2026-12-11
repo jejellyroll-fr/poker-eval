@@ -2359,6 +2359,24 @@ int main(int argc, char **argv)
         fprintf(stderr, "could not create preflop game\n");
         goto fail;
     }
+    /* An exact best response needs chance it can enumerate.  Only a river
+     * root over equal-weight Hold'em ranges enumerates today, so a preflop
+     * root -- with or without a splash -- always deals by sampling.  Refuse
+     * it here with a plain reason: the solver's own failure carries only a
+     * status number, which tells a caller nothing it can act on. */
+    if (options.br_mode == PE_BR_EXACT)
+    {
+        const pe_external_game_t *external = pe_preflop_allin_external(game);
+        if (!external || !external->chance_outcome_count)
+        {
+            fprintf(stderr,
+                    "The exact best response cannot enumerate the deals of "
+                    "this root: only a river root over equal-weight Hold'em "
+                    "ranges can be enumerated.  Use --br-mode sampled or "
+                    "--br-mode auto.\n");
+            goto fail;
+        }
+    }
 
     config = pe_solver_config_default();
     config.algorithm.preset = options.algorithm;

@@ -7,6 +7,14 @@ root the solver actually used, the frozen-policy action probabilities and the
 sampled conditional action EVs, then measures how far each splash policy moved
 from the zero-splash baseline.
 
+The game is an explicit four-seat preflop JSON tree by default: a seat that
+posted nothing folds or opens, the seats between fold to it, and the big blind
+folds or calls. A splash can therefore move a voluntary open, and the open
+comes from a seat with 0 BB invested. The sweep computes the pot the open must
+produce and the bet the next seat and the big blind must match from its own
+inputs, and fails when the rows disagree. It also reports the mean open
+probability per splash, which is what the splash does to the open.
+
 Every run is checked against an independently stated root before its numbers
 are used: the pot must grow by exactly the splash, no seat may be debited, the
 amount to call and the minimum raise must not change, and a folded small blind
@@ -36,26 +44,42 @@ from typing import Any
 SCHEMA = "pe-splash-sensitivity/v1"
 DEFAULT_RANGE = "AA-22,AK-AJ,KQ"
 DEFAULT_SPLASHES = "0,0.5,1,2,5,10"
+# A committed tree next to this script. Seats 0 and 1 post the blinds; seats 2
+# and 3 post nothing and act first. Seat 2 opens to 6 BB (a 5 BB raise) or
+# folds, seat 3 and the small blind fold to the open, and the big blind folds
+# or calls. --no-tree restores the generated fold/all-in lane.
+DEFAULT_TREE = Path(__file__).resolve().with_name("splash_open_tree.json")
+PLAYERS = 4
 
-# The generated lane has no voluntary open sizes: with these inputs the solver
-# keeps fold and all-in only. The 6 BB open case in #586 needs an explicit
-# preflop JSON tree and is out of scope here.
-LIMITATIONS = [
-    "Heads-up only. Multiway splash roots are not covered by this sweep and "
-    "remain an open #586 acceptance item.",
-    "The generated preflop lane keeps fold and all-in actions only. A voluntary "
-    "open (for example 6 BB after the 10 BB splash) needs an explicit preflop "
-    "JSON tree and is not measured here.",
-    "Ranges are declared once and reuse the same text for both seats, so no "
-    "population, range-prior or reach weight is claimed.",
-    "Best-response values are sampled estimates (br_mode=sampled) with the "
-    "reported sample count and no confidence guarantee. A low nash_conv is not "
-    "an equilibrium certificate.",
-    "Conditional action EVs are empirical frozen-policy continuation samples in "
-    "big blinds, with the reported standard error and sample count.",
-    "No rake or fees are modelled, so the terminal utilities of this lane sum to "
-    "the splash. Real room net EV is not implied.",
-]
+
+def limitations(tree_open: bool) -> list[str]:
+    """What this run does not measure."""
+    items = [
+        "Four seats at most: a small blind, a big blind and two seats that "
+        "posted nothing. Splash roots with more seats are not covered by this "
+        "sweep and remain an open #586 acceptance item.",
+    ]
+    if tree_open:
+        items.append(
+            "The seats between the opener and the big blind can only fold to "
+            "the open, because the 6 BB case is the big blind facing it. A "
+            "call or reraise by those seats is not measured here.")
+    else:
+        items.append(
+            "The generated preflop lane keeps fold and all-in actions only, so "
+            "a voluntary open is not measured in this run.")
+    items += [
+        "Ranges are declared once and reuse the same text for all three seats, "
+        "so no population, range-prior or reach weight is claimed.",
+        "Best-response values are sampled estimates (br_mode=sampled) with the "
+        "reported sample count and no confidence guarantee. A low nash_conv is "
+        "not an equilibrium certificate.",
+        "Conditional action EVs are empirical frozen-policy continuation samples "
+        "in big blinds, with the reported standard error and sample count.",
+        "No rake or fees are modelled, so the terminal utilities of this lane "
+        "sum to the splash. Real room net EV is not implied.",
+    ]
+    return items
 
 
 class SweepError(RuntimeError):
@@ -85,19 +109,230 @@ def parse_splashes(text: str) -> list[float]:
     return sorted(values)
 
 
+def seat_post(seat: int, small_blind: float, big_blind: float) -> float:
+    """The blind a seat posts: seat 0 the small blind, seat 1 the big one."""
+    if seat == 0:
+        return small_blind
+    if seat == 1:
+        return big_blind
+    return 0.0
+
+
 def expected_root(splash: float, small_blind: float, big_blind: float,
                   stacks: list[float]) -> dict[str, Any]:
     """The root this sweep demands, derived from inputs alone."""
+    if len(stacks) != PLAYERS:
+        raise SweepError("the sweep solves %d seats, not %d" %
+                         (PLAYERS, len(stacks)))
     return {
         "source": "blinds",
         "street": 0,
-        "first_to_act": 0,
+        # The seat after the big blind is the first unposted one: the opener.
+        "first_to_act": 2,
         "pot": small_blind + big_blind + splash,
         "dead_money": splash,
         "min_raise": big_blind,
-        "posts": [small_blind, big_blind],
+        "posts": [small_blind, big_blind] + [0.0] * (PLAYERS - 2),
         "stacks": list(stacks),
     }
+
+
+def root_seat(tree: dict[str, Any]) -> int:
+    """The seat the tree root acts for."""
+    seat = tree["nodes"][tree["root_index"]].get("player")
+    if not isinstance(seat, int):
+        raise SweepError("the tree root names no seat")
+    return seat
+
+
+def load_tree(path: Path) -> dict[str, Any]:
+    """Read a preflop JSON tree and name its root node by index.
+
+    The solver seats the root from the file, so the sweep needs the same index
+    to find the root decision rows: a tree root is node 0 or the index of the
+    id it names, never -1.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SweepError("cannot read the tree %s: %s" % (path, exc)) from exc
+    nodes = data.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        raise SweepError("the tree %s has no nodes" % path)
+    root = data.get("root", 0)
+    if isinstance(root, bool) or not isinstance(root, (int, str)):
+        raise SweepError("the tree root %r is neither an index nor an id" % (root,))
+    if isinstance(root, str):
+        index = next((position for position, node in enumerate(nodes)
+                      if isinstance(node, dict) and node.get("id") == root), -1)
+        if index < 0:
+            raise SweepError("the tree root id %r names no node" % root)
+    else:
+        index = int(root)
+    if not 0 <= index < len(nodes):
+        raise SweepError("the tree root index %d is out of range" % index)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return {"path": path, "sha256": "sha256:" + digest, "nodes": nodes,
+            "profiles": data.get("betProfiles") or [], "root_index": index}
+
+
+def tree_node_index(tree: dict[str, Any], node_id: Any) -> int:
+    """Index of a node named by an action's next id, or -1."""
+    if isinstance(node_id, int) and not isinstance(node_id, bool):
+        return node_id if 0 <= node_id < len(tree["nodes"]) else -1
+    return next((position for position, node in enumerate(tree["nodes"])
+                 if isinstance(node, dict) and node.get("id") == node_id), -1)
+
+
+def voluntary_open(tree: dict[str, Any], small_blind: float,
+                   big_blind: float) -> dict[str, Any] | None:
+    """The root raise this sweep measures, with the pot and bet it must make.
+
+    A raise size in a tree is a chip increment over the current bet, as the
+    solver plays it. The opener pays the new bet minus its own post. The sweep
+    states that arithmetic itself instead of copying the solver's numbers.
+    """
+    root = tree["nodes"][tree["root_index"]]
+    if not isinstance(root, dict) or root.get("type") != "player":
+        return None
+    actor = root.get("player")
+    if actor not in (0, 1, 2):
+        raise SweepError("the tree root acts for seat %r, expected 0, 1 or 2" % (actor,))
+    action = next((entry for entry in root.get("actions") or []
+                   if isinstance(entry, dict) and entry.get("type") == "raise"),
+                  None)
+    if action is None:
+        return None
+    index = action.get("size_index")
+    profile = next((entry for entry in tree.get("profiles", [])
+                    if entry.get("id") == root.get("bet_profile")), None)
+    if profile is None:
+        raise SweepError("the root raise names no known bet profile")
+    if profile.get("pot_sizing"):
+        raise SweepError("a pot-sized root raise is not supported by this "
+                         "sweep's own pot arithmetic")
+    sizes = profile.get("sizes") or []
+    if not isinstance(index, int) or not 0 <= index < len(sizes):
+        raise SweepError("the root raise has no valid size index")
+    increment = float(sizes[index])
+    if not math.isfinite(increment) or increment <= 0.0:
+        raise SweepError("the root raise size %r is not a positive amount" % sizes[index])
+    child = tree_node_index(tree, action.get("next"))
+    if child < 0:
+        raise SweepError("the root raise leads to no node")
+    child_actor = tree["nodes"][child].get("player")
+    post = seat_post(actor, small_blind, big_blind)
+    bet_after = big_blind + increment
+    if not bet_after > big_blind:
+        raise SweepError("the root raise does not raise the %g BB bet" % big_blind)
+    # The 6 BB case in #586 is the big blind facing the open after every seat
+    # between folds. Follow the fold branch to that seat and name the node, so
+    # the check reads it instead of guessing a depth.
+    big_blind_seat = 1
+    node, node_actor = child, child_actor
+    for _ in range(len(tree["nodes"])):
+        if node_actor == big_blind_seat:
+            break
+        branch = tree["nodes"][node]
+        if not isinstance(branch, dict) or branch.get("type") != "player":
+            raise SweepError("the open leads to a node that is not a decision")
+        fold = next((entry for entry in branch.get("actions") or []
+                     if isinstance(entry, dict) and entry.get("type") == "fold"),
+                    None)
+        if fold is None:
+            raise SweepError("the seats between the opener and the big blind "
+                             "cannot fold to it, so the 6 BB case is not "
+                             "in this tree")
+        node = tree_node_index(tree, fold.get("next"))
+        if node < 0:
+            raise SweepError("a fold at the open leads to no node")
+        node_actor = tree["nodes"][node].get("player")
+    else:
+        raise SweepError("the tree has no big blind node after the open")
+    return {
+        "node": child,
+        "actor": child_actor,
+        "big_blind_node": node,
+        "big_blind_actor": node_actor,
+        "opener": actor,
+        "increment_bb": increment,
+        "bet_after_bb": bet_after,
+        "paid_bb": bet_after - post,
+    }
+
+
+def open_points(open_case: dict[str, Any]) -> tuple[tuple[str, int, int, str], ...]:
+    """The nodes an open must reach, with the seat expected at each."""
+    return (("after_open", open_case["node"], open_case["actor"],
+             "after the open"),
+            ("big_blind", open_case["big_blind_node"],
+             open_case["big_blind_actor"],
+             "at the big blind, after the seats between fold"))
+
+
+def check_open_point(where: str, actor: int, pot: Any, to_call: Any,
+                     open_case: dict[str, Any], root_pot: float) -> None:
+    """Refuse an open point whose pot or bet differs from the arithmetic."""
+    wanted_pot = root_pot + open_case["paid_bb"]
+    if not _close(pot, wanted_pot):
+        raise SweepError("P%d acts on pot_bb %r %s, expected %r (root pot %r "
+                         "plus the %r BB the opener pays)" %
+                         (actor, pot, where, wanted_pot, root_pot,
+                          open_case["paid_bb"]))
+    if not _close(to_call, open_case["bet_after_bb"]):
+        raise SweepError("P%d faces to_call_bb %r %s, expected the %r BB bet" %
+                         (actor, to_call, where, open_case["bet_after_bb"]))
+
+
+def open_rows(rows: list[dict[str, Any]], node: int) -> list[dict[str, Any]]:
+    """Decision rows at one tree node."""
+    return [row for row in rows
+            if row.get("record") == "decision" and
+            row.get("tree_node_index") == node]
+
+
+def class_combos(class_name: str) -> int:
+    """Combos of a hand class: 6 for a pair, 4 suited, 12 offsuit."""
+    if len(class_name) == 2:
+        return 6
+    return 4 if class_name.endswith("s") else 12
+
+
+def open_frequency(rows: list[dict[str, Any]],
+                   root_node: int) -> dict[str, Any] | None:
+    """How often the root opens, from the root rows.
+
+    Two numbers answer what the splash does to the open. The range probability
+    weights each exported class by its combo count (6 for a pair, 4 suited, 12
+    offsuit), so it says what the range opens. The mean probability is the
+    plain average over the exported rows. Each class keeps its full combo
+    weight whatever number of its rows the export holds, and the weights are
+    normalised over the classes the export contains.
+    """
+    label: str | None = None
+    by_class: dict[str, list[float]] = {}
+    for row in open_rows(rows, root_node):
+        class_name = hand_class(str(row.get("hand")))
+        for action in row.get("actions") or []:
+            descriptor = str(action.get("descriptor", ""))
+            if not descriptor.startswith("RAISE"):
+                continue
+            label = descriptor
+            by_class.setdefault(class_name, []).append(
+                float(action.get("probability", 0.0)))
+            break
+    if not by_class:
+        return None
+    weighted = 0.0
+    weight_sum = 0.0
+    for class_name, values in by_class.items():
+        combos = float(class_combos(class_name))
+        weighted += combos * (sum(values) / float(len(values)))
+        weight_sum += combos
+    every = [value for values in by_class.values() for value in values]
+    return {"action": label,
+            "range_probability": weighted / weight_sum,
+            "mean_probability": sum(every) / float(len(every))}
 
 
 def _close(left: Any, right: Any, tolerance: float = 1e-9) -> bool:
@@ -130,24 +365,49 @@ def validate_root(root: Any, expected: dict[str, Any]) -> None:
 
 
 def validate_decision_rows(rows: list[dict[str, Any]],
-                           expected: dict[str, Any]) -> None:
-    """Check root-node decisions against the same declared root."""
+                           expected: dict[str, Any],
+                           root_node: int = -1,
+                           open_case: dict[str, Any] | None = None) -> None:
+    """Check root-node decisions against the same declared root.
+
+    With a tree the root rows live at the tree root index, not at -1. When the
+    root offers a raise, the rows at the node it leads to must show the pot the
+    open makes and the bet the next seat must match; an unopened or missing
+    node fails instead of passing vacuously.
+    """
+    root_rows = 0
     for row in rows:
         if row.get("record") != "decision":
             continue
-        if row.get("tree_node_index") != -1:
-            continue
-        if not _close(row.get("pot_bb"), expected["pot"]):
-            raise SweepError("%s acts on pot_bb %r, expected %r" %
-                             (row.get("hand"), row.get("pot_bb"),
-                              expected["pot"]))
-        actions = row.get("actions") or []
-        if not actions:
-            raise SweepError("%s has no reported actions" % row.get("hand"))
-        total = sum(float(action.get("probability", 0.0)) for action in actions)
-        if not _close(total, 1.0, 1e-9):
-            raise SweepError("%s action probabilities sum to %r" %
-                             (row.get("hand"), total))
+        if row.get("tree_node_index") == root_node:
+            root_rows += 1
+            if not _close(row.get("pot_bb"), expected["pot"]):
+                raise SweepError("%s acts on pot_bb %r, expected %r" %
+                                 (row.get("hand"), row.get("pot_bb"),
+                                  expected["pot"]))
+            actions = row.get("actions") or []
+            if not actions:
+                raise SweepError("%s has no reported actions" % row.get("hand"))
+            total = sum(float(action.get("probability", 0.0)) for action in actions)
+            if not _close(total, 1.0, 1e-9):
+                raise SweepError("%s action probabilities sum to %r" %
+                                 (row.get("hand"), total))
+    if root_rows == 0:
+        raise SweepError("the run reported no decision at root node %d, so the "
+                         "root is unverified" % root_node)
+    if open_case is None:
+        return
+    for _, node, actor, where in open_points(open_case):
+        seen = open_rows(rows, node)
+        if not seen:
+            raise SweepError("the root offers a raise but no run reached node %d "
+                             "(%s), so the open is unverified" % (node, where))
+        for row in seen:
+            if row.get("actor") != actor:
+                raise SweepError("node %d (%s) is played by P%r, expected P%d" %
+                                 (node, where, row.get("actor"), actor))
+            check_open_point(where, actor, row.get("pot_bb"),
+                             row.get("to_call_bb"), open_case, expected["pot"])
 
 
 def decision_structure(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -268,13 +528,14 @@ def validate_ev_identity(rows: list[dict[str, Any]], game_fingerprint: str,
                          "report belongs to %s" % (identity, game_fingerprint))
 
 
-def fold_evs(rows: list[dict[str, Any]], actor: int = 0) -> list[float]:
+def fold_evs(rows: list[dict[str, Any]], actor: int = 0,
+             root_node: int = -1) -> list[float]:
     """Conditional EV of folding at the root for one seat."""
     values: list[float] = []
     for row in rows:
         if row.get("record") != "decision" or row.get("actor") != actor:
             continue
-        if row.get("tree_node_index") != -1:
+        if row.get("tree_node_index") != root_node:
             continue
         for action in row.get("actions") or []:
             if action.get("descriptor") == "fold" and action.get("ev_bb") is not None:
@@ -282,10 +543,10 @@ def fold_evs(rows: list[dict[str, Any]], actor: int = 0) -> list[float]:
     return values
 
 
-def validate_fold_loss(cases: list[dict[str, Any]], small_blind: float) -> None:
-    """Reject a run whose small blind does not lose exactly its post by folding.
+def validate_fold_loss(cases: list[dict[str, Any]], fold_cost: float) -> None:
+    """Reject a run whose root seat does not lose exactly its post by folding.
 
-    Checked against the blind, not against the baseline: a value copied from
+    Checked against the post, not against the baseline: a value copied from
     another splash game would agree with itself and still be wrong.  A run
     without a root fold EV is unverified, so it fails too.
     """
@@ -296,10 +557,10 @@ def validate_fold_loss(cases: list[dict[str, Any]], small_blind: float) -> None:
                              "splash-free fold loss is unverified" %
                              case["splash_bb"])
         for value in values:
-            if not _close(value, -small_blind):
-                raise SweepError("splash %g: folding the small blind reports "
-                                 "%r BB, expected %r" %
-                                 (case["splash_bb"], value, -small_blind))
+            if not _close(value, -fold_cost):
+                raise SweepError("splash %g: folding the root seat reports "
+                                 "%r BB, expected %r, its own post" %
+                                 (case["splash_bb"], value, -fold_cost))
 
 
 def strategy_digest(rows: list[dict[str, Any]]) -> str:
@@ -320,32 +581,60 @@ def strategy_digest(rows: list[dict[str, Any]]) -> str:
     return "sha256:" + digest.hexdigest()
 
 
-def policy_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any], dict[str, float]]:
-    """Index one run as (actor, hand) -> descriptor -> probability."""
-    table: dict[tuple[Any, Any], dict[str, float]] = {}
+RANKS = "23456789TJQKA"
+
+
+def hand_class(label: Any) -> str:
+    """Class of a combo label: 'AcAd' is 'AA', 'AdKh' is 'AKo'.
+
+    The export samples one concrete combo per hand class, so a splash that
+    changes the strategy can change which combo names the class. The class is
+    the same infoset, so the comparison is made per class.
+    """
+    if not isinstance(label, str) or len(label) != 4:
+        raise SweepError("cannot read the hand %r" % (label,))
+    first, second = label[0], label[2]
+    if first not in RANKS or second not in RANKS:
+        raise SweepError("the hand %r does not name two ranks" % label)
+    if first == second:
+        return first + second
+    high, low = ((first, second) if RANKS.index(first) > RANKS.index(second)
+                 else (second, first))
+    return high + low + ("s" if label[1] == label[3] else "o")
+
+
+def _index_rows(rows: list[dict[str, Any]], key_field: str) -> \
+        dict[tuple[Any, Any, Any], dict[str, float]]:
+    table: dict[tuple[Any, Any, Any], dict[str, float]] = {}
+    seen: set[tuple[Any, Any, Any]] = set()
     for row in rows:
         if row.get("record") != "decision":
             continue
-        key = (row.get("actor"), row.get("hand"))
+        key = (row.get("actor"), hand_class(row.get("hand")),
+               row.get("tree_node_index"))
+        if key in seen:
+            raise SweepError("seat P%r reports the class %s at node %r more "
+                             "than once, so this comparison cannot name one "
+                             "policy per class" %
+                             (row.get("actor"), key[1], key[2]))
+        seen.add(key)
         actions = table.setdefault(key, {})
         for action in row.get("actions") or []:
-            actions[action.get("descriptor")] = float(action.get("probability", 0.0))
-    return table
-
-
-def ev_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any], dict[str, float]]:
-    """Index sampled conditional action EVs as (actor, hand) -> descriptor -> EV."""
-    table: dict[tuple[Any, Any], dict[str, float]] = {}
-    for row in rows:
-        if row.get("record") != "decision":
-            continue
-        key = (row.get("actor"), row.get("hand"))
-        actions = table.setdefault(key, {})
-        for action in row.get("actions") or []:
-            if action.get("ev_bb") is None:
+            value = action.get(key_field)
+            if value is None:
                 continue
-            actions[action.get("descriptor")] = float(action["ev_bb"])
+            actions[action.get("descriptor")] = float(value)
     return table
+
+
+def policy_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any, Any], dict[str, float]]:
+    """Index one run as (actor, hand class, node) -> descriptor -> probability."""
+    return _index_rows(rows, "probability")
+
+
+def ev_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any, Any], dict[str, float]]:
+    """Index sampled conditional action EVs as (actor, class, node) -> EV."""
+    return _index_rows(rows, "ev_bb")
 
 
 def total_variation(left: dict[str, float], right: dict[str, float]) -> float:
@@ -412,8 +701,11 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     work_dir.mkdir(parents=True, exist_ok=True)
     report_path = work_dir / "report.json"
     ev_path = work_dir / "action-ev.jsonl"
+    ranges = [options.range0, options.range1,
+              getattr(options, "range2", options.range0),
+              getattr(options, "range3", options.range0)]
     command = [
-        str(solver), "--game", "holdem", "--players", "2",
+        str(solver), "--game", "holdem", "--players", str(PLAYERS),
         "--iterations", str(options.iterations),
         "--samples", str(options.samples),
         "--br-samples", str(options.br_samples),
@@ -423,10 +715,15 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
         "--seed", str(options.seed), "--max-ram", "512",
         "--desc-limit", str(options.desc_limit), "--report-rows", "0",
         "--sb", str(options.sb), "--bb", str(options.bb),
-        "--range0", options.range0, "--range1", options.range1,
-        "--stack", str(options.stack), "--stack", str(options.stack),
         "--ev-output", str(ev_path), "--output", str(report_path),
     ]
+    for index, text in enumerate(ranges):
+        command += ["--range%d" % index, text]
+    for _ in range(PLAYERS):
+        command += ["--stack", str(options.stack)]
+    tree_path = getattr(options, "tree", None)
+    if tree_path is not None:
+        command += ["--tree", str(tree_path)]
     if splash != 0.0:
         command += ["--root-dead-money", repr(splash)]
     completed = subprocess.run(command, capture_output=True, text=True)
@@ -447,7 +744,12 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
              output_dir: Path) -> dict[str, Any]:
     """Solve one splash game, verify it and reduce it to report fields."""
     expected = expected_root(splash, options.sb, options.bb,
-                             [options.stack, options.stack])
+                             [options.stack] * PLAYERS)
+    tree_path = getattr(options, "tree", None)
+    tree = load_tree(tree_path) if tree_path is not None else None
+    root_node = tree["root_index"] if tree else -1
+    root_actor = root_seat(tree) if tree else 0
+    open_case = voluntary_open(tree, options.sb, options.bb) if tree else None
     digests: list[str] = []
     structures: list[dict[str, Any]] = []
     runs: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
@@ -455,7 +757,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         case_dir = output_dir / ("splash-%g" % splash) / ("run-%d" % (repeat + 1))
         report, rows = run_solver(solver, options, splash, case_dir)
         validate_root(report.get("root"), expected)
-        validate_decision_rows(rows, expected)
+        validate_decision_rows(rows, expected, root_node, open_case)
         report_fingerprint = report.get("game_fingerprint")
         if not isinstance(report_fingerprint, str) or not report_fingerprint:
             raise SweepError("splash %g report has no game fingerprint, so "
@@ -487,6 +789,18 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
     report, rows = runs[0]
     metrics = report.get("metrics") or {}
     game_fingerprint = report["game_fingerprint"]
+    measured_open: dict[str, Any] | None = None
+    if open_case is not None:
+        # Validation above proved both nodes have at least one row.
+        measured_open = {key: open_case[key]
+                         for key in ("node", "actor", "big_blind_node",
+                                     "big_blind_actor", "increment_bb",
+                                     "paid_bb", "bet_after_bb")}
+        for label, node, _, _ in open_points(open_case):
+            row = open_rows(rows, node)[0]
+            measured_open[label] = {"actor": row.get("actor"),
+                                    "pot_bb": row.get("pot_bb"),
+                                    "to_call_bb": row.get("to_call_bb")}
     return {
         "splash_bb": splash,
         "root": report.get("root"),
@@ -511,21 +825,87 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "game_fingerprint": game_fingerprint,
         "decision_structure": structures[0],
         "repeat_count": len(runs),
-        "fold_ev_bb": fold_evs(rows),
+        "fold_ev_bb": fold_evs(rows, root_actor, root_node),
+        "voluntary_open": measured_open,
+        "open_frequency": open_frequency(rows, root_node),
         "_rows": rows,
     }
+
+
+def open_sensitivity_report(cases: list[dict[str, Any]],
+                            baseline: dict[str, Any]) -> dict[str, Any] | None:
+    """Mean open probability per splash, with its shift from the baseline."""
+    base = baseline.get("open_frequency")
+    if base is None:
+        return None
+    by_splash = [
+        {"splash_bb": case["splash_bb"],
+         "range_probability": case["open_frequency"]["range_probability"],
+         "range_shift": (case["open_frequency"]["range_probability"] -
+                         base["range_probability"]),
+         "mean_probability": case["open_frequency"]["mean_probability"],
+         "mean_shift": (case["open_frequency"]["mean_probability"] -
+                        base["mean_probability"])}
+        for case in cases if case.get("open_frequency") is not None]
+    if not by_splash:
+        return None
+    return {"action": base["action"],
+            "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)",
+            "baseline_range_probability": base["range_probability"],
+            "baseline_mean_probability": base["mean_probability"],
+            "by_splash": by_splash}
+
+
+def lane_name(open_case: dict[str, Any] | None, players: int) -> str:
+    """Name the solved game in one line for the artifact."""
+    seats_text = "%d seats" % players
+    if open_case is None:
+        return "generated preflop fold/all-in, %s" % seats_text
+    return ("explicit preflop JSON tree, %s: seat %d folds or opens to %g BB "
+            "(pays %g BB), the seats in between fold, the big blind folds or "
+            "calls" %
+            (seats_text, open_case["opener"], open_case["bet_after_bb"],
+             open_case["paid_bb"]))
+
+
+def validate_voluntary_open(cases: list[dict[str, Any]],
+                            open_case: dict[str, Any]) -> list[dict[str, Any]]:
+    """Reject an open whose published pot or bet disagrees with the arithmetic."""
+    problems: list[dict[str, Any]] = []
+    for case in cases:
+        try:
+            measured = case.get("voluntary_open")
+            if not measured:
+                raise SweepError("no run reached the open")
+            for label, _, _, where in open_points(open_case):
+                point = measured.get(label)
+                if not point:
+                    raise SweepError("%s: no row" % label)
+                check_open_point(where, point.get("actor", -1),
+                                 point.get("pot_bb"), point.get("to_call_bb"),
+                                 open_case, case["root"]["pot"])
+        except SweepError as error:
+            problems.append({"splash_bb": case["splash_bb"],
+                             "difference": str(error)})
+    return problems
 
 
 def build_artifact(solver: Path, options: argparse.Namespace,
                    output_dir: Path) -> dict[str, Any]:
     """Run the sweep and assemble the versioned report."""
     splashes = parse_splashes(options.splashes)
+    players = PLAYERS
+    tree_path = getattr(options, "tree", None)
+    tree = load_tree(tree_path) if tree_path is not None else None
+    open_case = voluntary_open(tree, options.sb, options.bb) if tree else None
+    root_post = (seat_post(root_seat(tree), options.sb, options.bb)
+                 if tree else options.sb)
     cases: list[dict[str, Any]] = []
     for splash in splashes:
         cases.append(run_case(solver, options, splash, output_dir))
 
     baseline = next(case for case in cases if case["splash_bb"] == 0.0)
-    validate_fold_loss(cases, options.sb)
+    validate_fold_loss(cases, root_post)
 
     for case in cases:
         if case["splash_bb"] == 0.0:
@@ -561,6 +941,10 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             structure_problems.append({"splash_bb": case["splash_bb"],
                                        "differences": differences})
 
+    open_problems = (validate_voluntary_open(cases, open_case)
+                     if open_case is not None else [])
+    sensitivity = open_sensitivity_report(cases, baseline)
+
     checks: list[dict[str, Any]] = [
         {"name": "game_identity_distinguishes_splash",
          "passed": not identity_problems,
@@ -580,13 +964,43 @@ def build_artifact(solver: Path, options: argparse.Namespace,
          "detail": "every run matched pot, dead money, posts, stacks, "
                    "to-call and minimum raise to the declared inputs"},
         {"name": "fold_loss_ignores_splash", "passed": True,
-         "detail": "every root fold EV is exactly %.3f BB, the small blind's "
-                   "post, whatever the splash" % -options.sb},
+         "detail": "every root fold EV is exactly %.3f BB, the root seat's "
+                   "post, whatever the splash" % -root_post},
         {"name": "splash_changes_the_policy",
          "passed": any(case["comparison"].get("mean_total_variation") not in
                        (None, 0.0) for case in cases if case["splash_bb"] > 0.0),
          "detail": "at least one nonzero splash moved the frozen policy"},
     ]
+    if sensitivity is not None:
+        first = sensitivity["by_splash"][0]
+        last = sensitivity["by_splash"][-1]
+        checks.append({
+            "name": "open_frequency_reported",
+            "passed": len(sensitivity["by_splash"]) == len(cases),
+            "detail": ("the range-weighted and mean open probabilities are "
+                       "reported for every splash: %.4f (mean %.4f) at %g BB, "
+                       "%.4f (mean %.4f) at %g BB" %
+                       (first["range_probability"], first["mean_probability"],
+                        first["splash_bb"], last["range_probability"],
+                        last["mean_probability"], last["splash_bb"])),
+        })
+    if open_case is not None:
+        biggest = max(cases, key=lambda case: case["splash_bb"])
+        checks.append({
+            "name": "voluntary_open_after_splash",
+            "passed": not open_problems,
+            "detail": ("every splash opened to %g BB by paying %g BB from seat "
+                       "%d, which posted nothing: at splash %g the pot is %g BB "
+                       "both at the next seat and at the big blind, and both "
+                       "match %g BB" %
+                       (open_case["bet_after_bb"], open_case["paid_bb"],
+                        open_case["opener"], biggest["splash_bb"],
+                        biggest["root"]["pot"] + open_case["paid_bb"],
+                        open_case["bet_after_bb"])
+                       if not open_problems else
+                       "the open does not match its arithmetic: %s" %
+                       json.dumps(open_problems)),
+        })
 
     for case in cases:
         if case["comparison"].get("status") == "unsupported_coverage":
@@ -606,12 +1020,14 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         "kind": "bounded strategy-sensitivity experiment",
         "experiment": {
             "game": "holdem",
-            "players": 2,
+            "players": players,
             "small_blind_bb": options.sb,
             "big_blind_bb": options.bb,
             "stack_bb": options.stack,
             "range0": options.range0,
             "range1": options.range1,
+            "range2": getattr(options, "range2", options.range0),
+            "range3": getattr(options, "range3", options.range0),
             "splashes_bb": splashes,
             "seed": options.seed,
             "iterations": options.iterations,
@@ -625,8 +1041,16 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "precision": "f64",
             "threads": 1,
             "target_mbb": 0,
-            "lane": "generated preflop fold/all-in, heads-up",
+            "lane": lane_name(open_case, players),
         },
+        "tree": ({"file": tree["path"].name, "sha256": tree["sha256"],
+                  "root_node": tree["root_index"],
+                  "root_seat": root_seat(tree),
+                  "root_seat_post_bb": root_post,
+                  "root_raise_increment_bb": (open_case["increment_bb"]
+                                              if open_case is not None else None)}
+                 if tree is not None else None),
+        "open_sensitivity": sensitivity,
         "baseline": {
             "splash_bb": 0.0,
             "root": baseline["root"],
@@ -645,7 +1069,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         },
         "cases": cases,
         "checks": checks,
-        "limitations": LIMITATIONS,
+        "limitations": limitations(open_case is not None),
         "provenance": {
             "hardware": platform.platform(),
             "note": "The frozen strategy identities are checked to repeat inside "
@@ -656,7 +1080,10 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         "quality": (
             "Sampled best response and sampled conditional action EVs. The "
             "policy movement and EV deltas are conditional on the declared "
-            "ranges, seed, iteration budget and this fold/all-in lane. They are "
+            "ranges, seed, iteration budget and the tree this lane solves. The "
+            "open frequency is reported two ways: weighted by each exported "
+            "class's combo count, which approximates what the range opens, and "
+            "the plain mean over the exported classes. They are "
             "not a population estimate, a Nash certificate or a universal "
             "strategic direction."),
     }
@@ -680,6 +1107,25 @@ def summarize(artifact: dict[str, Any]) -> str:
             "-" if max_tv is None else "%.4f" % max_tv,
             comparison.get("infosets_over_0_05_total_variation", "-"),
             comparison.get("coverage", 0.0)))
+    opened = [case for case in artifact["cases"] if case.get("voluntary_open")]
+    if opened:
+        last = opened[-1]
+        measured = last["voluntary_open"]
+        lines.append("open: pays %g BB, pot %g BB after the open and %g BB at "
+                     "the big blind (splash %g), both match %g BB" %
+                     (measured["paid_bb"], measured["after_open"]["pot_bb"],
+                      measured["big_blind"]["pot_bb"], last["splash_bb"],
+                      measured["bet_after_bb"]))
+    sensitivity = artifact.get("open_sensitivity")
+    if sensitivity:
+        first = sensitivity["by_splash"][0]
+        last = sensitivity["by_splash"][-1]
+        lines.append("open: range %.4f at %g BB, %.4f at %g BB (shift %+.4f); "
+                     "mean %.4f -> %.4f" %
+                     (first["range_probability"], first["splash_bb"],
+                      last["range_probability"], last["splash_bb"],
+                      last["range_shift"], first["mean_probability"],
+                      last["mean_probability"]))
     for check in artifact["checks"]:
         lines.append("check %-34s %s" % (check["name"],
                                          "pass" if check["passed"] else "FAIL"))
@@ -701,6 +1147,8 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--stack", type=float, default=100.0)
     parser.add_argument("--range0", default=DEFAULT_RANGE)
     parser.add_argument("--range1", default=DEFAULT_RANGE)
+    parser.add_argument("--range2", default=None,
+                        help="third seat range (default: RANGE0)")
     parser.add_argument("--iterations", type=int, default=200000)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--br-samples", type=int, default=32)
@@ -709,7 +1157,17 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=20261211)
     parser.add_argument("--repeat", type=int, default=2,
                         help="runs per splash; more than one proves determinism")
-    return parser.parse_args(argv)
+    parser.add_argument("--tree", type=Path, default=DEFAULT_TREE,
+                        help="preflop JSON tree to solve (default: the committed "
+                             "open tree next to this script)")
+    parser.add_argument("--no-tree", action="store_true",
+                        help="solve the generated fold/all-in lane instead")
+    options = parser.parse_args(argv)
+    if options.range2 is None:
+        options.range2 = options.range0
+    if options.no_tree:
+        options.tree = None
+    return options
 
 
 def main(argv: list[str]) -> int:

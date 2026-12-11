@@ -15,6 +15,7 @@ from unittest import mock
 
 import splash_sensitivity
 from splash_sensitivity import (
+    DEFAULT_TREE,
     build_artifact,
     SweepError,
     compare,
@@ -22,23 +23,30 @@ from splash_sensitivity import (
     ev_manifest,
     expected_root,
     fold_evs,
+    load_tree,
+    class_combos,
+    open_frequency,
+    open_sensitivity_report,
     parse_splashes,
+    root_seat,
+    seat_post,
     structure_differences,
     validate_decision_rows,
     validate_ev_identity,
     validate_root,
+    voluntary_open,
 )
 
 
 def decision(hand: str, actor: int, pot: float, actions: list[tuple[str, float, float]],
-             node: int = -1) -> dict:
+             node: int = -1, to_call: float = 1.0) -> dict:
     return {
         "record": "decision",
         "hand": hand,
         "actor": actor,
         "tree_node_index": node,
         "pot_bb": pot,
-        "to_call_bb": 1.0,
+        "to_call_bb": to_call,
         "actions": [
             {"descriptor": name, "probability": probability, "ev_bb": ev}
             for name, probability, ev in actions
@@ -62,11 +70,11 @@ class SplashListTest(unittest.TestCase):
 
 class RootTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.expected = expected_root(10.0, 0.5, 1.0, [100.0, 100.0])
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0] * 4)
         self.root = {
-            "source": "blinds", "street": 0, "first_to_act": 0,
+            "source": "blinds", "street": 0, "first_to_act": 2,
             "pot": 11.5, "dead_money": 10.0, "min_raise": 1.0,
-            "posts": [0.5, 1.0], "stacks": [100.0, 100.0],
+            "posts": [0.5, 1.0, 0.0, 0.0], "stacks": [100.0] * 4,
         }
 
     def test_expected_root_counts_the_splash_once(self) -> None:
@@ -83,7 +91,7 @@ class RootTest(unittest.TestCase):
             validate_root(self.root, self.expected)
 
     def test_rejects_a_charged_seat(self) -> None:
-        self.root["posts"] = [0.5, 11.0]
+        self.root["posts"] = [0.5, 11.0, 0.0, 0.0]
         with self.assertRaises(SweepError):
             validate_root(self.root, self.expected)
 
@@ -103,6 +111,152 @@ class RootTest(unittest.TestCase):
         rows[0]["pot_bb"] = 1.5
         with self.assertRaises(SweepError):
             validate_decision_rows(rows, self.expected)
+
+
+class TreeOpenTest(unittest.TestCase):
+    """The committed tree, its seats and the arithmetic of its open."""
+
+    def setUp(self) -> None:
+        self.assertTrue(DEFAULT_TREE.is_file(), "the default tree is missing")
+        self.tree = load_tree(DEFAULT_TREE)
+        self.open = voluntary_open(self.tree, 0.5, 1.0)
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0] * 4)
+
+    def test_four_seats_post_only_the_blinds(self) -> None:
+        self.assertEqual(self.expected["posts"], [0.5, 1.0, 0.0, 0.0])
+        self.assertEqual(self.expected["first_to_act"], 2)
+        self.assertEqual(self.expected["pot"], 11.5)
+        self.assertEqual(seat_post(2, 0.5, 1.0), 0.0)
+
+    def test_the_root_is_the_unposted_seat_and_its_open_is_the_raise(self) -> None:
+        self.assertEqual(self.tree["root_index"], 0)
+        self.assertEqual(root_seat(self.tree), 2)
+        self.assertEqual(self.open["opener"], 2)
+        self.assertEqual(self.open["node"], 1)
+        self.assertEqual(self.open["actor"], 3)
+        self.assertEqual(self.open["big_blind_node"], 3)
+        self.assertAlmostEqual(self.open["increment_bb"], 5.0)
+        self.assertAlmostEqual(self.open["paid_bb"], 6.0)
+        self.assertAlmostEqual(self.open["bet_after_bb"], 6.0)
+
+    def test_root_rows_are_found_at_the_tree_root(self) -> None:
+        rows = [decision("AsAh", 2, 11.5,
+                         [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0)]
+        validate_decision_rows(rows, self.expected, 0)
+        rows[0]["pot_bb"] = 1.5
+        with self.assertRaises(SweepError):
+            validate_decision_rows(rows, self.expected, 0)
+
+    def test_a_run_without_a_root_decision_is_refused(self) -> None:
+        rows = [decision("AsAh", 3, 17.5, [("fold", 0.5, 0.0)], node=1)]
+        with self.assertRaises(SweepError):
+            validate_decision_rows(rows, self.expected, 0)
+
+    def _rows(self) -> list[dict]:
+        return [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0),
+            decision("KsKh", 3, 17.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=1,
+                     to_call=6.0),
+            decision("QsQh", 1, 17.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=3,
+                     to_call=6.0),
+        ]
+
+    def test_the_open_pot_and_bet_must_match_the_arithmetic(self) -> None:
+        rows = self._rows()
+        validate_decision_rows(rows, self.expected, 0, self.open)
+
+    def test_a_wrong_big_blind_pot_is_refused(self) -> None:
+        rows = [dict(row) for row in self._rows()]
+        rows[2]["pot_bb"] = 11.5
+        with self.assertRaises(SweepError) as raised:
+            validate_decision_rows(rows, self.expected, 0, self.open)
+        self.assertIn("17.5", str(raised.exception))
+
+    def test_a_wrong_big_blind_bet_is_refused(self) -> None:
+        rows = [dict(row) for row in self._rows()]
+        rows[2]["to_call_bb"] = 5.0
+        with self.assertRaises(SweepError) as raised:
+            validate_decision_rows(rows, self.expected, 0, self.open)
+        self.assertIn("6", str(raised.exception))
+
+    def test_a_missing_big_blind_row_is_refused(self) -> None:
+        with self.assertRaises(SweepError) as raised:
+            validate_decision_rows(self._rows()[:2], self.expected, 0, self.open)
+        self.assertIn("open is unverified", str(raised.exception))
+
+    def test_a_pot_sized_root_raise_is_not_supported(self) -> None:
+        tree = dict(self.tree)
+        tree["profiles"] = [{"id": "open_sizes", "sizes": [0.75], "pot_sizing": True}]
+        with self.assertRaises(SweepError):
+            voluntary_open(tree, 0.5, 1.0)
+
+    def test_fold_ev_is_read_at_the_tree_root(self) -> None:
+        rows = [
+            decision("AsAh", 2, 11.5, [("fold", 0.5, 0.0)], node=0),
+            decision("QsQh", 1, 17.5, [("fold", 0.5, 0.0)], node=4,
+                     to_call=6.0),
+        ]
+        self.assertEqual(fold_evs(rows, 2, 0), [0.0])
+        self.assertEqual(fold_evs(rows), [])
+
+
+class OpenFrequencyTest(unittest.TestCase):
+    """The one-number answer to what the splash does to the open."""
+
+    def test_range_and_mean_of_the_root_raise_probabilities(self) -> None:
+        rows = [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0),
+            decision("AsKs", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+        ]
+        result = open_frequency(rows, 0)
+        self.assertEqual(result["action"], "RAISE 5.00")
+        self.assertAlmostEqual(result["mean_probability"], 0.5)
+        # A pair has 6 combos and a suited class 4, so the pair counts more.
+        self.assertAlmostEqual(result["range_probability"], 0.45)
+
+    def test_a_class_keeps_its_weight_however_many_rows_it_has(self) -> None:
+        rows = [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0),
+            decision("AdAc", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+            decision("AsKs", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+        ]
+        result = open_frequency(rows, 0)
+        # Pairs average 0.5 and hold 6 combos; the suited class holds 4.
+        self.assertAlmostEqual(result["range_probability"], 0.6)
+
+    def test_class_combos_follow_the_hand_shape(self) -> None:
+        self.assertEqual(class_combos("AA"), 6)
+        self.assertEqual(class_combos("AKs"), 4)
+        self.assertEqual(class_combos("AKo"), 12)
+
+    def test_a_lane_without_a_raise_reports_nothing(self) -> None:
+        rows = [decision("AsAh", 0, 1.5,
+                         [("fold", 0.5, 0.0), ("all-in", 0.5, 0.1)])]
+        self.assertIsNone(open_frequency(rows, -1))
+
+    def test_shift_is_measured_against_the_baseline(self) -> None:
+        baseline = {"open_frequency": {"action": "RAISE 5.00",
+                                       "range_probability": 0.6,
+                                       "mean_probability": 0.5}}
+        cases = [{"splash_bb": 0.0,
+                  "open_frequency": {"range_probability": 0.6,
+                                     "mean_probability": 0.5}},
+                 {"splash_bb": 5.0,
+                  "open_frequency": {"range_probability": 0.9,
+                                     "mean_probability": 0.8}}]
+        report = open_sensitivity_report(cases, baseline)
+        self.assertEqual(report["action"], "RAISE 5.00")
+        self.assertAlmostEqual(report["by_splash"][1]["range_shift"], 0.3)
+        self.assertAlmostEqual(report["by_splash"][1]["mean_shift"], 0.3)
+        self.assertIsNone(open_sensitivity_report([], baseline))
 
 
 class StructureTest(unittest.TestCase):
@@ -212,7 +366,9 @@ class EvIdentityTest(unittest.TestCase):
 class FailClosedTest(unittest.TestCase):
     def _case(self, splash: float, rows: list[dict],
               fingerprint: str | None = None,
-              fold_ev_bb: list[float] | None = None) -> dict:
+              fold_ev_bb: list[float] | None = None,
+              open_pot: float | None = None,
+              big_blind_pot: float | None = None) -> dict:
         return {
             "splash_bb": splash,
             "root": {"pot": 1.5 + splash},
@@ -225,6 +381,18 @@ class FailClosedTest(unittest.TestCase):
             "decision_structure": decision_structure(rows),
             "repeat_count": 1,
             "fold_ev_bb": [-0.5] if fold_ev_bb is None else fold_ev_bb,
+            "open_frequency": open_frequency(rows, 0),
+            "voluntary_open": ({"increment_bb": 5.0, "paid_bb": 6.0,
+                                "bet_after_bb": 6.0,
+                                "after_open": {"node": 2, "actor": 0,
+                                               "pot_bb": open_pot,
+                                               "to_call_bb": 6.0},
+                                "big_blind": {
+                                    "node": 3, "actor": 1,
+                                    "pot_bb": (open_pot if big_blind_pot is None
+                                               else big_blind_pot),
+                                    "to_call_bb": 6.0}}
+                               if open_pot is not None else None),
             "_rows": rows,
         }
 
@@ -278,6 +446,68 @@ class FailClosedTest(unittest.TestCase):
                 build_artifact(Path("solver"), options, Path("out"))
         self.assertIn("decision_structure_stable", str(raised.exception))
         self.assertIn("node 4 fold is new", str(raised.exception))
+
+    def test_an_open_that_disagrees_with_its_arithmetic_fails_the_sweep(self) -> None:
+        rows = [
+            decision("AsAh", 2, 1.5,
+                     [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0),
+            decision("KsKh", 0, 7.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.4)], node=2,
+                     to_call=6.0),
+            decision("QsQh", 1, 7.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.4)], node=3,
+                     to_call=6.0),
+        ]
+        good = self._case(0.0, rows, open_pot=7.5, fold_ev_bb=[0.0])
+        bad = self._case(10.0, rows, open_pot=17.5, big_blind_pot=11.5,
+                         fold_ev_bb=[0.0])
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", range2="AA", seed=1, iterations=10,
+            samples=1, br_samples=1, ev_samples=1, desc_limit=16, repeat=1,
+            tree=DEFAULT_TREE)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[good, bad]):
+            with self.assertRaises(SweepError) as raised:
+                build_artifact(Path("solver"), options, Path("out"))
+        self.assertIn("voluntary_open_after_splash", str(raised.exception))
+        self.assertIn("17.5", str(raised.exception))
+
+    def test_a_correct_open_passes_the_sweep(self) -> None:
+        rows = [
+            decision("AsAh", 2, 1.5,
+                     [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0),
+            decision("KsKh", 0, 17.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=2,
+                     to_call=6.0),
+            decision("QsQh", 1, 17.5,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=3,
+                     to_call=6.0),
+        ]
+        moved_rows = [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.1, 0.0), ("RAISE 5.00", 0.9, 0.1)], node=0),
+            decision("KsKh", 0, 17.5,
+                     [("fold", 0.9, 0.0), ("call", 0.1, 0.1)], node=2,
+                     to_call=6.0),
+            decision("QsQh", 1, 17.5,
+                     [("fold", 0.9, 0.0), ("call", 0.1, 0.1)], node=3,
+                     to_call=6.0),
+        ]
+        baseline = self._case(0.0, rows, open_pot=7.5, fold_ev_bb=[0.0])
+        splash10 = self._case(10.0, moved_rows, open_pot=17.5, fold_ev_bb=[0.0])
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", range2="AA", seed=1, iterations=10,
+            samples=1, br_samples=1, ev_samples=1, desc_limit=16, repeat=1,
+            tree=DEFAULT_TREE)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[baseline, splash10]):
+            artifact = build_artifact(Path("solver"), options, Path("out"))
+        passed = {check["name"]: check["passed"] for check in artifact["checks"]}
+        self.assertTrue(passed["voluntary_open_after_splash"])
+        self.assertTrue(passed["open_frequency_reported"])
+        self.assertEqual(len(artifact["open_sensitivity"]["by_splash"]), 2)
 
     def test_an_unchanged_tree_passes(self) -> None:
         baseline = self._case(0.0, [
@@ -337,6 +567,25 @@ class ComparisonTest(unittest.TestCase):
         result = compare(self.base, case)
         self.assertEqual(result["status"], "unsupported_coverage")
         self.assertEqual(result["baseline_only_infosets"], 1)
+
+    def test_a_class_names_one_infoset_whatever_combo_was_sampled(self) -> None:
+        left = [decision("QcKc", 1, 7.5, [("fold", 1.0, 0.5)], node=2, to_call=6.5)]
+        right = [decision("QdKd", 1, 17.5, [("fold", 1.0, 0.5)], node=2, to_call=6.5)]
+        result = compare(left, right)
+        self.assertEqual(result["coverage"], 1.0)
+        self.assertEqual(result["compared_infosets"], 1)
+        self.assertEqual(result["mean_total_variation"], 0.0)
+
+    def test_two_rows_of_one_class_at_one_node_are_refused(self) -> None:
+        rows = [decision("QcKc", 1, 7.5, [("fold", 1.0, 0.5)], node=2),
+                decision("QdKd", 1, 17.5, [("fold", 1.0, 0.5)], node=2)]
+        with self.assertRaises(SweepError):
+            compare(rows, rows)
+
+    def test_the_same_class_at_two_nodes_is_two_infosets(self) -> None:
+        rows = [decision("QcKc", 1, 7.5, [("fold", 1.0, 0.5)], node=2),
+                decision("QdKd", 1, 17.5, [("fold", 1.0, 0.5)], node=3)]
+        self.assertEqual(compare(rows, rows)["compared_infosets"], 2)
 
     def test_fold_ev_is_read_per_seat(self) -> None:
         rows = self.base + [

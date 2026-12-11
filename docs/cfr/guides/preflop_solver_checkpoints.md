@@ -23,6 +23,11 @@ The fingerprint covers the game that was parsed, not the spelling of the
 command line: `--street preflop` and no `--street` are the same game, and a
 tree is named by its content, not by its path.
 
+A native Monker preflop tree is seated from its own header, so the header's
+posts, dead money and stacks enter the fingerprint. Importing the same header
+again names the same game; changing its posts or its dead money names another
+(`tests/check_pe_preflop_monker_identity.cmake`).
+
 The checkpoint stores the fingerprint as its game hash. The report writes the
 same value as `game_fingerprint`, and the `--ev-output` JSONL manifest writes
 it as `context_identity` (`context_identity_kind: game_fingerprint`). A

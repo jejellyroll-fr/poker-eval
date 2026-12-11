@@ -2546,6 +2546,22 @@ if(TARGET pe-preflop-solve)
     set_tests_properties(pe_preflop_solve_splash_root PROPERTIES
         LABELS "product;solver;lane-b;preflop;root"
         TIMEOUT 60)
+    # Issue #586: a native Monker tree is seated from its header, so the
+    # header's posts and dead money are part of the game identity.  The same
+    # header imported again must name the same game; a changed post or dead
+    # money must name another.  needs Python3 to write the .tree fixtures.
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_preflop_solve_monker_identity
+            COMMAND ${CMAKE_COMMAND}
+                -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+                -DPYTHON3=${Python3_EXECUTABLE}
+                -DMONKER_MAKER=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/monker_tree.py
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_monker_identity.cmake)
+        set_tests_properties(pe_preflop_solve_monker_identity PROPERTIES
+            LABELS "product;solver;lane-b;preflop;monker;identity;root"
+            TIMEOUT 120)
+    endif()
     # Issue #586: a checkpoint or report from one splash game must not be
     # reused for another.  The identity covers the root, so a changed splash,
     # stack or range is refused instead of silently resumed.
