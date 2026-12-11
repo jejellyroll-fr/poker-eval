@@ -896,10 +896,13 @@ static void usage(FILE *stream)
         "  --verbose                    emit the per-iteration debug counters\n"
 "  --seed N                     deterministic RNG seed\n"
         "  --output FILE                write a JSON run report\n"
-"  --checkpoint FILE            save a v2 checkpoint (at completion and every --checkpoint-interval\\n"
-        "  --resume FILE               load a v2 checkpoint and continue the solve; refused when\\n"
-        "                              the game fingerprint differs (splash, posts, stacks, ranges)\\n"
-        "  --checkpoint-interval N     save a checkpoint every N iterations (0=off\\n"
+"  --checkpoint FILE            save a v2 checkpoint (at completion and every --checkpoint-interval)\n"
+        "  --resume FILE               load a v2 checkpoint and continue the solve; refused when\n"
+        "                              the game fingerprint differs (splash, posts, stacks, ranges)\n"
+        "                              or when the file predates the root fingerprint, which the\n"
+        "                              old hash could not tell apart by splash: restart the solve\n"
+        "                              without --resume\n"
+        "  --checkpoint-interval N     save a checkpoint every N iterations (0=off)\n"
         "  --help                       show this help\n", stream);
     /* Split out: the single usage literal was over the 4095-char limit C99
      * guarantees, which -Woverlength-strings rejects. */

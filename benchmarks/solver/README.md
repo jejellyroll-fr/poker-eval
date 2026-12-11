@@ -122,7 +122,11 @@ ranges. The sweep refuses a report without one, and refuses two splash amounts
 that publish the same fingerprint, because that is one result reused, not two
 measurements. The same value keys the solver checkpoint: `--resume` refuses a
 checkpoint whose game fingerprint differs, so a run that was checkpointed with
-zero splash cannot continue a splash solve. The checked-in fixture
+zero splash cannot continue a splash solve. For the same reason, `--resume`
+refuses a checkpoint written before the fingerprint covered the root (the old
+fingerprint could not tell two splash games apart); restart the solve without
+`--resume`, as described in
+[`docs/cfr/guides/preflop_solver_checkpoints.md`](../../docs/cfr/guides/preflop_solver_checkpoints.md). The checked-in fixture
 `tests/check_pe_preflop_checkpoint_identity.cmake` proves both directions
 (0 to 10 BB, 10 to 0, 0 to 0.5 BB, and changed stack or range) and that the
 same game resumes.
