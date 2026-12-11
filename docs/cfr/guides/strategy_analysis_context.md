@@ -565,11 +565,18 @@ export every solver infoset or `--query-board CARDS` to export the complete
 matching-board scope. Rows whose evaluator failed retain explicit unavailable
 values.
 
+The manifest names the solved game. `context_identity` carries the same
+`game_fingerprint` the JSON report publishes (root posts, dead money/splash,
+stacks, blinds, ranges, tree content), and `context_identity_kind` says so. A
+consumer can compare it with the report or checkpoint and refuse an export
+from another game.
+
 This JSONL is a diagnostic export, not trainer evidence. Lane B does not write
 a `.pe_sol`, and its current infoset view does not reconstruct the complete
-context identity or SHA-256-bound frozen-policy artifact required by the
-trainer sidecar. The export marks both facts directly and does not invent the
-missing hashes. A native `.pe_sol` or Monker source adapter that can bind
+per-decision context identity or SHA-256-bound frozen-policy artifact required
+by the trainer sidecar. The export marks those facts directly
+(`context_identity_complete` stays false) and does not invent the missing
+hashes. A native `.pe_sol` or Monker source adapter that can bind
 conditional EV to those identities remains outstanding.
 
 For native `.pe_sol` files, `pe-solution-report --trainer-labels FILE` exports

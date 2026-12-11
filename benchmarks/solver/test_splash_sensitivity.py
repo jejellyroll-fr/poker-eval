@@ -19,11 +19,13 @@ from splash_sensitivity import (
     SweepError,
     compare,
     decision_structure,
+    ev_manifest,
     expected_root,
     fold_evs,
     parse_splashes,
     structure_differences,
     validate_decision_rows,
+    validate_ev_identity,
     validate_root,
 )
 
@@ -164,6 +166,47 @@ class StructureTest(unittest.TestCase):
     def test_a_run_without_decisions_is_rejected(self) -> None:
         with self.assertRaises(SweepError):
             decision_structure([{"record": "manifest"}])
+
+
+def manifest(identity: str | None = "0x00000000000000aa",
+             kind: str | None = "game_fingerprint") -> dict:
+    record = {"record": "manifest", "schema": "pe-preflop-action-ev/v1",
+              "context_identity": identity}
+    if kind is not None:
+        record["context_identity_kind"] = kind
+    return record
+
+
+class EvIdentityTest(unittest.TestCase):
+    def test_the_matching_game_passes(self) -> None:
+        validate_ev_identity([manifest()], "0x00000000000000aa")
+
+    def test_a_manifest_without_an_identity_is_refused(self) -> None:
+        for identity in (None, ""):
+            with self.assertRaises(SweepError):
+                validate_ev_identity([manifest(identity)], "0x00000000000000aa")
+
+    def test_another_splash_game_is_refused(self) -> None:
+        with self.assertRaises(SweepError) as raised:
+            validate_ev_identity([manifest("0x00000000000000bb")],
+                                 "0x00000000000000aa", 10.0)
+        self.assertIn("splash 10", str(raised.exception))
+        self.assertIn("0x00000000000000bb", str(raised.exception))
+        self.assertIn("0x00000000000000aa", str(raised.exception))
+
+    def test_a_non_game_identity_is_refused(self) -> None:
+        with self.assertRaises(SweepError):
+            validate_ev_identity([manifest("decision-context", None)],
+                                 "0x00000000000000aa")
+        with self.assertRaises(SweepError):
+            validate_ev_identity([manifest("0x00000000000000aa", "row")],
+                                 "0x00000000000000aa")
+
+    def test_the_manifest_must_be_present_once(self) -> None:
+        with self.assertRaises(SweepError):
+            ev_manifest([])
+        with self.assertRaises(SweepError):
+            ev_manifest([manifest(), manifest()])
 
 
 class FailClosedTest(unittest.TestCase):

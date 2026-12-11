@@ -248,14 +248,26 @@ static void write_json_string(FILE *file, const char *value)
     fputc('"', file);
 }
 
+static void i_format_hex64(char *out, uint64_t value);
+
 static void write_ev_manifest(FILE *file, const options_t *options,
+                              uint64_t game_fingerprint,
                               size_t solver_count, int querying)
 {
-    fputs("{\"record\":\"manifest\",\"schema\":"
-          "\"pe-preflop-action-ev/v1\",\"source_kind\":"
-          "\"in-memory-pe-preflop-solve\",\"trainer_compatible\":false,"
-          "\"context_identity_complete\":false,\"untrained_infoset_policy\":",
-          file);
+    /* The export names the game it measured, with the same fingerprint the
+     * report publishes and the checkpoint stores.  Without it two splash
+     * games produced interchangeable EV files.  The identity is the game, not
+     * the full per-decision context, so context_identity_complete stays false. */
+    char fingerprint_hex[19];
+    i_format_hex64(fingerprint_hex, game_fingerprint);
+    fprintf(file, "{\"record\":\"manifest\",\"schema\":"
+                  "\"pe-preflop-action-ev/v1\",\"source_kind\":"
+                  "\"in-memory-pe-preflop-solve\",\"trainer_compatible\":false,"
+                  "\"context_identity\":\"%s\","
+                  "\"context_identity_kind\":\"game_fingerprint\","
+                  "\"context_identity_complete\":false,"
+                  "\"untrained_infoset_policy\":",
+            fingerprint_hex);
     write_json_string(file, options->ev_samples > 0u ? "uniform" : "unavailable");
     fputs(",\"frozen_policy_scope\":"
           "\"average strategy held fixed during report evaluation\","
@@ -347,7 +359,8 @@ static int query_board_matches(mask_t a, mask_t b, int level)
 static int print_strategy_report(const options_t *options,
                                   pe_preflop_allin_game_t *game,
                                   pe_solver_t *solver,
-                                  const mpf_tree_def_t *tree)
+                                  const mpf_tree_def_t *tree,
+                                  uint64_t game_fingerprint)
 {
     size_t desc_count = pe_preflop_allin_infodesc_count(game);
     size_t solver_count = pe_solver_strategy_count(solver);
@@ -380,7 +393,7 @@ static int print_strategy_report(const options_t *options,
                         strerror(errno));
                 return -1;
             }
-            write_ev_manifest(ev_file, options, solver_count,
+            write_ev_manifest(ev_file, options, game_fingerprint, solver_count,
                               options->query_board != NULL);
             fprintf(ev_file,
                     "{\"record\":\"summary\",\"emitted_rows\":0,"
@@ -507,7 +520,8 @@ static int print_strategy_report(const options_t *options,
                     strerror(errno));
             return -1;
         }
-        write_ev_manifest(ev_file, options, solver_count, querying);
+        write_ev_manifest(ev_file, options, game_fingerprint, solver_count,
+                          querying);
         if (ferror(ev_file))
         {
             fprintf(stderr, "cannot write EV manifest to %s\n", options->ev_output);
@@ -2650,7 +2664,8 @@ int main(int argc, char **argv)
                (unsigned long long)metrics.storage_memory.recomputable_strategy_bytes,
                (unsigned long long)metrics.recompute_calls,
                (unsigned long long)metrics.bytes_saved_vs_full);
-        if (print_strategy_report(&options, game, solver, tree) != 0)
+        if (print_strategy_report(&options, game, solver, tree,
+                                  game_fingerprint) != 0)
             goto fail;
         /* Serve after an interrupt too.  Stopping a run is the normal way to
          * say "that is enough, let me look at it" -- and with an iteration
@@ -2686,7 +2701,7 @@ int main(int argc, char **argv)
                     query_options.query_board = line + 6;
                     query_options.ev_output = NULL;
                     if (print_strategy_report(&query_options, game, solver,
-                                              tree) != 0)
+                                              tree, game_fingerprint) != 0)
                         break;
                 }
                 printf("query_done\n");

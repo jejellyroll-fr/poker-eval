@@ -17,7 +17,9 @@ Each solve computes one game fingerprint. It covers:
 - the solver tree content.
 
 The checkpoint stores the fingerprint as its game hash. The report writes the
-same value as `game_fingerprint`.
+same value as `game_fingerprint`, and the `--ev-output` JSONL manifest writes
+it as `context_identity` (`context_identity_kind: game_fingerprint`). A
+consumer can compare the three and refuse an artifact from another game.
 
 `--resume` loads a checkpoint only when its stored fingerprint equals the
 fingerprint of the current run. A different splash, root post, stack, range,

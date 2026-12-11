@@ -11,7 +11,7 @@ file(MAKE_DIRECTORY "${dir}")
 
 set(common
     --game holdem --players 2 --iterations 5 --samples 1
-    --br-samples 1 --ev-samples 0 --algorithm external-mccfr
+    --br-samples 1 --ev-samples 2 --algorithm external-mccfr
     --backend cpu_ref --precision f64 --threads 1 --target-mbb 0
     --seed 7 --max-ram 512 --desc-limit 64 --report-rows 0
     --sb 0.5 --bb 1 --range0 AsAh --range1 KcKd --stack 100 --stack 100)
@@ -117,6 +117,59 @@ endif()
 run_solve("${dir}/range.json" --range0 KsKh --resume "${dir}/zero.ckpt")
 if(RUN_RESULT EQUAL 0)
     message(FATAL_ERROR "a checkpoint was reused for different ranges")
+endif()
+
+# 9. The EV export carries the same fingerprint as its report, and a different
+#    splash game gets a different one.  The sweep refuses a report and an EV
+#    export that name different games (see test_splash_sensitivity.py).
+function(read_ev_identity export output)
+    file(STRINGS "${export}" records)
+    set(found FALSE)
+    foreach(record IN LISTS records)
+        string(JSON record_type ERROR_VARIABLE error GET "${record}" record)
+        if(error)
+            message(FATAL_ERROR "invalid EV JSONL record: ${record}")
+        endif()
+        if(record_type STREQUAL "manifest")
+            if(found)
+                message(FATAL_ERROR "EV export has more than one manifest")
+            endif()
+            set(found TRUE)
+            string(JSON identity GET "${record}" context_identity)
+            string(JSON kind GET "${record}" context_identity_kind)
+            if(NOT kind STREQUAL "game_fingerprint")
+                message(FATAL_ERROR "EV manifest identity is not a game fingerprint: ${record}")
+            endif()
+            set(${output} "${identity}" PARENT_SCOPE)
+        endif()
+    endforeach()
+    if(NOT found)
+        message(FATAL_ERROR "EV export has no manifest: ${export}")
+    endif()
+endfunction()
+
+run_solve("${dir}/ev-zero.json" --ev-output "${dir}/ev-zero.jsonl")
+if(NOT RUN_RESULT EQUAL 0)
+    message(FATAL_ERROR "zero-splash EV solve failed: ${RUN_STDOUT}${RUN_STDERR}")
+endif()
+read_fingerprint("${dir}/ev-zero.json" ev_zero_fp)
+read_ev_identity("${dir}/ev-zero.jsonl" ev_zero_identity)
+if(NOT ev_zero_identity STREQUAL ev_zero_fp)
+    message(FATAL_ERROR "EV export names ${ev_zero_identity}, report names ${ev_zero_fp}")
+endif()
+
+run_solve("${dir}/ev-splash.json" --root-dead-money 10
+    --ev-output "${dir}/ev-splash.jsonl")
+if(NOT RUN_RESULT EQUAL 0)
+    message(FATAL_ERROR "10 BB EV solve failed: ${RUN_STDOUT}${RUN_STDERR}")
+endif()
+read_fingerprint("${dir}/ev-splash.json" ev_splash_fp)
+read_ev_identity("${dir}/ev-splash.jsonl" ev_splash_identity)
+if(NOT ev_splash_identity STREQUAL ev_splash_fp)
+    message(FATAL_ERROR "EV export names ${ev_splash_identity}, report names ${ev_splash_fp}")
+endif()
+if(ev_zero_identity STREQUAL ev_splash_identity)
+    message(FATAL_ERROR "the zero-splash and 10 BB EV exports share the identity ${ev_zero_identity}")
 endif()
 
 message(STATUS "checkpoint identity: zero=${zero_fp} splash=${splash_fp}")

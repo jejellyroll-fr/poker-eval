@@ -118,9 +118,12 @@ non-reproducible run stops the sweep and no artifact is written.
 Each report carries a `game_fingerprint` that covers the solved root as well
 as the options: the game and players, the street and board, the blinds, ante,
 minimum raise, stacks, root posts, the externally funded dead money and the
-ranges. The sweep refuses a report without one, and refuses two splash amounts
-that publish the same fingerprint, because that is one result reused, not two
-measurements. The same value keys the solver checkpoint: `--resume` refuses a
+ranges. The `--ev-output` JSONL manifest carries the same value as its
+`context_identity`, with `context_identity_kind="game_fingerprint"`, so an EV
+export and its report name the same game. The sweep refuses a report without
+one, refuses an EV export whose identity differs from its report, and refuses
+two splash amounts that publish the same fingerprint, because that is one
+result reused, not two measurements. The same value keys the solver checkpoint: `--resume` refuses a
 checkpoint whose game fingerprint differs, so a run that was checkpointed with
 zero splash cannot continue a splash solve. For the same reason, `--resume`
 refuses a checkpoint written before the fingerprint covered the root (the old

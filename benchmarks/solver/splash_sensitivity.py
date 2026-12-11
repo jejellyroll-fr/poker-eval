@@ -242,6 +242,32 @@ def structure_differences(baseline: dict[str, Any],
     return differences
 
 
+def ev_manifest(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The single manifest record of an EV export."""
+    manifests = [row for row in rows if row.get("record") == "manifest"]
+    if len(manifests) != 1:
+        raise SweepError("the EV export has %d manifests, expected one" %
+                         len(manifests))
+    return manifests[0]
+
+
+def validate_ev_identity(rows: list[dict[str, Any]], game_fingerprint: str,
+                         splash: float | None = None) -> None:
+    """Refuse an EV export whose manifest names another game than the report."""
+    prefix = "" if splash is None else "splash %g: " % splash
+    manifest = ev_manifest(rows)
+    identity = manifest.get("context_identity")
+    if not isinstance(identity, str) or not identity:
+        raise SweepError(prefix + "the EV manifest carries no context identity, "
+                         "so its rows cannot be tied to a game")
+    if manifest.get("context_identity_kind") != "game_fingerprint":
+        raise SweepError(prefix + "the EV manifest identity is %r, not a game "
+                         "fingerprint" % manifest.get("context_identity_kind"))
+    if identity != game_fingerprint:
+        raise SweepError(prefix + "the EV export belongs to game %s, but the "
+                         "report belongs to %s" % (identity, game_fingerprint))
+
+
 def fold_evs(rows: list[dict[str, Any]], actor: int = 0) -> list[float]:
     """Conditional EV of folding at the root for one seat."""
     values: list[float] = []
@@ -410,10 +436,12 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         report, rows = run_solver(solver, options, splash, case_dir)
         validate_root(report.get("root"), expected)
         validate_decision_rows(rows, expected)
-        manifest = next((row for row in rows if row.get("record") == "manifest"),
-                        None)
-        if not manifest:
-            raise SweepError("splash %g wrote no EV manifest" % splash)
+        report_fingerprint = report.get("game_fingerprint")
+        if not isinstance(report_fingerprint, str) or not report_fingerprint:
+            raise SweepError("splash %g report has no game fingerprint, so "
+                             "its result cannot be tied to the game it solved"
+                             % splash)
+        validate_ev_identity(rows, report_fingerprint, splash)
         summary = next((row for row in rows if row.get("record") == "summary"),
                        None)
         if not summary or summary.get("scope_complete") is not True:
@@ -438,10 +466,7 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
 
     report, rows = runs[0]
     metrics = report.get("metrics") or {}
-    game_fingerprint = report.get("game_fingerprint")
-    if not isinstance(game_fingerprint, str) or not game_fingerprint:
-        raise SweepError("splash %g report has no game fingerprint, so its "
-                         "result cannot be tied to the game it solved" % splash)
+    game_fingerprint = report["game_fingerprint"]
     return {
         "splash_bb": splash,
         "root": report.get("root"),
