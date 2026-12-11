@@ -12,11 +12,11 @@ endif()
 set(dir "${WORK_DIR}/pe-preflop-monker-identity")
 file(MAKE_DIRECTORY "${dir}")
 
-function(make_tree output committed dead_money)
+function(make_tree output committed dead_money stack)
     execute_process(
         COMMAND "${PYTHON3}" "${MONKER_MAKER}"
             --output "${output}" --players 2 --committed "${committed}"
-            --dead-money "${dead_money}" --stack 10000
+            --dead-money "${dead_money}" --stack "${stack}"
         RESULT_VARIABLE result
         OUTPUT_VARIABLE stdout
         ERROR_VARIABLE stderr)
@@ -50,30 +50,36 @@ function(read_report report prefix)
     string(JSON post0 GET "${json}" root posts 0)
     string(JSON post1 GET "${json}" root posts 1)
     string(JSON dead GET "${json}" root dead_money)
+    string(JSON stack0 GET "${json}" root stacks 0)
     set(${prefix}_fingerprint "${fingerprint}" PARENT_SCOPE)
     set(${prefix}_post0 "${post0}" PARENT_SCOPE)
     set(${prefix}_post1 "${post1}" PARENT_SCOPE)
     set(${prefix}_dead "${dead}" PARENT_SCOPE)
+    set(${prefix}_stack0 "${stack0}" PARENT_SCOPE)
 endfunction()
 
-make_tree("${dir}/base.tree" "1000,2000" 0)
+make_tree("${dir}/base.tree" "1000,2000" 0 10000)
 # A second file with the same bytes: the identity must follow the header, not
 # the path it was imported from.
-make_tree("${dir}/imported-again.tree" "1000,2000" 0)
+make_tree("${dir}/imported-again.tree" "1000,2000" 0 10000)
 # Same big-blind gap, larger posts: 0.6 / 1.1 instead of 0.5 / 1.
-make_tree("${dir}/posts.tree" "1200,2200" 0)
+make_tree("${dir}/posts.tree" "1200,2200" 0 10000)
 # Same posts, 1 BB of dead money in the header.
-make_tree("${dir}/dead.tree" "1000,2000" 2000)
+make_tree("${dir}/dead.tree" "1000,2000" 2000 10000)
+# Same posts and dead money, twice the header stack: 10 BB instead of 5.
+make_tree("${dir}/stacks.tree" "1000,2000" 0 20000)
 
 solve_tree("${dir}/base.tree" "${dir}/base.json")
 solve_tree("${dir}/imported-again.tree" "${dir}/imported-again.json")
 solve_tree("${dir}/posts.tree" "${dir}/posts.json")
 solve_tree("${dir}/dead.tree" "${dir}/dead.json")
+solve_tree("${dir}/stacks.tree" "${dir}/stacks.json")
 
 read_report("${dir}/base.json" base)
 read_report("${dir}/imported-again.json" again)
 read_report("${dir}/posts.json" posts)
 read_report("${dir}/dead.json" dead)
+read_report("${dir}/stacks.json" stacks)
 
 # 1. The same header, imported again, names the same game.
 if(NOT base_fingerprint STREQUAL again_fingerprint)
@@ -101,5 +107,15 @@ if(base_fingerprint STREQUAL dead_fingerprint)
         "a changed header dead money kept the identity ${base_fingerprint}")
 endif()
 
+# 4. A changed stack is a different game, and it reached the root.
+if(NOT stacks_stack0 GREATER base_stack0)
+    message(FATAL_ERROR
+        "the stack header did not reach the root: base ${base_stack0}, stacks ${stacks_stack0}")
+endif()
+if(base_fingerprint STREQUAL stacks_fingerprint)
+    message(FATAL_ERROR
+        "a changed header stack kept the identity ${base_fingerprint}")
+endif()
+
 message(STATUS
-    "monker identity: base=${base_fingerprint} posts=${posts_fingerprint} dead=${dead_fingerprint}")
+    "monker identity: base=${base_fingerprint} posts=${posts_fingerprint} dead=${dead_fingerprint} stacks=${stacks_fingerprint}")
