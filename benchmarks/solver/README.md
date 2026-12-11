@@ -93,6 +93,68 @@ its `conditional_history_reach` now comes from exact range-and-policy
 enumeration, while the manifest estimate is preserved separately as a
 reference field.
 
+## Splash sensitivity (#586)
+
+`pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
+externally funded splash. `splash_sensitivity.py` solves one fixed heads-up
+game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
+blinds, stacks, ranges, seed and budgets, then measures how far each policy
+moved from the zero-splash baseline:
+
+```bash
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/splash-sensitivity \
+  --artifact benchmarks/baseline/pe_splash_sensitivity.json
+```
+
+Every run is checked before its numbers are used: the root pot must be
+`0.5 + 1 + splash`, no seat may be debited, the amount to call stays 1 BB, the
+minimum raise stays 1 BB, the small blind still loses exactly 0.5 BB by
+folding, and every root decision must see that pot. Each splash is solved twice
+and the two frozen policies must agree bit for bit. A failed check or a
+non-reproducible run stops the sweep and no artifact is written.
+
+Each report carries a `game_fingerprint` that covers the solved root as well
+as the options: the game and players, the street and board, the blinds, ante,
+minimum raise, stacks, root posts, the externally funded dead money and the
+ranges. The `--ev-output` JSONL manifest carries the same value as its
+`context_identity`, with `context_identity_kind="game_fingerprint"`, so an EV
+export and its report name the same game. The sweep refuses a report without
+one, refuses an EV export whose identity differs from its report, and refuses
+two splash amounts that publish the same fingerprint, because that is one
+result reused, not two measurements. The same value keys the solver checkpoint: `--resume` refuses a
+checkpoint whose game fingerprint differs, so a run that was checkpointed with
+zero splash cannot continue a splash solve. For the same reason, `--resume`
+refuses a checkpoint written before the fingerprint covered the root (the old
+fingerprint could not tell two splash games apart); restart the solve without
+`--resume`, as described in
+[`docs/cfr/guides/preflop_solver_checkpoints.md`](../../docs/cfr/guides/preflop_solver_checkpoints.md). The checked-in fixture
+`tests/check_pe_preflop_checkpoint_identity.cmake` proves both directions
+(0 to 10 BB, 10 to 0, 0 to 0.5 BB, and changed stack or range) and that the
+same game resumes.
+
+Each run also records its decision structure: every decision node, the seat
+that acts at that node, the board and the sorted legal action labels, plus a
+SHA-256 fingerprint of that list. The pot and the probabilities are excluded,
+because the splash changes the pot by design. The structure of every splash
+run must equal the zero-splash structure; a missing node, a moved actor or a
+different legal action set fails the `decision_structure_stable` check, so a
+measured policy movement cannot come from a changed tree. Each case keeps its
+own structure under `decision_structure`, and the top-level `decision_structure`
+block carries one fingerprint per splash. This checks the exported decision
+rows, not the solver's internal tree: a change no exported decision row sees
+would not be detected.
+
+The policy movement is the mean total-variation distance between the zero and
+nonzero splash action probabilities over the infosets both runs share, with
+that coverage reported. EV deltas are differences of sampled conditional action
+EVs. The lane is heads-up and keeps fold and all-in only: the 6 BB open case in
+the issue needs an explicit preflop JSON tree and is not measured here. The
+checked-in `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this
+command; its best-response values are sampled estimates without a confidence
+interval, so they show movement, not a Nash certificate.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
@@ -307,8 +369,10 @@ build/solver-benchmarks/
 ```
 
 `solver-report.json` is the native `pe-preflop-solve/v1` report.
-Its `stack`, `small_blind`, `big_blind` and `ante` fields echo the command
-line. The `root` object describes the root that was actually solved, which a
+Its `game_fingerprint` names the solved game (root posts, dead money/splash,
+stacks, blinds, ranges and tree content) and equals the checkpoint game hash,
+so a report and a checkpoint cannot name different games. Its `stack`,
+`small_blind`, `big_blind` and `ante` fields echo the command line. The `root` object describes the root that was actually solved, which a
 tree can override: `source` (`blinds`, `tree-header` for a native Monker
 preflop tree seated from its header, or `postflop`), `street`,
 `first_to_act`, `pot` (posts plus dead money, or the postflop pot),

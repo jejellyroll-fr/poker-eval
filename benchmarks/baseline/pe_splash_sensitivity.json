@@ -1,0 +1,789 @@
+{
+  "schema": "pe-splash-sensitivity/v1",
+  "issue": 586,
+  "kind": "bounded strategy-sensitivity experiment",
+  "experiment": {
+    "game": "holdem",
+    "players": 2,
+    "small_blind_bb": 0.5,
+    "big_blind_bb": 1.0,
+    "stack_bb": 100.0,
+    "range0": "AA-22,AK-AJ,KQ",
+    "range1": "AA-22,AK-AJ,KQ",
+    "splashes_bb": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0
+    ],
+    "seed": 20261211,
+    "iterations": 200000,
+    "showdown_samples": 8,
+    "br_samples": 32,
+    "ev_samples_per_action": 32,
+    "description_limit": 4096,
+    "repeats_per_splash": 2,
+    "algorithm": "external-mccfr",
+    "backend": "cpu_ref",
+    "precision": "f64",
+    "threads": 1,
+    "target_mbb": 0,
+    "lane": "generated preflop fold/all-in, heads-up"
+  },
+  "baseline": {
+    "splash_bb": 0.0,
+    "root": {
+      "source": "blinds",
+      "street": 0,
+      "first_to_act": 0,
+      "pot": 1.5,
+      "dead_money": 0,
+      "min_raise": 1,
+      "posts": [
+        0.5,
+        1
+      ],
+      "stacks": [
+        100,
+        100
+      ]
+    },
+    "metrics": {
+      "guarantee": "empirical",
+      "br_mode": "sampled",
+      "nash_conv_bb_per_game": 0.7109375,
+      "max_br_gap_bb_per_game": 0.7109375,
+      "mean_br_gap_bb_per_game": 0.35546875,
+      "sample_count": 128,
+      "standard_error_bb": null,
+      "confidence_interval_95_bb": null,
+      "uncertainty": "not_computed_by_this_report",
+      "measurement_iteration": 200000
+    },
+    "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892",
+    "game_fingerprint": "0x0657623b9269d2ad"
+  },
+  "decision_structure": {
+    "identical": true,
+    "baseline_fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+    "fingerprints_by_splash": [
+      {
+        "splash_bb": 0.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 0.5,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 1.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 2.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 5.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      },
+      {
+        "splash_bb": 10.0,
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8"
+      }
+    ],
+    "problems": []
+  },
+  "cases": [
+    {
+      "splash_bb": 0.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 1.5,
+        "dead_money": 0,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 0.7109375,
+        "max_br_gap_bb_per_game": 0.7109375,
+        "mean_br_gap_bb_per_game": 0.35546875,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:8247e71b566f1d07c921af405f67aac70c71672f5d73a94f6d3b940227e8e892",
+      "game_fingerprint": "0x0657623b9269d2ad",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "baseline",
+        "coverage": 1.0,
+        "compared_infosets": 42
+      }
+    },
+    {
+      "splash_bb": 0.5,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 2,
+        "dead_money": 0.5,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 3.14453125,
+        "max_br_gap_bb_per_game": 1.70703125,
+        "mean_br_gap_bb_per_game": 1.572265625,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:7601f8f20651268b012e949653e3563fd6a137fad3c4a30cc020b5e31e538f92",
+      "game_fingerprint": "0xb89d2db137c6fc80",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 42,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.03662948668399551,
+        "max_total_variation": 0.6409132511562077,
+        "infosets_over_0_05_total_variation": 3,
+        "mean_probability_shift_by_action": {
+          "all-in": 0.03319758789403219,
+          "call": -0.003353415544531459,
+          "fold": -0.029844172349500715
+        },
+        "mean_abs_ev_delta_bb": 0.28334263392857134,
+        "ev_delta_samples": 84
+      }
+    },
+    {
+      "splash_bb": 1.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 2.5,
+        "dead_money": 1,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 3.5078125,
+        "max_br_gap_bb_per_game": 1.796875,
+        "mean_br_gap_bb_per_game": 1.75390625,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:940f70cb14f7a3f2804ac721294d430012948032f268454429caa001ffd6b4b5",
+      "game_fingerprint": "0xeb2423f53739eaf0",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 42,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.07857991264976587,
+        "max_total_variation": 0.8943687776392899,
+        "infosets_over_0_05_total_variation": 8,
+        "mean_probability_shift_by_action": {
+          "all-in": 0.07284194091183614,
+          "call": -0.0030100758703386216,
+          "fold": -0.06983186504149752
+        },
+        "mean_abs_ev_delta_bb": 0.529482886904762,
+        "ev_delta_samples": 84
+      }
+    },
+    {
+      "splash_bb": 2.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 3.5,
+        "dead_money": 2,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 5.765625,
+        "max_br_gap_bb_per_game": 3.359375,
+        "mean_br_gap_bb_per_game": 2.8828125,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:9e78653172aaa6d87923d30897e36c95a1eecb5349633aa0acee023d13e8719d",
+      "game_fingerprint": "0x65e5aea8147c986d",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 42,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.10081278758637267,
+        "max_total_variation": 0.9175166333043188,
+        "infosets_over_0_05_total_variation": 7,
+        "mean_probability_shift_by_action": {
+          "all-in": 0.07799256757942231,
+          "call": 0.014063102960439791,
+          "fold": -0.09205567053986208
+        },
+        "mean_abs_ev_delta_bb": 1.3470052083333333,
+        "ev_delta_samples": 84
+      }
+    },
+    {
+      "splash_bb": 5.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 6.5,
+        "dead_money": 5,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 11.3046875,
+        "max_br_gap_bb_per_game": 6.16796875,
+        "mean_br_gap_bb_per_game": 5.65234375,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:085238fc27f11406379959ef2ad7ff8298289ab554717b1c48c3ce2cc05b0d41",
+      "game_fingerprint": "0xa82112a89bf8f359",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 42,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.2085009248162932,
+        "max_total_variation": 0.9951581647442151,
+        "infosets_over_0_05_total_variation": 14,
+        "mean_probability_shift_by_action": {
+          "all-in": 0.15733592279026654,
+          "call": 0.04663853520046789,
+          "fold": -0.20397445799073444
+        },
+        "mean_abs_ev_delta_bb": 2.4361049107142856,
+        "ev_delta_samples": 84
+      }
+    },
+    {
+      "splash_bb": 10.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 0,
+        "pot": 11.5,
+        "dead_money": 10,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1
+        ],
+        "stacks": [
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 6.146484375,
+        "max_br_gap_bb_per_game": 5.927734375,
+        "mean_br_gap_bb_per_game": 3.0732421875,
+        "sample_count": 128,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 42,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:b057d53c591c6ad386eb61c06d6c1713e16e7d06f0c566e500bcf92eece05e3f",
+      "game_fingerprint": "0xfe2a911b6e00b6a9",
+      "decision_structure": {
+        "fingerprint": "sha256:5f45af4f9ff5a39ee1d4758371de3c522f91bc5bea96caf3ca2e334beb0383a8",
+        "decision_nodes": 2,
+        "actors": [
+          0,
+          1
+        ],
+        "legal_actions": [
+          "all-in",
+          "call",
+          "fold"
+        ],
+        "infosets": 42,
+        "nodes": [
+          {
+            "node": -1,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "all-in",
+              "fold"
+            ]
+          },
+          {
+            "node": 0,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 42,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.29806622891415957,
+        "max_total_variation": 0.995959308184486,
+        "infosets_over_0_05_total_variation": 17,
+        "mean_probability_shift_by_action": {
+          "all-in": 0.19485547944394938,
+          "call": 0.10003379491875959,
+          "fold": -0.2948892743627089
+        },
+        "mean_abs_ev_delta_bb": 4.351422991071429,
+        "ev_delta_samples": 84
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "game_identity_distinguishes_splash",
+      "passed": true,
+      "detail": "every splash amount published its own game fingerprint"
+    },
+    {
+      "name": "decision_structure_stable",
+      "passed": true,
+      "detail": "every run solved the same 2 decision nodes, the same actors and the same legal actions as the zero-splash baseline"
+    },
+    {
+      "name": "root_matches_declared_splash",
+      "passed": true,
+      "detail": "every run matched pot, dead money, posts, stacks, to-call and minimum raise to the declared inputs"
+    },
+    {
+      "name": "fold_loss_ignores_splash",
+      "passed": true,
+      "detail": "every root fold EV is exactly -0.500 BB, the small blind's post, whatever the splash"
+    },
+    {
+      "name": "splash_changes_the_policy",
+      "passed": true,
+      "detail": "at least one nonzero splash moved the frozen policy"
+    }
+  ],
+  "limitations": [
+    "Heads-up only. Multiway splash roots are not covered by this sweep and remain an open #586 acceptance item.",
+    "The generated preflop lane keeps fold and all-in actions only. A voluntary open (for example 6 BB after the 10 BB splash) needs an explicit preflop JSON tree and is not measured here.",
+    "Ranges are declared once and reuse the same text for both seats, so no population, range-prior or reach weight is claimed.",
+    "Best-response values are sampled estimates (br_mode=sampled) with the reported sample count and no confidence guarantee. A low nash_conv is not an equilibrium certificate.",
+    "Conditional action EVs are empirical frozen-policy continuation samples in big blinds, with the reported standard error and sample count.",
+    "No rake or fees are modelled, so the terminal utilities of this lane sum to the splash. Real room net EV is not implied."
+  ],
+  "provenance": {
+    "hardware": "macOS-27.0.1-arm64-arm-64bit",
+    "note": "The frozen strategy identities are checked to repeat inside one build. Sampled best-response values can move between compilers and platforms, so this file is a reference run, not a cross-machine expected value."
+  },
+  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and this fold/all-in lane. They are not a population estimate, a Nash certificate or a universal strategic direction."
+}
