@@ -93,6 +93,37 @@ its `conditional_history_reach` now comes from exact range-and-policy
 enumeration, while the manifest estimate is preserved separately as a
 reference field.
 
+## Splash sensitivity (#586)
+
+`pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
+externally funded splash. `splash_sensitivity.py` solves one fixed heads-up
+game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
+blinds, stacks, ranges, seed and budgets, then measures how far each policy
+moved from the zero-splash baseline:
+
+```bash
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/splash-sensitivity \
+  --artifact benchmarks/baseline/pe_splash_sensitivity.json
+```
+
+Every run is checked before its numbers are used: the root pot must be
+`0.5 + 1 + splash`, no seat may be debited, the amount to call stays 1 BB, the
+minimum raise stays 1 BB, the small blind still loses exactly 0.5 BB by
+folding, and every root decision must see that pot. Each splash is solved twice
+and the two frozen policies must agree bit for bit. A failed check or a
+non-reproducible run stops the sweep and no artifact is written.
+
+The policy movement is the mean total-variation distance between the zero and
+nonzero splash action probabilities over the infosets both runs share, with
+that coverage reported. EV deltas are differences of sampled conditional action
+EVs. The lane is heads-up and keeps fold and all-in only: the 6 BB open case in
+the issue needs an explicit preflop JSON tree and is not measured here. The
+checked-in `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this
+command; its best-response values are sampled estimates without a confidence
+interval, so they show movement, not a Nash certificate.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
