@@ -7,12 +7,13 @@ root the solver actually used, the frozen-policy action probabilities and the
 sampled conditional action EVs, then measures how far each splash policy moved
 from the zero-splash baseline.
 
-The game is an explicit three-seat preflop JSON tree by default: a seat that
-posted nothing folds or opens, the small blind folds or calls, and the big
-blind folds or calls. A splash can therefore move a voluntary open, and the
-open comes from a seat with 0 BB invested. The sweep computes the pot the open
-must produce and the bet the next seat and the big blind must match from its
-own inputs, and fails when the rows disagree.
+The game is an explicit four-seat preflop JSON tree by default: a seat that
+posted nothing folds or opens, the seats between fold to it, and the big blind
+folds or calls. A splash can therefore move a voluntary open, and the open
+comes from a seat with 0 BB invested. The sweep computes the pot the open must
+produce and the bet the next seat and the big blind must match from its own
+inputs, and fails when the rows disagree. It also reports the mean open
+probability per splash, which is what the splash does to the open.
 
 Every run is checked against an independently stated root before its numbers
 are used: the pot must grow by exactly the splash, no seat may be debited, the
@@ -43,26 +44,26 @@ from typing import Any
 SCHEMA = "pe-splash-sensitivity/v1"
 DEFAULT_RANGE = "AA-22,AK-AJ,KQ"
 DEFAULT_SPLASHES = "0,0.5,1,2,5,10"
-# A committed tree next to this script. Seat 0 posts the small blind, seat 1
-# the big blind, and seat 2 posts nothing and opens to 6 BB (a 5 BB raise) or
-# folds; the small blind folds to the open and the big blind folds or calls.
-# --no-tree restores the generated fold/all-in lane.
+# A committed tree next to this script. Seats 0 and 1 post the blinds; seats 2
+# and 3 post nothing and act first. Seat 2 opens to 6 BB (a 5 BB raise) or
+# folds, seat 3 and the small blind fold to the open, and the big blind folds
+# or calls. --no-tree restores the generated fold/all-in lane.
 DEFAULT_TREE = Path(__file__).resolve().with_name("splash_open_tree.json")
-PLAYERS = 3
+PLAYERS = 4
 
 
 def limitations(tree_open: bool) -> list[str]:
     """What this run does not measure."""
     items = [
-        "Three seats at most: a small blind, a big blind and one seat that "
+        "Four seats at most: a small blind, a big blind and two seats that "
         "posted nothing. Splash roots with more seats are not covered by this "
         "sweep and remain an open #586 acceptance item.",
     ]
     if tree_open:
         items.append(
-            "The small blind can only fold to the open, because the 6 BB case "
-            "is the big blind facing it. A small blind that calls or raises is "
-            "not measured here.")
+            "The seats between the opener and the big blind can only fold to "
+            "the open, because the 6 BB case is the big blind facing it. A "
+            "call or reraise by those seats is not measured here.")
     else:
         items.append(
             "The generated preflop lane keeps fold and all-in actions only, so "
@@ -126,12 +127,12 @@ def expected_root(splash: float, small_blind: float, big_blind: float,
     return {
         "source": "blinds",
         "street": 0,
-        # The third seat posted nothing and acts first: the opener of the case.
-        "first_to_act": PLAYERS - 1,
+        # The seat after the big blind is the first unposted one: the opener.
+        "first_to_act": 2,
         "pot": small_blind + big_blind + splash,
         "dead_money": splash,
         "min_raise": big_blind,
-        "posts": [small_blind, big_blind, 0.0],
+        "posts": [small_blind, big_blind] + [0.0] * (PLAYERS - 2),
         "stacks": list(stacks),
     }
 
@@ -288,6 +289,29 @@ def open_rows(rows: list[dict[str, Any]], node: int) -> list[dict[str, Any]]:
     return [row for row in rows
             if row.get("record") == "decision" and
             row.get("tree_node_index") == node]
+
+
+def open_frequency(rows: list[dict[str, Any]],
+                   root_node: int) -> dict[str, Any] | None:
+    """Mean probability of the root raise over the root rows.
+
+    One number per splash answers what the splash does to the open, without a
+    per-hand table. It is the unweighted mean over the exported root rows.
+    """
+    label: str | None = None
+    values: list[float] = []
+    for row in open_rows(rows, root_node):
+        for action in row.get("actions") or []:
+            descriptor = str(action.get("descriptor", ""))
+            if descriptor.startswith("RAISE"):
+                label = descriptor
+                values.append(float(action.get("probability", 0.0)))
+                break
+    if not values:
+        return None
+    return {"action": label,
+            "mean_probability": sum(values) / float(len(values)),
+            "hands": len(values)}
 
 
 def _close(left: Any, right: Any, tolerance: float = 1e-9) -> bool:
@@ -657,7 +681,8 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     report_path = work_dir / "report.json"
     ev_path = work_dir / "action-ev.jsonl"
     ranges = [options.range0, options.range1,
-              getattr(options, "range2", options.range0)]
+              getattr(options, "range2", options.range0),
+              getattr(options, "range3", options.range0)]
     command = [
         str(solver), "--game", "holdem", "--players", str(PLAYERS),
         "--iterations", str(options.iterations),
@@ -781,17 +806,19 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "repeat_count": len(runs),
         "fold_ev_bb": fold_evs(rows, root_actor, root_node),
         "voluntary_open": measured_open,
+        "open_frequency": open_frequency(rows, root_node),
         "_rows": rows,
     }
 
 
 def lane_name(open_case: dict[str, Any] | None, players: int) -> str:
     """Name the solved game in one line for the artifact."""
-    seats_text = "heads-up" if players == 2 else "three seats"
+    seats_text = "%d seats" % players
     if open_case is None:
         return "generated preflop fold/all-in, %s" % seats_text
     return ("explicit preflop JSON tree, %s: seat %d folds or opens to %g BB "
-            "(pays %g BB), the small blind folds, the big blind folds or calls" %
+            "(pays %g BB), the seats in between fold, the big blind folds or "
+            "calls" %
             (seats_text, open_case["opener"], open_case["bet_after_bb"],
              open_case["paid_bb"]))
 
@@ -871,6 +898,21 @@ def build_artifact(solver: Path, options: argparse.Namespace,
 
     open_problems = (validate_voluntary_open(cases, open_case)
                      if open_case is not None else [])
+    base_open = baseline.get("open_frequency")
+    open_sensitivity: dict[str, Any] | None = None
+    if base_open is not None:
+        by_splash = [
+            {"splash_bb": case["splash_bb"],
+             "mean_probability": case["open_frequency"]["mean_probability"],
+             "shift": (case["open_frequency"]["mean_probability"] -
+                       base_open["mean_probability"])}
+            for case in cases if case.get("open_frequency") is not None]
+        if by_splash:
+            open_sensitivity = {
+                "action": base_open["action"],
+                "baseline_mean_probability": base_open["mean_probability"],
+                "by_splash": by_splash,
+            }
 
     checks: list[dict[str, Any]] = [
         {"name": "game_identity_distinguishes_splash",
@@ -898,6 +940,17 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                        (None, 0.0) for case in cases if case["splash_bb"] > 0.0),
          "detail": "at least one nonzero splash moved the frozen policy"},
     ]
+    if open_sensitivity is not None:
+        first = open_sensitivity["by_splash"][0]
+        last = open_sensitivity["by_splash"][-1]
+        checks.append({
+            "name": "open_frequency_reported",
+            "passed": len(open_sensitivity["by_splash"]) == len(cases),
+            "detail": ("the mean open probability is reported for every splash: "
+                       "%.4f at %g BB, %.4f at %g BB" %
+                       (first["mean_probability"], first["splash_bb"],
+                        last["mean_probability"], last["splash_bb"])),
+        })
     if open_case is not None:
         biggest = max(cases, key=lambda case: case["splash_bb"])
         checks.append({
@@ -941,6 +994,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "range0": options.range0,
             "range1": options.range1,
             "range2": getattr(options, "range2", options.range0),
+            "range3": getattr(options, "range3", options.range0),
             "splashes_bb": splashes,
             "seed": options.seed,
             "iterations": options.iterations,
@@ -963,6 +1017,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                   "root_raise_increment_bb": (open_case["increment_bb"]
                                               if open_case is not None else None)}
                  if tree is not None else None),
+        "open_sensitivity": open_sensitivity,
         "baseline": {
             "splash_bb": 0.0,
             "root": baseline["root"],
@@ -992,8 +1047,10 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         "quality": (
             "Sampled best response and sampled conditional action EVs. The "
             "policy movement and EV deltas are conditional on the declared "
-            "ranges, seed, iteration budget and the tree this lane solves. They "
-            "are "
+            "ranges, seed, iteration budget and the tree this lane solves. The "
+            "open frequency is the unweighted mean of the root raise "
+            "probability over the exported root rows, not a range-weighted "
+            "frequency. They are "
             "not a population estimate, a Nash certificate or a universal "
             "strategic direction."),
     }
@@ -1026,6 +1083,14 @@ def summarize(artifact: dict[str, Any]) -> str:
                      (measured["paid_bb"], measured["after_open"]["pot_bb"],
                       measured["big_blind"]["pot_bb"], last["splash_bb"],
                       measured["bet_after_bb"]))
+    sensitivity = artifact.get("open_sensitivity")
+    if sensitivity:
+        first = sensitivity["by_splash"][0]
+        last = sensitivity["by_splash"][-1]
+        lines.append("open frequency: %.4f at %g BB, %.4f at %g BB (shift %+.4f)" %
+                     (first["mean_probability"], first["splash_bb"],
+                      last["mean_probability"], last["splash_bb"],
+                      last["shift"]))
     for check in artifact["checks"]:
         lines.append("check %-34s %s" % (check["name"],
                                          "pass" if check["passed"] else "FAIL"))

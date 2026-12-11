@@ -24,6 +24,7 @@ from splash_sensitivity import (
     expected_root,
     fold_evs,
     load_tree,
+    open_frequency,
     parse_splashes,
     root_seat,
     seat_post,
@@ -67,11 +68,11 @@ class SplashListTest(unittest.TestCase):
 
 class RootTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.expected = expected_root(10.0, 0.5, 1.0, [100.0, 100.0, 100.0])
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0] * 4)
         self.root = {
             "source": "blinds", "street": 0, "first_to_act": 2,
             "pot": 11.5, "dead_money": 10.0, "min_raise": 1.0,
-            "posts": [0.5, 1.0, 0.0], "stacks": [100.0, 100.0, 100.0],
+            "posts": [0.5, 1.0, 0.0, 0.0], "stacks": [100.0] * 4,
         }
 
     def test_expected_root_counts_the_splash_once(self) -> None:
@@ -88,7 +89,7 @@ class RootTest(unittest.TestCase):
             validate_root(self.root, self.expected)
 
     def test_rejects_a_charged_seat(self) -> None:
-        self.root["posts"] = [0.5, 11.0, 0.0]
+        self.root["posts"] = [0.5, 11.0, 0.0, 0.0]
         with self.assertRaises(SweepError):
             validate_root(self.root, self.expected)
 
@@ -117,10 +118,10 @@ class TreeOpenTest(unittest.TestCase):
         self.assertTrue(DEFAULT_TREE.is_file(), "the default tree is missing")
         self.tree = load_tree(DEFAULT_TREE)
         self.open = voluntary_open(self.tree, 0.5, 1.0)
-        self.expected = expected_root(10.0, 0.5, 1.0, [100.0, 100.0, 100.0])
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0] * 4)
 
-    def test_three_seats_post_only_the_blinds(self) -> None:
-        self.assertEqual(self.expected["posts"], [0.5, 1.0, 0.0])
+    def test_four_seats_post_only_the_blinds(self) -> None:
+        self.assertEqual(self.expected["posts"], [0.5, 1.0, 0.0, 0.0])
         self.assertEqual(self.expected["first_to_act"], 2)
         self.assertEqual(self.expected["pot"], 11.5)
         self.assertEqual(seat_post(2, 0.5, 1.0), 0.0)
@@ -130,7 +131,8 @@ class TreeOpenTest(unittest.TestCase):
         self.assertEqual(root_seat(self.tree), 2)
         self.assertEqual(self.open["opener"], 2)
         self.assertEqual(self.open["node"], 2)
-        self.assertEqual(self.open["big_blind_node"], 3)
+        self.assertEqual(self.open["actor"], 3)
+        self.assertEqual(self.open["big_blind_node"], 4)
         self.assertAlmostEqual(self.open["increment_bb"], 5.0)
         self.assertAlmostEqual(self.open["paid_bb"], 6.0)
         self.assertAlmostEqual(self.open["bet_after_bb"], 6.0)
@@ -144,7 +146,7 @@ class TreeOpenTest(unittest.TestCase):
             validate_decision_rows(rows, self.expected, 0)
 
     def test_a_run_without_a_root_decision_is_refused(self) -> None:
-        rows = [decision("AsAh", 0, 17.5, [("fold", 0.5, 0.0)], node=2)]
+        rows = [decision("AsAh", 3, 17.5, [("fold", 0.5, 0.0)], node=2)]
         with self.assertRaises(SweepError):
             validate_decision_rows(rows, self.expected, 0)
 
@@ -152,11 +154,11 @@ class TreeOpenTest(unittest.TestCase):
         return [
             decision("AsAh", 2, 11.5,
                      [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0),
-            decision("KsKh", 0, 17.5,
+            decision("KsKh", 3, 17.5,
                      [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=2,
                      to_call=6.0),
             decision("QsQh", 1, 17.5,
-                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=3,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=4,
                      to_call=6.0),
         ]
 
@@ -192,11 +194,32 @@ class TreeOpenTest(unittest.TestCase):
     def test_fold_ev_is_read_at_the_tree_root(self) -> None:
         rows = [
             decision("AsAh", 2, 11.5, [("fold", 0.5, 0.0)], node=0),
-            decision("QsQh", 1, 17.5, [("fold", 0.5, 0.0)], node=3,
+            decision("QsQh", 1, 17.5, [("fold", 0.5, 0.0)], node=4,
                      to_call=6.0),
         ]
         self.assertEqual(fold_evs(rows, 2, 0), [0.0])
         self.assertEqual(fold_evs(rows), [])
+
+
+class OpenFrequencyTest(unittest.TestCase):
+    """The one-number answer to what the splash does to the open."""
+
+    def test_mean_of_the_root_raise_probabilities(self) -> None:
+        rows = [
+            decision("AsAh", 2, 11.5,
+                     [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0),
+            decision("KsKh", 2, 11.5,
+                     [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 0.1)], node=0),
+        ]
+        result = open_frequency(rows, 0)
+        self.assertEqual(result["action"], "RAISE 5.00")
+        self.assertAlmostEqual(result["mean_probability"], 0.5)
+        self.assertEqual(result["hands"], 2)
+
+    def test_a_lane_without_a_raise_reports_nothing(self) -> None:
+        rows = [decision("AsAh", 0, 1.5,
+                         [("fold", 0.5, 0.0), ("all-in", 0.5, 0.1)])]
+        self.assertIsNone(open_frequency(rows, -1))
 
 
 class StructureTest(unittest.TestCase):
@@ -321,6 +344,7 @@ class FailClosedTest(unittest.TestCase):
             "decision_structure": decision_structure(rows),
             "repeat_count": 1,
             "fold_ev_bb": [-0.5] if fold_ev_bb is None else fold_ev_bb,
+            "open_frequency": open_frequency(rows, 0),
             "voluntary_open": ({"increment_bb": 5.0, "paid_bb": 6.0,
                                 "bet_after_bb": 6.0,
                                 "after_open": {"node": 2, "actor": 0,
@@ -443,7 +467,10 @@ class FailClosedTest(unittest.TestCase):
         with mock.patch.object(splash_sensitivity, "run_case",
                               side_effect=[baseline, splash10]):
             artifact = build_artifact(Path("solver"), options, Path("out"))
-        self.assertTrue(artifact["checks"][-1]["passed"])
+        passed = {check["name"]: check["passed"] for check in artifact["checks"]}
+        self.assertTrue(passed["voluntary_open_after_splash"])
+        self.assertTrue(passed["open_frequency_reported"])
+        self.assertEqual(len(artifact["open_sensitivity"]["by_splash"]), 2)
 
     def test_an_unchanged_tree_passes(self) -> None:
         baseline = self._case(0.0, [

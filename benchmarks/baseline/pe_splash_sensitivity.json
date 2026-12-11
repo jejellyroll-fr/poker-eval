@@ -4,13 +4,14 @@
   "kind": "bounded strategy-sensitivity experiment",
   "experiment": {
     "game": "holdem",
-    "players": 3,
+    "players": 4,
     "small_blind_bb": 0.5,
     "big_blind_bb": 1.0,
     "stack_bb": 100.0,
     "range0": "AA-22,AK-AJ,KQ",
     "range1": "AA-22,AK-AJ,KQ",
     "range2": "AA-22,AK-AJ,KQ",
+    "range3": "AA-22,AK-AJ,KQ",
     "splashes_bb": [
       0.0,
       0.5,
@@ -31,15 +32,51 @@
     "precision": "f64",
     "threads": 1,
     "target_mbb": 0,
-    "lane": "explicit preflop JSON tree, three seats: seat 2 folds or opens to 6 BB (pays 6 BB), the small blind folds, the big blind folds or calls"
+    "lane": "explicit preflop JSON tree, 4 seats: seat 2 folds or opens to 6 BB (pays 6 BB), the seats in between fold, the big blind folds or calls"
   },
   "tree": {
     "file": "splash_open_tree.json",
-    "sha256": "sha256:bb42f6ec51056b045ce05bef46b7e89bf0b0a252e336df90c539dcc190985b81",
+    "sha256": "sha256:d9bd34a62646c269d13db81c0b2f3124721e9013529468a6403507d3bb304011",
     "root_node": 0,
     "root_seat": 2,
     "root_seat_post_bb": 0.0,
     "root_raise_increment_bb": 5.0
+  },
+  "open_sensitivity": {
+    "action": "RAISE 5.00",
+    "baseline_mean_probability": 0.6357525199355071,
+    "by_splash": [
+      {
+        "splash_bb": 0.0,
+        "mean_probability": 0.6357525199355071,
+        "shift": 0.0
+      },
+      {
+        "splash_bb": 0.5,
+        "mean_probability": 0.6887063120366875,
+        "shift": 0.05295379210118045
+      },
+      {
+        "splash_bb": 1.0,
+        "mean_probability": 0.7528239533400263,
+        "shift": 0.1170714334045192
+      },
+      {
+        "splash_bb": 2.0,
+        "mean_probability": 0.8064804149744911,
+        "shift": 0.170727895038984
+      },
+      {
+        "splash_bb": 5.0,
+        "mean_probability": 0.9973669804672863,
+        "shift": 0.36161446053177926
+      },
+      {
+        "splash_bb": 10.0,
+        "mean_probability": 0.9995659009390815,
+        "shift": 0.3638133810035744
+      }
+    ]
   },
   "baseline": {
     "splash_bb": 0.0,
@@ -53,9 +90,11 @@
       "posts": [
         0.5,
         1,
+        0,
         0
       ],
       "stacks": [
+        100,
         100,
         100,
         100
@@ -64,45 +103,45 @@
     "metrics": {
       "guarantee": "empirical",
       "br_mode": "sampled",
-      "nash_conv_bb_per_game": 1.3837890625,
-      "max_br_gap_bb_per_game": 0.951171875,
-      "mean_br_gap_bb_per_game": 0.4612630208333333,
-      "sample_count": 192,
+      "nash_conv_bb_per_game": 1.390380859375,
+      "max_br_gap_bb_per_game": 0.9365234375,
+      "mean_br_gap_bb_per_game": 0.34759521484375,
+      "sample_count": 256,
       "standard_error_bb": null,
       "confidence_interval_95_bb": null,
       "uncertainty": "not_computed_by_this_report",
       "measurement_iteration": 200000
     },
-    "strategy_fingerprint": "sha256:2cf85e3d012c38ae64cbe1b70824f63d006527fa060aa54ef68b929b9606409c",
-    "game_fingerprint": "0x2c95bb80fd96c913"
+    "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
+    "game_fingerprint": "0x1826ebabcc92e95c"
   },
   "decision_structure": {
     "identical": true,
-    "baseline_fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
+    "baseline_fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
     "fingerprints_by_splash": [
       {
         "splash_bb": 0.0,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       },
       {
         "splash_bb": 0.5,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       },
       {
         "splash_bb": 1.0,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       },
       {
         "splash_bb": 2.0,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       },
       {
         "splash_bb": 5.0,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       },
       {
         "splash_bb": 10.0,
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3"
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
       }
     ],
     "problems": []
@@ -120,9 +159,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -131,33 +172,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 1.3837890625,
-        "max_br_gap_bb_per_game": 0.951171875,
-        "mean_br_gap_bb_per_game": 0.4612630208333333,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 1.390380859375,
+        "max_br_gap_bb_per_game": 0.9365234375,
+        "mean_br_gap_bb_per_game": 0.34759521484375,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:2cf85e3d012c38ae64cbe1b70824f63d006527fa060aa54ef68b929b9606409c",
-      "game_fingerprint": "0x2c95bb80fd96c913",
+      "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
+      "game_fingerprint": "0x1826ebabcc92e95c",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -170,7 +212,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -178,6 +220,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -213,14 +263,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 7.5,
           "to_call_bb": 6
         },
@@ -230,10 +280,15 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.6357525199355071,
+        "hands": 21
+      },
       "comparison": {
         "status": "baseline",
         "coverage": 1.0,
-        "compared_infosets": 63
+        "compared_infosets": 84
       }
     },
     {
@@ -248,9 +303,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -259,33 +316,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 2.36474609375,
-        "max_br_gap_bb_per_game": 1.6845703125,
-        "mean_br_gap_bb_per_game": 0.7882486979166666,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 1.8103841145833335,
+        "max_br_gap_bb_per_game": 1.04638671875,
+        "mean_br_gap_bb_per_game": 0.45259602864583337,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:c5e15ea4b76ecfe91abcb31db38bedb3e7ad3f8fcb7763362c2a7e7e2788fe8e",
-      "game_fingerprint": "0x409c60b53e36311a",
+      "strategy_fingerprint": "sha256:c7d56b02afbc8680a418e9c3f2ab52a61ebd9790c8c35de64b8b2f2d669cae6a",
+      "game_fingerprint": "0xa679707a62aa8c03",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -298,7 +356,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -306,6 +364,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -341,14 +407,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 8,
           "to_call_bb": 6
         },
@@ -358,22 +424,27 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.6887063120366875,
+        "hands": 21
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
-        "compared_infosets": 63,
+        "compared_infosets": 84,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.0662759607980378,
-        "max_total_variation": 0.9054893131052825,
-        "infosets_over_0_05_total_variation": 10,
+        "mean_total_variation": 0.046363746228088226,
+        "max_total_variation": 0.8439996837732578,
+        "infosets_over_0_05_total_variation": 13,
         "mean_probability_shift_by_action": {
-          "RAISE 5.00": 0.012526417385545184,
-          "call": 0.04000729049034217,
-          "fold": -0.052533707875887375
+          "RAISE 5.00": 0.013238448025295084,
+          "call": 0.02403651120433069,
+          "fold": -0.0372749592296258
         },
-        "mean_abs_ev_delta_bb": 0.16432291666666668,
-        "ev_delta_samples": 105
+        "mean_abs_ev_delta_bb": 0.09798177083333333,
+        "ev_delta_samples": 126
       }
     },
     {
@@ -388,9 +459,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -399,33 +472,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 2.365234375,
-        "max_br_gap_bb_per_game": 1.3779296875,
-        "mean_br_gap_bb_per_game": 0.7884114583333334,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 2.221842447916667,
+        "max_br_gap_bb_per_game": 1.54345703125,
+        "mean_br_gap_bb_per_game": 0.5554606119791667,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:a82fba092ab0f22873a1742b68efa63d9ac5f3ad0a35413d3bd7e789041a176c",
-      "game_fingerprint": "0xe9453aef6d4d2b4a",
+      "strategy_fingerprint": "sha256:7455ca01f36c536e6f2ee0bd270497b474d002181ffb3a2291d7be0d4a6a0467",
+      "game_fingerprint": "0xbcd12581f6f2ed73",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -438,7 +512,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -446,6 +520,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -481,14 +563,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 8.5,
           "to_call_bb": 6
         },
@@ -498,22 +580,27 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.7528239533400263,
+        "hands": 21
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
-        "compared_infosets": 63,
+        "compared_infosets": 84,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.13362095965392778,
-        "max_total_variation": 0.984203231991378,
-        "infosets_over_0_05_total_variation": 14,
+        "mean_total_variation": 0.08465469191618176,
+        "max_total_variation": 0.9366027423396375,
+        "infosets_over_0_05_total_variation": 17,
         "mean_probability_shift_by_action": {
-          "RAISE 5.00": 0.039951087949572105,
-          "call": 0.0824464577066738,
-          "fold": -0.12239754565624597
+          "RAISE 5.00": 0.029267858351129765,
+          "call": 0.05230404598218918,
+          "fold": -0.08157190433331893
         },
-        "mean_abs_ev_delta_bb": 0.49223400297619047,
-        "ev_delta_samples": 105
+        "mean_abs_ev_delta_bb": 0.4522181919642857,
+        "ev_delta_samples": 126
       }
     },
     {
@@ -528,9 +615,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -539,33 +628,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 2.496337890625,
-        "max_br_gap_bb_per_game": 1.612548828125,
-        "mean_br_gap_bb_per_game": 0.8321126302083334,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 2.033203125,
+        "max_br_gap_bb_per_game": 1.861328125,
+        "mean_br_gap_bb_per_game": 0.50830078125,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:77c58e4c8e86c2edc6ffa99fbf53fea4463ffc816eaf72b1081cc7f55051f6e6",
-      "game_fingerprint": "0x888aec00bd288c53",
+      "strategy_fingerprint": "sha256:afedff36f65e828fbec76cbc53ccb7dc137c3ec74fc3e15c81f075c49cc0a31e",
+      "game_fingerprint": "0xbcefca32fdde0a9c",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -578,7 +668,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -586,6 +676,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -621,14 +719,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 9.5,
           "to_call_bb": 6
         },
@@ -638,22 +736,27 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.8064804149744911,
+        "hands": 21
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
-        "compared_infosets": 63,
+        "compared_infosets": 84,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.21360486428921235,
-        "max_total_variation": 0.9974277006768258,
-        "infosets_over_0_05_total_variation": 20,
+        "mean_total_variation": 0.15142710659707598,
+        "max_total_variation": 0.9986819038827865,
+        "infosets_over_0_05_total_variation": 19,
         "mean_probability_shift_by_action": {
-          "RAISE 5.00": 0.056115907698634476,
-          "call": 0.15117113841963614,
-          "fold": -0.20728704611827065
+          "RAISE 5.00": 0.042681973759746014,
+          "call": 0.10633820255296518,
+          "fold": -0.1490201763127112
         },
-        "mean_abs_ev_delta_bb": 0.7375279017857143,
-        "ev_delta_samples": 105
+        "mean_abs_ev_delta_bb": 0.7662295386904762,
+        "ev_delta_samples": 126
       }
     },
     {
@@ -668,9 +771,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -679,33 +784,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 0.0703125,
-        "max_br_gap_bb_per_game": 0.0703125,
-        "mean_br_gap_bb_per_game": 0.0234375,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 0.7646484375,
+        "max_br_gap_bb_per_game": 0.7646484375,
+        "mean_br_gap_bb_per_game": 0.191162109375,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:ff1c78708465ea6e00ba52fbaf554cb8440362ec590fd395afc4f7dcfdbabcdc",
-      "game_fingerprint": "0x4b65ddd995304e2f",
+      "strategy_fingerprint": "sha256:177e8f1954d89576d251e4c730e4d0ecc76aebb2484e66555dc65aa83a62e8f5",
+      "game_fingerprint": "0xc67c2375723bba48",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -718,7 +824,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -726,6 +832,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -761,14 +875,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 12.5,
           "to_call_bb": 6
         },
@@ -778,22 +892,27 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.9973669804672863,
+        "hands": 21
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
-        "compared_infosets": 63,
+        "compared_infosets": 84,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.28652448656026075,
-        "max_total_variation": 0.9990844506545402,
-        "infosets_over_0_05_total_variation": 22,
+        "mean_total_variation": 0.21417915307575192,
+        "max_total_variation": 0.9980871422434634,
+        "infosets_over_0_05_total_variation": 23,
         "mean_probability_shift_by_action": {
-          "RAISE 5.00": 0.11208604212709256,
-          "call": 0.1744266097371073,
-          "fold": -0.2865126518641999
+          "RAISE 5.00": 0.09040361513294477,
+          "call": 0.12376514576799384,
+          "fold": -0.21416876090093867
         },
-        "mean_abs_ev_delta_bb": 1.3725818452380953,
-        "ev_delta_samples": 105
+        "mean_abs_ev_delta_bb": 1.1827256944444444,
+        "ev_delta_samples": 126
       }
     },
     {
@@ -808,9 +927,11 @@
         "posts": [
           0.5,
           1,
+          0,
           0
         ],
         "stacks": [
+          100,
           100,
           100,
           100
@@ -819,33 +940,34 @@
       "metrics": {
         "guarantee": "empirical",
         "br_mode": "sampled",
-        "nash_conv_bb_per_game": 0,
-        "max_br_gap_bb_per_game": 0,
-        "mean_br_gap_bb_per_game": 0,
-        "sample_count": 192,
+        "nash_conv_bb_per_game": 1.2578125,
+        "max_br_gap_bb_per_game": 0.7568359375,
+        "mean_br_gap_bb_per_game": 0.314453125,
+        "sample_count": 256,
         "standard_error_bb": null,
         "confidence_interval_95_bb": null,
         "uncertainty": "not_computed_by_this_report",
         "measurement_iteration": 200000
       },
-      "infosets": 63,
+      "infosets": 84,
       "iterations": 200000,
-      "strategy_fingerprint": "sha256:e0388d1d2f5742c8570baca607a0ce2e375a80330bec0852b9e8a665d4ef8d6c",
-      "game_fingerprint": "0xab00dc2d73cd2aff",
+      "strategy_fingerprint": "sha256:7b46a23c90f626b8e4e72d0ba77f8400ee4d211125561df88547c9cceceb98b9",
+      "game_fingerprint": "0x3f0b2aabf8e2a998",
       "decision_structure": {
-        "fingerprint": "sha256:564a1c0f5b9e7d7f63b09a2ad5097e2d1c4d40aa57d603139df1cda51264c8f3",
-        "decision_nodes": 3,
+        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "decision_nodes": 4,
         "actors": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "legal_actions": [
           "RAISE 5.00",
           "call",
           "fold"
         ],
-        "infosets": 63,
+        "infosets": 84,
         "nodes": [
           {
             "node": 0,
@@ -858,7 +980,7 @@
           },
           {
             "node": 2,
-            "actor": 0,
+            "actor": 3,
             "board": null,
             "actions": [
               "fold"
@@ -866,6 +988,14 @@
           },
           {
             "node": 3,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 4,
             "actor": 1,
             "board": null,
             "actions": [
@@ -901,14 +1031,14 @@
       ],
       "voluntary_open": {
         "node": 2,
-        "actor": 0,
-        "big_blind_node": 3,
+        "actor": 3,
+        "big_blind_node": 4,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
         "bet_after_bb": 6.0,
         "after_open": {
-          "actor": 0,
+          "actor": 3,
           "pot_bb": 17.5,
           "to_call_bb": 6
         },
@@ -918,22 +1048,27 @@
           "to_call_bb": 6
         }
       },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "mean_probability": 0.9995659009390815,
+        "hands": 21
+      },
       "comparison": {
         "status": "comparable",
         "coverage": 1.0,
-        "compared_infosets": 63,
+        "compared_infosets": 84,
         "baseline_only_infosets": 0,
         "case_only_infosets": 0,
-        "mean_total_variation": 0.29385926527210043,
-        "max_total_variation": 0.9994052615025146,
-        "infosets_over_0_05_total_variation": 22,
+        "mean_total_variation": 0.2148508604828912,
+        "max_total_variation": 0.9993775740220769,
+        "infosets_over_0_05_total_variation": 23,
         "mean_probability_shift_by_action": {
-          "RAISE 5.00": 0.1194421178224348,
-          "call": 0.17431580197668128,
-          "fold": -0.2937579197991161
+          "RAISE 5.00": 0.09095334525089363,
+          "call": 0.12387744029138663,
+          "fold": -0.21483078554228033
         },
-        "mean_abs_ev_delta_bb": 2.4069940476190474,
-        "ev_delta_samples": 105
+        "mean_abs_ev_delta_bb": 1.7886594742063493,
+        "ev_delta_samples": 126
       }
     }
   ],
@@ -946,7 +1081,7 @@
     {
       "name": "decision_structure_stable",
       "passed": true,
-      "detail": "every run solved the same 3 decision nodes, the same actors and the same legal actions as the zero-splash baseline"
+      "detail": "every run solved the same 4 decision nodes, the same actors and the same legal actions as the zero-splash baseline"
     },
     {
       "name": "root_matches_declared_splash",
@@ -964,14 +1099,19 @@
       "detail": "at least one nonzero splash moved the frozen policy"
     },
     {
+      "name": "open_frequency_reported",
+      "passed": true,
+      "detail": "the mean open probability is reported for every splash: 0.6358 at 0 BB, 0.9996 at 10 BB"
+    },
+    {
       "name": "voluntary_open_after_splash",
       "passed": true,
       "detail": "every splash opened to 6 BB by paying 6 BB from seat 2, which posted nothing: at splash 10 the pot is 17.5 BB both at the next seat and at the big blind, and both match 6 BB"
     }
   ],
   "limitations": [
-    "Three seats at most: a small blind, a big blind and one seat that posted nothing. Splash roots with more seats are not covered by this sweep and remain an open #586 acceptance item.",
-    "The small blind can only fold to the open, because the 6 BB case is the big blind facing it. A small blind that calls or raises is not measured here.",
+    "Four seats at most: a small blind, a big blind and two seats that posted nothing. Splash roots with more seats are not covered by this sweep and remain an open #586 acceptance item.",
+    "The seats between the opener and the big blind can only fold to the open, because the 6 BB case is the big blind facing it. A call or reraise by those seats is not measured here.",
     "Ranges are declared once and reuse the same text for all three seats, so no population, range-prior or reach weight is claimed.",
     "Best-response values are sampled estimates (br_mode=sampled) with the reported sample count and no confidence guarantee. A low nash_conv is not an equilibrium certificate.",
     "Conditional action EVs are empirical frozen-policy continuation samples in big blinds, with the reported standard error and sample count.",
@@ -981,5 +1121,5 @@
     "hardware": "macOS-27.0.1-arm64-arm-64bit",
     "note": "The frozen strategy identities are checked to repeat inside one build. Sampled best-response values can move between compilers and platforms, so this file is a reference run, not a cross-machine expected value."
   },
-  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and the tree this lane solves. They are not a population estimate, a Nash certificate or a universal strategic direction."
+  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and the tree this lane solves. The open frequency is the unweighted mean of the root raise probability over the exported root rows, not a range-weighted frequency. They are not a population estimate, a Nash certificate or a universal strategic direction."
 }

@@ -96,15 +96,15 @@ reference field.
 ## Splash sensitivity (#586)
 
 `pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
-externally funded splash. `splash_sensitivity.py` solves one fixed three-seat
+externally funded splash. `splash_sensitivity.py` solves one fixed four-seat
 game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
 blinds, stacks, ranges, seed and budgets, then measures how far each policy
 moved from the zero-splash baseline. The game is the committed preflop JSON
-tree `benchmarks/solver/splash_open_tree.json`. Seat 0 posts the small blind,
-seat 1 the big blind and seat 2 posts nothing and acts first: seat 2 folds or
-opens, the small blind folds to the open, and the big blind folds or calls. So
-a splash moves a voluntary open from a seat with nothing invested, as in the
-issue. Pass `--no-tree` to solve the generated fold/all-in lane instead.
+tree `benchmarks/solver/splash_open_tree.json`. Seats 0 and 1 post the blinds;
+seats 2 and 3 post nothing and act first. Seat 2 folds or opens, seat 3 and the
+small blind fold to the open, and the big blind folds or calls. So a splash
+moves a voluntary open from a seat with nothing invested, as in the issue.
+Pass `--no-tree` to solve the generated fold/all-in lane instead.
 
 ```bash
 python3 benchmarks/solver/splash_sensitivity.py \
@@ -168,8 +168,12 @@ that coverage reported. Two runs are compared per seat and hand class, because
 the export names each class with one sampled combo and a splash can change
 which combo that is; the class is the same infoset. EV deltas are differences
 of sampled conditional action EVs. The class key also carries the node. The
-small blind can only fold to the open, because the case is the big blind facing
-it, so a small blind that calls or raises is not measured. The checked-in
+seats between the opener and the big blind can only fold to the open, because
+the case is the big blind facing it, so a call or reraise there is not
+measured. The artifact also carries `open_sensitivity`: the unweighted mean of
+the root raise probability over the exported root rows, per splash, with its
+shift from the zero-splash run. That one number answers what the splash does to
+the open. The checked-in
 `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
 its best-response values are sampled estimates without a confidence interval,
 so they show movement, not a Nash certificate.
