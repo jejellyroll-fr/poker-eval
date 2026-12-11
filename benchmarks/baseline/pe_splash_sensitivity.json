@@ -36,7 +36,7 @@
   },
   "tree": {
     "file": "splash_open_tree.json",
-    "sha256": "sha256:d9bd34a62646c269d13db81c0b2f3124721e9013529468a6403507d3bb304011",
+    "sha256": "sha256:90487fca6ebbc5b675df820d1f88f262dc5fa70e4b0c6b551b6dacb5d17327f2",
     "root_node": 0,
     "root_seat": 2,
     "root_seat_post_bb": 0.0,
@@ -113,35 +113,35 @@
       "measurement_iteration": 200000
     },
     "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
-    "game_fingerprint": "0x1826ebabcc92e95c"
+    "game_fingerprint": "0xcfe6dc2b145f74d5"
   },
   "decision_structure": {
     "identical": true,
-    "baseline_fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+    "baseline_fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
     "fingerprints_by_splash": [
       {
         "splash_bb": 0.0,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       },
       {
         "splash_bb": 0.5,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       },
       {
         "splash_bb": 1.0,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       },
       {
         "splash_bb": 2.0,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       },
       {
         "splash_bb": 5.0,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       },
       {
         "splash_bb": 10.0,
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f"
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
       }
     ],
     "problems": []
@@ -184,9 +184,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
-      "game_fingerprint": "0x1826ebabcc92e95c",
+      "game_fingerprint": "0xcfe6dc2b145f74d5",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -211,7 +211,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -219,7 +219,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -227,7 +227,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -262,9 +262,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -282,8 +282,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.6357525199355071,
-        "hands": 21
+        "mean_probability": 0.6357525199355071
       },
       "comparison": {
         "status": "baseline",
@@ -328,9 +327,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:c7d56b02afbc8680a418e9c3f2ab52a61ebd9790c8c35de64b8b2f2d669cae6a",
-      "game_fingerprint": "0xa679707a62aa8c03",
+      "game_fingerprint": "0x03bf8b832e3b90e2",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -355,7 +354,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -363,7 +362,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -371,7 +370,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -406,9 +405,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -426,8 +425,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.6887063120366875,
-        "hands": 21
+        "mean_probability": 0.6887063120366875
       },
       "comparison": {
         "status": "comparable",
@@ -484,9 +482,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:7455ca01f36c536e6f2ee0bd270497b474d002181ffb3a2291d7be0d4a6a0467",
-      "game_fingerprint": "0xbcd12581f6f2ed73",
+      "game_fingerprint": "0xe6ede28a19041952",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -511,7 +509,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -519,7 +517,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -527,7 +525,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -562,9 +560,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -582,8 +580,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.7528239533400263,
-        "hands": 21
+        "mean_probability": 0.7528239533400263
       },
       "comparison": {
         "status": "comparable",
@@ -640,9 +637,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:afedff36f65e828fbec76cbc53ccb7dc137c3ec74fc3e15c81f075c49cc0a31e",
-      "game_fingerprint": "0xbcefca32fdde0a9c",
+      "game_fingerprint": "0x132ee24aea318115",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -667,7 +664,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -675,7 +672,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -683,7 +680,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -718,9 +715,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -738,8 +735,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.8064804149744911,
-        "hands": 21
+        "mean_probability": 0.8064804149744911
       },
       "comparison": {
         "status": "comparable",
@@ -796,9 +792,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:177e8f1954d89576d251e4c730e4d0ecc76aebb2484e66555dc65aa83a62e8f5",
-      "game_fingerprint": "0xc67c2375723bba48",
+      "game_fingerprint": "0x340ec9194d8991b1",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -823,7 +819,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -831,7 +827,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -839,7 +835,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -874,9 +870,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -894,8 +890,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.9973669804672863,
-        "hands": 21
+        "mean_probability": 0.9973669804672863
       },
       "comparison": {
         "status": "comparable",
@@ -952,9 +947,9 @@
       "infosets": 84,
       "iterations": 200000,
       "strategy_fingerprint": "sha256:7b46a23c90f626b8e4e72d0ba77f8400ee4d211125561df88547c9cceceb98b9",
-      "game_fingerprint": "0x3f0b2aabf8e2a998",
+      "game_fingerprint": "0x056e6ed931933fc1",
       "decision_structure": {
-        "fingerprint": "sha256:89028432b1dfb8b9d61f95a4446f502d08d4855471511f4832d77e249ac93a2f",
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
         "decision_nodes": 4,
         "actors": [
           0,
@@ -979,7 +974,7 @@
             ]
           },
           {
-            "node": 2,
+            "node": 1,
             "actor": 3,
             "board": null,
             "actions": [
@@ -987,7 +982,7 @@
             ]
           },
           {
-            "node": 3,
+            "node": 2,
             "actor": 0,
             "board": null,
             "actions": [
@@ -995,7 +990,7 @@
             ]
           },
           {
-            "node": 4,
+            "node": 3,
             "actor": 1,
             "board": null,
             "actions": [
@@ -1030,9 +1025,9 @@
         0.0
       ],
       "voluntary_open": {
-        "node": 2,
+        "node": 1,
         "actor": 3,
-        "big_blind_node": 4,
+        "big_blind_node": 3,
         "big_blind_actor": 1,
         "increment_bb": 5.0,
         "paid_bb": 6.0,
@@ -1050,8 +1045,7 @@
       },
       "open_frequency": {
         "action": "RAISE 5.00",
-        "mean_probability": 0.9995659009390815,
-        "hands": 21
+        "mean_probability": 0.9995659009390815
       },
       "comparison": {
         "status": "comparable",

@@ -12,11 +12,10 @@
       "player": 2,
       "bet_profile": "open_sizes",
       "actions": [
-        {"type": "fold", "next": "utg_folded"},
+        {"type": "fold", "next": "hand_over"},
         {"type": "raise", "size_index": 0, "next": "seat3_facing_open"}
       ]
     },
-    {"id": "utg_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
     {
       "id": "seat3_facing_open",
       "type": "player",
@@ -44,11 +43,10 @@
       "player": 1,
       "bet_profile": "open_sizes",
       "actions": [
-        {"type": "fold", "next": "bb_folded"},
-        {"type": "call", "next": "bb_called"}
+        {"type": "fold", "next": "hand_over"},
+        {"type": "call", "next": "hand_over"}
       ]
     },
-    {"id": "bb_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
-    {"id": "bb_called", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []}
+    {"id": "hand_over", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []}
   ]
 }

@@ -310,8 +310,7 @@ def open_frequency(rows: list[dict[str, Any]],
     if not values:
         return None
     return {"action": label,
-            "mean_probability": sum(values) / float(len(values)),
-            "hands": len(values)}
+            "mean_probability": sum(values) / float(len(values))}
 
 
 def _close(left: Any, right: Any, tolerance: float = 1e-9) -> bool:
@@ -811,6 +810,25 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
     }
 
 
+def open_sensitivity_report(cases: list[dict[str, Any]],
+                            baseline: dict[str, Any]) -> dict[str, Any] | None:
+    """Mean open probability per splash, with its shift from the baseline."""
+    base = baseline.get("open_frequency")
+    if base is None:
+        return None
+    by_splash = [
+        {"splash_bb": case["splash_bb"],
+         "mean_probability": case["open_frequency"]["mean_probability"],
+         "shift": (case["open_frequency"]["mean_probability"] -
+                   base["mean_probability"])}
+        for case in cases if case.get("open_frequency") is not None]
+    if not by_splash:
+        return None
+    return {"action": base["action"],
+            "baseline_mean_probability": base["mean_probability"],
+            "by_splash": by_splash}
+
+
 def lane_name(open_case: dict[str, Any] | None, players: int) -> str:
     """Name the solved game in one line for the artifact."""
     seats_text = "%d seats" % players
@@ -898,21 +916,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
 
     open_problems = (validate_voluntary_open(cases, open_case)
                      if open_case is not None else [])
-    base_open = baseline.get("open_frequency")
-    open_sensitivity: dict[str, Any] | None = None
-    if base_open is not None:
-        by_splash = [
-            {"splash_bb": case["splash_bb"],
-             "mean_probability": case["open_frequency"]["mean_probability"],
-             "shift": (case["open_frequency"]["mean_probability"] -
-                       base_open["mean_probability"])}
-            for case in cases if case.get("open_frequency") is not None]
-        if by_splash:
-            open_sensitivity = {
-                "action": base_open["action"],
-                "baseline_mean_probability": base_open["mean_probability"],
-                "by_splash": by_splash,
-            }
+    sensitivity = open_sensitivity_report(cases, baseline)
 
     checks: list[dict[str, Any]] = [
         {"name": "game_identity_distinguishes_splash",
@@ -940,12 +944,12 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                        (None, 0.0) for case in cases if case["splash_bb"] > 0.0),
          "detail": "at least one nonzero splash moved the frozen policy"},
     ]
-    if open_sensitivity is not None:
-        first = open_sensitivity["by_splash"][0]
-        last = open_sensitivity["by_splash"][-1]
+    if sensitivity is not None:
+        first = sensitivity["by_splash"][0]
+        last = sensitivity["by_splash"][-1]
         checks.append({
             "name": "open_frequency_reported",
-            "passed": len(open_sensitivity["by_splash"]) == len(cases),
+            "passed": len(sensitivity["by_splash"]) == len(cases),
             "detail": ("the mean open probability is reported for every splash: "
                        "%.4f at %g BB, %.4f at %g BB" %
                        (first["mean_probability"], first["splash_bb"],
@@ -1017,7 +1021,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                   "root_raise_increment_bb": (open_case["increment_bb"]
                                               if open_case is not None else None)}
                  if tree is not None else None),
-        "open_sensitivity": open_sensitivity,
+        "open_sensitivity": sensitivity,
         "baseline": {
             "splash_bb": 0.0,
             "root": baseline["root"],

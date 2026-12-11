@@ -25,6 +25,7 @@ from splash_sensitivity import (
     fold_evs,
     load_tree,
     open_frequency,
+    open_sensitivity_report,
     parse_splashes,
     root_seat,
     seat_post,
@@ -130,9 +131,9 @@ class TreeOpenTest(unittest.TestCase):
         self.assertEqual(self.tree["root_index"], 0)
         self.assertEqual(root_seat(self.tree), 2)
         self.assertEqual(self.open["opener"], 2)
-        self.assertEqual(self.open["node"], 2)
+        self.assertEqual(self.open["node"], 1)
         self.assertEqual(self.open["actor"], 3)
-        self.assertEqual(self.open["big_blind_node"], 4)
+        self.assertEqual(self.open["big_blind_node"], 3)
         self.assertAlmostEqual(self.open["increment_bb"], 5.0)
         self.assertAlmostEqual(self.open["paid_bb"], 6.0)
         self.assertAlmostEqual(self.open["bet_after_bb"], 6.0)
@@ -146,7 +147,7 @@ class TreeOpenTest(unittest.TestCase):
             validate_decision_rows(rows, self.expected, 0)
 
     def test_a_run_without_a_root_decision_is_refused(self) -> None:
-        rows = [decision("AsAh", 3, 17.5, [("fold", 0.5, 0.0)], node=2)]
+        rows = [decision("AsAh", 3, 17.5, [("fold", 0.5, 0.0)], node=1)]
         with self.assertRaises(SweepError):
             validate_decision_rows(rows, self.expected, 0)
 
@@ -155,10 +156,10 @@ class TreeOpenTest(unittest.TestCase):
             decision("AsAh", 2, 11.5,
                      [("fold", 0.5, 0.0), ("RAISE 5.00", 0.5, 0.1)], node=0),
             decision("KsKh", 3, 17.5,
-                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=2,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=1,
                      to_call=6.0),
             decision("QsQh", 1, 17.5,
-                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=4,
+                     [("fold", 0.5, 0.0), ("call", 0.5, 0.1)], node=3,
                      to_call=6.0),
         ]
 
@@ -214,12 +215,23 @@ class OpenFrequencyTest(unittest.TestCase):
         result = open_frequency(rows, 0)
         self.assertEqual(result["action"], "RAISE 5.00")
         self.assertAlmostEqual(result["mean_probability"], 0.5)
-        self.assertEqual(result["hands"], 2)
 
     def test_a_lane_without_a_raise_reports_nothing(self) -> None:
         rows = [decision("AsAh", 0, 1.5,
                          [("fold", 0.5, 0.0), ("all-in", 0.5, 0.1)])]
         self.assertIsNone(open_frequency(rows, -1))
+
+    def test_shift_is_measured_against_the_baseline(self) -> None:
+        baseline = {"open_frequency": {"action": "RAISE 5.00",
+                                       "mean_probability": 0.6}}
+        cases = [{"splash_bb": 0.0,
+                  "open_frequency": {"mean_probability": 0.6}},
+                 {"splash_bb": 5.0,
+                  "open_frequency": {"mean_probability": 0.9}}]
+        report = open_sensitivity_report(cases, baseline)
+        self.assertEqual(report["action"], "RAISE 5.00")
+        self.assertAlmostEqual(report["by_splash"][1]["shift"], 0.3)
+        self.assertIsNone(open_sensitivity_report([], baseline))
 
 
 class StructureTest(unittest.TestCase):
