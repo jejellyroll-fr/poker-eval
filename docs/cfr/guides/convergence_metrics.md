@@ -105,10 +105,14 @@ That constant sum does not weaken the metrics above:
   game obtained by subtracting the constant, so an exact two-player
   measurement still certifies Nash. `PE_GUARANTEE_NASH` remains valid for
   that case.
-- In practice every lane that can carry a splash deals by sampling, so its
-  guarantee is `PE_GUARANTEE_EMPIRICAL`. No splash solve claims a Nash
-  certificate. Multiplayer keeps `PE_GUARANTEE_NO_REGRET_ONLY` for the same
-  reason as a zero-sum multiplayer game.
+- A splash is accepted only at a preflop root, and a root deal is enumerated
+  only at a river root, so `--br-mode exact` can never measure a splash root:
+  the tool exits non-zero and writes no report
+  (`tests/check_pe_preflop_splash_root.cmake`). A splash solve therefore
+  always deals by sampling and reports `PE_GUARANTEE_EMPIRICAL`; no splash
+  solve claims a Nash certificate. Multiplayer keeps
+  `PE_GUARANTEE_NO_REGRET_ONLY` for the same reason as a zero-sum multiplayer
+  game.
 
 ## Sampling metadata
 

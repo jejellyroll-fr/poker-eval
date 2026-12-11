@@ -49,6 +49,39 @@ if(negative_result EQUAL 0)
     message(FATAL_ERROR "solver accepted a negative splash")
 endif()
 
+# An exact best response can never measure a splash root.  Only a river root
+# enumerates its deals, and a postflop root refuses a splash, so a splash root
+# always deals by sampling.  The tool must fail and write no report rather
+# than measure something else.  The zero-splash case fails for the same
+# reason, which shows the refusal comes from the preflop lane, not the splash.
+foreach(splash 0 10)
+    set(exact_report "${WORK_DIR}/pe-preflop-splash-root/exact-${splash}.json")
+    execute_process(
+        COMMAND "${PE_SOLVE}" --game holdem --players 2 --iterations 1
+            --samples 1 --br-samples 1 --ev-samples 2
+            --algorithm external-mccfr --backend cpu_ref --precision f64
+            --threads 1 --target-mbb 0 --seed 123 --max-ram 512
+            --desc-limit 64 --report-rows 0 --sb 0.5 --bb 1
+            --range0 AsAh --range1 KcKd --stack 100 --stack 100
+            --root-dead-money ${splash} --br-mode exact
+            --output "${exact_report}"
+        RESULT_VARIABLE exact_result
+        OUTPUT_VARIABLE exact_stdout
+        ERROR_VARIABLE exact_stderr)
+    if(exact_result EQUAL 0)
+        message(FATAL_ERROR
+            "--br-mode exact finished on a splash ${splash} root: ${exact_stdout}")
+    endif()
+    if(NOT exact_stderr MATCHES "preflop solve failed")
+        message(FATAL_ERROR
+            "the refused exact run did not say why: ${exact_stderr}")
+    endif()
+    if(EXISTS "${exact_report}")
+        message(FATAL_ERROR
+            "--br-mode exact wrote a report for a splash ${splash} root")
+    endif()
+endforeach()
+
 # A postflop root posts nothing, so it cannot take an external splash.
 execute_process(
     COMMAND "${PE_SOLVE}" --game holdem --players 2 --iterations 1
