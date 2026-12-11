@@ -26,7 +26,12 @@ from splash_sensitivity import (
     load_tree,
     class_combos,
     open_frequency,
+    open_range_gaps,
+    open_rows,
     open_sensitivity_report,
+    hand_class,
+    range_classes,
+    seat_range,
     parse_splashes,
     root_seat,
     seat_post,
@@ -259,6 +264,58 @@ class OpenFrequencyTest(unittest.TestCase):
         self.assertIsNone(open_sensitivity_report([], baseline))
 
 
+class RangeClassesTest(unittest.TestCase):
+    """The declared range, read as the classes the export must name."""
+
+    def test_the_default_range_has_twenty_one_classes(self) -> None:
+        classes = range_classes("AA-22,AK-AJ,KQ")
+        self.assertEqual(len(classes), 21)
+        self.assertIn("AA", classes)
+        self.assertIn("22", classes)
+        self.assertIn("AKs", classes)
+        self.assertIn("AKo", classes)
+        self.assertIn("AJs", classes)
+        self.assertIn("AJ" + "o", classes)
+        self.assertIn("KQs", classes)
+        self.assertIn("KQo", classes)
+        self.assertNotIn("A9s", classes)
+        self.assertNotIn("KJs", classes)
+
+    def test_plus_and_dash_expand_the_way_the_solver_reads_them(self) -> None:
+        self.assertEqual(range_classes("88+")[-1], "AA")
+        self.assertEqual(len(range_classes("88+")), 7)
+        self.assertEqual(range_classes("AJs+"), ["AJs", "AQs", "AKs"])
+        self.assertEqual(len(range_classes("AK-AJ")), 6)
+        self.assertEqual(range_classes("KQ"), ["KQs", "KQo"])
+
+    def test_a_concrete_combo_names_its_class_and_a_weight_is_dropped(self) -> None:
+        self.assertEqual(range_classes("AsKh"), ["AKo"])
+        self.assertEqual(range_classes("AA:0.5"), ["AA"])
+
+    def test_a_token_it_cannot_expand_is_refused(self) -> None:
+        for text in ("20%", "AK-K9", "AA+-", "ZZ", ""):
+            with self.subTest(text=text), self.assertRaises(SweepError):
+                range_classes(text)
+
+    def test_the_opener_range_follows_the_seat(self) -> None:
+        options = SimpleNamespace(range0="AA-22", range1="KK",
+                                  range2=None, range3=None)
+        self.assertEqual(seat_range(options, 0), "AA-22")
+        self.assertEqual(seat_range(options, 1), "KK")
+        self.assertEqual(seat_range(options, 2), "AA-22")
+
+    def test_a_missing_class_is_named_by_splash(self) -> None:
+        options = SimpleNamespace(range0="AA,KK", range1="AA",
+                                  range2=None, range3=None)
+        open_case = {"opener": 2}
+        cases = [{"splash_bb": 0.0, "open_classes": ["AA", "KK"]},
+                 {"splash_bb": 1.0, "open_classes": ["AA"]}]
+        declared, gaps = open_range_gaps(cases, options, open_case)
+        self.assertEqual(declared, ["AA", "KK"])
+        self.assertEqual(gaps, [{"splash_bb": 1.0, "missing": ["KK"],
+                                 "extra": []}])
+
+
 class StructureTest(unittest.TestCase):
     def setUp(self) -> None:
         self.rows = [
@@ -393,6 +450,9 @@ class FailClosedTest(unittest.TestCase):
                                                else big_blind_pot),
                                     "to_call_bb": 6.0}}
                                if open_pot is not None else None),
+            "open_classes": (sorted({hand_class(str(row.get("hand")))
+                                     for row in open_rows(rows, 0)})
+                             if open_pot is not None else None),
             "_rows": rows,
         }
 
