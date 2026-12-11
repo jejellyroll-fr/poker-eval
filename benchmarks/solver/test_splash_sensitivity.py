@@ -67,11 +67,11 @@ class SplashListTest(unittest.TestCase):
 
 class RootTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.expected = expected_root(10.0, 0.5, 1.0, [100.0, 100.0])
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0, 100.0, 100.0])
         self.root = {
-            "source": "blinds", "street": 0, "first_to_act": 0,
+            "source": "blinds", "street": 0, "first_to_act": 2,
             "pot": 11.5, "dead_money": 10.0, "min_raise": 1.0,
-            "posts": [0.5, 1.0], "stacks": [100.0, 100.0],
+            "posts": [0.5, 1.0, 0.0], "stacks": [100.0, 100.0, 100.0],
         }
 
     def test_expected_root_counts_the_splash_once(self) -> None:
@@ -88,7 +88,7 @@ class RootTest(unittest.TestCase):
             validate_root(self.root, self.expected)
 
     def test_rejects_a_charged_seat(self) -> None:
-        self.root["posts"] = [0.5, 11.0]
+        self.root["posts"] = [0.5, 11.0, 0.0]
         with self.assertRaises(SweepError):
             validate_root(self.root, self.expected)
 
@@ -129,7 +129,6 @@ class TreeOpenTest(unittest.TestCase):
         self.assertEqual(self.tree["root_index"], 0)
         self.assertEqual(root_seat(self.tree), 2)
         self.assertEqual(self.open["opener"], 2)
-        self.assertEqual(self.open["opener_post_bb"], 0.0)
         self.assertEqual(self.open["node"], 2)
         self.assertEqual(self.open["big_blind_node"], 3)
         self.assertAlmostEqual(self.open["increment_bb"], 5.0)
@@ -403,7 +402,7 @@ class FailClosedTest(unittest.TestCase):
                          fold_ev_bb=[0.0])
         options = SimpleNamespace(
             splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
-            range1="AA", range2="AA", players=3, seed=1, iterations=10,
+            range1="AA", range2="AA", seed=1, iterations=10,
             samples=1, br_samples=1, ev_samples=1, desc_limit=16, repeat=1,
             tree=DEFAULT_TREE)
         with mock.patch.object(splash_sensitivity, "run_case",
@@ -438,7 +437,7 @@ class FailClosedTest(unittest.TestCase):
         splash10 = self._case(10.0, moved_rows, open_pot=17.5, fold_ev_bb=[0.0])
         options = SimpleNamespace(
             splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
-            range1="AA", range2="AA", players=3, seed=1, iterations=10,
+            range1="AA", range2="AA", seed=1, iterations=10,
             samples=1, br_samples=1, ev_samples=1, desc_limit=16, repeat=1,
             tree=DEFAULT_TREE)
         with mock.patch.object(splash_sensitivity, "run_case",

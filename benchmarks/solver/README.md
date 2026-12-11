@@ -102,9 +102,9 @@ blinds, stacks, ranges, seed and budgets, then measures how far each policy
 moved from the zero-splash baseline. The game is the committed preflop JSON
 tree `benchmarks/solver/splash_open_tree.json`. Seat 0 posts the small blind,
 seat 1 the big blind and seat 2 posts nothing and acts first: seat 2 folds or
-opens, then the small blind and the big blind fold or call. So a splash moves
-a voluntary open from a seat with nothing invested, as in the issue. Pass
-`--no-tree` to solve the generated fold/all-in lane instead.
+opens, the small blind folds to the open, and the big blind folds or calls. So
+a splash moves a voluntary open from a seat with nothing invested, as in the
+issue. Pass `--no-tree` to solve the generated fold/all-in lane instead.
 
 ```bash
 python3 benchmarks/solver/splash_sensitivity.py \
@@ -167,11 +167,9 @@ nonzero splash action probabilities over the infosets both runs share, with
 that coverage reported. Two runs are compared per seat and hand class, because
 the export names each class with one sampled combo and a splash can change
 which combo that is; the class is the same infoset. EV deltas are differences
-of sampled conditional action EVs. The class key also carries the node, so one
-class facing the open at two different nodes stays two infosets. The open check
-reads the branch where the small blind folds to the open; the branch where the
-small blind calls is solved and published (23 BB at the 10 BB splash) but not
-read by the check. The checked-in
+of sampled conditional action EVs. The class key also carries the node. The
+small blind can only fold to the open, because the case is the big blind facing
+it, so a small blind that calls or raises is not measured. The checked-in
 `benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
 its best-response values are sampled estimates without a confidence interval,
 so they show movement, not a Nash certificate.

@@ -43,10 +43,12 @@ from typing import Any
 SCHEMA = "pe-splash-sensitivity/v1"
 DEFAULT_RANGE = "AA-22,AK-AJ,KQ"
 DEFAULT_SPLASHES = "0,0.5,1,2,5,10"
-# A committed tree next to this script: the small blind opens by 5.5 BB (it
-# already posted 0.5 BB, so it pays 6 BB) or folds, and the big blind folds or
-# calls. --no-tree restores the generated fold/all-in lane.
+# A committed tree next to this script. Seat 0 posts the small blind, seat 1
+# the big blind, and seat 2 posts nothing and opens to 6 BB (a 5 BB raise) or
+# folds; the small blind folds to the open and the big blind folds or calls.
+# --no-tree restores the generated fold/all-in lane.
 DEFAULT_TREE = Path(__file__).resolve().with_name("splash_open_tree.json")
+PLAYERS = 3
 
 
 def limitations(tree_open: bool) -> list[str]:
@@ -58,18 +60,16 @@ def limitations(tree_open: bool) -> list[str]:
     ]
     if tree_open:
         items.append(
-            "The open check reads the branch where the seats between fold to "
-            "the big blind: at the 10 BB splash the pot is 17.5 BB and the big "
-            "blind matches the 6 BB bet. The tree also holds the branch where "
-            "the small blind calls (23 BB at the 10 BB splash); those rows are "
-            "solved and published, but the open check does not read them.")
+            "The small blind can only fold to the open, because the 6 BB case "
+            "is the big blind facing it. A small blind that calls or raises is "
+            "not measured here.")
     else:
         items.append(
             "The generated preflop lane keeps fold and all-in actions only, so "
             "a voluntary open is not measured in this run.")
     items += [
-        "Ranges are declared once and reuse the same text for both seats, so no "
-        "population, range-prior or reach weight is claimed.",
+        "Ranges are declared once and reuse the same text for all three seats, "
+        "so no population, range-prior or reach weight is claimed.",
         "Best-response values are sampled estimates (br_mode=sampled) with the "
         "reported sample count and no confidence guarantee. A low nash_conv is "
         "not an equilibrium certificate.",
@@ -120,36 +120,25 @@ def seat_post(seat: int, small_blind: float, big_blind: float) -> float:
 def expected_root(splash: float, small_blind: float, big_blind: float,
                   stacks: list[float]) -> dict[str, Any]:
     """The root this sweep demands, derived from inputs alone."""
-    players = len(stacks)
-    if players not in (2, 3):
-        raise SweepError("the sweep solves two or three seats, not %d" % players)
+    if len(stacks) != PLAYERS:
+        raise SweepError("the sweep solves %d seats, not %d" %
+                         (PLAYERS, len(stacks)))
     return {
         "source": "blinds",
         "street": 0,
-        # Heads-up opens with the small blind. A third seat posts nothing and
-        # acts first, which is the opener the 6 BB case needs.
-        "first_to_act": 0 if players == 2 else players - 1,
+        # The third seat posted nothing and acts first: the opener of the case.
+        "first_to_act": PLAYERS - 1,
         "pot": small_blind + big_blind + splash,
         "dead_money": splash,
         "min_raise": big_blind,
-        "posts": [seat_post(seat, small_blind, big_blind)
-                  for seat in range(players)],
+        "posts": [small_blind, big_blind, 0.0],
         "stacks": list(stacks),
     }
 
 
-def seats(options: argparse.Namespace) -> int:
-    """How many seats this run solves: two or three."""
-    players = int(getattr(options, "players", 3))
-    if players not in (2, 3):
-        raise SweepError("the sweep solves two or three seats, not %d" % players)
-    return players
-
-
 def root_seat(tree: dict[str, Any]) -> int:
     """The seat the tree root acts for."""
-    root = tree["root"]
-    seat = root.get("player") if isinstance(root, dict) else None
+    seat = tree["nodes"][tree["root_index"]].get("player")
     if not isinstance(seat, int):
         raise SweepError("the tree root names no seat")
     return seat
@@ -183,8 +172,7 @@ def load_tree(path: Path) -> dict[str, Any]:
         raise SweepError("the tree root index %d is out of range" % index)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return {"path": path, "sha256": "sha256:" + digest, "nodes": nodes,
-            "profiles": data.get("betProfiles") or [],
-            "root_index": index, "root": nodes[index]}
+            "profiles": data.get("betProfiles") or [], "root_index": index}
 
 
 def tree_node_index(tree: dict[str, Any], node_id: Any) -> int:
@@ -203,7 +191,7 @@ def voluntary_open(tree: dict[str, Any], small_blind: float,
     solver plays it. The opener pays the new bet minus its own post. The sweep
     states that arithmetic itself instead of copying the solver's numbers.
     """
-    root = tree["root"]
+    root = tree["nodes"][tree["root_index"]]
     if not isinstance(root, dict) or root.get("type") != "player":
         return None
     actor = root.get("player")
@@ -269,8 +257,30 @@ def voluntary_open(tree: dict[str, Any], small_blind: float,
         "increment_bb": increment,
         "bet_after_bb": bet_after,
         "paid_bb": bet_after - post,
-        "opener_post_bb": post,
     }
+
+
+def open_points(open_case: dict[str, Any]) -> tuple[tuple[str, int, int, str], ...]:
+    """The nodes an open must reach, with the seat expected at each."""
+    return (("after_open", open_case["node"], open_case["actor"],
+             "after the open"),
+            ("big_blind", open_case["big_blind_node"],
+             open_case["big_blind_actor"],
+             "at the big blind, after the seats between fold"))
+
+
+def check_open_point(where: str, actor: int, pot: Any, to_call: Any,
+                     open_case: dict[str, Any], root_pot: float) -> None:
+    """Refuse an open point whose pot or bet differs from the arithmetic."""
+    wanted_pot = root_pot + open_case["paid_bb"]
+    if not _close(pot, wanted_pot):
+        raise SweepError("P%d acts on pot_bb %r %s, expected %r (root pot %r "
+                         "plus the %r BB the opener pays)" %
+                         (actor, pot, where, wanted_pot, root_pot,
+                          open_case["paid_bb"]))
+    if not _close(to_call, open_case["bet_after_bb"]):
+        raise SweepError("P%d faces to_call_bb %r %s, expected the %r BB bet" %
+                         (actor, to_call, where, open_case["bet_after_bb"]))
 
 
 def open_rows(rows: list[dict[str, Any]], node: int) -> list[dict[str, Any]]:
@@ -342,12 +352,7 @@ def validate_decision_rows(rows: list[dict[str, Any]],
                          "root is unverified" % root_node)
     if open_case is None:
         return
-    points = (
-        (open_case["node"], open_case["actor"], "right after the open"),
-        (open_case["big_blind_node"], open_case["big_blind_actor"],
-         "at the big blind, after the seats between fold"),
-    )
-    for node, actor, where in points:
+    for _, node, actor, where in open_points(open_case):
         seen = open_rows(rows, node)
         if not seen:
             raise SweepError("the root offers a raise but no run reached node %d "
@@ -356,18 +361,8 @@ def validate_decision_rows(rows: list[dict[str, Any]],
             if row.get("actor") != actor:
                 raise SweepError("node %d (%s) is played by P%r, expected P%d" %
                                  (node, where, row.get("actor"), actor))
-            if not _close(row.get("pot_bb"),
-                          expected["pot"] + open_case["paid_bb"]):
-                raise SweepError("P%d acts on pot_bb %r %s, expected %r (root "
-                                 "pot %r plus the %r BB the opener pays)" %
-                                 (row.get("actor"), row.get("pot_bb"), where,
-                                  expected["pot"] + open_case["paid_bb"],
-                                  expected["pot"], open_case["paid_bb"]))
-            if not _close(row.get("to_call_bb"), open_case["bet_after_bb"]):
-                raise SweepError("P%d faces to_call_bb %r %s, expected the %r BB "
-                                 "bet" %
-                                 (row.get("actor"), row.get("to_call_bb"), where,
-                                  open_case["bet_after_bb"]))
+            check_open_point(where, actor, row.get("pot_bb"),
+                             row.get("to_call_bb"), open_case, expected["pot"])
 
 
 def decision_structure(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -661,12 +656,10 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     work_dir.mkdir(parents=True, exist_ok=True)
     report_path = work_dir / "report.json"
     ev_path = work_dir / "action-ev.jsonl"
-    players = seats(options)
-    ranges = [options.range0, options.range1]
-    if players == 3:
-        ranges.append(getattr(options, "range2", options.range0))
+    ranges = [options.range0, options.range1,
+              getattr(options, "range2", options.range0)]
     command = [
-        str(solver), "--game", "holdem", "--players", str(players),
+        str(solver), "--game", "holdem", "--players", str(PLAYERS),
         "--iterations", str(options.iterations),
         "--samples", str(options.samples),
         "--br-samples", str(options.br_samples),
@@ -680,7 +673,7 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     ]
     for index, text in enumerate(ranges):
         command += ["--range%d" % index, text]
-    for _ in range(players):
+    for _ in range(PLAYERS):
         command += ["--stack", str(options.stack)]
     tree_path = getattr(options, "tree", None)
     if tree_path is not None:
@@ -704,9 +697,8 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
 def run_case(solver: Path, options: argparse.Namespace, splash: float,
              output_dir: Path) -> dict[str, Any]:
     """Solve one splash game, verify it and reduce it to report fields."""
-    players = seats(options)
     expected = expected_root(splash, options.sb, options.bb,
-                            [options.stack] * players)
+                             [options.stack] * PLAYERS)
     tree_path = getattr(options, "tree", None)
     tree = load_tree(tree_path) if tree_path is not None else None
     root_node = tree["root_index"] if tree else -1
@@ -758,10 +750,9 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
                          for key in ("node", "actor", "big_blind_node",
                                      "big_blind_actor", "increment_bb",
                                      "paid_bb", "bet_after_bb")}
-        for label, point in (("after_open", open_case["node"]),
-                             ("big_blind", open_case["big_blind_node"])):
-            row = open_rows(rows, point)[0]
-            measured_open[label] = {"node": point, "actor": row.get("actor"),
+        for label, node, _, _ in open_points(open_case):
+            row = open_rows(rows, node)[0]
+            measured_open[label] = {"actor": row.get("actor"),
                                     "pot_bb": row.get("pot_bb"),
                                     "to_call_bb": row.get("to_call_bb")}
     return {
@@ -800,38 +791,30 @@ def lane_name(open_case: dict[str, Any] | None, players: int) -> str:
     if open_case is None:
         return "generated preflop fold/all-in, %s" % seats_text
     return ("explicit preflop JSON tree, %s: seat %d folds or opens to %g BB "
-            "(pays %g BB), then fold/call decisions up to the big blind" %
+            "(pays %g BB), the small blind folds, the big blind folds or calls" %
             (seats_text, open_case["opener"], open_case["bet_after_bb"],
              open_case["paid_bb"]))
 
 
 def validate_voluntary_open(cases: list[dict[str, Any]],
                             open_case: dict[str, Any]) -> list[dict[str, Any]]:
-    """Reject an open whose measured pot or bet disagrees with the arithmetic."""
+    """Reject an open whose published pot or bet disagrees with the arithmetic."""
     problems: list[dict[str, Any]] = []
     for case in cases:
-        measured = case.get("voluntary_open")
-        if not measured:
+        try:
+            measured = case.get("voluntary_open")
+            if not measured:
+                raise SweepError("no run reached the open")
+            for label, _, _, where in open_points(open_case):
+                point = measured.get(label)
+                if not point:
+                    raise SweepError("%s: no row" % label)
+                check_open_point(where, point.get("actor", -1),
+                                 point.get("pot_bb"), point.get("to_call_bb"),
+                                 open_case, case["root"]["pot"])
+        except SweepError as error:
             problems.append({"splash_bb": case["splash_bb"],
-                             "difference": "no run reached the open"})
-            continue
-        wanted_pot = case["root"]["pot"] + open_case["paid_bb"]
-        for label in ("after_open", "big_blind"):
-            point = measured.get(label)
-            if not point:
-                problems.append({"splash_bb": case["splash_bb"],
-                                 "difference": "no row for %s" % label})
-                continue
-            if not _close(point.get("pot_bb"), wanted_pot):
-                problems.append({"splash_bb": case["splash_bb"],
-                                 "difference": "%s pot_bb %r, expected %r" %
-                                               (label, point.get("pot_bb"),
-                                                wanted_pot)})
-            if not _close(point.get("to_call_bb"), open_case["bet_after_bb"]):
-                problems.append({"splash_bb": case["splash_bb"],
-                                 "difference": "%s to_call_bb %r, expected %r" %
-                                               (label, point.get("to_call_bb"),
-                                                open_case["bet_after_bb"])})
+                             "difference": str(error)})
     return problems
 
 
@@ -839,7 +822,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                    output_dir: Path) -> dict[str, Any]:
     """Run the sweep and assemble the versioned report."""
     splashes = parse_splashes(options.splashes)
-    players = seats(options)
+    players = PLAYERS
     tree_path = getattr(options, "tree", None)
     tree = load_tree(tree_path) if tree_path is not None else None
     open_case = voluntary_open(tree, options.sb, options.bb) if tree else None
@@ -957,8 +940,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "stack_bb": options.stack,
             "range0": options.range0,
             "range1": options.range1,
-            "range2": (getattr(options, "range2", options.range0)
-                       if players == 3 else None),
+            "range2": getattr(options, "range2", options.range0),
             "splashes_bb": splashes,
             "seed": options.seed,
             "iterations": options.iterations,
@@ -1060,9 +1042,6 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
                         help="write the JSON report here (default: "
                              "OUTPUT_DIR/splash-sensitivity.json)")
     parser.add_argument("--splashes", default=DEFAULT_SPLASHES)
-    parser.add_argument("--players", type=int, default=3,
-                        help="seats to solve: 3 (default, an unposted opener) "
-                             "or 2")
     parser.add_argument("--sb", type=float, default=0.5)
     parser.add_argument("--bb", type=float, default=1.0)
     parser.add_argument("--stack", type=float, default=100.0)
