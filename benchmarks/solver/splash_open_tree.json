@@ -1,24 +1,35 @@
 {
   "version": 1,
-  "root": "sb_open",
+  "root": "utg_open",
   "betProfiles": [
-    {"id": "open_sizes", "sizes": [5.5], "pot_sizing": false}
+    {"id": "open_sizes", "sizes": [5.0], "pot_sizing": false}
   ],
   "nodes": [
     {
-      "id": "sb_open",
+      "id": "utg_open",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 2,
+      "bet_profile": "open_sizes",
+      "actions": [
+        {"type": "fold", "next": "utg_folded"},
+        {"type": "raise", "size_index": 0, "next": "sb_vs_open"}
+      ]
+    },
+    {"id": "utg_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {
+      "id": "sb_vs_open",
       "type": "player",
       "street": "PREFLOP",
       "player": 0,
       "bet_profile": "open_sizes",
       "actions": [
-        {"type": "fold", "next": "sb_folded"},
-        {"type": "raise", "size_index": 0, "next": "bb_facing_open"}
+        {"type": "fold", "next": "bb_after_sb_fold"},
+        {"type": "call", "next": "bb_after_sb_call"}
       ]
     },
-    {"id": "sb_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
     {
-      "id": "bb_facing_open",
+      "id": "bb_after_sb_fold",
       "type": "player",
       "street": "PREFLOP",
       "player": 1,
@@ -28,7 +39,20 @@
         {"type": "call", "next": "bb_called"}
       ]
     },
+    {
+      "id": "bb_after_sb_call",
+      "type": "player",
+      "street": "PREFLOP",
+      "player": 1,
+      "bet_profile": "open_sizes",
+      "actions": [
+        {"type": "fold", "next": "bb_folded_after_call"},
+        {"type": "call", "next": "bb_called_after_call"}
+      ]
+    },
     {"id": "bb_folded", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
-    {"id": "bb_called", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []}
+    {"id": "bb_called", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {"id": "bb_folded_after_call", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []},
+    {"id": "bb_called_after_call", "type": "terminal", "street": "PREFLOP", "player": -1, "actions": []}
   ]
 }

@@ -96,14 +96,15 @@ reference field.
 ## Splash sensitivity (#586)
 
 `pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
-externally funded splash. `splash_sensitivity.py` solves one fixed heads-up
+externally funded splash. `splash_sensitivity.py` solves one fixed three-seat
 game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
 blinds, stacks, ranges, seed and budgets, then measures how far each policy
 moved from the zero-splash baseline. The game is the committed preflop JSON
-tree `benchmarks/solver/splash_open_tree.json`: the small blind folds or opens
-and the big blind folds or calls, so a splash moves a voluntary open and not
-only fold and all-in. Pass `--no-tree` to solve the generated fold/all-in lane
-instead.
+tree `benchmarks/solver/splash_open_tree.json`. Seat 0 posts the small blind,
+seat 1 the big blind and seat 2 posts nothing and acts first: seat 2 folds or
+opens, then the small blind and the big blind fold or call. So a splash moves
+a voluntary open from a seat with nothing invested, as in the issue. Pass
+`--no-tree` to solve the generated fold/all-in lane instead.
 
 ```bash
 python3 benchmarks/solver/splash_sensitivity.py \
@@ -114,19 +115,21 @@ python3 benchmarks/solver/splash_sensitivity.py \
 
 Every run is checked before its numbers are used: the root pot must be
 `0.5 + 1 + splash`, no seat may be debited, the amount to call stays 1 BB, the
-minimum raise stays 1 BB, the small blind still loses exactly 0.5 BB by
-folding, and every root decision must see that pot. Each splash is solved twice
-and the two frozen policies must agree bit for bit. A failed check or a
+minimum raise stays 1 BB, the root seat still loses exactly its own post by
+folding, and every root decision must see that pot. The root seat posted
+nothing, so its fold loses 0 BB whatever the splash. Each splash is solved
+twice and the two frozen policies must agree bit for bit. A failed check or a
 non-reproducible run stops the sweep and no artifact is written.
 
 With the tree, the sweep also checks the open from its own arithmetic. A tree
 raise size is the chip increment over the current 1 BB bet, and the opener pays
-the new bet minus its own post. The fixture raises by 5.5 BB, so the small
-blind pays 6 BB, and the node after the open must show the root pot plus those
-6 BB and a 6.5 BB bet for the big blind. With the 10 BB splash that node shows
-a pot of 17.5 BB. The `voluntary_open_after_splash` check repeats the
-comparison on the published rows; a missing open node or a different pot or
-bet fails the sweep.
+the new bet minus its own post. The fixture raises by 5 BB, so seat 2 opens to
+6 BB and pays 6 BB from a stack that posted nothing. The node after the open
+and the big blind node reached by folding must both show the root pot plus
+those 6 BB, and both seats must match the 6 BB bet. With the 10 BB splash both
+pots are 17.5 BB. The `voluntary_open_after_splash` check repeats the
+comparison on the published rows; a missing node or a different pot or bet
+fails the sweep.
 
 Each report carries a `game_fingerprint` that covers the solved root as well
 as the options: the game and players, the street and board, the blinds, ante,
@@ -164,12 +167,14 @@ nonzero splash action probabilities over the infosets both runs share, with
 that coverage reported. Two runs are compared per seat and hand class, because
 the export names each class with one sampled combo and a splash can change
 which combo that is; the class is the same infoset. EV deltas are differences
-of sampled conditional action EVs. The opener is the small blind, which has
-already posted 0.5 BB, so an unposted opener (which would leave the big blind
-matching 6 BB instead of 6.5 BB) needs a three-seat root and is not measured.
-The checked-in `benchmarks/baseline/pe_splash_sensitivity.json` is one run of
-this command; its best-response values are sampled estimates without a
-confidence interval, so they show movement, not a Nash certificate.
+of sampled conditional action EVs. The class key also carries the node, so one
+class facing the open at two different nodes stays two infosets. The open check
+reads the branch where the small blind folds to the open; the branch where the
+small blind calls is solved and published (23 BB at the 10 BB splash) but not
+read by the check. The checked-in
+`benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
+its best-response values are sampled estimates without a confidence interval,
+so they show movement, not a Nash certificate.
 
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
