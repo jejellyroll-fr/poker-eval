@@ -1053,12 +1053,25 @@ static void i_hash_i32(uint64_t *hash, int value)
 }
 
 /* Doubles enter the hash as their bit pattern.  No comparison is made, so a
- * 0.0 and a -0.0 stay distinguishable and no float equality is needed. */
+ * 0.0 and a -0.0 stay distinguishable and no float equality is needed.  The
+ * union puns the representation in one place; no buffer size is involved. */
 static void i_hash_double(uint64_t *hash, double value)
 {
-    uint64_t bits = 0u;
-    memcpy(&bits, &value, sizeof(bits));
-    i_hash_u64(hash, bits);
+    union { double number; uint64_t bits; } pun;
+    pun.number = value;
+    i_hash_u64(hash, pun.bits);
+}
+
+/* Lower-case 0x-prefixed hex, built by hand so no format string carries the
+ * value.  19 bytes including the terminator. */
+static void i_format_hex64(char *out, uint64_t value)
+{
+    static const char digits[] = "0123456789abcdef";
+    out[0] = '0';
+    out[1] = 'x';
+    for (unsigned i = 0u; i < 16u; ++i)
+        out[2u + i] = digits[(value >> (4u * (15u - i))) & 0xFu];
+    out[18] = '\0';
 }
 
 /* Board abstraction levels, in the vocabulary board_texture.h already uses.
@@ -1787,9 +1800,10 @@ static void write_report(const char *path, const options_t *options,
     }
     /* The same value the checkpoint stores as its game hash.  A report can
      * name another splash game, but it cannot pretend to be this one. */
+    char fingerprint_hex[19];
+    i_format_hex64(fingerprint_hex, game_fingerprint);
     fprintf(file, "{\"schema\":\"pe-preflop-solve/v1\","
-                  "\"game_fingerprint\":\"0x%016" PRIx64 "\",",
-            game_fingerprint);
+                  "\"game_fingerprint\":\"%s\",", fingerprint_hex);
     write_report_root(file, options, rules, game);
     fprintf(file,
         "\"game\":\"%s\",\"players\":%d,"
@@ -2434,12 +2448,14 @@ int main(int argc, char **argv)
         src.game_hash = game_fingerprint;
         src.tree_hash = src.game_hash;
         if (pe_solver_load(solver, &src) != PE_SOLVER_OK) {
+            char fingerprint_hex[19];
+            i_format_hex64(fingerprint_hex, game_fingerprint);
             fprintf(stderr,
                     "could not resume checkpoint %s: it belongs to a "
                     "different game or configuration (a changed splash/dead "
                     "money, root posts, stacks, ranges, tree or solver "
-                    "setting).  This run is 0x%016" PRIx64 "\n",
-                    options.resume_path, game_fingerprint);
+                    "setting).  This run is %s\n",
+                    options.resume_path, fingerprint_hex);
             status = PE_SOLVER_ERR_EXECUTION;
         } else {
             pe_progress_t p;
