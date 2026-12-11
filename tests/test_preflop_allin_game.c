@@ -3,6 +3,7 @@
 #include <poker_eval/core/cardmask_compat.h>
 #include <poker_eval/deck/deck_std.h>
 #include <poker_eval/range.h>
+#include <poker_eval/solver/pe_betting_state.h>
 #include <poker_eval/solver/pe_preflop_allin_game.h>
 #include <poker_eval/solver/pe_range.h>
 #include <poker_eval/solver/pe_rng.h>
@@ -45,6 +46,45 @@ static void fill_rules(pe_preflop_allin_rules_t *rules, double stack,
     rules->allow_nonallin_call = allow_nonallin_call;
     rules->showdown_samples = 512;
     rules->showdown_seed = 0xA11CE;
+}
+
+/* Is `increment` a legal pot-limit raise at this preflop root?  The probe
+ * rebuilds the root as a pot-limit betting state, so the limit is read from
+ * the root view alone: the maximum is the pot after the call, and a splash
+ * in that pot counts once per raise, not once per chip committed. */
+static int root_pot_limit_raise_legal(const pe_preflop_root_view_t *root,
+                                      int players, int actor,
+                                      double increment)
+{
+    pe_betting_rules_t rules;
+    pe_betting_state_t state;
+    double stacks[PE_PREFLOP_ALLIN_MAX_PLAYERS] = {0};
+    double to_call = 0.0;
+    pe_action_t raise = pe_action_invalid();
+
+    for (int player = 0; player < players; ++player)
+    {
+        stacks[player] = root->behind[player];
+        if (root->posts[player] > to_call)
+            to_call = root->posts[player];
+    }
+    pe_betting_rules_default(&rules, (uint8_t)players);
+    rules.min_raise = root->min_raise;
+    rules.pot_limit = 1;
+    if (pe_betting_state_init(&state, &rules, stacks, (uint8_t)players, actor,
+                              root->pot, to_call) != PE_BETTING_OK)
+        return 0;
+    for (int player = 0; player < players; ++player)
+    {
+        state.round_contrib[player] = root->posts[player];
+        state.invested[player] = root->posts[player];
+    }
+    if (pe_betting_state_validate(&state, &rules) != PE_BETTING_OK)
+        return 0;
+    raise.kind = PE_ACTION_RAISE;
+    raise.amount_kind = PE_AMOUNT_CHIPS;
+    raise.amount = increment;
+    return pe_betting_action_is_legal(&state, &rules, &raise) == PE_BETTING_OK;
 }
 
 static int run_solve(pe_preflop_allin_game_t *game, int iterations,
@@ -414,6 +454,16 @@ int main(void)
         assert(fabs(root.behind[0] - 99.5) < 1e-12);
         assert(fabs(root.behind[1] - 99.0) < 1e-12);
 
+        /* Pot-limit legality at that root: the SB calls 0.5, the pot becomes
+           12.0, so 12.0 is its largest legal raise increment.  The splash
+           enters that maximum once: without it the same root allows 2.0. */
+        assert(root_pot_limit_raise_legal(&root, 2, 0, 12.0));
+        assert(!root_pot_limit_raise_legal(&root, 2, 0, 12.001));
+        /* The BB has matched the root bet, so its maximum is the pot itself:
+           11.5, giving a 12.5 total.  The splash is not added twice. */
+        assert(root_pot_limit_raise_legal(&root, 2, 1, 11.5));
+        assert(!root_pot_limit_raise_legal(&root, 2, 1, 11.501));
+
         /* The splash is carried, not invested: the SB folds and the BB wins
            the pot, so the two terminal utilities sum to the 10 in the middle. */
         {
@@ -441,6 +491,8 @@ int main(void)
         assert(game != NULL && pe_preflop_allin_root_view(game, &root) == 0);
         assert(fabs(root.pot - 1.5) < 1e-12);
         assert(fabs(root.dead_money) < 1e-12);
+        assert(root_pot_limit_raise_legal(&root, 2, 0, 2.0));
+        assert(!root_pot_limit_raise_legal(&root, 2, 0, 2.001));
         pe_preflop_allin_game_destroy(game);
 
         /* Negative, NaN and postflop roots fail instead of guessing. */
