@@ -48,120 +48,97 @@ static int advance_cursor(int length, size_t size, int written) {
 /*
  * The best badugi of a hand.
  *
- * A badugi holds at most one card per suit and one card per rank, so at most
- * StdDeck_Suit_COUNT cards.  A card deeper than that in its suit never belongs
- * to the best badugi: the rest of the badugi holds at most three cards, so one
- * of the four lower cards of that suit carries a free rank, and swapping it in
- * keeps the hand valid and lowers it.  The search therefore keeps the four
- * lowest cards of each suit and tries every combination: at most 5^4 states.
+ * A badugi holds at most one card per suit.  A card below the fourth card of
+ * its suit never belongs to the best badugi: the rest of the badugi holds
+ * three cards at most, so one of the four lower cards of that suit carries a
+ * rank that is free, and swapping that card in keeps the hand valid and lowers
+ * it.  So keep the four lowest cards of each suit and try every choice: at most
+ * 5^4 branches.
  *
  * The old code took the lowest card of each suit and then dropped a whole suit
  * whose lowest rank was already taken, so 6d 6s 9h 7s scored as the two-card
  * badugi 9-6 instead of the three-card 9-7-6.
  */
-#define BadugiEval_MAX_CARDS StdDeck_Suit_COUNT          /* one card per suit */
-#define BadugiEval_SAME_SUIT_KEEP BadugiEval_MAX_CARDS   /* see above */
+#define BadugiEval_MAX_CARDS StdDeck_Suit_COUNT   /* one card per suit */
 
 typedef struct {
-    int rank[StdDeck_Suit_COUNT][BadugiEval_SAME_SUIT_KEEP]; /* ace low, so -1 for the ace */
-    int card[StdDeck_Suit_COUNT][BadugiEval_SAME_SUIT_KEEP];
-    int count[StdDeck_Suit_COUNT];
+    int card[BadugiEval_MAX_CARDS][BadugiEval_MAX_CARDS]; /* lowest cards of each suit, ace first */
+    int count[BadugiEval_MAX_CARDS]; /* how many of them the hand holds */
+    int pick[BadugiEval_MAX_CARDS];  /* the cards of the branch being tried */
     int best_card[BadugiEval_MAX_CARDS];
+    int best_ranks;                  /* one bit per rank of the best badugi, ace low */
     int best_count;
-    int best_score;
 } BadugiEval_Search;
 
-/*
- * Larger is the better badugi: more cards first, then the lower high card, then
- * the next one down.  Four bits per rank and no rank above 12, so a four-card
- * badugi always scores above a three-card one.
- */
-static int badugi_score(const int *ranks, int count)
+/* Ace low: the ace is -1, so the king is 11 and a lower rank is a better card. */
+static int badugi_rank(int card)
 {
-    int sorted[BadugiEval_MAX_CARDS];
-    int i, j, packed = 0;
-
-    for (i = 0; i < count; i++) sorted[i] = ranks[i];
-    for (i = 1; i < count; i++)
-    {
-        for (j = i; j > 0 && sorted[j - 1] < sorted[j]; j--)
-        {
-            int swap = sorted[j - 1];
-            sorted[j - 1] = sorted[j];
-            sorted[j] = swap;
-        }
-    }
-    for (i = 0; i < count; i++) packed = (packed << 4) | (sorted[i] + 1);
-
-    return (count << 16) - packed;
+    int rank = StdDeck_RANK(card);
+    return (rank == StdDeck_Rank_ACE) ? -1 : rank;
 }
 
-static void badugi_record(BadugiEval_Search *search, const int *ranks,
-                          const int *cards, int count)
+/*
+ * Keep this badugi when it beats the best one so far: more cards first, then
+ * the lower high card, then the next one down.  Two badugis of the same size
+ * differ first at the highest rank only one of them holds, so the one whose
+ * ranks carry the lower bits is the better one.
+ */
+static void badugi_record(BadugiEval_Search *search, int ranks, int count)
 {
-    int score;
     int i;
 
-    /* Fewer cards are always worse, so most leaves need no scoring at all. */
-    if (count < search->best_count) return;
+    if (count < search->best_count) return;                        /* fewer cards never win */
+    if (count == search->best_count && ranks >= search->best_ranks) return;
 
-    score = badugi_score(ranks, count);
-    if (score <= search->best_score) return;
-
-    search->best_score = score;
     search->best_count = count;
-    for (i = 0; i < count; i++) search->best_card[i] = cards[i];
+    search->best_ranks = ranks;
+    for (i = 0; i < count; i++) search->best_card[i] = search->pick[i];
 }
 
-static void badugi_search(BadugiEval_Search *search, int suit, int ranks_used,
-                          int *picked_rank, int *picked_card, int count)
+static void badugi_search(BadugiEval_Search *search, int suit, int ranks, int count)
 {
     int i;
 
     if (suit == StdDeck_Suit_COUNT)
     {
-        badugi_record(search, picked_rank, picked_card, count);
+        badugi_record(search, ranks, count);
         return;
     }
 
-    /* Each remaining suit adds at most one card. */
-    if (count + (StdDeck_Suit_COUNT - suit) < search->best_count) return;
+    /* Each remaining suit adds one card at most. */
+    if (count + StdDeck_Suit_COUNT - suit < search->best_count) return;
 
-    /* Try the cards first: the largest badugi then comes early, and the
-     * record above can skip every leaf that cannot beat it.  The candidates of
-     * a suit are ascending, so the first badugi found is the lowest one. */
+    /* Take a card before skipping the suit: a large badugi then comes early,
+     * and the line above cuts the branches that cannot reach it. */
     for (i = 0; i < search->count[suit]; i++)
     {
-        int rank = search->rank[suit][i];
-        int bit = 1 << (rank + 1); /* rank is -1 for the ace */
+        int card = search->card[suit][i];
+        int bit = 1 << (badugi_rank(card) + 1);
 
-        if (ranks_used & bit) continue;
+        if (ranks & bit) continue;
 
-        picked_rank[count] = rank;
-        picked_card[count] = search->card[suit][i];
-        badugi_search(search, suit + 1, ranks_used | bit, picked_rank, picked_card, count + 1);
+        search->pick[count] = card;
+        badugi_search(search, suit + 1, ranks | bit, count + 1);
     }
 
     /* Take no card from this suit. */
-    badugi_search(search, suit + 1, ranks_used, picked_rank, picked_card, count);
+    badugi_search(search, suit + 1, ranks, count);
 }
 
 /* Fill best_badugi with the best badugi of the hand and return its card count. */
 static int badugi_best_cards(StdDeck_CardMask cards, StdDeck_CardMask *best_badugi)
 {
     BadugiEval_Search search;
-    int picked_rank[BadugiEval_MAX_CARDS];
-    int picked_card[BadugiEval_MAX_CARDS];
     int i, rank, suit;
 
     for (suit = 0; suit < StdDeck_Suit_COUNT; suit++) search.count[suit] = 0;
     search.best_count = 0;
-    search.best_score = -1;
+    search.best_ranks = 0;
 
     /* Keep the lowest cards of each suit: the ace first, then up to the king. */
     for (suit = 0; suit < StdDeck_Suit_COUNT; suit++)
     {
-        for (rank = -1; rank <= StdDeck_Rank_KING && search.count[suit] < BadugiEval_SAME_SUIT_KEEP; rank++)
+        for (rank = -1; rank <= StdDeck_Rank_KING && search.count[suit] < BadugiEval_MAX_CARDS; rank++)
         {
             /* Keep the ternary out of StdDeck_MAKE_CARD: it does not parenthesize its arguments. */
             int deck_rank = (rank < 0) ? StdDeck_Rank_ACE : rank;
@@ -169,13 +146,11 @@ static int badugi_best_cards(StdDeck_CardMask cards, StdDeck_CardMask *best_badu
 
             if (!StdDeck_CardMask_CARD_IS_SET(cards, card)) continue;
 
-            search.rank[suit][search.count[suit]] = rank;
-            search.card[suit][search.count[suit]] = card;
-            search.count[suit]++;
+            search.card[suit][search.count[suit]++] = card;
         }
     }
 
-    badugi_search(&search, 0, 0, picked_rank, picked_card, 0);
+    badugi_search(&search, 0, 0, 0);
 
     StdDeck_CardMask_RESET(*best_badugi);
     for (i = 0; i < search.best_count; i++)
