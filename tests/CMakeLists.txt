@@ -345,6 +345,10 @@ set(TEST_SOURCES
     test_simple_range.c
     test_fusion_basic.c
     test_hilo_property_validation.c
+    test_cardmask_compat.c
+    test_cardmask_simple.c
+    test_pineapple_basic.c
+    test_short_deck_rules_verification.c
     test_7to5_performance.c
     test_hilo_optimization.c
 
