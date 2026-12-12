@@ -144,9 +144,7 @@ static int badugi_best_cards(StdDeck_CardMask cards, StdDeck_CardMask *best_badu
     {
         for (rank = -1; rank <= StdDeck_Rank_KING && search.count[suit] < BadugiEval_MAX_CARDS; rank++)
         {
-            /* Keep the ternary out of StdDeck_MAKE_CARD: it does not parenthesize its arguments. */
-            int deck_rank = (rank < 0) ? StdDeck_Rank_ACE : rank;
-            int card = StdDeck_MAKE_CARD(deck_rank, suit);
+            int card = StdDeck_MAKE_CARD((rank < 0) ? StdDeck_Rank_ACE : rank, suit);
 
             if (!StdDeck_CardMask_CARD_IS_SET(cards, card)) continue;
 
