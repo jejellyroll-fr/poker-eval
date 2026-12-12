@@ -414,6 +414,20 @@ set(TEST_SOURCES
     test_a5_triple_draw.c
     test_paytable_ev.c
 )
+# Five sources of this directory are compiled by another module's
+# CMakeLists.txt, because their target needs a library that this directory
+# cannot see yet: the root CMakeLists.txt adds tests/ before bindings/.
+#
+#   test_c_api_best_five.c
+#   test_c_api_solver.c
+#   test_c_api_cfr_callbacks.c   -> bindings/c/CMakeLists.txt (poker_eval_api)
+#   test_cfr_parallel.c
+#   test_legacy_vector_adapter.c -> src/engine/CMakeLists.txt (poker_engine)
+#
+# Each owner declares the target and the ctest entry when BUILD_TESTS is on;
+# the three C API tests also need BUILD_BINDINGS and BUILD_C_API. Do not list
+# them in TEST_SOURCES: the target names would then exist twice.
+
 # Benchmark tests (separate category)
 set(BENCHMARK_TESTS
     benchmark_mt_batched.c
