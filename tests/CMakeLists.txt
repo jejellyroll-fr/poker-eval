@@ -349,6 +349,7 @@ set(TEST_SOURCES
     test_cardmask_simple.c
     test_pineapple_basic.c
     test_short_deck_rules_verification.c
+    test_stud_advanced_features.c
     test_7to5_performance.c
     test_hilo_optimization.c
 
