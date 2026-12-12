@@ -85,6 +85,8 @@ extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask car
 extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_5(StdDeck_CardMask cards);
 
 /* Helper functions */
+/* The best badugi of the mask: the most cards of different ranks and suits,
+ * then the lowest high card.  Both return its card count and fill the out mask. */
 extern POKEREVAL_EXPORT int BadugiEval_GetBestBadugi(StdDeck_CardMask cards, int n_cards,
                                                      StdDeck_CardMask *best_badugi, int *badugi_size);
 extern POKEREVAL_EXPORT int BadugiEval_RemoveDuplicates(StdDeck_CardMask cards, int n_cards,
