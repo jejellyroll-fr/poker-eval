@@ -139,6 +139,13 @@ jobs:
           -DBUILD_GPU=OFF \
           -DENABLE_OPENMP=OFF
 
+    # tests/ and tests/CMakeLists.txt drifted apart because nothing checked that
+    # each source had a CMake entry. This needs no build and no configure; it
+    # reads the CMake files themselves, so a condition that skips a target in
+    # one configuration cannot hide a real orphan.
+    - name: Check every test source has a CMake entry
+      run: bash scripts/check_test_registration.sh
+
     - name: Build and run them
       run: |
         targets="test_c_api_best_five test_c_api_solver test_c_api_cfr_callbacks test_cfr_parallel test_legacy_vector_adapter"

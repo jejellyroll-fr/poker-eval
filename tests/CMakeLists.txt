@@ -336,6 +336,9 @@ set(TEST_SOURCES
     test_mpf_tree_parser.c
     test_tree_editor_model.c
     test_pe_analysis_model.c
+    # Registered here because scripts/check_test_registration.sh found no entry
+    # for it; PR #601 adds the same two hunks on its own branch.
+    test_pe_tree_outline.c
     test_pe_population_policy.c
     test_pe_population_model.c
 
@@ -651,6 +654,16 @@ if(TARGET test_pe_analysis_model)
     target_sources(test_pe_analysis_model PRIVATE
         ${CMAKE_SOURCE_DIR}/tools/pe_analysis_model.c)
     target_include_directories(test_pe_analysis_model PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools)
+endif()
+
+# The Studio's tree outline is GUI-free in the same way: it builds rows and
+# text from an editor, so the outline can be checked without a window.
+if(TARGET test_pe_tree_outline)
+    target_sources(test_pe_tree_outline PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_outline.c
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_editor_model.c)
+    target_include_directories(test_pe_tree_outline PRIVATE
         ${CMAKE_SOURCE_DIR}/tools)
 endif()
 
