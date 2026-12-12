@@ -156,7 +156,7 @@ jobs:
         # entry must turn this job red instead of silently testing nothing.
         found=$(ctest --test-dir build-cross -N -R "$pattern" | sed -n 's/^Total Tests: //p')
         if [ "$found" != 5 ]; then
-          echo "expected 5 tests, ctest lists '${found}': run cmake --build build-cross --target $targets again"
+          echo "expected 5 tests in build-cross, ctest lists '${found}'"
           exit 1
         fi
         ctest --test-dir build-cross --output-on-failure -R "$pattern"
