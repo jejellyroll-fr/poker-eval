@@ -116,10 +116,22 @@ jobs:
   # the two engine tests, because tests/ is processed before bindings/. Only
   # test_c_api_best_five was built in CI, so a break in the other four showed
   # up nowhere. The same configure builds all five.
+  #
+  # Two build trees, on purpose. ENABLE_OPENMP is not a test-only switch: it
+  # changes the compile flags and the PE_LEGACY_CFR_OPENMP define of
+  # poker_engine itself, so the OpenMP case cannot reuse the plain tree without
+  # rebuilding it from scratch. Turning OpenMP on in the same tree would then
+  # leave the single-thread code no longer compiled or tested here. One tree
+  # covers five targets on the default path, the other covers test_cfr_parallel
+  # with the parallel loop.
+  #
+  # The timeout is above the 15 min of the single-build jobs: this job
+  # configures twice and builds six targets, one of them the whole engine, and
+  # a hosted runner has 4 cores.
   test-cross-module:
     name: Cross-Module Test Targets
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
     - uses: actions/checkout@v5
