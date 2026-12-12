@@ -268,7 +268,7 @@ static void test_known_hands(property_test_result_t* stats) {
 
             if (rank >= 0 && suit >= 0) {
                 int card_index = rank * 4 + suit;
-                mask_set_bit(&hand, card_index);
+                hand = mask_set(hand, card_index);
             }
         }
 
@@ -297,8 +297,8 @@ static void test_random_hands(property_test_result_t* stats, int num_tests) {
         while (cards_added < 7) {
             int card = rand() % 52;
 
-            if (!mask_test_bit(&hand, card)) {
-                mask_set_bit(&hand, card);
+            if (!mask_is_set(hand, card)) {
+                hand = mask_set(hand, card);
                 cards_added++;
             }
         }

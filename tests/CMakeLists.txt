@@ -339,6 +339,15 @@ set(TEST_SOURCES
     test_pe_population_policy.c
     test_pe_population_model.c
 
+    # Tests that sat in tests/ with no CMake entry until now.
+    test_canonical_simple.c
+    test_plo5_6_enum.c
+    test_simple_range.c
+    test_fusion_basic.c
+    test_hilo_property_validation.c
+    test_7to5_performance.c
+    test_hilo_optimization.c
+
     # Betting API tests
     test_betting_api.c
 
@@ -609,6 +618,9 @@ foreach(test_source ${TEST_SOURCES})
     string(REPLACE ".c" "" test_name ${test_source})
     add_poker_test(${test_name})
 endforeach()
+
+# PLO5/PLO6 combination counts, written with Unity.
+add_unity_test(test_omaha5_6 test_omaha5_6.c)
 
 if(TARGET test_tree_editor_model)
     target_sources(test_tree_editor_model PRIVATE
@@ -1651,6 +1663,17 @@ if(BUILD_GPU AND TARGET poker_gpu)
             COMMAND ${CMAKE_SOURCE_DIR}/scripts/run_gpu_multigame_validation.sh
             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
         add_dependencies(run_gpu_multi_game_validation test_gpu_omaha)
+
+        # CPU/GPU backend parity harness for Hold'em, Hold'em Hi/Lo and Omaha.
+        add_poker_test(test_cpu_gpu_backend_parity)
+        target_link_libraries(test_cpu_gpu_backend_parity PRIVATE poker_gpu)
+        target_compile_definitions(test_cpu_gpu_backend_parity PRIVATE HAVE_CUDA)
+        set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES
+            LABELS "gpu;parity"
+            SKIP_RETURN_CODE ${GPU_SKIP_RETURN_CODE})
+        if(NOT GPU_HARDWARE_AVAILABLE)
+            set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES DISABLED ON)
+        endif()
 
         # Equity comparison framework (CPU/SIMD/GPU)
         add_poker_test(test_equity_comparison_framework)
