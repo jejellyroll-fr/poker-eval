@@ -16,7 +16,11 @@ from unittest import mock
 import splash_sensitivity
 from splash_sensitivity import (
     DEFAULT_TREE,
+    DEFAULT_TREE_6MAX,
     build_artifact,
+    hand_identity,
+    range_combos,
+    transferred_policy_cost,
     SweepError,
     compare,
     decision_structure,
@@ -36,6 +40,7 @@ from splash_sensitivity import (
     root_seat,
     seat_post,
     structure_differences,
+    transfer_problems,
     validate_decision_rows,
     validate_ev_identity,
     validate_root,
@@ -308,8 +313,8 @@ class RangeClassesTest(unittest.TestCase):
         options = SimpleNamespace(range0="AA,KK", range1="AA",
                                   range2=None, range3=None)
         open_case = {"opener": 2}
-        cases = [{"splash_bb": 0.0, "open_classes": ["AA", "KK"]},
-                 {"splash_bb": 1.0, "open_classes": ["AA"]}]
+        cases = [{"splash_bb": 0.0, "open_identities": ["AA", "KK"]},
+                 {"splash_bb": 1.0, "open_identities": ["AA"]}]
         declared, gaps = open_range_gaps(cases, options, open_case)
         self.assertEqual(declared, ["AA", "KK"])
         self.assertEqual(gaps, [{"splash_bb": 1.0, "missing": ["KK"],
@@ -450,9 +455,9 @@ class FailClosedTest(unittest.TestCase):
                                                else big_blind_pot),
                                     "to_call_bb": 6.0}}
                                if open_pot is not None else None),
-            "open_classes": (sorted({hand_class(str(row.get("hand")))
-                                     for row in open_rows(rows, 0)})
-                             if open_pot is not None else None),
+            "open_identities": (sorted({hand_class(str(row.get("hand")))
+                                        for row in open_rows(rows, 0)})
+                                if open_pot is not None else None),
             "_rows": rows,
         }
 
@@ -532,6 +537,24 @@ class FailClosedTest(unittest.TestCase):
                 build_artifact(Path("solver"), options, Path("out"))
         self.assertIn("voluntary_open_after_splash", str(raised.exception))
         self.assertIn("17.5", str(raised.exception))
+
+    def test_an_incomplete_action_ev_row_fails_the_sweep(self) -> None:
+        baseline = self._case(0.0, [
+            decision("AsAh", 0, 1.5, [("fold", 0.5, -0.5), ("all-in", 0.5, 1.0)]),
+        ])
+        partial = self._case(10.0, [
+            decision("AsAh", 0, 11.5, [("fold", 0.5, -0.5), ("all-in", 0.5, None)]),
+        ])
+        options = SimpleNamespace(
+            splashes="0,10", sb=0.5, bb=1.0, stack=100.0, range0="AA",
+            range1="AA", seed=1, iterations=10, samples=1, br_samples=1,
+            ev_samples=1, desc_limit=16, repeat=1)
+        with mock.patch.object(splash_sensitivity, "run_case",
+                              side_effect=[baseline, partial]):
+            with self.assertRaises(SweepError) as raised:
+                build_artifact(Path("solver"), options, Path("out"))
+        self.assertIn("transferred_strategy_cost_reported", str(raised.exception))
+        self.assertIn("incomplete action EV row", str(raised.exception))
 
     def test_a_correct_open_passes_the_sweep(self) -> None:
         rows = [
@@ -653,6 +676,133 @@ class ComparisonTest(unittest.TestCase):
         ]
         self.assertEqual(fold_evs(rows, 0), [-0.5, -0.5])
         self.assertEqual(fold_evs(rows, 1), [0.0])
+
+
+class SixMaxTest(unittest.TestCase):
+    """The committed six-seat tree and its open walk."""
+
+    def setUp(self) -> None:
+        self.assertTrue(DEFAULT_TREE_6MAX.is_file(), "the six-seat tree is missing")
+        self.tree = load_tree(DEFAULT_TREE_6MAX)
+        self.open = voluntary_open(self.tree, 0.5, 1.0)
+        self.expected = expected_root(10.0, 0.5, 1.0, [100.0] * 6, 6)
+
+    def test_six_seats_post_two_blinds_and_four_nothing(self) -> None:
+        self.assertEqual(self.expected["posts"], [0.5, 1.0, 0.0, 0.0, 0.0, 0.0])
+        self.assertEqual(self.expected["first_to_act"], 2)
+        self.assertEqual(self.expected["pot"], 11.5)
+
+    def test_the_open_walks_four_folds_to_the_big_blind(self) -> None:
+        self.assertEqual(root_seat(self.tree), 2)
+        self.assertEqual(self.open["node"], 1)
+        self.assertEqual(self.open["actor"], 3)
+        self.assertEqual(self.open["big_blind_node"], 5)
+        self.assertEqual(self.open["big_blind_actor"], 1)
+        self.assertAlmostEqual(self.open["paid_bb"], 6.0)
+
+    def test_five_seats_are_not_supported(self) -> None:
+        with self.assertRaises(SweepError):
+            expected_root(1.0, 0.5, 1.0, [100.0] * 5, 5)
+
+
+class Plo4IdentityTest(unittest.TestCase):
+    """A 4-card combo is its own infoset, not a Hold'em hand class."""
+
+    def test_a_four_card_combo_is_its_own_key(self) -> None:
+        self.assertEqual(hand_identity("AsAhKdQd", "plo4"), "QdKdAhAs")
+        self.assertEqual(hand_identity("AsKh", "holdem"), "AKo")
+
+    def test_a_repeated_or_short_combo_is_refused(self) -> None:
+        for label in ("AsAsKdQd", "AsKdQd", "AsKdQdZz"):
+            with self.subTest(label=label), self.assertRaises(SweepError):
+                hand_identity(label, "plo4")
+
+    def test_each_plo4_combo_weighs_one(self) -> None:
+        rows = [decision("QdKdAhAs", 2, 11.5,
+                         [("fold", 0.75, 0.0), ("RAISE 5.00", 0.25, 0.1)], node=0)]
+        result = open_frequency(rows, 0, "plo4")
+        self.assertAlmostEqual(result["range_probability"], 0.25)
+        self.assertAlmostEqual(result["mean_probability"], 0.25)
+        self.assertIn("PLO4", result["weighting"])
+
+    def test_a_plo4_range_names_concrete_combos(self) -> None:
+        self.assertEqual(range_combos("QdKdAhAs, QsQhJdTc"),
+                         ["QdKdAhAs", "TcJdQhQs"])
+
+    def test_a_plo4_range_gap_is_named(self) -> None:
+        options = SimpleNamespace(range0="QdKdAhAs,TcJdQhQs",
+                                  range1="QdKdAhAs")
+        cases = [{"splash_bb": 0.0,
+                  "open_identities": ["QdKdAhAs", "TcJdQhQs"]},
+                 {"splash_bb": 1.0, "open_identities": ["QdKdAhAs"]}]
+        declared, gaps = open_range_gaps(cases, options, {"opener": 2}, "plo4")
+        self.assertEqual(declared, ["QdKdAhAs", "TcJdQhQs"])
+        self.assertEqual(gaps[0]["splash_bb"], 1.0)
+        self.assertEqual(gaps[0]["missing"], ["TcJdQhQs"])
+
+
+class StrategyTransferTest(unittest.TestCase):
+    """The local EV cost of reusing the zero-splash policy."""
+
+    def test_the_native_policy_costs_nothing_to_itself(self) -> None:
+        rows = [decision("AsAh", 2, 11.5,
+                         [("fold", 0.25, 0.0), ("RAISE 5.00", 0.75, 1.0)], node=0)]
+        result = transferred_policy_cost(rows, rows)
+        self.assertAlmostEqual(result["mean_loss_bb"], 0.0)
+        self.assertEqual(result["infosets"], 1)
+        # The legend lives once in the artifact block, not in every splash.
+        self.assertEqual(set(result), {"infosets", "infosets_skipped",
+                                       "infosets_with_negative_loss",
+                                       "mean_loss_bb", "max_loss_bb"})
+
+    def test_the_zero_splash_policy_loses_where_it_differs(self) -> None:
+        base = [decision("AsAh", 2, 11.5,
+                         [("fold", 1.0, 0.0), ("RAISE 5.00", 0.0, 1.0)], node=0)]
+        case = [decision("AsAh", 2, 21.5,
+                         [("fold", 0.0, 0.0), ("RAISE 5.00", 1.0, 1.0)], node=0)]
+        result = transferred_policy_cost(base, case)
+        self.assertAlmostEqual(result["mean_loss_bb"], 1.0)
+        self.assertAlmostEqual(result["max_loss_bb"], 1.0)
+        self.assertEqual(result["infosets_with_negative_loss"], 0)
+
+    def test_an_infoset_without_complete_ev_is_counted_not_averaged(self) -> None:
+        base = [decision("AsAh", 2, 11.5, [("fold", 1.0, 0.0)], node=0)]
+        case = [{"record": "decision", "hand": "AsAh", "actor": 2,
+                 "tree_node_index": 0, "pot_bb": 11.5, "to_call_bb": 1.0,
+                 "actions": [{"descriptor": "fold", "probability": 1.0}]}]
+        result = transferred_policy_cost(base, case)
+        self.assertEqual(result["infosets"], 0)
+        self.assertEqual(result["infosets_skipped"], 1)
+        self.assertIsNone(result["mean_loss_bb"])
+
+
+class TransferCheckTest(unittest.TestCase):
+    """The local cost is published only over every shared infoset."""
+
+    def _case(self, splash: float, shared: int, infosets: int,
+              skipped: int) -> dict:
+        return {"splash_bb": splash,
+                "comparison": {"compared_infosets": shared},
+                "strategy_transfer": {"infosets": infosets,
+                                      "infosets_skipped": skipped}}
+
+    def test_a_complete_cost_passes(self) -> None:
+        self.assertEqual(transfer_problems([self._case(10.0, 3, 3, 0)]), [])
+
+    def test_an_incomplete_action_ev_row_fails(self) -> None:
+        problems = transfer_problems([self._case(10.0, 3, 2, 1)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("incomplete action EV row", problems[0]["difference"])
+
+    def test_a_shared_infoset_count_that_disagrees_fails(self) -> None:
+        problems = transfer_problems([self._case(10.0, 3, 2, 0)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("3 shared", problems[0]["difference"])
+
+    def test_the_baseline_case_is_not_scored(self) -> None:
+        self.assertEqual(transfer_problems([{"splash_bb": 0.0,
+                                             "comparison": {
+                                                 "compared_infosets": 1}}]), [])
 
 
 if __name__ == "__main__":

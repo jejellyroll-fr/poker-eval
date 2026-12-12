@@ -8,10 +8,12 @@
     "small_blind_bb": 0.5,
     "big_blind_bb": 1.0,
     "stack_bb": 100.0,
-    "range0": "AA-22,AK-AJ,KQ",
-    "range1": "AA-22,AK-AJ,KQ",
-    "range2": "AA-22,AK-AJ,KQ",
-    "range3": "AA-22,AK-AJ,KQ",
+    "ranges": [
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ"
+    ],
     "splashes_bb": [
       0.0,
       0.5,
@@ -32,7 +34,7 @@
     "precision": "f64",
     "threads": 1,
     "target_mbb": 0,
-    "lane": "explicit preflop JSON tree, 4 seats: seat 2 folds or opens to 6 BB (pays 6 BB), the seats in between fold, the big blind folds or calls"
+    "lane": "explicit preflop JSON tree, holdem, 4 seats: seat 2 folds or opens to 6 BB (pays 6 BB), the seats in between fold, the big blind folds or calls"
   },
   "tree": {
     "file": "splash_open_tree.json",
@@ -89,6 +91,52 @@
         "range_shift": 0.41678615977097166,
         "mean_probability": 0.9995659009390815,
         "mean_shift": 0.3638133810035744
+      }
+    ]
+  },
+  "strategy_transfer": {
+    "direction": "zero-splash policy scored in the splash game",
+    "scope": "infoset-local conditional EV; no reach weight, so this is not a full-game strategy EV",
+    "by_splash": [
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 21,
+        "mean_loss_bb": 0.005280451437151546,
+        "max_loss_bb": 1.8020531423194477,
+        "splash_bb": 0.5
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 18,
+        "mean_loss_bb": 0.0018902584921938327,
+        "max_loss_bb": 3.9786420502586237,
+        "splash_bb": 1.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 20,
+        "mean_loss_bb": -0.1501043302703868,
+        "max_loss_bb": 6.4928868251479335,
+        "splash_bb": 2.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 13,
+        "mean_loss_bb": 0.07696652053617613,
+        "max_loss_bb": 8.710615578603358,
+        "splash_bb": 5.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 11,
+        "mean_loss_bb": 0.40890701112897176,
+        "max_loss_bb": 8.615639895534423,
+        "splash_bb": 10.0
       }
     ]
   },
@@ -297,9 +345,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.5828565505140126,
-        "mean_probability": 0.6357525199355071
+        "mean_probability": 0.6357525199355071,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -464,9 +513,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.6464011613851381,
-        "mean_probability": 0.6887063120366875
+        "mean_probability": 0.6887063120366875,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -643,9 +693,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.7185625009854898,
-        "mean_probability": 0.7528239533400263
+        "mean_probability": 0.7528239533400263,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -822,9 +873,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.790981017097342,
-        "mean_probability": 0.8064804149744911
+        "mean_probability": 0.8064804149744911,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -1001,9 +1053,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.9976475298057121,
-        "mean_probability": 0.9973669804672863
+        "mean_probability": 0.9973669804672863,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -1180,9 +1233,10 @@
       "open_frequency": {
         "action": "RAISE 5.00",
         "range_probability": 0.9996427102849843,
-        "mean_probability": 0.9995659009390815
+        "mean_probability": 0.9995659009390815,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
       },
-      "open_classes": [
+      "open_identities": [
         "22",
         "33",
         "44",
@@ -1251,6 +1305,11 @@
       "detail": "at least one nonzero splash moved the frozen policy"
     },
     {
+      "name": "transferred_strategy_cost_reported",
+      "passed": true,
+      "detail": "the zero-splash policy was scored in the splash game at 84 shared infosets per splash, each with a complete action-EV row; the largest mean local loss is 0.4089 BB"
+    },
+    {
       "name": "open_frequency_reported",
       "passed": true,
       "detail": "the range-weighted and mean open probabilities are reported for every splash: 0.5829 (mean 0.6358) at 0 BB, 0.9996 (mean 0.9996) at 10 BB"
@@ -1263,11 +1322,12 @@
     {
       "name": "open_range_matches_declared",
       "passed": true,
-      "detail": "every exported root class is one of the 21 classes of the opener's range AA-22,AK-AJ,KQ, and every one of them is exported"
+      "detail": "every exported root identity is one of the 21 of the opener's range AA-22,AK-AJ,KQ, and every one of them is exported"
     }
   ],
   "limitations": [
-    "Four seats at most: a small blind, a big blind and two seats that posted nothing. Splash roots with more seats are not covered by this sweep and remain an open #586 acceptance item.",
+    "Exactly 4 seats: a small blind, a big blind and 2 seats that posted nothing. Splash roots with another seat count are not covered by this sweep.",
+    "Game holdem only: the other variant is a separate campaign.",
     "The seats between the opener and the big blind can only fold to the open, because the 6 BB case is the big blind facing it. A call or reraise by those seats is not measured here.",
     "Ranges are declared once and reuse the same text for all three seats, so no population, range-prior or reach weight is claimed.",
     "Best-response values are sampled estimates (br_mode=sampled) with the reported sample count and no confidence guarantee. A low nash_conv is not an equilibrium certificate.",
