@@ -140,12 +140,11 @@ jobs:
           -DENABLE_OPENMP=OFF
 
     # tests/ and tests/CMakeLists.txt drifted apart because nothing checked that
-    # each source had an entry, and enumtest1..7 lost their target because
-    # add_poker_test() matched "mt" anywhere in the name. The first half reads
-    # the CMake files; the second half reads the tree just configured and fails
-    # when a source listed in TEST_SOURCES never became a target.
-    - name: Check every test source has an entry and a target
-      run: bash scripts/check_test_registration.sh --build build-cross
+    # each source had an entry. The other half, an entry that never becomes a
+    # target, is a configure-time error in tests/CMakeLists.txt and would have
+    # failed the Configure step above.
+    - name: Check every test source has a CMake entry
+      run: bash scripts/check_test_registration.sh
 
     - name: Build and run them
       run: |

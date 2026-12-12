@@ -25,20 +25,9 @@ endif()
 set(PE_TEST_TMPDIR "${CMAKE_BINARY_DIR}/tmp")
 file(MAKE_DIRECTORY "${PE_TEST_TMPDIR}")
 
-# Tests that add_poker_test() leaves out on purpose, one name per line. This is
-# the contract scripts/check_test_registration.sh reads, so a source listed in
-# TEST_SOURCES may go without a target only when its name is in this file.
-# Cleared on every configure, so an entry from an earlier run cannot excuse a
-# target that has since disappeared.
-set(PE_SKIPPED_TESTS_FILE "${CMAKE_CURRENT_BINARY_DIR}/skipped-tests.txt")
-file(WRITE "${PE_SKIPPED_TESTS_FILE}" "")
-
-# The sources tests/CMakeLists.txt means to build, one name per line, written
-# where scripts/check_test_registration.sh can read them. The check compares
-# this file with the targets of the build tree instead of parsing CMake text,
-# the same way it reads skipped-tests.txt. Stale entries, whose file is gone,
-# are written too: the check has to see them.
-set(PE_EXPECTED_TESTS_FILE "${CMAKE_CURRENT_BINARY_DIR}/expected-tests.txt")
+# Names add_poker_test() left out on purpose. Only these may appear in
+# TEST_SOURCES without a target; the check after the loop reads this list.
+set(PE_SKIPPED_TESTS "")
 
 # Unity framework setup
 # Check if Unity is available, if not download it
@@ -431,11 +420,6 @@ set(TEST_SOURCES
     test_paytable_ev.c
 )
 
-file(WRITE "${PE_EXPECTED_TESTS_FILE}" "")
-foreach(_expected_test ${TEST_SOURCES})
-    file(APPEND "${PE_EXPECTED_TESTS_FILE}" "${_expected_test}\n")
-endforeach()
-unset(_expected_test)
 
 # Five sources of this directory are compiled by another module's
 # CMakeLists.txt, because their target needs a library that this directory
@@ -466,7 +450,7 @@ function(add_poker_test name)
         endif()
 
         if(NOT OpenMP_FOUND AND _needs_omp)
-            file(APPEND "${PE_SKIPPED_TESTS_FILE}" "${name}\n")
+            set(PE_SKIPPED_TESTS "${PE_SKIPPED_TESTS};${name}" PARENT_SCOPE)
             message(WARNING "Skipping ${name}: OpenMP not available on this platform")
             return()
         endif()
@@ -643,6 +627,29 @@ foreach(test_source ${TEST_SOURCES})
     string(REPLACE ".c" "" test_name ${test_source})
     add_poker_test(${test_name})
 endforeach()
+
+# Every source listed above must have a target by now. add_poker_test() can
+# return before add_executable(), and it does so for two kinds of entry: the
+# tests that need OpenMP, which it records in PE_SKIPPED_TESTS, and entries
+# whose file is gone. The second kind would otherwise leave a test that no
+# build compiles and no ctest run reaches, which is how enumtest1..7 and two
+# stale entries sat here unnoticed.
+foreach(_listed_source ${TEST_SOURCES})
+    string(REPLACE ".c" "" _listed_name ${_listed_source})
+    if(TARGET ${_listed_name})
+        continue()
+    endif()
+    list(FIND PE_SKIPPED_TESTS ${_listed_name} _skipped_pos)
+    if(NOT _skipped_pos EQUAL -1)
+        continue()
+    endif()
+    message(FATAL_ERROR
+        "tests/CMakeLists.txt lists ${_listed_source} in TEST_SOURCES, but no "
+        "target was created for it. Remove the entry, restore the file, or fix "
+        "add_poker_test().")
+endforeach()
+unset(_listed_source)
+unset(_listed_name)
 
 # PLO5/PLO6 combination counts, written with Unity.
 add_unity_test(test_omaha5_6 test_omaha5_6.c)
