@@ -10,15 +10,16 @@
 # Phase 2, with --build: every source listed in TEST_SOURCES must become a
 # target in that configured build tree. That list feeds add_poker_test(), which
 # can return before add_executable(), and that is how enumtest1..7 lost their
-# target when OpenMP was off. A file the configure step skipped on purpose
-# prints "Skipping <name>:" to its log; pass --log to accept those. A stale
-# entry, whose file no longer exists, is not accepted: it fails either way.
+# target when OpenMP was off. A test the configure step left out on purpose is
+# written by tests/CMakeLists.txt to skipped-tests.txt in the build tree, and
+# only a name in that file may go without a target. A stale entry, whose file
+# no longer exists, fails either way.
 #
 # BENCHMARK_TESTS is left out on purpose: nothing reads it, and the one
 # benchmark that is built has its own add_executable().
 #
 # Usage:
-#   scripts/check_test_registration.sh [--source DIR] [--build DIR [--log FILE]]
+#   scripts/check_test_registration.sh [--source DIR] [--build DIR]
 
 set -euo pipefail
 
@@ -27,14 +28,12 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 SOURCE_DIR="$PROJECT_ROOT"
 BUILD_DIR=""
-LOG_FILE=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --source) SOURCE_DIR="${2:?--source needs a directory}"; shift 2 ;;
         --build)  BUILD_DIR="${2:?--build needs a directory}";  shift 2 ;;
-        --log)    LOG_FILE="${2:?--log needs a file}";           shift 2 ;;
-        -h|--help) sed -n '2,21p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        -h|--help) sed -n '2,22p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "error: unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -116,6 +115,9 @@ if [ -n "$BUILD_DIR" ]; then
     # shellcheck disable=SC2086
     cat $depend_files > "$depends"
 
+    # Written by tests/CMakeLists.txt for the tests it leaves out on purpose.
+    skipped_file="$BUILD_DIR/tests/skipped-tests.txt"
+
     # The list that feeds add_poker_test().
     awk '/^set\(TEST_SOURCES/{inside=1;next}
          inside && /^\)/{inside=0;next}
@@ -136,8 +138,7 @@ if [ -n "$BUILD_DIR" ]; then
             unbuilt=$((unbuilt + 1))
             continue
         fi
-        if [ -n "$LOG_FILE" ] && [ -f "$LOG_FILE" ] &&
-           grep -qF "Skipping $name:" "$LOG_FILE"; then
+        if [ -f "$skipped_file" ] && grep -qxF "$name" "$skipped_file"; then
             skipped=$((skipped + 1))
             continue
         fi
@@ -152,7 +153,7 @@ if [ -n "$BUILD_DIR" ]; then
         failed=1
     else
         echo "ok: all $listed listed sources have a target in $BUILD_DIR" \
-             "($skipped skipped by the configure log)"
+             "($skipped skipped on purpose, see $skipped_file)"
     fi
 fi
 

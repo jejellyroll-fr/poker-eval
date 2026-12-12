@@ -25,6 +25,14 @@ endif()
 set(PE_TEST_TMPDIR "${CMAKE_BINARY_DIR}/tmp")
 file(MAKE_DIRECTORY "${PE_TEST_TMPDIR}")
 
+# Tests that add_poker_test() leaves out on purpose, one name per line. This is
+# the contract scripts/check_test_registration.sh reads, so a source listed in
+# TEST_SOURCES may go without a target only when its name is in this file.
+# Cleared on every configure, so an entry from an earlier run cannot excuse a
+# target that has since disappeared.
+set(PE_SKIPPED_TESTS_FILE "${CMAKE_CURRENT_BINARY_DIR}/skipped-tests.txt")
+file(WRITE "${PE_SKIPPED_TESTS_FILE}" "")
+
 # Unity framework setup
 # Check if Unity is available, if not download it
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/unity/src/unity.c")
@@ -455,6 +463,7 @@ function(add_poker_test name)
         endif()
 
         if(NOT OpenMP_FOUND AND _needs_omp)
+            file(APPEND "${PE_SKIPPED_TESTS_FILE}" "${name}\n")
             message(WARNING "Skipping ${name}: OpenMP not available on this platform")
             return()
         endif()

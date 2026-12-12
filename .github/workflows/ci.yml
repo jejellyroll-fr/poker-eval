@@ -129,10 +129,6 @@ jobs:
 
     - name: Configure
       run: |
-        # Keep the configure log: scripts/check_test_registration.sh reads the
-        # "Skipping <name>:" lines from it to tell a deliberate skip (no
-        # OpenMP on this runner) from a test that silently lost its target.
-        set -o pipefail
         cmake -S . -B build-cross \
           -DCMAKE_BUILD_TYPE=Release \
           -DBUILD_TESTS=ON \
@@ -141,7 +137,7 @@ jobs:
           -DBUILD_C_API=ON \
           -DBUILD_PYTHON_BINDING=OFF \
           -DBUILD_GPU=OFF \
-          -DENABLE_OPENMP=OFF 2>&1 | tee build-cross-configure.log
+          -DENABLE_OPENMP=OFF
 
     # tests/ and tests/CMakeLists.txt drifted apart because nothing checked that
     # each source had an entry, and enumtest1..7 lost their target because
@@ -149,9 +145,7 @@ jobs:
     # the CMake files; the second half reads the tree just configured and fails
     # when a source listed in TEST_SOURCES never became a target.
     - name: Check every test source has an entry and a target
-      run: |
-        bash scripts/check_test_registration.sh \
-          --build build-cross --log build-cross-configure.log
+      run: bash scripts/check_test_registration.sh --build build-cross
 
     - name: Build and run them
       run: |
