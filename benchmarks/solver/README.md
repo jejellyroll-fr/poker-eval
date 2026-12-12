@@ -184,6 +184,59 @@ quietly changing the number. The checked-in
 its best-response values are sampled estimates without a confidence interval,
 so they show movement, not a Nash certificate.
 
+### Six seats, PLO4 and the cost of reusing a policy
+
+`--players 6` solves the committed `splash_open_tree_6max.json` instead: seat 2
+opens, seats 3, 4 and 5 and the small blind fold, and the big blind folds or
+calls. Everything else is unchanged: the same blind root, the same 6 BB open
+and the same checks. `--game plo4` solves the same tree with four-card hands. A
+PLO4 range names concrete combos (`--range0 AsAhKdQd,KsKhQcJc`), because a
+four-card combo is its own infoset. The open frequency is then the mean over
+the exported combos, and the artifact says so instead of claiming a hand-class
+weighting.
+
+Every baseline this sweep writes carries `strategy_transfer`: the default
+four-seat run, the six-seat run and the PLO4 run all publish it, so the three
+files share the same top-level fields. For every infoset the zero- and splash
+runs share, the splash game's conditional action EVs are weighted by the
+zero-splash policy and compared with the splash policy's own weighted EV. The
+block states its direction and scope once, then gives one entry per splash
+with the mean and maximum of that difference; the per-case rows do not repeat
+that legend. A shared infoset is scored only when its action-EV row names
+every action the policy names. A row with a missing action EV, or a scored
+count that does not equal the comparison's shared infosets, fails
+`transferred_strategy_cost_reported`, so the mean is never taken over a
+partial set. This is the local cost of reusing a strategy, not a full-game EV:
+it carries no reach weight, so it does not say what a player loses by playing
+the old policy from the start of the hand.
+
+```bash
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve --players 6 \
+  --output-dir build/splash-6max \
+  --artifact benchmarks/baseline/pe_splash_sensitivity_6max.json
+
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve --game plo4 \
+  --range0 AsAhKdQd,KsKhQcJc --range1 2s2h3d3c,4s4h5d5c \
+  --range2 6s6h7d7c,8s8h9d9c --range3 TsThJdJc,QsQh9s9h \
+  --output-dir build/splash-plo4 \
+  --artifact benchmarks/baseline/pe_splash_sensitivity_plo4.json
+```
+
+The committed six-seat run moves the weight-averaged open from 62.85 % to
+99.93 % at a 10 BB splash, close to the four-seat 58.29 % to 99.96 %. The
+committed PLO4 run uses two declared combos per seat and moves the open from
+99.99 % to 100 %, because those combos open in both games; the responding
+seats move much more (max total variation 1.0000), and the mean local cost of
+reusing the zero-splash policy is 1.91 BB at a 10 BB splash. The default
+four-seat run measures 0.41 BB mean and 8.62 BB maximum over its 84 shared
+infosets at the same splash. Its 2 BB mean is slightly negative (-0.15 BB): at
+this budget the frozen-policy conditional EVs do not resolve a cost below
+5 BB, and a negative mean is sampling noise, not a gain from the splash. Those
+numbers are for the declared ranges and budget only. They do not say that a
+player should open any wider with a splash.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 

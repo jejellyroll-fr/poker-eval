@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Bounded splash sensitivity sweep for issue #586.
 
-The sweep solves one fixed heads-up preflop game per externally funded splash
-amount, with identical blinds, stacks, ranges, seed and budgets. It records the
-root the solver actually used, the frozen-policy action probabilities and the
+The sweep solves one fixed preflop game per externally funded splash amount,
+with identical blinds, stacks, ranges, seed and budgets. It records the root
+the solver actually used, the frozen-policy action probabilities and the
 sampled conditional action EVs, then measures how far each splash policy moved
-from the zero-splash baseline.
+from the zero-splash baseline. It also measures the local EV cost of reusing
+the zero-splash policy in each splash game.
 
-The game is an explicit four-seat preflop JSON tree by default: a seat that
-posted nothing folds or opens, the seats between fold to it, and the big blind
-folds or calls. A splash can therefore move a voluntary open, and the open
-comes from a seat with 0 BB invested. The sweep computes the pot the open must
+The game is an explicit preflop JSON tree of four or six seats by default: a
+seat that posted nothing folds or opens, the seats between fold to it, and the
+big blind folds or calls. A splash can therefore move a voluntary open, and
+the open comes from a seat with 0 BB invested. The game is Hold'em or PLO4. The sweep computes the pot the open must
 produce and the bet the next seat and the big blind must match from its own
 inputs, and fails when the rows disagree. It also reports the mean open
 probability per splash, which is what the splash does to the open.
@@ -49,16 +50,27 @@ DEFAULT_SPLASHES = "0,0.5,1,2,5,10"
 # folds, seat 3 and the small blind fold to the open, and the big blind folds
 # or calls. --no-tree restores the generated fold/all-in lane.
 DEFAULT_TREE = Path(__file__).resolve().with_name("splash_open_tree.json")
+DEFAULT_TREE_6MAX = Path(__file__).resolve().with_name("splash_open_tree_6max.json")
+TREES = {4: DEFAULT_TREE, 6: DEFAULT_TREE_6MAX}
 PLAYERS = 4
+SUPPORTED_PLAYERS = (4, 6)
+GAMES = ("holdem", "plo4")
 
 
-def limitations(tree_open: bool) -> list[str]:
+def limitations(tree_open: bool, players: int = PLAYERS,
+                game: str = "holdem") -> list[str]:
     """What this run does not measure."""
     items = [
-        "Four seats at most: a small blind, a big blind and two seats that "
-        "posted nothing. Splash roots with more seats are not covered by this "
-        "sweep and remain an open #586 acceptance item.",
+        "Exactly %d seats: a small blind, a big blind and %d seats that "
+        "posted nothing. Splash roots with another seat count are not "
+        "covered by this sweep." % (players, players - 2),
+        "Game %s only: the other variant is a separate campaign." % game,
     ]
+    if game == "plo4":
+        items.append(
+            "PLO4 open frequencies are averaged over the declared concrete "
+            "combos. No hand-class weighting is claimed, because a 4-card "
+            "combo is its own infoset here.")
     if tree_open:
         items.append(
             "The seats between the opener and the big blind can only fold to "
@@ -119,11 +131,13 @@ def seat_post(seat: int, small_blind: float, big_blind: float) -> float:
 
 
 def expected_root(splash: float, small_blind: float, big_blind: float,
-                  stacks: list[float]) -> dict[str, Any]:
+                  stacks: list[float], players: int = PLAYERS) -> dict[str, Any]:
     """The root this sweep demands, derived from inputs alone."""
-    if len(stacks) != PLAYERS:
+    if players not in SUPPORTED_PLAYERS:
+        raise SweepError("the sweep solves 4 or 6 seats, not %d" % players)
+    if len(stacks) != players:
         raise SweepError("the sweep solves %d seats, not %d" %
-                         (PLAYERS, len(stacks)))
+                         (players, len(stacks)))
     return {
         "source": "blinds",
         "street": 0,
@@ -132,7 +146,7 @@ def expected_root(splash: float, small_blind: float, big_blind: float,
         "pot": small_blind + big_blind + splash,
         "dead_money": splash,
         "min_raise": big_blind,
-        "posts": [small_blind, big_blind] + [0.0] * (PLAYERS - 2),
+        "posts": [small_blind, big_blind] + [0.0] * (players - 2),
         "stacks": list(stacks),
     }
 
@@ -298,21 +312,36 @@ def class_combos(class_name: str) -> int:
     return 4 if class_name.endswith("s") else 12
 
 
-def open_frequency(rows: list[dict[str, Any]],
-                   root_node: int) -> dict[str, Any] | None:
+def hand_weight(identity: str, game: str) -> float:
+    """Combo weight of one exported row.
+
+    A Hold'em class holds 6, 4 or 12 combos and the export names it with one
+    sampled combo. A PLO4 combo is one infoset, so it weighs 1.
+    """
+    return float(class_combos(identity)) if game == "holdem" else 1.0
+
+
+def open_weighting(game: str) -> str:
+    """How the range probability is weighted, in one line."""
+    if game == "holdem":
+        return "combo count per class (6 pair, 4 suited, 12 offsuit)"
+    return "one per exported PLO4 combo"
+
+
+def open_frequency(rows: list[dict[str, Any]], root_node: int,
+                   game: str = "holdem") -> dict[str, Any] | None:
     """How often the root opens, from the root rows.
 
     Two numbers answer what the splash does to the open. The range probability
-    weights each exported class by its combo count (6 for a pair, 4 suited, 12
-    offsuit), so it says what the range opens. The mean probability is the
-    plain average over the exported rows. Each class keeps its full combo
-    weight whatever number of its rows the export holds, and the weights are
-    normalised over the classes the export contains.
+    weights each exported identity by its combo count, so it says what the
+    range opens. The mean probability is the plain average over the exported
+    rows. Each identity keeps its full weight whatever number of its rows the
+    export holds, and the weights are normalised over the exported identities.
     """
     label: str | None = None
     by_class: dict[str, list[float]] = {}
     for row in open_rows(rows, root_node):
-        class_name = hand_class(str(row.get("hand")))
+        class_name = hand_identity(str(row.get("hand")), game)
         for action in row.get("actions") or []:
             descriptor = str(action.get("descriptor", ""))
             if not descriptor.startswith("RAISE"):
@@ -326,13 +355,14 @@ def open_frequency(rows: list[dict[str, Any]],
     weighted = 0.0
     weight_sum = 0.0
     for class_name, values in by_class.items():
-        combos = float(class_combos(class_name))
+        combos = hand_weight(class_name, game)
         weighted += combos * (sum(values) / float(len(values)))
         weight_sum += combos
     every = [value for values in by_class.values() for value in values]
     return {"action": label,
             "range_probability": weighted / weight_sum,
-            "mean_probability": sum(every) / float(len(every))}
+            "mean_probability": sum(every) / float(len(every)),
+            "weighting": open_weighting(game)}
 
 
 def _close(left: Any, right: Any, tolerance: float = 1e-9) -> bool:
@@ -603,6 +633,49 @@ def hand_class(label: Any) -> str:
     return high + low + ("s" if label[1] == label[3] else "o")
 
 
+def card_index(card: str) -> int:
+    """Index of a card label such as 'As' or 'Td'."""
+    if (not isinstance(card, str) or len(card) != 2 or card[0] not in RANKS
+            or card[1] not in "cdhs"):
+        raise SweepError("cannot read the card %r" % (card,))
+    return RANKS.index(card[0]) * 4 + "cdhs".index(card[1])
+
+
+def combo_key(label: Any) -> str:
+    """Canonical key of a concrete 4-card PLO4 combo."""
+    if not isinstance(label, str) or len(label) != 8:
+        raise SweepError("cannot read the PLO4 combo %r" % (label,))
+    cards = [label[index:index + 2] for index in range(0, 8, 2)]
+    if len({card_index(card) for card in cards}) != 4:
+        raise SweepError("the PLO4 combo %r repeats a card" % label)
+    return "".join(sorted(cards, key=card_index))
+
+
+def hand_identity(label: Any, game: str) -> str:
+    """Infoset key of a hand: a Hold'em class, or the concrete PLO4 combo."""
+    if game == "holdem":
+        return hand_class(label)
+    if game == "plo4":
+        return combo_key(label)
+    raise SweepError("the sweep does not know the game %r" % (game,))
+
+
+def range_combos(text: str) -> list[str]:
+    """Concrete combos of a PLO4 range text."""
+    combos: list[str] = []
+    for item in text.split(","):
+        raw = item.strip()
+        if not raw:
+            raise SweepError("empty combo in the range %r" % text)
+        token = raw.split(":", 1)[0].strip()
+        key = combo_key(token)
+        if key not in combos:
+            combos.append(key)
+    if not combos:
+        raise SweepError("the range %r names no combo" % text)
+    return combos
+
+
 def _range_part(part: str, raw: str) -> tuple[int, int, str]:
     """Read one range part as (high rank, low rank, shape).
 
@@ -689,20 +762,28 @@ def range_classes(text: str) -> list[str]:
 
 
 def seat_range(options: argparse.Namespace, seat: int) -> str:
-    """The declared range of one seat."""
-    third = getattr(options, "range2", None) or options.range0
-    fourth = getattr(options, "range3", None) or options.range0
-    return [options.range0, options.range1, third, fourth][seat]
+    """The declared range of one seat; an unset seat reuses RANGE0."""
+    if seat == 0:
+        return options.range0
+    if seat == 1:
+        return options.range1
+    return getattr(options, "range%d" % seat, None) or options.range0
 
 
-def _index_rows(rows: list[dict[str, Any]], key_field: str) -> \
+def seat_ranges(options: argparse.Namespace, players: int) -> list[str]:
+    """The declared range of every seat."""
+    return [seat_range(options, seat) for seat in range(players)]
+
+
+def _index_rows(rows: list[dict[str, Any]], key_field: str,
+                game: str = "holdem") -> \
         dict[tuple[Any, Any, Any], dict[str, float]]:
     table: dict[tuple[Any, Any, Any], dict[str, float]] = {}
     seen: set[tuple[Any, Any, Any]] = set()
     for row in rows:
         if row.get("record") != "decision":
             continue
-        key = (row.get("actor"), hand_class(row.get("hand")),
+        key = (row.get("actor"), hand_identity(row.get("hand"), game),
                row.get("tree_node_index"))
         if key in seen:
             raise SweepError("seat P%r reports the class %s at node %r more "
@@ -719,14 +800,16 @@ def _index_rows(rows: list[dict[str, Any]], key_field: str) -> \
     return table
 
 
-def policy_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any, Any], dict[str, float]]:
-    """Index one run as (actor, hand class, node) -> descriptor -> probability."""
-    return _index_rows(rows, "probability")
+def policy_table(rows: list[dict[str, Any]], game: str = "holdem") \
+        -> dict[tuple[Any, Any, Any], dict[str, float]]:
+    """Index one run as (actor, hand, node) -> descriptor -> probability."""
+    return _index_rows(rows, "probability", game)
 
 
-def ev_table(rows: list[dict[str, Any]]) -> dict[tuple[Any, Any, Any], dict[str, float]]:
-    """Index sampled conditional action EVs as (actor, class, node) -> EV."""
-    return _index_rows(rows, "ev_bb")
+def ev_table(rows: list[dict[str, Any]], game: str = "holdem") \
+        -> dict[tuple[Any, Any, Any], dict[str, float]]:
+    """Index sampled conditional action EVs as (actor, hand, node) -> EV."""
+    return _index_rows(rows, "ev_bb", game)
 
 
 def total_variation(left: dict[str, float], right: dict[str, float]) -> float:
@@ -736,14 +819,85 @@ def total_variation(left: dict[str, float], right: dict[str, float]) -> float:
                      for name in descriptors)
 
 
+def transferred_policy_cost(base_rows: list[dict[str, Any]],
+                            case_rows: list[dict[str, Any]],
+                            game: str = "holdem") -> dict[str, Any]:
+    """Local EV cost of reusing the zero-splash policy in the splash game.
+
+    Each action EV is read from the splash run, so both policies are scored on
+    one game's payoffs. The native value weights those EVs by the splash
+    policy, the transferred value by the zero-splash policy. The difference is
+    an infoset-local loss: it carries no reach weight and is not a full-game
+    strategy EV. An infoset whose action EVs are incomplete is counted, not
+    averaged.
+    """
+    base_policy = policy_table(base_rows, game)
+    case_policy = policy_table(case_rows, game)
+    case_ev = ev_table(case_rows, game)
+    losses: list[float] = []
+    skipped = 0
+    negative = 0
+    for key in sorted(set(base_policy) & set(case_policy), key=repr):
+        evidence = case_ev.get(key)
+        if not evidence or set(evidence) != set(case_policy[key]):
+            skipped += 1
+            continue
+        native = sum(probability * evidence[name]
+                     for name, probability in case_policy[key].items())
+        transferred = sum(probability * evidence[name]
+                          for name, probability in base_policy[key].items())
+        loss = native - transferred
+        losses.append(loss)
+        if loss < -1e-9:
+            negative += 1
+    return {
+        "infosets": len(losses),
+        "infosets_skipped": skipped,
+        "infosets_with_negative_loss": negative,
+        "mean_loss_bb": (sum(losses) / float(len(losses)) if losses else None),
+        "max_loss_bb": max(losses) if losses else None,
+    }
+
+
+def transfer_problems(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Refuse a local cost that skipped a shared infoset.
+
+    A shared infoset is scored only when its action-EV row names every action
+    the policy names. A skipped row, or a scored count that does not equal the
+    shared infosets of the comparison, means the mean would be taken over a
+    partial set, so the sweep fails instead of publishing it.
+    """
+    problems: list[dict[str, Any]] = []
+    for case in cases:
+        transfer = case.get("strategy_transfer")
+        if transfer is None:
+            continue
+        shared = case["comparison"].get("compared_infosets") or 0
+        if transfer["infosets_skipped"]:
+            problems.append({
+                "splash_bb": case["splash_bb"],
+                "difference": "%d shared infoset(s) had an incomplete action "
+                              "EV row, so their local cost is unmeasured" %
+                              transfer["infosets_skipped"]})
+        if transfer["infosets"] + transfer["infosets_skipped"] != shared:
+            problems.append({
+                "splash_bb": case["splash_bb"],
+                "difference": "the local cost covers %d infosets, but the "
+                              "comparison names %d shared ones" %
+                              (transfer["infosets"] +
+                               transfer["infosets_skipped"], shared)})
+    return problems
+
+
 def compare(base_rows: list[dict[str, Any]],
             case_rows: list[dict[str, Any]],
+            game: str = "holdem",
             minimum_coverage: float = 0.9) -> dict[str, Any]:
     """Measure how far one splash policy moved from the zero-splash baseline."""
-    base_policy = policy_table(base_rows)
-    case_policy = policy_table(case_rows)
-    base_ev = ev_table(base_rows)
-    case_ev = ev_table(case_rows)
+    base_policy = policy_table(base_rows, game)
+    case_policy = policy_table(case_rows, game)
+    base_ev = ev_table(base_rows, game)
+    case_ev = ev_table(case_rows, game)
 
     shared = sorted(set(base_policy) & set(case_policy), key=repr)
     only_base = len(set(base_policy) - set(case_policy))
@@ -793,11 +947,11 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     work_dir.mkdir(parents=True, exist_ok=True)
     report_path = work_dir / "report.json"
     ev_path = work_dir / "action-ev.jsonl"
-    ranges = [options.range0, options.range1,
-              getattr(options, "range2", options.range0),
-              getattr(options, "range3", options.range0)]
+    players = getattr(options, "players", PLAYERS)
+    ranges = seat_ranges(options, players)
     command = [
-        str(solver), "--game", "holdem", "--players", str(PLAYERS),
+        str(solver), "--game", getattr(options, "game", "holdem"),
+        "--players", str(players),
         "--iterations", str(options.iterations),
         "--samples", str(options.samples),
         "--br-samples", str(options.br_samples),
@@ -811,7 +965,7 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
     ]
     for index, text in enumerate(ranges):
         command += ["--range%d" % index, text]
-    for _ in range(PLAYERS):
+    for _ in range(players):
         command += ["--stack", str(options.stack)]
     tree_path = getattr(options, "tree", None)
     if tree_path is not None:
@@ -835,8 +989,10 @@ def run_solver(solver: Path, options: argparse.Namespace, splash: float,
 def run_case(solver: Path, options: argparse.Namespace, splash: float,
              output_dir: Path) -> dict[str, Any]:
     """Solve one splash game, verify it and reduce it to report fields."""
+    players = getattr(options, "players", PLAYERS)
+    game = getattr(options, "game", "holdem")
     expected = expected_root(splash, options.sb, options.bb,
-                             [options.stack] * PLAYERS)
+                             [options.stack] * players, players)
     tree_path = getattr(options, "tree", None)
     tree = load_tree(tree_path) if tree_path is not None else None
     root_node = tree["root_index"] if tree else -1
@@ -919,27 +1075,29 @@ def run_case(solver: Path, options: argparse.Namespace, splash: float,
         "repeat_count": len(runs),
         "fold_ev_bb": fold_evs(rows, root_actor, root_node),
         "voluntary_open": measured_open,
-        "open_frequency": open_frequency(rows, root_node),
-        "open_classes": (sorted({hand_class(str(row.get("hand")))
-                                 for row in open_rows(rows, root_node)})
-                         if open_case is not None else None),
+        "open_frequency": open_frequency(rows, root_node, game),
+        "open_identities": (sorted({hand_identity(str(row.get("hand")), game)
+                                    for row in open_rows(rows, root_node)})
+                            if open_case is not None else None),
         "_rows": rows,
     }
 
 
 def open_range_gaps(cases: list[dict[str, Any]], options: argparse.Namespace,
-                    open_case: dict[str, Any]
+                    open_case: dict[str, Any], game: str = "holdem"
                     ) -> tuple[list[str], list[dict[str, Any]]]:
-    """Classes of the opener's range, and each splash where the export differs.
+    """Identities of the opener's range, and each splash where the export differs.
 
-    The weighted open normalises over the exported classes, so a class that
-    is missing from the export would quietly change the number. This names the
+    The weighted open normalises over the exported identities, so one that is
+    missing from the export would quietly change the number. This names the
     gap instead.
     """
-    declared = range_classes(seat_range(options, open_case["opener"]))
+    text = seat_range(options, open_case["opener"])
+    declared = (range_classes(text) if game == "holdem"
+                else range_combos(text))
     gaps: list[dict[str, Any]] = []
     for case in cases:
-        exported = list(case.get("open_classes") or [])
+        exported = list(case.get("open_identities") or [])
         missing = [name for name in declared if name not in exported]
         extra = sorted(set(exported) - set(declared))
         if missing or extra:
@@ -966,15 +1124,16 @@ def open_sensitivity_report(cases: list[dict[str, Any]],
     if not by_splash:
         return None
     return {"action": base["action"],
-            "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)",
+            "weighting": base.get("weighting", open_weighting("holdem")),
             "baseline_range_probability": base["range_probability"],
             "baseline_mean_probability": base["mean_probability"],
             "by_splash": by_splash}
 
 
-def lane_name(open_case: dict[str, Any] | None, players: int) -> str:
+def lane_name(open_case: dict[str, Any] | None, players: int,
+              game: str = "holdem") -> str:
     """Name the solved game in one line for the artifact."""
-    seats_text = "%d seats" % players
+    seats_text = "%s, %d seats" % (game, players)
     if open_case is None:
         return "generated preflop fold/all-in, %s" % seats_text
     return ("explicit preflop JSON tree, %s: seat %d folds or opens to %g BB "
@@ -1010,7 +1169,8 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                    output_dir: Path) -> dict[str, Any]:
     """Run the sweep and assemble the versioned report."""
     splashes = parse_splashes(options.splashes)
-    players = PLAYERS
+    players = getattr(options, "players", PLAYERS)
+    game = getattr(options, "game", "holdem")
     tree_path = getattr(options, "tree", None)
     tree = load_tree(tree_path) if tree_path is not None else None
     open_case = voluntary_open(tree, options.sb, options.bb) if tree else None
@@ -1028,10 +1188,13 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             case["comparison"] = {
                 "status": "baseline",
                 "coverage": 1.0,
-                "compared_infosets": len(policy_table(case["_rows"])),
+                "compared_infosets": len(policy_table(case["_rows"], game)),
             }
             continue
-        case["comparison"] = compare(baseline["_rows"], case["_rows"])
+        case["comparison"] = compare(baseline["_rows"], case["_rows"], game)
+        case["strategy_transfer"] = transferred_policy_cost(
+            baseline["_rows"], case["_rows"], game)
+        case["strategy_transfer"]["splash_bb"] = case["splash_bb"]
 
     # A report reused from another splash would carry that game's identity.
     # Two splash amounts that name the same game cannot both be measurements
@@ -1060,6 +1223,9 @@ def build_artifact(solver: Path, options: argparse.Namespace,
     open_problems = (validate_voluntary_open(cases, open_case)
                      if open_case is not None else [])
     sensitivity = open_sensitivity_report(cases, baseline)
+    transfers = [case["strategy_transfer"] for case in cases
+                 if case.get("strategy_transfer") is not None]
+    transfer_gaps = transfer_problems(cases)
 
     checks: list[dict[str, Any]] = [
         {"name": "game_identity_distinguishes_splash",
@@ -1087,6 +1253,24 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                        (None, 0.0) for case in cases if case["splash_bb"] > 0.0),
          "detail": "at least one nonzero splash moved the frozen policy"},
     ]
+    if transfers:
+        worst = max(transfers,
+                    key=lambda item: (item["mean_loss_bb"]
+                                      if item["mean_loss_bb"] is not None
+                                      else -1.0))
+        checks.append({
+            "name": "transferred_strategy_cost_reported",
+            "passed": not transfer_gaps,
+            "detail": ("the zero-splash policy was scored in the splash game "
+                       "at %d shared infosets per splash, each with a complete "
+                       "action-EV row; the largest mean local loss is %s BB" %
+                       (min(item["infosets"] for item in transfers),
+                        "unavailable" if worst["mean_loss_bb"] is None else
+                        "%.4f" % worst["mean_loss_bb"])
+                       if not transfer_gaps else
+                       "the local cost is not complete: %s" %
+                       json.dumps(transfer_gaps)),
+        })
     if sensitivity is not None:
         first = sensitivity["by_splash"][0]
         last = sensitivity["by_splash"][-1]
@@ -1118,15 +1302,15 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                        json.dumps(open_problems)),
         })
         range_text = seat_range(options, open_case["opener"])
-        declared, range_gaps = open_range_gaps(cases, options, open_case)
+        declared, range_gaps = open_range_gaps(cases, options, open_case, game)
         checks.append({
             "name": "open_range_matches_declared",
             "passed": not range_gaps,
-            "detail": ("every exported root class is one of the %d classes of "
-                       "the opener's range %s, and every one of them is "
-                       "exported" % (len(declared), range_text)
+            "detail": ("every exported root identity is one of the %d of the "
+                       "opener's range %s, and every one of them is exported" %
+                       (len(declared), range_text)
                        if not range_gaps else
-                       "the exported root classes do not match the opener's "
+                       "the exported root identities do not match the opener's "
                        "range %s, so the weighted open would change: %s" %
                        (range_text, json.dumps(range_gaps))),
         })
@@ -1142,21 +1326,19 @@ def build_artifact(solver: Path, options: argparse.Namespace,
 
     for case in cases:
         del case["_rows"]
+        case.pop("strategy_transfer", None)
 
     artifact = {
         "schema": SCHEMA,
         "issue": 586,
         "kind": "bounded strategy-sensitivity experiment",
         "experiment": {
-            "game": "holdem",
+            "game": game,
             "players": players,
             "small_blind_bb": options.sb,
             "big_blind_bb": options.bb,
             "stack_bb": options.stack,
-            "range0": options.range0,
-            "range1": options.range1,
-            "range2": getattr(options, "range2", options.range0),
-            "range3": getattr(options, "range3", options.range0),
+            "ranges": seat_ranges(options, players),
             "splashes_bb": splashes,
             "seed": options.seed,
             "iterations": options.iterations,
@@ -1170,7 +1352,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
             "precision": "f64",
             "threads": 1,
             "target_mbb": 0,
-            "lane": lane_name(open_case, players),
+            "lane": lane_name(open_case, players, game),
         },
         "tree": ({"file": tree["path"].name, "sha256": tree["sha256"],
                   "root_node": tree["root_index"],
@@ -1180,6 +1362,12 @@ def build_artifact(solver: Path, options: argparse.Namespace,
                                               if open_case is not None else None)}
                  if tree is not None else None),
         "open_sensitivity": sensitivity,
+        "strategy_transfer": {
+            "direction": "zero-splash policy scored in the splash game",
+            "scope": "infoset-local conditional EV; no reach weight, so this is "
+                     "not a full-game strategy EV",
+            "by_splash": transfers,
+        },
         "baseline": {
             "splash_bb": 0.0,
             "root": baseline["root"],
@@ -1198,7 +1386,7 @@ def build_artifact(solver: Path, options: argparse.Namespace,
         },
         "cases": cases,
         "checks": checks,
-        "limitations": limitations(open_case is not None),
+        "limitations": limitations(open_case is not None, players, game),
         "provenance": {
             "hardware": platform.platform(),
             "note": "The frozen strategy identities are checked to repeat inside "
@@ -1236,6 +1424,15 @@ def summarize(artifact: dict[str, Any]) -> str:
             "-" if max_tv is None else "%.4f" % max_tv,
             comparison.get("infosets_over_0_05_total_variation", "-"),
             comparison.get("coverage", 0.0)))
+    for transfer in artifact["strategy_transfer"]["by_splash"]:
+        lines.append("transfer splash %5.2f: %d infosets, mean local loss %s "
+                     "BB, max %s BB" %
+                     (transfer.get("splash_bb", float("nan")),
+                      transfer["infosets"],
+                      "-" if transfer["mean_loss_bb"] is None else
+                      "%.4f" % transfer["mean_loss_bb"],
+                      "-" if transfer["max_loss_bb"] is None else
+                      "%.4f" % transfer["max_loss_bb"]))
     opened = [case for case in artifact["cases"] if case.get("voluntary_open")]
     if opened:
         last = opened[-1]
@@ -1271,6 +1468,11 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
                         help="write the JSON report here (default: "
                              "OUTPUT_DIR/splash-sensitivity.json)")
     parser.add_argument("--splashes", default=DEFAULT_SPLASHES)
+    parser.add_argument("--game", choices=GAMES, default="holdem",
+                        help="preflop variant to solve (default: holdem)")
+    parser.add_argument("--players", type=int, choices=SUPPORTED_PLAYERS,
+                        default=PLAYERS,
+                        help="seats to solve (default: 4)")
     parser.add_argument("--sb", type=float, default=0.5)
     parser.add_argument("--bb", type=float, default=1.0)
     parser.add_argument("--stack", type=float, default=100.0)
@@ -1278,6 +1480,12 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--range1", default=DEFAULT_RANGE)
     parser.add_argument("--range2", default=None,
                         help="third seat range (default: RANGE0)")
+    parser.add_argument("--range3", default=None,
+                        help="fourth seat range (default: RANGE0)")
+    parser.add_argument("--range4", default=None,
+                        help="fifth seat range (default: RANGE0)")
+    parser.add_argument("--range5", default=None,
+                        help="sixth seat range (default: RANGE0)")
     parser.add_argument("--iterations", type=int, default=200000)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--br-samples", type=int, default=32)
@@ -1286,16 +1494,16 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=20261211)
     parser.add_argument("--repeat", type=int, default=2,
                         help="runs per splash; more than one proves determinism")
-    parser.add_argument("--tree", type=Path, default=DEFAULT_TREE,
+    parser.add_argument("--tree", type=Path, default=None,
                         help="preflop JSON tree to solve (default: the committed "
-                             "open tree next to this script)")
+                             "4-seat or 6-seat open tree next to this script)")
     parser.add_argument("--no-tree", action="store_true",
                         help="solve the generated fold/all-in lane instead")
     options = parser.parse_args(argv)
-    if options.range2 is None:
-        options.range2 = options.range0
     if options.no_tree:
         options.tree = None
+    elif options.tree is None:
+        options.tree = TREES[options.players]
     return options
 
 
