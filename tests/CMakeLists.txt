@@ -417,7 +417,6 @@ set(BENCHMARK_TESTS
     benchmark_micro_opt.c
     benchmark_final_micro_opt.c
     benchmark_realistic_divisions.c
-    quick_benchmark.c
     benchmark_plo_preflop.c
 )
 
