@@ -451,21 +451,21 @@ static const char *const badugi_rank_names[StdDeck_Rank_COUNT] = {
 };
 
 /*
- * The rank names of the packed fields, in the order the value holds them:
- * highest card first, "4-3-2-A".
+ * The rank names of the packed fields, lowest card first: "A-2-3-4".
+ * The packed value holds the highest card first, so read it backwards.
  * The value holds no suits, so the names are all the text can show.
  */
 static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size)
 {
     int i, length = 0;
 
-    for (i = 0; i < count; i++)
+    for (i = count - 1; i >= 0; i--)
     {
         const char *name = badugi_rank_names[badugi_field_rank(codes[i])];
 
         length = advance_cursor(length, size,
                                 snprintf(buf + length, room_left(size, length),
-                                         i > 0 ? "-%s" : "%s", name));
+                                         i < count - 1 ? "-%s" : "%s", name));
     }
 
     return length;

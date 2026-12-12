@@ -336,14 +336,15 @@ static void test_string_representation(void)
     char str[80];
     int n;
 
-    /* The packed fields hold inverted ranks and come highest card first, so
-     * the text names the cards in that order. */
+    /* The text names the cards lowest first, as the table writes a badugi:
+     * A-2-3-4 from the ace up to the four. */
     n = BadugiHandVal_toString_n(val, str, sizeof(str));
-    assert(strcmp(str, "Badugi: 4-3-2-A") == 0);
+    assert(strcmp(str, "Badugi: A-2-3-4") == 0);
     assert(n == (int)strlen(str));
     printf("✓ Hand string: %s\n", str);
 
-    /* K-Q-J-T is the worst badugi, and its packed fields are 0 1 2 3. */
+    /* K-Q-J-T is the worst badugi, and its packed fields are 0 1 2 3, so its
+     * text is the other way round: T-J-Q-K. */
     StdDeck_CardMask king_high = create_hand(
         make_card(StdDeck_Rank_KING, StdDeck_Suit_SPADES),
         make_card(StdDeck_Rank_QUEEN, StdDeck_Suit_HEARTS),
@@ -352,12 +353,12 @@ static void test_string_representation(void)
         -1);
 
     n = BadugiHandVal_toString_n(StdDeck_BadugiRules_EVAL_4(king_high), str, sizeof(str));
-    assert(strcmp(str, "Badugi: K-Q-J-T") == 0);
+    assert(strcmp(str, "Badugi: T-J-Q-K") == 0);
     assert(n == (int)strlen(str));
     printf("✓ Worst badugi string: %s\n", str);
 
     /* 6d 6s 9h 7s is the three-card badugi 9-7-6, once the duplicate six is
-     * dropped. */
+     * dropped. Lowest first, the text is 6-7-9. */
     StdDeck_CardMask three_card = create_hand(
         make_card(StdDeck_Rank_6, StdDeck_Suit_DIAMONDS),
         make_card(StdDeck_Rank_6, StdDeck_Suit_SPADES),
@@ -366,7 +367,7 @@ static void test_string_representation(void)
         -1);
 
     n = BadugiHandVal_toString_n(StdDeck_BadugiRules_EVAL_4(three_card), str, sizeof(str));
-    assert(strcmp(str, "Three-card: 9-7-6") == 0);
+    assert(strcmp(str, "Three-card: 6-7-9") == 0);
     assert(n == (int)strlen(str));
     printf("✓ Three-card string: %s\n", str);
 
