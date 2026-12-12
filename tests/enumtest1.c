@@ -56,6 +56,9 @@ main(int argc, char **argv)
       printf("%d ", elems[i] + 1);
     printf("\n");
   }
+  /* Free the buffer this loop filled, or LeakSanitizer fails the test now
+     that CI builds it. */
+  free(elems);
   free_combinations(vp);
   return 0;
 }
