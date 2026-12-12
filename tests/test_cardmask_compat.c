@@ -56,8 +56,7 @@ int main() {
 
     // Test 6: String conversion
     char buffer[256];
-    const char *result = mask_to_string(cardmask_to_mask_t(original_cardmask),
-                                        buffer, sizeof(buffer));
+    const char *result = cardmask_to_string(original_cardmask, buffer, sizeof(buffer));
     assert(result != NULL);
     printf("✅ String conversion: %s\n", buffer);
 
