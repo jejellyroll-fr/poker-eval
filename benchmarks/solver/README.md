@@ -229,7 +229,11 @@ The committed six-seat run moves the weight-averaged open from 62.85 % to
 committed PLO4 run uses two declared combos per seat and moves the open from
 99.99 % to 100 %, because those combos open in both games; the responding
 seats move much more (max total variation 1.0000), and the mean local cost of
-reusing the zero-splash policy is 1.91 BB at a 10 BB splash. The default
+reusing the zero-splash policy is 1.91 BB at a 10 BB splash. That 1.91 BB
+belongs to this two-combo range. A wider run with three combos per seat (the
+most four seats can hold without two seats sharing a card) measures 1.30 BB
+mean and 8.75 BB maximum at the same splash, because those combos open far
+less at zero splash and the splash moves them further. The default
 four-seat run measures 0.41 BB mean and 8.62 BB maximum over its 84 shared
 infosets at the same splash. Its 2 BB mean is slightly negative (-0.15 BB): at
 this budget the frozen-policy conditional EVs do not resolve a cost below
