@@ -126,20 +126,20 @@ static void test_flop_space_is_a_bijection(void)
  */
 static void test_prefix_stability(void)
 {
-    unsigned small[PE_COMB_MAX_K];
+    unsigned narrow[PE_COMB_MAX_K];
     unsigned large[PE_COMB_MAX_K];
     uint64_t r;
     uint64_t limit = pe_comb_count(20, 3);
 
     for (r = 0; r < limit; ++r)
     {
-        CHECK(pe_comb_unrank(20, 3, r, small) == PE_SOLVER_OK, "small unrank");
+        CHECK(pe_comb_unrank(20, 3, r, narrow) == PE_SOLVER_OK, "narrow unrank");
         CHECK(pe_comb_unrank(52, 3, r, large) == PE_SOLVER_OK, "large unrank");
-        if (memcmp(small, large, 3 * sizeof(unsigned)) != 0)
+        if (memcmp(narrow, large, 3 * sizeof(unsigned)) != 0)
         {
             CHECK(0, "rank %llu means {%u,%u,%u} in a 20-card deck and "
                      "{%u,%u,%u} in a 52-card one",
-                  (unsigned long long)r, small[0], small[1], small[2],
+                  (unsigned long long)r, narrow[0], narrow[1], narrow[2],
                   large[0], large[1], large[2]);
             break;
         }
