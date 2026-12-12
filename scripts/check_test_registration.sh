@@ -15,8 +15,8 @@
 # only a name in that file may go without a target. A stale entry, whose file
 # no longer exists, fails either way.
 #
-# BENCHMARK_TESTS is left out on purpose: nothing reads it, and the one
-# benchmark that is built has its own add_executable().
+# Benchmarks are left out: the one in tests/ that is built has its own
+# add_executable() and is not a ctest case.
 #
 # Usage:
 #   scripts/check_test_registration.sh [--source DIR] [--build DIR]

@@ -437,17 +437,6 @@ set(TEST_SOURCES
 # the three C API tests also need BUILD_BINDINGS and BUILD_C_API. Do not list
 # them in TEST_SOURCES: the target names would then exist twice.
 
-# Benchmark tests (separate category)
-set(BENCHMARK_TESTS
-    benchmark_mt_batched.c
-    benchmark_mt_batched_simple.c
-    benchmark_batched_montecarlo.c
-    benchmark_micro_opt.c
-    benchmark_final_micro_opt.c
-    benchmark_realistic_divisions.c
-    benchmark_plo_preflop.c
-)
-
 # Helper function to add a test
 function(add_poker_test name)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.c")
@@ -1582,38 +1571,11 @@ endif()
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data/canonical_regression.txt
      DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/data)
 
-# Add benchmark tests (not added to CTest by default)
-foreach(bench_source ${BENCH_TESTS})
-    string(REPLACE ".c" "" bench_name ${bench_source})
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${bench_source}")
-        add_executable(${bench_name} ${bench_source})
-
-        # Add include directories
-        target_include_directories(${bench_name} PRIVATE
-            ${CMAKE_BINARY_DIR}/include
-            ${CMAKE_SOURCE_DIR}/include)
-
-        if(TARGET poker_eval_modular)
-            target_link_libraries(${bench_name} PRIVATE poker_eval_modular)
-        elseif(TARGET poker-eval)
-            target_link_libraries(${bench_name} PRIVATE poker-eval)
-        else()
-            target_link_libraries(${bench_name} PRIVATE poker-eval-static)
-        endif()
-
-        target_link_libraries(${bench_name} PRIVATE m)
-
-        if(OpenMP_FOUND)
-            target_link_libraries(${bench_name} PRIVATE OpenMP::OpenMP_C)
-        endif()
-
-        set_target_properties(${bench_name} PROPERTIES
-            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/benchmarks
-        )
-    endif()
-endforeach()
-
-# Standalone PLO preflop benchmark with OpenMP
+# The only benchmark in this directory that is built. It is not a ctest case:
+# it runs for minutes, and the CI jobs that want it call the target.
+# The old BENCHMARK_TESTS list and the foreach over the undefined BENCH_TESTS
+# are gone: six of the seven files they named were not on disk, and nothing
+# read either list, so they claimed a build that did not exist.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmark_plo_preflop.c")
     add_executable(benchmark_plo_preflop benchmark_plo_preflop.c)
 
