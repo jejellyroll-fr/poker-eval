@@ -438,12 +438,49 @@ HandVal StdDeck_BadeucyRules_EVAL_5(StdDeck_CardMask cards)
 }
 
 /*
+ * The packed card fields do not hold ranks.  The evaluator inverts them before
+ * packing, so 0 is a king, 1 a queen, and 12 an ace.
+ */
+static int badugi_field_rank(int field)
+{
+    return (StdDeck_Rank_KING - field + StdDeck_Rank_ACE + 1) % (StdDeck_Rank_ACE + 1);
+}
+
+static const char *const badugi_rank_names[StdDeck_Rank_COUNT] = {
+    "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"
+};
+
+/*
+ * The rank names of the packed fields, in the order the value holds them:
+ * highest card first, "4-3-2-A".
+ * The value holds no suits, so the names are all the text can show.
+ */
+static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size)
+{
+    int i, length = 0;
+
+    for (i = 0; i < count; i++)
+    {
+        const char *name = badugi_rank_names[badugi_field_rank(codes[i])];
+
+        length = advance_cursor(length, size,
+                                snprintf(buf + length, room_left(size, length),
+                                         i > 0 ? "-%s" : "%s", name));
+    }
+
+    return length;
+}
+
+/*
  * Convert Badugi hand value to string
  */
 int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
 {
     int handType = BadugiHandVal_HANDTYPE(hv);
-    int length = 0;
+    const char *label;
+    char ranks[BadugiEval_MAX_CARDS * 3];
+    int codes[BadugiEval_MAX_CARDS];
+    int count;
 
     if (hv == BadugiHandVal_NOTHING)
     {
@@ -453,38 +490,26 @@ int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
                               snprintf(outString, size, "%s", "Nothing"));
     }
 
-
-
     switch (handType)
     {
     case BadugiRules_HandType_BADUGI:
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), "Badugi: %d%d%d%d",
-                          BadugiHandVal_FIRST_CARD(hv),
-                          BadugiHandVal_SECOND_CARD(hv),
-                          BadugiHandVal_THIRD_CARD(hv),
-                          BadugiHandVal_FOURTH_CARD(hv)));
+        label = "Badugi: ";
+        count = 4;
         break;
 
     case BadugiRules_HandType_THREE:
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), "Three-card: %d%d%d",
-                          BadugiHandVal_FIRST_CARD(hv),
-                          BadugiHandVal_SECOND_CARD(hv),
-                          BadugiHandVal_THIRD_CARD(hv)));
+        label = "Three-card: ";
+        count = 3;
         break;
 
     case BadugiRules_HandType_TWO:
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), "Two-card: %d%d",
-                          BadugiHandVal_FIRST_CARD(hv),
-                          BadugiHandVal_SECOND_CARD(hv)));
+        label = "Two-card: ";
+        count = 2;
         break;
 
     case BadugiRules_HandType_ONE:
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), "One-card: %d",
-                          BadugiHandVal_FIRST_CARD(hv)));
+        label = "One-card: ";
+        count = 1;
         break;
 
     default:
@@ -494,7 +519,16 @@ int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
                               snprintf(outString, size, "%s", "Invalid"));
     }
 
-    return length;
+    codes[0] = BadugiHandVal_FIRST_CARD(hv);
+    codes[1] = BadugiHandVal_SECOND_CARD(hv);
+    codes[2] = BadugiHandVal_THIRD_CARD(hv);
+    codes[3] = BadugiHandVal_FOURTH_CARD(hv);
+
+    ranks[0] = '\0';
+    (void)badugi_ranks_text(codes, count, ranks, sizeof(ranks));
+
+    return advance_cursor(0, size,
+                          snprintf(outString, size, "%s%s", label, ranks));
 }
 
 /*

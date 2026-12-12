@@ -334,9 +334,57 @@ static void test_string_representation(void)
 
     BadugiHandVal val = StdDeck_BadugiRules_EVAL_4(hand);
     char str[80];
-    BadugiHandVal_toString_n(val, str, sizeof(str));
+    int n;
 
+    /* The packed fields hold inverted ranks and come highest card first, so
+     * the text names the cards in that order. */
+    n = BadugiHandVal_toString_n(val, str, sizeof(str));
+    assert(strcmp(str, "Badugi: 4-3-2-A") == 0);
+    assert(n == (int)strlen(str));
     printf("✓ Hand string: %s\n", str);
+
+    /* K-Q-J-T is the worst badugi, and its packed fields are 0 1 2 3. */
+    StdDeck_CardMask king_high = create_hand(
+        make_card(StdDeck_Rank_KING, StdDeck_Suit_SPADES),
+        make_card(StdDeck_Rank_QUEEN, StdDeck_Suit_HEARTS),
+        make_card(StdDeck_Rank_JACK, StdDeck_Suit_DIAMONDS),
+        make_card(StdDeck_Rank_TEN, StdDeck_Suit_CLUBS),
+        -1);
+
+    n = BadugiHandVal_toString_n(StdDeck_BadugiRules_EVAL_4(king_high), str, sizeof(str));
+    assert(strcmp(str, "Badugi: K-Q-J-T") == 0);
+    assert(n == (int)strlen(str));
+    printf("✓ Worst badugi string: %s\n", str);
+
+    /* 6d 6s 9h 7s is the three-card badugi 9-7-6, once the duplicate six is
+     * dropped. */
+    StdDeck_CardMask three_card = create_hand(
+        make_card(StdDeck_Rank_6, StdDeck_Suit_DIAMONDS),
+        make_card(StdDeck_Rank_6, StdDeck_Suit_SPADES),
+        make_card(StdDeck_Rank_9, StdDeck_Suit_HEARTS),
+        make_card(StdDeck_Rank_7, StdDeck_Suit_SPADES),
+        -1);
+
+    n = BadugiHandVal_toString_n(StdDeck_BadugiRules_EVAL_4(three_card), str, sizeof(str));
+    assert(strcmp(str, "Three-card: 9-7-6") == 0);
+    assert(n == (int)strlen(str));
+    printf("✓ Three-card string: %s\n", str);
+
+    /* The two fixed texts and the length report stay as they were. */
+    n = BadugiHandVal_toString_n(BadugiHandVal_NOTHING, str, sizeof(str));
+    assert(strcmp(str, "Nothing") == 0);
+    assert(n == 7);
+    n = BadugiHandVal_toString_n(BadugiHandVal_HANDTYPE_VALUE(0xFu), str, sizeof(str));
+    assert(strcmp(str, "Invalid") == 0);
+    printf("✓ Nothing and invalid strings keep their text\n");
+
+    /* A short buffer still stops at its last byte and reports the length. */
+    char small[8];
+    n = BadugiHandVal_toString_n(val, small, sizeof(small));
+    assert(n == (int)strlen(small));
+    assert(n == (int)sizeof(small) - 1);
+    assert(strncmp(small, "Badugi: ", 7) == 0);
+    printf("✓ Short buffer: \"%s\" (%d bytes)\n", small, n);
 
     /* Test hand type names */
     printf("✓ Hand type names:\n");
