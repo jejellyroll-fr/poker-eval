@@ -155,23 +155,19 @@ class DrawReferenceTest(unittest.TestCase):
         wrong = self.compare("lowball27", 5, lowball_27_key)
         self.assertEqual(wrong[:1], [], f"{len(wrong)} of {DEALS} deals differ")
 
-    @unittest.expectedFailure
     def test_badugi_when_the_lowest_card_of_a_suit_shares_its_rank_with_another(self):
         """6d 6s 9h 7s is the badugi 9-7-6 (6d, 7s, 9h), which beats J-5-3.
 
-        The evaluator keeps the lowest card of each suit (the 6s here), finds
-        that rank already taken by the 6d, and drops the whole suit instead of
-        taking the 7s: it scores a two-card badugi and loses to J-5-3.  Both badugi
-        tests are expected failures until BadugiEval_RemoveDuplicates picks the best
-        cards instead of the lowest of each suit; remove the marker with the fix.
+        The evaluator used to keep the lowest card of each suit (the 6s here), find
+        that rank already taken by the 6d, and drop the whole suit instead of
+        taking the 7s: the hand scored as a two-card badugi and lost to J-5-3.
         """
         hands = [["Jd", "3s", "5h", "5c"], ["6d", "6s", "9h", "7s"]]
         self.assertEqual(best_indices([badugi_key(hand) for hand in hands]), [1])
         self.assertEqual(self.pe.winners(game="badugi", pockets=hands, board=[])["low"], [1])
 
-    @unittest.expectedFailure
     def test_badugi(self):
-        # About one deal in ten fails, for the reason the test above spells out.
+        # About one deal in ten used to fail, for the reason the test above spells out.
         wrong = self.compare("badugi", 4, badugi_key)
         self.assertEqual(wrong[:1], [], f"{len(wrong)} of {DEALS} deals differ")
 
