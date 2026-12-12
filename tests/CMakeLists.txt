@@ -25,6 +25,8 @@ endif()
 set(PE_TEST_TMPDIR "${CMAKE_BINARY_DIR}/tmp")
 file(MAKE_DIRECTORY "${PE_TEST_TMPDIR}")
 
+
+
 # Unity framework setup
 # Check if Unity is available, if not download it
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/unity/src/unity.c")
@@ -300,9 +302,7 @@ set(TEST_SOURCES
     test_omaha_simple.c
     test_omaha_dynamic_allocation.c
     test_PLONomenclature.c
-    test_hilo_scoop_comprehensive.c
     test_scoop_count.c
-    test_scoop_count_fixed.c
 
     # Joker tests
     test_joker_support.c
@@ -336,8 +336,25 @@ set(TEST_SOURCES
     test_mpf_tree_parser.c
     test_tree_editor_model.c
     test_pe_analysis_model.c
+    # Registered here because scripts/check_test_registration.sh found no entry
+    # for it; PR #601 adds the same two hunks on its own branch.
+    test_pe_tree_outline.c
     test_pe_population_policy.c
     test_pe_population_model.c
+
+    # Tests that sat in tests/ with no CMake entry until now.
+    test_canonical_simple.c
+    test_plo5_6_enum.c
+    test_simple_range.c
+    test_fusion_basic.c
+    test_hilo_property_validation.c
+    test_cardmask_compat.c
+    test_cardmask_simple.c
+    test_pineapple_basic.c
+    test_short_deck_rules_verification.c
+    test_stud_advanced_features.c
+    test_7to5_performance.c
+    test_hilo_optimization.c
 
     # Betting API tests
     test_betting_api.c
@@ -400,33 +417,40 @@ set(TEST_SOURCES
     test_a5_triple_draw.c
     test_paytable_ev.c
 )
-# Benchmark tests (separate category)
-set(BENCHMARK_TESTS
-    benchmark_mt_batched.c
-    benchmark_mt_batched_simple.c
-    benchmark_batched_montecarlo.c
-    benchmark_micro_opt.c
-    benchmark_final_micro_opt.c
-    benchmark_realistic_divisions.c
-    quick_benchmark.c
-    benchmark_plo_preflop.c
-)
+
+
+# Five sources of this directory are compiled by another module's
+# CMakeLists.txt, because their target needs a library that this directory
+# cannot see yet: the root CMakeLists.txt adds tests/ before bindings/.
+#
+#   test_c_api_best_five.c
+#   test_c_api_solver.c
+#   test_c_api_cfr_callbacks.c   -> bindings/c/CMakeLists.txt (poker_eval_api)
+#   test_cfr_parallel.c
+#   test_legacy_vector_adapter.c -> src/engine/CMakeLists.txt (poker_engine)
+#
+# Each owner declares the target and the ctest entry when BUILD_TESTS is on;
+# the three C API tests also need BUILD_BINDINGS and BUILD_C_API. Do not list
+# them in TEST_SOURCES: the target names would then exist twice.
 
 # Helper function to add a test
 function(add_poker_test name)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.c")
-        # If OpenMP is not available, skip heavy MT/benchmark tests that rely on it
-        set(_skip_omp FALSE)
-        if(NOT OpenMP_FOUND)
-            string(FIND "${name}" "mt" _MT_POS)
-            string(FIND "${name}" "range_equity" _RE_POS)
-            string(FIND "${name}" "benchmark" _BM_POS)
-            if(NOT _MT_POS EQUAL -1 OR NOT _RE_POS EQUAL -1 OR NOT _BM_POS EQUAL -1)
-                set(_skip_omp TRUE)
-            endif()
+        # Names that need OpenMP: the multithreaded cases, every range_equity
+        # case and the benchmarks. "mt" must match as a word, not anywhere in
+        # the name: a plain substring search also caught enumtest1..7, which
+        # then got no target at all whenever OpenMP was off.
+        set(_needs_omp FALSE)
+        if("${name}" MATCHES "(^|_)mt(_|$)" OR
+           "${name}" MATCHES "range_equity" OR
+           "${name}" MATCHES "benchmark")
+            set(_needs_omp TRUE)
         endif()
 
-        if(_skip_omp)
+        # The one deliberate skip: a test that needs OpenMP cannot be built
+        # without it. Anything else that stops add_poker_test() from creating a
+        # target is a mistake and stops the configure below.
+        if(NOT OpenMP_FOUND AND _needs_omp)
             message(WARNING "Skipping ${name}: OpenMP not available on this platform")
             return()
         endif()
@@ -474,15 +498,9 @@ function(add_poker_test name)
             target_link_libraries(${name} PRIVATE m)
         endif()
 
-        # Add OpenMP if needed
-        if(OpenMP_FOUND)
-            string(FIND "${name}" "mt" MT_POS)
-            string(FIND "${name}" "range_equity" RE_POS)
-            string(FIND "${name}" "benchmark" BM_POS)
-
-            if(NOT MT_POS EQUAL -1 OR NOT RE_POS EQUAL -1 OR NOT BM_POS EQUAL -1)
-                target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
-            endif()
+        # Add OpenMP for the cases that use it
+        if(OpenMP_FOUND AND _needs_omp)
+            target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
         endif()
 
         # Special compiler flags for specific tests
@@ -599,8 +617,11 @@ function(add_poker_test name)
             set_tests_properties(${name} PROPERTIES LABELS "${_labels_joined}")
         endif()
     else()
-        message(STATUS "Skipping test ${name}: ${CMAKE_CURRENT_SOURCE_DIR}/${name}.c not found")
-        return()
+        # A listed source with no file is a stale entry: no build compiles it and
+        # no ctest run reaches it. Say so here, where it is still cheap to fix.
+        message(FATAL_ERROR
+            "add_poker_test(${name}): no ${CMAKE_CURRENT_SOURCE_DIR}/${name}.c. "
+            "Remove the entry from tests/CMakeLists.txt, or restore the file.")
     endif()
 endfunction()
 
@@ -609,6 +630,9 @@ foreach(test_source ${TEST_SOURCES})
     string(REPLACE ".c" "" test_name ${test_source})
     add_poker_test(${test_name})
 endforeach()
+
+# PLO5/PLO6 combination counts, written with Unity.
+add_unity_test(test_omaha5_6 test_omaha5_6.c)
 
 if(TARGET test_tree_editor_model)
     target_sources(test_tree_editor_model PRIVATE
@@ -621,6 +645,16 @@ if(TARGET test_pe_analysis_model)
     target_sources(test_pe_analysis_model PRIVATE
         ${CMAKE_SOURCE_DIR}/tools/pe_analysis_model.c)
     target_include_directories(test_pe_analysis_model PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools)
+endif()
+
+# The Studio's tree outline is GUI-free in the same way: it builds rows and
+# text from an editor, so the outline can be checked without a window.
+if(TARGET test_pe_tree_outline)
+    target_sources(test_pe_tree_outline PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_outline.c
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_editor_model.c)
+    target_include_directories(test_pe_tree_outline PRIVATE
         ${CMAKE_SOURCE_DIR}/tools)
 endif()
 
@@ -1538,38 +1572,11 @@ endif()
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data/canonical_regression.txt
      DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/data)
 
-# Add benchmark tests (not added to CTest by default)
-foreach(bench_source ${BENCH_TESTS})
-    string(REPLACE ".c" "" bench_name ${bench_source})
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${bench_source}")
-        add_executable(${bench_name} ${bench_source})
-
-        # Add include directories
-        target_include_directories(${bench_name} PRIVATE
-            ${CMAKE_BINARY_DIR}/include
-            ${CMAKE_SOURCE_DIR}/include)
-
-        if(TARGET poker_eval_modular)
-            target_link_libraries(${bench_name} PRIVATE poker_eval_modular)
-        elseif(TARGET poker-eval)
-            target_link_libraries(${bench_name} PRIVATE poker-eval)
-        else()
-            target_link_libraries(${bench_name} PRIVATE poker-eval-static)
-        endif()
-
-        target_link_libraries(${bench_name} PRIVATE m)
-
-        if(OpenMP_FOUND)
-            target_link_libraries(${bench_name} PRIVATE OpenMP::OpenMP_C)
-        endif()
-
-        set_target_properties(${bench_name} PROPERTIES
-            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/benchmarks
-        )
-    endif()
-endforeach()
-
-# Standalone PLO preflop benchmark with OpenMP
+# The only benchmark in this directory that is built. It is not a ctest case:
+# it runs for minutes, and the CI jobs that want it call the target.
+# The old BENCHMARK_TESTS list and the foreach over the undefined BENCH_TESTS
+# are gone: six of the seven files they named were not on disk, and nothing
+# read either list, so they claimed a build that did not exist.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmark_plo_preflop.c")
     add_executable(benchmark_plo_preflop benchmark_plo_preflop.c)
 
@@ -1651,6 +1658,17 @@ if(BUILD_GPU AND TARGET poker_gpu)
             COMMAND ${CMAKE_SOURCE_DIR}/scripts/run_gpu_multigame_validation.sh
             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
         add_dependencies(run_gpu_multi_game_validation test_gpu_omaha)
+
+        # CPU/GPU backend parity harness for Hold'em, Hold'em Hi/Lo and Omaha.
+        add_poker_test(test_cpu_gpu_backend_parity)
+        target_link_libraries(test_cpu_gpu_backend_parity PRIVATE poker_gpu)
+        target_compile_definitions(test_cpu_gpu_backend_parity PRIVATE HAVE_CUDA)
+        set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES
+            LABELS "gpu;parity"
+            SKIP_RETURN_CODE ${GPU_SKIP_RETURN_CODE})
+        if(NOT GPU_HARDWARE_AVAILABLE)
+            set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES DISABLED ON)
+        endif()
 
         # Equity comparison framework (CPU/SIMD/GPU)
         add_poker_test(test_equity_comparison_framework)

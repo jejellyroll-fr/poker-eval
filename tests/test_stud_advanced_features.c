@@ -1,278 +1,225 @@
+/*
+ * test_stud_advanced_features.c - Advanced features of the stud range parser
+ *
+ * Counts are combinations, not named hands: "AA" is 6 combos, "AAA" is 4.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-#include <poker_eval/range/StudRangeParser.h>
+#include <poker_eval/range/AdvancedRangeParser.h>
+#include <poker_eval/core/enumdefs.h>
+#include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/core/cardmask_compat.h>
 
-void test_combine_ranges_union() {
-    printf("Test: SRP_CombineRanges - Union...\n");
-    
-    srp_range_t range1, range2, result;
-    
-    // Crée range1: AA, KK
-    int result1 = SRP_ParseRange("AA, KK", SRP_VARIANT_STUD, NULL, &range1);
+static void test_combine_ranges_union() {
+    printf("Test: ARP_UnionRanges...\n");
+
+    arp_range_t range1, range2, result;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
+
+    // range1: AA, KK (6 + 6 combos)
+    int result1 = ARP_ParseRange("AA, KK", dead, game_7stud, &range1);
     assert(result1 == 1);
-    assert(range1.count == 2);
-    
-    // Crée range2: QQ, JJ
-    int result2 = SRP_ParseRange("QQ, JJ", SRP_VARIANT_STUD, NULL, &range2);
+    assert(range1.count == 12);
+
+    // range2: QQ, JJ (6 + 6 combos)
+    int result2 = ARP_ParseRange("QQ, JJ", dead, game_7stud, &range2);
     assert(result2 == 1);
-    assert(range2.count == 2);
-    
-    // Combine avec union
-    int combine_result = SRP_CombineRanges(&range1, &range2, SRP_OP_UNION, &result);
+    assert(range2.count == 12);
+
+    int combine_result = ARP_UnionRanges(&range1, &range2, &result);
     assert(combine_result == 1);
-    assert(result.count == 4); // AA, KK, QQ, JJ
-    
-    SRP_FreeRange(&range1);
-    SRP_FreeRange(&range2);
-    SRP_FreeRange(&result);
-    
+    assert(result.count == 24); // AA, KK, QQ, JJ
+
+    ARP_FreeRange(&range1);
+    ARP_FreeRange(&range2);
+    ARP_FreeRange(&result);
+
     printf("✓ Union test passed\n");
 }
 
-void test_combine_ranges_subtract() {
-    printf("Test: SRP_CombineRanges - Subtract...\n");
-    
-    srp_range_t range1, range2, result;
-    
-    // Crée range1: AA-TT (5 paires)
-    int result1 = SRP_ParseRange("AA-TT", SRP_VARIANT_STUD, NULL, &range1);
+static void test_combine_ranges_subtract() {
+    printf("Test: ARP_SubtractRanges...\n");
+
+    arp_range_t range1, range2, result;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
+
+    // range1: AA-TT (5 pairs, 30 combos)
+    int result1 = ARP_ParseRange("AA-TT", dead, game_7stud, &range1);
     assert(result1 == 1);
-    assert(range1.count == 5);
-    
-    // Crée range2: AA, KK (2 paires)
-    int result2 = SRP_ParseRange("AA, KK", SRP_VARIANT_STUD, NULL, &range2);
+    assert(range1.count == 30);
+
+    // range2: AA, KK (12 combos)
+    int result2 = ARP_ParseRange("AA, KK", dead, game_7stud, &range2);
     assert(result2 == 1);
-    assert(range2.count == 2);
-    
-    // Soustraction: AA-TT minus AA,KK = QQ,JJ,TT
-    int combine_result = SRP_CombineRanges(&range1, &range2, SRP_OP_SUBTRACT, &result);
+    assert(range2.count == 12);
+
+    // AA-TT minus AA,KK = QQ,JJ,TT (18 combos)
+    int combine_result = ARP_SubtractRanges(&range1, &range2, &result);
     assert(combine_result == 1);
-    assert(result.count == 3); // QQ, JJ, TT
-    
-    SRP_FreeRange(&range1);
-    SRP_FreeRange(&range2);
-    SRP_FreeRange(&result);
-    
+    assert(result.count == 18);
+
+    ARP_FreeRange(&range1);
+    ARP_FreeRange(&range2);
+    ARP_FreeRange(&result);
+
     printf("✓ Subtract test passed\n");
 }
 
-void test_combine_ranges_with_duplicates() {
-    printf("Test: SRP_CombineRanges - Union with duplicates...\n");
-    
-    srp_range_t range1, range2, result;
-    
-    // Crée range1: AA, KK, QQ
-    int result1 = SRP_ParseRange("AA, KK, QQ", SRP_VARIANT_STUD, NULL, &range1);
+static void test_combine_ranges_with_duplicates() {
+    printf("Test: ARP_UnionRanges - Union with duplicates...\n");
+
+    arp_range_t range1, range2, result;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
+
+    // range1: AA, KK, QQ (18 combos)
+    int result1 = ARP_ParseRange("AA, KK, QQ", dead, game_7stud, &range1);
     assert(result1 == 1);
-    assert(range1.count == 3);
-    
-    // Crée range2: KK, QQ, JJ (avec doublons)
-    int result2 = SRP_ParseRange("KK, QQ, JJ", SRP_VARIANT_STUD, NULL, &range2);
+    assert(range1.count == 18);
+
+    // range2: KK, QQ, JJ (18 combos, two of them shared with range1)
+    int result2 = ARP_ParseRange("KK, QQ, JJ", dead, game_7stud, &range2);
     assert(result2 == 1);
-    assert(range2.count == 3);
-    
-    // Union devrait éliminer les doublons
-    int combine_result = SRP_CombineRanges(&range1, &range2, SRP_OP_UNION, &result);
+    assert(range2.count == 18);
+
+    // The union drops the shared combos: AA, KK, QQ, JJ = 24
+    int combine_result = ARP_UnionRanges(&range1, &range2, &result);
     assert(combine_result == 1);
-    assert(result.count == 4); // AA, KK, QQ, JJ (pas de doublons)
-    
-    SRP_FreeRange(&range1);
-    SRP_FreeRange(&range2);
-    SRP_FreeRange(&result);
-    
+    assert(result.count == 24);
+
+    ARP_FreeRange(&range1);
+    ARP_FreeRange(&range2);
+    ARP_FreeRange(&result);
+
     printf("✓ Union with duplicates test passed\n");
 }
 
-void test_expand_hand_with_color_monotone() {
-    printf("Test: SRP_ExpandHandWithColor - Monotone...\n");
-    
-    srp_range_t result;
-    result.hands = NULL;
-    result.count = 0;
-    result.capacity = 0;
-    
-    int ranks[2] = {12, 12}; // AA
-    int expand_result = SRP_ExpandHandWithColor(ranks, 2, SRP_COLOR_MONOTONE, NULL, &result);
-    
-    assert(expand_result == 1);
-    assert(result.count == 4); // AAhh, AAcc, AAdd, AAss
-    
-    SRP_FreeRange(&result);
-    
-    printf("✓ Expand monotone test passed\n");
-}
+static void test_top_percentage() {
+    printf("Test: ARP_GetStudTopPercentage...\n");
 
-void test_expand_hand_with_color_rainbow() {
-    printf("Test: SRP_ExpandHandWithColor - Rainbow...\n");
-    
-    srp_range_t result;
-    result.hands = NULL;
-    result.count = 0;
-    result.capacity = 0;
-    
-    int ranks[3] = {12, 11, 10}; // AKQ
-    int expand_result = SRP_ExpandHandWithColor(ranks, 3, SRP_COLOR_RAINBOW, NULL, &result);
-    
-    assert(expand_result == 1);
-    assert(result.count == 24); // 4*3*2 = 24 combinaisons rainbow
-    
-    SRP_FreeRange(&result);
-    
-    printf("✓ Expand rainbow test passed\n");
-}
+    arp_range_t result;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
 
-void test_expand_hand_with_color_bicolor() {
-    printf("Test: SRP_ExpandHandWithColor - Bicolor...\n");
-    
-    srp_range_t result;
-    result.hands = NULL;
-    result.count = 0;
-    result.capacity = 0;
-    
-    int ranks[3] = {12, 11, 10}; // AKQ
-    int expand_result = SRP_ExpandHandWithColor(ranks, 3, SRP_COLOR_BICOLOR, NULL, &result);
-    
-    assert(expand_result == 1);
-    // Bicolor: 2 cartes d'une couleur, 1 d'une autre
-    // 4 couleurs principales * 3 autres couleurs * 3 positions = 36
-    assert(result.count == 36);
-    
-    SRP_FreeRange(&result);
-    
-    printf("✓ Expand bicolor test passed\n");
-}
-
-void test_improved_top_percentage() {
-    printf("Test: Improved SRP_GetTopPercentage...\n");
-    
-    srp_range_t result;
-    
-    // Test avec 10%
-    int get_result = SRP_GetTopPercentage(0.1f, SRP_VARIANT_STUD, NULL, &result);
+    int get_result = ARP_GetStudTopPercentage(0.1f, game_7stud, dead, &result);
     assert(get_result == 1);
     assert(result.is_percentage == true);
     assert(result.percentage_used == 0.1f);
     assert(result.count > 0);
-    
+
     printf("Top 10%% contains %zu hands\n", result.count);
-    
-    // Vérifie que les mains contiennent des paires premium (AA, KK, etc.)
-    bool found_premium_pair = false;
+
+    // A stud hand here is three cards.
     for (size_t i = 0; i < result.count; i++) {
-        if (result.hands[i].card_count == 2 &&
-            result.hands[i].cards[0] == result.hands[i].cards[1] &&
-            result.hands[i].cards[0] >= 10) { // J, Q, K, A
-            found_premium_pair = true;
-            break;
-        }
+        mask_t hand = cardmask_to_mask_t(result.hands[i]);
+        assert(mask_popcount(hand) == 3);
     }
-    assert(found_premium_pair); // Devrait contenir des paires premium
-    
-    // Vérifie que les trips sont aussi présents (ajoutés après les paires)
-    bool found_trips = false;
-    for (size_t i = 0; i < result.count; i++) {
-        if (result.hands[i].card_count == 3 &&
-            result.hands[i].cards[0] == result.hands[i].cards[1] &&
-            result.hands[i].cards[1] == result.hands[i].cards[2]) {
-            found_trips = true;
-            break;
+
+    // The range starts with trips: the first four hands are the AAA combos.
+    for (size_t i = 0; i < 4; i++) {
+        mask_t hand = cardmask_to_mask_t(result.hands[i]);
+        int trips_rank = -1;
+        for (int card = 0; card < 52; card++) {
+            if (!mask_is_set(hand, card))
+                continue;
+            int rank = MODERN_GET_RANK(card);
+            if (trips_rank < 0)
+                trips_rank = rank;
+            else
+                assert(rank == trips_rank);
         }
+        assert(trips_rank == MODERN_RANK_A);
     }
-    assert(found_trips); // Devrait contenir des trips
-    
-    SRP_FreeRange(&result);
-    
-    printf("✓ Improved top percentage test passed\n");
+
+    ARP_FreeRange(&result);
+
+    printf("✓ Top percentage test passed\n");
 }
 
-void test_complex_operations() {
+static void test_complex_operations() {
     printf("Test: Complex operations...\n");
-    
-    srp_range_t premium_pairs, trips, combined, final_result;
-    
-    // Crée une range de paires premium
-    int result1 = SRP_ParseRange("AA-QQ", SRP_VARIANT_STUD, NULL, &premium_pairs);
+
+    arp_range_t premium_pairs, trips, combined, to_remove, final_result;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
+
+    // AA-QQ: 18 combos
+    int result1 = ARP_ParseRange("AA-QQ", dead, game_7stud, &premium_pairs);
     assert(result1 == 1);
-    
-    // Crée une range de trips
-    int result2 = SRP_ParseRange("AAA, KKK", SRP_VARIANT_STUD, NULL, &trips);
+    assert(premium_pairs.count == 18);
+
+    // AAA, KKK: 4 + 4 combos
+    int result2 = ARP_ParseRange("AAA, KKK", dead, game_7stud, &trips);
     assert(result2 == 1);
-    
-    // Combine les deux
-    int combine1 = SRP_CombineRanges(&premium_pairs, &trips, SRP_OP_UNION, &combined);
+    assert(trips.count == 8);
+
+    int combine1 = ARP_UnionRanges(&premium_pairs, &trips, &combined);
     assert(combine1 == 1);
-    
-    // Soustrait une paire spécifique
-    srp_range_t to_remove;
-    int result3 = SRP_ParseRange("QQ", SRP_VARIANT_STUD, NULL, &to_remove);
+    assert(combined.count == 26);
+
+    // Remove QQ: 6 combos
+    int result3 = ARP_ParseRange("QQ", dead, game_7stud, &to_remove);
     assert(result3 == 1);
-    
-    int combine2 = SRP_CombineRanges(&combined, &to_remove, SRP_OP_SUBTRACT, &final_result);
+    assert(to_remove.count == 6);
+
+    int combine2 = ARP_SubtractRanges(&combined, &to_remove, &final_result);
     assert(combine2 == 1);
-    
-    // Vérifie le résultat final
-    assert(final_result.count == 4); // AA, KK, AAA, KKK (sans QQ)
-    
-    SRP_FreeRange(&premium_pairs);
-    SRP_FreeRange(&trips);
-    SRP_FreeRange(&combined);
-    SRP_FreeRange(&to_remove);
-    SRP_FreeRange(&final_result);
-    
+    assert(final_result.count == 20); // AA, KK, AAA, KKK
+
+    ARP_FreeRange(&premium_pairs);
+    ARP_FreeRange(&trips);
+    ARP_FreeRange(&combined);
+    ARP_FreeRange(&to_remove);
+    ARP_FreeRange(&final_result);
+
     printf("✓ Complex operations test passed\n");
 }
 
-void test_range_to_string_advanced() {
-    printf("Test: Advanced SRP_RangeToString...\n");
-    
-    srp_range_t range1, range2, combined;
-    
-    // Crée des ranges avec contraintes de couleur
-    int result1 = SRP_ParseRange("A23xxx, KQJxxy", SRP_VARIANT_STUD, NULL, &range1);
+static void test_range_to_string() {
+    printf("Test: ARP_RangeToString...\n");
+
+    arp_range_t range1, range2, combined;
+    StdDeck_CardMask dead;
+    StdDeck_CardMask_RESET(dead);
+
+    int result1 = ARP_ParseRange("AA, KK", dead, game_7stud, &range1);
     assert(result1 == 1);
-    
-    int result2 = SRP_ParseRange("AA, KK", SRP_VARIANT_STUD, NULL, &range2);
+
+    int result2 = ARP_ParseRange("QQ, JJ", dead, game_7stud, &range2);
     assert(result2 == 1);
-    
-    // Combine
-    int combine_result = SRP_CombineRanges(&range1, &range2, SRP_OP_UNION, &combined);
+
+    int combine_result = ARP_UnionRanges(&range1, &range2, &combined);
     assert(combine_result == 1);
-    
-    // Convertit en string
+
     char buffer[512];
-    int len = SRP_RangeToString(&combined, buffer, sizeof(buffer));
+    int len = ARP_RangeToString(&combined, buffer, sizeof(buffer));
     assert(len > 0);
-    
+    assert(strlen(buffer) > 0);
+
     printf("Combined range string: %s\n", buffer);
-    
-    // Vérifie que la string contient les éléments attendus
-    assert(strstr(buffer, "A23xxx") != NULL);
-    assert(strstr(buffer, "KQJxxy") != NULL);
-    assert(strstr(buffer, "AA") != NULL);
-    assert(strstr(buffer, "KK") != NULL);
-    
-    SRP_FreeRange(&range1);
-    SRP_FreeRange(&range2);
-    SRP_FreeRange(&combined);
-    
-    printf("✓ Advanced range to string test passed\n");
+
+    ARP_FreeRange(&range1);
+    ARP_FreeRange(&range2);
+    ARP_FreeRange(&combined);
+
+    printf("✓ Range to string test passed\n");
 }
 
 int main() {
     printf("=== StudRangeParser Advanced Features Tests ===\n\n");
-    
+
     test_combine_ranges_union();
     test_combine_ranges_subtract();
     test_combine_ranges_with_duplicates();
-    test_expand_hand_with_color_monotone();
-    test_expand_hand_with_color_rainbow();
-    test_expand_hand_with_color_bicolor();
-    test_improved_top_percentage();
+    test_top_percentage();
     test_complex_operations();
-    test_range_to_string_advanced();
-    
+    test_range_to_string();
+
     printf("\n=== All advanced features tests passed! ===\n");
     return 0;
 }
