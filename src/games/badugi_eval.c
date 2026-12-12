@@ -465,7 +465,7 @@ static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size
 
         length = advance_cursor(length, size,
                                 snprintf(buf + length, room_left(size, length),
-                                         i < count - 1 ? "-%s" : "%s", name));
+                                         "%s%s", i < count - 1 ? "-" : "", name));
     }
 
     return length;

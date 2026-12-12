@@ -380,12 +380,12 @@ static void test_string_representation(void)
     printf("✓ Nothing and invalid strings keep their text\n");
 
     /* A short buffer still stops at its last byte and reports the length. */
-    char small[8];
-    n = BadugiHandVal_toString_n(val, small, sizeof(small));
-    assert(n == (int)strlen(small));
-    assert(n == (int)sizeof(small) - 1);
-    assert(strncmp(small, "Badugi: ", 7) == 0);
-    printf("✓ Short buffer: \"%s\" (%d bytes)\n", small, n);
+    char tiny[8];
+    n = BadugiHandVal_toString_n(val, tiny, sizeof(tiny));
+    assert(n == (int)strlen(tiny));
+    assert(n == (int)sizeof(tiny) - 1);
+    assert(strncmp(tiny, "Badugi: ", 7) == 0);
+    printf("✓ Short buffer: \"%s\" (%d bytes)\n", tiny, n);
 
     /* Test hand type names */
     printf("✓ Hand type names:\n");
