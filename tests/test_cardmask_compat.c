@@ -35,9 +35,9 @@ int main() {
     // Test 3: Round-trip conversion
     StdDeck_CardMask original_cardmask;
     StdDeck_CardMask_RESET(original_cardmask);
-    StdDeck_CardMask_SET(original_cardmask, 0);   // 2c
-    StdDeck_CardMask_SET(original_cardmask, 12);  // Ks
-    StdDeck_CardMask_SET(original_cardmask, 51);  // As
+    StdDeck_CardMask_SET(original_cardmask, 0);   // 2h (legacy card 0)
+    StdDeck_CardMask_SET(original_cardmask, 12);  // Ah (hearts, rank 12)
+    StdDeck_CardMask_SET(original_cardmask, 51);  // As (spades, rank 12)
 
     mask_t intermediate_mask = cardmask_to_mask_t(original_cardmask);
     StdDeck_CardMask roundtrip_cardmask = mask_t_to_cardmask(intermediate_mask);
@@ -58,6 +58,10 @@ int main() {
     char buffer[256];
     const char *result = cardmask_to_string(original_cardmask, buffer, sizeof(buffer));
     assert(result != NULL);
+    /* The mask holds 2h, Ah and As. The text must name these three cards, so a
+       wrong string fails here. The order comes from the modern mask. */
+    assert(strcmp(buffer, "2h Ah As") == 0);
+    assert(result == buffer);
     printf("✅ String conversion: %s\n", buffer);
 
     // Test 7: Modern operations
@@ -65,8 +69,8 @@ int main() {
     StdDeck_CardMask_RESET(mask1);
     StdDeck_CardMask_RESET(mask2);
 
-    StdDeck_CardMask_SET(mask1, 0);   // 2c
-    StdDeck_CardMask_SET(mask2, 1);   // 2d
+    StdDeck_CardMask_SET(mask1, 0);   // 2h (legacy card 0)
+    StdDeck_CardMask_SET(mask2, 1);   // 2d (diamonds, rank 0)
 
     MODERN_CardMask_OR(result_mask, mask1, mask2);
     assert(cardmask_popcount(result_mask) == 2);
