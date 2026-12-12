@@ -125,6 +125,39 @@ jobs:
         name: performance-report-release
         path: build/performance_report.md
 
+  # Five sources in tests/ have their CMake target in another module's
+  # CMakeLists.txt: bindings/c owns the three C API tests and src/engine owns
+  # the two engine tests, because tests/ is processed before bindings/. Only
+  # test_c_api_best_five was built in CI, so a break in the other four showed
+  # up nowhere. The same configure builds all five.
+  test-cross-module:
+    name: Cross-Module Test Targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Configure
+      run: |
+        cmake -S . -B build-cross \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON \
+          -DBUILD_EXAMPLES=OFF \
+          -DBUILD_BINDINGS=ON \
+          -DBUILD_C_API=ON \
+          -DBUILD_PYTHON_BINDING=OFF \
+          -DBUILD_GPU=OFF \
+          -DENABLE_OPENMP=OFF
+
+    - name: Build and run them
+      run: |
+        targets="test_c_api_best_five test_c_api_solver test_c_api_cfr_callbacks test_cfr_parallel test_legacy_vector_adapter"
+        cmake --build build-cross --target $targets -j"$(nproc)"
+        # ctest fails when the pattern matches no test, so a target that loses
+        # its add_test() entry also turns this job red.
+        ctest --test-dir build-cross --output-on-failure -R "$(echo $targets | tr ' ' '|')"
+
   test-experimental:
     name: Experimental API Build & Tests
     runs-on: ubuntu-latest
