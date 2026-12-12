@@ -64,7 +64,29 @@ int main() {
     assert(result == buffer);
     printf("✅ String conversion: %s\n", buffer);
 
-    // Test 7: Modern operations
+    // Test 7: Text to mask round trip
+    StdDeck_CardMask parsed_cardmask;
+    StdDeck_CardMask_RESET(parsed_cardmask);
+    assert(string_to_cardmask("2h Ah As", &parsed_cardmask));
+    assert(StdDeck_CardMask_EQUAL(parsed_cardmask, original_cardmask));
+
+    /* Back to text: the same three cards must come out, in the same order. */
+    char roundtrip_buffer[256];
+    const char *roundtrip_result =
+        cardmask_to_string(parsed_cardmask, roundtrip_buffer, sizeof(roundtrip_buffer));
+    assert(roundtrip_result != NULL);
+    assert(strcmp(roundtrip_buffer, "2h Ah As") == 0);
+
+    /* No card, or no room for the result: the call must say so. */
+    StdDeck_CardMask empty_parsed;
+    StdDeck_CardMask_RESET(empty_parsed);
+    assert(!string_to_cardmask("", &empty_parsed));
+    assert(!string_to_cardmask("zz", &empty_parsed));
+    assert(!string_to_cardmask(NULL, &empty_parsed));
+    assert(!string_to_cardmask("2h Ah As", NULL));
+    printf("✅ Text to mask round trip\n");
+
+    // Test 8: Modern operations
     StdDeck_CardMask mask1, mask2, result_mask;
     StdDeck_CardMask_RESET(mask1);
     StdDeck_CardMask_RESET(mask2);

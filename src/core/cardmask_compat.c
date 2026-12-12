@@ -13,3 +13,18 @@ const char *cardmask_to_string(const StdDeck_CardMask cardmask, char *buffer,
 {
     return mask_to_string(cardmask_to_mask_t(cardmask), buffer, bufsize);
 }
+
+bool string_to_cardmask(const char *str, StdDeck_CardMask *cardmask)
+{
+    if (!str || !cardmask)
+        return false;
+
+    /* string_to_mask() skips text it does not know, so an input without a
+       single valid card gives an empty mask. Report that as a failure. */
+    mask_t mask = string_to_mask(str);
+    if (mask == MASK_EMPTY)
+        return false;
+
+    *cardmask = mask_t_to_cardmask(mask);
+    return true;
+}
