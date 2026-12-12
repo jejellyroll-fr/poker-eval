@@ -7,13 +7,14 @@
 # Comment lines are removed first, so a name that only appears in a comment
 # does not count as registered.
 #
-# Phase 2, with --build: every source listed in TEST_SOURCES must become a
-# target in that configured build tree. That list feeds add_poker_test(), which
-# can return before add_executable(), and that is how enumtest1..7 lost their
-# target when OpenMP was off. A test the configure step left out on purpose is
-# written by tests/CMakeLists.txt to skipped-tests.txt in the build tree, and
-# only a name in that file may go without a target. A stale entry, whose file
-# no longer exists, fails either way.
+# Phase 2, with --build: every source tests/CMakeLists.txt means to build must
+# become a target in that configured build tree. CMake writes those names to
+# expected-tests.txt in the build tree; nothing is parsed out of CMake text.
+# That list feeds add_poker_test(), which can return before add_executable(),
+# and that is how enumtest1..7 lost their target when OpenMP was off. A test
+# the configure step left out on purpose is written to skipped-tests.txt in the
+# same tree, and only a name in that file may go without a target. A stale
+# entry, whose file no longer exists, fails either way.
 #
 # Benchmarks are left out: the one in tests/ that is built has its own
 # add_executable() and is not a ctest case.
@@ -39,7 +40,6 @@ while [ $# -gt 0 ]; do
 done
 
 TESTS_DIR="$SOURCE_DIR/tests"
-TESTS_CMAKELISTS="$TESTS_DIR/CMakeLists.txt"
 
 if [ ! -d "$TESTS_DIR" ]; then
     echo "error: no tests directory at $TESTS_DIR" >&2
@@ -55,9 +55,8 @@ fi
 
 # One copy of every CMake entry, with comments removed.
 entries=$(mktemp)
-sources=$(mktemp)
 depends=$(mktemp)
-trap 'rm -f "$entries" "$sources" "$depends"' EXIT
+trap 'rm -f "$entries" "$depends"' EXIT
 
 # Word splitting is wanted for the two find results below.
 # shellcheck disable=SC2086
@@ -96,11 +95,6 @@ if [ -n "$BUILD_DIR" ]; then
         exit 2
     fi
 
-    if [ ! -f "$TESTS_CMAKELISTS" ]; then
-        echo "error: no $TESTS_CMAKELISTS" >&2
-        exit 2
-    fi
-
     # CMake records sources with the path it was configured from, which can
     # differ from this script's view (/tmp is a link on macOS).
     cache_source="$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' "$BUILD_DIR/CMakeCache.txt" | head -1)"
@@ -115,14 +109,16 @@ if [ -n "$BUILD_DIR" ]; then
     # shellcheck disable=SC2086
     cat $depend_files > "$depends"
 
-    # Written by tests/CMakeLists.txt for the tests it leaves out on purpose.
+    # Written by tests/CMakeLists.txt: the sources it means to build, and the
+    # tests it leaves out on purpose.
+    expected_file="$BUILD_DIR/tests/expected-tests.txt"
     skipped_file="$BUILD_DIR/tests/skipped-tests.txt"
 
-    # The list that feeds add_poker_test().
-    awk '/^set\(TEST_SOURCES/{inside=1;next}
-         inside && /^\)/{inside=0;next}
-         inside{sub(/#.*/,""); gsub(/[ \t]/,"");
-                if ($0 != "") print $0}' "$TESTS_CMAKELISTS" > "$sources"
+    if [ ! -f "$expected_file" ]; then
+        echo "error: no $expected_file" >&2
+        echo "configure that tree with -DBUILD_TESTS=ON" >&2
+        exit 2
+    fi
 
     listed=0
     unbuilt=0
@@ -144,7 +140,7 @@ if [ -n "$BUILD_DIR" ]; then
         fi
         echo "listed in TEST_SOURCES but no target in $BUILD_DIR: ${src#"$SOURCE_DIR"/}"
         unbuilt=$((unbuilt + 1))
-    done < "$sources"
+    done < "$expected_file"
 
     if [ "$unbuilt" -ne 0 ]; then
         echo ""

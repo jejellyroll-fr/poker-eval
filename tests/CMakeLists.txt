@@ -33,6 +33,13 @@ file(MAKE_DIRECTORY "${PE_TEST_TMPDIR}")
 set(PE_SKIPPED_TESTS_FILE "${CMAKE_CURRENT_BINARY_DIR}/skipped-tests.txt")
 file(WRITE "${PE_SKIPPED_TESTS_FILE}" "")
 
+# The sources tests/CMakeLists.txt means to build, one name per line, written
+# where scripts/check_test_registration.sh can read them. The check compares
+# this file with the targets of the build tree instead of parsing CMake text,
+# the same way it reads skipped-tests.txt. Stale entries, whose file is gone,
+# are written too: the check has to see them.
+set(PE_EXPECTED_TESTS_FILE "${CMAKE_CURRENT_BINARY_DIR}/expected-tests.txt")
+
 # Unity framework setup
 # Check if Unity is available, if not download it
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/unity/src/unity.c")
@@ -423,6 +430,13 @@ set(TEST_SOURCES
     test_a5_triple_draw.c
     test_paytable_ev.c
 )
+
+file(WRITE "${PE_EXPECTED_TESTS_FILE}" "")
+foreach(_expected_test ${TEST_SOURCES})
+    file(APPEND "${PE_EXPECTED_TESTS_FILE}" "${_expected_test}\n")
+endforeach()
+unset(_expected_test)
+
 # Five sources of this directory are compiled by another module's
 # CMakeLists.txt, because their target needs a library that this directory
 # cannot see yet: the root CMakeLists.txt adds tests/ before bindings/.
