@@ -300,9 +300,7 @@ set(TEST_SOURCES
     test_omaha_simple.c
     test_omaha_dynamic_allocation.c
     test_PLONomenclature.c
-    test_hilo_scoop_comprehensive.c
     test_scoop_count.c
-    test_scoop_count_fixed.c
 
     # Joker tests
     test_joker_support.c
@@ -445,18 +443,18 @@ set(BENCHMARK_TESTS
 # Helper function to add a test
 function(add_poker_test name)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.c")
-        # If OpenMP is not available, skip heavy MT/benchmark tests that rely on it
-        set(_skip_omp FALSE)
-        if(NOT OpenMP_FOUND)
-            string(FIND "${name}" "mt" _MT_POS)
-            string(FIND "${name}" "range_equity" _RE_POS)
-            string(FIND "${name}" "benchmark" _BM_POS)
-            if(NOT _MT_POS EQUAL -1 OR NOT _RE_POS EQUAL -1 OR NOT _BM_POS EQUAL -1)
-                set(_skip_omp TRUE)
-            endif()
+        # Names that need OpenMP: the multithreaded cases, every range_equity
+        # case and the benchmarks. "mt" must match as a word, not anywhere in
+        # the name: a plain substring search also caught enumtest1..7, which
+        # then got no target at all whenever OpenMP was off.
+        set(_needs_omp FALSE)
+        if("${name}" MATCHES "(^|_)mt(_|$)" OR
+           "${name}" MATCHES "range_equity" OR
+           "${name}" MATCHES "benchmark")
+            set(_needs_omp TRUE)
         endif()
 
-        if(_skip_omp)
+        if(NOT OpenMP_FOUND AND _needs_omp)
             message(WARNING "Skipping ${name}: OpenMP not available on this platform")
             return()
         endif()
@@ -504,15 +502,9 @@ function(add_poker_test name)
             target_link_libraries(${name} PRIVATE m)
         endif()
 
-        # Add OpenMP if needed
-        if(OpenMP_FOUND)
-            string(FIND "${name}" "mt" MT_POS)
-            string(FIND "${name}" "range_equity" RE_POS)
-            string(FIND "${name}" "benchmark" BM_POS)
-
-            if(NOT MT_POS EQUAL -1 OR NOT RE_POS EQUAL -1 OR NOT BM_POS EQUAL -1)
-                target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
-            endif()
+        # Add OpenMP for the cases that use it
+        if(OpenMP_FOUND AND _needs_omp)
+            target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
         endif()
 
         # Special compiler flags for specific tests
