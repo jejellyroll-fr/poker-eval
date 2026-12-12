@@ -117,21 +117,12 @@ jobs:
   # test_c_api_best_five was built in CI, so a break in the other four showed
   # up nowhere. The same configure builds all five.
   #
-  # Two build trees, on purpose. ENABLE_OPENMP is not a test-only switch: it
-  # changes the compile flags and the PE_LEGACY_CFR_OPENMP define of
-  # poker_engine itself, so the OpenMP case cannot reuse the plain tree without
-  # rebuilding it from scratch. Turning OpenMP on in the same tree would then
-  # leave the single-thread code no longer compiled or tested here. One tree
-  # covers five targets on the default path, the other covers test_cfr_parallel
-  # with the parallel loop.
-  #
-  # The timeout is above the 15 min of the single-build jobs: this job
-  # configures twice and builds six targets, one of them the whole engine, and
-  # a hosted runner has 4 cores.
+  # 20 minutes, against 15 for the other single-build jobs: this one builds the
+  # whole engine for test_cfr_parallel on a 4-core hosted runner.
   test-cross-module:
     name: Cross-Module Test Targets
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
     - uses: actions/checkout@v5
@@ -164,24 +155,9 @@ jobs:
         ctest --test-dir build-cross --output-on-failure -R "$pattern"
 
     # The configure above passes ENABLE_OPENMP=OFF, so test_cfr_parallel only
-    # covers its single-thread fallback there. This build turns OpenMP on:
-    # src/engine/CMakeLists.txt then defines PE_LEGACY_CFR_OPENMP and compiles
-    # the `omp parallel for` loop in cfr_parallel.c, which the other build
-    # never sees.
-    - name: Build and run test_cfr_parallel with OpenMP
-      run: |
-        cmake -S . -B build-cross-omp \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DBUILD_TESTS=ON \
-          -DBUILD_EXAMPLES=OFF \
-          -DBUILD_BINDINGS=OFF \
-          -DBUILD_GPU=OFF \
-          -DENABLE_OPENMP=ON
-        # Fail here, not later, if no OpenMP runtime was found: the test would
-        # otherwise pass again on the single-thread path.
-        grep -q "POKER_EVAL_WITH_OPENMP ON" build-cross-omp/poker-eval-config.cmake
-        cmake --build build-cross-omp --target test_cfr_parallel -j"$(nproc)"
-        ctest --test-dir build-cross-omp --output-on-failure -R "^test_cfr_parallel$"
+    # covers its single-thread fallback here. The parallel loop in
+    # cfr_parallel.c is compiled and run by the Backend Parity Matrix job, whose
+    # configure is the one with ENABLE_OPENMP=ON.
 
   test-experimental:
     name: Experimental API Build & Tests
@@ -456,8 +432,14 @@ jobs:
 
     - name: Run CPU backend parity
       run: |
+        # test_cfr_parallel runs here, not in a build of its own: this is the
+        # configure with ENABLE_OPENMP=ON, so src/engine/CMakeLists.txt defines
+        # PE_LEGACY_CFR_OPENMP and the `omp parallel for` loop in
+        # cfr_parallel.c is compiled. The build step above already builds the
+        # test binary with the rest of `all`, so running it costs no extra
+        # configure and no extra engine build.
         ctest --test-dir build-parity --output-on-failure \
-          -R '^test_backend_parity$'
+          -R '^(test_backend_parity|test_cfr_parallel)$'
 
     - name: Run GPU parity when a runner is available
       run: |
