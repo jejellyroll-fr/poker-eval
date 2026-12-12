@@ -153,10 +153,17 @@ jobs:
     - name: Build and run them
       run: |
         targets="test_c_api_best_five test_c_api_solver test_c_api_cfr_callbacks test_cfr_parallel test_legacy_vector_adapter"
+        pattern=$(echo $targets | tr ' ' '|')
         cmake --build build-cross --target $targets -j"$(nproc)"
-        # ctest fails when the pattern matches no test, so a target that loses
-        # its add_test() entry also turns this job red.
-        ctest --test-dir build-cross --output-on-failure -R "$(echo $targets | tr ' ' '|')"
+        # ctest exits 0 when the pattern matches nothing (checked with ctest
+        # 4.4), so count the tests first: a target that loses its add_test()
+        # entry must turn this job red instead of silently testing nothing.
+        found=$(ctest --test-dir build-cross -N -R "$pattern" | sed -n 's/^Total Tests: //p')
+        if [ "$found" != 5 ]; then
+          echo "expected 5 tests, ctest lists '${found}': run cmake --build build-cross --target $targets again"
+          exit 1
+        fi
+        ctest --test-dir build-cross --output-on-failure -R "$pattern"
 
   test-experimental:
     name: Experimental API Build & Tests
