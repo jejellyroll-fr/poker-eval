@@ -75,7 +75,7 @@ Showdown: A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored.
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | deal | 4 | 4 | 0 | 0 | none | none |
-| bet1 | 0 | 0 | 0 | 0 | small | left of the button |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
 | draw1 | 0 | 0 | 0 | up to 4 | none | none |
 | bet2 | 0 | 0 | 0 | 0 | small | left of the button |
 | draw2 | 0 | 0 | 0 | up to 4 | none | none |
@@ -92,7 +92,7 @@ the next, ace low.
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | deal | 5 | 5 | 0 | 0 | none | none |
-| bet1 | 0 | 0 | 0 | 0 | small | left of the button |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
 | draw1 | 0 | 0 | 0 | up to 5 | none | none |
 | bet2 | 0 | 0 | 0 | 0 | small | left of the button |
 | draw2 | 0 | 0 | 0 | up to 5 | none | none |
@@ -217,18 +217,27 @@ A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
 five in 2-7, one card at a time clockwise from the seat left of the button.
 The first two betting rounds use the small bet, the last two the big bet. The
-default rules are $10/$20 with a cap of three raises.
+default rules are $5/$10 blinds, $10/$20 limits and a cap of three raises.
+
+The deal posts the blinds before `bet1`: the seat left of the button posts the
+small blind and the seat after it the big blind. With two seats the button
+posts the small blind, because the button acts first before the draw. The big
+blind is the opening bet of `bet1`, so that round starts with a call, a fold or
+a raise, and it starts on the first live seat after the big blind. The other
+rounds start on the first live seat after the button.
 
 - `PeDraw_HandInit` starts the hand. It refuses an unknown variant, invalid
   rules, and a seat count outside two to six. The six-seat cap of both games is
   now a refusal, not only a rule in this document.
 - `PeDraw_HandDeal` deals one card to `PeDraw_HandDealSeat`. It refuses a card
   outside the deck, a card a seat already holds, and a call outside the deal.
-  The last card of the deal opens `bet1`.
+  The last card of the deal posts the blinds and opens `bet1`.
 - `PeDraw_HandToAct`, `PeDraw_HandOwed`, `PeDraw_HandCheck`, `Call`, `Bet`,
-  `Raise` and `Fold` run one betting round. A round closes as soon as every
-  live seat has acted and matched. One live seat closes it, and the next
-  advance goes straight to the showdown.
+  `Raise` and `Fold` run one betting round. A plain bet is refused in `bet1`,
+  where the big blind already is the bet. The big blind may check when every
+  other seat called. A round closes as soon as every live seat has acted and
+  matched. One live seat closes it, and the next advance goes straight to the
+  showdown.
 - `PeDraw_HandDrawSeat`, `PeDraw_HandDiscard` and `PeDraw_HandReplace` run one
   draw round. Seats draw clockwise from the seat left of the button. A seat
   may throw only cards of its own hand, and may take back only cards that no
@@ -246,21 +255,22 @@ default rules are $10/$20 with a cap of three raises.
   last dealt card opens `bet1` by itself, so the call does nothing during the
   deal.
 
-The module has no blind and no ante yet. The seat left of the button acts
-first on every round, so a hand is not the house game, but the street order
-and the betting are complete and testable.
+The module has no ante, no chips and no all-in yet, so a seat can always call.
+The blinds and the street order follow the house game.
 
 `tests/test_draw_street_state_machine.c` checks this against its own
 reference, written from the rules:
 
 - the nine steps and their bet sizes;
-- a full three-handed Badugi hand: twelve cards dealt in order, four betting
-  rounds closed with a bet and two calls, one card drawn by each seat, a
-  stand-pat round, a two-card draw, and the showdown, with a pot of $180 and
-  four cards per seat;
-- a two-handed 2-7 hand with an opening bet, a raise and a call, plus a cap of
-  one raise that refuses the second raise and the refusals of a raise before a
-  bet and a call with nothing owed;
+- the blinds on four seats: $5 and $10 posted before `bet1`, the big blind as
+  the opening bet, `bet1` starting on the seat after the big blind and not on
+  the seat after the button, the big blind checking its option, and no blind on
+  `bet2`; heads-up, the button posts the small blind and acts first;
+- a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
+  four betting rounds closed, one card drawn by each seat, a stand-pat round, a
+  two-card draw, and the showdown, with a pot of $180 and four cards per seat;
+- a two-handed 2-7 hand with a raise, a re-raise and a call, plus a cap of one
+  raise that refuses the second raise;
 - folds that leave one live seat and end the hand;
 - the public draw count of each round: -1 before the first draw and for a
   seat that has not drawn yet, then a two-card draw, a stand-pat round that
@@ -272,9 +282,10 @@ reference, written from the rules:
 - the seat count, the button wrap, a repeated card and a card outside the deck.
 
 The test also reads the two draw games from the generated fixture. It checks
-that the rows, the street names, the bet sizes and the `left_of_button` action
-agree with the machine, and that the `street_order`, `betting` and
-`player_cap` gates are `tested`. A change on one side alone fails the build.
+that the rows, the street names, the bet sizes and the action agree with the
+machine: `left_of_big_blind` on `bet1`, `left_of_button` on the other rounds.
+It also checks that the `street_order`, `betting` and `player_cap` gates are
+`tested`. A change on one side alone fails the build.
 
 ## What the test checks
 
@@ -329,10 +340,9 @@ get a gate:
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but
    cannot deal a legal eighth hand.
-3. **No blinds.** The draw machine starts every betting round at the seat left
-   of the button, and no seat posts a blind. Badugi and 2-7 triple draw are
-   normally played with a small and a big blind, so a hand here is not the
-   house game yet.
+3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
+   close to the house game and not equal to it. No chips means no all-in, as
+   item 1 says.
 4. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
    `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
    7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.

@@ -119,6 +119,66 @@ static void test_step_shape(void)
     puts("draw step shape: 4 betting rounds and 3 draw rounds");
 }
 
+/* The blinds are posted before bet1, and bet1 starts on the seat after the big
+ * blind, not on the seat after the button. */
+static void test_blinds(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat;
+
+    /* Four seats: the button is 0, the small blind 1, the big blind 2, and the
+     * first seat to act is 3. The seat after the button is 1, so a rule that
+     * started there would fail. */
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 4, 0, &rules));
+    deal_all(&hand);
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(hand.committed[1] == rules.small_blind);
+    assert(hand.committed[2] == rules.big_blind);
+    assert(hand.committed[0] == 0);
+    assert(hand.committed[3] == 0);
+    assert(hand.bet == rules.big_blind);
+    assert(hand.unit == rules.small_bet);
+    assert(hand.pot == rules.small_blind + rules.big_blind);
+    assert(PeDraw_HandToAct(&hand) == 3);
+    for (seat = 0; seat < 4; seat++) assert(!hand.acted[seat]);
+
+    /* Three calls bring the pot to four big blinds, then the big blind has
+     * the option and checks. */
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandToAct(&hand) == 0);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandToAct(&hand) == 2);
+    assert(PeDraw_HandOwed(&hand) == 0);
+    assert(PeDraw_HandCheck(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(hand.pot == 4 * rules.big_blind);
+
+    /* bet2 posts no blind: it starts after the button with no money in. */
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+    for (seat = 0; seat < 4; seat++)
+    {
+        assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    }
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+    for (seat = 0; seat < 4; seat++) assert(hand.committed[seat] == 0);
+    assert(hand.bet == 0);
+    assert(PeDraw_HandToAct(&hand) == 1);
+
+    /* Two seats: the button posts the small blind and acts first. */
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 1, &rules));
+    deal_all(&hand);
+    assert(hand.committed[1] == rules.small_blind);
+    assert(hand.committed[0] == rules.big_blind);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandOwed(&hand) == rules.small_blind);
+    puts("blinds: small 5 and big 10 before bet1, action after the big blind");
+}
+
 /* Walk a whole three-handed Badugi hand: deal, four closed betting rounds and
  * three draw rounds, then the showdown. */
 static void test_full_badugi_hand(void)
@@ -143,12 +203,22 @@ static void test_full_badugi_hand(void)
     assert(!mask_is_set(hand.hand[1], 1)); /* card 1 went to seat 2 */
     assert(mask_is_set(hand.hand[2], 1));
 
-    /* Round 1: three checks, small bet. */
+    /* Round 1: the blinds are in, and the big blind counts as the bet. */
     assert(hand.step == PE_DRAW_STEP_BET1);
     assert(hand.unit == rules.small_bet);
+    assert(hand.committed[1] == rules.small_blind);
+    assert(hand.committed[2] == rules.big_blind);
+    assert(hand.bet == rules.big_blind);
+    assert(hand.pot == rules.small_blind + rules.big_blind);
+    /* The action starts after the big blind, which is the button here. */
+    assert(PeDraw_HandToAct(&hand) == 0);
+    assert(!PeDraw_HandBet(&hand));
+    assert(PeDraw_HandCall(&hand)); /* seat 0 calls the big blind */
     assert(PeDraw_HandToAct(&hand) == 1);
-    assert(PeDraw_HandRoundDraws(&hand, 1) == -1);
-    bet_and_call_round(&hand);
+    assert(PeDraw_HandCall(&hand)); /* the small blind completes */
+    assert(PeDraw_HandToAct(&hand) == 2);
+    assert(PeDraw_HandCheck(&hand)); /* the big blind checks its option */
+    assert(PeDraw_HandRoundClosed(&hand));
     assert(hand.pot == 3 * rules.small_bet);
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_DRAW1);
@@ -252,27 +322,33 @@ static void test_27_bet_and_raise(void)
     assert(hand.hand_size == 5);
     deal_all(&hand);
     assert(hand.step == PE_DRAW_STEP_BET1);
-    assert(PeDraw_HandToAct(&hand) == 1);
-
-    assert(PeDraw_HandBet(&hand));
-    assert(hand.bet == rules.small_bet);
-    assert(hand.pot == rules.small_bet);
+    /* Two seats: the button posts the small blind, so the button acts first. */
+    assert(hand.committed[0] == rules.small_blind);
+    assert(hand.committed[1] == rules.big_blind);
+    assert(hand.bet == rules.big_blind);
+    assert(hand.pot == rules.small_blind + rules.big_blind);
     assert(PeDraw_HandToAct(&hand) == 0);
-    assert(!PeDraw_HandCheck(&hand)); /* it owes the bet */
-    assert(PeDraw_HandOwed(&hand) == rules.small_bet);
+    assert(PeDraw_HandOwed(&hand) == rules.small_blind);
+    /* The big blind is the opening bet, so a plain bet is refused. */
+    assert(!PeDraw_HandBet(&hand));
+    assert(!PeDraw_HandCheck(&hand)); /* it owes the small blind */
 
-    assert(PeDraw_HandRaise(&hand));
+    assert(PeDraw_HandRaise(&hand)); /* the small blind raises to two bets */
     assert(hand.bet == 2 * rules.small_bet);
     assert(hand.raises == 1);
+    /* The raise adds the call plus the unit: 15, so the pot holds three units. */
     assert(hand.pot == 3 * rules.small_bet);
     assert(PeDraw_HandToAct(&hand) == 1);
     assert(PeDraw_HandOwed(&hand) == rules.small_bet);
+    assert(PeDraw_HandRaise(&hand)); /* the big blind re-raises */
+    assert(hand.bet == 3 * rules.small_bet);
+    assert(hand.raises == 2);
+    assert(PeDraw_HandToAct(&hand) == 0);
     assert(PeDraw_HandCall(&hand));
     assert(PeDraw_HandRoundClosed(&hand));
-    assert(hand.pot == 4 * rules.small_bet);
     for (seat = 0; seat < 2; seat++)
     {
-        assert(hand.committed[seat] == 2 * rules.small_bet);
+        assert(hand.committed[seat] == 3 * rules.small_bet);
         assert(hand.acted[seat]);
     }
     assert(!PeDraw_HandCall(&hand));
@@ -282,20 +358,12 @@ static void test_27_bet_and_raise(void)
     rules.raise_cap = 1;
     assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
     deal_all(&hand);
-    assert(PeDraw_HandBet(&hand));
     assert(PeDraw_HandRaise(&hand));
     assert(!PeDraw_HandRaise(&hand));
     assert(hand.raises == 1);
     assert(PeDraw_HandCall(&hand));
     assert(PeDraw_HandRoundClosed(&hand));
-
-    /* A raise before any bet is refused: there is nothing to raise. */
-    rules.raise_cap = 3;
-    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
-    deal_all(&hand);
-    assert(!PeDraw_HandRaise(&hand));
-    assert(!PeDraw_HandCall(&hand));
-    puts("27 betting: bet, raise, call, and the cap refuses a second raise");
+    puts("27 betting: blind, raise, call, and the cap refuses a second raise");
 }
 
 static void test_fold_ends_the_hand(void)
@@ -305,15 +373,14 @@ static void test_fold_ends_the_hand(void)
 
     assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules));
     deal_all(&hand);
-    assert(PeDraw_HandToAct(&hand) == 1);
-    assert(PeDraw_HandBet(&hand));
-    assert(PeDraw_HandToAct(&hand) == 2);
-    assert(PeDraw_HandFold(&hand));
     assert(PeDraw_HandToAct(&hand) == 0);
-    assert(PeDraw_HandFold(&hand));
+    assert(PeDraw_HandFold(&hand)); /* the button folds */
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandFold(&hand)); /* the small blind folds */
     assert(PeDraw_HandRoundClosed(&hand));
     assert(PeDraw_LiveSeats(&hand) == 1);
-    assert(hand.pot == rules.small_bet);
+    /* The big blind takes the pot: its own blind and the small blind. */
+    assert(hand.pot == rules.small_blind + rules.big_blind);
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
     puts("folds leave one seat: the hand goes to the showdown");
@@ -336,8 +403,12 @@ static void test_round_draw_counts(void)
     deal_all(&hand);
     for (seat = 0; seat < 2; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == -1);
 
+    /* Bet1: the button calls the big blind, the big blind checks. */
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandCheck(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+
     /* Draw 1: seat 1 stands pat, seat 0 throws two cards. */
-    assert(check_round(&hand) == 2);
     assert(PeDraw_HandAdvance(&hand));
     assert(PeDraw_HandDrawSeat(&hand) == 1);
     /* Neither seat has drawn yet. */
@@ -412,7 +483,8 @@ static void test_draw_legality(void)
 
     assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
     deal_all(&hand);
-    assert(check_round(&hand) == 2);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandCheck(&hand));
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_DRAW1);
 
@@ -463,6 +535,15 @@ static void test_limits(void)
     assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
     rules = PeDraw_DefaultBettingRules();
     rules.raise_cap = -1;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+    rules = PeDraw_DefaultBettingRules();
+    rules.small_blind = 0;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+    rules = PeDraw_DefaultBettingRules();
+    rules.big_blind = rules.small_blind - 1;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+    rules = PeDraw_DefaultBettingRules();
+    rules.big_blind = rules.small_bet + 1;
     assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
 
     rules = PeDraw_DefaultBettingRules();
@@ -515,7 +596,10 @@ static void test_fixture_rows(void)
             {
                 int64_t unit = PeDraw_StepBet(step, &rules);
                 assert(unit > 0);
-                assert(strcmp(r->action, "left_of_button") == 0);
+                /* bet1 starts after the big blind, the rest after the button. */
+                assert(strcmp(r->action, step == PE_DRAW_STEP_BET1
+                                             ? "left_of_big_blind"
+                                             : "left_of_button") == 0);
                 assert(r->draws == 0);
                 assert(strcmp(r->bet, unit == rules.small_bet ? "small" : "big") == 0);
             }
@@ -552,6 +636,7 @@ static void test_fixture_rows(void)
 int main(void)
 {
     test_step_shape();
+    test_blinds();
     test_full_badugi_hand();
     test_27_bet_and_raise();
     test_fold_ends_the_hand();

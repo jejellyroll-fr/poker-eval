@@ -13,10 +13,16 @@
  *   - A hand has four betting rounds: before the first draw, between the
  *     draws, and after the last draw. The first two use the small bet, the
  *     last two the big bet.
+ *   - The seat left of the button posts the small blind, and the seat after it
+ *     posts the big blind, before the first betting round. With two seats the
+ *     button posts the small blind, because the button acts first before the
+ *     draw. There is no ante.
  *   - A round holds one bet and at most `raise_cap` raises. Default is three
- *     raises with $10/$20. There is no blind and no ante in this module yet:
- *     the seat left of the button acts first on every round, and every seat
- *     can always call, so there is no all-in.
+ *     raises with $5/$10 blinds and $10/$20 limits. The big blind counts as
+ *     the opening bet, so bet1 starts with a call, a fold or a raise, and
+ *     every seat can always call, so there is no all-in.
+ *   - The first betting round starts on the first live seat after the big
+ *     blind. The other rounds start on the first live seat after the button.
  *   - A round closes as soon as every live seat has acted and put in the same
  *     amount. One live seat closes it.
  *   - A draw round lets every live seat, clockwise from the seat left of the
@@ -41,6 +47,8 @@ extern "C" {
 #endif
 
 #define PE_DRAW_MAX_SEATS 6 /* the cap of both games */
+#define PE_DRAW_DEFAULT_SMALL_BLIND 5
+#define PE_DRAW_DEFAULT_BIG_BLIND 10
 #define PE_DRAW_DEFAULT_SMALL_BET 10
 #define PE_DRAW_DEFAULT_BIG_BET 20
 #define PE_DRAW_DEFAULT_RAISE_CAP 3
@@ -63,16 +71,19 @@ typedef enum
 
 typedef struct
 {
+    int64_t small_blind; /* posted by the seat left of the button */
+    int64_t big_blind;   /* posted by the seat after the small blind */
     int64_t small_bet;
     int64_t big_bet;
     int raise_cap; /* raises after the opening bet; 3 means four bets */
 } pe_draw_betting_rules_t;
 
-/* $10/$20 with the usual three-raise cap. */
+/* The house game: $5/$10 blinds, $10/$20 limits, three-raise cap. */
 pe_draw_betting_rules_t PeDraw_DefaultBettingRules(void);
 
 /* True when the small bet is positive, the big bet is at least the small bet,
- * and the raise cap is zero or more. */
+ * the small blind is positive, the big blind is at least the small blind and
+ * no more than the small bet, and the raise cap is zero or more. */
 bool PeDraw_BettingRulesValid(const pe_draw_betting_rules_t *rules);
 
 /* The hand size of the variant, or 0 when the variant is unknown. */
@@ -148,9 +159,11 @@ int64_t PeDraw_HandOwed(const pe_draw_hand_t *hand);
 
 /* Take a betting action for the seat to act. Each returns false, and changes
  * nothing, when the action does not fit:
- *   - check needs nothing owed;
+ *   - check needs nothing owed, so the big blind may check when everybody
+ *     called;
  *   - call needs something owed;
- *   - bet needs a round with no bet yet;
+ *   - bet needs a round with no bet yet, so it is never the first action of
+ *     bet1, where the big blind already is the bet;
  *   - raise needs a bet or a raise in the round, and room under the cap;
  *   - fold is always allowed. */
 bool PeDraw_HandCheck(pe_draw_hand_t *hand);

@@ -89,7 +89,7 @@ static const char *const PE_STREET_GATE_RAZZ_GATE_STATUS[] = {
 
 static const pe_street_gate_row_t PE_STREET_GATE_BADUGI_ROWS[] = {
     {"deal", 4, 4, 0, 0, "none", "none"},
-    {"bet1", 0, 0, 0, 0, "small", "left_of_button"},
+    {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
     {"draw1", 0, 0, 0, 4, "none", "none"},
     {"bet2", 0, 0, 0, 0, "small", "left_of_button"},
     {"draw2", 0, 0, 0, 4, "none", "none"},
@@ -122,7 +122,7 @@ static const char *const PE_STREET_GATE_BADUGI_GATE_STATUS[] = {
 
 static const pe_street_gate_row_t PE_STREET_GATE_27_TRIPLE_DRAW_ROWS[] = {
     {"deal", 5, 5, 0, 0, "none", "none"},
-    {"bet1", 0, 0, 0, 0, "small", "left_of_button"},
+    {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
     {"draw1", 0, 0, 0, 5, "none", "none"},
     {"bet2", 0, 0, 0, 0, "small", "left_of_button"},
     {"draw2", 0, 0, 0, 5, "none", "none"},

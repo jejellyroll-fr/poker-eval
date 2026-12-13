@@ -17,6 +17,8 @@ pe_draw_betting_rules_t PeDraw_DefaultBettingRules(void)
 {
     pe_draw_betting_rules_t rules;
 
+    rules.small_blind = PE_DRAW_DEFAULT_SMALL_BLIND;
+    rules.big_blind = PE_DRAW_DEFAULT_BIG_BLIND;
     rules.small_bet = PE_DRAW_DEFAULT_SMALL_BET;
     rules.big_bet = PE_DRAW_DEFAULT_BIG_BET;
     rules.raise_cap = PE_DRAW_DEFAULT_RAISE_CAP;
@@ -28,6 +30,10 @@ bool PeDraw_BettingRulesValid(const pe_draw_betting_rules_t *rules)
     if (rules == NULL) return false;
     if (rules->small_bet <= 0) return false;
     if (rules->big_bet < rules->small_bet) return false;
+    if (rules->small_blind <= 0) return false;
+    if (rules->big_blind < rules->small_blind) return false;
+    /* A big blind above the small bet would already be a full bet. */
+    if (rules->big_blind > rules->small_bet) return false;
     if (rules->raise_cap < 0) return false;
     return true;
 }
@@ -132,24 +138,59 @@ static int live_seats(const pe_draw_hand_t *hand)
     return live;
 }
 
-/* First live seat clockwise from the button, or -1 when fewer than two live
- * seats are left: one live seat has nobody to act against. */
-static int first_live_seat(const pe_draw_hand_t *hand)
+/* First live seat clockwise after a seat, or -1 when fewer than two live seats
+ * are left: one live seat has nobody to act against. */
+static int first_live_after(const pe_draw_hand_t *hand, int from)
 {
     int step, seat;
 
     if (live_seats(hand) < 2) return -1;
     for (step = 1; step <= hand->seats; step++)
     {
-        seat = (hand->button + step) % hand->seats;
+        seat = (from + step) % hand->seats;
         if (!hand->folded[seat]) return seat;
     }
     return -1;
 }
 
-static void start_round(pe_draw_hand_t *hand)
+static int first_live_seat(const pe_draw_hand_t *hand)
 {
-    int seat;
+    return first_live_after(hand, hand->button);
+}
+
+/* The blind seats. The small blind is the button when only two seats are left,
+ * because the button acts first before the draw. */
+static void blind_seats(const pe_draw_hand_t *hand, int *small, int *big)
+{
+    if (hand->seats == 2)
+    {
+        *small = hand->button;
+        *big = (hand->button + 1) % 2;
+        return;
+    }
+    *small = (hand->button + 1) % hand->seats;
+    *big = (hand->button + 2) % hand->seats;
+}
+
+/* Post the blinds. The big blind is the opening bet of bet1, so a seat calls
+ * it, folds, or raises it, and a plain bet is not possible. */
+static void post_blinds(pe_draw_hand_t *hand)
+{
+    int small, big;
+
+    blind_seats(hand, &small, &big);
+    hand->committed[small] = hand->rules.small_blind;
+    hand->committed[big] = hand->rules.big_blind;
+    hand->bet = hand->rules.big_blind;
+    hand->increment = hand->rules.big_blind;
+    hand->pot += hand->rules.small_blind + hand->rules.big_blind;
+}
+
+/* Start a betting round. `blinds` is true for bet1 only, which posts the blinds
+ * and starts after the big blind instead of after the button. */
+static void start_round(pe_draw_hand_t *hand, bool blinds)
+{
+    int seat, from = hand->button;
 
     hand->unit = PeDraw_StepBet(hand->step, &hand->rules);
     hand->bet = 0;
@@ -160,7 +201,14 @@ static void start_round(pe_draw_hand_t *hand)
         hand->committed[seat] = 0;
         hand->acted[seat] = false;
     }
-    hand->to_act = first_live_seat(hand);
+    if (blinds)
+    {
+        int small, big;
+        post_blinds(hand);
+        blind_seats(hand, &small, &big);
+        from = big;
+    }
+    hand->to_act = first_live_after(hand, from);
 }
 
 static void start_draw(pe_draw_hand_t *hand)
@@ -247,7 +295,7 @@ bool PeDraw_HandDeal(pe_draw_hand_t *hand, int card)
     if (hand->deal_seat < 0)
     {
         hand->step = next_step(hand->step);
-        start_round(hand);
+        start_round(hand, true);
     }
     return true;
 }
@@ -517,7 +565,7 @@ bool PeDraw_HandAdvance(pe_draw_hand_t *hand)
     case PE_DRAW_STEP_DRAW3:
         if (hand->draw_seat >= 0) return false;
         hand->step = next_step(hand->step);
-        start_round(hand);
+        start_round(hand, false);
         return true;
 
     case PE_DRAW_STEP_SHOWDOWN:

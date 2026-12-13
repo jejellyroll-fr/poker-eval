@@ -256,7 +256,7 @@
         {
           "id": "badugi.betting",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall) checked by tests/test_draw_street_state_machine.c; no blind or ante yet"
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
         },
         {
           "id": "badugi.player_cap",
@@ -286,7 +286,7 @@
           "visible": 0,
           "draws": 0,
           "bet": "small",
-          "action": "left_of_button"
+          "action": "left_of_big_blind"
         },
         {
           "street": "draw1",
@@ -391,7 +391,7 @@
         {
           "id": "27_triple_draw.betting",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall) checked by tests/test_draw_street_state_machine.c; no blind or ante yet"
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
         },
         {
           "id": "27_triple_draw.player_cap",
@@ -421,7 +421,7 @@
           "visible": 0,
           "draws": 0,
           "bet": "small",
-          "action": "left_of_button"
+          "action": "left_of_big_blind"
         },
         {
           "street": "draw1",
