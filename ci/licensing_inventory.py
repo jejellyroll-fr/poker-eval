@@ -48,6 +48,25 @@ def upstream_baseline_paths():
     return {p.decode("utf-8") for p in output.split(b"\0") if p}
 
 
+def upstream_path_relations():
+    baseline = "aa6873bbae9a2591a477acd3954fb980219f05b0"
+    output = subprocess.check_output(
+        ["git", "-C", str(ROOT), "diff", "--name-status", "-M", "--find-copies",
+         baseline, "HEAD"], text=True
+    )
+    relations = {}
+    for line in output.splitlines():
+        fields = line.split("\t")
+        if not fields:
+            continue
+        status = fields[0]
+        if status.startswith("R") or status.startswith("C"):
+            relations[fields[2]] = {"status": status, "upstream_path": fields[1]}
+        elif len(fields) > 1 and status in {"M", "A", "T"}:
+            relations[fields[1]] = {"status": status, "upstream_path": fields[1] if status == "M" else None}
+    return relations
+
+
 def first_additions():
     output = subprocess.check_output(
         ["git", "-C", str(ROOT), "log", "--all", "--diff-filter=A",
@@ -183,6 +202,7 @@ def main():
         return 0
     if "--write-inventory" in sys.argv:
         baseline_paths = upstream_baseline_paths()
+        relations = upstream_path_relations()
         additions = first_additions()
         manifest["tracked_files"] = [
             {
@@ -194,6 +214,8 @@ def main():
                     else "introduced_after_upstream_merge_base"
                 ),
                 "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+                "upstream_diff_relation": relations.get(path, {"status": "unmatched", "upstream_path": None}),
+                "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
                 "first_path_addition": additions.get(path),
                 "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
                 "header_observations": header_observations(path),
