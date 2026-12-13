@@ -38,41 +38,44 @@ def load_manifest(path=MANIFEST):
 
 
 def validate_component_assessments(manifest):
-    """Require the component summary to match per-file classifications."""
+    """Require review summaries to match their per-file path classifications."""
     tracked_files = manifest.get("tracked_files", [])
     if not tracked_files:
         return
-    expected = {}
-    for item in tracked_files:
-        component = item.get("component")
-        if not component:
-            raise ValueError(f"tracked file {item['path']} needs a component")
-        expected[component] = expected.get(component, 0) + 1
-    assessments = manifest.get("component_assessments", [])
-    observed = {}
-    for assessment in assessments:
-        component = assessment.get("component")
-        if not component or component in observed:
-            raise ValueError("component assessments need unique component names")
-        if assessment.get("review_status") != "unreviewed":
-            raise ValueError(f"component {component} must remain unreviewed")
-        if assessment.get("license_expression") is not None:
-            raise ValueError(f"unreviewed component {component} must not assert a license")
-        if not assessment.get("owner") or not assessment.get("remediation"):
-            raise ValueError(f"component {component} needs an owner and remediation path")
-        count = assessment.get("tracked_path_count")
-        if not isinstance(count, int) or count <= 0:
-            raise ValueError(f"component {component} needs a positive tracked_path_count")
-        observed[component] = count
-    if observed != expected:
-        missing = sorted(set(expected) - set(observed))
-        stale = sorted(set(observed) - set(expected))
-        mismatched = sorted(component for component in set(expected) & set(observed)
-                            if expected[component] != observed[component])
-        raise ValueError(
-            "component assessments do not match tracked files: "
-            f"missing={missing}, stale={stale}, count_mismatches={mismatched}"
-        )
+    for path_field, assessment_field, label in (
+        ("component", "component_assessments", "component"),
+        ("source_area", "source_area_assessments", "source area"),
+    ):
+        expected = {}
+        for item in tracked_files:
+            value = item.get(path_field)
+            if not value:
+                raise ValueError(f"tracked file {item['path']} needs a {label}")
+            expected[value] = expected.get(value, 0) + 1
+        observed = {}
+        for assessment in manifest.get(assessment_field, []):
+            value = assessment.get(path_field)
+            if not value or value in observed:
+                raise ValueError(f"{assessment_field} need unique {label} names")
+            if assessment.get("review_status") != "unreviewed":
+                raise ValueError(f"{label} {value} must remain unreviewed")
+            if assessment.get("license_expression") is not None:
+                raise ValueError(f"unreviewed {label} {value} must not assert a license")
+            if not assessment.get("owner") or not assessment.get("remediation"):
+                raise ValueError(f"{label} {value} needs an owner and remediation path")
+            count = assessment.get("tracked_path_count")
+            if not isinstance(count, int) or isinstance(count, bool) or count <= 0:
+                raise ValueError(f"{label} {value} needs a positive tracked_path_count")
+            observed[value] = count
+        if observed != expected:
+            missing = sorted(set(expected) - set(observed))
+            stale = sorted(set(observed) - set(expected))
+            mismatched = sorted(value for value in set(expected) & set(observed)
+                                if expected[value] != observed[value])
+            raise ValueError(
+                f"{assessment_field} do not match tracked files: "
+                f"missing={missing}, stale={stale}, count_mismatches={mismatched}"
+            )
 
 
 def tracked_paths():
@@ -370,6 +373,7 @@ def main():
             {
                 "path": path,
                 "component": component_for(path),
+                "source_area": source_area_for(path),
                 "review_status": "unreviewed",
                 "historical_path_status": (
                     "present_at_upstream_merge_base" if path in baseline_paths
@@ -406,6 +410,24 @@ def main():
                 ),
             }
             for component, count in sorted(component_counts.items())
+        ]
+        source_area_counts = {}
+        for item in manifest["tracked_files"]:
+            area = item["source_area"]
+            source_area_counts[area] = source_area_counts.get(area, 0) + 1
+        manifest["source_area_assessments"] = [
+            {
+                "source_area": area,
+                "tracked_path_count": count,
+                "review_status": "unreviewed",
+                "license_expression": None,
+                "owner": "maintainers",
+                "remediation": (
+                    "Trace this path-derived source area to build targets, package payloads, "
+                    "origins, authorship, rights, and license evidence before assigning a license."
+                ),
+            }
+            for area, count in sorted(source_area_counts.items())
         ]
         manifest["configured_dependencies"] = configured_dependencies()
         MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -452,6 +474,38 @@ def component_for(path):
     if path.startswith(".github/"):
         return "automation"
     return "build-packaging-repository-metadata"
+
+
+def source_area_for(path):
+    """Group paths into directory-derived review areas, not legal components."""
+    module_names = {
+        "core": "core-legacy-evaluation",
+        "equity": "equity",
+        "range": "ranges",
+        "distributions": "distributions-tables",
+        "engine": "game-engine-betting",
+        "games": "game-models",
+        "economics": "economics-icm",
+        "solver": "solver-cfr",
+        "gpu": "gpu",
+        "ofc": "ofc",
+        "utils": "utilities",
+        "deck": "card-model-deck",
+    }
+    parts = path.split("/")
+    if parts[0] == "src" and len(parts) > 2:
+        return module_names.get(parts[1], f"source-{parts[1]}")
+    if parts[:2] == ["include", "poker_eval"]:
+        if len(parts) > 3:
+            return module_names.get(parts[2], f"public-{parts[2]}")
+        return "public-api"
+    if parts[0] == "bindings":
+        return f"binding-{parts[1]}" if len(parts) > 2 else "binding-root"
+    if parts[0] == "tests":
+        return f"tests-{parts[1]}" if len(parts) > 2 else "tests-root"
+    if parts[0] in {"benchmarks", "research", "notebooks", "tools", "scripts"}:
+        return f"{parts[0]}-{parts[1]}" if len(parts) > 2 else f"{parts[0]}-root"
+    return f"repository-{component_for(path)}"
 
 
 if __name__ == "__main__":

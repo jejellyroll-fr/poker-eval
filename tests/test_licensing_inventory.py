@@ -135,15 +135,23 @@ class LicensingInventoryTests(unittest.TestCase):
     def test_component_assessments_cover_each_tracked_path_classification(self):
         manifest = {
             "tracked_files": [
-                {"path": "src/a.c", "component": "native-library"},
-                {"path": "src/b.c", "component": "native-library"},
-                {"path": "docs/a.md", "component": "documentation-examples"},
+                {"path": "src/a.c", "component": "native-library", "source_area": "core"},
+                {"path": "src/b.c", "component": "native-library", "source_area": "core"},
+                {"path": "docs/a.md", "component": "documentation-examples", "source_area": "docs"},
             ],
             "component_assessments": [
                 {"component": "native-library", "tracked_path_count": 2,
                  "review_status": "unreviewed", "license_expression": None,
                  "owner": "maintainers", "remediation": "review origins"},
                 {"component": "documentation-examples", "tracked_path_count": 1,
+                 "review_status": "unreviewed", "license_expression": None,
+                 "owner": "maintainers", "remediation": "review origins"},
+            ],
+            "source_area_assessments": [
+                {"source_area": "core", "tracked_path_count": 2,
+                 "review_status": "unreviewed", "license_expression": None,
+                 "owner": "maintainers", "remediation": "review origins"},
+                {"source_area": "docs", "tracked_path_count": 1,
                  "review_status": "unreviewed", "license_expression": None,
                  "owner": "maintainers", "remediation": "review origins"},
             ],
