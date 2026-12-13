@@ -67,11 +67,12 @@ that two works are legally independent.
 Package metadata also needs reconciliation: `pyproject.toml` declares
 GPL-3.0-or-later and includes both license files, while the Conan recipe and
 vcpkg manifest had declared repository-wide BSD-3-Clause. Those declarations
-are now `NOASSERTION` pending review. CMake install rules include both license texts
-and this policy; CPack points its license resource to the policy and its
-installed payload includes both texts. These packaging changes preserve the
-records and disclose unresolved scope; they do not choose a license for the
-combined work.
+are now `NOASSERTION` pending review. CMake install rules include both license
+texts, third-party notices, policy, matrix, and downstream guide. CPack's
+installer notice points to `THIRD_PARTY_NOTICES.md`, while its payload includes
+both full license texts; the notice is not presented as a substitute for
+either full text. These packaging changes preserve the records and disclose
+unresolved scope; they do not choose a license for the combined work.
 
 A local Python wheel build and source archive build succeeded. Inspection
 confirmed that `LICENSE`, `LICENCE`, and `THIRD_PARTY_NOTICES.md` are present
