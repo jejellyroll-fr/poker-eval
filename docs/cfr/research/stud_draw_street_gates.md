@@ -117,8 +117,10 @@ the deck, a folded seat, and any card past the shape of the current street.
 - `PeStud_StreetComplete` is true when every live seat holds four up and three
 down cards, as far as the street goes. `PeStud_AdvanceStreet` moves on only
 when that holds, and the seventh street moves the hand to `SHOWDOWN`.
-- `PeStud_BringInSeat` returns the seat with the lowest up card, ace low. A tie
-goes to the lower suit: clubs, diamonds, hearts, spades.
+- `PeStud_BringInSeat` returns the seat that brings in. Stud high brings in the
+  lowest up card and Razz the highest, because Razz is an ace-low game; the ace
+  counts low in both. A tie goes to the suit: the lower suit brings in Stud high
+  (clubs, diamonds, hearts, spades) and the higher suit Razz (spades first).
 - `PeStud_FirstToAct` returns the first live seat clockwise after the bring-in
 on third street. From fourth street on it returns the best board: the highest
 board for Stud high, the best A-5 low board for Razz. A tie goes to the first
@@ -138,7 +140,7 @@ not track stacks.
   not positive, a big bet below the small bet, a negative ante, a bring-in that
   is not positive or that reaches the small bet, and a negative cap.
 - `PeStud_PostAntesAndBringIn` posts the ante for every seat and the bring-in
-  for the seat with the lowest up card, on third street only. It returns what
+  for the seat that brings in, on third street only. It returns what
   each seat put in: the bring-in for its seat, and zero for the others. The
   ante is dead money, so it is not part of the amount a seat must match.
 - `PeStud_BetRoundPostBringIn` makes every seat owe the bring-in, and

@@ -14,9 +14,9 @@
  *   - A check needs nothing owed, a call needs something owed, a bet opens an
  *     unopened round, a raise follows the cap, and a fold is always allowed.
  *   - Third street posts the ante for every seat and the bring-in for the seat
- *     with the lowest up card, then starts the action on that seat. The ante is
- *     dead money, so it is not part of what a seat must match. A completion
- *     raises the round to the small bet and uses no raise of the cap.
+ *     that brings in, then starts the action on that seat. The ante is dead
+ *     money, so it is not part of what a seat must match. A completion raises
+ *     the round to the small bet and uses no raise of the cap.
  */
 
 #include <assert.h>

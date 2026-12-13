@@ -14,9 +14,9 @@
  *   - A round holds one bet and at most `raise_cap` raises.
  *   - A round keeps the rules it started with.
  *   - Every seat posts the ante before the third street action, and the seat
- *     with the lowest up card posts the bring-in. The ante is dead money: a
- *     seat does not match it. Any seat may complete the bring-in to the small
- *     bet. A completion is not a raise, so it uses no raise of the cap.
+ *     that brings in posts the bring-in. The ante is dead money: a seat does
+ *     not match it. Any seat may complete the bring-in to the small bet. A
+ *     completion is not a raise, so it uses no raise of the cap.
  */
 
 #include <assert.h>
@@ -529,7 +529,7 @@ static void test_ante_and_bring_in(void)
         assert(!PeStud_PostAntesAndBringIn(NULL, &state, &rules));
         assert(!PeStud_PostAntesAndBringIn(&open, NULL, &rules));
     }
-    puts("stud betting: every seat antes and the lowest up card brings in");
+    puts("stud betting: every seat antes and the seat that brings in posts the bring-in");
 }
 
 static void test_completion_is_not_a_raise(void)

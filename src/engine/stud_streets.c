@@ -5,8 +5,9 @@
  *
  *   - Third street deals two down and one up. Fourth to sixth deal one up.
  *     Seventh deals one down. A hand ends with four up and three down.
- *   - The bring-in is the lowest up card, ace low. Clubs, diamonds, hearts and
- *     spades run low to high, so a tie goes to the lower suit.
+ *   - The bring-in is the lowest up card on Stud high and the highest on Razz,
+ *     ace low in both. Clubs, diamonds, hearts and spades run low to high, so a
+ *     tie goes to the lower suit on Stud high and to the higher suit on Razz.
  *   - The seat after the bring-in acts first on third street. From fourth
  *     street on, the best board acts first: the highest hand for Stud high,
  *     the best A-5 low hand for Razz. A tie goes to the first live seat
@@ -211,18 +212,33 @@ static int rank_high(int card)
 int PeStud_BringInSeat(const pe_stud_street_state_t *state)
 {
     int seat, best = -1, best_rank = 0, best_suit = 0;
+    bool high;
 
     if (state == NULL || state->street != PE_STUD_STREET_THIRD) return -1;
+
+    /* Stud high brings in the lowest up card and Razz the highest, because
+     * Razz is an ace-low game. The ace is low in both games. A tie goes to the
+     * suit: the lower suit brings in on Stud high (clubs first), the higher
+     * suit on Razz (spades first). */
+    high = (state->game == PE_STUD_GAME_RAZZ);
     for (seat = 0; seat < state->seats; seat++)
     {
         int card, rank, suit;
+        bool better;
 
         if (state->folded[seat] || state->n_up[seat] < 1) continue;
         card = state->up[seat][0];
         rank = rank_low(card);
         suit = MODERN_GET_SUIT(card);
-        if (best < 0 || rank < best_rank ||
-            (rank == best_rank && suit < best_suit))
+
+        if (best < 0)
+            better = true;
+        else if (rank != best_rank)
+            better = high ? (rank > best_rank) : (rank < best_rank);
+        else
+            better = high ? (suit > best_suit) : (suit < best_suit);
+
+        if (better)
         {
             best = seat;
             best_rank = rank;

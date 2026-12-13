@@ -35,8 +35,10 @@ typedef enum
     PE_STUD_STREET_COUNT
 } pe_stud_street_t;
 
-/* Which board decides the action order from fourth street on. The bring-in and
- * the deal order are the same in both games. */
+/* Which card brings in on third street, and which board decides the action
+ * order from fourth street on: the highest card and board for Stud high, the
+ * lowest card and the best A-5 low board for Razz. The deal order and the
+ * action order are the same in both games. */
 typedef enum
 {
     PE_STUD_GAME_HIGH = 0, /* Stud high: the highest board acts first */
@@ -80,8 +82,11 @@ bool PeStud_StreetComplete(const pe_stud_street_state_t *state);
  * is not complete. The seventh street moves the hand to SHOWDOWN. */
 bool PeStud_AdvanceStreet(pe_stud_street_state_t *state);
 
-/* Third street only: the live seat with the lowest up card. The ace is low. A
- * tie goes to the lower suit, clubs then diamonds then hearts then spades. */
+/* Third street only: the live seat that brings in. Stud high brings in the
+ * lowest up card and Razz the highest, because Razz is an ace-low game; the ace
+ * counts low in both. A tie goes to the suit: the lower suit brings in on Stud
+ * high, clubs then diamonds then hearts then spades, and the higher suit on
+ * Razz, spades first. */
 int PeStud_BringInSeat(const pe_stud_street_state_t *state);
 
 /* Third street: the first live seat clockwise after the bring-in. Later

@@ -9,7 +9,8 @@
  *
  *   - Every seat posts the ante before the third street action. The ante is
  *     dead money: it is not part of the amount a seat must match.
- *   - On third street the seat with the lowest up card posts the bring-in.
+ *   - On third street the seat that brings in posts the bring-in: the lowest
+ *     up card on Stud high and the highest on Razz, ace low in both.
  *     Any seat may complete it to the small bet. A completion is not a raise:
  *     it uses no raise of the cap, and the cap still allows its full number of
  *     raises after it.
