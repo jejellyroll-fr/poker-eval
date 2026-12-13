@@ -53,7 +53,8 @@ class LicensingInventoryTests(unittest.TestCase):
             path = Path(directory) / "manifest.json"
             path.write_text(
                 '{"schema_version":1,"records":[],"tracked_files":[{"path":"x.c",'
-                '"review_status":"unreviewed","license_expression":"BSD-3-Clause"}]}',
+                '"review_status":"unreviewed","owner":"maintainers",'
+                '"remediation":"review","license_expression":"BSD-3-Clause"}]}',
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "must not assert a license"):
@@ -67,6 +68,16 @@ class LicensingInventoryTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "needs a path and review_status"):
+                load_manifest(path)
+
+    def test_unreviewed_tracked_file_requires_owner_and_remediation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                '{"schema_version":1,"records":[],"tracked_files":[{"path":"x.c",'
+                '"review_status":"unreviewed"}]}', encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "needs an owner and remediation path"):
                 load_manifest(path)
 
     def test_invalid_spdx_license_expression_is_rejected(self):

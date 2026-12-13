@@ -27,6 +27,8 @@ def load_manifest(path=MANIFEST):
     for item in data.get("tracked_files", []):
         if not item.get("path") or not item.get("review_status"):
             raise ValueError("each tracked file needs a path and review_status")
+        if item["review_status"] == "unreviewed" and (not item.get("owner") or not item.get("remediation")):
+            raise ValueError(f"unreviewed file {item['path']} needs an owner and remediation path")
         if item["review_status"] == "unreviewed" and item.get("license_expression") is not None:
             raise ValueError(f"unreviewed file {item['path']} must not assert a license")
         if item["review_status"] == "reviewed" and not item.get("license_expression"):
@@ -235,14 +237,20 @@ def write_spdx():
 
 
 def main():
-    manifest = load_manifest()
+    writing_inventory = "--write-inventory" in sys.argv
+    manifest = (
+        json.loads(MANIFEST.read_text(encoding="utf-8"))
+        if writing_inventory else load_manifest()
+    )
+    if manifest.get("schema_version") != 1 or not isinstance(manifest.get("records"), list):
+        raise ValueError("unsupported or malformed provenance manifest")
     validate_notice_files()
     paths = tracked_paths()
     if "--write-sbom" in sys.argv:
         write_spdx()
         print("Wrote conservative SPDX 2.3 source inventory with unresolved license/copyright assertions.")
         return 0
-    if "--write-inventory" in sys.argv:
+    if writing_inventory:
         baseline_paths = upstream_baseline_paths()
         relations = upstream_path_relations()
         additions = first_additions()
@@ -264,6 +272,7 @@ def main():
                 "license_expression": None,
                 "evidence": [],
                 "copyright_holders": [],
+                "owner": "maintainers",
                 "remediation": "Review file history, headers, origins, generated inputs, and distribution role.",
             }
             for path in sorted(paths)
