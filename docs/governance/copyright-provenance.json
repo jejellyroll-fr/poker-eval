@@ -44858,6 +44858,7 @@
   "configured_dependencies": [
     {
       "name": "conan",
+      "versions_or_constraints": [],
       "evidence": [
         ".github/workflows/cmake-extended.yml"
       ],
@@ -44865,6 +44866,7 @@
     },
     {
       "name": "cuda",
+      "versions_or_constraints": [],
       "evidence": [
         ".github/workflows/gpu-cuda-build.yml",
         "src/gpu/CMakeLists.txt"
@@ -44873,6 +44875,7 @@
     },
     {
       "name": "doxygen",
+      "versions_or_constraints": [],
       "evidence": [
         "CMakeLists.txt"
       ],
@@ -44880,6 +44883,7 @@
     },
     {
       "name": "hip",
+      "versions_or_constraints": [],
       "evidence": [
         "src/gpu/CMakeLists.txt"
       ],
@@ -44887,6 +44891,7 @@
     },
     {
       "name": "java",
+      "versions_or_constraints": [],
       "evidence": [
         "bindings/java/CMakeLists.txt"
       ],
@@ -44894,6 +44899,7 @@
     },
     {
       "name": "jni",
+      "versions_or_constraints": [],
       "evidence": [
         "bindings/CMakeLists.txt",
         "bindings/java/CMakeLists.txt"
@@ -44902,6 +44908,7 @@
     },
     {
       "name": "opencl",
+      "versions_or_constraints": [],
       "evidence": [
         "CMakeLists.txt",
         "cmake/DetectGPU.cmake",
@@ -44911,6 +44918,7 @@
     },
     {
       "name": "openmp",
+      "versions_or_constraints": [],
       "evidence": [
         "CMakeLists.txt",
         "src/equity/CMakeLists.txt"
@@ -44919,6 +44927,7 @@
     },
     {
       "name": "pkgconfig",
+      "versions_or_constraints": [],
       "evidence": [
         "tools/CMakeLists.txt"
       ],
@@ -44926,6 +44935,7 @@
     },
     {
       "name": "python3",
+      "versions_or_constraints": [],
       "evidence": [
         "bindings/python/CMakeLists.txt",
         "vcpkg.json"
@@ -44933,7 +44943,18 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "scikit-build-core",
+      "versions_or_constraints": [
+        ">=0.11"
+      ],
+      "evidence": [
+        "pyproject.toml"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "spdx-tools",
+      "versions_or_constraints": [],
       "evidence": [
         ".github/workflows/licensing-inventory.yml"
       ],
@@ -44941,6 +44962,7 @@
     },
     {
       "name": "threads",
+      "versions_or_constraints": [],
       "evidence": [
         "CMakeLists.txt",
         "tools/CMakeLists.txt"
@@ -44949,6 +44971,7 @@
     },
     {
       "name": "zlib",
+      "versions_or_constraints": [],
       "evidence": [
         "CMakeLists.txt"
       ],
@@ -44956,6 +44979,7 @@
     },
     {
       "name": "zstd",
+      "versions_or_constraints": [],
       "evidence": [
         "src/CMakeLists.txt"
       ],
