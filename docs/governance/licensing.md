@@ -37,12 +37,19 @@ applies to the Unity submodule only.
 
 The current first-80-line scan found copyright-like headers in 233 tracked
 files and no SPDX identifier headers; four paths were non-text/unreadable.
-Only 10 current paths have the same path name at the identified upstream
-merge-base. The other paths were introduced after that baseline by path name,
-but this comparison does not follow renames/copies and does not establish
-independent authorship or non-derivation. Treat all these files as unresolved
-until source history and grants are reviewed. Commit authors are likewise
-evidence of repository history, not proof of copyright ownership.
+The rename-aware Git comparison to the identified upstream merge-base found
+89 candidate renames/copies, 9 same-path modifications, 1,826 additions, and
+1 unmatched path. These similarity-based results are leads for human review,
+not legal derivative-work findings; a Git “addition” does not establish
+independent authorship or non-derivation. Treat all files as unresolved until
+source history and grants are reviewed. Commit authors are evidence of
+repository history, not proof of copyright ownership.
+
+`git shortlog -sn --all` reports multiple author-name spellings and automation
+identities in available refs. Names are not canonicalized by `.mailmap` (none
+is currently tracked), and commit author metadata alone cannot identify all
+copyright holders, committer-authored changes, external contributors, or
+consent. This is not a contributor-rights clearance.
 
 | Area | Evidence available in repository | Current classification | Follow-up |
 | --- | --- | --- | --- |
