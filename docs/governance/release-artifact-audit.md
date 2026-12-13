@@ -23,7 +23,8 @@ Presence checks found:
 These are package-presence observations, not a legal conclusion about the
 license that applies to any file. The Debian package contains the library
 payload but no license or copyright documentation. Debian package contents
-are read from the filesystem tar stream supplied by `dpkg-deb`.
+are read from the `data.tar` member in its ar container; SPDX generation does
+not invoke an external package utility.
 
 ## Historical artifact SBOMs
 

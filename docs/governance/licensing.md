@@ -204,8 +204,8 @@ The four research image SBOMs are generated and retained by CI when the
 workflow runs. A companion register now indexes 598 package observations and
 529 scanner-reported license values; all remain unreviewed, and base-image
 notices need human review. The declarative scan records
-99 configured dependency/image declarations, including the digest-pinned
-Python base, Syft scanner, and Debian package reader, plus 82 distinct
+98 configured dependency/image declarations, including the digest-pinned
+Python base and Syft scanner, plus 82 distinct
 versioned Python distributions across four research image locks. Dependency
 licenses and transitive operating-
 system layers remain unaudited. Target-level transitive dependency/link/
