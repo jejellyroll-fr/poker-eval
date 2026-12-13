@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 ci/artifact_sbom.py "$RUNNER_TEMP/poker-eval-source.tar.gz" \
             --name poker-eval-source-archive \
+            --require-notices \
             --output "$RUNNER_TEMP/poker-eval-source.spdx.json"
           pyspdxtools --infile "$RUNNER_TEMP/poker-eval-source.spdx.json"
       - name: Retain the source archive and SBOM with this workflow run
