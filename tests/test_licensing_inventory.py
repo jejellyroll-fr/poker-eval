@@ -2,10 +2,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ci.licensing_inventory import load_manifest
+from ci.licensing_inventory import load_manifest, validate_notice_files
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_missing_required_notice_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("LICENSE", "LICENCE"):
+                (root / name).write_text("notice", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "THIRD_PARTY_NOTICES.md"):
+                validate_notice_files(root)
+
     def test_unresolved_records_are_allowed_and_explicit(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"

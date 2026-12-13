@@ -16,8 +16,8 @@ it is maintained in this repository.
 - [`LICENCE`](../../LICENCE) preserves the historical GPL-3.0-or-later record.
   Retain its notices and comply with obligations that apply to GPL-covered
   material and derivative works.
-- The repository includes a Unity git submodule at `tests/unity`; its own
-  license and notices must be reviewed at the checked-out revision.
+- The repository includes the Unity git submodule at `tests/unity`; its pinned
+  MIT notice is recorded separately in `THIRD_PARTY_NOTICES.md`.
 
 Until file-level provenance is reviewed, consumers should preserve both
 license files and all per-file and third-party notices. When the applicable
@@ -26,13 +26,15 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-At inventory commit `d4a08150dc7113ff6d74aa9d8afbf6b7ac77ceba`, the
-machine-readable register records all 1,919 Git-tracked paths. Every per-file
-record is marked `unreviewed`; generated categories are navigation aids, not
+At inventory revision `df8aa53db5650d756041db1430e07e50a1ced68a`, the
+machine-readable register records all 1,925 Git-tracked paths. Every poker-eval
+per-file record is marked `unreviewed`; generated categories and Git path
+addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
 `2b80d1a357271b20f15c9f2573ddab164a626132` (`.gitmodules` names the upstream
-repository), but its tree and license text were not present in the checkout
-used for this review.
+repository). Its `LICENSE.txt` at that revision identifies the MIT License
+and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence
+applies to the Unity submodule only.
 
 | Area | Evidence available in repository | Current classification | Follow-up |
 | --- | --- | --- | --- |
@@ -41,7 +43,7 @@ used for this review.
 | CMake targets and executables | Root `CMakeLists.txt`, `cmake/`, `src/`, `tools/`, `examples/` | Build and linking boundaries not yet legally classified | Map target sources, transitive dependencies, static/dynamic links, and install rules |
 | Bindings and packages | `bindings/`, `pyproject.toml`, `conanfile.py`, `vcpkg.json` | Distribution contents and applicable notices not yet verified | Trace wheel, Conan, vcpkg, and native package contents |
 | Tests, fixtures, benchmarks, research, docs | `tests/`, `benchmarks/`, `docs/`, `research/`, `notebooks/` | Mixed or unknown until reviewed; data and generated assets require separate provenance | Inventory licenses, sources, generated inputs, and exclusions |
-| Unity submodule | `.gitmodules` points to ThrowTheSwitch/Unity | Third-party license applies at pinned revision | Record commit, license text, and notice propagation |
+| Unity submodule | `.gitmodules` and pinned `tests/unity/LICENSE.txt` | MIT at the recorded gitlink SHA | Preserve MIT notice; audit other tests and fixtures |
 
 This table is a risk register, not a component license grant. In particular,
 module, API, process, or packaging boundaries do not by themselves establish

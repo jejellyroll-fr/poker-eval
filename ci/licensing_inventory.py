@@ -3,6 +3,7 @@
 
 import json
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,37 @@ def tracked_paths():
         ["git", "-C", str(ROOT), "ls-files", "-z"], text=False
     )
     return {p.decode("utf-8") for p in output.split(b"\0") if p}
+
+
+def upstream_baseline_paths():
+    baseline = "aa6873bbae9a2591a477acd3954fb980219f05b0"
+    output = subprocess.check_output(
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", "-z", baseline],
+        text=False,
+    )
+    return {p.decode("utf-8") for p in output.split(b"\0") if p}
+
+
+def first_additions():
+    output = subprocess.check_output(
+        ["git", "-C", str(ROOT), "log", "--all", "--diff-filter=A",
+         "--format=%H %ad", "--date=short", "--name-only"], text=True
+    )
+    additions = {}
+    current = None
+    for line in output.splitlines():
+        if re.fullmatch(r"[0-9a-f]{40} \d{4}-\d{2}-\d{2}", line):
+            current = line
+        elif line and current and line not in additions:
+            additions[line] = current
+    return additions
+
+
+def validate_notice_files(root=ROOT):
+    required = ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md")
+    missing = [name for name in required if not (Path(root) / name).is_file()]
+    if missing:
+        raise ValueError("required license/notice files missing: " + ", ".join(missing))
 
 
 def write_spdx():
@@ -91,17 +123,27 @@ def write_spdx():
 
 def main():
     manifest = load_manifest()
+    validate_notice_files()
     paths = tracked_paths()
     if "--write-sbom" in sys.argv:
         write_spdx()
         print("Wrote conservative SPDX 2.3 source inventory with unresolved license/copyright assertions.")
         return 0
     if "--write-inventory" in sys.argv:
+        baseline_paths = upstream_baseline_paths()
+        additions = first_additions()
         manifest["tracked_files"] = [
             {
                 "path": path,
                 "component": component_for(path),
                 "review_status": "unreviewed",
+                "historical_path_status": (
+                    "present_at_upstream_merge_base" if path in baseline_paths
+                    else "introduced_after_upstream_merge_base"
+                ),
+                "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+                "first_path_addition": additions.get(path),
+                "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
                 "license_expression": None,
                 "evidence": [],
                 "copyright_holders": [],

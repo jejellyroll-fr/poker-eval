@@ -47,19 +47,31 @@
       "paths": [
         "tests/unity/**"
       ],
-      "license_expression": null,
+      "license_expression": "MIT",
       "license_evidence": [
+        "tests/unity/LICENSE.txt at gitlink 2b80d1a357271b20f15c9f2573ddab164a626132",
         ".gitmodules"
       ],
-      "provenance_status": "third_party_revision_and_license_unverified",
-      "copyright_holders": [],
-      "upstream_revisions": [],
-      "review_status": "incomplete",
+      "provenance_status": "third_party_license_verified_revision_pinned",
+      "copyright_holders": ["Mike Karlesky", "Mark VanderVoord", "Greg Williams"],
+      "upstream_revisions": ["2b80d1a357271b20f15c9f2573ddab164a626132"],
+      "review_status": "reviewed",
       "owner": "maintainers",
-      "remediation": "Record the pinned gitlink SHA and inspect the license and notices at that exact revision."
+      "remediation": "Preserve the submodule and its MIT notice when distributing its source; continue to distinguish it from poker-eval code."
     }
   ],
   "exclusions": [],
+  "historical_license_review": {
+    "evidence": ["LICENCE (2008 correspondence record)", "upstream historical repository history"],
+    "finding": "The record says the project moved from GPL-2.0-only to GPL-3.0-or-later after contacting copyright holders; the preserved correspondence includes at least one reply stating the sender was unsure who all contributors were.",
+    "status": "historical_evidence_requires_rights_review",
+    "limitation": "This repository copy of the correspondence does not by itself establish complete contributor coverage, copyright title, or the scope of consent for every current file."
+  },
+  "upstream_baseline": {
+    "repository": "https://github.com/ChazDazzle/poker-eval",
+    "merge_base_commit": "aa6873bbae9a2591a477acd3954fb980219f05b0",
+    "status": "baseline_identified_file_level_derivation_comparison_pending"
+  },
   "limitations": [
     "Glob paths are inventory scopes, not license grants.",
     "No complete tracked-file, generated-artifact, dependency, package, or release-artifact inventory has been performed.",

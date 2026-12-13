@@ -12,6 +12,12 @@ link, and distribution boundaries have not yet been evidenced. A licensing
 strategy that assumes ownership or legal separation before that work would
 risk misrepresenting contributor or upstream rights.
 
+The preserved 2008 correspondence records a move from GPL-2.0-only to
+GPL-3.0-or-later, but at least one reply says the sender was unsure who all
+contributors were. The historical baseline and Unity submodule revision are
+identified; neither fact alone establishes complete rights coverage or
+classifies current project files.
+
 ## Decision
 
 Defer selection among preservation of historical GPL terms, eligible BSD

@@ -10,10 +10,11 @@ a declaration that every file is dual-licensed.
 
 - `tests/unity` is a git submodule configured to
   `https://github.com/ThrowTheSwitch/Unity.git`, pinned in this repository at
-  `2b80d1a357271b20f15c9f2573ddab164a626132`. Its license text at that exact
-  revision must be checked in a submodule-enabled checkout before redistributing
-  the submodule's files. The submodule is not vendored in this repository's
-  checked-out tree.
+  `2b80d1a357271b20f15c9f2573ddab164a626132`. `tests/unity/LICENSE.txt` at
+  that revision identifies the MIT License and names Mike Karlesky, Mark
+  VanderVoord, and Greg Williams. Preserve that notice when redistributing
+  Unity source. This MIT license applies to the Unity submodule, not by
+  implication to poker-eval files.
 
 Other dependencies, copied snippets, datasets, generated artifacts, and
 package contents have not yet been fully audited. See
