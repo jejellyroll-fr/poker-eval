@@ -9,6 +9,7 @@ from ci.licensing_inventory import (
     container_image_references,
     inventory_drift,
     load_manifest,
+    parse_git_history_evidence,
     unrecorded_dependencies,
     validate_notice_files,
 )
@@ -37,6 +38,20 @@ class LicensingInventoryTests(unittest.TestCase):
                 ("python", "3.8-slim@sha256:" + "a" * 64),
             ],
         )
+
+    def test_git_history_evidence_records_rename_commit_authors_as_leads(self):
+        commit_a = "a" * 40
+        commit_b = "b" * 40
+        output = (
+            f"{commit_a}\tAda Maintainer\nM\tnew.c\n"
+            f"{commit_b}\tBea Contributor\nR100\told.c\tnew.c\n"
+        )
+        evidence = parse_git_history_evidence(output, {"new.c", "untouched.c"})
+        self.assertEqual(evidence["new.c"]["commit_count"], 2)
+        self.assertEqual(evidence["new.c"]["recent_commits"], [commit_a, commit_b])
+        self.assertEqual(evidence["new.c"]["git_author_names"], ["Ada Maintainer", "Bea Contributor"])
+        self.assertEqual(evidence["untouched.c"]["commit_count"], 0)
+        self.assertIn("do not establish", evidence["new.c"]["limit"])
 
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:

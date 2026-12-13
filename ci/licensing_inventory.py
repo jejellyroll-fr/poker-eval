@@ -86,6 +86,46 @@ def first_additions():
     return additions
 
 
+def git_history_evidence(paths):
+    output = subprocess.check_output(
+        ["git", "-C", str(ROOT), "log", "--all", "--find-renames=50",
+         "--format=%H%x09%an", "--name-status"], text=True
+    )
+    return parse_git_history_evidence(output, paths)
+
+
+def parse_git_history_evidence(output, paths):
+    tracked = set(paths)
+    evidence = {path: {"commit_count": 0, "recent_commits": [], "git_author_names": []}
+                for path in tracked}
+    commit = None
+    author = None
+    for line in output.splitlines():
+        header = re.fullmatch(r"([0-9a-f]{40})\t(.*)", line)
+        if header:
+            commit, author = header.groups()
+            continue
+        fields = line.split("\t")
+        if len(fields) < 2 or not commit:
+            continue
+        status = fields[0]
+        changed_paths = [fields[2]] if status.startswith(("R", "C")) and len(fields) > 2 else fields[1:]
+        for path in set(changed_paths) & tracked:
+            entry = evidence[path]
+            entry["commit_count"] += 1
+            if len(entry["recent_commits"]) < 10:
+                entry["recent_commits"].append(commit)
+            if author and author not in entry["git_author_names"] and len(entry["git_author_names"]) < 10:
+                entry["git_author_names"].append(author)
+    for entry in evidence.values():
+        entry["limit"] = (
+            "Current-path Git history and author fields are review leads only; "
+            "rename/copy detection and commit attribution do not establish origin, "
+            "authorship, ownership, or license. Recent commits and authors are capped at 10."
+        )
+    return evidence
+
+
 def configured_dependencies():
     findings = {}
     versions = {}
@@ -283,6 +323,7 @@ def main():
         baseline_paths = upstream_baseline_paths()
         relations = upstream_path_relations()
         additions = first_additions()
+        git_history = git_history_evidence(paths)
         manifest["tracked_files"] = [
             {
                 "path": path,
@@ -297,6 +338,7 @@ def main():
                 "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
                 "first_path_addition": additions.get(path),
                 "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+                "git_history_evidence": git_history[path],
                 "header_observations": header_observations(path),
                 "license_expression": None,
                 "evidence": [],

@@ -26,7 +26,7 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,925 Git-tracked paths. Every poker-eval
+The machine-readable register records all 1,935 Git-tracked paths. Every poker-eval
 per-file record is marked `unreviewed`; generated categories and Git path
 addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
@@ -35,15 +35,17 @@ repository). Its `LICENSE.txt` at that revision identifies the MIT License
 and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence
 applies to the Unity submodule only.
 
-The current first-80-line scan found copyright-like headers in 233 tracked
+The current first-80-line scan found copyright-like headers in 237 tracked
 files and no SPDX identifier headers; four paths were non-text/unreadable.
 The rename-aware Git comparison to the identified upstream merge-base found
-89 candidate renames/copies, 9 same-path modifications, 1,826 additions, and
-1 unmatched path. These similarity-based results are leads for human review,
-not legal derivative-work findings; a Git “addition” does not establish
-independent authorship or non-derivation. Treat all files as unresolved until
-source history and grants are reviewed. Commit authors are evidence of
-repository history, not proof of copyright ownership.
+89 candidate renames/copies, 9 same-path modifications, 1,836 additions, and
+1 unmatched path in the current tree. Git also reports 166 upstream paths
+absent from the current tree. These similarity-based results are leads for
+human review, not legal derivative-work findings; a Git “addition” does not
+establish independent authorship or non-derivation. Each current path now has
+the observed commit count and up to 10 recent commit hashes and author names.
+This current-path history does not follow every older rename. Commit authors
+are evidence of repository history, not proof of copyright ownership.
 
 `git shortlog -sn --all` reports multiple author-name spellings and automation
 identities in available refs. Names are not canonicalized by `.mailmap` (none
