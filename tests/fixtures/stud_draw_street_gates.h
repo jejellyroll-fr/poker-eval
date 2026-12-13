@@ -55,7 +55,7 @@ static const char *const PE_STREET_GATE_7STUD_HIGH_GATE_STATUS[] = {
     "tested",
     "tested",
     "tested",
-    "unsupported",
+    "tested",
     "unsupported",
 };
 
@@ -83,7 +83,7 @@ static const char *const PE_STREET_GATE_RAZZ_GATE_STATUS[] = {
     "tested",
     "tested",
     "tested",
-    "unsupported",
+    "tested",
     "unsupported",
 };
 
