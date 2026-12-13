@@ -1,10 +1,13 @@
 import tempfile
 import unittest
 import json
+import io
+import tarfile
 import zipfile
 from pathlib import Path
 
 from ci.artifact_sbom import make_sbom
+from ci.release_artifact_inventory import make_inventory
 from ci.licensing_inventory import (
     container_image_references,
     inventory_drift,
@@ -52,6 +55,29 @@ class LicensingInventoryTests(unittest.TestCase):
         self.assertEqual(evidence["new.c"]["git_author_names"], ["Ada Maintainer", "Bea Contributor"])
         self.assertEqual(evidence["untouched.c"]["commit_count"], 0)
         self.assertIn("do not establish", evidence["new.c"]["limit"])
+
+    def test_release_inventory_distinguishes_published_and_draft_assets(self):
+        releases = [
+            {
+                "tag_name": "v1",
+                "name": "v1",
+                "draft": False,
+                "assets": [{
+                    "name": "package.zip",
+                    "size": 12,
+                    "content_type": "application/zip",
+                    "digest": "sha256:" + "a" * 64,
+                    "browser_download_url": "https://example.test/package.zip",
+                }],
+            },
+            {"tag_name": None, "name": "Draft", "draft": True, "assets": []},
+        ]
+        inventory = make_inventory("example/repo", releases, "2026-01-01T00:00:00Z")
+        self.assertEqual(inventory["published_asset_count"], 1)
+        self.assertEqual(inventory["draft_release_count"], 1)
+        asset = inventory["releases"][0]["assets"][0]
+        self.assertEqual(asset["sha256"], "a" * 64)
+        self.assertEqual(inventory["all_asset_bytes"], 12)
 
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -131,10 +157,12 @@ class LicensingInventoryTests(unittest.TestCase):
             artifact = Path(directory) / "fixture.whl"
             with zipfile.ZipFile(artifact, "w") as archive:
                 archive.writestr("dist-info/licenses/LICENSE", "license text")
+                archive.writestr("dist-info/licenses/LICENCE", "historical license")
+                archive.writestr("dist-info/licenses/THIRD_PARTY_NOTICES.md", "third-party notices")
                 archive.writestr("module.py", "print('hello')")
-            document = make_sbom(artifact, "fixture", "2026-01-01T00:00:00Z")
+            document = make_sbom(artifact, "fixture", "2026-01-01T00:00:00Z", require_notices=True)
             self.assertEqual(document["spdxVersion"], "SPDX-2.3")
-            self.assertEqual(len(document["files"]), 2)
+            self.assertEqual(len(document["files"]), 4)
             license_file = next(file for file in document["files"] if file["fileName"].endswith("LICENSE"))
             self.assertEqual(license_file["licenseInfoInFiles"], ["NOASSERTION"])
             self.assertEqual(len(license_file["checksums"]), 2)
@@ -150,6 +178,16 @@ class LicensingInventoryTests(unittest.TestCase):
                 archive.writestr("../outside", "content")
             with self.assertRaisesRegex(ValueError, "unsafe archive path"):
                 make_sbom(artifact)
+
+    def test_artifact_sbom_rejects_missing_redistribution_notices(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.tar.gz"
+            with tarfile.open(artifact, "w:gz") as archive:
+                info = tarfile.TarInfo("lib/libpoker-eval.so")
+                info.size = 1
+                archive.addfile(info, io.BytesIO(b"x"))
+            with self.assertRaisesRegex(ValueError, "missing required license/notice files"):
+                make_sbom(artifact, require_notices=True)
 
 
 if __name__ == "__main__":

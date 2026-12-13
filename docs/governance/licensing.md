@@ -26,7 +26,7 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,935 Git-tracked paths. Every poker-eval
+The machine-readable register records all 1,940 Git-tracked paths. Every poker-eval
 per-file record is marked `unreviewed`; generated categories and Git path
 addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
@@ -36,7 +36,7 @@ and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence
 applies to the Unity submodule only.
 
 The current first-80-line scan found copyright-like headers in 237 tracked
-files and no SPDX identifier headers; four paths were non-text/unreadable.
+files and no SPDX identifier headers; five paths were non-text/unreadable.
 The rename-aware Git comparison to the identified upstream merge-base found
 89 candidate renames/copies, 9 same-path modifications, 1,836 additions, and
 1 unmatched path in the current tree. Git also reports 166 upstream paths
@@ -79,8 +79,11 @@ unresolved scope; they do not choose a license for the combined work.
 A local Python wheel build and source archive build succeeded. Inspection
 confirmed that `LICENSE`, `LICENCE`, and `THIRD_PARTY_NOTICES.md` are present
 under the wheel's `dist-info/licenses/` directory and at the root of the sdist.
-This verifies one macOS arm64 wheel and one source archive configuration only;
-other release variants still need separate verification.
+This verifies one macOS arm64 wheel and one source archive configuration only.
+An audit of published GitHub release assets is recorded in the
+[release asset audit](release-artifact-audit.md): two sampled v1.3.3 assets
+have missing notices. The snapshot catalogs all 9 published releases and 109
+assets, but only those two asset payloads have been inspected so far.
 
 The generated CPack TGZ archive was also inspected and contains the two
 license texts, `THIRD_PARTY_NOTICES.md`, and the installed licensing policy.
@@ -171,15 +174,20 @@ components may need to be held out of a release entirely.
 ## Open work
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
-The archive SBOM generator covers ZIP/tar contents, but each supported release
-variant still needs a generated and retained SBOM. The four research image
+The release workflow now includes both license texts and third-party notices
+in native archives, checks notices in each built archive and wheel, and
+attaches a validated SPDX file inventory for each ZIP, tar archive, and wheel.
+All 109 historical published assets were inspected for notice files; SPDX
+inventories were generated and validated for 108 supported ZIP, tar, and wheel
+assets. The historical Debian package is the documented format exclusion.
+Existing published releases are unchanged. The four research image
 SBOMs are generated and retained by CI when the workflow runs; their package
 licenses and base-image notices need human review. The declarative scan records
 98 configured dependency/image declarations, including the digest-pinned
 Python base and Syft scanner, plus 82 distinct versioned Python distributions
 across four research image locks. Dependency licenses and transitive operating-
 system layers remain unaudited. Target-level transitive dependency/link/
-package contents need a full audit. REUSE adoption, complete release-notice
+package contents need a full audit. REUSE adoption, historical release-asset
 audit, contributor policy evaluation, and qualified legal review remain open.
 The CI check reports tracked-path drift and validates explicit unresolved
 status in report-only mode; it is not a license scanner and does not assert
