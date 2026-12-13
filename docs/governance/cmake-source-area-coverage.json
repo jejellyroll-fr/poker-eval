@@ -253,12 +253,12 @@
         },
         {
           "source_area": "repository-documentation-examples",
-          "tracked_path_count": 107,
+          "tracked_path_count": 108,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 107
+          "tracked_paths_not_in_this_profile": 108
         },
         {
           "source_area": "repository-native-library",
@@ -271,12 +271,12 @@
         },
         {
           "source_area": "repository-tools-ci-scripts",
-          "tracked_path_count": 7,
+          "tracked_path_count": 8,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 7
+          "tracked_paths_not_in_this_profile": 8
         },
         {
           "source_area": "research-abstraction_eval",
@@ -847,12 +847,12 @@
         },
         {
           "source_area": "repository-documentation-examples",
-          "tracked_path_count": 107,
+          "tracked_path_count": 108,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 107
+          "tracked_paths_not_in_this_profile": 108
         },
         {
           "source_area": "repository-native-library",
@@ -865,12 +865,12 @@
         },
         {
           "source_area": "repository-tools-ci-scripts",
-          "tracked_path_count": 7,
+          "tracked_path_count": 8,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 7
+          "tracked_paths_not_in_this_profile": 8
         },
         {
           "source_area": "research-abstraction_eval",
