@@ -28,6 +28,15 @@ asserts that every row carries a known status and that the engine's own game
 parameters agree with the fixture, so a change in the engine or in the document
 that the other side does not see fails the build.
 
+The test also reads two street columns. The `bet` column is compared with
+`PeStud_AllowedBets`, and the third-street `action` column with
+`PeStud_BringInSeat`: the row says `lowest_up_card_brings_in` or
+`highest_up_card_brings_in`, and the test builds a hand where the lowest and
+the highest up card sit on different seats. The fixture and the engine must pick
+the same seat, for Stud high and for Razz. A rule that moves on one side alone
+fails the build. The Razz mismatch came from this gap: the table said highest,
+the code took the lowest, and nothing compared them.
+
 ## Streets
 
 Rows read left to right: cards dealt on the street, how many are hidden and
