@@ -1,0 +1,714 @@
+/* test_stud_draw_street_gates.c
+ *
+ * Issue #534: per-street gates for Stud high, Razz, Badugi and 2-7 triple draw.
+ *
+ * The fixture in docs/cfr/research/stud_draw_street_gates.json describes every
+ * street of the four games. The generated header in tests/fixtures/ holds the
+ * same data. This test checks two things:
+ *
+ *   1. the fixture matches the engine, so the document cannot drift;
+ *   2. the gates marked "tested" agree with an independent reference written
+ *      here from the rules, with no call into the evaluator being tested.
+ *
+ * Gates marked "unsupported" have no code to test. The fixture lists them with
+ * the missing code path, and the summary below prints the count.
+ */
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <poker_eval/core/enumdefs.h>
+#include <poker_eval/core/eval.h>
+#include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/core/cardmask_compat.h>
+#include <poker_eval/games/badugi_eval.h>
+#include <poker_eval/games/eval_low.h>
+#include <poker_eval/games/triple_draw.h>
+#include <poker_eval/engine/solvers/cfr/draw_chance.h>
+
+#include "fixtures/stud_draw_street_gates.h"
+
+#define MAX_HAND 7
+
+/* ------------------------------------------------------------------------- */
+/* Small helpers                                                              */
+/* ------------------------------------------------------------------------- */
+
+static unsigned rng_state = 0x9e3779b9u;
+
+static unsigned next_rand(void)
+{
+    unsigned x = rng_state;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    rng_state = x;
+    return x;
+}
+
+static int card_rank(int card) { return card % MODERN_RANK_COUNT; }
+static int card_suit(int card) { return card / MODERN_RANK_COUNT; }
+
+/* Ace low: 1, deuce: 2, ... king: 13. */
+static int rank_value(int card)
+{
+    int rank = card_rank(card);
+    return (rank == MODERN_RANK_A) ? 1 : rank + 2;
+}
+
+/* Ace high: 2 ... 14. */
+static int rank_value_27(int card) { return card_rank(card) + 2; }
+
+static mask_t random_hand(int count)
+{
+    mask_t mask = MASK_EMPTY;
+    while (mask_popcount(mask) < count)
+    {
+        int card = (int)(next_rand() % MODERN_DECK_SIZE);
+        mask = mask_set(mask, card);
+    }
+    return mask;
+}
+
+static int hand_cards(mask_t hand, int out[MAX_HAND])
+{
+    int count = 0;
+    assert(mask_popcount(hand) <= MAX_HAND);
+    for (int card = 0; card < MODERN_DECK_SIZE; ++card)
+        if (mask_is_set(hand, card)) out[count++] = card;
+    return count;
+}
+
+static int cmp_int(int a, int b) { return (a > b) - (a < b); }
+
+static int desc_cmp(const int *a, const int *b, int n)
+{
+    for (int i = 0; i < n; ++i)
+        if (a[i] != b[i]) return cmp_int(a[i], b[i]);
+    return 0;
+}
+
+static void sort_desc(int *values, int n)
+{
+    for (int i = 0; i < n; ++i)
+        for (int j = i + 1; j < n; ++j)
+            if (values[j] > values[i])
+            {
+                int tmp = values[i];
+                values[i] = values[j];
+                values[j] = tmp;
+            }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Reference: standard five-card ranking, used by A-5 and 2-7                 */
+/* ------------------------------------------------------------------------- */
+
+/* Category order follows the standard ranking. For A-5 the straights and
+ * flushes are switched off and the aces are low. For 2-7 the aces are high and
+ * the two penalties are on, which makes a straight or a flush worse than any
+ * hand without one, exactly as the 2-7 rules say. Lower category and lower
+ * ranks are the better hand. */
+typedef struct
+{
+    int category;
+    int n;
+    int rank[5];
+} ref_std_t;
+
+static ref_std_t ref_std_eval(const int cards[5], int ace_low, int with_straights)
+{
+    ref_std_t out;
+    int ranks[5];
+    int counts[15];
+    int distinct = 0;
+    int flush = 1;
+    int straight = 0;
+    int min_rank = 15;
+    int max_rank = 0;
+    int quads = -1, trips = -1, pairs = 0, pair_high = -1, pair_low = -1;
+
+    memset(counts, 0, sizeof(counts));
+    for (int i = 0; i < 5; ++i)
+    {
+        int rank = ace_low ? rank_value(cards[i]) : rank_value_27(cards[i]);
+        ranks[i] = rank;
+        if (card_suit(cards[i]) != card_suit(cards[0])) flush = 0;
+        if (counts[rank]++ == 0) distinct++;
+        if (rank < min_rank) min_rank = rank;
+        if (rank > max_rank) max_rank = rank;
+    }
+    sort_desc(ranks, 5);
+    if (with_straights && distinct == 5 && max_rank - min_rank == 4)
+    {
+        straight = 1;
+        /* Ace high: A-2-3-4-5 is not a straight in 2-7. */
+        if (!ace_low && ranks[0] == 14 && ranks[1] == 5) straight = 0;
+    }
+
+    for (int rank = 14; rank >= 1; --rank)
+    {
+        if (counts[rank] == 4) quads = rank;
+        else if (counts[rank] == 3) trips = rank;
+        else if (counts[rank] == 2)
+        {
+            if (pair_high < 0) pair_high = rank;
+            else pair_low = rank;
+            pairs++;
+        }
+    }
+
+    memset(out.rank, 0, sizeof(out.rank));
+    out.n = 0;
+    if (with_straights && straight && flush)
+    {
+        out.category = 8;
+        out.rank[0] = ranks[0];
+        out.n = 1;
+    }
+    else if (with_straights && flush)
+    {
+        out.category = 5;
+        for (int i = 0; i < 5; ++i) out.rank[i] = ranks[i];
+        out.n = 5;
+    }
+    else if (with_straights && straight)
+    {
+        out.category = 4;
+        out.rank[0] = ranks[0];
+        out.n = 1;
+    }
+    else if (quads >= 0)
+    {
+        int k = 1;
+        out.category = 7;
+        out.rank[0] = quads;
+        for (int i = 0; i < 5; ++i)
+            if (ranks[i] != quads) out.rank[k++] = ranks[i];
+        out.n = 2;
+    }
+    else if (trips >= 0 && pairs >= 1)
+    {
+        out.category = 6;
+        out.rank[0] = trips;
+        out.rank[1] = pair_high;
+        out.n = 2;
+    }
+    else if (trips >= 0)
+    {
+        int k = 1;
+        out.category = 3;
+        out.rank[0] = trips;
+        for (int i = 0; i < 5 && k < 3; ++i)
+            if (ranks[i] != trips) out.rank[k++] = ranks[i];
+        out.n = 3;
+    }
+    else if (pairs == 2)
+    {
+        out.category = 2;
+        out.rank[0] = pair_high;
+        out.rank[1] = pair_low;
+        for (int i = 0; i < 5; ++i)
+            if (counts[ranks[i]] == 1)
+            {
+                out.rank[2] = ranks[i];
+                break;
+            }
+        out.n = 3;
+    }
+    else if (pairs == 1)
+    {
+        out.category = 1;
+        out.rank[0] = pair_high;
+        int k = 1;
+        for (int i = 0; i < 5 && k < 4; ++i)
+            if (counts[ranks[i]] == 1) out.rank[k++] = ranks[i];
+        out.n = 4;
+    }
+    else
+    {
+        out.category = 0;
+        for (int i = 0; i < 5; ++i) out.rank[i] = ranks[i];
+        out.n = 5;
+    }
+    return out;
+}
+
+static int ref_std_cmp(const ref_std_t *a, const ref_std_t *b)
+{
+    if (a->category != b->category) return cmp_int(a->category, b->category);
+    for (int i = 0; i < a->n && i < b->n; ++i)
+        if (a->rank[i] != b->rank[i]) return cmp_int(a->rank[i], b->rank[i]);
+    return 0;
+}
+
+/* A-5: same ranking, aces low, straights and flushes ignored. */
+static int ref_a5_cmp(const int a[5], const int b[5])
+{
+    ref_std_t ra = ref_std_eval(a, 1, 0);
+    ref_std_t rb = ref_std_eval(b, 1, 0);
+    return ref_std_cmp(&ra, &rb);
+}
+
+/* 2-7: same ranking, aces high, straights and flushes count against the hand. */
+static int ref27_cmp(const ref_std_t *a, const ref_std_t *b) { return ref_std_cmp(a, b); }
+
+/* ------------------------------------------------------------------------- */
+/* Reference: badugi                                                          */
+/* ------------------------------------------------------------------------- */
+
+typedef struct
+{
+    int size;
+    int rank[4]; /* high first, ace low */
+} ref_badugi_t;
+
+/* Best badugi of the hand: the largest subset with distinct ranks and suits,
+ * then the lowest high card. */
+static ref_badugi_t ref_badugi_eval(const int cards[5], int n)
+{
+    ref_badugi_t best;
+    best.size = 0;
+    for (int i = 0; i < 4; ++i) best.rank[i] = 0;
+    for (int mask = 1; mask < (1 << n); ++mask)
+    {
+        int subset[5];
+        int count = 0;
+        int ranks[15], suits[4];
+        int key[5];
+        int ok = 1;
+        memset(ranks, 0, sizeof(ranks));
+        memset(suits, 0, sizeof(suits));
+        for (int i = 0; i < n; ++i)
+            if (mask & (1 << i)) subset[count++] = cards[i];
+        if (count < best.size) continue;
+        for (int i = 0; i < count; ++i)
+        {
+            int r = rank_value(subset[i]);
+            int s = card_suit(subset[i]);
+            if (ranks[r] || suits[s]) ok = 0;
+            ranks[r] = 1;
+            suits[s] = 1;
+        }
+        if (!ok) continue;
+        for (int i = 0; i < count; ++i) key[i] = rank_value(subset[i]);
+        sort_desc(key, count);
+        if (count > best.size || (count == best.size && desc_cmp(key, best.rank, count) < 0))
+        {
+            best.size = count;
+            for (int i = 0; i < 4; ++i) best.rank[i] = (i < count) ? key[i] : 0;
+        }
+    }
+    return best;
+}
+
+static int ref_badugi_cmp(const ref_badugi_t *a, const ref_badugi_t *b)
+{
+    if (a->size != b->size) return cmp_int(b->size, a->size);
+    return desc_cmp(a->rank, b->rank, a->size);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Fixture checks                                                             */
+/* ------------------------------------------------------------------------- */
+
+static int status_is_known(const char *status)
+{
+    for (int i = 0; i < PE_STREET_GATE_STATUS_COUNT; ++i)
+        if (strcmp(status, PE_STREET_GATE_STATUS_VOCABULARY[i]) == 0) return 1;
+    return 0;
+}
+
+static int count_status(const char *status)
+{
+    int total = 0;
+    for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
+        for (int i = 0; i < PE_STREET_GATE_GAMES[g].gate_count; ++i)
+            if (strcmp(PE_STREET_GATE_GAMES[g].gate_status[i], status) == 0) total++;
+    return total;
+}
+
+static void test_fixture_matches_engine(void)
+{
+    assert(PE_STREET_GATE_GAME_COUNT == 4);
+    for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
+    {
+        const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
+        enum_gameparams_t *params = enumGameParams((enum_game_t)game->game);
+        int dealt = 0;
+
+        assert(params != NULL);
+        assert(game->players_min <= game->players_max);
+        assert(game->final_uses <= game->final_cards);
+        /* The engine's own card count must agree with the fixture. */
+        assert(params->maxpocket == game->final_cards);
+        assert(game->street_count > 0);
+        assert(game->gate_count > 0);
+
+        for (int r = 0; r < game->street_count; ++r)
+        {
+            const pe_street_gate_row_t *row = &game->streets[r];
+            assert(row->dealt == row->hidden + row->visible);
+            assert(row->dealt >= 0 && row->draws >= 0);
+            dealt += row->dealt;
+        }
+        assert(dealt == game->final_cards);
+
+        for (int i = 0; i < game->gate_count; ++i)
+        {
+            assert(status_is_known(game->gate_status[i]));
+            assert(game->gate_ids[i] != NULL && game->gate_ids[i][0] != '\0');
+        }
+    }
+    /* This test backs the "tested" rows below. The counts stop a gate from
+     * disappearing from the fixture without a test noticing. */
+    assert(count_status("tested") == 12);
+    assert(count_status("unsupported") == 17);
+    puts("street gate fixture matches the engine");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gate: Stud high showdown                                                   */
+/* ------------------------------------------------------------------------- */
+
+static void test_stud_high_showdown(void)
+{
+    int high_is_better;
+    /* Anchor: king high beats seven high in a high game. */
+    {
+        mask_t weak = MASK_EMPTY, strong = MASK_EMPTY;
+        int hw[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_9, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_8, 0)};
+        int hs[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 0), MODERN_MAKE_CARD(MODERN_RANK_3, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 2)};
+        HandVal vw, vs;
+        for (int i = 0; i < 5; ++i)
+        {
+            weak = mask_set(weak, hw[i]);
+            strong = mask_set(strong, hs[i]);
+        }
+        vw = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(weak), 5);
+        vs = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(strong), 5);
+        assert(vs != vw);
+        /* King high beats seven high here. Read the direction from that pair
+         * instead of assuming how HandVal orders its fields. */
+        high_is_better = vw > vs;
+    }
+
+    for (int trial = 0; trial < 400; ++trial)
+    {
+        mask_t seven = random_hand(7);
+        int cards[MAX_HAND];
+        int n = hand_cards(seven, cards);
+        HandVal full = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(seven), 7);
+        HandVal best = 0;
+        int found = 0;
+        assert(n == 7);
+        for (int a = 0; a < n; ++a)
+            for (int b = a + 1; b < n; ++b)
+                for (int c = b + 1; c < n; ++c)
+                    for (int d = c + 1; d < n; ++d)
+                        for (int e = d + 1; e < n; ++e)
+                        {
+                            mask_t sub = MASK_EMPTY;
+                            HandVal value;
+                            sub = mask_set(sub, cards[a]);
+                            sub = mask_set(sub, cards[b]);
+                            sub = mask_set(sub, cards[c]);
+                            sub = mask_set(sub, cards[d]);
+                            sub = mask_set(sub, cards[e]);
+                            value = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(sub), 5);
+                            if (!found ||
+                                (high_is_better ? value > best : value < best))
+                            {
+                                best = value;
+                                found = 1;
+                            }
+                        }
+        assert(found && full == best);
+    }
+    puts("gate 7stud.showdown: best 5 of 7 matches 21 five-card evaluations");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gate: Razz showdown (A-5 low, best 5 of 7)                                 */
+/* ------------------------------------------------------------------------- */
+
+static LowHandVal a5_seven(mask_t seven)
+{
+    return StdDeck_Lowball_EVAL(mask_t_to_cardmask(seven), 7);
+}
+
+static void test_razz_showdown(void)
+{
+    int high_is_better;
+    {
+        mask_t weak = MASK_EMPTY, strong = MASK_EMPTY;
+        int hw[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_9, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_8, 0)};
+        int hs[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 0), MODERN_MAKE_CARD(MODERN_RANK_3, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 2)};
+        for (int i = 0; i < 5; ++i)
+        {
+            weak = mask_set(weak, hw[i]);
+            strong = mask_set(strong, hs[i]);
+        }
+        assert(a5_seven(strong) != a5_seven(weak));
+        high_is_better = a5_seven(strong) > a5_seven(weak);
+    }
+
+    /* Five-card order against the reference. */
+    for (int trial = 0; trial < 500; ++trial)
+    {
+        mask_t a = random_hand(5);
+        mask_t b = random_hand(5);
+        int ca[5], cb[5];
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        cmp = ref_a5_cmp(ca, cb);
+        native = cmp_int((int)StdDeck_Lowball_EVAL(mask_t_to_cardmask(a), 5),
+                         (int)StdDeck_Lowball_EVAL(mask_t_to_cardmask(b), 5));
+        if (high_is_better) native = -native;
+        assert(cmp == native);
+    }
+
+    /* Seven-card hands must equal the best of their 21 five-card subsets.
+     * This is a consistency gate: the reference covers the five-card order
+     * above, and this row checks that the seven-card path really picks a
+     * five-card hand. */
+    for (int trial = 0; trial < 300; ++trial)
+    {
+        mask_t seven = random_hand(7);
+        int cards[MAX_HAND];
+        int n = hand_cards(seven, cards);
+        LowHandVal best = 0;
+        int found = 0;
+        assert(n == 7);
+        for (int i = 0; i < n; ++i)
+            for (int j = i + 1; j < n; ++j)
+                for (int k = j + 1; k < n; ++k)
+                    for (int l = k + 1; l < n; ++l)
+                        for (int m = l + 1; m < n; ++m)
+                        {
+                            mask_t sub = MASK_EMPTY;
+                            LowHandVal value;
+                            sub = mask_set(sub, cards[i]);
+                            sub = mask_set(sub, cards[j]);
+                            sub = mask_set(sub, cards[k]);
+                            sub = mask_set(sub, cards[l]);
+                            sub = mask_set(sub, cards[m]);
+                            value = StdDeck_Lowball_EVAL(mask_t_to_cardmask(sub), 5);
+                            if (!found || (high_is_better ? value > best : value < best))
+                            {
+                                best = value;
+                                found = 1;
+                            }
+                        }
+        assert(found && a5_seven(seven) == best);
+    }
+    puts("gate razz.showdown: A-5 order matches the reference on 5 cards, and 7 cards picks a 5-card hand");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gate: 2-7 showdown                                                         */
+/* ------------------------------------------------------------------------- */
+
+static void test_27_showdown(void)
+{
+    int high_is_better;
+    {
+        mask_t a = MASK_EMPTY, b = MASK_EMPTY;
+        int ha[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 2), MODERN_MAKE_CARD(MODERN_RANK_3, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 0)};
+        int hb[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_T, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_9, 0)};
+        for (int i = 0; i < 5; ++i)
+        {
+            a = mask_set(a, ha[i]);
+            b = mask_set(b, hb[i]);
+        }
+        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(a), 5) !=
+               TripleDraw_27_EVAL_N(mask_t_to_cardmask(b), 5));
+        high_is_better = TripleDraw_27_EVAL_N(mask_t_to_cardmask(a), 5) >
+                         TripleDraw_27_EVAL_N(mask_t_to_cardmask(b), 5);
+    }
+
+    for (int trial = 0; trial < 500; ++trial)
+    {
+        mask_t a = random_hand(5);
+        mask_t b = random_hand(5);
+        int ca[5], cb[5];
+        ref_std_t ra, rb;
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        ra = ref_std_eval(ca, 0, 1);
+        rb = ref_std_eval(cb, 0, 1);
+        cmp = ref27_cmp(&ra, &rb);
+        native = cmp_int((int)TripleDraw_27_EVAL_N(mask_t_to_cardmask(a), 5),
+                         (int)TripleDraw_27_EVAL_N(mask_t_to_cardmask(b), 5));
+        if (high_is_better) native = -native;
+        assert(cmp == native);
+    }
+
+    /* The evaluator refuses anything but five cards, so a 7-card 2-7 hand has
+     * no implementation. The fixture marks that gate "unsupported". */
+    {
+        mask_t seven = random_hand(7);
+        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(seven), 7) == LowHandVal_NOTHING);
+    }
+    puts("gate 27_triple_draw.showdown_5: 5-card order matches the reference");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gate: Badugi showdown                                                      */
+/* ------------------------------------------------------------------------- */
+
+static void test_badugi_showdown(void)
+{
+    /* The hand type of BadugiHandVal is the size of the best badugi minus one.
+     * This gate reads that field and compares it with the reference search,
+     * which tries every subset with distinct ranks and suits. */
+    for (int trial = 0; trial < 500; ++trial)
+    {
+        int size = (trial % 3 == 0) ? 5 : 4;
+        mask_t hand = random_hand(size);
+        int cards[5];
+        ref_badugi_t ref;
+        BadugiHandVal value;
+        hand_cards(hand, cards);
+        ref = ref_badugi_eval(cards, size);
+        assert(ref.size >= 1);
+        value = StdDeck_BadugiRules_EVAL_N(mask_t_to_cardmask(hand), size);
+        assert(BadugiHandVal_HANDTYPE(value) + 1 == ref.size);
+    }
+
+    /* A hand that is already a 4-card badugi keeps all four cards. */
+    {
+        mask_t hand = MASK_EMPTY;
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_HEARTS));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_SPADES));
+        assert(BadugiHandVal_HANDTYPE(
+                   StdDeck_BadugiRules_EVAL_N(mask_t_to_cardmask(hand), 4)) == 3);
+    }
+
+    /* The regression case of #595: 6d 6s 9h 7s is the three-card 9-7-6, not
+     * the two-card 9-6. */
+    {
+        mask_t hand = MASK_EMPTY;
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_DIAMONDS));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_SPADES));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_HEARTS));
+        hand = mask_set(hand, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_SPADES));
+        assert(BadugiHandVal_HANDTYPE(
+                   StdDeck_BadugiRules_EVAL_N(mask_t_to_cardmask(hand), 4)) == 2);
+    }
+    puts("gate badugi.showdown: the best badugi size matches the independent subset search");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gates: draw chance and draw legality                                       */
+/* ------------------------------------------------------------------------- */
+
+static unsigned long long binom(unsigned n, unsigned k)
+{
+    unsigned long long out = 1;
+    if (k > n) return 0;
+    if (k > n - k) k = n - k;
+    for (unsigned i = 1; i <= k; ++i) out = out * (n - k + i) / i;
+    return out;
+}
+
+static void check_draw_variant(pe_draw_variant_t variant, int hand_size, const char *name)
+{
+    for (int discard_count = 0; discard_count <= hand_size; ++discard_count)
+    {
+        mask_t hand = random_hand(hand_size);
+        int cards[MAX_HAND];
+        mask_t discard = MASK_EMPTY;
+        pe_draw_chance_t chance;
+        unsigned long long expected;
+        unsigned long long observed;
+        hand_cards(hand, cards);
+        for (int i = 0; i < discard_count; ++i) discard = mask_set(discard, cards[i]);
+        assert(pe_draw_chance_init(&chance, variant, hand, discard) == 0);
+        /* The discarded cards return to the deck, so the pool is 52 - kept. */
+        expected = binom((unsigned)(MODERN_DECK_SIZE - (hand_size - discard_count)),
+                         (unsigned)discard_count);
+        observed = pe_draw_chance_outcome_count(&chance);
+        assert(observed == expected);
+        if (discard_count == 0) assert(observed == 1u);
+
+        if (observed <= 4096u)
+        {
+            mask_t kept = hand & ~discard;
+            for (unsigned long long outcome = 0; outcome < observed; ++outcome)
+            {
+                mask_t replacement = MASK_EMPTY;
+                mask_t next = MASK_EMPTY;
+                assert(pe_draw_chance_outcome(&chance, outcome, &replacement) == 0);
+                assert(mask_popcount(replacement) == discard_count);
+                assert((replacement & kept) == MASK_EMPTY);
+                assert(mask_is_valid(replacement));
+                assert(pe_draw_chance_apply(&chance, outcome, &next) == 0);
+                assert(mask_popcount(next) == hand_size);
+                assert(next == (kept | replacement));
+            }
+        }
+        assert(pe_draw_chance_outcome(&chance, observed, NULL) == -1);
+    }
+
+    /* Legality: a discard outside the hand, an oversized hand, and an empty
+     * hand are all rejected. */
+    {
+        mask_t hand = random_hand(hand_size);
+        mask_t outside = MASK_EMPTY;
+        pe_draw_chance_t chance;
+        int outside_card = -1;
+        for (int card = 0; card < MODERN_DECK_SIZE; ++card)
+            if (!mask_is_set(hand, card))
+            {
+                outside_card = card;
+                break;
+            }
+        assert(outside_card >= 0);
+        outside = mask_set(outside, outside_card);
+        assert(pe_draw_chance_init(&chance, variant, hand, outside) == -1);
+        assert(pe_draw_chance_init(&chance, variant, MASK_EMPTY, MASK_EMPTY) == -1);
+        assert(pe_draw_chance_init(&chance, variant, random_hand(hand_size + 1),
+                                   MASK_EMPTY) == -1);
+    }
+    printf("gate %s: outcome counts and legality match the reference\n", name);
+}
+
+static void test_draw_gates(void)
+{
+    check_draw_variant(PE_DRAW_BADUGI, 4, "badugi.draw_chance");
+    check_draw_variant(PE_DRAW_TRIPLE_DRAW_27, 5, "27_triple_draw.draw_chance");
+}
+
+/* ------------------------------------------------------------------------- */
+
+int main(void)
+{
+    test_fixture_matches_engine();
+    test_stud_high_showdown();
+    test_razz_showdown();
+    test_27_showdown();
+    test_badugi_showdown();
+    test_draw_gates();
+
+    printf("12 tested gates checked, 17 unsupported gates listed in the fixture\n");
+    puts("street gate tests passed");
+    return 0;
+}

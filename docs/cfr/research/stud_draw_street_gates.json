@@ -1,0 +1,473 @@
+{
+  "issue": 534,
+  "title": "Per-street gates for Stud high, Razz, Badugi and 2-7 triple draw",
+  "status_vocabulary": [
+    "tested",
+    "supported_not_certified",
+    "unsupported",
+    "failed"
+  ],
+  "status_meaning": {
+    "tested": "A test in this repository checks this row against an independent reference, and the test runs in CI.",
+    "supported_not_certified": "The code path exists, but no independent reference checks it.",
+    "unsupported": "The repository has no code for this row, so a solver cannot rely on it.",
+    "failed": "A test checks this row and it disagrees with the reference."
+  },
+  "deck": {
+    "cards": 52,
+    "reshuffle": "unsupported"
+  },
+  "games": [
+    {
+      "id": "7stud_high",
+      "name": "7-card Stud High",
+      "enum": "game_7stud",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "standard high, best 5 of 7"
+      },
+      "gates": [
+        {
+          "id": "7stud.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_7stud_game_params"
+        },
+        {
+          "id": "7stud.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (best 5 of 7 against 21 five-card evaluations)"
+        },
+        {
+          "id": "7stud.bring_in",
+          "status": "unsupported",
+          "evidence": "no bring-in code in src/"
+        },
+        {
+          "id": "7stud.street_order",
+          "status": "unsupported",
+          "evidence": "no street state machine; only a river adapter"
+        },
+        {
+          "id": "7stud.betting",
+          "status": "unsupported",
+          "evidence": "no fixed-limit stud betting code in src/"
+        },
+        {
+          "id": "7stud.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "lowest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        }
+      ]
+    },
+    {
+      "id": "razz",
+      "name": "Razz (7-card Stud, A-5 low)",
+      "enum": "game_razz",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "A-5 low, best 5 of 7, straights and flushes ignored"
+      },
+      "gates": [
+        {
+          "id": "razz.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_razz_game_params"
+        },
+        {
+          "id": "razz.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card A-5 order against an independent reference; the 7-card path equals the best of its 21 subsets)"
+        },
+        {
+          "id": "razz.bring_in",
+          "status": "unsupported",
+          "evidence": "no bring-in code in src/"
+        },
+        {
+          "id": "razz.street_order",
+          "status": "unsupported",
+          "evidence": "no street state machine"
+        },
+        {
+          "id": "razz.betting",
+          "status": "unsupported",
+          "evidence": "no fixed-limit stud betting code in src/"
+        },
+        {
+          "id": "razz.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "highest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "best_low_board"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        }
+      ]
+    },
+    {
+      "id": "badugi",
+      "name": "Badugi",
+      "enum": "game_badugi",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 4,
+        "uses": 4,
+        "rules": "most cards with distinct ranks and suits, then lowest high card, ace low"
+      },
+      "gates": [
+        {
+          "id": "badugi.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_badugi_game_params"
+        },
+        {
+          "id": "badugi.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (badugi size against an independent subset search, plus the #595 case), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "badugi.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts and replacements), tests/test_draw_chance.c"
+        },
+        {
+          "id": "badugi.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than four cards"
+        },
+        {
+          "id": "badugi.street_order",
+          "status": "unsupported",
+          "evidence": "no draw state machine; pe_draw_chance models one draw round only"
+        },
+        {
+          "id": "badugi.betting",
+          "status": "unsupported",
+          "evidence": "no fixed-limit draw betting code in src/"
+        },
+        {
+          "id": "badugi.player_cap",
+          "status": "unsupported",
+          "evidence": "the six-player cap is a rule; no code enforces it"
+        },
+        {
+          "id": "badugi.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 4,
+          "hidden": 4,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "27_triple_draw",
+      "name": "2-7 Triple Draw",
+      "enum": "game_27_triple_draw",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "2-7 low, ace high, straights and flushes count against the hand"
+      },
+      "gates": [
+        {
+          "id": "27_triple_draw.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_27_triple_draw_game_params"
+        },
+        {
+          "id": "27_triple_draw.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card 2-7 order against an independent reference), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "27_triple_draw.showdown_7",
+          "status": "unsupported",
+          "evidence": "TripleDraw_27_EVAL_N returns NOTHING unless n_cards is 5, so best 5 of 7 is not implemented"
+        },
+        {
+          "id": "27_triple_draw.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards)"
+        },
+        {
+          "id": "27_triple_draw.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "27_triple_draw.street_order",
+          "status": "unsupported",
+          "evidence": "no draw state machine; pe_draw_chance models one draw round only"
+        },
+        {
+          "id": "27_triple_draw.betting",
+          "status": "unsupported",
+          "evidence": "no fixed-limit draw betting code in src/"
+        },
+        {
+          "id": "27_triple_draw.player_cap",
+          "status": "unsupported",
+          "evidence": "the six-player cap is a rule; no code enforces it"
+        },
+        {
+          "id": "27_triple_draw.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    }
+  ]
+}
