@@ -1,0 +1,440 @@
+/*
+ * Draw street machine: Badugi and 2-7 triple draw. Issue #534.
+ *
+ * The reference in this file is written from the rules and does not call the
+ * code it checks for the expected values. A full hand walks the three draw
+ * rounds and closes each of the four betting rounds.
+ */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <poker_eval/engine/draw_streets.h>
+
+#include "fixtures/stud_draw_street_gates.h"
+
+static const char *const expected_steps[PE_DRAW_STEP_COUNT] = {
+    "deal", "bet1", "draw1", "bet2", "draw2", "bet3", "draw3", "bet4",
+    "showdown"
+};
+
+/* Deal a whole hand from the low cards, in order, so the deal order is
+ * readable: card n goes to the n-th seat in the deal order. */
+static void deal_all(pe_draw_hand_t *hand)
+{
+    int total = hand->seats * hand->hand_size;
+    int card;
+
+    for (card = 0; card < total; card++)
+        assert(PeDraw_HandDeal(hand, card));
+    assert(PeDraw_HandDealSeat(hand) == -1);
+}
+
+/* Close a betting round with checks. Returns the number of actions taken. */
+static int check_round(pe_draw_hand_t *hand)
+{
+    int actions = 0;
+
+    while (PeDraw_HandToAct(hand) >= 0)
+    {
+        assert(PeDraw_HandOwed(hand) == 0);
+        assert(PeDraw_HandCheck(hand));
+        actions++;
+        assert(actions <= PE_DRAW_MAX_SEATS);
+    }
+    assert(PeDraw_HandRoundClosed(hand));
+    return actions;
+}
+
+/* Open a betting round with a bet, then call it around. */
+static void bet_and_call_round(pe_draw_hand_t *hand)
+{
+    int actions = 0;
+
+    assert(PeDraw_HandToAct(hand) >= 0);
+    assert(PeDraw_HandOwed(hand) == 0);
+    assert(PeDraw_HandBet(hand));
+    while (PeDraw_HandToAct(hand) >= 0)
+    {
+        assert(PeDraw_HandCall(hand));
+        actions++;
+        assert(actions <= PE_DRAW_MAX_SEATS);
+    }
+    assert(PeDraw_HandRoundClosed(hand));
+}
+
+static mask_t card_mask(int card)
+{
+    return mask_set(MASK_EMPTY, card);
+}
+
+static void test_step_shape(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    int step;
+
+    assert(PeDraw_HandCards(PE_DRAW_BADUGI) == 4);
+    assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_27) == 5);
+    assert(PeDraw_HandCards((pe_draw_variant_t)7) == 0);
+    assert(PeDraw_MaxSeats(PE_DRAW_BADUGI) == 6);
+    assert(PeDraw_MaxSeats(PE_DRAW_TRIPLE_DRAW_27) == 6);
+    assert(PeDraw_MaxSeats((pe_draw_variant_t)7) == 0);
+
+    for (step = 0; step < PE_DRAW_STEP_COUNT; step++)
+        assert(strcmp(PeDraw_StepName((pe_draw_step_t)step),
+                      expected_steps[step]) == 0);
+    assert(strcmp(PeDraw_StepName((pe_draw_step_t)99), "invalid") == 0);
+
+    /* Four betting rounds: small, small, big, big. Three draw rounds. */
+    assert(PeDraw_StepBet(PE_DRAW_STEP_DEAL, &rules) == 0);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_BET1, &rules) == rules.small_bet);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_DRAW1, &rules) == 0);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_BET2, &rules) == rules.small_bet);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_DRAW2, &rules) == 0);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_BET3, &rules) == rules.big_bet);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_DRAW3, &rules) == 0);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_BET4, &rules) == rules.big_bet);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_SHOWDOWN, &rules) == 0);
+    assert(PeDraw_StepBet(PE_DRAW_STEP_BET1, NULL) == 0);
+
+    assert(!PeDraw_StepIsBet(PE_DRAW_STEP_DEAL));
+    assert(PeDraw_StepIsBet(PE_DRAW_STEP_BET4));
+    assert(!PeDraw_StepIsBet(PE_DRAW_STEP_DRAW3));
+    assert(PeDraw_StepIsDraw(PE_DRAW_STEP_DRAW1));
+    assert(PeDraw_StepIsDraw(PE_DRAW_STEP_DRAW3));
+    assert(!PeDraw_StepIsDraw(PE_DRAW_STEP_BET4));
+    assert(!PeDraw_StepIsDraw(PE_DRAW_STEP_SHOWDOWN));
+    puts("draw step shape: 4 betting rounds and 3 draw rounds");
+}
+
+/* Walk a whole three-handed Badugi hand: deal, four closed betting rounds and
+ * three draw rounds, then the showdown. */
+static void test_full_badugi_hand(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat, i;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules));
+    assert(hand.step == PE_DRAW_STEP_DEAL);
+    assert(hand.hand_size == 4);
+    assert(PeDraw_HandDealSeat(&hand) == 1);
+    assert(PeDraw_HandToAct(&hand) == -1);
+    deal_all(&hand);
+
+    /* The deal goes one card at a time from the seat left of the button. */
+    for (seat = 0; seat < 3; seat++) assert(mask_popcount(hand.hand[seat]) == 4);
+    assert(!mask_is_set(hand.hand[1], 1)); /* card 1 went to seat 2 */
+    assert(mask_is_set(hand.hand[2], 1));
+
+    /* Round 1: three checks, small bet. */
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(hand.unit == rules.small_bet);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 3 * rules.small_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+
+    /* Draw 1: one card each, clockwise from the seat left of the button. */
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+    for (i = 0; i < 3; i++)
+    {
+        int seat_to_draw = PeDraw_HandDrawSeat(&hand);
+        mask_t hand_before = hand.hand[seat_to_draw];
+        int first = mask_first_set(hand_before);
+        assert(PeDraw_HandDiscard(&hand, card_mask(first)));
+        assert(PeDraw_HandPendingDiscard(&hand) == card_mask(first));
+        assert(PeDraw_HandReplace(&hand, card_mask(20 + i)));
+        assert(mask_popcount(hand.hand[seat_to_draw]) == 4);
+        assert(hand.draws[seat_to_draw] == 1);
+    }
+    assert(PeDraw_HandDrawSeat(&hand) == -1);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+    assert(hand.unit == rules.small_bet);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 6 * rules.small_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW2);
+
+    /* Draw 2: everybody stands pat. */
+    for (i = 0; i < 3; i++)
+    {
+        assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+        assert(PeDraw_HandPendingDiscard(&hand) == MASK_EMPTY);
+    }
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET3);
+    assert(hand.unit == rules.big_bet);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 6 * rules.small_bet + 3 * rules.big_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW3);
+
+    /* Draw 3: one seat throws two cards, the others stand pat. */
+    {
+        int seat_to_draw = PeDraw_HandDrawSeat(&hand);
+        mask_t before = hand.hand[seat_to_draw];
+        int first = mask_first_set(before);
+        int second = mask_first_set(before & ~card_mask(first));
+        mask_t discard = card_mask(first) | card_mask(second);
+        assert(PeDraw_HandDiscard(&hand, discard));
+        assert(PeDraw_HandReplace(&hand, card_mask(23) | card_mask(24)));
+        assert(hand.draws[seat_to_draw] == 3);
+        assert(mask_popcount(hand.hand[seat_to_draw]) == 4);
+    }
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET4);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 6 * rules.small_bet + 6 * rules.big_bet);
+
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
+    assert(!PeDraw_HandAdvance(&hand));
+
+    /* Each seat kept a four-card hand, and no card sits in two hands. */
+    for (seat = 0; seat < 3; seat++)
+        assert(mask_popcount(hand.hand[seat]) == 4);
+    assert(!mask_intersects(hand.hand[0], hand.hand[1]));
+    assert(!mask_intersects(hand.hand[0], hand.hand[2]));
+    assert(!mask_intersects(hand.hand[1], hand.hand[2]));
+    assert(hand.pot == 180);
+    puts("full badugi hand: 4 rounds closed with a bet and two calls, pot 180");
+}
+
+static void test_27_bet_and_raise(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
+    assert(hand.hand_size == 5);
+    deal_all(&hand);
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(PeDraw_HandToAct(&hand) == 1);
+
+    assert(PeDraw_HandBet(&hand));
+    assert(hand.bet == rules.small_bet);
+    assert(hand.pot == rules.small_bet);
+    assert(PeDraw_HandToAct(&hand) == 0);
+    assert(!PeDraw_HandCheck(&hand)); /* it owes the bet */
+    assert(PeDraw_HandOwed(&hand) == rules.small_bet);
+
+    assert(PeDraw_HandRaise(&hand));
+    assert(hand.bet == 2 * rules.small_bet);
+    assert(hand.raises == 1);
+    assert(hand.pot == 3 * rules.small_bet);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandOwed(&hand) == rules.small_bet);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(hand.pot == 4 * rules.small_bet);
+    for (seat = 0; seat < 2; seat++)
+    {
+        assert(hand.committed[seat] == 2 * rules.small_bet);
+        assert(hand.acted[seat]);
+    }
+    assert(!PeDraw_HandCall(&hand));
+    assert(!PeDraw_HandBet(&hand));
+
+    /* A cap of one raise: the second raise is refused, the call closes. */
+    rules.raise_cap = 1;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
+    deal_all(&hand);
+    assert(PeDraw_HandBet(&hand));
+    assert(PeDraw_HandRaise(&hand));
+    assert(!PeDraw_HandRaise(&hand));
+    assert(hand.raises == 1);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+
+    /* A raise before any bet is refused: there is nothing to raise. */
+    rules.raise_cap = 3;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
+    deal_all(&hand);
+    assert(!PeDraw_HandRaise(&hand));
+    assert(!PeDraw_HandCall(&hand));
+    puts("27 betting: bet, raise, call, and the cap refuses a fourth bet");
+}
+
+static void test_fold_ends_the_hand(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules));
+    deal_all(&hand);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandBet(&hand));
+    assert(PeDraw_HandToAct(&hand) == 2);
+    assert(PeDraw_HandFold(&hand));
+    assert(PeDraw_HandToAct(&hand) == 0);
+    assert(PeDraw_HandFold(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(PeDraw_LiveSeats(&hand) == 1);
+    assert(hand.pot == rules.small_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
+    puts("folds leave one seat: the hand goes to the showdown");
+}
+
+static void test_draw_legality(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat, first, second;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
+    deal_all(&hand);
+    assert(check_round(&hand) == 2);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+
+    seat = PeDraw_HandDrawSeat(&hand);
+    first = mask_first_set(hand.hand[seat]);
+    second = mask_first_set(hand.hand[seat] & ~card_mask(first));
+
+    /* A card the seat does not hold is refused. */
+    assert(!PeDraw_HandDiscard(&hand, card_mask(40)));
+
+    assert(PeDraw_HandDiscard(&hand, card_mask(first)));
+    /* A second discard on the same draw is refused. */
+    assert(!PeDraw_HandDiscard(&hand, card_mask(second)));
+    /* The replacement count must match the discard. */
+    assert(!PeDraw_HandReplace(&hand, card_mask(41) | card_mask(42)));
+    /* The replacement cannot be a card the seat still holds. */
+    assert(!PeDraw_HandReplace(&hand, card_mask(second)));
+    /* It cannot be a card the other seat holds. */
+    assert(!PeDraw_HandReplace(&hand, card_mask(mask_first_set(hand.hand[0]))));
+    /* A card thrown away can come back. */
+    assert(PeDraw_HandReplace(&hand, card_mask(first)));
+    assert(hand.draws[seat] == 1);
+    assert(mask_popcount(hand.hand[seat]) == 5);
+    assert(PeDraw_HandDrawSeat(&hand) == 0);
+    assert(hand.draws[0] == 0);
+
+    /* A mask with a bit past the deck is refused. */
+    assert(!PeDraw_HandDiscard(&hand, (mask_t)1 << 60));
+    puts("draw legality: own cards only, matching replacement count");
+}
+
+static void test_limits(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 1, 0, &rules));
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 7, 0, &rules));
+    assert(!PeDraw_HandInit(&hand, (pe_draw_variant_t)9, 2, 0, &rules));
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, NULL));
+
+    rules.small_bet = 0;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+    rules = PeDraw_DefaultBettingRules();
+    rules.big_bet = rules.small_bet - 1;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+    rules = PeDraw_DefaultBettingRules();
+    rules.raise_cap = -1;
+    assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules));
+
+    rules = PeDraw_DefaultBettingRules();
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 6, 0, &rules));
+    assert(hand.seats == 6);
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 7, &rules));
+    assert(hand.button == 1);
+    assert(PeDraw_HandDealSeat(&hand) == 2);
+
+    /* A card dealt twice is refused, and so is a card outside the deck. */
+    assert(PeDraw_HandDeal(&hand, 5));
+    assert(!PeDraw_HandDeal(&hand, 5));
+    assert(!PeDraw_HandDeal(&hand, -1));
+    assert(!PeDraw_HandDeal(&hand, 52));
+    puts("limits: 2..6 seats, button wraps, one card per seat");
+}
+
+/* Read the two draw games from the generated fixture and check that the
+ * document and the draw machine give the same street order, bet sizes and
+ * action. */
+static void test_fixture_rows(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    int g;
+
+    for (g = 0; g < PE_STREET_GATE_GAME_COUNT; g++)
+    {
+        const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
+        pe_draw_variant_t variant;
+        int row;
+
+        if (strcmp(game->id, "badugi") == 0)
+            variant = PE_DRAW_BADUGI;
+        else if (strcmp(game->id, "27_triple_draw") == 0)
+            variant = PE_DRAW_TRIPLE_DRAW_27;
+        else
+            continue;
+
+        /* deal, bet1, draw1, bet2, draw2, bet3, draw3, bet4 */
+        assert(game->street_count == 8);
+        assert(PeDraw_HandCards(variant) == game->final_cards);
+        for (row = 0; row < game->street_count; row++)
+        {
+            const pe_street_gate_row_t *r = &game->streets[row];
+            pe_draw_step_t step = (pe_draw_step_t)row;
+
+            assert(strcmp(PeDraw_StepName(step), r->street) == 0);
+            if (PeDraw_StepIsBet(step))
+            {
+                int64_t unit = PeDraw_StepBet(step, &rules);
+                assert(unit > 0);
+                assert(strcmp(r->action, "left_of_button") == 0);
+                assert(r->draws == 0);
+                assert(strcmp(r->bet, unit == rules.small_bet ? "small" : "big") == 0);
+            }
+            else if (PeDraw_StepIsDraw(step))
+            {
+                assert(PeDraw_StepBet(step, &rules) == 0);
+                assert(strcmp(r->bet, "none") == 0);
+                assert(strcmp(r->action, "none") == 0);
+                assert(r->draws == game->final_cards);
+            }
+            else if (step == PE_DRAW_STEP_DEAL)
+            {
+                assert(r->dealt == game->final_cards);
+                assert(!PeDraw_StepIsBet(step));
+            }
+            else
+            {
+                assert(0 && "unexpected draw step");
+            }
+        }
+
+        /* These rows are no longer unsupported: this test backs them. */
+        for (row = 0; row < game->gate_count; row++)
+        {
+            if (strcmp(game->gate_ids[row], "street_order") == 0 ||
+                strcmp(game->gate_ids[row], "betting") == 0 ||
+                strcmp(game->gate_ids[row], "player_cap") == 0)
+                assert(strcmp(game->gate_status[row], "tested") == 0);
+        }
+    }
+    puts("fixture: draw street order, bet sizes and action agree with the machine");
+}
+
+int main(void)
+{
+    test_step_shape();
+    test_full_badugi_hand();
+    test_27_bet_and_raise();
+    test_fold_ends_the_hand();
+    test_draw_legality();
+    test_limits();
+    test_fixture_rows();
+    puts("draw street machine tests passed");
+    return 0;
+}

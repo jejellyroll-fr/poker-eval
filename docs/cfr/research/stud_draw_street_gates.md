@@ -5,12 +5,14 @@ independent reference fixtures for the four games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
-- Check: `tests/test_stud_draw_street_gates.c` and
-  `tests/test_stud_street_state_machine.c`.
+- Check: `tests/test_stud_draw_street_gates.c`,
+  `tests/test_stud_street_state_machine.c` and
+  `tests/test_draw_street_state_machine.c`.
 - Code under test: `include/poker_eval/engine/stud_streets.h`,
-  `src/engine/stud_streets.c` (Stud streets, bring-in, action order), and
+  `src/engine/stud_streets.c` (Stud streets, bring-in, action order),
   `include/poker_eval/engine/stud_betting.h`, `src/engine/stud_betting.c`
-  (fixed-limit betting).
+  (fixed-limit betting), and `include/poker_eval/engine/draw_streets.h`,
+  `src/engine/draw_streets.c` (draw streets and their betting rounds).
 - Regenerate: `python3 scripts/research/generate_stud_draw_street_gates.py`.
 - Stale check: `python3 scripts/research/generate_stud_draw_street_gates.py --check`.
 
@@ -108,9 +110,9 @@ Showdown: 2-7 low, ace high, straights and flushes count against the hand.
 | showdown | tested | tested | tested | tested (5 cards) |
 | street card counts | tested | tested | n/a | n/a |
 | bring-in | tested | tested | n/a | n/a |
-| street order | tested | tested | unsupported | unsupported |
-| fixed-limit betting | tested | tested | unsupported | unsupported |
-| player cap | engine does not cap | engine does not cap | unsupported | unsupported |
+| street order | tested | tested | tested | tested |
+| fixed-limit betting | tested | tested | tested | tested |
+| player cap | engine does not cap | engine does not cap | tested | tested |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
 
 ## The Stud street machine
@@ -205,6 +207,61 @@ the action back to the bettor, a fold to one live seat closes the round, the
 raise cap holds, fifth street runs the big bet, third street starts at the
 bring-in and a completion uses no raise of the cap, actions that do not fit
 are refused, and 300 random rounds close as the rules say.
+## The draw street machine
+
+`src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
+draw, and the fixed-limit betting between the draws. It does not evaluate the
+showdown and it does not move chips onto stacks.
+
+A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
+`bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
+five in 2-7, one card at a time clockwise from the seat left of the button.
+The first two betting rounds use the small bet, the last two the big bet. The
+default rules are $10/$20 with a cap of three raises.
+
+- `PeDraw_HandInit` starts the hand. It refuses an unknown variant, invalid
+  rules, and a seat count outside two to six. The six-seat cap of both games is
+  now a refusal, not only a rule in this document.
+- `PeDraw_HandDeal` deals one card to `PeDraw_HandDealSeat`. It refuses a card
+  outside the deck, a card a seat already holds, and a call outside the deal.
+  The last card of the deal opens `bet1`.
+- `PeDraw_HandToAct`, `PeDraw_HandOwed`, `PeDraw_HandCheck`, `Call`, `Bet`,
+  `Raise` and `Fold` run one betting round. A round closes as soon as every
+  live seat has acted and matched. One live seat closes it, and the next
+  advance goes straight to the showdown.
+- `PeDraw_HandDrawSeat`, `PeDraw_HandDiscard` and `PeDraw_HandReplace` run one
+  draw round. Seats draw clockwise from the seat left of the button. A seat
+  may throw only cards of its own hand, and may take back only cards that no
+  seat holds. A card it threw away can come back, as in `draw_chance.h`. An
+  empty discard is a stand pat.
+- `PeDraw_HandAdvance` moves on only when the current step is complete.
+
+The module has no blind and no ante yet. The seat left of the button acts
+first on every round, so a hand is not the house game, but the street order
+and the betting are complete and testable.
+
+`tests/test_draw_street_state_machine.c` checks this against its own
+reference, written from the rules:
+
+- the nine steps and their bet sizes;
+- a full three-handed Badugi hand: twelve cards dealt in order, four betting
+  rounds closed with a bet and two calls, one card drawn by each seat, a
+  stand-pat round, a two-card draw, and the showdown, with a pot of $180 and
+  four cards per seat;
+- a two-handed 2-7 hand with an opening bet, a raise and a call, plus a cap of
+  one raise that refuses the second raise and the refusals of a raise before a
+  bet and a call with nothing owed;
+- folds that leave one live seat and end the hand;
+- draw legality: a card the seat does not hold, a second discard, a
+  replacement count that does not match, a replacement in the seat's kept
+  cards, and a replacement in another seat's hand are all refused;
+- the seat count, the button wrap, a repeated card and a card outside the deck.
+
+The test also reads the two draw games from the generated fixture. It checks
+that the rows, the street names, the bet sizes and the `left_of_button` action
+agree with the machine, and that the `street_order`, `betting` and
+`player_cap` gates are `tested`. A change on one side alone fails the build.
+
 ## What the test checks
 
 `tests/test_stud_draw_street_gates.c` writes its reference from the rules and
@@ -252,26 +309,26 @@ get a gate:
 
 1. **No chips or stacks.** `src/engine/stud_betting.c` runs a round in turn,
    posts the ante and the bring-in, and closes the round when every live seat
-   has matched. It records what each seat put in, but no chip or stack
-   accounting exists, so a seat can always match and there is no all-in.
+   has matched. `src/engine/draw_streets.c` keeps a pot but no stack. Neither
+   module can put a seat all-in or split a pot that a short stack did not cover.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but
    cannot deal a legal eighth hand.
-3. **No draw street machine.** `pe_draw_chance` models one draw round. Nothing
-   models the three rounds of Badugi and 2-7, or the betting between them. The
-   draw rows of the matrix stay `unsupported` for street order.
-4. **No player cap.** The six-player cap of the draw games is a rule only. The
-   engine parameters record the hand size, not the seat count.
-5. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
+3. **No blinds.** The draw machine starts every betting round at the seat left
+   of the button, and no seat posts a blind. Badugi and 2-7 triple draw are
+   normally played with a small and a big blind, so a hand here is not the
+   house game yet.
+4. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
    `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
    7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.
-6. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
+5. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
    this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
    gate: only Stud high and Razz use the street machine.
-7. **Draw replacement sampling is one round only.** The test checks the outcome
-   set of one round. It does not check that several players drawing from one
-   deck see the same remaining cards.
-8. **The Stud street machine is not wired into a solver.** No adapter or CFR
-   lane walks these streets. The river adapters still start from seven known
-   cards.
+6. **Draw replacement sampling is one round only.** The machine refuses a
+   replacement card that a seat already holds, but nothing samples several
+   players drawing from one deck at once, and nothing checks the chance
+   probabilities of a full hand.
+7. **The street machines are not wired into a solver.** No adapter or CFR lane
+   walks the Stud streets or the draw steps. The river adapters still start
+   from known cards.
