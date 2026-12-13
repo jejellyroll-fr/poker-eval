@@ -93,7 +93,8 @@ def configured_dependencies():
                  *sorted((ROOT / "bindings").rglob("CMakeLists.txt")),
                  *sorted((ROOT / "tools").rglob("CMakeLists.txt")),
                  *sorted((ROOT / ".github/workflows").glob("*.yml")),
-                 *sorted((ROOT / ".github/workflows").glob("*.yaml")))
+                 *sorted((ROOT / ".github/workflows").glob("*.yaml")),
+                 *sorted((ROOT / "research").rglob("requirements.lock")))
     for path in paths:
         try:
             contents = path.read_text(encoding="utf-8")
