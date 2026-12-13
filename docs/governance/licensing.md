@@ -122,6 +122,23 @@ intellectual-property legal review first.
 5. Escalate proposed relicensing, commercial grants, or infringement claims to
    qualified counsel before publication or action.
 
+## Release gate (initial report-only phase)
+
+| Finding in a proposed release | Required action before publishing that artifact |
+| --- | --- |
+| Included file/component has unknown or conflicting license/provenance evidence | Hold that artifact or exclude the unresolved component with a recorded technical/legal basis; do not silently assume BSD coverage |
+| Required third-party license text or notice is absent | Hold the artifact until the notice is included and verified |
+| Binary distribution cannot identify its corresponding source and notices for GPL-covered material | Hold that binary release until the applicable GPLv3 conveyance path is reviewed and satisfied |
+| Proposed AGPL component, alternative commercial grant, or dual-license offer lacks rights clearance | Do not publish the offer or ship the change pending qualified legal review and an approved ADR |
+| CI inventory drift or a new dependency is reported | Reviewer must update the inventory or add a named, scoped exception with evidence and expiry/review owner; a warning must not be silently waived |
+
+These are release review gates, not a claim that the current report-only CI
+enforces them. The current inventory marks the repository's files unreviewed,
+so maintainers must first determine the actual component set in each release
+and record a reviewed baseline before converting any check to a hard CI block.
+An exception cannot supply missing license rights; unresolved high-risk
+components may need to be held out of a release entirely.
+
 ## Open work
 
 The tracked-path inventory exists, but its per-file records are unreviewed.

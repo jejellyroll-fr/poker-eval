@@ -5,6 +5,7 @@ import json
 import hashlib
 import re
 from datetime import datetime, timezone
+import tomllib
 import subprocess
 import sys
 from pathlib import Path
@@ -85,6 +86,7 @@ def first_additions():
 
 def configured_dependencies():
     findings = {}
+    versions = {}
     patterns = re.compile(r"find_package\(\s*([A-Za-z0-9_+-]+)", re.IGNORECASE)
     paths = (ROOT / "CMakeLists.txt", *sorted((ROOT / "cmake").glob("*.cmake")),
                  *sorted((ROOT / "src").rglob("CMakeLists.txt")),
@@ -101,6 +103,23 @@ def configured_dependencies():
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
         for name in re.findall(r"\bpip install\s+([A-Za-z0-9_.-]+)(?:==[^\s]+)?", contents):
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+        if path.name == "requirements.lock":
+            for name, version in re.findall(r"^([A-Za-z0-9_.-]+)==([^\s;]+)", contents, re.M):
+                normalized = re.sub(r"[-_.]+", "-", name).lower()
+                versions.setdefault(normalized, set()).add(version)
+                findings.setdefault(normalized, set()).add(path.relative_to(ROOT).as_posix())
+    try:
+        pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        for requirement in pyproject.get("build-system", {}).get("requires", []):
+            match = re.match(r"([A-Za-z0-9_.-]+)(.*)", requirement)
+            if match:
+                name = re.sub(r"[-_.]+", "-", match.group(1)).lower()
+                findings.setdefault(name, set()).add("pyproject.toml")
+                constraint = match.group(2).strip()
+                if constraint:
+                    versions.setdefault(name, set()).add(constraint)
+    except (OSError, tomllib.TOMLDecodeError):
+        findings.setdefault("<pyproject-invalid>", set()).add("pyproject.toml")
     try:
         manifest = json.loads((ROOT / "vcpkg.json").read_text(encoding="utf-8"))
         def visit(value):
@@ -117,7 +136,8 @@ def configured_dependencies():
         visit(manifest)
     except (OSError, ValueError):
         findings.setdefault("<vcpkg-manifest-invalid>", set()).add("vcpkg.json")
-    return [{"name": name, "evidence": sorted(paths), "license_review_status": "unreviewed"}
+    return [{"name": name, "versions_or_constraints": sorted(versions.get(name, set())),
+             "evidence": sorted(paths), "license_review_status": "unreviewed"}
             for name, paths in sorted(findings.items())]
 
 
@@ -133,7 +153,10 @@ def header_observations(path):
 
 
 def unrecorded_dependencies(current, recorded):
-    return sorted({item["name"] for item in current} - {item["name"] for item in recorded})
+    def keys(items):
+        return {(item["name"], tuple(item.get("versions_or_constraints", []))) for item in items}
+    missing = keys(current) - keys(recorded)
+    return [f"{name}{' '+','.join(versions) if versions else ''}" for name, versions in sorted(missing)]
 
 
 def inventory_drift(current_paths, recorded_paths):

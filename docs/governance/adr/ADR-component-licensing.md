@@ -1,6 +1,6 @@
 # ADR: Component-level licensing strategy
 
-- Status: Proposed, decision deferred
+- Status: Status quo retained; licensing blockers documented
 - Date: 2026-12-13
 - Related: [Issue 607](https://github.com/jejellyroll-fr/poker-eval/issues/607)
 
@@ -20,11 +20,12 @@ classifies current project files.
 
 ## Decision
 
-Defer selection among preservation of historical GPL terms, eligible BSD
-licensing, GPL or AGPL for eligible new components, and alternative commercial
-grants. Preserve all existing license texts, notices, and previously granted
-rights. Treat unresolved files and combinations as unresolved; do not make a
-commercial grant, apply AGPL, or announce relicensing on the basis of this ADR.
+Retain the existing license texts, notices, and previously granted rights
+while the rights and boundary audit remains unresolved. Do not select a new
+license for any component, make a commercial grant, apply AGPL, announce
+relicensing, or claim that a component is independently BSD-eligible on the
+basis of this ADR. The repository-level strategy is therefore the status quo
+with the blockers below recorded; component-level decisions remain open.
 
 ## Candidate comparison (not a selection)
 
@@ -72,8 +73,12 @@ repository's components or settle any particular deployment. See the
 [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html), and
 [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) texts.
 
-Before a final decision, maintainers must review a complete provenance
-inventory, component/dependency/distribution matrix, contributor-rights
-evidence, and proposed strategy with qualified counsel. Record the selected
-option, rejected alternatives, rationale, risks, approval, and effective
-revision in a superseding approved ADR.
+The recorded blockers are: unresolved file-level origin and rights for 1,926
+tracked paths; historical contributor coverage concerns in the 2008
+correspondence; no clearance of later external contributions; incomplete
+versioned transitive dependency and generated-asset inventories; unverified
+container/alternate-platform release payloads; unresolved component and
+linking boundaries; and no qualified intellectual-property review. Before
+any license change or commercial grant, maintainers must clear these blockers
+and record reviewer approval, rationale, risks, and effective revision in a
+superseding ADR. The candidate comparison above is not a license selection.
