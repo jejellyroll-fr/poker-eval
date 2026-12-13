@@ -9,6 +9,7 @@ import tomllib
 import subprocess  # nosec: Git is invoked with fixed internal arguments and shell disabled.
 import sys
 import shutil
+import os
 from pathlib import Path
 
 
@@ -26,9 +27,12 @@ def git_output(*arguments, text=True):
     git_path = shutil.which("git")
     if git_path is None:
         raise FileNotFoundError("git executable is required for provenance inventory")
-    # nosemgrep: dynamic path is resolved; command and operands are internally allowlisted.
-    result = subprocess.run(  # nosec B603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
-        [str(Path(git_path).resolve()), *arguments],  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
+    resolved_git = Path(git_path).resolve()
+    environment = os.environ.copy()
+    environment["PATH"] = str(resolved_git.parent)
+    result = subprocess.run(  # nosec B603: static Git command and allowlisted arguments, no shell.
+        ["git", *arguments],  # nosec B607: PATH is restricted to the resolved Git executable directory.
+        env=environment,
         cwd=ROOT,
         check=True,
         shell=False,
