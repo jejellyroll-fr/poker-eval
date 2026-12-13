@@ -102,8 +102,13 @@ def configured_dependencies():
             continue
         for name in patterns.findall(contents):
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
-        for name in re.findall(r"\bpip install\s+([A-Za-z0-9_.-]+)(?:==[^\s]+)?", contents):
-            findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+        for name, version in re.findall(
+            r"\bpip install\s+(?!-)([A-Za-z0-9_][A-Za-z0-9_.-]*)(?:==([^\s]+))?", contents
+        ):
+            normalized = re.sub(r"[-_.]+", "-", name).lower()
+            findings.setdefault(normalized, set()).add(path.relative_to(ROOT).as_posix())
+            if version:
+                versions.setdefault(normalized, set()).add(version)
         if path.name == "requirements.lock":
             for name, version in re.findall(r"^([A-Za-z0-9_.-]+)==([^\s;]+)", contents, re.M):
                 normalized = re.sub(r"[-_.]+", "-", name).lower()
