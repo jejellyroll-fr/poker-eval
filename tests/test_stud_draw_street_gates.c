@@ -26,6 +26,8 @@
 #include <poker_eval/games/eval_low.h>
 #include <poker_eval/games/triple_draw.h>
 #include <poker_eval/engine/solvers/cfr/draw_chance.h>
+#include <poker_eval/engine/stud_betting.h>
+#include <poker_eval/engine/stud_streets.h>
 
 #include "fixtures/stud_draw_street_gates.h"
 
@@ -363,9 +365,129 @@ static void test_fixture_matches_engine(void)
     }
     /* This test backs the "tested" rows below. The counts stop a gate from
      * disappearing from the fixture without a test noticing. */
-    assert(count_status("tested") == 18);
-    assert(count_status("unsupported") == 13);
+    assert(count_status("tested") == 20);
+    assert(count_status("unsupported") == 11);
     puts("street gate fixture matches the engine");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Fixture column: the bet size of each street                              */
+/* ------------------------------------------------------------------------- */
+
+/* Deal a two-seat Stud hand up to `street`. Seat 0 shows 7-7 on fourth street
+ * when `open_pair` is set; the cards are fixed so each board is readable. */
+static void deal_stud_street(pe_stud_street_state_t *state, int street, int open_pair)
+{
+    const int down[2][PE_STUD_MAX_DOWN_CARDS] = {
+        {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_DIAMONDS)},
+        {MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS)}};
+    const int up[2][PE_STUD_MAX_UP_CARDS] = {
+        {MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS),
+         open_pair ? MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)
+                   : MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_SPADES),
+         MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_SPADES)},
+        {MODERN_MAKE_CARD(MODERN_RANK_T, MODERN_SUIT_HEARTS),
+         MODERN_MAKE_CARD(MODERN_RANK_J, MODERN_SUIT_HEARTS),
+         MODERN_MAKE_CARD(MODERN_RANK_Q, MODERN_SUIT_HEARTS),
+         MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_HEARTS)}};
+
+    PeStud_StateInit(state, 2, PE_STUD_GAME_HIGH, 0);
+    for (int s = PE_STUD_STREET_THIRD; s <= street; ++s)
+    {
+        for (int seat = 0; seat < 2; ++seat)
+        {
+            if (s == PE_STUD_STREET_THIRD)
+            {
+                assert(PeStud_DealDown(state, seat, down[seat][0]));
+                assert(PeStud_DealDown(state, seat, down[seat][1]));
+                assert(PeStud_DealUp(state, seat, up[seat][0]));
+            }
+            else if (s == PE_STUD_STREET_SEVENTH)
+                assert(PeStud_DealDown(state, seat, down[seat][2]));
+            else
+                assert(PeStud_DealUp(state, seat, up[seat][s - PE_STUD_STREET_THIRD]));
+        }
+        assert(PeStud_StreetComplete(state));
+        if (s < street) assert(PeStud_AdvanceStreet(state));
+    }
+}
+
+static const char *fixture_bet(const char *game_id, pe_stud_street_t street)
+{
+    for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
+    {
+        const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
+        if (strcmp(game->id, game_id) != 0) continue;
+        for (int r = 0; r < game->street_count; ++r)
+            if (strcmp(game->streets[r].street, PeStud_StreetName(street)) == 0)
+                return game->streets[r].bet;
+    }
+    return NULL;
+}
+
+/* The fixture states the bet size of every Stud street. The engine must agree,
+ * so a change on one side alone fails here and not in a solver later. In
+ * particular third street shows one up card per seat, so no pair can show and
+ * the big amount is never on offer there. */
+static void test_bet_column(void)
+{
+    static const char *const games[2] = {"7stud_high", "razz"};
+    const pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
+
+    for (int g = 0; g < 2; ++g)
+        for (int street = PE_STUD_STREET_THIRD; street <= PE_STUD_STREET_SEVENTH; ++street)
+        {
+            pe_stud_street_state_t state;
+            const char *bet;
+            int64_t sizes[2];
+
+            deal_stud_street(&state, street, 0);
+            bet = fixture_bet(games[g], (pe_stud_street_t)street);
+            assert(bet != NULL);
+            assert(PeStud_AllowedBets(&state, &rules, sizes) == 1);
+            if (street == PE_STUD_STREET_THIRD)
+            {
+                assert(strcmp(bet, "small") == 0);
+                assert(sizes[0] == rules.small_bet);
+            }
+            else if (street == PE_STUD_STREET_FOURTH)
+            {
+                assert(strcmp(bet, "small_or_big_if_open_pair") == 0);
+                assert(sizes[0] == rules.small_bet);
+            }
+            else
+            {
+                assert(strcmp(bet, "big") == 0);
+                assert(sizes[0] == rules.big_bet);
+            }
+        }
+
+    /* The fourth-street option is real: a pair showing offers both amounts. */
+    {
+        pe_stud_street_state_t state;
+        int64_t sizes[2];
+
+        deal_stud_street(&state, PE_STUD_STREET_FOURTH, 1);
+        assert(strcmp(fixture_bet("7stud_high", PE_STUD_STREET_FOURTH),
+                      "small_or_big_if_open_pair") == 0);
+        assert(PeStud_AllowedBets(&state, &rules, sizes) == 2);
+        assert(sizes[0] == rules.small_bet && sizes[1] == rules.big_bet);
+    }
+
+    /* No street may claim the open-pair option except fourth street. */
+    for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
+    {
+        const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
+        for (int r = 0; r < game->street_count; ++r)
+            if (strcmp(game->streets[r].bet, "small_or_big_if_open_pair") == 0)
+                assert(strcmp(game->streets[r].street, "fourth") == 0);
+    }
+    puts("fixture bet column matches the Stud betting rules");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -702,14 +824,16 @@ static void test_draw_gates(void)
 int main(void)
 {
     test_fixture_matches_engine();
+    test_bet_column();
     test_stud_high_showdown();
     test_razz_showdown();
     test_27_showdown();
     test_badugi_showdown();
     test_draw_gates();
 
-    printf("18 tested gates checked (the rest live in "
-           "tests/test_stud_street_state_machine.c), 13 unsupported gates "
+    printf("20 tested gates checked (the rest live in "
+           "tests/test_stud_street_state_machine.c and "
+           "tests/test_stud_betting.c), 11 unsupported gates "
            "listed in the fixture\n");
     puts("street gate tests passed");
     return 0;

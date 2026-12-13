@@ -7,8 +7,10 @@ independent reference fixtures for the four games.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
 - Check: `tests/test_stud_draw_street_gates.c` and
   `tests/test_stud_street_state_machine.c`.
-- Code under test: `include/poker_eval/engine/stud_streets.h` and
-  `src/engine/stud_streets.c` (Stud streets, bring-in, action order).
+- Code under test: `include/poker_eval/engine/stud_streets.h`,
+  `src/engine/stud_streets.c` (Stud streets, bring-in, action order), and
+  `include/poker_eval/engine/stud_betting.h`, `src/engine/stud_betting.c`
+  (fixed-limit betting).
 - Regenerate: `python3 scripts/research/generate_stud_draw_street_gates.py`.
 - Stale check: `python3 scripts/research/generate_stud_draw_street_gates.py --check`.
 
@@ -37,7 +39,7 @@ nothing; they only let a player replace cards.
 
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| third | 3 | 2 | 1 | 0 | small, or big with an open pair | lowest up card brings in |
+| third | 3 | 2 | 1 | 0 | small | lowest up card brings in |
 | fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | highest up hand |
 | fifth | 1 | 0 | 1 | 0 | big | highest up hand |
 | sixth | 1 | 0 | 1 | 0 | big | highest up hand |
@@ -49,7 +51,7 @@ Showdown: best 5 of 7 cards, standard high rules.
 
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| third | 3 | 2 | 1 | 0 | small, or big with an open pair | highest up card brings in |
+| third | 3 | 2 | 1 | 0 | small | highest up card brings in |
 | fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | best low board |
 | fifth | 1 | 0 | 1 | 0 | big | best low board |
 | sixth | 1 | 0 | 1 | 0 | big | best low board |
@@ -98,7 +100,7 @@ Showdown: 2-7 low, ace high, straights and flushes count against the hand.
 | street card counts | tested | tested | n/a | n/a |
 | bring-in | tested | tested | n/a | n/a |
 | street order | tested | tested | unsupported | unsupported |
-| fixed-limit betting | unsupported | unsupported | unsupported | unsupported |
+| fixed-limit betting | tested | tested | unsupported | unsupported |
 | player cap | engine does not cap | engine does not cap | unsupported | unsupported |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
 
@@ -125,6 +127,37 @@ live seat clockwise from the dealer.
 A board holds at most four cards, so a straight or a flush cannot appear in
 it. Only the pairs change the order.
 
+## The Stud betting rules
+
+`src/engine/stud_betting.c` holds the fixed-limit rules that go with the
+street machine. It prices bets and raises; it does not move chips and it does
+not track stacks.
+
+- `PeStud_DefaultBettingRules` gives $10/$20 with a cap of three raises, and
+  `PeStud_BettingRulesValid` refuses a small bet that is not positive, a big
+  bet below the small bet, and a negative cap.
+- `PeStud_StreetBet` gives the unit of the street: the small bet on third and
+  fourth street, the big bet on fifth to seventh.
+- `PeStud_OpenPair` is true on fourth street when a live seat shows two up
+  cards of one rank. A hidden pair does not count, and neither does a pair
+  held by a folded seat. Third street shows one card per seat, so no pair can
+  show there.
+- `PeStud_AllowedBets` returns the sizes a bet or a raise may use: the small
+  bet alone, or the small and the big bet when an open pair shows on fourth
+  street.
+- `PeStud_BetRoundInit`, `PeStud_BetRoundOpen` and `PeStud_BetRoundRaise`
+  track one round. Init copies the rules, so a later change to the caller's
+  copy cannot change the cap or the sizes. Once a player uses the big amount,
+  every later bet and raise in that round uses the big amount. A round holds
+  one bet and at most `raise_cap` raises.
+- `PeStud_BetRoundCall` gives the amount a seat still owes, and
+  `PeStud_BetRoundCanRaise` says whether the cap leaves room for one more
+  raise.
+
+`tests/test_stud_betting.c` checks this against its own reference: the default
+rules and their refusals, the unit of every street, seven anchor boards for the
+open pair, the cap with three different caps, the big amount inside a round,
+the call amounts, and 500 random fourth-street boards.
 ## What the test checks
 
 `tests/test_stud_draw_street_gates.c` writes its reference from the rules and
@@ -170,9 +203,11 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No betting rules.** Fixed-limit small and big bets, the open-pair big bet
-   on third and fourth street, and the raise cap are absent from `src/`. The
-   street machine says who acts, not what a bet costs or when a round ends.
+1. **No betting round driver.** `src/engine/stud_betting.c` prices a bet and
+   counts the raises, but nothing closes a round when every live seat has
+   matched, nothing models the ante or the completion of the bring-in, and no
+   chip or stack accounting exists. The module also does not say when a seat
+   may check, call, raise or fold in turn.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but

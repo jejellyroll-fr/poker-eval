@@ -32,7 +32,7 @@ typedef struct {
 } pe_street_gate_game_t;
 
 static const pe_street_gate_row_t PE_STREET_GATE_7STUD_HIGH_ROWS[] = {
-    {"third", 3, 2, 1, 0, "small_or_big_if_open_pair", "lowest_up_card_brings_in"},
+    {"third", 3, 2, 1, 0, "small", "lowest_up_card_brings_in"},
     {"fourth", 1, 0, 1, 0, "small_or_big_if_open_pair", "highest_up_hand"},
     {"fifth", 1, 0, 1, 0, "big", "highest_up_hand"},
     {"sixth", 1, 0, 1, 0, "big", "highest_up_hand"},
@@ -55,12 +55,12 @@ static const char *const PE_STREET_GATE_7STUD_HIGH_GATE_STATUS[] = {
     "tested",
     "tested",
     "tested",
-    "unsupported",
+    "tested",
     "unsupported",
 };
 
 static const pe_street_gate_row_t PE_STREET_GATE_RAZZ_ROWS[] = {
-    {"third", 3, 2, 1, 0, "small_or_big_if_open_pair", "highest_up_card_brings_in"},
+    {"third", 3, 2, 1, 0, "small", "highest_up_card_brings_in"},
     {"fourth", 1, 0, 1, 0, "small_or_big_if_open_pair", "best_low_board"},
     {"fifth", 1, 0, 1, 0, "big", "best_low_board"},
     {"sixth", 1, 0, 1, 0, "big", "best_low_board"},
@@ -83,7 +83,7 @@ static const char *const PE_STREET_GATE_RAZZ_GATE_STATUS[] = {
     "tested",
     "tested",
     "tested",
-    "unsupported",
+    "tested",
     "unsupported",
 };
 

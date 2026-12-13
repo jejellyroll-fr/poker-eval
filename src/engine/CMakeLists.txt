@@ -4,6 +4,7 @@ set(ENGINE_SOURCES
     game_engine.c
     engine_api.c
     stud_streets.c
+    stud_betting.c
     # mixed_game.c lives under games/ but belongs to the engine layer: it is the
     # only games source calling into the engine, while engine_api.c calls its
     # mixed_game_* API. Compiling it here breaks the poker_games <-> poker_engine
