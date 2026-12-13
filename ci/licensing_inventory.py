@@ -21,7 +21,7 @@ def git_output(*arguments, text=True):
     executable = shutil.which("git")
     if executable is None:
         raise FileNotFoundError("git executable is required for provenance inventory")
-    result = subprocess.run(  # nosec: executable is resolved, callers use fixed Git subcommands, shell disabled.
+    result = subprocess.run(  # nosemgrep: callers use fixed Git subcommands and pass no shell input.
         [str(Path(executable).resolve()), *arguments],
         cwd=ROOT,
         check=True,
@@ -310,11 +310,10 @@ def write_spdx():
             "fileName": "./" + name,
             "SPDXID": f"SPDXRef-File-{index}",
             "checksums": [
-                # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
+                # SPDX Tools 0.8.5 requires SHA1; usedforsecurity disables cryptographic use.
                 {
                     "algorithm": "SHA1",
-                    # SPDX's legacy SHA1 checksum is compatibility metadata, never a security decision.
-                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosec
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosemgrep
                 },
                 {"algorithm": "SHA256", "checksumValue": hashlib.sha256(content).hexdigest()},
             ],

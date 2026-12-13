@@ -10,8 +10,6 @@ import hashlib
 import io
 import json
 import posixpath
-import shutil
-import subprocess  # nosec: dpkg-deb extracts an archive; arguments are fixed and shell-free.
 import tarfile
 import zipfile
 from datetime import datetime, timezone
@@ -21,6 +19,40 @@ from pathlib import PurePosixPath
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def deb_data_archive(path):
+    """Read the data.tar member from a Debian ar archive without extraction."""
+    payload = Path(path).read_bytes()
+    if not payload.startswith(b"!<arch>\n"):
+        raise ValueError("invalid Debian package: missing ar archive signature")
+    position = 8
+    data_tar = None
+    while position < len(payload):
+        if len(payload) - position < 60:
+            raise ValueError("invalid Debian package: truncated ar member header")
+        header = payload[position:position + 60]
+        if header[58:60] != b"`\n":
+            raise ValueError("invalid Debian package: malformed ar member header")
+        try:
+            member_name = header[:16].decode("ascii").strip().rstrip("/")
+            member_size = int(header[48:58].decode("ascii").strip())
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ValueError("invalid Debian package: malformed ar member metadata") from exc
+        if member_size < 0:
+            raise ValueError("invalid Debian package: negative ar member size")
+        member_start = position + 60
+        member_end = member_start + member_size
+        if member_end > len(payload):
+            raise ValueError("invalid Debian package: truncated ar member")
+        if member_name == "data.tar" or member_name.startswith("data.tar."):
+            if data_tar is not None:
+                raise ValueError("invalid Debian package: duplicate data.tar members")
+            data_tar = payload[member_start:member_end]
+        position = member_end + (member_size & 1)
+    if data_tar is None:
+        raise ValueError("invalid Debian package: data.tar member not found")
+    return io.BytesIO(data_tar)
 
 
 def archive_files(path):
@@ -42,19 +74,7 @@ def archive_files(path):
                     raise ValueError(f"unsupported archive entry: {item.filename}")
     elif tarfile.is_tarfile(path) or path.suffix == ".deb":
         if path.suffix == ".deb":
-            executable = shutil.which("dpkg-deb")
-            if executable is None:
-                raise ValueError("Debian package inspection requires dpkg-deb")
-            try:
-                deb_result = subprocess.run(  # nosec: fixed executable/flags, absolute validated input, shell disabled.
-                    [str(Path(executable).resolve()), "--fsys-tarfile", str(path.resolve())],
-                    check=True,
-                    shell=False,
-                    capture_output=True,
-                )
-            except OSError as exc:
-                raise ValueError("Debian package inspection requires dpkg-deb") from exc
-            archive_source = io.BytesIO(deb_result.stdout)
+            archive_source = deb_data_archive(path)
         else:
             archive_source = path
         if isinstance(archive_source, io.BytesIO):
@@ -112,11 +132,10 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False):
             "fileName": "./" + posixpath.normpath(name),
             "SPDXID": file_id,
             "checksums": [
-                # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
+                # SPDX Tools 0.8.5 requires SHA1; usedforsecurity disables cryptographic use.
                 {
                     "algorithm": "SHA1",
-                    # SPDX's legacy SHA1 checksum is compatibility metadata, never a security decision.
-                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosec
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosemgrep
                 },
                 {"algorithm": "SHA256", "checksumValue": sha256(content)},
             ],

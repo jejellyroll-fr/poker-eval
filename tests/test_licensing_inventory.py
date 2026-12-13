@@ -2,7 +2,6 @@ import tempfile
 import unittest
 import json
 import io
-import subprocess
 import hashlib
 import tarfile
 import zipfile
@@ -109,9 +108,9 @@ class LicensingInventoryTests(unittest.TestCase):
             ],
         )
 
-    def test_debian_package_reader_is_inventory_dependency(self):
+    def test_debian_package_reader_has_no_external_executable_dependency(self):
         dependencies = configured_dependencies()
-        self.assertIn("dpkg-deb", {dependency["name"] for dependency in dependencies})
+        self.assertNotIn("dpkg-deb", {dependency["name"] for dependency in dependencies})
 
     def test_git_history_evidence_records_rename_commit_authors_as_leads(self):
         commit_a = "a" * 40
@@ -316,10 +315,9 @@ class LicensingInventoryTests(unittest.TestCase):
             self.assertEqual(len(license_file["checksums"]), 2)
             self.assertEqual(document["packages"][0]["checksums"][0]["algorithm"], "SHA256")
 
-    def test_deb_inspection_uses_absolute_reader_without_a_shell(self):
+    def test_deb_inspection_reads_data_archive_without_extracting(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.deb"
-            artifact.write_bytes(b"not parsed by the mocked reader")
             payload = io.BytesIO()
             with tarfile.open(fileobj=payload, mode="w:gz") as archive:
                 for name in ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
@@ -327,14 +325,25 @@ class LicensingInventoryTests(unittest.TestCase):
                     info = tarfile.TarInfo("usr/share/licenses/" + name)
                     info.size = len(content)
                     archive.addfile(info, io.BytesIO(content))
-            result = subprocess.CompletedProcess(["dpkg-deb"], 0, stdout=payload.getvalue())
-            with patch("ci.artifact_sbom.shutil.which", return_value="/usr/bin/dpkg-deb"), \
-                    patch("ci.artifact_sbom.subprocess.run", return_value=result) as run:
-                document = make_sbom(artifact, require_notices=True)
-            command = run.call_args.args[0]
-            self.assertTrue(Path(command[0]).is_absolute())
-            self.assertFalse(run.call_args.kwargs["shell"])
+            data_tar = payload.getvalue()
+            member_header = (
+                f"data.tar.gz/".ljust(16) + "0".ljust(12) + "0".ljust(6) + "0".ljust(6)
+                + "100644".ljust(8) + str(len(data_tar)).ljust(10) + "`\n"
+            ).encode("ascii")
+            artifact.write_bytes(b"!<arch>\n" + member_header + data_tar + (b"\n" if len(data_tar) & 1 else b""))
+            document = make_sbom(artifact, require_notices=True)
             self.assertEqual(len(document["files"]), 3)
+
+    def test_deb_reader_rejects_negative_member_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "malformed.deb"
+            member_header = (
+                "data.tar/".ljust(16) + "0".ljust(12) + "0".ljust(6) + "0".ljust(6)
+                + "100644".ljust(8) + "-1".ljust(10) + "`\n"
+            ).encode("ascii")
+            artifact.write_bytes(b"!<arch>\n" + member_header)
+            with self.assertRaisesRegex(ValueError, "negative ar member size"):
+                make_sbom(artifact)
 
     def test_artifact_sbom_rejects_non_archive_and_unsafe_paths(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -360,7 +369,6 @@ class LicensingInventoryTests(unittest.TestCase):
     def test_artifact_sbom_reads_debian_package_files(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.deb"
-            artifact.write_bytes(b"fixture Debian package")
             payload = io.BytesIO()
             with tarfile.open(fileobj=payload, mode="w") as archive:
                 for name, content in (
@@ -372,21 +380,13 @@ class LicensingInventoryTests(unittest.TestCase):
                     info = tarfile.TarInfo(name)
                     info.size = len(content)
                     archive.addfile(info, io.BytesIO(content))
-            result = subprocess.CompletedProcess(
-                ["dpkg-deb", "--fsys-tarfile", str(artifact)], 0, payload.getvalue(), b""
-            )
-            with patch("ci.artifact_sbom.shutil.which", return_value="/usr/bin/dpkg-deb"), \
-                    patch("ci.artifact_sbom.subprocess.run", return_value=result) as reader:
-                document = make_sbom(artifact, require_notices=True)
-            command = reader.call_args.args[0]
-            self.assertEqual(command[0], "/usr/bin/dpkg-deb")
-            self.assertFalse(reader.call_args.kwargs["shell"])
-            reader.assert_called_once_with(
-                ["/usr/bin/dpkg-deb", "--fsys-tarfile", str(artifact.resolve())],
-                check=True,
-                shell=False,
-                capture_output=True,
-            )
+            data_tar = payload.getvalue()
+            member_header = (
+                f"data.tar/".ljust(16) + "0".ljust(12) + "0".ljust(6) + "0".ljust(6)
+                + "100644".ljust(8) + str(len(data_tar)).ljust(10) + "`\n"
+            ).encode("ascii")
+            artifact.write_bytes(b"!<arch>\n" + member_header + data_tar + (b"\n" if len(data_tar) & 1 else b""))
+            document = make_sbom(artifact, require_notices=True)
             self.assertEqual(len(document["files"]), 4)
             self.assertTrue(any(f["fileName"].endswith("libfixture.so") for f in document["files"]))
 
