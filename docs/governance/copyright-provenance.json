@@ -310,6 +310,15 @@
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     },
     {
+      "path": "CONTRIBUTING.md",
+      "component": "build-packaging-repository-metadata",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
       "path": "Doxyfile",
       "component": "build-packaging-repository-metadata",
       "review_status": "unreviewed",
@@ -338,6 +347,15 @@
     },
     {
       "path": "README.md",
+      "component": "build-packaging-repository-metadata",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
       "component": "build-packaging-repository-metadata",
       "review_status": "unreviewed",
       "license_expression": null,
@@ -3065,6 +3083,15 @@
     },
     {
       "path": "docs/governance/licensing.md",
+      "component": "documentation-examples",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "docs/governance/source-inventory.spdx.json",
       "component": "documentation-examples",
       "review_status": "unreviewed",
       "license_expression": null,
