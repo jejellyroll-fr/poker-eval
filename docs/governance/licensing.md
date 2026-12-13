@@ -79,6 +79,13 @@ under the wheel's `dist-info/licenses/` directory and at the root of the sdist.
 This verifies one macOS arm64 wheel and one source archive configuration only;
 other release variants still need separate verification.
 
+The generated CPack TGZ archive was also inspected and contains the two
+license texts, `THIRD_PARTY_NOTICES.md`, and the installed licensing policy.
+The downstream guide and component matrix are included in installed CMake
+packages. This check covers the local Darwin TGZ/STGZ configuration only;
+platform-specific installers and third-party containers still require their
+own release checks.
+
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake
 targets; the C binding defines a static `poker_eval_api`, the Python binding

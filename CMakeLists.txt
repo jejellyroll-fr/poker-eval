@@ -651,6 +651,8 @@ install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/LICENCE"
     "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
     "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/licensing.md"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/license-matrix.md"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/downstream-guide.md"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME}
 )
 

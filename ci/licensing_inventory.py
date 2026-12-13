@@ -4,6 +4,7 @@
 import json
 import hashlib
 import re
+from datetime import datetime, timezone
 import subprocess
 import sys
 from pathlib import Path
@@ -85,15 +86,20 @@ def first_additions():
 def configured_dependencies():
     findings = {}
     patterns = re.compile(r"find_package\(\s*([A-Za-z0-9_+-]+)", re.IGNORECASE)
-    for path in (ROOT / "CMakeLists.txt", *sorted((ROOT / "cmake").glob("*.cmake")),
+    paths = (ROOT / "CMakeLists.txt", *sorted((ROOT / "cmake").glob("*.cmake")),
                  *sorted((ROOT / "src").rglob("CMakeLists.txt")),
                  *sorted((ROOT / "bindings").rglob("CMakeLists.txt")),
-                 *sorted((ROOT / "tools").rglob("CMakeLists.txt"))):
+                 *sorted((ROOT / "tools").rglob("CMakeLists.txt")),
+                 *sorted((ROOT / ".github/workflows").glob("*.yml")),
+                 *sorted((ROOT / ".github/workflows").glob("*.yaml")))
+    for path in paths:
         try:
             contents = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
         for name in patterns.findall(contents):
+            findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+        for name in re.findall(r"\bpip install\s+([A-Za-z0-9_.-]+)(?:==[^\s]+)?", contents):
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
     try:
         manifest = json.loads((ROOT / "vcpkg.json").read_text(encoding="utf-8"))
@@ -151,11 +157,14 @@ def write_spdx():
         path = ROOT / name
         if not path.is_file():  # Includes gitlinks whose submodule is uninitialized.
             continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        content = path.read_bytes()
         files.append({
             "fileName": "./" + name,
             "SPDXID": f"SPDXRef-File-{index}",
-            "checksums": [{"algorithm": "SHA256", "checksumValue": digest}],
+            "checksums": [
+                {"algorithm": "SHA1", "checksumValue": hashlib.sha1(content).hexdigest()},
+                {"algorithm": "SHA256", "checksumValue": hashlib.sha256(content).hexdigest()},
+            ],
             "licenseConcluded": "NOASSERTION",
             "licenseInfoInFiles": ["NOASSERTION"],
             "copyrightText": "NOASSERTION",
@@ -163,6 +172,7 @@ def write_spdx():
     commit_time = subprocess.check_output(
         ["git", "-C", str(ROOT), "show", "-s", "--format=%cI", "HEAD"], text=True
     ).strip()
+    created = datetime.fromisoformat(commit_time).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     doc = {
         "spdxVersion": "SPDX-2.3",
         "dataLicense": "CC0-1.0",
@@ -172,7 +182,7 @@ def write_spdx():
         subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
         "creationInfo": {
             "creators": ["Tool: ci/licensing_inventory.py"],
-            "created": commit_time,
+            "created": created,
             "comment": "Conservative source inventory; NOASSERTION means license and copyright review is unresolved.",
         },
         "packages": [{
@@ -185,7 +195,10 @@ def write_spdx():
             "copyrightText": "NOASSERTION",
         }],
         "files": files,
-        "relationships": [{"spdxElementId": "SPDXRef-Package", "relationshipType": "CONTAINS", "relatedSpdxElement": item["SPDXID"]} for item in files],
+        "relationships": [
+            {"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-Package"},
+            *[{"spdxElementId": "SPDXRef-Package", "relationshipType": "CONTAINS", "relatedSpdxElement": item["SPDXID"]} for item in files],
+        ],
     }
     (ROOT / "docs/governance/source-inventory.spdx.json").write_text(
         json.dumps(doc, indent=2) + "\n", encoding="utf-8"

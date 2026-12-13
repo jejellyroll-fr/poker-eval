@@ -165,5 +165,6 @@ licensed or that all newer files are covered by BSD terms. Preserve both texts
 and per-file/third-party notices when redistributing, and check the
 [component matrix](docs/governance/license-matrix.md),
 [licensing policy](docs/governance/licensing.md), and
+[downstream guide](docs/governance/downstream-guide.md),
 [third-party notices](THIRD_PARTY_NOTICES.md). Unresolved provenance must not
 be treated as a permissive grant.

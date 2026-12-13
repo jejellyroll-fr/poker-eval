@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from ci.licensing_inventory import inventory_drift, load_manifest, unrecorded_dependencies, validate_notice_files
@@ -65,6 +66,18 @@ class LicensingInventoryTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "needs a path and review_status"):
                 load_manifest(path)
+
+    def test_invalid_spdx_license_expression_is_rejected(self):
+        from spdx_tools.spdx.parser.parse_anything import parse_file
+        from spdx_tools.spdx.validation.document_validator import validate_full_spdx_document
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.spdx.json"
+            document = json.loads((Path(__file__).parents[1] / "docs/governance/source-inventory.spdx.json").read_text())
+            document["files"][0]["licenseInfoInFiles"] = ["BSD-3-Clause AND NotARealLicense"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            parsed = parse_file(str(path))
+            errors = validate_full_spdx_document(parsed, "SPDX-2.3")
+            self.assertTrue(errors)
 
 
 if __name__ == "__main__":
