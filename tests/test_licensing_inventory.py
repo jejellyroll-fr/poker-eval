@@ -1,0 +1,32 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from ci.licensing_inventory import load_manifest
+
+
+class LicensingInventoryTests(unittest.TestCase):
+    def test_unresolved_records_are_allowed_and_explicit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                '{"schema_version":1,"records":[{"id":"unknown",'
+                '"paths":["src/**"],"license_expression":null,'
+                '"review_status":"incomplete"}]}', encoding="utf-8"
+            )
+            self.assertEqual(load_manifest(path)["records"][0]["review_status"], "incomplete")
+
+    def test_reviewed_record_requires_license_expression(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                '{"schema_version":1,"records":[{"id":"bad",'
+                '"paths":["src/a.c"],"license_expression":null,'
+                '"review_status":"reviewed"}]}', encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "needs a license expression"):
+                load_manifest(path)
+
+
+if __name__ == "__main__":
+    unittest.main()

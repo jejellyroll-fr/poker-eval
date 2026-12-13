@@ -26,6 +26,14 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
+At inventory commit `d4a08150dc7113ff6d74aa9d8afbf6b7ac77ceba`, the
+machine-readable register records all 1,919 Git-tracked paths. Every per-file
+record is marked `unreviewed`; generated categories are navigation aids, not
+legal components or license assignments. The Unity gitlink is pinned to
+`2b80d1a357271b20f15c9f2573ddab164a626132` (`.gitmodules` names the upstream
+repository), but its tree and license text were not present in the checkout
+used for this review.
+
 | Area | Evidence available in repository | Current classification | Follow-up |
 | --- | --- | --- | --- |
 | Legacy poker-eval code | `LICENCE`; Git history and upstream history require file-by-file comparison | GPL-3.0-or-later where covered by the historical grant; exact boundaries unresolved | Map files and modifications to upstream revisions and notices |
@@ -38,6 +46,13 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 This table is a risk register, not a component license grant. In particular,
 module, API, process, or packaging boundaries do not by themselves establish
 that two works are legally independent.
+
+The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
+`bindings/` subdirectories. It installs public headers and exports CMake
+targets; the C binding defines a static `poker_eval_api`, the Python binding
+builds `pypokereval`, and the Java binding builds a shared JNI library and
+installs a JAR. These are build/package boundaries observed in CMake, not
+conclusions about independent copyright works or license compatibility.
 
 ## Distribution guidance
 
@@ -70,8 +85,11 @@ intellectual-property legal review first.
 
 ## Open work
 
-The repository-wide file/artifact inventory, provenance mapping, actual
-build/link/package graph, SPDX/REUSE adoption, SBOM and release-notice audit,
-CI regression fixtures, contributor policy, and strategy ADR are not complete.
-This document intentionally does not claim that those acceptance criteria are
-complete.
+The tracked-path inventory exists, but its per-file records are unreviewed.
+Generated/untracked release artifacts and dependency licenses are not yet
+inventoried; target-level transitive dependency/link/package contents still
+need a full audit. SPDX/REUSE adoption, SBOM and release-notice audit,
+contributor policy, qualified legal review, and a final strategy ADR are not
+complete. The CI check reports tracked-path drift and validates explicit
+unresolved status in report-only mode; it is not a license scanner and does
+not assert correctness of any license assignment.
