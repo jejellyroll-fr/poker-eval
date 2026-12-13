@@ -10,6 +10,7 @@ import zipfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 if __package__:
     from .artifact_sbom import archive_files
@@ -20,6 +21,34 @@ else:
 
 
 NOTICE_FILES = {"LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"}
+ALLOWED_ASSET_HOSTS = {
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com",
+}
+
+
+def validate_asset_url(url):
+    parsed = urlsplit(url)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("release asset URL has an invalid port") from exc
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in ALLOWED_ASSET_HOSTS
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in (None, 443)
+    ):
+        raise ValueError("release asset URL must use an allowed GitHub HTTPS host")
+    return url
+
+
+class GitHubAssetRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        validate_asset_url(new_url)
+        return super().redirect_request(request, response, code, message, headers, new_url)
 
 
 def local_asset_path(directory, tag, name):
@@ -30,14 +59,17 @@ def local_asset_path(directory, tag, name):
 
 
 def download_asset(asset, destination):
+    download_url = validate_asset_url(asset["download_url"])
     request = urllib.request.Request(
-        asset["download_url"],
+        download_url,
         headers={"User-Agent": "poker-eval-release-content-audit"},
     )
     destination.parent.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
     size = 0
-    with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
+    opener = urllib.request.build_opener(GitHubAssetRedirectHandler)
+    with opener.open(request, timeout=60) as response, destination.open("wb") as output:
+        validate_asset_url(response.geturl())
         while chunk := response.read(1024 * 1024):
             output.write(chunk)
             digest.update(chunk)

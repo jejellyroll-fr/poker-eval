@@ -4,13 +4,24 @@
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import urlsplit
 
 
 API_ROOT = "https://api.github.com/repos"
+REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}\Z")
+
+
+class GitHubAPIRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        parsed_url = urlsplit(new_url)
+        if parsed_url.scheme != "https" or parsed_url.hostname != "api.github.com":
+            raise ValueError("GitHub Releases API redirects must remain on api.github.com over HTTPS")
+        return super().redirect_request(request, response, code, message, headers, new_url)
 
 
 def normalize_releases(releases):
@@ -45,11 +56,17 @@ def normalize_releases(releases):
 
 
 def fetch_releases(repository):
+    if not REPOSITORY_PATTERN.fullmatch(repository) or any(part in {".", ".."} for part in repository.split("/")):
+        raise ValueError("repository must be a GitHub owner/name pair")
     page = 1
     releases = []
     while True:
+        api_url = f"{API_ROOT}/{repository}/releases?per_page=100&page={page}"
+        parsed_url = urlsplit(api_url)
+        if parsed_url.scheme != "https" or parsed_url.hostname != "api.github.com":
+            raise ValueError("GitHub Releases API requests must use api.github.com over HTTPS")
         request = Request(
-            f"{API_ROOT}/{repository}/releases?per_page=100&page={page}",
+            api_url,
             headers={
                 "Accept": "application/vnd.github+json",
                 "X-GitHub-Api-Version": "2022-11-28",
@@ -59,7 +76,8 @@ def fetch_releases(repository):
         token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
         if token:
             request.add_header("Authorization", f"Bearer {token}")
-        with urlopen(request, timeout=30) as response:
+        opener = build_opener(GitHubAPIRedirectHandler)
+        with opener.open(request, timeout=30) as response:
             batch = json.load(response)
         if not batch:
             break

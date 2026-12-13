@@ -8,11 +8,28 @@ from datetime import datetime, timezone
 import tomllib
 import subprocess
 import sys
+import shutil
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/governance/copyright-provenance.json"
+
+
+def git_output(*arguments, text=True):
+    """Run fixed-argument Git queries from the repository using an absolute executable."""
+    executable = shutil.which("git")
+    if executable is None:
+        raise FileNotFoundError("git executable is required for provenance inventory")
+    result = subprocess.run(
+        [str(Path(executable).resolve()), *arguments],
+        cwd=ROOT,
+        check=True,
+        shell=False,
+        stdout=subprocess.PIPE,
+        text=text,
+    )
+    return result.stdout
 
 
 def load_manifest(path=MANIFEST):
@@ -79,27 +96,19 @@ def validate_component_assessments(manifest):
 
 
 def tracked_paths():
-    output = subprocess.check_output(
-        ["git", "-C", str(ROOT), "ls-files", "-z"], text=False
-    )
+    output = git_output("ls-files", "-z", text=False)
     return {p.decode("utf-8") for p in output.split(b"\0") if p}
 
 
 def upstream_baseline_paths():
     baseline = "aa6873bbae9a2591a477acd3954fb980219f05b0"
-    output = subprocess.check_output(
-        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", "-z", baseline],
-        text=False,
-    )
+    output = git_output("ls-tree", "-r", "--name-only", "-z", baseline, text=False)
     return {p.decode("utf-8") for p in output.split(b"\0") if p}
 
 
 def upstream_path_relations():
     baseline = "aa6873bbae9a2591a477acd3954fb980219f05b0"
-    output = subprocess.check_output(
-        ["git", "-C", str(ROOT), "diff", "--name-status", "-M", "--find-copies",
-         baseline, "HEAD"], text=True
-    )
+    output = git_output("diff", "--name-status", "-M", "--find-copies", baseline, "HEAD")
     relations = {}
     for line in output.splitlines():
         fields = line.split("\t")
@@ -114,10 +123,7 @@ def upstream_path_relations():
 
 
 def first_additions():
-    output = subprocess.check_output(
-        ["git", "-C", str(ROOT), "log", "--all", "--diff-filter=A",
-         "--format=%H %ad", "--date=short", "--name-only"], text=True
-    )
+    output = git_output("log", "--all", "--diff-filter=A", "--format=%H %ad", "--date=short", "--name-only")
     additions = {}
     current = None
     for line in output.splitlines():
@@ -129,10 +135,7 @@ def first_additions():
 
 
 def git_history_evidence(paths):
-    output = subprocess.check_output(
-        ["git", "-C", str(ROOT), "log", "--all", "--find-renames=50",
-         "--format=%H%x09%an", "--name-status"], text=True
-    )
+    output = git_output("log", "--all", "--find-renames=50", "--format=%H%x09%an", "--name-status")
     return parse_git_history_evidence(output, paths)
 
 
@@ -307,16 +310,18 @@ def write_spdx():
             "fileName": "./" + name,
             "SPDXID": f"SPDXRef-File-{index}",
             "checksums": [
-                {"algorithm": "SHA1", "checksumValue": hashlib.sha1(content).hexdigest()},
+                # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
+                {
+                    "algorithm": "SHA1",
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),
+                },
                 {"algorithm": "SHA256", "checksumValue": hashlib.sha256(content).hexdigest()},
             ],
             "licenseConcluded": "NOASSERTION",
             "licenseInfoInFiles": ["NOASSERTION"],
             "copyrightText": "NOASSERTION",
         })
-    commit_time = subprocess.check_output(
-        ["git", "-C", str(ROOT), "show", "-s", "--format=%cI", "HEAD"], text=True
-    ).strip()
+    commit_time = git_output("show", "-s", "--format=%cI", "HEAD").strip()
     created = datetime.fromisoformat(commit_time).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     doc = {
         "spdxVersion": "SPDX-2.3",
@@ -324,7 +329,7 @@ def write_spdx():
         "SPDXID": "SPDXRef-DOCUMENT",
         "name": "poker-eval-tracked-source",
         "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/" +
-        subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
+        git_output("rev-parse", "HEAD").strip(),
         "creationInfo": {
             "creators": ["Tool: ci/licensing_inventory.py"],
             "created": created,

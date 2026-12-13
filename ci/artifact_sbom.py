@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import posixpath
+import shutil
 import subprocess
 import tarfile
 import zipfile
@@ -41,13 +42,17 @@ def archive_files(path):
                     raise ValueError(f"unsupported archive entry: {item.filename}")
     elif tarfile.is_tarfile(path) or path.suffix == ".deb":
         if path.suffix == ".deb":
+            executable = shutil.which("dpkg-deb")
+            if executable is None:
+                raise ValueError("Debian package inspection requires dpkg-deb")
             try:
                 deb_result = subprocess.run(
-                    ["dpkg-deb", "--fsys-tarfile", str(path)],
+                    [str(Path(executable).resolve()), "--fsys-tarfile", str(path.resolve())],
                     check=True,
+                    shell=False,
                     capture_output=True,
                 )
-            except FileNotFoundError as exc:
+            except OSError as exc:
                 raise ValueError("Debian package inspection requires dpkg-deb") from exc
             archive_source = io.BytesIO(deb_result.stdout)
         else:
@@ -107,7 +112,11 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False):
             "fileName": "./" + posixpath.normpath(name),
             "SPDXID": file_id,
             "checksums": [
-                {"algorithm": "SHA1", "checksumValue": hashlib.sha1(content).hexdigest()},
+                # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
+                {
+                    "algorithm": "SHA1",
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),
+                },
                 {"algorithm": "SHA256", "checksumValue": sha256(content)},
             ],
             "licenseConcluded": "NOASSERTION",

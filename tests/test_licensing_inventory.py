@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 from ci.artifact_sbom import make_sbom
 from ci.cmake_source_area_report import build_profile_report
-from ci.release_artifact_content_audit import local_asset_path, make_content_audit
-from ci.release_artifact_inventory import make_inventory
+from ci.release_artifact_content_audit import local_asset_path, make_content_audit, validate_asset_url
+from ci.release_artifact_inventory import fetch_releases, make_inventory
 from ci.research_image_license_leads import make_report as make_research_image_license_leads
 from ci.verify_release_asset_notices import verify_assets
 from ci.licensing_inventory import (
@@ -28,6 +28,22 @@ from ci.licensing_inventory import (
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_release_asset_downloads_allow_only_github_https_hosts(self):
+        good = "https://github.com/owner/repo/releases/download/v1/package.zip"
+        self.assertEqual(validate_asset_url(good), good)
+        for unsafe in (
+            "http://github.com/owner/repo/package.zip",
+            "file:///tmp/package.zip",
+            "https://github.com.evil.test/package.zip",
+            "https://user@github.com/owner/repo/package.zip",
+        ):
+            with self.subTest(url=unsafe), self.assertRaises(ValueError):
+                validate_asset_url(unsafe)
+
+    def test_release_inventory_rejects_malformed_repository_path(self):
+        with self.assertRaisesRegex(ValueError, "GitHub owner/name"):
+            fetch_releases("owner/../attacker")
+
     def test_scanner_license_leads_remain_explicitly_unreviewed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "fixture.spdx.json"
@@ -300,6 +316,26 @@ class LicensingInventoryTests(unittest.TestCase):
             self.assertEqual(len(license_file["checksums"]), 2)
             self.assertEqual(document["packages"][0]["checksums"][0]["algorithm"], "SHA256")
 
+    def test_deb_inspection_uses_absolute_reader_without_a_shell(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.deb"
+            artifact.write_bytes(b"not parsed by the mocked reader")
+            payload = io.BytesIO()
+            with tarfile.open(fileobj=payload, mode="w:gz") as archive:
+                for name in ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
+                    content = name.encode("utf-8")
+                    info = tarfile.TarInfo("usr/share/licenses/" + name)
+                    info.size = len(content)
+                    archive.addfile(info, io.BytesIO(content))
+            result = subprocess.CompletedProcess(["dpkg-deb"], 0, stdout=payload.getvalue())
+            with patch("ci.artifact_sbom.shutil.which", return_value="/usr/bin/dpkg-deb"), \
+                    patch("ci.artifact_sbom.subprocess.run", return_value=result) as run:
+                document = make_sbom(artifact, require_notices=True)
+            command = run.call_args.args[0]
+            self.assertTrue(Path(command[0]).is_absolute())
+            self.assertFalse(run.call_args.kwargs["shell"])
+            self.assertEqual(len(document["files"]), 3)
+
     def test_artifact_sbom_rejects_non_archive_and_unsafe_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.zip"
@@ -339,11 +375,16 @@ class LicensingInventoryTests(unittest.TestCase):
             result = subprocess.CompletedProcess(
                 ["dpkg-deb", "--fsys-tarfile", str(artifact)], 0, payload.getvalue(), b""
             )
-            with patch("ci.artifact_sbom.subprocess.run", return_value=result) as reader:
+            with patch("ci.artifact_sbom.shutil.which", return_value="/usr/bin/dpkg-deb"), \
+                    patch("ci.artifact_sbom.subprocess.run", return_value=result) as reader:
                 document = make_sbom(artifact, require_notices=True)
+            command = reader.call_args.args[0]
+            self.assertEqual(command[0], "/usr/bin/dpkg-deb")
+            self.assertFalse(reader.call_args.kwargs["shell"])
             reader.assert_called_once_with(
-                ["dpkg-deb", "--fsys-tarfile", str(artifact)],
+                ["/usr/bin/dpkg-deb", "--fsys-tarfile", str(artifact.resolve())],
                 check=True,
+                shell=False,
                 capture_output=True,
             )
             self.assertEqual(len(document["files"]), 4)
