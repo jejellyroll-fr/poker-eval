@@ -18,7 +18,7 @@ env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-native:
@@ -243,6 +243,8 @@ jobs:
   attach-release-sboms:
     name: Generate and attach release SBOMs
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs:
       - build-native
       - build-linux-arm64
