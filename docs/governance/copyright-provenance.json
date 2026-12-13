@@ -7801,6 +7801,29 @@
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     },
     {
+      "path": "docs/governance/downstream-guide.md",
+      "component": "documentation-examples",
+      "review_status": "unreviewed",
+      "historical_path_status": "introduced_after_upstream_merge_base",
+      "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+      "upstream_diff_relation": {
+        "status": "A",
+        "upstream_path": null
+      },
+      "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
+      "first_path_addition": "13571281bebf32c75ab7e9bce20afba79db00b72 2026-12-13",
+      "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+      "header_observations": {
+        "status": "scanned_first_80_lines",
+        "spdx_lines": [],
+        "copyright_lines": []
+      },
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
       "path": "docs/governance/license-matrix.md",
       "component": "documentation-examples",
       "review_status": "unreviewed",
@@ -44834,8 +44857,16 @@
   ],
   "configured_dependencies": [
     {
+      "name": "conan",
+      "evidence": [
+        ".github/workflows/cmake-extended.yml"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "cuda",
       "evidence": [
+        ".github/workflows/gpu-cuda-build.yml",
         "src/gpu/CMakeLists.txt"
       ],
       "license_review_status": "unreviewed"
@@ -44898,6 +44929,13 @@
       "evidence": [
         "bindings/python/CMakeLists.txt",
         "vcpkg.json"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "spdx-tools",
+      "evidence": [
+        ".github/workflows/licensing-inventory.yml"
       ],
       "license_review_status": "unreviewed"
     },
