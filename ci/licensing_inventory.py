@@ -96,8 +96,23 @@ def configured_dependencies():
             for name, paths in sorted(findings.items())]
 
 
+def header_observations(path):
+    try:
+        text = (ROOT / path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return {"status": "not_text_or_unreadable", "spdx_lines": [], "copyright_lines": []}
+    lines = text.splitlines()[:80]
+    spdx = [line.strip() for line in lines if "SPDX-License-Identifier:" in line]
+    copyright_lines = [line.strip() for line in lines if re.search(r"copyright\s*(\(c\)|©|:)", line, re.I)]
+    return {"status": "scanned_first_80_lines", "spdx_lines": spdx, "copyright_lines": copyright_lines[:10]}
+
+
 def unrecorded_dependencies(current, recorded):
     return sorted({item["name"] for item in current} - {item["name"] for item in recorded})
+
+
+def inventory_drift(current_paths, recorded_paths):
+    return sorted(set(current_paths) - set(recorded_paths)), sorted(set(recorded_paths) - set(current_paths))
 
 
 def validate_notice_files(root=ROOT):
@@ -181,6 +196,7 @@ def main():
                 "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
                 "first_path_addition": additions.get(path),
                 "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+                "header_observations": header_observations(path),
                 "license_expression": None,
                 "evidence": [],
                 "copyright_holders": [],
@@ -193,8 +209,7 @@ def main():
         print(f"Recorded {len(paths)} tracked paths as inventory scope; classifications remain unresolved.")
         return 0
     recorded = {item["path"] for item in manifest.get("tracked_files", [])}
-    missing = sorted(paths - recorded)
-    stale = sorted(recorded - paths)
+    missing, stale = inventory_drift(paths, recorded)
     if missing or stale:
         print("REPORT ONLY: provenance inventory differs from the tracked file set")
         for path in missing[:30]:

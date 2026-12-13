@@ -2,10 +2,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ci.licensing_inventory import load_manifest, unrecorded_dependencies, validate_notice_files
+from ci.licensing_inventory import inventory_drift, load_manifest, unrecorded_dependencies, validate_notice_files
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_stale_and_new_paths_are_reported(self):
+        new, stale = inventory_drift({"current.c", "new.c"}, {"current.c", "removed.c"})
+        self.assertEqual(new, ["new.c"])
+        self.assertEqual(stale, ["removed.c"])
+
     def test_new_dependency_is_reported_as_unrecorded(self):
         current = [{"name": "Threads"}, {"name": "NewLib"}]
         recorded = [{"name": "Threads"}]
