@@ -166,12 +166,18 @@ seat to act. `PeStud_BetDriverCheck`, `Call`, `Bet`, `Raise` and `Fold` take an
 action for the seat whose turn it is and move the action clockwise to the next
 live seat. A bet or a raise makes every other live seat act again. The round
 closes, and `PeStud_BetDriverToAct` returns -1, as soon as every live seat has
-acted and put in the same amount, or as soon as one live seat is left.
+acted and put in the same amount.
+
+One live seat needs no second closing rule. A fold is the only way to lose a
+live seat, and a fold that leaves one seat leaves the seat that made the last
+bet or raise: that seat has acted and has matched. A short round that could
+still owe money is closed by the step to the next live seat, which finds no
+seat and returns -1.
 
 `tests/test_stud_bet_driver.c` checks this against its own reference: three
 checks close a street with no bet, a bet and two calls close it, a raise sends
-the action back to the bettor, a fold removes a seat and one live seat closes
-the round, the raise cap holds, fifth street runs the big bet, actions that do
+the action back to the bettor, a fold to one live seat closes the round, the
+raise cap holds, fifth street runs the big bet, actions that do
 not fit are refused, and 300 random rounds close as the rules say.
 ## What the test checks
 

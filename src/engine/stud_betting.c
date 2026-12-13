@@ -158,15 +158,14 @@ static int driver_next_live(const pe_stud_bet_driver_t *driver, int seat)
     return -1;
 }
 
-/* Closed when one live seat is left, or when every live seat has acted and
- * put in the same amount. */
+/* Closed when every live seat has acted and put in the same amount. One live
+ * seat needs no extra rule: a fold is the only way to lose a live seat, and a
+ * fold that leaves one seat leaves a seat that has already acted and matched.
+ * A short round that could still owe money is closed by driver_next_live,
+ * which finds no seat and returns -1. */
 static bool driver_round_closed(const pe_stud_bet_driver_t *driver)
 {
-    int seat, live = 0;
-
-    for (seat = 0; seat < driver->seats; seat++)
-        if (driver->live[seat]) live++;
-    if (live <= 1) return true;
+    int seat;
 
     for (seat = 0; seat < driver->seats; seat++)
     {

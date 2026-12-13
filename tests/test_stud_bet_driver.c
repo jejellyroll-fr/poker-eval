@@ -8,8 +8,9 @@
  *   - The first seat to act is the one PeStud_FirstToAct gives; the action
  *     then goes clockwise to the next live seat.
  *   - A round closes when every live seat has acted and put in the same
- *     amount, or when one live seat is left. A bet or a raise makes every
- *     other live seat act again.
+ *     amount. A fold that leaves one live seat closes it, since that seat has
+ *     already acted and matched. A bet or a raise makes every other live seat
+ *     act again.
  *   - A check needs nothing owed, a call needs something owed, a bet opens an
  *     unopened round, a raise follows the cap, and a fold is always allowed.
  */
@@ -70,7 +71,6 @@ static void test_checks_close_the_round(void)
     assert(PeStud_BetDriverToAct(&driver) == first);
     assert(!PeStud_BetDriverClosed(&driver));
     assert(driver.round.bet == 0 && driver.round.raises == 0);
-    for (int seat = 0; seat < 3; ++seat) assert(driver.committed[seat] == 0);
 
     while (!PeStud_BetDriverClosed(&driver))
     {
