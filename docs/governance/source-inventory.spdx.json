@@ -3,12 +3,12 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "poker-eval-tracked-source",
-  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/bfcc42d70d4eb07e15127e3bfd332b01e03f016c",
+  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/7cb88208b79a011b3928e5e67307e473ddb3bb84",
   "creationInfo": {
     "creators": [
       "Tool: ci/licensing_inventory.py"
     ],
-    "created": "2026-12-13T17:58:42Z",
+    "created": "2026-12-13T18:07:29Z",
     "comment": "Conservative source inventory; NOASSERTION means license and copyright review is unresolved."
   },
   "packages": [
@@ -5026,11 +5026,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "81c457b7bfdcc3b5bef50705873211a2f9764502"
+          "checksumValue": "94d73c287c83117e982f72f3ccd8c94ebb028947"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "1fe6e42a51f9349531b486bd7fee9cc98a26f6556bfcf516121ace488b214f54"
+          "checksumValue": "febf0230440d44f0d809855aad3673884e82994d0d09a39010091680ba091208"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -6489,11 +6489,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "e91d7adc0937bacd756efa5d64a50658f32a0d61"
+          "checksumValue": "1a1676b11975e54fd6d9288c3ed61cd6fe83817b"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "501f6539005c04dfdadebafc2450eff0703b9ca1bf6a8f0c954670a7c3326a98"
+          "checksumValue": "902dc57081166e6985efb07e3a0ff01b77f75e0070247e5c1683a4c6d187b7d3"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -6565,11 +6565,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "bfef4de6817b93092b7793336bbecf06264c8fec"
+          "checksumValue": "259f14b578bff80c65e798c7caa62b5f78afed95"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "7ebd20c2d40669142058bc985285829ec99f2224e80cdc0859837bb969309e7c"
+          "checksumValue": "5d428178db7056bb2b167e236cb845292d0945021a9c2d77c6795739578672dc"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -30923,11 +30923,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "32ed81dd5a76eb9eb0d237304e4c216a6ba6db14"
+          "checksumValue": "f9b8f20c9bd230c7bfe3f80ae774c261340a34aa"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "05d0495af83c48b9c1ef82862fb46f6445812d05cdd3a9e8590f1af41f5e2b70"
+          "checksumValue": "64edfef9b8dd6781bc9e2f5409440f6868f5c61c4f02de2aa03a249e1e98aa2c"
         }
       ],
       "licenseConcluded": "NOASSERTION",

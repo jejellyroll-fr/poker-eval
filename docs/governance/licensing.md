@@ -26,10 +26,12 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,942 Git-tracked paths. Every
-poker-eval per-file record is marked `unreviewed`; generated categories and Git path
-addition dates are navigation aids, not
-legal components or license assignments. The Unity gitlink is pinned to
+The machine-readable register records all 1,942 Git-tracked paths and groups
+them into nine review components with path counts, owners, and remediation
+steps. CI checks that those counts and component names match the per-file
+classifications. Every poker-eval per-file and component record remains
+`unreviewed`; generated categories and Git path addition dates are navigation
+aids, not legal components or license assignments. The Unity gitlink is pinned to
 `2b80d1a357271b20f15c9f2573ddab164a626132` (`.gitmodules` names the upstream
 repository). Its `LICENSE.txt` at that revision identifies the MIT License
 and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence

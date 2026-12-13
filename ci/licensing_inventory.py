@@ -33,7 +33,46 @@ def load_manifest(path=MANIFEST):
             raise ValueError(f"unreviewed file {item['path']} must not assert a license")
         if item["review_status"] == "reviewed" and not item.get("license_expression"):
             raise ValueError(f"reviewed file {item['path']} needs a license expression")
+    validate_component_assessments(data)
     return data
+
+
+def validate_component_assessments(manifest):
+    """Require the component summary to match per-file classifications."""
+    tracked_files = manifest.get("tracked_files", [])
+    if not tracked_files:
+        return
+    expected = {}
+    for item in tracked_files:
+        component = item.get("component")
+        if not component:
+            raise ValueError(f"tracked file {item['path']} needs a component")
+        expected[component] = expected.get(component, 0) + 1
+    assessments = manifest.get("component_assessments", [])
+    observed = {}
+    for assessment in assessments:
+        component = assessment.get("component")
+        if not component or component in observed:
+            raise ValueError("component assessments need unique component names")
+        if assessment.get("review_status") != "unreviewed":
+            raise ValueError(f"component {component} must remain unreviewed")
+        if assessment.get("license_expression") is not None:
+            raise ValueError(f"unreviewed component {component} must not assert a license")
+        if not assessment.get("owner") or not assessment.get("remediation"):
+            raise ValueError(f"component {component} needs an owner and remediation path")
+        count = assessment.get("tracked_path_count")
+        if not isinstance(count, int) or count <= 0:
+            raise ValueError(f"component {component} needs a positive tracked_path_count")
+        observed[component] = count
+    if observed != expected:
+        missing = sorted(set(expected) - set(observed))
+        stale = sorted(set(observed) - set(expected))
+        mismatched = sorted(component for component in set(expected) & set(observed)
+                            if expected[component] != observed[component])
+        raise ValueError(
+            "component assessments do not match tracked files: "
+            f"missing={missing}, stale={stale}, count_mismatches={mismatched}"
+        )
 
 
 def tracked_paths():
@@ -350,6 +389,23 @@ def main():
                 "remediation": "Review file history, headers, origins, generated inputs, and distribution role.",
             }
             for path in sorted(paths)
+        ]
+        component_counts = {}
+        for item in manifest["tracked_files"]:
+            component_counts[item["component"]] = component_counts.get(item["component"], 0) + 1
+        manifest["component_assessments"] = [
+            {
+                "component": component,
+                "tracked_path_count": count,
+                "review_status": "unreviewed",
+                "license_expression": None,
+                "owner": "maintainers",
+                "remediation": (
+                    "Review every listed path for origin, authorship, rights, license evidence, "
+                    "generated inputs, and distribution role before assigning a license."
+                ),
+            }
+            for component, count in sorted(component_counts.items())
         ]
         manifest["configured_dependencies"] = configured_dependencies()
         MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

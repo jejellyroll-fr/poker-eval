@@ -19,6 +19,7 @@ from ci.licensing_inventory import (
     load_manifest,
     parse_git_history_evidence,
     unrecorded_dependencies,
+    validate_component_assessments,
     validate_notice_files,
 )
 
@@ -131,6 +132,36 @@ class LicensingInventoryTests(unittest.TestCase):
             )
             self.assertEqual(load_manifest(path)["records"][0]["review_status"], "incomplete")
 
+    def test_component_assessments_cover_each_tracked_path_classification(self):
+        manifest = {
+            "tracked_files": [
+                {"path": "src/a.c", "component": "native-library"},
+                {"path": "src/b.c", "component": "native-library"},
+                {"path": "docs/a.md", "component": "documentation-examples"},
+            ],
+            "component_assessments": [
+                {"component": "native-library", "tracked_path_count": 2,
+                 "review_status": "unreviewed", "license_expression": None,
+                 "owner": "maintainers", "remediation": "review origins"},
+                {"component": "documentation-examples", "tracked_path_count": 1,
+                 "review_status": "unreviewed", "license_expression": None,
+                 "owner": "maintainers", "remediation": "review origins"},
+            ],
+        }
+        validate_component_assessments(manifest)
+
+    def test_component_assessment_count_must_match_tracked_files(self):
+        manifest = {
+            "tracked_files": [{"path": "src/a.c", "component": "native-library"}],
+            "component_assessments": [{
+                "component": "native-library", "tracked_path_count": 0,
+                "review_status": "unreviewed", "license_expression": None,
+                "owner": "maintainers", "remediation": "review origins",
+            }],
+        }
+        with self.assertRaisesRegex(ValueError, "positive tracked_path_count"):
+            validate_component_assessments(manifest)
+
     def test_reviewed_record_requires_license_expression(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
@@ -147,7 +178,7 @@ class LicensingInventoryTests(unittest.TestCase):
             path = Path(directory) / "manifest.json"
             path.write_text(
                 '{"schema_version":1,"records":[],"tracked_files":[{"path":"x.c",'
-                '"review_status":"unreviewed","owner":"maintainers",'
+                '"component":"native-library","review_status":"unreviewed","owner":"maintainers",'
                 '"remediation":"review","license_expression":"BSD-3-Clause"}]}',
                 encoding="utf-8",
             )
