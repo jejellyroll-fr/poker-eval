@@ -146,9 +146,10 @@ not track stacks.
   bet alone, or the small and the big bet when an open pair shows on fourth
   street.
 - `PeStud_BetRoundInit`, `PeStud_BetRoundOpen` and `PeStud_BetRoundRaise`
-  track one round. Once a player uses the big amount, every later bet and
-  raise in that round uses the big amount. A round holds one bet and at most
-  `raise_cap` raises.
+  track one round. Init copies the rules, so a later change to the caller's
+  copy cannot change the cap or the sizes. Once a player uses the big amount,
+  every later bet and raise in that round uses the big amount. A round holds
+  one bet and at most `raise_cap` raises.
 - `PeStud_BetRoundCall` gives the amount a seat still owes, and
   `PeStud_BetRoundCanRaise` says whether the cap leaves room for one more
   raise.

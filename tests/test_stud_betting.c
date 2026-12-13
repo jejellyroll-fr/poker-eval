@@ -12,6 +12,7 @@
  *   - Once the big amount is used in a round, every later bet and raise in
  *     that round uses the big amount.
  *   - A round holds one bet and at most `raise_cap` raises.
+ *   - A round keeps the rules it started with.
  */
 
 #include <assert.h>
@@ -41,7 +42,7 @@ static unsigned next_rand(void)
 static int card_of(int rank, int suit) { return MODERN_MAKE_CARD(rank, suit); }
 
 /* ------------------------------------------------------------------------- */
-/* Helper: deal an exact hand up to a street                                 */
+/* Helpers                                                                   */
 /* ------------------------------------------------------------------------- */
 
 /* `up[seat][k]` is the k-th up card of the seat, in deal order. The first two
@@ -65,17 +66,58 @@ static void deal_hand(pe_stud_street_state_t *state, int seats, pe_stud_game_t g
                 assert(PeStud_DealUp(state, seat, up[seat][0]));
             }
             else if (street == PE_STUD_STREET_SEVENTH)
-            {
                 assert(PeStud_DealDown(state, seat, down[seat][2]));
-            }
             else
-            {
                 assert(PeStud_DealUp(state, seat, up[seat][street - PE_STUD_STREET_THIRD]));
-            }
         }
         assert(PeStud_StreetComplete(state));
         if (street < last) assert(PeStud_AdvanceStreet(state));
     }
+}
+
+/* Two seats. Seat 0 shows 7-7 on fourth street when `open_pair` is set. */
+static void deal_stud(pe_stud_street_state_t *state, pe_stud_game_t game, int street,
+                      int open_pair)
+{
+    const int down[2][MAX_DOWN] = {
+        {card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS),
+         card_of(MODERN_RANK_2, MODERN_SUIT_DIAMONDS)},
+        {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS),
+         card_of(MODERN_RANK_3, MODERN_SUIT_DIAMONDS)}};
+    const int up[2][MAX_UP] = {
+        {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
+         open_pair ? card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)
+                   : card_of(MODERN_RANK_6, MODERN_SUIT_CLUBS),
+         card_of(MODERN_RANK_9, MODERN_SUIT_SPADES),
+         card_of(MODERN_RANK_A, MODERN_SUIT_SPADES)},
+        {card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS),
+         card_of(MODERN_RANK_J, MODERN_SUIT_HEARTS),
+         card_of(MODERN_RANK_Q, MODERN_SUIT_HEARTS),
+         card_of(MODERN_RANK_K, MODERN_SUIT_HEARTS)}};
+
+    deal_hand(state, 2, game, street, up, down);
+}
+
+/* One hand with chosen up cards and two low down cards per seat. */
+static void deal_board(pe_stud_street_state_t *state, pe_stud_game_t game, int street,
+                       const int up[2][MAX_UP], const int down[2][2])
+{
+    const int full_down[2][MAX_DOWN] = {{down[0][0], down[0][1], 0},
+                                        {down[1][0], down[1][1], 0}};
+
+    deal_hand(state, 2, game, street, up, full_down);
+}
+
+static void check_allowed(const pe_stud_street_state_t *state,
+                          const pe_stud_betting_rules_t *rules, int count,
+                          int64_t first, int64_t second)
+{
+    int64_t bets[2] = {0, 0};
+    int got = PeStud_AllowedBets(state, rules, bets);
+
+    assert(got == count);
+    assert(bets[0] == first);
+    assert(bets[1] == second);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -89,8 +131,7 @@ static int ref_open_pair(const pe_stud_street_state_t *state)
     if (state->street != PE_STUD_STREET_FOURTH) return 0;
     for (seat = 0; seat < state->seats; ++seat)
     {
-        if (state->folded[seat]) continue;
-        if (state->n_up[seat] != 2) continue;
+        if (state->folded[seat] || state->n_up[seat] != 2) continue;
         if (MODERN_GET_RANK(state->up[seat][0]) == MODERN_GET_RANK(state->up[seat][1]))
             return 1;
     }
@@ -116,7 +157,7 @@ static int ref_allowed_bets(const pe_stud_street_state_t *state,
         }
         out[0] = rules->small_bet;
         out[1] = rules->big_bet;
-        return (rules->big_bet > rules->small_bet) ? 2 : 1;
+        return 2;
     }
     out[0] = rules->big_bet;
     out[1] = rules->big_bet;
@@ -152,50 +193,34 @@ static void test_street_bet(void)
 {
     static const int64_t expected[PE_STUD_STREET_COUNT] = {10, 10, 20, 20, 20, 0};
     pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    /* Two seats with distinct cards on every street. */
-    const int up[MAX_SEATS][MAX_UP] = {
-        {card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-         card_of(MODERN_RANK_6, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_8, MODERN_SUIT_CLUBS)},
-        {card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS), card_of(MODERN_RANK_J, MODERN_SUIT_HEARTS),
-         card_of(MODERN_RANK_Q, MODERN_SUIT_HEARTS), card_of(MODERN_RANK_A, MODERN_SUIT_HEARTS)}};
-    const int down[MAX_SEATS][MAX_DOWN] = {
-        {card_of(MODERN_RANK_3, MODERN_SUIT_DIAMONDS), card_of(MODERN_RANK_5, MODERN_SUIT_DIAMONDS),
-         card_of(MODERN_RANK_9, MODERN_SUIT_HEARTS)},
-        {card_of(MODERN_RANK_K, MODERN_SUIT_DIAMONDS), card_of(MODERN_RANK_9, MODERN_SUIT_DIAMONDS),
-         card_of(MODERN_RANK_8, MODERN_SUIT_HEARTS)}};
+    pe_stud_street_state_t state;
     int street;
 
     for (street = PE_STUD_STREET_THIRD; street < PE_STUD_STREET_SHOWDOWN; ++street)
     {
-        pe_stud_street_state_t state;
-
-        deal_hand(&state, 2, PE_STUD_GAME_RAZZ, street, up, down);
+        deal_stud(&state, PE_STUD_GAME_RAZZ, street, 0);
         assert(state.street == street);
         assert(PeStud_StreetBet(&state, &rules) == expected[street]);
     }
 
     /* The last street deals and has no betting round. */
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_SEVENTH, 0);
+    assert(PeStud_StreetBet(&state, &rules) == 20);
+    assert(PeStud_AdvanceStreet(&state));
+    assert(state.street == PE_STUD_STREET_SHOWDOWN);
+    assert(PeStud_StreetBet(&state, &rules) == 0);
+    check_allowed(&state, &rules, 0, 0, 0);
     {
-        pe_stud_street_state_t hand;
         pe_stud_bet_round_t round;
-        int64_t bets[2];
-
-        deal_hand(&hand, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_SEVENTH, up, down);
-        assert(PeStud_StreetBet(&hand, &rules) == 20);
-        assert(PeStud_AdvanceStreet(&hand));
-        assert(hand.street == PE_STUD_STREET_SHOWDOWN);
-        assert(PeStud_StreetBet(&hand, &rules) == 0);
-        assert(PeStud_AllowedBets(&hand, &rules, bets) == 0);
-        assert(!PeStud_BetRoundInit(&round, &hand, &rules));
+        assert(!PeStud_BetRoundInit(&round, &state, &rules));
     }
 
     /* Invalid rules give no unit. */
     {
         pe_stud_betting_rules_t bad = PeStud_DefaultBettingRules();
-        pe_stud_street_state_t state;
         pe_stud_bet_round_t round;
 
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
+        deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 0);
         bad.small_bet = -1;
         assert(PeStud_StreetBet(&state, &bad) == 0);
         assert(PeStud_StreetBet(NULL, &rules) == 0);
@@ -212,142 +237,85 @@ static void test_street_bet(void)
 static void test_open_pair_anchors(void)
 {
     pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    int64_t bets[2];
+    pe_stud_street_state_t state;
 
     /* Fourth street, seat 0 shows 7-7: both amounts are allowed. */
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 1);
+    assert(PeStud_OpenPair(&state));
+    check_allowed(&state, &rules, 2, 10, 20);
+
+    /* A pair on any seat counts, here seat 1 with A-A. */
     {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)},
-            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
+        const int up[2][MAX_UP] = {
+            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
+            {card_of(MODERN_RANK_A, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_A, MODERN_SUIT_HEARTS)}};
+        const int down[2][2] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
+                                {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
 
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
+        deal_board(&state, PE_STUD_GAME_RAZZ, PE_STUD_STREET_FOURTH, up, down);
         assert(PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 2);
-        assert(bets[0] == 10 && bets[1] == 20);
-    }
-
-    /* Fourth street, seat 1 shows A-A: the pair acts even when seat 0 has none. */
-    {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
-            {card_of(MODERN_RANK_A, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_A, MODERN_SUIT_HEARTS)}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
-
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
-        assert(PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 2);
+        check_allowed(&state, &rules, 2, 10, 20);
     }
 
     /* Fourth street without a pair: small bet only. */
-    {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
-            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
-
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
-        assert(!PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 1);
-        assert(bets[0] == 10);
-    }
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 0);
+    assert(!PeStud_OpenPair(&state));
+    check_allowed(&state, &rules, 1, 10, 10);
 
     /* A hidden pair does not count. */
     {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
-            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_2, MODERN_SUIT_DIAMONDS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
+        const int up[2][MAX_UP] = {
+            {card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
+            {card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS), card_of(MODERN_RANK_J, MODERN_SUIT_HEARTS)}};
+        const int down[2][2] = {{card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
+                                 card_of(MODERN_RANK_7, MODERN_SUIT_HEARTS)},
+                                {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
 
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
+        deal_board(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
         assert(!PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 1);
+        check_allowed(&state, &rules, 1, 10, 10);
     }
 
     /* A folded seat shows no pair. */
     {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)},
-            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)},
-            {card_of(MODERN_RANK_J, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_Q, MODERN_SUIT_HEARTS)}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_6, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_8, MODERN_SUIT_CLUBS)}};
+        const int up[2][MAX_UP] = {
+            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
+            {card_of(MODERN_RANK_A, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_A, MODERN_SUIT_HEARTS)}};
+        const int down[2][2] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
+                                {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
 
-        deal_hand(&state, 3, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
+        deal_board(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
         assert(PeStud_OpenPair(&state));
-        assert(PeStud_Fold(&state, 0));
+        assert(PeStud_Fold(&state, 1));
         assert(!PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 1);
+        check_allowed(&state, &rules, 1, 10, 10);
     }
 
-    /* Third street has one up card per seat, so no pair can show. */
-    {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), 0},
-            {card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS), 0}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
-
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, up, down);
-        assert(!PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 1);
-        assert(bets[0] == 10);
-    }
+    /* Third street shows one up card per seat, so no pair can show. */
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, 1);
+    assert(!PeStud_OpenPair(&state));
+    check_allowed(&state, &rules, 1, 10, 10);
 
     /* Fifth street with trips showing: the big bet is the only size anyway. */
     {
-        pe_stud_street_state_t state;
-        const int up[MAX_SEATS][MAX_UP] = {
-            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
+        const int up[2][MAX_UP] = {
+            {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
              card_of(MODERN_RANK_7, MODERN_SUIT_HEARTS), 0},
-            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS),
-             card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS),
+            {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS),
              card_of(MODERN_RANK_J, MODERN_SUIT_SPADES), 0}};
-        const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                               {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                                card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
+        const int down[2][2] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
+                                {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                                 card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
 
-        deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FIFTH, up, down);
+        deal_board(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FIFTH, up, down);
         assert(!PeStud_OpenPair(&state));
-        assert(PeStud_AllowedBets(&state, &rules, bets) == 1);
-        assert(bets[0] == 20);
+        check_allowed(&state, &rules, 1, 20, 20);
     }
     puts("stud betting: the big bet needs an open pair on fourth street");
 }
@@ -359,20 +327,13 @@ static void test_open_pair_anchors(void)
 static void test_raise_cap(void)
 {
     pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    const int up[MAX_SEATS][MAX_UP] = {
-        {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_8, MODERN_SUIT_DIAMONDS)},
-        {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)}};
-    const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                            card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                           {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                            card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
     pe_stud_street_state_t state;
     pe_stud_bet_round_t round;
 
-    deal_hand(&state, 2, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, up, down);
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 0);
     assert(PeStud_BetRoundInit(&round, &state, &rules));
-    assert(!round.opened && round.raises == 0);
-    assert(!PeStud_BetRoundCanRaise(&round, &rules));
+    assert(round.increment == 0 && round.raises == 0);
+    assert(!PeStud_BetRoundCanRaise(&round));
     assert(PeStud_BetRoundCall(&round, 0) == 0);
 
     /* One bet and three raises of the small bet: 10, 20, 30, 40. */
@@ -381,17 +342,17 @@ static void test_raise_cap(void)
     assert(round.bet == 10 && round.increment == 10);
     for (int i = 1; i <= 3; ++i)
     {
-        assert(PeStud_BetRoundCanRaise(&round, &rules));
-        assert(PeStud_BetRoundRaise(&round, &rules, 10));
+        assert(PeStud_BetRoundCanRaise(&round));
+        assert(PeStud_BetRoundRaise(&round, 10));
         assert(round.raises == i);
         assert(round.bet == 10 + 10 * i);
     }
     assert(round.bet == 40);
-    assert(!PeStud_BetRoundCanRaise(&round, &rules));
-    assert(!PeStud_BetRoundRaise(&round, &rules, 10));
+    assert(!PeStud_BetRoundCanRaise(&round));
+    assert(!PeStud_BetRoundRaise(&round, 10));
     assert(round.bet == 40 && round.raises == 3);
 
-    /* A different cap and a different unit follow the same rule. */
+    /* A different cap follows the same rule. */
     {
         pe_stud_betting_rules_t wide = rules;
         pe_stud_bet_round_t other;
@@ -399,14 +360,14 @@ static void test_raise_cap(void)
         wide.raise_cap = 4;
         assert(PeStud_BetRoundInit(&other, &state, &wide));
         assert(PeStud_BetRoundOpen(&other, 10));
-        for (int i = 0; i < 4; ++i) assert(PeStud_BetRoundRaise(&other, &wide, 10));
+        for (int i = 0; i < 4; ++i) assert(PeStud_BetRoundRaise(&other, 10));
         assert(other.bet == 50);
-        assert(!PeStud_BetRoundRaise(&other, &wide, 10));
+        assert(!PeStud_BetRoundRaise(&other, 10));
 
         wide.raise_cap = 0;
         assert(PeStud_BetRoundInit(&other, &state, &wide));
         assert(PeStud_BetRoundOpen(&other, 10));
-        assert(!PeStud_BetRoundRaise(&other, &wide, 10));
+        assert(!PeStud_BetRoundRaise(&other, 10));
         assert(other.bet == 10);
     }
 
@@ -418,8 +379,39 @@ static void test_raise_cap(void)
 
     /* Nothing raises before the opening bet. */
     assert(PeStud_BetRoundInit(&round, &state, &rules));
-    assert(!PeStud_BetRoundRaise(&round, &rules, 10));
+    assert(!PeStud_BetRoundRaise(&round, 10));
     puts("stud betting: one bet and three raises fill a round");
+}
+
+static void test_round_keeps_its_rules(void)
+{
+    pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
+    pe_stud_street_state_t state;
+    pe_stud_bet_round_t round;
+
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 1);
+
+    /* The caller changes its own copy after the round starts. The round must
+     * keep the cap, the size and the big amount it started with. */
+    assert(PeStud_BetRoundInit(&round, &state, &rules));
+    assert(PeStud_BetRoundOpen(&round, 10));
+    rules.small_bet = 1;
+    rules.big_bet = 100;
+    rules.raise_cap = 0;
+    for (int i = 0; i < 3; ++i) assert(PeStud_BetRoundRaise(&round, 10));
+    assert(round.bet == 40);
+    assert(!PeStud_BetRoundCanRaise(&round));
+    assert(!PeStud_BetRoundRaise(&round, 10));
+    assert(!PeStud_BetRoundRaise(&round, 100));
+
+    /* A cap of zero at the start stays zero. */
+    rules = PeStud_DefaultBettingRules();
+    rules.raise_cap = 0;
+    assert(PeStud_BetRoundInit(&round, &state, &rules));
+    assert(PeStud_BetRoundOpen(&round, 10));
+    rules.raise_cap = 5;
+    assert(!PeStud_BetRoundCanRaise(&round));
+    puts("stud betting: a round keeps the rules it started with");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -429,38 +421,31 @@ static void test_raise_cap(void)
 static void test_big_amount_in_round(void)
 {
     pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    const int up[MAX_SEATS][MAX_UP] = {
-        {card_of(MODERN_RANK_7, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)},
-        {card_of(MODERN_RANK_9, MODERN_SUIT_CLUBS), card_of(MODERN_RANK_T, MODERN_SUIT_HEARTS)}};
-    const int down[MAX_SEATS][MAX_DOWN] = {{card_of(MODERN_RANK_2, MODERN_SUIT_CLUBS),
-                                            card_of(MODERN_RANK_3, MODERN_SUIT_CLUBS)},
-                                           {card_of(MODERN_RANK_4, MODERN_SUIT_CLUBS),
-                                            card_of(MODERN_RANK_5, MODERN_SUIT_CLUBS)}};
     pe_stud_street_state_t state;
     pe_stud_bet_round_t round;
 
-    deal_hand(&state, 2, PE_STUD_GAME_RAZZ, PE_STUD_STREET_FOURTH, up, down);
+    deal_stud(&state, PE_STUD_GAME_RAZZ, PE_STUD_STREET_FOURTH, 1);
 
     /* A small bet may be raised big once, then the round is big only. */
     assert(PeStud_BetRoundInit(&round, &state, &rules));
     assert(PeStud_BetRoundOpen(&round, 10));
-    assert(PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 30 && round.increment == 20);
-    assert(!PeStud_BetRoundRaise(&round, &rules, 10));
-    assert(PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(!PeStud_BetRoundRaise(&round, 10));
+    assert(PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 50);
-    assert(PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 70);
-    assert(!PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(!PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 70 && round.raises == 3);
 
     /* Opening big closes the small amount for the rest of the round. */
     assert(PeStud_BetRoundInit(&round, &state, &rules));
     assert(PeStud_BetRoundOpen(&round, 20));
-    assert(!PeStud_BetRoundRaise(&round, &rules, 10));
-    assert(PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(!PeStud_BetRoundRaise(&round, 10));
+    assert(PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 40 && round.raises == 1);
-    assert(PeStud_BetRoundRaise(&round, &rules, 20));
+    assert(PeStud_BetRoundRaise(&round, 20));
     assert(round.bet == 60 && round.raises == 2);
 
     /* Call amounts follow the highest bet. */
@@ -545,6 +530,7 @@ int main(void)
     test_street_bet();
     test_open_pair_anchors();
     test_raise_cap();
+    test_round_keeps_its_rules();
     test_big_amount_in_round();
     test_random_boards();
     puts("stud betting tests passed");

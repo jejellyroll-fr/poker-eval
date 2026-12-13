@@ -49,14 +49,13 @@ bool PeStud_OpenPair(const pe_stud_street_state_t *state)
     int seat;
 
     if (state == NULL) return false;
-    /* The option is a fourth-street rule. Third street shows one card only, and
-     * from fifth street on the big bet is the only size anyway. */
+    /* The option is a fourth-street rule. Third street shows one card per seat,
+     * and from fifth street on the big bet is the only size anyway. */
     if (state->street != PE_STUD_STREET_FOURTH) return false;
 
     for (seat = 0; seat < state->seats; seat++)
     {
-        if (state->folded[seat]) continue;
-        if (state->n_up[seat] != 2) continue;
+        if (state->folded[seat] || state->n_up[seat] != 2) continue;
         if (MODERN_GET_RANK(state->up[seat][0]) == MODERN_GET_RANK(state->up[seat][1]))
             return true;
     }
@@ -66,12 +65,9 @@ bool PeStud_OpenPair(const pe_stud_street_state_t *state)
 int PeStud_AllowedBets(const pe_stud_street_state_t *state,
                        const pe_stud_betting_rules_t *rules, int64_t out[2])
 {
-    int64_t unit;
+    int64_t unit = PeStud_StreetBet(state, rules);
 
-    if (out == NULL) return 0;
-    unit = PeStud_StreetBet(state, rules);
-    if (unit <= 0) return 0;
-
+    if (out == NULL || unit <= 0) return 0;
     out[0] = unit;
     out[1] = unit;
     if (!PeStud_OpenPair(state)) return 1;
@@ -90,9 +86,9 @@ bool PeStud_BetRoundInit(pe_stud_bet_round_t *round,
     if (!PeStud_BettingRulesValid(rules)) return false;
     if (PeStud_StreetBet(state, rules) <= 0) return false;
 
-    round->street = state->street;
     round->small_bet = rules->small_bet;
     round->big_bet = rules->big_bet;
+    round->raise_cap = rules->raise_cap;
     round->big_option = PeStud_OpenPair(state) && rules->big_bet > rules->small_bet;
     return true;
 }
@@ -101,41 +97,34 @@ int64_t PeStud_BetRoundCall(const pe_stud_bet_round_t *round, int64_t committed)
 {
     int64_t need;
 
-    if (round == NULL || !round->opened) return 0;
+    if (round == NULL || round->increment <= 0) return 0;
     need = round->bet - committed;
     return (need > 0) ? need : 0;
 }
 
-bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round,
-                             const pe_stud_betting_rules_t *rules)
+bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round)
 {
-    if (round == NULL || !round->opened) return false;
-    if (!PeStud_BettingRulesValid(rules)) return false;
-    return round->raises < rules->raise_cap;
+    return round != NULL && round->increment > 0 && round->raises < round->raise_cap;
 }
 
 bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount)
 {
-    if (round == NULL || round->opened) return false;
+    if (round == NULL || round->increment > 0) return false;
     if (amount != round->small_bet && amount != round->big_bet) return false;
-    if (round->street == PE_STUD_STREET_SHOWDOWN) return false;
     /* The big amount needs the open pair; the small amount never does. */
-    if (amount == round->big_bet && !round->big_option &&
-        round->small_bet != round->big_bet)
+    if (amount == round->big_bet && round->big_bet != round->small_bet && !round->big_option)
         return false;
 
     round->bet = amount;
     round->increment = amount;
-    round->opened = true;
     /* Once the big amount is on the table, the round grows by that amount. */
     if (amount == round->big_bet) round->big_option = false;
     return true;
 }
 
-bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round,
-                          const pe_stud_betting_rules_t *rules, int64_t increment)
+bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round, int64_t increment)
 {
-    if (!PeStud_BetRoundCanRaise(round, rules)) return false;
+    if (!PeStud_BetRoundCanRaise(round)) return false;
     if (increment != round->increment)
     {
         /* The open pair lets a small round become a big one, once. */
