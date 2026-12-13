@@ -50,12 +50,12 @@ JSON. The existing releases are not modified by this change.
 
 The release workflow adds both license texts, third-party notices, policy,
 component matrix, and downstream guide to native archives. It then downloads
-the ZIP, tar, wheel, and Debian package assets uploaded for that tag, requires `LICENSE`,
-`LICENCE`, and `THIRD_PARTY_NOTICES.md` in each, creates a conservative SPDX
-2.3 file inventory for each, validates it with SPDX Tools, and attaches those
-inventories to the release. A missing notice or invalid SBOM fails the final
-release job. Other future asset formats must be added to the workflow and
-SBOM generator before they are covered.
+the ZIP, tar, wheel, and Debian package assets uploaded for that tag, requires
+`LICENSE`, `LICENCE`, and `THIRD_PARTY_NOTICES.md` in each, creates a
+conservative SPDX 2.3 file inventory for each, validates it with SPDX Tools,
+and attaches those inventories to the release. A missing notice or invalid
+SBOM fails the final release job. Other future asset formats must be added to
+the workflow and SBOM generator before they are covered.
 
 This gate applies when the revised workflow is present at the released tag. It
 does not repair historical assets or resolve the open file-level provenance,
