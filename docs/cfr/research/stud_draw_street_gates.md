@@ -5,7 +5,10 @@ independent reference fixtures for the four games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
-- Check: `tests/test_stud_draw_street_gates.c`.
+- Check: `tests/test_stud_draw_street_gates.c` and
+  `tests/test_stud_street_state_machine.c`.
+- Code under test: `include/poker_eval/engine/stud_streets.h` and
+  `src/engine/stud_streets.c` (Stud streets, bring-in, action order).
 - Regenerate: `python3 scripts/research/generate_stud_draw_street_gates.py`.
 - Stale check: `python3 scripts/research/generate_stud_draw_street_gates.py --check`.
 
@@ -92,12 +95,35 @@ Showdown: 2-7 low, ace high, straights and flushes count against the hand.
 | --- | --- | --- | --- | --- |
 | game parameters | tested | tested | tested | tested |
 | showdown | tested | tested | tested | tested (5 cards) |
-| draw chance outcomes | n/a | n/a | tested | tested |
-| draw legality | n/a | n/a | tested | tested |
-| bring-in | unsupported | unsupported | n/a | n/a |
-| street order and betting | unsupported | unsupported | unsupported | unsupported |
+| street card counts | tested | tested | n/a | n/a |
+| bring-in | tested | tested | n/a | n/a |
+| street order | tested | tested | unsupported | unsupported |
+| fixed-limit betting | unsupported | unsupported | unsupported | unsupported |
 | player cap | engine does not cap | engine does not cap | unsupported | unsupported |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
+
+## The Stud street machine
+
+`src/engine/stud_streets.c` holds the rules of the Stud high and Razz streets.
+It does not bet and it does not evaluate the showdown.
+
+- `PeStud_StreetDealt`, `PeStud_StreetHidden` and `PeStud_StreetVisible` give
+the shape of each street: third deals three cards, two of them hidden; fourth
+to sixth deal one up card; seventh deals one down card.
+- `PeStud_DealUp` and `PeStud_DealDown` refuse a repeated card, a card outside
+the deck, a folded seat, and any card past the shape of the current street.
+- `PeStud_StreetComplete` is true when every live seat holds four up and three
+down cards, as far as the street goes. `PeStud_AdvanceStreet` moves on only
+when that holds, and the seventh street moves the hand to `SHOWDOWN`.
+- `PeStud_BringInSeat` returns the seat with the lowest up card, ace low. A tie
+goes to the lower suit: clubs, diamonds, hearts, spades.
+- `PeStud_FirstToAct` returns the first live seat clockwise after the bring-in
+on third street. From fourth street on it returns the best board: the highest
+board for Stud high, the best A-5 low board for Razz. A tie goes to the first
+live seat clockwise from the dealer.
+
+A board holds at most four cards, so a straight or a flush cannot appear in
+it. Only the pairs change the order.
 
 ## What the test checks
 
@@ -126,30 +152,45 @@ does not call the code it checks:
 - **Draw legality.** A discard outside the hand, an oversized hand and an empty
   hand are rejected.
 
+- **Stud street machine.** `tests/test_stud_street_state_machine.c` checks the
+  street shape and the action seat against its own reference:
+  - the deal shape of every street agrees with the fixture, for Stud high and
+    Razz;
+  - the bring-in matches on every assignment of two and three distinct up
+    cards from a 16-card reduced deck, and on 2,000 random deals from four to
+    eight seats, folds included;
+  - the action seat matches on 1,500 random hands across third to seventh
+    street, both games, two to seven seats and every dealer seat;
+  - a fifth up card, a repeated card, a card outside the deck, a folded seat
+    and a seat outside the table are all refused;
+  - the hand reaches `SHOWDOWN` only after seven cards per seat.
+
 ## Holes
 
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No street state machine.** `pe_draw_chance` models one draw round. Nothing
-   models the three draw rounds, the betting between them, or the Stud street
-   order. The only Stud solver code is a river adapter that starts from seven
-   known cards.
-2. **No bring-in.** No code picks the lowest or highest up card, applies the
-   suit order for ties, or forces the bring-in bet.
-3. **No betting rules for these games.** Fixed-limit small and big bets, the
-   open-pair big bet on third and fourth street, and the raise cap are absent
-   from `src/`.
+1. **No betting rules.** Fixed-limit small and big bets, the open-pair big bet
+   on third and fourth street, and the raise cap are absent from `src/`. The
+   street machine says who acts, not what a bet costs or when a round ends.
+2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
+   deck on seventh street. Nothing models the short-deck rule for the last
+   card, and nothing reshuffles. The state machine refuses a repeated card but
+   cannot deal a legal eighth hand.
+3. **No draw street machine.** `pe_draw_chance` models one draw round. Nothing
+   models the three rounds of Badugi and 2-7, or the betting between them. The
+   draw rows of the matrix stay `unsupported` for street order.
 4. **No player cap.** The six-player cap of the draw games is a rule only. The
    engine parameters record the hand size, not the seat count.
-5. **No deck accounting.** Nothing checks that the deck has enough cards for the
-   remaining players and draws, and nothing reshuffles. With six players the
-   draw games can run out of cards.
-6. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
+5. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
    `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
    7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.
-7. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
-   this file. Splitting the pot is untested here.
-8. **Draw replacement sampling is one round only.** The test checks the outcome
+6. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
+   this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
+   gate: only Stud high and Razz use the street machine.
+7. **Draw replacement sampling is one round only.** The test checks the outcome
    set of one round. It does not check that several players drawing from one
    deck see the same remaining cards.
+8. **The Stud street machine is not wired into a solver.** No adapter or CFR
+   lane walks these streets. The river adapters still start from seven known
+   cards.

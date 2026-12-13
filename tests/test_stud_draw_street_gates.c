@@ -363,8 +363,8 @@ static void test_fixture_matches_engine(void)
     }
     /* This test backs the "tested" rows below. The counts stop a gate from
      * disappearing from the fixture without a test noticing. */
-    assert(count_status("tested") == 12);
-    assert(count_status("unsupported") == 17);
+    assert(count_status("tested") == 18);
+    assert(count_status("unsupported") == 13);
     puts("street gate fixture matches the engine");
 }
 
@@ -708,7 +708,9 @@ int main(void)
     test_badugi_showdown();
     test_draw_gates();
 
-    printf("12 tested gates checked, 17 unsupported gates listed in the fixture\n");
+    printf("18 tested gates checked (the rest live in "
+           "tests/test_stud_street_state_machine.c), 13 unsupported gates "
+           "listed in the fixture\n");
     puts("street gate tests passed");
     return 0;
 }
