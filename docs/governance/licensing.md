@@ -86,6 +86,12 @@ packages. This check covers the local Darwin TGZ/STGZ configuration only;
 platform-specific installers and third-party containers still require their
 own release checks.
 
+The CMake file API snapshot links 48 configured targets to 350 source entries
+and records their direct target dependencies for one Apple arm64 shared build
+with tests, examples, bindings, and GPU disabled. It is an actual configured
+build graph, but not every release configuration. Regenerate it for each
+supported build/package variant before treating the matrix as exhaustive.
+
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake
 targets; the C binding defines a static `poker_eval_api`, the Python binding
