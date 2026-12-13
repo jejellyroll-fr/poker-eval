@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import tomllib
 import subprocess  # nosec: Git is invoked with fixed internal arguments and shell disabled.
 import sys
+import shutil
 from pathlib import Path
 
 
@@ -16,17 +17,21 @@ MANIFEST = ROOT / "docs/governance/copyright-provenance.json"
 
 
 def git_output(*arguments, text=True):
-    """Run an allowlisted Git query with shell expansion disabled."""
+    """Run an allowlisted Git query through a resolved executable path."""
     allowed_commands = {"ls-files", "ls-tree", "diff", "log", "show", "rev-parse"}
     if not arguments or arguments[0] not in allowed_commands:
         raise ValueError("unsupported Git query in provenance inventory")
     if any(not isinstance(argument, str) or "\0" in argument for argument in arguments):
         raise ValueError("Git query arguments must be NUL-free strings")
-    result = subprocess.run(  # nosemgrep
-        ["git", *arguments],  # nosemgrep: fixed allowlisted Git command with internal arguments.
+    git_path = shutil.which("git")
+    if git_path is None:
+        raise FileNotFoundError("git executable is required for provenance inventory")
+    # nosemgrep: dynamic path is resolved; command and operands are internally allowlisted.
+    result = subprocess.run(  # nosec B603: shell-free invocation of trusted Git with fixed internal commands.
+        [str(Path(git_path).resolve()), *arguments],
         cwd=ROOT,
         check=True,
-        shell=False,  # nosemgrep: no shell parses the command or its arguments.
+        shell=False,
         stdout=subprocess.PIPE,
         text=text,
     )
