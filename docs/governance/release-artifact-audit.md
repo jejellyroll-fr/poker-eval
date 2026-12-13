@@ -6,9 +6,11 @@ The [machine-readable snapshot](release-artifact-inventory.json) was captured
 from the public GitHub Releases API on 2026-12-13. It lists 9 published
 releases, 109 published assets, and 295,973,713 bytes. The separate
 [content audit](release-artifact-content-audit.json) records inspection of all
-109 downloadable payloads. SHA-256 matched the API digest for all 104 assets
-where one was provided; the API supplied no digest for 5 assets. The snapshot
-does not include unpublished drafts.
+109 downloadable payloads. Rebuild it with
+`python3 ci/release_artifact_content_audit.py --asset-directory /tmp/release-assets --output docs/governance/release-artifact-content-audit.json`.
+SHA-256 matched the API digest for all 104 assets where one was provided; the
+API supplied no digest for 5 assets. The snapshot does not include unpublished
+drafts.
 
 Presence checks found:
 

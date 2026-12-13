@@ -3,12 +3,14 @@ import unittest
 import json
 import io
 import subprocess
+import hashlib
 import tarfile
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
 from ci.artifact_sbom import make_sbom
+from ci.release_artifact_content_audit import local_asset_path, make_content_audit
 from ci.release_artifact_inventory import make_inventory
 from ci.licensing_inventory import (
     container_image_references,
@@ -85,6 +87,31 @@ class LicensingInventoryTests(unittest.TestCase):
         asset = inventory["releases"][0]["assets"][0]
         self.assertEqual(asset["sha256"], "a" * 64)
         self.assertEqual(inventory["all_asset_bytes"], 12)
+
+    def test_release_content_audit_checks_notices_and_asset_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            asset = local_asset_path(directory, "v1", "package.zip")
+            with zipfile.ZipFile(asset, "w") as archive:
+                archive.writestr("share/licenses/LICENSE", "license")
+                archive.writestr("share/licenses/LICENCE", "historical")
+                archive.writestr("share/licenses/THIRD_PARTY_NOTICES.md", "notices")
+            digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+            releases = [{
+                "tag_name": "v1",
+                "draft": False,
+                "assets": [{
+                    "name": "package.zip",
+                    "size": asset.stat().st_size,
+                    "content_type": "application/zip",
+                    "digest": "sha256:" + digest,
+                    "browser_download_url": "https://example.test/package.zip",
+                }],
+            }]
+            with patch("ci.release_artifact_content_audit.download_asset", return_value=digest):
+                report = make_content_audit("example/repo", releases, directory, "2026-01-01T00:00:00Z")
+            self.assertEqual(report["summary"]["payloads_inspected"], 1)
+            self.assertEqual(report["summary"]["all_three_notice_files"], 1)
+            self.assertEqual(report["assets"][0]["api_digest_status"], "matched")
 
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:

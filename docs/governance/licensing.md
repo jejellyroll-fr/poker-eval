@@ -26,7 +26,7 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,940 Git-tracked paths. Every poker-eval
+The machine-readable register records all 1,941 Git-tracked paths. Every poker-eval
 per-file record is marked `unreviewed`; generated categories and Git path
 addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
