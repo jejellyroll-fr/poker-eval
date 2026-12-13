@@ -1,6 +1,6 @@
 /*
- * Stud betting: fixed-limit small and big bets, the open-pair big bet and the
- * raise cap. Issue #534.
+ * Stud betting: fixed-limit small and big bets, the open-pair big bet, the
+ * raise cap, the ante and the bring-in. Issue #534.
  *
  * The rules are written once, in stud_betting.h. This file only applies them.
  */
@@ -14,6 +14,8 @@ pe_stud_betting_rules_t PeStud_DefaultBettingRules(void)
 
     rules.small_bet = PE_STUD_DEFAULT_SMALL_BET;
     rules.big_bet = PE_STUD_DEFAULT_BIG_BET;
+    rules.ante = PE_STUD_DEFAULT_ANTE;
+    rules.bring_in = PE_STUD_DEFAULT_BRING_IN;
     rules.raise_cap = PE_STUD_DEFAULT_RAISE_CAP;
     return rules;
 }
@@ -23,6 +25,9 @@ bool PeStud_BettingRulesValid(const pe_stud_betting_rules_t *rules)
     if (rules == NULL) return false;
     if (rules->small_bet <= 0) return false;
     if (rules->big_bet < rules->small_bet) return false;
+    if (rules->ante < 0) return false;
+    /* A bring-in at or above the small bet would already be a full bet. */
+    if (rules->bring_in <= 0 || rules->bring_in >= rules->small_bet) return false;
     if (rules->raise_cap < 0) return false;
     return true;
 }
@@ -91,6 +96,9 @@ bool PeStud_BetRoundInit(pe_stud_bet_round_t *round,
     round->unit = PeStud_StreetBet(state, rules);
     round->raise_cap = rules->raise_cap;
     round->big_option = PeStud_OpenPair(state) && rules->big_bet > rules->small_bet;
+    /* The bring-in belongs to third street; the other streets start with no
+     * money in the round. */
+    round->bring_in = (state->street == PE_STUD_STREET_THIRD) ? rules->bring_in : 0;
     return true;
 }
 
@@ -98,7 +106,7 @@ int64_t PeStud_BetRoundCall(const pe_stud_bet_round_t *round, int64_t committed)
 {
     int64_t need;
 
-    if (round == NULL || round->increment <= 0) return 0;
+    if (round == NULL || round->bet <= 0) return 0;
     need = round->bet - committed;
     return (need > 0) ? need : 0;
 }
@@ -108,9 +116,32 @@ bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round)
     return round != NULL && round->increment > 0 && round->raises < round->raise_cap;
 }
 
-bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount)
+bool PeStud_BetRoundPostBringIn(pe_stud_bet_round_t *round)
+{
+    if (round == NULL || round->bet > 0) return false;
+    if (round->bring_in <= 0 || round->bring_in >= round->unit) return false;
+
+    round->bet = round->bring_in;
+    /* A bring-in is not a bet: no raise is allowed until a completion. */
+    round->increment = 0;
+    return true;
+}
+
+bool PeStud_BetRoundComplete(pe_stud_bet_round_t *round)
 {
     if (round == NULL || round->increment > 0) return false;
+    if (round->bring_in <= 0 || round->bet != round->bring_in) return false;
+
+    round->bet = round->unit;
+    /* The completion pays up to the street's unit; later raises add that unit
+     * again. `raises` does not change: a completion is not a raise. */
+    round->increment = round->unit;
+    return true;
+}
+
+bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount)
+{
+    if (round == NULL || round->bet > 0) return false;
     /* The opening amount is the street's own amount, or the big amount when
      * the open pair offers it. */
     if (amount != round->unit && !(round->big_option && amount == round->big_bet))
@@ -138,6 +169,33 @@ bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round, int64_t increment)
     round->increment = increment;
     round->raises++;
     if (increment == round->big_bet) round->big_option = false;
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* The forced money of third street                                          */
+/* ------------------------------------------------------------------------- */
+
+bool PeStud_PostAntesAndBringIn(pe_stud_third_street_open_t *open,
+                                const pe_stud_street_state_t *state,
+                                const pe_stud_betting_rules_t *rules)
+{
+    int bring_in;
+
+    if (open == NULL) return false;
+    memset(open, 0, sizeof *open);
+    open->bring_in_seat = -1;
+    if (!PeStud_BettingRulesValid(rules)) return false;
+    if (state == NULL || state->street != PE_STUD_STREET_THIRD) return false;
+    if (state->seats <= 0 || state->seats > PE_STUD_MAX_SEATS) return false;
+
+    bring_in = PeStud_BringInSeat(state);
+    if (bring_in < 0) return false;
+
+    open->ante = rules->ante;
+    open->bring_in = rules->bring_in;
+    open->bring_in_seat = bring_in;
+    open->committed[bring_in] = rules->bring_in;
     return true;
 }
 
@@ -195,9 +253,11 @@ static void driver_clear_acted(pe_stud_bet_driver_t *driver)
     for (seat = 0; seat < driver->seats; seat++) driver->acted[seat] = false;
 }
 
-bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
-                          const pe_stud_street_state_t *state,
-                          const pe_stud_betting_rules_t *rules)
+/* The part every round start shares: copy the rules and the live seats, and
+ * leave the action unset. */
+static bool driver_start(pe_stud_bet_driver_t *driver,
+                         const pe_stud_street_state_t *state,
+                         const pe_stud_betting_rules_t *rules)
 {
     int seat, live = 0;
 
@@ -214,10 +274,37 @@ bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
         driver->live[seat] = !state->folded[seat];
         if (driver->live[seat]) live++;
     }
-    if (live < 2) return false;
+    return live >= 2;
+}
+
+bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
+                          const pe_stud_street_state_t *state,
+                          const pe_stud_betting_rules_t *rules)
+{
+    if (!driver_start(driver, state, rules)) return false;
 
     driver->to_act = PeStud_FirstToAct(state);
     return driver->to_act >= 0;
+}
+
+bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
+                                     const pe_stud_street_state_t *state,
+                                     const pe_stud_betting_rules_t *rules)
+{
+    pe_stud_third_street_open_t open;
+    int seat;
+
+    /* The forced money is worked out first, so a refused hand leaves the driver
+     * untouched. */
+    if (!PeStud_PostAntesAndBringIn(&open, state, rules)) return false;
+    if (!driver_start(driver, state, rules)) return false;
+    if (!PeStud_BetRoundPostBringIn(&driver->round)) return false;
+
+    driver->ante = open.ante;
+    for (seat = 0; seat < driver->seats; seat++)
+        driver->committed[seat] = open.committed[seat];
+    driver->to_act = open.bring_in_seat;
+    return true;
 }
 
 int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver)
@@ -255,6 +342,16 @@ bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount)
     if (driver == NULL || driver->to_act < 0) return false;
     if (!PeStud_BetRoundOpen(&driver->round, amount)) return false;
     driver->committed[driver->to_act] = amount;
+    driver_clear_acted(driver);
+    driver_end_action(driver);
+    return true;
+}
+
+bool PeStud_BetDriverComplete(pe_stud_bet_driver_t *driver)
+{
+    if (driver == NULL || driver->to_act < 0) return false;
+    if (!PeStud_BetRoundComplete(&driver->round)) return false;
+    driver->committed[driver->to_act] = driver->round.bet;
     driver_clear_acted(driver);
     driver_end_action(driver);
     return true;

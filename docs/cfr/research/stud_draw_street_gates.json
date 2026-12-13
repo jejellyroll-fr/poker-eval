@@ -45,7 +45,7 @@
         {
           "id": "7stud.bring_in",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) checked by tests/test_stud_street_state_machine.c"
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c"
         },
         {
           "id": "7stud.street_cards",
@@ -143,7 +143,7 @@
         {
           "id": "razz.bring_in",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) checked by tests/test_stud_street_state_machine.c"
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c"
         },
         {
           "id": "razz.street_cards",
