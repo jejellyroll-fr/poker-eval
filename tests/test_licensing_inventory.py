@@ -2,10 +2,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ci.licensing_inventory import load_manifest, validate_notice_files
+from ci.licensing_inventory import load_manifest, unrecorded_dependencies, validate_notice_files
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_new_dependency_is_reported_as_unrecorded(self):
+        current = [{"name": "Threads"}, {"name": "NewLib"}]
+        recorded = [{"name": "Threads"}]
+        self.assertEqual(unrecorded_dependencies(current, recorded), ["NewLib"])
+
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

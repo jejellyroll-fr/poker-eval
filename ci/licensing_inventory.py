@@ -63,6 +63,43 @@ def first_additions():
     return additions
 
 
+def configured_dependencies():
+    findings = {}
+    patterns = re.compile(r"find_package\(\s*([A-Za-z0-9_+-]+)", re.IGNORECASE)
+    for path in (ROOT / "CMakeLists.txt", *sorted((ROOT / "cmake").glob("*.cmake")),
+                 *sorted((ROOT / "src").rglob("CMakeLists.txt")),
+                 *sorted((ROOT / "bindings").rglob("CMakeLists.txt")),
+                 *sorted((ROOT / "tools").rglob("CMakeLists.txt"))):
+        try:
+            contents = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for name in patterns.findall(contents):
+            findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+    try:
+        manifest = json.loads((ROOT / "vcpkg.json").read_text(encoding="utf-8"))
+        def visit(value):
+            if isinstance(value, dict):
+                for dep in value.get("dependencies", []):
+                    name = dep if isinstance(dep, str) else dep.get("name")
+                    if name:
+                        findings.setdefault(str(name).lower(), set()).add("vcpkg.json")
+                for child in value.values():
+                    visit(child)
+            elif isinstance(value, list):
+                for child in value:
+                    visit(child)
+        visit(manifest)
+    except (OSError, ValueError):
+        findings.setdefault("<vcpkg-manifest-invalid>", set()).add("vcpkg.json")
+    return [{"name": name, "evidence": sorted(paths), "license_review_status": "unreviewed"}
+            for name, paths in sorted(findings.items())]
+
+
+def unrecorded_dependencies(current, recorded):
+    return sorted({item["name"] for item in current} - {item["name"] for item in recorded})
+
+
 def validate_notice_files(root=ROOT):
     required = ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md")
     missing = [name for name in required if not (Path(root) / name).is_file()]
@@ -151,6 +188,7 @@ def main():
             }
             for path in sorted(paths)
         ]
+        manifest["configured_dependencies"] = configured_dependencies()
         MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"Recorded {len(paths)} tracked paths as inventory scope; classifications remain unresolved.")
         return 0
@@ -166,6 +204,13 @@ def main():
         print(f"tracked={len(paths)} recorded={len(recorded)} new={len(missing)} stale={len(stale)}")
     else:
         print(f"Inventory covers all {len(paths)} tracked paths (license review status remains per manifest).")
+    new_dependencies = unrecorded_dependencies(
+        configured_dependencies(), manifest.get("configured_dependencies", [])
+    )
+    if new_dependencies:
+        print("REPORT ONLY: newly observed build dependency declarations:")
+        for name in new_dependencies:
+            print(f"UNREVIEWED_DEPENDENCY {name}")
     # This gate intentionally reports drift but never treats it as an approval
     # or fails CI until a reviewed baseline and exception process are adopted.
     return 0
