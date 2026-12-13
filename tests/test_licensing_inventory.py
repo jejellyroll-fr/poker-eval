@@ -115,6 +115,10 @@ class LicensingInventoryTests(unittest.TestCase):
             unrecorded_dependencies(current, [], [exception], as_of="2026-12-13"), []
         )
         self.assertEqual(
+            unrecorded_dependencies(current, [], [exception], as_of="2026-11-30"),
+            ["newlib 1.2.0"],
+        )
+        self.assertEqual(
             unrecorded_dependencies(current, [], [exception], as_of="2027-06-02"),
             ["newlib 1.2.0"],
         )
