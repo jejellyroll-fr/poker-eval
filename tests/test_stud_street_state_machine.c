@@ -492,6 +492,115 @@ static void test_action_order(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Gate: board ranking, pinned by anchor hands                              */
+/* ------------------------------------------------------------------------- */
+
+/* Deal a hand up to `last` with the given up cards, in deal order. The hidden
+ * cards take the lowest cards the hand does not hold and the anchor does not
+ * plan to turn up, so the visible board of an anchor stays readable. */
+static void deal_anchor_hand(pe_stud_street_state_t *state, int last,
+                             const int up[MAX_SEATS][MAX_UP])
+{
+    mask_t planned = MASK_EMPTY;
+    int street, seat, i;
+
+    for (seat = 0; seat < state->seats; ++seat)
+        for (i = 0; i < MAX_UP; ++i) planned = mask_set(planned, up[seat][i]);
+
+    for (street = PE_STUD_STREET_THIRD; street <= last; ++street)
+    {
+        for (seat = 0; seat < state->seats; ++seat)
+        {
+            if (PeStud_StreetVisible(state->street) > 0)
+                assert(PeStud_DealUp(state, seat, up[seat][street - PE_STUD_STREET_THIRD]));
+            for (i = 0; i < PeStud_StreetHidden(state->street); ++i)
+            {
+                int card = 0;
+                while (card < MODERN_DECK_SIZE &&
+                       (mask_is_set(state->dealt, card) || mask_is_set(planned, card)))
+                    ++card;
+                assert(card < MODERN_DECK_SIZE);
+                assert(PeStud_DealDown(state, seat, card));
+            }
+        }
+        assert(PeStud_StreetComplete(state));
+        if (street < last) assert(PeStud_AdvanceStreet(state));
+    }
+}
+
+/* Two seats, dealer at 0, no tie: the boards decide on their own. */
+static void expect_first_to_act(pe_stud_game_t game, int last,
+                                const int up[MAX_SEATS][MAX_UP], int expected)
+{
+    pe_stud_street_state_t state;
+    int actual;
+
+    PeStud_StateInit(&state, 2, game, 0);
+    deal_anchor_hand(&state, last, up);
+    actual = PeStud_FirstToAct(&state);
+    if (actual != expected)
+    {
+        printf("board anchor game=%d street=%s expected=%d got=%d\n", (int)game,
+               PeStud_StreetName(state.street), expected, actual);
+        printf("  seat 0 up:");
+        for (int i = 0; i < state.n_up[0]; ++i)
+            printf(" %d/%d", MODERN_GET_RANK(state.up[0][i]), MODERN_GET_SUIT(state.up[0][i]));
+        printf("\n  seat 1 up:");
+        for (int i = 0; i < state.n_up[1]; ++i)
+            printf(" %d/%d", MODERN_GET_RANK(state.up[1][i]), MODERN_GET_SUIT(state.up[1][i]));
+        printf("\n");
+    }
+    assert(actual == expected);
+}
+
+static void test_board_rank_anchors(void)
+{
+    /* Fourth street: one up card from third street plus one more.
+     * Seat 0 holds a high card, seat 1 a pair of nines. */
+    const int fourth[2][MAX_UP] = {
+        {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS)},
+        {MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_HEARTS),
+         MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_SPADES)}
+    };
+    /* Sixth street, four up cards. Seat 0 holds two pair, seat 1 a pair. */
+    const int two_pair[2][MAX_UP] = {
+        {MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_DIAMONDS),
+         MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_SPADES),
+         MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_HEARTS)},
+        {MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_HEARTS),
+         MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_SPADES),
+         MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS)}
+    };
+    /* Sixth street again. Seat 0 holds trips, seat 1 two pair. */
+    const int trips[2][MAX_UP] = {
+        {MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS),
+         MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_SPADES),
+         MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_HEARTS)},
+        {MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_DIAMONDS),
+         MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+         MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_DIAMONDS)}
+    };
+
+    /* Stud high: the bigger grouping acts first. */
+    expect_first_to_act(PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, fourth, 1);
+    expect_first_to_act(PE_STUD_GAME_HIGH, PE_STUD_STREET_SIXTH, two_pair, 0);
+    expect_first_to_act(PE_STUD_GAME_HIGH, PE_STUD_STREET_SIXTH, trips, 0);
+
+    /* Razz: the same boards turn round, because a pair is worse than a high
+     * card and every extra pair is worse again. */
+    expect_first_to_act(PE_STUD_GAME_RAZZ, PE_STUD_STREET_FOURTH, fourth, 0);
+    expect_first_to_act(PE_STUD_GAME_RAZZ, PE_STUD_STREET_SIXTH, two_pair, 1);
+    expect_first_to_act(PE_STUD_GAME_RAZZ, PE_STUD_STREET_SIXTH, trips, 1);
+
+    puts("gate 7stud.street_order / razz.street_order: anchor boards rank as the rules say");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Gate: street advance and deal limits                                      */
 /* ------------------------------------------------------------------------- */
 
@@ -561,6 +670,7 @@ int main(void)
     test_bring_in_anchor();
     test_bring_in_exhaustive();
     test_action_order();
+    test_board_rank_anchors();
     test_advance();
     puts("stud street state machine tests passed");
     return 0;
