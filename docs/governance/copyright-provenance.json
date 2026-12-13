@@ -44857,10 +44857,126 @@
   ],
   "configured_dependencies": [
     {
+      "name": "absl-py",
+      "versions_or_constraints": [
+        "2.3.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "aiosignal",
+      "versions_or_constraints": [
+        "1.3.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "attrs",
+      "versions_or_constraints": [
+        "25.3.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "certifi",
+      "versions_or_constraints": [
+        "2026.11.20"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "cffi",
+      "versions_or_constraints": [
+        "1.17.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "charset-normalizer",
+      "versions_or_constraints": [
+        "3.5.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "click",
+      "versions_or_constraints": [
+        "8.0.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "cloudpickle",
+      "versions_or_constraints": [
+        "3.1.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "colorama",
+      "versions_or_constraints": [
+        "0.4.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "conan",
       "versions_or_constraints": [],
       "evidence": [
         ".github/workflows/cmake-extended.yml"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "contourpy",
+      "versions_or_constraints": [
+        "1.1.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "cryptography",
+      "versions_or_constraints": [
+        "47.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44874,6 +44990,36 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "cycler",
+      "versions_or_constraints": [
+        "0.12.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "distlib",
+      "versions_or_constraints": [
+        "0.4.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "docopt-ng",
+      "versions_or_constraints": [
+        "0.9.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "doxygen",
       "versions_or_constraints": [],
       "evidence": [
@@ -44882,10 +45028,130 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "filelock",
+      "versions_or_constraints": [
+        "3.16.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "fonttools",
+      "versions_or_constraints": [
+        "4.57.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "frozenlist",
+      "versions_or_constraints": [
+        "1.5.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "gitdb",
+      "versions_or_constraints": [
+        "4.0.12"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "gitpython",
+      "versions_or_constraints": [
+        "3.2.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "google-auth",
+      "versions_or_constraints": [
+        "2.50.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "google-auth-oauthlib",
+      "versions_or_constraints": [
+        "0.4.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "grpcio",
+      "versions_or_constraints": [
+        "1.43.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "gym",
+      "versions_or_constraints": [
+        "0.21.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "hip",
       "versions_or_constraints": [],
       "evidence": [
         "src/gpu/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "idna",
+      "versions_or_constraints": [
+        "3.15"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "importlib-metadata",
+      "versions_or_constraints": [
+        "4.13.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "importlib-resources",
+      "versions_or_constraints": [
+        "6.4.5"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44903,6 +45169,172 @@
       "evidence": [
         "bindings/CMakeLists.txt",
         "bindings/java/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "jsonpickle",
+      "versions_or_constraints": [
+        "4.1.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "jsonschema",
+      "versions_or_constraints": [
+        "4.23.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "versions_or_constraints": [
+        "2023.12.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "kiwisolver",
+      "versions_or_constraints": [
+        "1.4.7"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "markdown",
+      "versions_or_constraints": [
+        "3.7"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "markupsafe",
+      "versions_or_constraints": [
+        "2.1.5"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "matplotlib",
+      "versions_or_constraints": [
+        "3.7.5"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "msgpack",
+      "versions_or_constraints": [
+        "1.1.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "munch",
+      "versions_or_constraints": [
+        "4.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "numpy",
+      "versions_or_constraints": [
+        "1.21.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "nvidia-cublas-cu11",
+      "versions_or_constraints": [
+        "11.10.3.66"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "nvidia-cuda-nvrtc-cu11",
+      "versions_or_constraints": [
+        "11.7.99"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "nvidia-cuda-runtime-cu11",
+      "versions_or_constraints": [
+        "11.7.99"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "nvidia-cudnn-cu11",
+      "versions_or_constraints": [
+        "8.5.0.96"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "oauthlib",
+      "versions_or_constraints": [
+        "3.3.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "open-spiel",
+      "versions_or_constraints": [
+        "1.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44926,10 +45358,153 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "packaging",
+      "versions_or_constraints": [
+        "26.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pandas",
+      "versions_or_constraints": [
+        "1.3.5"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pillow",
+      "versions_or_constraints": [
+        "10.4.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pip",
+      "versions_or_constraints": [
+        "22.0.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "pkgconfig",
       "versions_or_constraints": [],
       "evidence": [
         "tools/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pkgutil-resolve-name",
+      "versions_or_constraints": [
+        "1.3.10"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "platformdirs",
+      "versions_or_constraints": [
+        "4.3.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "protobuf",
+      "versions_or_constraints": [
+        "3.20.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "py-cpuinfo",
+      "versions_or_constraints": [
+        "9.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pyasn1",
+      "versions_or_constraints": [
+        "0.6.5"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pyasn1-modules",
+      "versions_or_constraints": [
+        "0.4.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pycparser",
+      "versions_or_constraints": [
+        "2.23"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pyparsing",
+      "versions_or_constraints": [
+        "3.1.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "python-dateutil",
+      "versions_or_constraints": [
+        "3.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "python-discovery",
+      "versions_or_constraints": [
+        "1.6.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44939,6 +45514,86 @@
       "evidence": [
         "bindings/python/CMakeLists.txt",
         "vcpkg.json"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pytz",
+      "versions_or_constraints": [
+        "2026.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pyyaml",
+      "versions_or_constraints": [
+        "6.0.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "ray",
+      "versions_or_constraints": [
+        "2.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "referencing",
+      "versions_or_constraints": [
+        "0.35.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "requests",
+      "versions_or_constraints": [
+        "2.32.4"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "requests-oauthlib",
+      "versions_or_constraints": [
+        "2.0.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "rpds-py",
+      "versions_or_constraints": [
+        "0.20.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "sacred",
+      "versions_or_constraints": [
+        "0.8.7"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44953,10 +45608,93 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "scipy",
+      "versions_or_constraints": [
+        "1.10.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock",
+        "research/fictitious_play/requirements.lock",
+        "research/sequence_form/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "setuptools",
+      "versions_or_constraints": [
+        "65.5.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "six",
+      "versions_or_constraints": [
+        "1.17.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "smmap",
+      "versions_or_constraints": [
+        "5.0.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "spdx-tools",
       "versions_or_constraints": [],
       "evidence": [
         ".github/workflows/licensing-inventory.yml"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "stable-baselines3",
+      "versions_or_constraints": [
+        "1.6.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "tensorboard",
+      "versions_or_constraints": [
+        "2.11.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "tensorboard-data-server",
+      "versions_or_constraints": [
+        "0.6.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "tensorboard-plugin-wit",
+      "versions_or_constraints": [
+        "1.8.1"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
@@ -44966,6 +45704,98 @@
       "evidence": [
         "CMakeLists.txt",
         "tools/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "torch",
+      "versions_or_constraints": [
+        "1.13.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "typing-extensions",
+      "versions_or_constraints": [
+        "4.13.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock",
+        "research/deep_cfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "tzdata",
+      "versions_or_constraints": [
+        "2026.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "urllib3",
+      "versions_or_constraints": [
+        "2.2.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "virtualenv",
+      "versions_or_constraints": [
+        "21.4.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "werkzeug",
+      "versions_or_constraints": [
+        "3.0.6"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "wheel",
+      "versions_or_constraints": [
+        "0.44.0"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "wrapt",
+      "versions_or_constraints": [
+        "1.17.3"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "zipp",
+      "versions_or_constraints": [
+        "3.20.2"
+      ],
+      "evidence": [
+        "research/ddcfr/requirements.lock"
       ],
       "license_review_status": "unreviewed"
     },
