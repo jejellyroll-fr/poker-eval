@@ -20,6 +20,7 @@ from ci.licensing_inventory import (
     inventory_drift,
     load_manifest,
     parse_git_history_evidence,
+    git_output,
     unrecorded_dependencies,
     validate_component_assessments,
     validate_notice_files,
@@ -111,6 +112,14 @@ class LicensingInventoryTests(unittest.TestCase):
     def test_debian_package_reader_has_no_external_executable_dependency(self):
         dependencies = configured_dependencies()
         self.assertNotIn("dpkg-deb", {dependency["name"] for dependency in dependencies})
+
+    def test_git_query_rejects_non_allowlisted_command_and_nul_input(self):
+        with patch("ci.licensing_inventory.subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "unsupported Git query"):
+                git_output("rm", "-rf", "/")
+            with self.assertRaisesRegex(ValueError, "NUL-free strings"):
+                git_output("show", "HEAD\x00--exec=malicious")
+            run.assert_not_called()
 
     def test_git_history_evidence_records_rename_commit_authors_as_leads(self):
         commit_a = "a" * 40
