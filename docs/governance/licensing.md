@@ -125,7 +125,14 @@ support enabled. OpenCL, Metal, and OpenMP were found; CUDA and HIP were
 unavailable on this host. These are concrete build graphs, not legal
 independence findings or complete coverage of every OS, toolchain, optional
 binding, or redistributed runtime. See the [baseline](cmake-target-graph.json)
-and [release-profile graph](cmake-target-graph-release-macos-arm64.json).
+and [release-profile graph](cmake-target-graph-release-macos-arm64.json). The
+[source-area crosswalk](cmake-source-area-coverage.json) maps tracked files in
+each target to the provenance register: 332 distinct tracked paths appear in
+the baseline and 451 in the Darwin release profile, with 58 generated or
+external source paths in the latter. CI checks the crosswalk against the
+committed graphs and path classifications. Paths absent from one profile may
+be headers, data, optional targets, or disabled features; omission does not
+establish a licensing boundary.
 
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake

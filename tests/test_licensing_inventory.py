@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ci.artifact_sbom import make_sbom
+from ci.cmake_source_area_report import build_profile_report
 from ci.release_artifact_content_audit import local_asset_path, make_content_audit
 from ci.release_artifact_inventory import make_inventory
 from ci.licensing_inventory import (
@@ -25,6 +26,28 @@ from ci.licensing_inventory import (
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_cmake_source_report_maps_inventory_areas_to_targets(self):
+        graph = {
+            "configuration": "Release",
+            "targets": [
+                {"name": "poker_core", "dependencies": ["OpenMP"], "sources": [
+                    {"path": "src/core/eval.c", "generated": False},
+                    {"path": "$BUILD/generated.c", "generated": True},
+                ]},
+            ],
+        }
+        report = build_profile_report(graph, [
+            {"path": "src/core/eval.c", "source_area": "core-legacy-evaluation"},
+            {"path": "include/poker_eval/core/eval.h", "source_area": "core-legacy-evaluation"},
+        ])
+        self.assertEqual(report["mapped_distinct_tracked_source_count"], 1)
+        self.assertEqual(report["generated_or_external_source_path_count"], 1)
+        self.assertEqual(report["target_dependency_edge_count"], 1)
+        area = report["areas"][0]
+        self.assertEqual(area["tracked_path_count"], 2)
+        self.assertEqual(area["distinct_tracked_paths_in_targets"], 1)
+        self.assertEqual(area["target_names"], ["poker_core"])
+
     def test_stale_and_new_paths_are_reported(self):
         new, stale = inventory_drift({"current.c", "new.c"}, {"current.c", "removed.c"})
         self.assertEqual(new, ["new.c"])

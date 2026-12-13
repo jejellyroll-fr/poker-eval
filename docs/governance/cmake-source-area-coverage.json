@@ -1,0 +1,1266 @@
+{
+  "schema_version": 1,
+  "description": "Path-to-target source coverage for configured CMake profiles. Path areas and build edges are review navigation evidence, not legal conclusions.",
+  "profiles": {
+    "baseline": {
+      "configuration": "Release",
+      "host_profile": {},
+      "cmake_options": {},
+      "target_count": 48,
+      "target_source_entry_count": 350,
+      "target_dependency_edge_count": 365,
+      "mapped_distinct_tracked_source_count": 332,
+      "generated_or_external_source_path_count": 0,
+      "unmapped_source_path_count": 0,
+      "unmapped_source_path_examples": [],
+      "areas": [
+        {
+          "source_area": "benchmarks-baseline",
+          "tracked_path_count": 25,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 25
+        },
+        {
+          "source_area": "benchmarks-protocol",
+          "tracked_path_count": 14,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 14
+        },
+        {
+          "source_area": "benchmarks-solver",
+          "tracked_path_count": 44,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 44
+        },
+        {
+          "source_area": "binding-c",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 4
+        },
+        {
+          "source_area": "binding-c++",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "binding-csharp",
+          "tracked_path_count": 7,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 7
+        },
+        {
+          "source_area": "binding-cython",
+          "tracked_path_count": 29,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 29
+        },
+        {
+          "source_area": "binding-java",
+          "tracked_path_count": 86,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 86
+        },
+        {
+          "source_area": "binding-python",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 4
+        },
+        {
+          "source_area": "binding-root",
+          "tracked_path_count": 1,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 1
+        },
+        {
+          "source_area": "card-model-deck",
+          "tracked_path_count": 8,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 8
+        },
+        {
+          "source_area": "core-legacy-evaluation",
+          "tracked_path_count": 82,
+          "distinct_tracked_paths_in_targets": 39,
+          "source_entries_in_targets": 39,
+          "target_count": 1,
+          "target_names": [
+            "poker_core"
+          ],
+          "tracked_paths_not_in_this_profile": 43
+        },
+        {
+          "source_area": "distributions-tables",
+          "tracked_path_count": 20,
+          "distinct_tracked_paths_in_targets": 7,
+          "source_entries_in_targets": 7,
+          "target_count": 1,
+          "target_names": [
+            "poker_distributions"
+          ],
+          "tracked_paths_not_in_this_profile": 13
+        },
+        {
+          "source_area": "economics-icm",
+          "tracked_path_count": 27,
+          "distinct_tracked_paths_in_targets": 14,
+          "source_entries_in_targets": 14,
+          "target_count": 1,
+          "target_names": [
+            "poker_economics"
+          ],
+          "tracked_paths_not_in_this_profile": 13
+        },
+        {
+          "source_area": "equity",
+          "tracked_path_count": 53,
+          "distinct_tracked_paths_in_targets": 29,
+          "source_entries_in_targets": 29,
+          "target_count": 1,
+          "target_names": [
+            "poker_equity"
+          ],
+          "tracked_paths_not_in_this_profile": 24
+        },
+        {
+          "source_area": "game-engine-betting",
+          "tracked_path_count": 91,
+          "distinct_tracked_paths_in_targets": 46,
+          "source_entries_in_targets": 47,
+          "target_count": 4,
+          "target_names": [
+            "pe-strategy-transfer-report",
+            "poker_betting",
+            "poker_core",
+            "poker_engine"
+          ],
+          "tracked_paths_not_in_this_profile": 45
+        },
+        {
+          "source_area": "game-models",
+          "tracked_path_count": 59,
+          "distinct_tracked_paths_in_targets": 20,
+          "source_entries_in_targets": 20,
+          "target_count": 3,
+          "target_names": [
+            "poker_core",
+            "poker_engine",
+            "poker_games"
+          ],
+          "tracked_paths_not_in_this_profile": 39
+        },
+        {
+          "source_area": "gpu",
+          "tracked_path_count": 73,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 73
+        },
+        {
+          "source_area": "notebooks-root",
+          "tracked_path_count": 1,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 1
+        },
+        {
+          "source_area": "ofc",
+          "tracked_path_count": 12,
+          "distinct_tracked_paths_in_targets": 6,
+          "source_entries_in_targets": 6,
+          "target_count": 1,
+          "target_names": [
+            "poker_ofc"
+          ],
+          "tracked_paths_not_in_this_profile": 6
+        },
+        {
+          "source_area": "public-api",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "ranges",
+          "tracked_path_count": 10,
+          "distinct_tracked_paths_in_targets": 5,
+          "source_entries_in_targets": 5,
+          "target_count": 1,
+          "target_names": [
+            "poker-eval-range"
+          ],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "repository-automation",
+          "tracked_path_count": 23,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 23
+        },
+        {
+          "source_area": "repository-build-packaging-repository-metadata",
+          "tracked_path_count": 44,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 44
+        },
+        {
+          "source_area": "repository-documentation-examples",
+          "tracked_path_count": 107,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 107
+        },
+        {
+          "source_area": "repository-native-library",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "repository-tools-ci-scripts",
+          "tracked_path_count": 7,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 7
+        },
+        {
+          "source_area": "research-abstraction_eval",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "research-common",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "research-ddcfr",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-deep_cfr",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-fictitious_play",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-fixtures",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "research-population_calibration",
+          "tracked_path_count": 23,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 23
+        },
+        {
+          "source_area": "research-sequence_form",
+          "tracked_path_count": 26,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 26
+        },
+        {
+          "source_area": "research-strategy_generalization",
+          "tracked_path_count": 8,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 8
+        },
+        {
+          "source_area": "research-strategy_interop",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 4
+        },
+        {
+          "source_area": "research-strategy_knowledge",
+          "tracked_path_count": 9,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 9
+        },
+        {
+          "source_area": "research-strategy_practice",
+          "tracked_path_count": 11,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 11
+        },
+        {
+          "source_area": "scripts-benchmarks",
+          "tracked_path_count": 27,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 27
+        },
+        {
+          "source_area": "scripts-research",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "scripts-root",
+          "tracked_path_count": 52,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 52
+        },
+        {
+          "source_area": "scripts-tests",
+          "tracked_path_count": 14,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 14
+        },
+        {
+          "source_area": "solver-cfr",
+          "tracked_path_count": 201,
+          "distinct_tracked_paths_in_targets": 107,
+          "source_entries_in_targets": 107,
+          "target_count": 2,
+          "target_names": [
+            "poker_engine",
+            "poker_solver"
+          ],
+          "tracked_paths_not_in_this_profile": 94
+        },
+        {
+          "source_area": "source-benchmarks",
+          "tracked_path_count": 26,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 26
+        },
+        {
+          "source_area": "source-examples",
+          "tracked_path_count": 92,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 92
+        },
+        {
+          "source_area": "tests-data",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "tests-fixtures",
+          "tracked_path_count": 21,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 21
+        },
+        {
+          "source_area": "tests-game_theory",
+          "tracked_path_count": 21,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 21
+        },
+        {
+          "source_area": "tests-root",
+          "tracked_path_count": 412,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 412
+        },
+        {
+          "source_area": "tests-support",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "tests-unity_tests",
+          "tracked_path_count": 30,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 30
+        },
+        {
+          "source_area": "tools-root",
+          "tracked_path_count": 46,
+          "distinct_tracked_paths_in_targets": 31,
+          "source_entries_in_targets": 34,
+          "target_count": 28,
+          "target_names": [
+            "mpf_dump_results",
+            "mpf_run_with_metrics",
+            "pe-abstraction-policy-tradeoff",
+            "pe-fgs",
+            "pe-hand-history-import",
+            "pe-hrc-import",
+            "pe-icm",
+            "pe-monker-validate",
+            "pe-omaha-turn-bench",
+            "pe-plo4-certify",
+            "pe-plo4-lane-a",
+            "pe-plo4-river-bench",
+            "pe-population-calibrate",
+            "pe-population-observed-rows",
+            "pe-population-robust",
+            "pe-population-root-rows",
+            "pe-preflop-solve",
+            "pe-preflop-tree",
+            "pe-push-fold",
+            "pe-push-fold-multiway",
+            "pe-runout-report",
+            "pe-solution-report",
+            "pe-solver-matrix",
+            "pe-strategy-rules",
+            "pe-strategy-transfer-report",
+            "pe-vector-sim",
+            "poker-eval-trainer",
+            "poker-eval-trainer-gui"
+          ],
+          "tracked_paths_not_in_this_profile": 15
+        },
+        {
+          "source_area": "utilities",
+          "tracked_path_count": 47,
+          "distinct_tracked_paths_in_targets": 28,
+          "source_entries_in_targets": 42,
+          "target_count": 9,
+          "target_names": [
+            "generate_preflop_table",
+            "mktab_astud",
+            "mktab_basic",
+            "mktab_evx",
+            "mktab_joker",
+            "mktab_lowball",
+            "mktab_packed",
+            "mktab_short",
+            "poker_utils"
+          ],
+          "tracked_paths_not_in_this_profile": 19
+        }
+      ]
+    },
+    "darwin-release-profile": {
+      "configuration": "Release",
+      "host_profile": {
+        "host_os": "Darwin",
+        "host_architecture": "arm64",
+        "CMAKE_BUILD_TYPE": "Release"
+      },
+      "cmake_options": {
+        "BUILD_TESTS": "OFF",
+        "BUILD_EXAMPLES": "ON",
+        "BUILD_BINDINGS": "ON",
+        "BUILD_C_API": "ON",
+        "BUILD_PYTHON_BINDING": "ON",
+        "BUILD_JAVA_BINDING": "OFF",
+        "BUILD_CSHARP_BINDING": "OFF",
+        "BUILD_CXX_BINDING": "OFF",
+        "BUILD_GPU": "ON",
+        "BUILD_SHARED_LIBS": "ON",
+        "ENABLE_NATIVE_ARCH": "OFF",
+        "ENABLE_LTO": "ON",
+        "BUILD_DOCUMENTATION": "OFF"
+      },
+      "target_count": 185,
+      "target_source_entry_count": 527,
+      "target_dependency_edge_count": 1109,
+      "mapped_distinct_tracked_source_count": 451,
+      "generated_or_external_source_path_count": 58,
+      "unmapped_source_path_count": 0,
+      "unmapped_source_path_examples": [],
+      "areas": [
+        {
+          "source_area": "benchmarks-baseline",
+          "tracked_path_count": 25,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 25
+        },
+        {
+          "source_area": "benchmarks-protocol",
+          "tracked_path_count": 14,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 14
+        },
+        {
+          "source_area": "benchmarks-solver",
+          "tracked_path_count": 44,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 44
+        },
+        {
+          "source_area": "binding-c",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 2,
+          "source_entries_in_targets": 2,
+          "target_count": 2,
+          "target_names": [
+            "demo_c_api",
+            "poker_eval_api"
+          ],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "binding-c++",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "binding-csharp",
+          "tracked_path_count": 7,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 7
+        },
+        {
+          "source_area": "binding-cython",
+          "tracked_path_count": 29,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 29
+        },
+        {
+          "source_area": "binding-java",
+          "tracked_path_count": 86,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 86
+        },
+        {
+          "source_area": "binding-python",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 1,
+          "source_entries_in_targets": 1,
+          "target_count": 1,
+          "target_names": [
+            "pypokereval"
+          ],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "binding-root",
+          "tracked_path_count": 1,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 1
+        },
+        {
+          "source_area": "card-model-deck",
+          "tracked_path_count": 8,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 8
+        },
+        {
+          "source_area": "core-legacy-evaluation",
+          "tracked_path_count": 82,
+          "distinct_tracked_paths_in_targets": 39,
+          "source_entries_in_targets": 39,
+          "target_count": 1,
+          "target_names": [
+            "poker_core"
+          ],
+          "tracked_paths_not_in_this_profile": 43
+        },
+        {
+          "source_area": "distributions-tables",
+          "tracked_path_count": 20,
+          "distinct_tracked_paths_in_targets": 7,
+          "source_entries_in_targets": 7,
+          "target_count": 1,
+          "target_names": [
+            "poker_distributions"
+          ],
+          "tracked_paths_not_in_this_profile": 13
+        },
+        {
+          "source_area": "economics-icm",
+          "tracked_path_count": 27,
+          "distinct_tracked_paths_in_targets": 14,
+          "source_entries_in_targets": 14,
+          "target_count": 1,
+          "target_names": [
+            "poker_economics"
+          ],
+          "tracked_paths_not_in_this_profile": 13
+        },
+        {
+          "source_area": "equity",
+          "tracked_path_count": 53,
+          "distinct_tracked_paths_in_targets": 29,
+          "source_entries_in_targets": 29,
+          "target_count": 1,
+          "target_names": [
+            "poker_equity"
+          ],
+          "tracked_paths_not_in_this_profile": 24
+        },
+        {
+          "source_area": "game-engine-betting",
+          "tracked_path_count": 91,
+          "distinct_tracked_paths_in_targets": 46,
+          "source_entries_in_targets": 47,
+          "target_count": 4,
+          "target_names": [
+            "pe-strategy-transfer-report",
+            "poker_betting",
+            "poker_core",
+            "poker_engine"
+          ],
+          "tracked_paths_not_in_this_profile": 45
+        },
+        {
+          "source_area": "game-models",
+          "tracked_path_count": 59,
+          "distinct_tracked_paths_in_targets": 20,
+          "source_entries_in_targets": 20,
+          "target_count": 3,
+          "target_names": [
+            "poker_core",
+            "poker_engine",
+            "poker_games"
+          ],
+          "tracked_paths_not_in_this_profile": 39
+        },
+        {
+          "source_area": "gpu",
+          "tracked_path_count": 73,
+          "distinct_tracked_paths_in_targets": 20,
+          "source_entries_in_targets": 20,
+          "target_count": 7,
+          "target_names": [
+            "poker_gpu_cfr_base",
+            "poker_gpu_cfr_opencl",
+            "poker_gpu_game_config",
+            "poker_gpu_unified",
+            "poker_metal_regret",
+            "poker_ofc_gpu",
+            "poker_opencl"
+          ],
+          "tracked_paths_not_in_this_profile": 53
+        },
+        {
+          "source_area": "notebooks-root",
+          "tracked_path_count": 1,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 1
+        },
+        {
+          "source_area": "ofc",
+          "tracked_path_count": 12,
+          "distinct_tracked_paths_in_targets": 6,
+          "source_entries_in_targets": 6,
+          "target_count": 1,
+          "target_names": [
+            "poker_ofc"
+          ],
+          "tracked_paths_not_in_this_profile": 6
+        },
+        {
+          "source_area": "public-api",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "ranges",
+          "tracked_path_count": 10,
+          "distinct_tracked_paths_in_targets": 5,
+          "source_entries_in_targets": 5,
+          "target_count": 1,
+          "target_names": [
+            "poker-eval-range"
+          ],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "repository-automation",
+          "tracked_path_count": 23,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 23
+        },
+        {
+          "source_area": "repository-build-packaging-repository-metadata",
+          "tracked_path_count": 44,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 44
+        },
+        {
+          "source_area": "repository-documentation-examples",
+          "tracked_path_count": 107,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 107
+        },
+        {
+          "source_area": "repository-native-library",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "repository-tools-ci-scripts",
+          "tracked_path_count": 7,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 7
+        },
+        {
+          "source_area": "research-abstraction_eval",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "research-common",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "research-ddcfr",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-deep_cfr",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-fictitious_play",
+          "tracked_path_count": 5,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 5
+        },
+        {
+          "source_area": "research-fixtures",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "research-population_calibration",
+          "tracked_path_count": 23,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 23
+        },
+        {
+          "source_area": "research-sequence_form",
+          "tracked_path_count": 26,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 26
+        },
+        {
+          "source_area": "research-strategy_generalization",
+          "tracked_path_count": 8,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 8
+        },
+        {
+          "source_area": "research-strategy_interop",
+          "tracked_path_count": 4,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 4
+        },
+        {
+          "source_area": "research-strategy_knowledge",
+          "tracked_path_count": 9,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 9
+        },
+        {
+          "source_area": "research-strategy_practice",
+          "tracked_path_count": 11,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 11
+        },
+        {
+          "source_area": "scripts-benchmarks",
+          "tracked_path_count": 27,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 27
+        },
+        {
+          "source_area": "scripts-research",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "scripts-root",
+          "tracked_path_count": 52,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 52
+        },
+        {
+          "source_area": "scripts-tests",
+          "tracked_path_count": 14,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 14
+        },
+        {
+          "source_area": "solver-cfr",
+          "tracked_path_count": 201,
+          "distinct_tracked_paths_in_targets": 107,
+          "source_entries_in_targets": 107,
+          "target_count": 2,
+          "target_names": [
+            "poker_engine",
+            "poker_solver"
+          ],
+          "tracked_paths_not_in_this_profile": 94
+        },
+        {
+          "source_area": "source-benchmarks",
+          "tracked_path_count": 26,
+          "distinct_tracked_paths_in_targets": 22,
+          "source_entries_in_targets": 22,
+          "target_count": 22,
+          "target_names": [
+            "bench_7c_hilo_singlepass",
+            "bench_7c_simd_micro",
+            "bench_7c_validate",
+            "bench_cfr_holdem_multi",
+            "bench_cfr_holdem_river",
+            "bench_cfr_holdem_turn",
+            "bench_cfr_omaha8_river",
+            "bench_cfr_omaha_river",
+            "bench_cfr_razz_river",
+            "bench_cfr_shortdeck_river",
+            "bench_cfr_stud8_river",
+            "bench_cfr_stud_river",
+            "bench_flop_equity",
+            "bench_pe_compute",
+            "bench_plo_hand_features",
+            "bench_preflop_equity",
+            "bench_range_parsing",
+            "bench_reproducible_suite",
+            "bench_run_it_twice",
+            "benchmark_canonical_vs_legacy",
+            "benchmark_iterator_perf",
+            "ofc_simd_benchmark"
+          ],
+          "tracked_paths_not_in_this_profile": 4
+        },
+        {
+          "source_area": "source-examples",
+          "tracked_path_count": 92,
+          "distinct_tracked_paths_in_targets": 74,
+          "source_entries_in_targets": 74,
+          "target_count": 74,
+          "target_names": [
+            "adaptive_gpu_example",
+            "advanced_range_example",
+            "badugi_example",
+            "batched_montecarlo_example",
+            "bench_arch_comparison",
+            "bench_batched_simd_cache",
+            "bench_compressed_tables",
+            "bench_doubleflop_simd",
+            "bench_eedc_quick",
+            "bench_eedc_vs_classic",
+            "bench_enum_adapters",
+            "bench_holdem8_simd",
+            "bench_holdem_canonicalize_7",
+            "bench_holdem_postproc",
+            "bench_lto_comparison",
+            "bench_multiway_equity",
+            "bench_omaha_canonicalize",
+            "bench_omaha_opt",
+            "bench_plo_comparison",
+            "benchmark_all_versions",
+            "benchmark_canonicalize_boards",
+            "benchmark_large_ranges",
+            "benchmark_qmc_vs_mc",
+            "benchmark_range_equity_mt",
+            "benchmark_variance_qmc",
+            "combo_validation_suite",
+            "complex_expressions_example",
+            "deterministic_benchmark_demo",
+            "doubleflop_example",
+            "drawmaha_example",
+            "eval",
+            "eval_context_example",
+            "example_percentage_usage",
+            "fish",
+            "five_card_hands",
+            "flop_equity_demo",
+            "generate_omaha_rankings",
+            "generate_omaha_table",
+            "generate_pineapple8_rankings",
+            "gpu_eval_example",
+            "hand_distribution_example",
+            "hcmp2",
+            "hcmpn",
+            "icm_calculator_example",
+            "joker_expansion_demo",
+            "mixed_game_demo",
+            "modern_api_example",
+            "modern_combinations_example",
+            "modern_mask_example",
+            "modular_example",
+            "multiway_equity_cli",
+            "nn_policy_demo",
+            "ofcalc",
+            "omaha_combinations_example",
+            "omaha_range_example",
+            "pe_minimal",
+            "pe_round_smoke_test",
+            "performance_test_suite",
+            "pineapple_example",
+            "plo_equity_example",
+            "pokenum",
+            "pokenum_opencl",
+            "preflop_equity_demo",
+            "preflop_with_table_demo",
+            "range_equity_calc",
+            "range_equity_mt_example",
+            "real_world_integration",
+            "run_it_twice_demo",
+            "seven_card_hands",
+            "simd_range_equity_example",
+            "simple_lto_demo",
+            "strat_tuner",
+            "test_mt_optimization",
+            "usedecks"
+          ],
+          "tracked_paths_not_in_this_profile": 18
+        },
+        {
+          "source_area": "tests-data",
+          "tracked_path_count": 2,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 2
+        },
+        {
+          "source_area": "tests-fixtures",
+          "tracked_path_count": 21,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 21
+        },
+        {
+          "source_area": "tests-game_theory",
+          "tracked_path_count": 21,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 21
+        },
+        {
+          "source_area": "tests-root",
+          "tracked_path_count": 412,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 412
+        },
+        {
+          "source_area": "tests-support",
+          "tracked_path_count": 3,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 3
+        },
+        {
+          "source_area": "tests-unity_tests",
+          "tracked_path_count": 30,
+          "distinct_tracked_paths_in_targets": 0,
+          "source_entries_in_targets": 0,
+          "target_count": 0,
+          "target_names": [],
+          "tracked_paths_not_in_this_profile": 30
+        },
+        {
+          "source_area": "tools-root",
+          "tracked_path_count": 46,
+          "distinct_tracked_paths_in_targets": 31,
+          "source_entries_in_targets": 34,
+          "target_count": 28,
+          "target_names": [
+            "mpf_dump_results",
+            "mpf_run_with_metrics",
+            "pe-abstraction-policy-tradeoff",
+            "pe-fgs",
+            "pe-hand-history-import",
+            "pe-hrc-import",
+            "pe-icm",
+            "pe-monker-validate",
+            "pe-omaha-turn-bench",
+            "pe-plo4-certify",
+            "pe-plo4-lane-a",
+            "pe-plo4-river-bench",
+            "pe-population-calibrate",
+            "pe-population-observed-rows",
+            "pe-population-robust",
+            "pe-population-root-rows",
+            "pe-preflop-solve",
+            "pe-preflop-tree",
+            "pe-push-fold",
+            "pe-push-fold-multiway",
+            "pe-runout-report",
+            "pe-solution-report",
+            "pe-solver-matrix",
+            "pe-strategy-rules",
+            "pe-strategy-transfer-report",
+            "pe-vector-sim",
+            "poker-eval-trainer",
+            "poker-eval-trainer-gui"
+          ],
+          "tracked_paths_not_in_this_profile": 15
+        },
+        {
+          "source_area": "utilities",
+          "tracked_path_count": 47,
+          "distinct_tracked_paths_in_targets": 28,
+          "source_entries_in_targets": 42,
+          "target_count": 9,
+          "target_names": [
+            "generate_preflop_table",
+            "mktab_astud",
+            "mktab_basic",
+            "mktab_evx",
+            "mktab_joker",
+            "mktab_lowball",
+            "mktab_packed",
+            "mktab_short",
+            "poker_utils"
+          ],
+          "tracked_paths_not_in_this_profile": 19
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "A path absent from a configured graph may be optional, data-only, a header, or excluded by that profile; omission does not establish a license boundary.",
+    "CMake target and source edges do not establish authorship, copyright ownership, legal independence, license compatibility, or redistribution rights.",
+    "The snapshots represent only the named configured host profiles and do not resolve imported/runtime dependencies or package payloads."
+  ]
+}
