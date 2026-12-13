@@ -26,8 +26,7 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-At inventory revision `df8aa53db5650d756041db1430e07e50a1ced68a`, the
-machine-readable register records all 1,925 Git-tracked paths. Every poker-eval
+The machine-readable register records all 1,925 Git-tracked paths. Every poker-eval
 per-file record is marked `unreviewed`; generated categories and Git path
 addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
@@ -35,6 +34,15 @@ legal components or license assignments. The Unity gitlink is pinned to
 repository). Its `LICENSE.txt` at that revision identifies the MIT License
 and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence
 applies to the Unity submodule only.
+
+The current first-80-line scan found copyright-like headers in 233 tracked
+files and no SPDX identifier headers; four paths were non-text/unreadable.
+Only 10 current paths have the same path name at the identified upstream
+merge-base. The other paths were introduced after that baseline by path name,
+but this comparison does not follow renames/copies and does not establish
+independent authorship or non-derivation. Treat all these files as unresolved
+until source history and grants are reviewed. Commit authors are likewise
+evidence of repository history, not proof of copyright ownership.
 
 | Area | Evidence available in repository | Current classification | Follow-up |
 | --- | --- | --- | --- |
