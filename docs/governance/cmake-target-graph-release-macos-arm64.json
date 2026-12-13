@@ -1,0 +1,5219 @@
+{
+  "schema_version": 1,
+  "generator": "Unix Makefiles",
+  "cmake_version": "4.4.0",
+  "configuration": "Release",
+  "cmake_options": {
+    "BUILD_TESTS": "OFF",
+    "BUILD_EXAMPLES": "ON",
+    "BUILD_BINDINGS": "ON",
+    "BUILD_C_API": "ON",
+    "BUILD_PYTHON_BINDING": "ON",
+    "BUILD_JAVA_BINDING": "OFF",
+    "BUILD_CSHARP_BINDING": "OFF",
+    "BUILD_CXX_BINDING": "OFF",
+    "BUILD_GPU": "ON",
+    "BUILD_SHARED_LIBS": "ON",
+    "ENABLE_NATIVE_ARCH": "OFF",
+    "ENABLE_LTO": "ON",
+    "BUILD_DOCUMENTATION": "OFF"
+  },
+  "host_profile": {
+    "host_os": "Darwin",
+    "host_architecture": "arm64",
+    "CMAKE_BUILD_TYPE": "Release"
+  },
+  "detected_features": {
+    "OpenCL": true,
+    "Metal": true,
+    "OpenMP": true,
+    "CUDA": false,
+    "Python3": [
+      "Python",
+      "3",
+      "15",
+      "2"
+    ],
+    "ROCm/HIP": false
+  },
+  "limitations": [
+    "Snapshot of one configured build profile (BUILD_TESTS=OFF, BUILD_EXAMPLES=ON, BUILD_BINDINGS=ON, BUILD_C_API=ON, BUILD_PYTHON_BINDING=ON, BUILD_JAVA_BINDING=OFF, BUILD_CSHARP_BINDING=OFF, BUILD_CXX_BINDING=OFF, BUILD_GPU=ON, BUILD_SHARED_LIBS=ON, ENABLE_NATIVE_ARCH=OFF, ENABLE_LTO=ON, BUILD_DOCUMENTATION=OFF).",
+    "Generated source paths outside the source tree use $BUILD or $EXTERNAL placeholders; no host absolute paths are recorded.",
+    "Target/source/link edges describe build structure, not copyright ownership, legal independence, license compatibility, or redistribution rights.",
+    "Detected host backends, system/imported dependency versions, and exact runtime redistributions are specific to this build and are not resolved by the CMake codemodel."
+  ],
+  "targets": [
+    {
+      "name": "adaptive_gpu_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/adaptive_gpu_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_gpu_cfr_base",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_game_config",
+        "poker_gpu_unified",
+        "poker_ofc_gpu",
+        "poker_opencl",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/adaptive_gpu_example"
+      ]
+    },
+    {
+      "name": "advanced_range_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/advanced_range_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/advanced_range_example"
+      ]
+    },
+    {
+      "name": "badugi_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/badugi_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/badugi_example"
+      ]
+    },
+    {
+      "name": "batched_montecarlo_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/batched_montecarlo_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/batched_montecarlo_example"
+      ]
+    },
+    {
+      "name": "bench_7c_hilo_singlepass",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_7c_hilo_singlepass.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_7c_hilo_singlepass"
+      ]
+    },
+    {
+      "name": "bench_7c_simd_micro",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_7c_simd_micro.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_7c_simd_micro"
+      ]
+    },
+    {
+      "name": "bench_7c_validate",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_7c_validate.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_7c_validate"
+      ]
+    },
+    {
+      "name": "bench_arch_comparison",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_arch_comparison.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_arch_comparison"
+      ]
+    },
+    {
+      "name": "bench_batched_simd_cache",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_batched_simd_cache.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_batched_simd_cache"
+      ]
+    },
+    {
+      "name": "bench_cfr_holdem_multi",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_holdem_multi.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_holdem_multi"
+      ]
+    },
+    {
+      "name": "bench_cfr_holdem_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_holdem_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_holdem_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_holdem_turn",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_holdem_turn.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_holdem_turn"
+      ]
+    },
+    {
+      "name": "bench_cfr_omaha8_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_omaha8_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_omaha8_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_omaha_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_omaha_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_omaha_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_razz_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_razz_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_razz_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_shortdeck_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_shortdeck_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_shortdeck_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_stud8_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_stud8_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_stud8_river"
+      ]
+    },
+    {
+      "name": "bench_cfr_stud_river",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_cfr_stud_river.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_cfr_stud_river"
+      ]
+    },
+    {
+      "name": "bench_compressed_tables",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_compressed_tables.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_compressed_tables"
+      ]
+    },
+    {
+      "name": "bench_doubleflop_simd",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_doubleflop_simd.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_doubleflop_simd"
+      ]
+    },
+    {
+      "name": "bench_eedc_quick",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_eedc_quick.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_eedc_quick"
+      ]
+    },
+    {
+      "name": "bench_eedc_vs_classic",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_eedc_vs_classic.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_eedc_vs_classic"
+      ]
+    },
+    {
+      "name": "bench_enum_adapters",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_enum_adapters.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_enum_adapters"
+      ]
+    },
+    {
+      "name": "bench_flop_equity",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_flop_equity.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_flop_equity"
+      ]
+    },
+    {
+      "name": "bench_holdem8_simd",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_holdem8_simd.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_holdem8_simd"
+      ]
+    },
+    {
+      "name": "bench_holdem_canonicalize_7",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_holdem_canonicalize_7.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_holdem_canonicalize_7"
+      ]
+    },
+    {
+      "name": "bench_holdem_postproc",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_holdem_postproc.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_holdem_postproc"
+      ]
+    },
+    {
+      "name": "bench_lto_comparison",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_lto_comparison.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_lto_comparison"
+      ]
+    },
+    {
+      "name": "bench_multiway_equity",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_multiway_equity.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_multiway_equity"
+      ]
+    },
+    {
+      "name": "bench_omaha_canonicalize",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_omaha_canonicalize.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_omaha_canonicalize"
+      ]
+    },
+    {
+      "name": "bench_omaha_opt",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_omaha_opt.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_omaha_opt"
+      ]
+    },
+    {
+      "name": "bench_pe_compute",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_pe_compute.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_pe_compute"
+      ]
+    },
+    {
+      "name": "bench_plo_comparison",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/bench_plo_comparison.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/bench_plo_comparison"
+      ]
+    },
+    {
+      "name": "bench_plo_hand_features",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_plo_hand_features.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_plo_hand_features"
+      ]
+    },
+    {
+      "name": "bench_preflop_equity",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_preflop_equity.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_preflop_equity"
+      ]
+    },
+    {
+      "name": "bench_range_parsing",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_range_parsing.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_range_parsing"
+      ]
+    },
+    {
+      "name": "bench_reproducible_suite",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_reproducible_suite.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_reproducible_suite"
+      ]
+    },
+    {
+      "name": "bench_run_it_twice",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/bench_run_it_twice.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/bench_run_it_twice"
+      ]
+    },
+    {
+      "name": "benchmark-summary",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/benchmark-summary",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/benchmark-summary.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [],
+      "artifacts": []
+    },
+    {
+      "name": "benchmark_all_versions",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_all_versions.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_all_versions"
+      ]
+    },
+    {
+      "name": "benchmark_canonical_vs_legacy",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/benchmark_canonical_vs_legacy.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/benchmark_canonical_vs_legacy"
+      ]
+    },
+    {
+      "name": "benchmark_canonicalize_boards",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_canonicalize_boards.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_canonicalize_boards"
+      ]
+    },
+    {
+      "name": "benchmark_iterator_perf",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/benchmark_iterator_perf.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/benchmark_iterator_perf"
+      ]
+    },
+    {
+      "name": "benchmark_large_ranges",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_large_ranges.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_large_ranges"
+      ]
+    },
+    {
+      "name": "benchmark_qmc_vs_mc",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_qmc_vs_mc.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_qmc_vs_mc"
+      ]
+    },
+    {
+      "name": "benchmark_range_equity_mt",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_range_equity_mt.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_range_equity_mt"
+      ]
+    },
+    {
+      "name": "benchmark_variance_qmc",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/benchmark_variance_qmc.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/benchmark_variance_qmc"
+      ]
+    },
+    {
+      "name": "capture_gpu_simd_baseline",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/capture_gpu_simd_baseline",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/capture_gpu_simd_baseline.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [],
+      "artifacts": []
+    },
+    {
+      "name": "combo_validation_suite",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/combo_validation_suite.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/combo_validation_suite"
+      ]
+    },
+    {
+      "name": "complex_expressions_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/complex_expressions_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/complex_expressions_example"
+      ]
+    },
+    {
+      "name": "demo_c_api",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "bindings/c/demo_c_api.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_eval_api",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bindings/c/demo_c_api"
+      ]
+    },
+    {
+      "name": "deterministic_benchmark_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/deterministic_benchmark_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/deterministic_benchmark_demo"
+      ]
+    },
+    {
+      "name": "doubleflop_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/doubleflop_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/doubleflop_example"
+      ]
+    },
+    {
+      "name": "drawmaha_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/drawmaha_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/drawmaha_example"
+      ]
+    },
+    {
+      "name": "eval",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/eval.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/eval"
+      ]
+    },
+    {
+      "name": "eval_context_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/eval_context_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/eval_context_example"
+      ]
+    },
+    {
+      "name": "example_percentage_usage",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/example_percentage_usage.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/example_percentage_usage"
+      ]
+    },
+    {
+      "name": "fish",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/fish.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/fish"
+      ]
+    },
+    {
+      "name": "five_card_hands",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/five_card_hands.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/five_card_hands"
+      ]
+    },
+    {
+      "name": "flop_equity_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/flop_equity_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/flop_equity_demo"
+      ]
+    },
+    {
+      "name": "generate_omaha_rankings",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/generate_omaha_rankings.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/generate_omaha_rankings"
+      ]
+    },
+    {
+      "name": "generate_omaha_table",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/generate_omaha_table.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/generate_omaha_table"
+      ]
+    },
+    {
+      "name": "generate_pineapple8_rankings",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/generate_pineapple8_rankings.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/generate_pineapple8_rankings"
+      ]
+    },
+    {
+      "name": "generate_preflop_table",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/generate_preflop_table.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/utils/generate_preflop_table"
+      ]
+    },
+    {
+      "name": "gpu_eval_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/gpu_eval_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_gpu_cfr_base",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_game_config",
+        "poker_gpu_unified",
+        "poker_ofc_gpu",
+        "poker_opencl",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/gpu_eval_example"
+      ]
+    },
+    {
+      "name": "hand_distribution_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/hand_distribution_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/hand_distribution_example"
+      ]
+    },
+    {
+      "name": "hcmp2",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/hcmp2.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/hcmp2"
+      ]
+    },
+    {
+      "name": "hcmpn",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/hcmpn.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/hcmpn"
+      ]
+    },
+    {
+      "name": "icm_calculator_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/icm_calculator_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/icm_calculator_example"
+      ]
+    },
+    {
+      "name": "joker_expansion_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/joker_expansion_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/joker_expansion_demo"
+      ]
+    },
+    {
+      "name": "mixed_game_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/mixed_game_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/mixed_game_demo"
+      ]
+    },
+    {
+      "name": "mktab_astud",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_astud.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_astud"
+      ]
+    },
+    {
+      "name": "mktab_basic",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_basic.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_basic"
+      ]
+    },
+    {
+      "name": "mktab_evx",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_evx.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_evx"
+      ]
+    },
+    {
+      "name": "mktab_joker",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_joker.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_joker"
+      ]
+    },
+    {
+      "name": "mktab_lowball",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_lowball.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_lowball"
+      ]
+    },
+    {
+      "name": "mktab_packed",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_packed.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_packed"
+      ]
+    },
+    {
+      "name": "mktab_short",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/utils/mktab_short.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/utils/mktab_short"
+      ]
+    },
+    {
+      "name": "modern_api_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/modern_api_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/modern_api_example"
+      ]
+    },
+    {
+      "name": "modern_combinations_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/modern_combinations_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/modern_combinations_example"
+      ]
+    },
+    {
+      "name": "modern_mask_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/modern_mask_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/modern_mask_example"
+      ]
+    },
+    {
+      "name": "modular_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/modular_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/modular_example"
+      ]
+    },
+    {
+      "name": "mpf_dump_results",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/mpf_dump_results.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/mpf_dump_results"
+      ]
+    },
+    {
+      "name": "mpf_run_with_metrics",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/mpf_run_with_metrics.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/mpf_run_with_metrics"
+      ]
+    },
+    {
+      "name": "multiway_equity_cli",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/multiway_equity_cli.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/multiway_equity_cli"
+      ]
+    },
+    {
+      "name": "nn_policy_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/nn_policy_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/nn_policy_demo"
+      ]
+    },
+    {
+      "name": "ofc_simd_benchmark",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/benchmarks/ofc_simd_benchmark.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bin/ofc_simd_benchmark"
+      ]
+    },
+    {
+      "name": "ofcalc",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/ofcalc.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_gpu_cfr_base",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_game_config",
+        "poker_gpu_unified",
+        "poker_ofc",
+        "poker_ofc_gpu",
+        "poker_opencl",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/ofcalc"
+      ]
+    },
+    {
+      "name": "omaha_combinations_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/omaha_combinations_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/omaha_combinations_example"
+      ]
+    },
+    {
+      "name": "omaha_range_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/omaha_range_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/omaha_range_example"
+      ]
+    },
+    {
+      "name": "pe-abstraction-policy-tradeoff",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_abstraction_policy_tradeoff.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-abstraction-policy-tradeoff"
+      ]
+    },
+    {
+      "name": "pe-fgs",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_fgs.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-fgs"
+      ]
+    },
+    {
+      "name": "pe-hand-history-import",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_hand_history_import.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-hand-history-import"
+      ]
+    },
+    {
+      "name": "pe-hrc-import",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_hrc_import.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-hrc-import"
+      ]
+    },
+    {
+      "name": "pe-icm",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_icm.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-icm"
+      ]
+    },
+    {
+      "name": "pe-monker-validate",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_monker_validate.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-monker-validate"
+      ]
+    },
+    {
+      "name": "pe-omaha-turn-bench",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_omaha_turn_bench.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-omaha-turn-bench"
+      ]
+    },
+    {
+      "name": "pe-plo4-certify",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_plo4_certify.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-plo4-certify"
+      ]
+    },
+    {
+      "name": "pe-plo4-lane-a",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_plo4_lane_a.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-plo4-lane-a"
+      ]
+    },
+    {
+      "name": "pe-plo4-river-bench",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_plo4_river_bench.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-plo4-river-bench"
+      ]
+    },
+    {
+      "name": "pe-population-calibrate",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_population_calibrate.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-population-calibrate"
+      ]
+    },
+    {
+      "name": "pe-population-observed-rows",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_population_observed_rows.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-population-observed-rows"
+      ]
+    },
+    {
+      "name": "pe-population-robust",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_population_robust.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-population-robust"
+      ]
+    },
+    {
+      "name": "pe-population-root-rows",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_population_root_rows.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-population-root-rows"
+      ]
+    },
+    {
+      "name": "pe-preflop-solve",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_preflop_solve.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-preflop-solve"
+      ]
+    },
+    {
+      "name": "pe-preflop-tree",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_preflop_tree.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-preflop-tree"
+      ]
+    },
+    {
+      "name": "pe-push-fold",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_push_fold.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-push-fold"
+      ]
+    },
+    {
+      "name": "pe-push-fold-multiway",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_push_fold_multiway.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-push-fold-multiway"
+      ]
+    },
+    {
+      "name": "pe-runout-report",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_runout_report.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-runout-report"
+      ]
+    },
+    {
+      "name": "pe-solution-report",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_external_game_manifest.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_sha256.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_solution_report.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_trainer_ev_evidence.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-solution-report"
+      ]
+    },
+    {
+      "name": "pe-solver-matrix",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_solver_matrix.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-solver-matrix"
+      ]
+    },
+    {
+      "name": "pe-strategy-rules",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_sha256.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_strategy_rules_report.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-strategy-rules"
+      ]
+    },
+    {
+      "name": "pe-strategy-transfer-report",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/engine/solvers/cfr/jsmn.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_strategy_transfer_report.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-strategy-transfer-report"
+      ]
+    },
+    {
+      "name": "pe-vector-sim",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/pe_vector_sim.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/pe-vector-sim"
+      ]
+    },
+    {
+      "name": "pe_minimal",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/pe_minimal.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/pe_minimal"
+      ]
+    },
+    {
+      "name": "pe_round_smoke_test",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/pe_round_smoke_test.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/pe_round_smoke_test"
+      ]
+    },
+    {
+      "name": "performance_test_suite",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/performance_test_suite.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/performance_test_suite"
+      ]
+    },
+    {
+      "name": "pineapple_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/pineapple_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/pineapple_example"
+      ]
+    },
+    {
+      "name": "plo_equity_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/plo_equity_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/plo_equity_example"
+      ]
+    },
+    {
+      "name": "pokenum",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/pokenum.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/pokenum"
+      ]
+    },
+    {
+      "name": "pokenum_opencl",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/pokenum_opencl.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_game_config",
+        "poker_gpu_unified",
+        "poker_opencl",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/pokenum_opencl"
+      ]
+    },
+    {
+      "name": "poker-eval-range",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/range/AdvancedRangeParser.c",
+          "generated": false
+        },
+        {
+          "path": "src/range/StudRangeParser.c",
+          "generated": false
+        },
+        {
+          "path": "src/range/pe_range.c",
+          "generated": false
+        },
+        {
+          "path": "src/range/range_bayesian.c",
+          "generated": false
+        },
+        {
+          "path": "src/range/soko_street.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/range/libpoker-eval-range.dylib"
+      ]
+    },
+    {
+      "name": "poker-eval-trainer",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/gto_trainer.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_sha256.c",
+          "generated": false
+        },
+        {
+          "path": "tools/pe_trainer_ev_evidence.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/poker-eval-trainer"
+      ]
+    },
+    {
+      "name": "poker-eval-trainer-gui",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "tools/poker_eval_trainer_gui.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "tools/poker-eval-trainer-gui"
+      ]
+    },
+    {
+      "name": "poker_betting",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/engine/betting_api.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/betting_engine.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/engine/libpoker_betting.dylib"
+      ]
+    },
+    {
+      "name": "poker_core",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/core/CardConverter.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/canonical_5card.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/card.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/cardmask_compat.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/combo_7to5.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/combo_7to5_hilo.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/configurable_ranking.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deck.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deck_astud.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deck_joker.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deck_short.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deck_std.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/deterministic_benchmark.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/eval_7c_simd.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/eval_cache.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/eval_context.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/evx.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/game_names.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/generalized_deck.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/joker_expansion_controlled.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/low_eval.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/low_qualifier.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/modern_cardmask.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/modern_combinations.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/omaha_combinations.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/pcg_rng.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/safe_format.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/status.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_astudcardmasks.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_botcard.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_botfivecards.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_cardmasks.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_jokercardmasks.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_nbits.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_shortdeckcardmasks.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_straight.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_topcard.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/t_topfivecards.c",
+          "generated": false
+        },
+        {
+          "path": "src/core/universal_deck.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/board_canonical.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/board_texture.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/lowball_algorithm.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/core/libpoker_core.dylib"
+      ]
+    },
+    {
+      "name": "poker_distributions",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/distributions/hand_distribution.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/holdem_distributions.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/omaha_distributions.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/plo_integration.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/plo_nomenclature.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/stud_distributions.c",
+          "generated": false
+        },
+        {
+          "path": "src/distributions/transition_distribution.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/distributions/libpoker_distributions.dylib"
+      ]
+    },
+    {
+      "name": "poker_economics",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/economics/bankroll.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/fgs.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/hrc.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/hrc_import.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/icm.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/paytable_ev.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/pko.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/pko_ranges.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/pko_showdown.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/push_fold.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/push_fold_multiway.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/rake.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/tournament.c",
+          "generated": false
+        },
+        {
+          "path": "src/economics/video_poker_strategy.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_games"
+      ],
+      "artifacts": [
+        "src/economics/libpoker_economics.dylib"
+      ]
+    },
+    {
+      "name": "poker_engine",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/engine/engine_api.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/game_engine.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/policy/nn_depth_value.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/policy/nn_policy.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/abstraction_plo4_cert_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/bet_sizing.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_average_ops.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_core.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_locks.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_parallel.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_regret_ops.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_resolve.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_storage.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_storage_legacy_port.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_traversal_full_scalar.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/cfr_work_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/draw_abstraction.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/draw_chance.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/draw_game_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/hand_clustering.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/holdem_multi_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/holdem_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/holdem_turn_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/icm_utility.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/jsmn.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/legacy_vector_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/mpf_compact_storage.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/mpf_export.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/mpf_stack_index.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/mpf_tree.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/multiway_postflop_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/omaha8_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/omaha_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/pe_sol_strategy_external_game.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/razz_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/shortdeck_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/strength_bucketing.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/stud8_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/cfr/stud_river_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/solvers/ismcts/ismcts_poker.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/stud_betting.c",
+          "generated": false
+        },
+        {
+          "path": "src/engine/stud_streets.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/mixed_game.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/abstraction.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/engine/libpoker_engine.dylib"
+      ]
+    },
+    {
+      "name": "poker_equity",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/equity/MultiwayEquity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT_Batched.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT_v2.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT_v3.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT_v4.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/RangeEquity_MT_v5.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/batched_montecarlo.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/board_stats.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/canonicalize.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate_dispatch.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate_doubleflop_fix.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate_doubleflop_simd.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate_eedc.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumerate_eedc_omaha_opt.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/enumord.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/flop_equity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/omaha_preflop.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/pe_equity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/pineapple_preflop.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/poker_eval_modern_equity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/preflop_equity.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/range_combo_buffers.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/run_it_twice.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/sampling_policies.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/sidepots.c",
+          "generated": false
+        },
+        {
+          "path": "src/equity/simd_operations.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/equity/libpoker_equity.dylib"
+      ]
+    },
+    {
+      "name": "poker_eval_api",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "bindings/c/poker_eval_api.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bindings/c/libpoker_eval_api.a"
+      ]
+    },
+    {
+      "name": "poker_games",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/games/badugi_eval.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/deck_manila.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/draw_optimizer.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/lowball.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_astud.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_badugi.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_drawmaha.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_fusion.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_joker.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_manila.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_omaha5.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_omaha6.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_pineapple.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_short.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/rules_std.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/soko.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/triple_draw.c",
+          "generated": false
+        },
+        {
+          "path": "src/games/wildcard_policy.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core"
+      ],
+      "artifacts": [
+        "src/games/libpoker_games.dylib"
+      ]
+    },
+    {
+      "name": "poker_gpu_cfr_base",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/gpu_cfr.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/gpu_cfr_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/gpu_cfr_converter.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/gpu/libpoker_gpu_cfr_base.a"
+      ]
+    },
+    {
+      "name": "poker_gpu_cfr_opencl",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/gpu_cfr_opencl.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/kernels_regret_opencl.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core"
+      ],
+      "artifacts": [
+        "src/gpu/libpoker_gpu_cfr_opencl.a"
+      ]
+    },
+    {
+      "name": "poker_gpu_game_config",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/gpu_game_config.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/gpu/libpoker_gpu_game_config.a"
+      ]
+    },
+    {
+      "name": "poker_gpu_unified",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/eval_batched_cuda.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/eval_batched_gpu.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/eval_batched_opencl.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/eval_gpu_adaptive.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/eval_gpu_unified.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/eval_multi_gpu.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/gpu_table_loader.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_gpu_cfr_opencl",
+        "poker_opencl"
+      ],
+      "artifacts": [
+        "src/gpu/libpoker_gpu_unified.a"
+      ]
+    },
+    {
+      "name": "poker_metal_regret",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/metal/pe_regret_metal.m",
+          "generated": false
+        }
+      ],
+      "dependencies": [],
+      "artifacts": [
+        "src/gpu/libpoker_metal_regret.a"
+      ]
+    },
+    {
+      "name": "poker_ofc",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/ofc/ofc.c",
+          "generated": false
+        },
+        {
+          "path": "src/ofc/ofc_adaptive.c",
+          "generated": false
+        },
+        {
+          "path": "src/ofc/ofc_monte_carlo_simd.c",
+          "generated": false
+        },
+        {
+          "path": "src/ofc/ofc_simd.c",
+          "generated": false
+        },
+        {
+          "path": "src/ofc/policy/ofc_rollout_heuristics.c",
+          "generated": false
+        },
+        {
+          "path": "src/ofc/solver/ismcts.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/ofc/libpoker_ofc.dylib"
+      ]
+    },
+    {
+      "name": "poker_ofc_gpu",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/ofc_gpu_compiler.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/ofc_gpu_interface.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/ofc_gpu_kernels.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/ofc_gpu_memory.c",
+          "generated": false
+        },
+        {
+          "path": "src/gpu/ofc_gpu_production.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_unified",
+        "poker_opencl"
+      ],
+      "artifacts": [
+        "src/gpu/libpoker_ofc_gpu.a"
+      ]
+    },
+    {
+      "name": "poker_opencl",
+      "type": "STATIC_LIBRARY",
+      "sources": [
+        {
+          "path": "src/gpu/opencl/eval_opencl.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core"
+      ],
+      "artifacts": [
+        "src/gpu/libpoker_opencl.a"
+      ]
+    },
+    {
+      "name": "poker_solver",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/solver/adapters/compute_cpu_par.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_cpu_ref.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_cuda.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_gpu_updates.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_hip.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_metal.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_opencl.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/compute_simd.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/evaluator_equity.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/evaluator_gpu.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_classes.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_filters.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_key.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_mkr_reader.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_omaha_tree.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_strategy.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_tree_reader.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/monker_tree_vector.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/persist_checkpoint.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/plo4_cert_strategy_rules_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/plo4_cert_strategy_scorecard_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/plo4_strategy_analysis.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/range_parser.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/range_ppt.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/storage_ram.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/strategy_rules_vector_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/telemetry_callback.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/telemetry_null.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/adapters/telemetry_stream.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/actions.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/adaptive_precision.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/average.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/batch.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/best_response_ii.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/betting_state.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/betting_vector.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/blockers.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/br_sampling.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/cd_cfr_scheduler.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/cfr_external_adapter.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/cgar_refinement.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/chance.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/cluster.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/combinations.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/compute_layout.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/config.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/dsas.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/external_best_response.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/hand_features.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/holdem_chance.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/holdem_deals.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/holdem_river.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/holdem_round.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/holdem_streets.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/mr_mccfr.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/omaha_deals.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/omaha_river.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/omaha_turn.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/online_stats.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/plan.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/plo4_certification.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/population_model.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/portfolio_experts.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/pots.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/preflop_allin_game.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/preflop_betting.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/preflop_deal_sampler.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/pruning_rbp.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/range.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/reach.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/registry.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/regret_dcfr.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/regret_legacy_exp.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/regret_plus.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/regret_vad.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/regret_vanilla.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/rng.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/runout_report.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/runtime.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/safe_boundary.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/sampling_policy.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/showdown_delta.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/showdown_vector.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/solver.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/storage_policy.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/storage_v2.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_analysis.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_practice.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_rule_comparison.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_rules.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_scorecard.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/strategy_transferability.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/telemetry.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/traversal_chance_vector.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/traversal_external.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/traversal_full_vector.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/traversal_outcome.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/variant.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/variant_terminal.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_coordinator.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_executor.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_priority.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_protocol.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_reducer.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_scheduler.c",
+          "generated": false
+        },
+        {
+          "path": "src/solver/domain/work_unit.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_equity",
+        "poker_games",
+        "poker_gpu_cfr_opencl",
+        "poker_gpu_unified",
+        "poker_metal_regret",
+        "poker_opencl",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/libpoker_solver.dylib"
+      ]
+    },
+    {
+      "name": "poker_table_generators",
+      "type": "UTILITY",
+      "sources": [],
+      "dependencies": [
+        "mktab_astud",
+        "mktab_basic",
+        "mktab_evx",
+        "mktab_joker",
+        "mktab_lowball",
+        "mktab_packed",
+        "mktab_short"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "poker_utils",
+      "type": "SHARED_LIBRARY",
+      "sources": [
+        {
+          "path": "src/utils/aligned_tables.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/aligned_tables_dynamic.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/combinations.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/compressed_tables.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/icm_calculator.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/mktable_utils.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/poker_eval_modern.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/poker_wrapper.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_botfivecardsj.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_evx_flushcards.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_evx_pairval.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_evx_strval.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_evx_tripsval.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_jokerstraight.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_maskrank.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_nbitsandstr.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_topbit.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_topfivebits.c",
+          "generated": false
+        },
+        {
+          "path": "src/utils/tables/t_toptwobits.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker_core"
+      ],
+      "artifacts": [
+        "src/utils/libpoker_utils.dylib"
+      ]
+    },
+    {
+      "name": "preflop_equity_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/preflop_equity_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/preflop_equity_demo"
+      ]
+    },
+    {
+      "name": "preflop_with_table_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/preflop_with_table_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/preflop_with_table_demo"
+      ]
+    },
+    {
+      "name": "pypokereval",
+      "type": "MODULE_LIBRARY",
+      "sources": [
+        {
+          "path": "bindings/python/pypokereval.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_betting",
+        "poker_core",
+        "poker_distributions",
+        "poker_economics",
+        "poker_engine",
+        "poker_equity",
+        "poker_games",
+        "poker_ofc",
+        "poker_solver",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "bindings/python/pypokereval.so"
+      ]
+    },
+    {
+      "name": "range_equity_calc",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/range_equity_calc.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/range_equity_calc"
+      ]
+    },
+    {
+      "name": "range_equity_mt_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/range_equity_mt_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/range_equity_mt_example"
+      ]
+    },
+    {
+      "name": "real_world_integration",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/real_world_integration.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/real_world_integration"
+      ]
+    },
+    {
+      "name": "run-bench_7c_hilo_singlepass",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_hilo_singlepass",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_hilo_singlepass.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_7c_hilo_singlepass"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_7c_simd_micro",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_simd_micro",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_simd_micro.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_7c_simd_micro"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_7c_validate",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_validate",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_7c_validate.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_7c_validate"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_holdem_multi",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_multi",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_multi.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_holdem_multi"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_holdem_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_holdem_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_holdem_turn",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_turn",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_holdem_turn.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_holdem_turn"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_omaha8_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_omaha8_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_omaha8_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_omaha8_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_omaha_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_omaha_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_omaha_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_omaha_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_razz_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_razz_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_razz_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_razz_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_shortdeck_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_shortdeck_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_shortdeck_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_shortdeck_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_stud8_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_stud8_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_stud8_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_stud8_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_cfr_stud_river",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_stud_river",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_cfr_stud_river.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_cfr_stud_river"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_compressed_tables",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_compressed_tables",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_compressed_tables.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_compressed_tables"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_eedc_vs_classic",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_eedc_vs_classic",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_eedc_vs_classic.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_eedc_vs_classic"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_flop_equity",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_flop_equity",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_flop_equity.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_flop_equity"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_lto_comparison",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_lto_comparison",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_lto_comparison.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_lto_comparison"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_omaha_opt",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_omaha_opt",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-bench_omaha_opt.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_omaha_opt"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_pe_compute",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_pe_compute",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_pe_compute.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_pe_compute"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_plo_hand_features",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_plo_hand_features",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_plo_hand_features.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_plo_hand_features"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_preflop_equity",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_preflop_equity",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_preflop_equity.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_preflop_equity"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_range_parsing",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_range_parsing",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_range_parsing.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_range_parsing"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_reproducible_suite",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_reproducible_suite",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_reproducible_suite.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_reproducible_suite"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-bench_run_it_twice",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_run_it_twice",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-bench_run_it_twice.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "bench_run_it_twice"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-benchmark_canonical_vs_legacy",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-benchmark_canonical_vs_legacy",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-benchmark_canonical_vs_legacy.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "benchmark_canonical_vs_legacy"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-benchmark_iterator_perf",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-benchmark_iterator_perf",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-benchmark_iterator_perf.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "benchmark_iterator_perf"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-benchmark_range_equity_mt",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-benchmark_range_equity_mt",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/examples/CMakeFiles/run-benchmark_range_equity_mt.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "benchmark_range_equity_mt"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-benchmarks",
+      "type": "UTILITY",
+      "sources": [],
+      "dependencies": [
+        "run-bench_compressed_tables",
+        "run-bench_eedc_vs_classic",
+        "run-bench_lto_comparison",
+        "run-bench_omaha_opt",
+        "run-benchmark_range_equity_mt"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-ofc-benchmarks",
+      "type": "UTILITY",
+      "sources": [],
+      "dependencies": [
+        "run-bench_7c_hilo_singlepass",
+        "run-bench_7c_simd_micro",
+        "run-bench_7c_validate",
+        "run-bench_cfr_holdem_multi",
+        "run-bench_cfr_holdem_river",
+        "run-bench_cfr_holdem_turn",
+        "run-bench_cfr_omaha8_river",
+        "run-bench_cfr_omaha_river",
+        "run-bench_cfr_razz_river",
+        "run-bench_cfr_shortdeck_river",
+        "run-bench_cfr_stud8_river",
+        "run-bench_cfr_stud_river",
+        "run-bench_flop_equity",
+        "run-bench_pe_compute",
+        "run-bench_plo_hand_features",
+        "run-bench_preflop_equity",
+        "run-bench_range_parsing",
+        "run-bench_reproducible_suite",
+        "run-bench_run_it_twice",
+        "run-benchmark_canonical_vs_legacy",
+        "run-benchmark_iterator_perf",
+        "run-ofc_simd_benchmark"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run-ofc_simd_benchmark",
+      "type": "UTILITY",
+      "sources": [
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-ofc_simd_benchmark",
+          "generated": true
+        },
+        {
+          "path": "$BUILD/src/benchmarks/CMakeFiles/run-ofc_simd_benchmark.rule",
+          "generated": true
+        }
+      ],
+      "dependencies": [
+        "ofc_simd_benchmark"
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "run_it_twice_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/run_it_twice_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/run_it_twice_demo"
+      ]
+    },
+    {
+      "name": "seven_card_hands",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/seven_card_hands.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/seven_card_hands"
+      ]
+    },
+    {
+      "name": "simd_range_equity_example",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/simd_range_equity_example.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/simd_range_equity_example"
+      ]
+    },
+    {
+      "name": "simple_lto_demo",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/simple_lto_demo.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/simple_lto_demo"
+      ]
+    },
+    {
+      "name": "strat_tuner",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/strat_tuner.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/strat_tuner"
+      ]
+    },
+    {
+      "name": "test_mt_optimization",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/test_mt_optimization.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/test_mt_optimization"
+      ]
+    },
+    {
+      "name": "usedecks",
+      "type": "EXECUTABLE",
+      "sources": [
+        {
+          "path": "src/examples/usedecks.c",
+          "generated": false
+        }
+      ],
+      "dependencies": [
+        "poker-eval-range",
+        "poker_core",
+        "poker_distributions",
+        "poker_equity",
+        "poker_games",
+        "poker_utils"
+      ],
+      "artifacts": [
+        "src/examples/usedecks"
+      ]
+    }
+  ]
+}

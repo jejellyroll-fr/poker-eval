@@ -26,8 +26,8 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,941 Git-tracked paths. Every poker-eval
-per-file record is marked `unreviewed`; generated categories and Git path
+The machine-readable register records all 1,942 Git-tracked paths. Every
+poker-eval per-file record is marked `unreviewed`; generated categories and Git path
 addition dates are navigation aids, not
 legal components or license assignments. The Unity gitlink is pinned to
 `2b80d1a357271b20f15c9f2573ddab164a626132` (`.gitmodules` names the upstream
@@ -112,11 +112,16 @@ images built and their SBOMs validate; package counts and SPDX snapshots are
 recorded in the [research image SBOM register](research-image-sboms.md).
 Scanner-reported licenses are review leads, not verified legal determinations.
 
-The CMake file API snapshot links 48 configured targets to 350 source entries
-and records their direct target dependencies for one Apple arm64 shared build
-with tests, examples, bindings, and GPU disabled. It is an actual configured
-build graph, but not every release configuration. Regenerate it for each
-supported build/package variant before treating the matrix as exhaustive.
+Two CMake file API snapshots record configured target graphs. The baseline
+links 48 targets to 350 source entries for an Apple arm64 shared build with
+tests, examples, bindings, and GPU disabled. The release-profile graph links
+185 targets to 527 source entries and 1,109 target edges for a Darwin arm64
+Release/shared configuration with examples, C and Python bindings, and GPU
+support enabled. OpenCL, Metal, and OpenMP were found; CUDA and HIP were
+unavailable on this host. These are concrete build graphs, not legal
+independence findings or complete coverage of every OS, toolchain, optional
+binding, or redistributed runtime. See the [baseline](cmake-target-graph.json)
+and [release-profile graph](cmake-target-graph-release-macos-arm64.json).
 
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake
@@ -188,8 +193,9 @@ Python base, Syft scanner, and Debian package reader, plus 82 distinct
 versioned Python distributions across four research image locks. Dependency
 licenses and transitive operating-
 system layers remain unaudited. Target-level transitive dependency/link/
-package contents need a full audit. REUSE adoption, historical release-asset
-audit, contributor policy evaluation, and qualified legal review remain open.
+package contents need a full audit. REUSE adoption, remediation of missing
+notices in historical releases, review of the recorded asset findings,
+contributor policy evaluation, and qualified legal review remain open.
 The CI check reports tracked-path drift and validates explicit unresolved
 status in report-only mode; it is not a license scanner and does not assert
 correctness of any license assignment.

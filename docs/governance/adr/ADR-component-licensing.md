@@ -73,12 +73,17 @@ repository's components or settle any particular deployment. See the
 [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html), and
 [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) texts.
 
-The recorded blockers are: unresolved file-level origin and rights for 1,926
-tracked paths; historical contributor coverage concerns in the 2008
-correspondence; no clearance of later external contributions; incomplete
-versioned transitive dependency and generated-asset inventories; unverified
-container/alternate-platform release payloads; unresolved component and
-linking boundaries; and no qualified intellectual-property review. Before
+The recorded blockers are: unresolved file-level origin and rights for tracked
+paths; historical contributor coverage concerns in the 2008 correspondence;
+no clearance of later external contributions; incomplete versioned transitive
+dependency and generated-asset inventories; research-container SBOMs are local
+snapshots and not registry-image audits; release-profile target coverage is
+limited to one Darwin host; and there is no qualified intellectual-property
+review. All 109 historical published GitHub release assets have now been
+inventoried and their notice-file presence checked; SPDX inventories cover all
+109 supported payloads. The audit found absent notices in the native archives,
+wheels, and Debian package. Those published assets remain unchanged, so
+remediation of their missing notices is still open. Before
 any license change or commercial grant, maintainers must clear these blockers
 and record reviewer approval, rationale, risks, and effective revision in a
 superseding ADR. The candidate comparison above is not a license selection.
