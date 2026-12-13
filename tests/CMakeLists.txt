@@ -752,6 +752,28 @@ add_poker_test(test_omaha_invariants)
 add_poker_test(test_stud_exhaustive_multi)
 add_poker_test(test_doubleflop_mc_small)
 add_poker_test(test_27_triple_draw)
+add_poker_test(test_stud_draw_street_gates)
+# The test reads the generated fixture from tests/fixtures/ (issue #534).
+target_include_directories(test_stud_draw_street_gates PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;draw;validation")
+
+# Issue #534: the fixture header is generated from the JSON. A change to one
+# side without the other must fail the suite instead of passing silently.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_stud_draw_street_gates_fixture
+        COMMAND Python3::Interpreter
+            ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
+            --check)
+    set_tests_properties(pe_stud_draw_street_gates_fixture PROPERTIES
+        LABELS "games;stud;draw;validation;issue534"
+        TIMEOUT 60)
+else()
+    # Do not drop this check without a trace: the CI jobs install Python 3 on
+    # purpose, so a configure log without the test is a bug, not a hosts quirk.
+    message(WARNING "Python 3 not found: the street gate fixture check "
+                    "(issue #534) is not registered")
+endif()
 add_poker_test(test_triple_draw_exhaustive_multi)
 add_poker_test(test_5draw_exhaustive_multi)
 set_tests_properties(test_5draw_exhaustive_multi PROPERTIES TIMEOUT 300)
