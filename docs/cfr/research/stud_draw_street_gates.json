@@ -44,13 +44,18 @@
         },
         {
           "id": "7stud.bring_in",
-          "status": "unsupported",
-          "evidence": "no bring-in code in src/"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
         },
         {
           "id": "7stud.street_order",
-          "status": "unsupported",
-          "evidence": "no street state machine; only a river adapter"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c"
         },
         {
           "id": "7stud.betting",
@@ -137,13 +142,18 @@
         },
         {
           "id": "razz.bring_in",
-          "status": "unsupported",
-          "evidence": "no bring-in code in src/"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "razz.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
         },
         {
           "id": "razz.street_order",
-          "status": "unsupported",
-          "evidence": "no street state machine"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c"
         },
         {
           "id": "razz.betting",
