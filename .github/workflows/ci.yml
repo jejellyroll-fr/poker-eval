@@ -23,6 +23,11 @@ jobs:
     steps:
     - uses: actions/checkout@v5
 
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
     - name: Configure Release Build
       run: |
         mkdir build
@@ -127,6 +132,11 @@ jobs:
     steps:
     - uses: actions/checkout@v5
 
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
     - name: Configure
       run: |
         cmake -S . -B build-cross \
@@ -177,6 +187,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Configure Experimental API Build
       run: |
@@ -229,6 +244,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Install dependencies
       run: |
@@ -352,6 +372,11 @@ jobs:
     steps:
     - uses: actions/checkout@v5
 
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
     - name: Configure native test build
       run: |
         cmake -S . -B build-native \
@@ -386,6 +411,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Configure portable build
       run: |
@@ -423,6 +453,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Configure parity build
       run: |

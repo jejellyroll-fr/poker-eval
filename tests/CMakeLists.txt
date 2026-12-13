@@ -768,6 +768,11 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_stud_draw_street_gates_fixture PROPERTIES
         LABELS "games;stud;draw;validation;issue534"
         TIMEOUT 60)
+else()
+    # Do not drop this check without a trace: the CI jobs install Python 3 on
+    # purpose, so a configure log without the test is a bug, not a hosts quirk.
+    message(WARNING "Python 3 not found: the street gate fixture check "
+                    "(issue #534) is not registered")
 endif()
 add_poker_test(test_triple_draw_exhaustive_multi)
 add_poker_test(test_5draw_exhaustive_multi)

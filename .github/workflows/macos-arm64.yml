@@ -74,6 +74,11 @@ jobs:
     steps:
     - uses: actions/checkout@v5
 
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
     - name: Install dependencies
       run: brew install ninja
 
@@ -99,6 +104,11 @@ jobs:
       CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Configure native test build
       run: |
