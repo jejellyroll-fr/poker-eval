@@ -96,7 +96,14 @@ locally built wheel (8 files), sdist (1,247 files), and Darwin CPack TGZ (702
 files) validate with SPDX Tools 0.8.5. CI also builds the exact commit's Git
 source archive, generates its SBOM, and validates the SPDX document. These
 inventories describe archive contents; they do not resolve dependency licenses
-or container base/OS layers.
+or container base/OS layers. The `Research image SBOMs` workflow builds the four
+locked research images as `linux/amd64`, scans their complete image layers
+(including the base OS) with Syft 1.20.0, validates SPDX 2.3, and retains each
+SBOM as a workflow artifact. This platform is required by the pinned NVIDIA
+CUDA wheels: a local arm64 build fails because their pinned version is not
+available for that architecture. A local amd64 `ddcfr` build succeeded; its
+Syft SBOM validates and lists 235 packages. Scanner-reported licenses are
+review leads, not verified legal determinations.
 
 The CMake file API snapshot links 48 configured targets to 350 source entries
 and records their direct target dependencies for one Apple arm64 shared build
@@ -161,10 +168,12 @@ components may need to be held out of a release entirely.
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
 The archive SBOM generator covers ZIP/tar contents, but each supported release
-variant still needs a generated and retained SBOM, and the four research
-container images need image-layer SBOMs. The declarative scan records
-CMake/package dependencies and 82 distinct versioned Python distributions
-across four research image locks; their licenses and transitive operating-
+variant still needs a generated and retained SBOM. The four research image
+SBOMs are generated and retained by CI when the workflow runs; their package
+licenses and base-image notices need human review. The declarative scan records
+98 configured dependency/image declarations, including the digest-pinned
+Python base and Syft scanner, plus 82 distinct versioned Python distributions
+across four research image locks. Dependency licenses and transitive operating-
 system layers remain unaudited. Target-level transitive dependency/link/
 package contents need a full audit. REUSE adoption, complete release-notice
 audit, contributor policy evaluation, and qualified legal review remain open.

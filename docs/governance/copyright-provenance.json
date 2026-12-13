@@ -568,6 +568,30 @@
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     },
     {
+      "path": ".github/workflows/research-image-sbom.yml",
+      "component": "automation",
+      "review_status": "unreviewed",
+      "historical_path_status": "introduced_after_upstream_merge_base",
+      "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+      "upstream_diff_relation": {
+        "status": "unmatched",
+        "upstream_path": null
+      },
+      "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
+      "first_path_addition": null,
+      "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+      "header_observations": {
+        "status": "scanned_first_80_lines",
+        "spdx_lines": [],
+        "copyright_lines": []
+      },
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "owner": "maintainers",
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
       "path": ".github/workflows/sequence-form.yml",
       "component": "automation",
       "review_status": "unreviewed",
@@ -46959,6 +46983,29 @@
       "license_review_status": "unreviewed"
     },
     {
+      "name": "container-image:anchore/syft",
+      "versions_or_constraints": [
+        "v1.20.0"
+      ],
+      "evidence": [
+        ".github/workflows/research-image-sbom.yml"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "container-image:python",
+      "versions_or_constraints": [
+        "3.8-slim@sha256:1d52838af602b4b5a831beb13a0e4d073280665ea7be7f69ce2382f29c5a613f"
+      ],
+      "evidence": [
+        "research/ddcfr/Dockerfile",
+        "research/deep_cfr/Dockerfile",
+        "research/fictitious_play/Dockerfile",
+        "research/sequence_form/Dockerfile"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
       "name": "contourpy",
       "versions_or_constraints": [
         "1.1.1"
@@ -47654,7 +47701,8 @@
         "0.8.5"
       ],
       "evidence": [
-        ".github/workflows/licensing-inventory.yml"
+        ".github/workflows/licensing-inventory.yml",
+        ".github/workflows/research-image-sbom.yml"
       ],
       "license_review_status": "unreviewed"
     },

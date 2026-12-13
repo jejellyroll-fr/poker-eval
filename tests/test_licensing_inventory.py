@@ -5,7 +5,13 @@ import zipfile
 from pathlib import Path
 
 from ci.artifact_sbom import make_sbom
-from ci.licensing_inventory import inventory_drift, load_manifest, unrecorded_dependencies, validate_notice_files
+from ci.licensing_inventory import (
+    container_image_references,
+    inventory_drift,
+    load_manifest,
+    unrecorded_dependencies,
+    validate_notice_files,
+)
 
 
 class LicensingInventoryTests(unittest.TestCase):
@@ -18,6 +24,19 @@ class LicensingInventoryTests(unittest.TestCase):
         current = [{"name": "Threads"}, {"name": "NewLib"}]
         recorded = [{"name": "Threads"}]
         self.assertEqual(unrecorded_dependencies(current, recorded), ["NewLib"])
+
+    def test_pinned_container_images_are_dependency_evidence(self):
+        text = (
+            "FROM python:3.8-slim@sha256:" + "a" * 64 + "\n"
+            "docker run anchore/syft:v1.20.0"
+        )
+        self.assertEqual(
+            container_image_references(text),
+            [
+                ("anchore/syft", "v1.20.0"),
+                ("python", "3.8-slim@sha256:" + "a" * 64),
+            ],
+        )
 
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:

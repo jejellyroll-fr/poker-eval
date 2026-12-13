@@ -96,6 +96,7 @@ def configured_dependencies():
                  *sorted((ROOT / "tools").rglob("CMakeLists.txt")),
                  *sorted((ROOT / ".github/workflows").glob("*.yml")),
                  *sorted((ROOT / ".github/workflows").glob("*.yaml")),
+                 *sorted((ROOT / "research").rglob("Dockerfile")),
                  *sorted((ROOT / "research").rglob("requirements.lock")))
     for path in paths:
         try:
@@ -104,6 +105,10 @@ def configured_dependencies():
             continue
         for name in patterns.findall(contents):
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+        for image, version in container_image_references(contents):
+            key = "container-image:" + image
+            findings.setdefault(key, set()).add(path.relative_to(ROOT).as_posix())
+            versions.setdefault(key, set()).add(version)
         for name, version in re.findall(
             r"\bpip install\s+(?!-)([A-Za-z0-9_][A-Za-z0-9_.-]*)(?:==([^\s]+))?", contents
         ):
@@ -147,6 +152,30 @@ def configured_dependencies():
     return [{"name": name, "versions_or_constraints": sorted(versions.get(name, set())),
              "evidence": sorted(paths), "license_review_status": "unreviewed"}
             for name, paths in sorted(findings.items())]
+
+
+def container_image_references(contents):
+    """Find pinned OCI image references in Dockerfiles and workflow commands."""
+    references = set()
+    contents = re.sub(r"\\\s*\n\s*", " ", contents)
+    from_pattern = re.compile(r"(?im)^\s*FROM\s+(?:--platform=\S+\s+)?([^\s]+)")
+    refs = set(from_pattern.findall(contents))
+    if re.search(r"\bdocker\s+(?:run|pull)\b", contents):
+        registry_pattern = re.compile(
+            r"(?<![A-Za-z0-9_])((?:[A-Za-z0-9._-]+/)+[A-Za-z0-9._-]+):"
+            r"([A-Za-z0-9][A-Za-z0-9._-]*)(@sha256:[0-9a-f]{64})?"
+        )
+        refs.update(
+            f"{image}:{tag}{digest}"
+            for image, tag, digest in registry_pattern.findall(contents)
+        )
+    for ref in refs:
+        image_ref, _, digest = ref.partition("@")
+        image, separator, tag = image_ref.rpartition(":")
+        if not separator:
+            continue
+        references.add((image, tag + ("@" + digest if digest else "")))
+    return sorted(references)
 
 
 def header_observations(path):
