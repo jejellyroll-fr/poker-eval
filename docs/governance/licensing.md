@@ -47,6 +47,15 @@ This table is a risk register, not a component license grant. In particular,
 module, API, process, or packaging boundaries do not by themselves establish
 that two works are legally independent.
 
+Package metadata also needs reconciliation: `pyproject.toml` declares
+GPL-3.0-or-later and includes both license files, while the Conan recipe and
+vcpkg manifest had declared repository-wide BSD-3-Clause. Those declarations
+are now `NOASSERTION` pending review. CMake install rules include both license texts
+and this policy; CPack points its license resource to the policy and its
+installed payload includes both texts. These packaging changes preserve the
+records and disclose unresolved scope; they do not choose a license for the
+combined work.
+
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake
 targets; the C binding defines a static `poker_eval_api`, the Python binding

@@ -27,6 +27,27 @@ class LicensingInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "needs a license expression"):
                 load_manifest(path)
 
+    def test_unreviewed_file_cannot_claim_a_license(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                '{"schema_version":1,"records":[],"tracked_files":[{"path":"x.c",'
+                '"review_status":"unreviewed","license_expression":"BSD-3-Clause"}]}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "must not assert a license"):
+                load_manifest(path)
+
+    def test_tracked_file_without_review_status_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(
+                '{"schema_version":1,"records":[],"tracked_files":[{"path":"x.c"}]}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "needs a path and review_status"):
+                load_manifest(path)
+
 
 if __name__ == "__main__":
     unittest.main()

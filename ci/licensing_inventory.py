@@ -2,6 +2,7 @@
 """Report-only consistency checks for the reviewed licensing inventory."""
 
 import json
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,13 @@ def load_manifest(path=MANIFEST):
             raise ValueError("each record needs an id and at least one path")
         if record.get("review_status") == "reviewed" and not record.get("license_expression"):
             raise ValueError(f"reviewed record {record['id']} needs a license expression")
+    for item in data.get("tracked_files", []):
+        if not item.get("path") or not item.get("review_status"):
+            raise ValueError("each tracked file needs a path and review_status")
+        if item["review_status"] == "unreviewed" and item.get("license_expression") is not None:
+            raise ValueError(f"unreviewed file {item['path']} must not assert a license")
+        if item["review_status"] == "reviewed" and not item.get("license_expression"):
+            raise ValueError(f"reviewed file {item['path']} needs a license expression")
     return data
 
 
@@ -30,9 +38,64 @@ def tracked_paths():
     return {p.decode("utf-8") for p in output.split(b"\0") if p}
 
 
+def write_spdx():
+    paths = sorted(tracked_paths())
+    files = []
+    for index, name in enumerate(paths):
+        # An SPDX document cannot include a stable checksum of itself.
+        if name == "docs/governance/source-inventory.spdx.json":
+            continue
+        path = ROOT / name
+        if not path.is_file():  # Includes gitlinks whose submodule is uninitialized.
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        files.append({
+            "fileName": "./" + name,
+            "SPDXID": f"SPDXRef-File-{index}",
+            "checksums": [{"algorithm": "SHA256", "checksumValue": digest}],
+            "licenseConcluded": "NOASSERTION",
+            "licenseInfoInFiles": ["NOASSERTION"],
+            "copyrightText": "NOASSERTION",
+        })
+    commit_time = subprocess.check_output(
+        ["git", "-C", str(ROOT), "show", "-s", "--format=%cI", "HEAD"], text=True
+    ).strip()
+    doc = {
+        "spdxVersion": "SPDX-2.3",
+        "dataLicense": "CC0-1.0",
+        "SPDXID": "SPDXRef-DOCUMENT",
+        "name": "poker-eval-tracked-source",
+        "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/" +
+        subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
+        "creationInfo": {
+            "creators": ["Tool: ci/licensing_inventory.py"],
+            "created": commit_time,
+            "comment": "Conservative source inventory; NOASSERTION means license and copyright review is unresolved.",
+        },
+        "packages": [{
+            "name": "poker-eval tracked source",
+            "SPDXID": "SPDXRef-Package",
+            "downloadLocation": "NOASSERTION",
+            "filesAnalyzed": True,
+            "licenseConcluded": "NOASSERTION",
+            "licenseDeclared": "NOASSERTION",
+            "copyrightText": "NOASSERTION",
+        }],
+        "files": files,
+        "relationships": [{"spdxElementId": "SPDXRef-Package", "relationshipType": "CONTAINS", "relatedSpdxElement": item["SPDXID"]} for item in files],
+    }
+    (ROOT / "docs/governance/source-inventory.spdx.json").write_text(
+        json.dumps(doc, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def main():
     manifest = load_manifest()
     paths = tracked_paths()
+    if "--write-sbom" in sys.argv:
+        write_spdx()
+        print("Wrote conservative SPDX 2.3 source inventory with unresolved license/copyright assertions.")
+        return 0
     if "--write-inventory" in sys.argv:
         manifest["tracked_files"] = [
             {

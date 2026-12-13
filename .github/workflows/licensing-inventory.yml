@@ -16,3 +16,5 @@ jobs:
           python-version: "3.x"
       - name: Validate manifest and report tracked-file drift
         run: python3 ci/licensing_inventory.py
+      - name: Run licensing inventory regression fixtures
+        run: python3 -m unittest tests.test_licensing_inventory -v
