@@ -143,7 +143,10 @@ components may need to be held out of a release entirely.
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
 Generated/untracked release artifacts and dependency licenses are not yet
-inventoried; target-level transitive dependency/link/package contents still
+inventoried. The declarative scan records CMake/package dependencies and 82
+distinct versioned Python distributions across four research image locks;
+their licenses and transitive operating-system layers remain unaudited.
+Target-level transitive dependency/link/package contents still
 need a full audit. SPDX/REUSE adoption, SBOM and release-notice audit,
 contributor policy, qualified legal review, and a final strategy ADR are not
 complete. The CI check reports tracked-path drift and validates explicit
