@@ -106,8 +106,8 @@ bool PeStud_BetRoundPostBringIn(pe_stud_bet_round_t *round);
 bool PeStud_BetRoundComplete(pe_stud_bet_round_t *round);
 
 /* Open the betting with `amount`, one of PeStud_AllowedBets. Fails when the
- * round is already open, and after a bring-in, which only a completion may
- * raise. */
+ * round is already open, and on third street, which opens at the bring-in and
+ * never with a bet. */
 bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount);
 
 /* Raise by `increment`: the increment in play, or the big amount from
@@ -122,25 +122,6 @@ int64_t PeStud_BetRoundCall(const pe_stud_bet_round_t *round, int64_t committed)
 /* True while another raise is allowed: a bet or a completion is in and the cap
  * is not reached. */
 bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round);
-
-/* The forced money of third street, before any action. `committed` holds the
- * street money only: the bring-in for its seat, and zero for the others. The
- * ante is not in it, because a seat cannot match dead money. */
-typedef struct
-{
-    int64_t ante;
-    int64_t bring_in;
-    int bring_in_seat;                    /* -1 when no seat can bring in */
-    int64_t committed[PE_STUD_MAX_SEATS];
-} pe_stud_third_street_open_t;
-
-/* Post the ante for every seat and the bring-in for the bring-in seat. Third
- * street only. Every seat posts the ante, folded or not: a seat folds on its
- * turn, after the antes. Fails for NULL, invalid rules, another street, a seat
- * count outside the table, and a hand with no live seat to bring in. */
-bool PeStud_PostAntesAndBringIn(pe_stud_third_street_open_t *open,
-                                const pe_stud_street_state_t *state,
-                                const pe_stud_betting_rules_t *rules);
 
 /* ------------------------------------------------------------------------- */
 /* The betting round driver                                                  */
@@ -163,16 +144,17 @@ typedef struct
 } pe_stud_bet_driver_t;
 
 /* Start a round at the street the state is on. `PeStud_FirstToAct` says who
- * acts first. Fails for SHOWDOWN, for invalid rules, and for fewer than two
- * live seats. */
+ * acts first. Fails for SHOWDOWN, for invalid rules, for fewer than two live
+ * seats, and for third street, which starts at the bring-in. */
 bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
                           const pe_stud_street_state_t *state,
                           const pe_stud_betting_rules_t *rules);
 
-/* Start the third street round: post the ante for every seat, post the
- * bring-in, and put the action on the bring-in seat. `ante` and `committed`
- * then say what each seat put in. The same refusals as PeStud_BetDriverInit,
- * and third street only. */
+/* Start the third street round: every seat posts the ante, the bring-in seat
+ * posts the bring-in, and the action starts on that seat. `ante` and
+ * `committed` then say what each seat put in; the ante is dead money and is
+ * never part of `committed`. Third street only, with the same refusals as
+ * PeStud_BetDriverInit. */
 bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
                                      const pe_stud_street_state_t *state,
                                      const pe_stud_betting_rules_t *rules);

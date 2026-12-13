@@ -148,15 +148,12 @@ not track stacks.
   cap of three raises. `PeStud_BettingRulesValid` refuses a small bet that is
   not positive, a big bet below the small bet, a negative ante, a bring-in that
   is not positive or that reaches the small bet, and a negative cap.
-- `PeStud_PostAntesAndBringIn` posts the ante for every seat and the bring-in
-  for the seat that brings in, on third street only. It returns what
-  each seat put in: the bring-in for its seat, and zero for the others. The
-  ante is dead money, so it is not part of the amount a seat must match.
 - `PeStud_BetRoundPostBringIn` makes every seat owe the bring-in, and
   `PeStud_BetRoundComplete` lifts it to the unit of the street. A completion is
   not a raise: it does not change `raises`, so the cap still offers its full
   number of raises. No raise is possible over a bring-in, because the bring-in
-  is not a bet.
+  is not a bet, and `PeStud_BetRoundOpen` refuses third street, so a bet cannot
+  stand in for the bring-in either.
 - `PeStud_StreetBet` gives the unit of the street: the small bet on third and
   fourth street, the big bet on fifth to seventh.
 - `PeStud_OpenPair` is true on fourth street when a live seat shows two up
@@ -185,10 +182,11 @@ the cap, and 500 random fourth-street boards.
 ## The betting round driver
 
 `PeStud_BetDriverInit` starts a round with `PeStud_FirstToAct` as the first
-seat to act. `PeStud_BetDriverInitThirdStreet` first posts the ante for every
-seat and the bring-in, and puts the action on the bring-in seat. The driver
-keeps the ante apart from `committed`, because the ante is dead money: a seat
-matches the bring-in and the calls, not the ante.
+seat to act, and refuses third street. `PeStud_BetDriverInitThirdStreet` starts
+the third street round: every seat posts the ante, the bring-in seat posts the
+bring-in, and the action starts on that seat. The driver keeps the ante apart
+from `committed`, because the ante is dead money: a seat matches the bring-in
+and the calls, not the ante.
 `PeStud_BetDriverCheck`, `Call`, `Bet`, `Complete`, `Raise` and `Fold` take an
 action for the seat whose turn it is and move the action clockwise to the next
 live seat. A bet or a raise makes every other live seat act again. The round

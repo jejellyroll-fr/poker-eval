@@ -13,10 +13,9 @@
  *     that round uses the big amount.
  *   - A round holds one bet and at most `raise_cap` raises.
  *   - A round keeps the rules it started with.
- *   - Every seat posts the ante before the third street action, and the seat
- *     that brings in posts the bring-in. The ante is dead money: a seat does
- *     not match it. Any seat may complete the bring-in to the small bet. A
- *     completion is not a raise, so it uses no raise of the cap.
+ *   - Third street opens at the bring-in, not at a bet, and any seat may
+ *     complete the bring-in to the small bet. A completion is not a raise, so
+ *     it uses no raise of the cap.
  */
 
 #include <assert.h>
@@ -484,53 +483,8 @@ static void test_big_amount_in_round(void)
 }
 
 /* ------------------------------------------------------------------------- */
-/* The ante and the bring-in                                                 */
+/* The bring-in and its completion                                          */
 /* ------------------------------------------------------------------------- */
-
-static void test_ante_and_bring_in(void)
-{
-    pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    pe_stud_street_state_t state;
-    pe_stud_third_street_open_t open;
-    int seat, bring_in;
-
-    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, 0);
-    bring_in = PeStud_BringInSeat(&state);
-    assert(bring_in >= 0);
-
-    assert(PeStud_PostAntesAndBringIn(&open, &state, &rules));
-    assert(open.ante == 2 && open.bring_in == 3);
-    assert(open.bring_in_seat == bring_in);
-    for (seat = 0; seat < state.seats; ++seat)
-        assert(open.committed[seat] == (seat == bring_in ? 3 : 0));
-
-    /* Every seat antes, so the bring-in does not depend on the ante. */
-    {
-        pe_stud_betting_rules_t rich = rules;
-
-        rich.ante = 5;
-        assert(PeStud_PostAntesAndBringIn(&open, &state, &rich));
-        assert(open.ante == 5 && open.committed[bring_in] == 3);
-    }
-
-    /* The other streets have no bring-in. */
-    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 0);
-    assert(!PeStud_PostAntesAndBringIn(&open, &state, &rules));
-    assert(open.bring_in_seat == -1 && open.ante == 0);
-
-    /* Refusals. */
-    {
-        pe_stud_betting_rules_t bad = rules;
-
-        deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, 0);
-        bad.ante = -1;
-        assert(!PeStud_PostAntesAndBringIn(&open, &state, &bad));
-        assert(!PeStud_PostAntesAndBringIn(&open, &state, NULL));
-        assert(!PeStud_PostAntesAndBringIn(NULL, &state, &rules));
-        assert(!PeStud_PostAntesAndBringIn(&open, NULL, &rules));
-    }
-    puts("stud betting: every seat antes and the seat that brings in posts the bring-in");
-}
 
 static void test_completion_is_not_a_raise(void)
 {
@@ -541,6 +495,7 @@ static void test_completion_is_not_a_raise(void)
     deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, 0);
     assert(PeStud_BetRoundInit(&round, &state, &rules));
     assert(round.bring_in == 3 && round.bet == 0 && round.increment == 0);
+    assert(!PeStud_BetRoundOpen(&round, 10)); /* third street opens at the bring-in */
 
     assert(PeStud_BetRoundPostBringIn(&round));
     assert(round.bet == 3 && round.increment == 0 && round.raises == 0);
@@ -656,7 +611,6 @@ int main(void)
     test_raise_cap();
     test_round_keeps_its_rules();
     test_big_amount_in_round();
-    test_ante_and_bring_in();
     test_completion_is_not_a_raise();
     test_random_boards();
     puts("stud betting tests passed");

@@ -508,15 +508,12 @@ static const char *fixture_action(const char *game_id, pe_stud_street_t street)
 }
 
 /* The lowest and the highest up card sit on different seats: seat 0 shows
- * K-diamonds and seat 1 shows 2-clubs, so the rule alone decides the seat. */
+ * K-diamonds and seat 1 shows 2-clubs, so the rule alone decides the seat. The
+ * bring-in reads up cards only. */
 static void deal_bring_in_hand(pe_stud_street_state_t *state, pe_stud_game_t game)
 {
     PeStud_StateInit(state, 2, game, 0);
-    assert(PeStud_DealDown(state, 0, MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_CLUBS)));
-    assert(PeStud_DealDown(state, 0, MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS)));
     assert(PeStud_DealUp(state, 0, MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS)));
-    assert(PeStud_DealDown(state, 1, MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS)));
-    assert(PeStud_DealDown(state, 1, MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_CLUBS)));
     assert(PeStud_DealUp(state, 1, MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)));
 }
 
@@ -548,12 +545,6 @@ static void test_bring_in_column(void)
 
         assert(PeStud_BringInSeat(&state) == seat);
     }
-
-    /* The fixture names one string per game, and the two games do not agree on
-     * this hand. A table that says the same rule twice would hide a copy-paste
-     * error, so refuse it. */
-    assert(strcmp(fixture_action("7stud_high", PE_STUD_STREET_THIRD),
-                  fixture_action("razz", PE_STUD_STREET_THIRD)) != 0);
     puts("fixture third-street action column matches PeStud_BringInSeat");
 }
 

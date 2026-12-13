@@ -247,6 +247,9 @@ static void test_third_street_starts_at_the_bring_in(void)
     bring_in = PeStud_BringInSeat(&state);
     assert(bring_in >= 0);
 
+    /* Third street must not start without the ante and the bring-in. */
+    assert(!PeStud_BetDriverInit(&driver, &state, &rules));
+
     assert(PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
     assert(driver.ante == 2);
     assert(PeStud_BetDriverToAct(&driver) == bring_in);
