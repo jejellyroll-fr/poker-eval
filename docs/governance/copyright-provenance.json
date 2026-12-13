@@ -6053,6 +6053,29 @@
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     },
     {
+      "path": "ci/export_cmake_target_graph.py",
+      "component": "tools-ci-scripts",
+      "review_status": "unreviewed",
+      "historical_path_status": "introduced_after_upstream_merge_base",
+      "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+      "upstream_diff_relation": {
+        "status": "A",
+        "upstream_path": null
+      },
+      "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
+      "first_path_addition": "fe582be9a4610c562460a803e89a12c9d3ab4c51 2026-12-13",
+      "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+      "header_observations": {
+        "status": "scanned_first_80_lines",
+        "spdx_lines": [],
+        "copyright_lines": []
+      },
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
       "path": "ci/install_check/CMakeLists.txt",
       "component": "tools-ci-scripts",
       "review_status": "unreviewed",
@@ -7766,6 +7789,29 @@
       },
       "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
       "first_path_addition": "a7712b9cb8a894aba862937d9978d6e69fa90868 2026-12-13",
+      "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+      "header_observations": {
+        "status": "scanned_first_80_lines",
+        "spdx_lines": [],
+        "copyright_lines": []
+      },
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "docs/governance/cmake-target-graph.json",
+      "component": "documentation-examples",
+      "review_status": "unreviewed",
+      "historical_path_status": "introduced_after_upstream_merge_base",
+      "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+      "upstream_diff_relation": {
+        "status": "A",
+        "upstream_path": null
+      },
+      "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
+      "first_path_addition": "fe582be9a4610c562460a803e89a12c9d3ab4c51 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "header_observations": {
         "status": "scanned_first_80_lines",
