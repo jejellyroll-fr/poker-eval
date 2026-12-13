@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "initial_incomplete_inventory",
+  "review_date": "2026-12-13",
+  "policy": "docs/governance/licensing.md",
+  "records": [
+    {
+      "id": "legacy-repository-material",
+      "paths": ["src/**", "include/**", "tools/**", "examples/**"],
+      "license_expression": "GPL-3.0-or-later",
+      "license_evidence": ["LICENCE"],
+      "provenance_status": "unresolved_file_level_mapping",
+      "copyright_holders": [],
+      "upstream_revisions": [],
+      "review_status": "incomplete",
+      "owner": "maintainers",
+      "remediation": "Compare tracked files and history with historical upstream revisions; preserve notices and distinguish modifications from independent work."
+    },
+    {
+      "id": "newer-project-material",
+      "paths": ["**/*"],
+      "license_expression": "BSD-3-Clause",
+      "license_evidence": ["LICENSE"],
+      "provenance_status": "unresolved_file_level_grant_scope",
+      "copyright_holders": ["jejellyroll-fr"],
+      "upstream_revisions": [],
+      "review_status": "incomplete",
+      "owner": "maintainers",
+      "remediation": "Do not treat this repository-wide path as a grant. Identify eligible files, contributors, imports, and evidence for the 2025 notice."
+    },
+    {
+      "id": "unity-submodule",
+      "paths": ["tests/unity/**"],
+      "license_expression": null,
+      "license_evidence": [".gitmodules"],
+      "provenance_status": "third_party_revision_and_license_unverified",
+      "copyright_holders": [],
+      "upstream_revisions": [],
+      "review_status": "incomplete",
+      "owner": "maintainers",
+      "remediation": "Record the pinned gitlink SHA and inspect the license and notices at that exact revision."
+    }
+  ],
+  "exclusions": [],
+  "limitations": [
+    "Glob paths are inventory scopes, not license grants.",
+    "No complete tracked-file, generated-artifact, dependency, package, or release-artifact inventory has been performed.",
+    "No conclusion about legal independence, derivative works, compatibility, or commercial relicensing is expressed."
+  ]
+}
