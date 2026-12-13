@@ -27,7 +27,7 @@ def git_output(*arguments, text=True):
     if git_path is None:
         raise FileNotFoundError("git executable is required for provenance inventory")
     # nosemgrep: dynamic path is resolved; command and operands are internally allowlisted.
-    result = subprocess.run(  # nosec B603: shell-free invocation of trusted Git with fixed internal commands.
+    result = subprocess.run(  # nosec B603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         [str(Path(git_path).resolve()), *arguments],  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         cwd=ROOT,
         check=True,
