@@ -3,12 +3,12 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "poker-eval-tracked-source",
-  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/c5cd12375194b36e326d8524ee8328268492dc20",
+  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/8bd61c1156af69ed034fbc02941963ac9b3886ad",
   "creationInfo": {
     "creators": [
       "Tool: ci/licensing_inventory.py"
     ],
-    "created": "2026-12-13T17:07:53+01:00",
+    "created": "2026-12-13T17:08:43+01:00",
     "comment": "Conservative source inventory; NOASSERTION means license and copyright review is unresolved."
   },
   "packages": [
@@ -3929,7 +3929,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c93b0d447e0d18cc82471378894033e37a4cd47a257b92315626ca53d31cbf3f"
+          "checksumValue": "0455c877cc6c0b6b0ade5eba7319d59743bb17752f0ee6ffcab1416f1b0f51da"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -5024,7 +5024,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0ef7ee4968fd9033de488b949ab39d53eeeec0d5613af5d0ebc2b87b7333d4ef"
+          "checksumValue": "1eedd0575617182573893abe41c708980efda807accda9c875173114e9dc0c6c"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -24164,7 +24164,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4dd0e7dbb24ca8ee00ad394ba9fdef447bdc4af915c99fe45c97170605c7ae8f"
+          "checksumValue": "404135ebdd5af39b3126255d54346558e65fda1d1dff18867364d234d0d9faa0"
         }
       ],
       "licenseConcluded": "NOASSERTION",

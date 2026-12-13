@@ -25112,5 +25112,97 @@
       "copyright_holders": [],
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     }
+  ],
+  "configured_dependencies": [
+    {
+      "name": "cuda",
+      "evidence": [
+        "src/gpu/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "doxygen",
+      "evidence": [
+        "CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "hip",
+      "evidence": [
+        "src/gpu/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "java",
+      "evidence": [
+        "bindings/java/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "jni",
+      "evidence": [
+        "bindings/CMakeLists.txt",
+        "bindings/java/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "opencl",
+      "evidence": [
+        "CMakeLists.txt",
+        "cmake/DetectGPU.cmake",
+        "src/gpu/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "openmp",
+      "evidence": [
+        "CMakeLists.txt",
+        "src/equity/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "pkgconfig",
+      "evidence": [
+        "tools/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "python3",
+      "evidence": [
+        "bindings/python/CMakeLists.txt",
+        "vcpkg.json"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "threads",
+      "evidence": [
+        "CMakeLists.txt",
+        "tools/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "zlib",
+      "evidence": [
+        "CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    },
+    {
+      "name": "zstd",
+      "evidence": [
+        "src/CMakeLists.txt"
+      ],
+      "license_review_status": "unreviewed"
+    }
   ]
 }
