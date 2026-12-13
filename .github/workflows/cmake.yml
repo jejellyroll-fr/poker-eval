@@ -117,8 +117,14 @@ jobs:
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
     
+    # `shell: bash` so the first failing command stops the step. The Windows
+    # runners default to pwsh, and two commands in one pwsh step keep only the
+    # last exit code: a compile error passed and came back later as a test
+    # reported Not Run. Same comment pattern as the Test step below.
     - name: Build
+      shell: bash
       run: |
+        set -e
         cmake --build --preset ${{ matrix.preset }} --parallel
         cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
 

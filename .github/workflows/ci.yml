@@ -86,20 +86,6 @@ jobs:
         # case prints when it passes, and ctest swallows them otherwise.
         ctest --test-dir build -V -R "^plo4_turn_tail_fingerprint$"
 
-    - name: Run Stable C API Tests
-      run: |
-        cmake -S . -B build-c-api \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DBUILD_TESTS=ON \
-          -DBUILD_EXAMPLES=OFF \
-          -DBUILD_BINDINGS=ON \
-          -DBUILD_C_API=ON \
-          -DBUILD_PYTHON_BINDING=OFF \
-          -DBUILD_GPU=OFF \
-          -DENABLE_OPENMP=OFF
-        cmake --build build-c-api --target test_c_api_best_five -j"$(nproc)"
-        ctest --test-dir build-c-api --output-on-failure -R test_c_api_best_five
-
     - name: Performance Benchmark (Quiet Mode)
       run: |
         cd build
@@ -124,6 +110,61 @@ jobs:
       with:
         name: performance-report-release
         path: build/performance_report.md
+
+  # Five sources in tests/ have their CMake target in another module's
+  # CMakeLists.txt: bindings/c owns the three C API tests and src/engine owns
+  # the two engine tests, because tests/ is processed before bindings/. Only
+  # test_c_api_best_five was built in CI, so a break in the other four showed
+  # up nowhere. The same configure builds all five.
+  #
+  # 20 minutes, against 15 for the other single-build jobs: this one builds the
+  # whole engine for test_cfr_parallel on a 4-core hosted runner.
+  test-cross-module:
+    name: Cross-Module Test Targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Configure
+      run: |
+        cmake -S . -B build-cross \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON \
+          -DBUILD_EXAMPLES=OFF \
+          -DBUILD_BINDINGS=ON \
+          -DBUILD_C_API=ON \
+          -DBUILD_PYTHON_BINDING=OFF \
+          -DBUILD_GPU=OFF \
+          -DENABLE_OPENMP=OFF
+
+    # tests/ and tests/CMakeLists.txt drifted apart because nothing checked that
+    # each source had an entry. The other half, an entry that never becomes a
+    # target, is a configure-time error in tests/CMakeLists.txt and would have
+    # failed the Configure step above.
+    - name: Check every test source has a CMake entry
+      run: bash scripts/check_test_registration.sh
+
+    - name: Build and run them
+      run: |
+        targets="test_c_api_best_five test_c_api_solver test_c_api_cfr_callbacks test_cfr_parallel test_legacy_vector_adapter"
+        pattern=$(echo $targets | tr ' ' '|')
+        cmake --build build-cross --target $targets -j"$(nproc)"
+        # ctest exits 0 when the pattern matches nothing (checked with ctest
+        # 4.4), so count the tests first: a target that loses its add_test()
+        # entry must turn this job red instead of silently testing nothing.
+        found=$(ctest --test-dir build-cross -N -R "$pattern" | sed -n 's/^Total Tests: //p')
+        if [ "$found" != 5 ]; then
+          echo "expected 5 tests in build-cross, ctest lists '${found}'"
+          exit 1
+        fi
+        ctest --test-dir build-cross --output-on-failure -R "$pattern"
+
+    # The configure above passes ENABLE_OPENMP=OFF, so test_cfr_parallel only
+    # covers its single-thread fallback here. The parallel loop in
+    # cfr_parallel.c is compiled and run by the Backend Parity Matrix job, whose
+    # configure is the one with ENABLE_OPENMP=ON.
 
   test-experimental:
     name: Experimental API Build & Tests
@@ -398,8 +439,14 @@ jobs:
 
     - name: Run CPU backend parity
       run: |
+        # test_cfr_parallel runs here, not in a build of its own: this is the
+        # configure with ENABLE_OPENMP=ON, so src/engine/CMakeLists.txt defines
+        # PE_LEGACY_CFR_OPENMP and the `omp parallel for` loop in
+        # cfr_parallel.c is compiled. The build step above already builds the
+        # test binary with the rest of `all`, so running it costs no extra
+        # configure and no extra engine build.
         ctest --test-dir build-parity --output-on-failure \
-          -R '^test_backend_parity$'
+          -R '^(test_backend_parity|test_cfr_parallel)$'
 
     - name: Run GPU parity when a runner is available
       run: |

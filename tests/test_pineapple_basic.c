@@ -22,8 +22,10 @@
 #include <string.h>
 
 #include <poker_eval/core/poker_defs.h>
+#include <poker_eval/core/enumdefs.h>
 #include <poker_eval/core/enumerate.h>
 #include <poker_eval/games/eval_pineapple.h>
+#include <poker_eval/games/rules_std.h>
 
 int main(void) {
     StdDeck_CardMask pocket, board, dead;
@@ -61,7 +63,11 @@ int main(void) {
         return 1;
     }
     
-    printf("Hand type: %s\n", HandVal_toString(hand_val));
+    {
+        char hand_type[64];
+        StdRules_HandVal_toString(hand_val, hand_type);
+        printf("Hand type: %s\n", hand_type);
+    }
     
     /* Test 2: Enumeration test with 2 players */
     printf("\nTest 2: Pineapple enumeration test\n");

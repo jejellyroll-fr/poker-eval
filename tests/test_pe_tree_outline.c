@@ -295,10 +295,12 @@ static void test_render_marks_folds(void)
 
     /* A buffer too small must truncate and stay terminated, not overrun. */
     {
-        char small[24];
-        memset(small, 'x', sizeof(small));
-        pe_tree_outline_render(&outline, small, sizeof(small));
-        CHECK(small[sizeof(small) - 1] == '\0',
+        /* Not named "small": Windows headers typedef small as char, so
+           "char small[...]" is "char char[...]" and MSVC rejects it. */
+        char truncated[24];
+        memset(truncated, 'x', sizeof(truncated));
+        pe_tree_outline_render(&outline, truncated, sizeof(truncated));
+        CHECK(truncated[sizeof(truncated) - 1] == '\0',
               "a truncated render is not NUL terminated");
     }
 }

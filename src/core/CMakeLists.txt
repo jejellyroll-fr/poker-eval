@@ -22,6 +22,7 @@ set(CORE_SOURCES
     card.c
     CardConverter.c
     modern_cardmask.c
+    cardmask_compat.c
     eval_context.c
     canonical_5card.c
     modern_combinations.c

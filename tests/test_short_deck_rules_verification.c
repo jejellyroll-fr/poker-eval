@@ -312,25 +312,25 @@ static int test_seven_card_evaluation(void) {
     ShortDeck_CardMask hand;
     HandVal result;
     
-    // Create a 7-card hand with flush and full house possibilities
-    // Should pick the flush (which beats full house in Short Deck)
+    // A 7-card hand cannot hold both a flush and a full house in Short Deck:
+    // a full house is five cards, and only two of them can be spades here.
+    // So check that the flush wins over the trips.
     ShortDeck_CardMask_RESET(hand);
-    // Trips: AAA
+    // Flush: As Ks Qs Js 9s
     ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_ACE, ShortDeck_Suit_SPADES));
-    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_ACE, ShortDeck_Suit_HEARTS));
-    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_ACE, ShortDeck_Suit_DIAMONDS));
-    // Pair: KK
     ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_KING, ShortDeck_Suit_SPADES));
-    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_KING, ShortDeck_Suit_HEARTS));
-    // Additional spades for flush
     ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_QUEEN, ShortDeck_Suit_SPADES));
     ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_JACK, ShortDeck_Suit_SPADES));
+    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_9, ShortDeck_Suit_SPADES));
+    // Trips: Ah Ad
+    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_ACE, ShortDeck_Suit_HEARTS));
+    ShortDeck_CardMask_SET(hand, ShortDeck_MAKE_CARD(ShortDeck_Rank_ACE, ShortDeck_Suit_DIAMONDS));
     
     result = ShortDeck_ShortRules_EVAL_N(hand, 7);
     
-    // Should evaluate to flush (which beats the full house in Short Deck)
+    // Should evaluate to flush (which beats trips in Short Deck)
     ASSERT_EQ(HandVal_HANDTYPE(result), ShortRules_HandType_FLUSH, 
-              "7-card hand should pick flush over full house");
+              "7-card hand should pick flush over trips");
     
     return 1;
 }

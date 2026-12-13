@@ -201,6 +201,9 @@ extern "C"
 
     /**
      * Parse string to CardMask using modern parser
+     *
+     * Returns false when str or cardmask is NULL, or when str has no valid
+     * card. Text the parser does not know is skipped, as string_to_mask() does.
      */
     bool string_to_cardmask(const char *str, StdDeck_CardMask *cardmask);
 

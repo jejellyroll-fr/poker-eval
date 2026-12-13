@@ -59,7 +59,7 @@ int main(void)
     uint64_t iteration = 0u;
     const char *path = path_for("adaptive-precision-checkpoint.bin");
     FILE *file;
-    int byte;
+    int checkpoint_byte;
 
     config.execution.precision = PE_PREC_ADAPTIVE;
     config.execution.precision_error_budget = 0.01;
@@ -96,7 +96,7 @@ int main(void)
               storage_ops->values(before, before_id, PE_VALUES_AVERAGE, NULL) != NULL,
           "could not materialize adaptive staging spans");
     CHECK(storage_ops->adaptive_snapshot(before, before_id, PE_VALUES_REGRET,
-              checkpoint_values_f32, 4u, &block, &scale, &byte) == 0,
+              checkpoint_values_f32, 4u, &block, &scale, &checkpoint_byte) == 0,
           "could not snapshot expected F32 checkpoint values");
 
     target.path = path;
@@ -238,9 +238,9 @@ int main(void)
     if (file)
     {
         CHECK(fseek(file, -1L, SEEK_END) == 0, "could not seek checkpoint footer");
-        byte = fgetc(file);
-        CHECK(byte != EOF && fseek(file, -1L, SEEK_CUR) == 0 &&
-                  fputc(byte ^ 0x01, file) != EOF,
+        checkpoint_byte = fgetc(file);
+        CHECK(checkpoint_byte != EOF && fseek(file, -1L, SEEK_CUR) == 0 &&
+                  fputc(checkpoint_byte ^ 0x01, file) != EOF,
               "could not corrupt checkpoint checksum");
         fclose(file);
         CHECK(persist->load(NULL, &source, &config, storage_ops, restored,
