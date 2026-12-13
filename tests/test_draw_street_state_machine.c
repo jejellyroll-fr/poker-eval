@@ -68,6 +68,21 @@ static mask_t card_mask(int card)
     return mask_set(MASK_EMPTY, card);
 }
 
+/* The `count` lowest cards of a hand. */
+static mask_t first_cards(mask_t hand, int count)
+{
+    mask_t out = MASK_EMPTY;
+
+    while (count > 0)
+    {
+        int card = mask_first_set(hand & ~out);
+        if (card < 0) break;
+        out = mask_set(out, card);
+        count--;
+    }
+    return out;
+}
+
 static void test_step_shape(void)
 {
     pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
@@ -138,6 +153,7 @@ static void test_full_badugi_hand(void)
 
     /* Draw 1: one card each, clockwise from the seat left of the button. */
     assert(PeDraw_HandDrawSeat(&hand) == 1);
+    for (seat = 0; seat < 3; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
     for (i = 0; i < 3; i++)
     {
         int seat_to_draw = PeDraw_HandDrawSeat(&hand);
@@ -148,8 +164,10 @@ static void test_full_badugi_hand(void)
         assert(PeDraw_HandReplace(&hand, card_mask(20 + i)));
         assert(mask_popcount(hand.hand[seat_to_draw]) == 4);
         assert(hand.draws[seat_to_draw] == 1);
+        assert(PeDraw_HandRoundDraws(&hand, seat_to_draw) == 1);
     }
     assert(PeDraw_HandDrawSeat(&hand) == -1);
+    for (seat = 0; seat < 3; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == 1);
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_BET2);
     assert(hand.unit == rules.small_bet);
@@ -158,11 +176,17 @@ static void test_full_badugi_hand(void)
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_DRAW2);
 
-    /* Draw 2: everybody stands pat. */
+    /* Draw 2: everybody stands pat. The round count goes back to zero, the
+     * total keeps what the hand already drew. */
     for (i = 0; i < 3; i++)
     {
         assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
         assert(PeDraw_HandPendingDiscard(&hand) == MASK_EMPTY);
+    }
+    for (seat = 0; seat < 3; seat++)
+    {
+        assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
+        assert(hand.draws[seat] == 1);
     }
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_BET3);
@@ -182,10 +206,19 @@ static void test_full_badugi_hand(void)
         assert(PeDraw_HandDiscard(&hand, discard));
         assert(PeDraw_HandReplace(&hand, card_mask(23) | card_mask(24)));
         assert(hand.draws[seat_to_draw] == 3);
+        assert(PeDraw_HandRoundDraws(&hand, seat_to_draw) == 2);
         assert(mask_popcount(hand.hand[seat_to_draw]) == 4);
     }
     assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
     assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    /* The other two seats drew nothing on this round. */
+    for (seat = 0; seat < 3; seat++)
+    {
+        if (hand.draws[seat] == 3)
+            assert(PeDraw_HandRoundDraws(&hand, seat) == 2);
+        else
+            assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
+    }
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_BET4);
     bet_and_call_round(&hand);
@@ -280,6 +313,80 @@ static void test_fold_ends_the_hand(void)
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
     puts("folds leave one seat: the hand goes to the showdown");
+}
+
+/* The public count of a draw round: it resets at each draw round, while the
+ * total over the hand keeps growing. */
+static void test_round_draw_counts(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
+    deal_all(&hand);
+    for (seat = 0; seat < 2; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
+    assert(PeDraw_HandRoundDraws(&hand, -1) == -1);
+    assert(PeDraw_HandRoundDraws(&hand, 2) == -1);
+    assert(PeDraw_HandRoundDraws(NULL, 0) == -1);
+
+    /* Draw 1: seat 1 stands pat, seat 0 throws two cards. */
+    assert(check_round(&hand) == 2);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDrawSeat(&hand) == 0);
+    {
+        mask_t two = first_cards(hand.hand[0], 2);
+        assert(mask_popcount(two) == 2);
+        assert(PeDraw_HandDiscard(&hand, two));
+        /* Nothing is replaced yet, so the count is still zero. */
+        assert(PeDraw_HandRoundDraws(&hand, 0) == 0);
+        assert(PeDraw_HandReplace(&hand, card_mask(30) | card_mask(31)));
+    }
+    assert(PeDraw_HandRoundDraws(&hand, 0) == 2);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 0);
+    assert(hand.draws[0] == 2);
+    assert(hand.draws[1] == 0);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+    assert(check_round(&hand) == 2);
+    assert(PeDraw_HandAdvance(&hand));
+
+    /* Draw 2: both stand pat. The round count falls back to zero, the total
+     * over the hand does not. */
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandRoundDraws(&hand, 0) == 0);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 0);
+    assert(hand.draws[0] == 2);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET3);
+    assert(check_round(&hand) == 2);
+    assert(PeDraw_HandAdvance(&hand));
+
+    /* Draw 3: seat 1 throws all five cards. */
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+    {
+        mask_t all = hand.hand[1];
+        assert(mask_popcount(all) == 5);
+        assert(PeDraw_HandDiscard(&hand, all));
+        assert(PeDraw_HandReplace(&hand, card_mask(32) | card_mask(33) |
+                                             card_mask(34) | card_mask(35) |
+                                             card_mask(36)));
+    }
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 5);
+    assert(hand.draws[1] == 5);
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandRoundDraws(&hand, 0) == 0);
+    assert(hand.draws[0] == 2);
+    assert(PeDraw_HandAdvance(&hand));
+
+    /* The last draw round of the hand is closed: no new count comes in. */
+    assert(hand.step == PE_DRAW_STEP_BET4);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 5);
+    assert(!PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    puts("round draw counts: 2 then 0 then 5, totals 2 and 5");
 }
 
 static void test_draw_legality(void)
@@ -432,6 +539,7 @@ int main(void)
     test_full_badugi_hand();
     test_27_bet_and_raise();
     test_fold_ends_the_hand();
+    test_round_draw_counts();
     test_draw_legality();
     test_limits();
     test_fixture_rows();

@@ -182,6 +182,7 @@ static void start_draw(pe_draw_hand_t *hand)
     {
         hand->discarded[seat] = MASK_EMPTY;
         hand->drew[seat] = false;
+        hand->round_draws[seat] = 0;
     }
     hand->to_act = -1;
     hand->draw_seat = first_live_seat(hand);
@@ -409,6 +410,12 @@ mask_t PeDraw_HandPendingDiscard(const pe_draw_hand_t *hand)
     return hand->discarded[hand->draw_seat];
 }
 
+int PeDraw_HandRoundDraws(const pe_draw_hand_t *hand, int seat)
+{
+    if (hand == NULL || seat < 0 || seat >= hand->seats) return -1;
+    return hand->round_draws[seat];
+}
+
 /* Next live seat that has not drawn yet, clockwise after `from`. */
 static int next_draw_seat(const pe_draw_hand_t *hand, int from)
 {
@@ -476,6 +483,7 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement)
 
     hand->hand[seat] = next;
     hand->draws[seat] += count;
+    hand->round_draws[seat] += count;
     hand->discarded[seat] = MASK_EMPTY;
     hand->drew[seat] = true;
     hand->draw_seat = next_draw_seat(hand, seat);

@@ -104,7 +104,8 @@ typedef struct
 
     mask_t hand[PE_DRAW_MAX_SEATS];
     mask_t discarded[PE_DRAW_MAX_SEATS]; /* waiting for a replacement */
-    int draws[PE_DRAW_MAX_SEATS];        /* cards replaced, all rounds */
+    int draws[PE_DRAW_MAX_SEATS];       /* cards replaced, all rounds */
+    int round_draws[PE_DRAW_MAX_SEATS]; /* cards replaced on the last draw round */
     bool folded[PE_DRAW_MAX_SEATS];
 
     int deal_seat;              /* next seat to deal, -1 when the deal is done */
@@ -168,6 +169,13 @@ int PeDraw_HandDrawSeat(const pe_draw_hand_t *hand);
 
 /* The discard of the seat to draw that still waits for a replacement. */
 mask_t PeDraw_HandPendingDiscard(const pe_draw_hand_t *hand);
+
+/* The number of cards a seat replaced on the current draw round. This count
+ * is public: a solver reads it to know how many cards the other seats took.
+ * It goes back to zero at the start of each draw round, so during the betting
+ * round that follows a draw it still holds that draw round's counts. A seat
+ * that stood pat has 0. Returns -1 for an unknown seat. */
+int PeDraw_HandRoundDraws(const pe_draw_hand_t *hand, int seat);
 
 /* Throw `discard` away for the seat to draw. An empty mask is a stand pat, and
  * moves on to the next seat at once. A non-empty mask waits for

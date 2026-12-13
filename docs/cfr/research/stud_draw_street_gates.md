@@ -234,6 +234,11 @@ default rules are $10/$20 with a cap of three raises.
   may throw only cards of its own hand, and may take back only cards that no
   seat holds. A card it threw away can come back, as in `draw_chance.h`. An
   empty discard is a stand pat.
+- `PeDraw_HandRoundDraws` gives the number of cards a seat replaced on the
+  current draw round. This count is public: a solver reads it to know how many
+  cards the other seats took. It goes back to zero at the start of each draw
+  round, so during the betting round that follows a draw it still holds that
+  draw round's counts. `draws[]` keeps the total over the whole hand.
 - `PeDraw_HandAdvance` moves on only when the current step is complete.
 
 The module has no blind and no ante yet. The seat left of the button acts
@@ -252,6 +257,9 @@ reference, written from the rules:
   one raise that refuses the second raise and the refusals of a raise before a
   bet and a call with nothing owed;
 - folds that leave one live seat and end the hand;
+- the public draw count of each round: a two-card draw, then a stand-pat
+  round that brings the count back to zero, then a five-card draw, with the
+  totals over the hand kept apart from the round counts;
 - draw legality: a card the seat does not hold, a second discard, a
   replacement count that does not match, a replacement in the seat's kept
   cards, and a replacement in another seat's hand are all refused;
