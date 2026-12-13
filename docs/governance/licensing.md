@@ -102,8 +102,10 @@ locked research images as `linux/amd64`, scans their complete image layers
 SBOM as a workflow artifact. This platform is required by the pinned NVIDIA
 CUDA wheels: a local arm64 build fails because their pinned version is not
 available for that architecture. A local amd64 `ddcfr` build succeeded; its
-Syft SBOM validates and lists 235 packages. Scanner-reported licenses are
-review leads, not verified legal determinations.
+Syft SBOM validates and lists 235 packages. All four local amd64 research
+images built and their SBOMs validate; package counts and SPDX snapshots are
+recorded in the [research image SBOM register](research-image-sboms.md).
+Scanner-reported licenses are review leads, not verified legal determinations.
 
 The CMake file API snapshot links 48 configured targets to 350 source entries
 and records their direct target dependencies for one Apple arm64 shared build
