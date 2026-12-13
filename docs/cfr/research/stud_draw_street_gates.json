@@ -60,7 +60,7 @@
         {
           "id": "7stud.betting",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c"
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
         },
         {
           "id": "7stud.deck_exhaustion",
@@ -158,7 +158,7 @@
         {
           "id": "razz.betting",
           "status": "tested",
-          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c"
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
         },
         {
           "id": "razz.deck_exhaustion",

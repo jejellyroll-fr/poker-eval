@@ -88,6 +88,7 @@ bool PeStud_BetRoundInit(pe_stud_bet_round_t *round,
 
     round->small_bet = rules->small_bet;
     round->big_bet = rules->big_bet;
+    round->unit = PeStud_StreetBet(state, rules);
     round->raise_cap = rules->raise_cap;
     round->big_option = PeStud_OpenPair(state) && rules->big_bet > rules->small_bet;
     return true;
@@ -110,9 +111,9 @@ bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round)
 bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount)
 {
     if (round == NULL || round->increment > 0) return false;
-    if (amount != round->small_bet && amount != round->big_bet) return false;
-    /* The big amount needs the open pair; the small amount never does. */
-    if (amount == round->big_bet && round->big_bet != round->small_bet && !round->big_option)
+    /* The opening amount is the street's own amount, or the big amount when
+     * the open pair offers it. */
+    if (amount != round->unit && !(round->big_option && amount == round->big_bet))
         return false;
 
     round->bet = amount;
@@ -137,5 +138,142 @@ bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round, int64_t increment)
     round->increment = increment;
     round->raises++;
     if (increment == round->big_bet) round->big_option = false;
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* The betting round driver                                                  */
+/* ------------------------------------------------------------------------- */
+
+static int driver_next_live(const pe_stud_bet_driver_t *driver, int seat)
+{
+    int step;
+
+    for (step = 1; step < driver->seats; step++)
+    {
+        int next = (seat + step) % driver->seats;
+
+        if (driver->live[next]) return next;
+    }
+    return -1;
+}
+
+/* Closed when every live seat has acted and put in the same amount. One live
+ * seat needs no extra rule: a fold is the only way to lose a live seat, and a
+ * fold that leaves one seat leaves a seat that has already acted and matched.
+ * A short round that could still owe money is closed by driver_next_live,
+ * which finds no seat and returns -1. */
+static bool driver_round_closed(const pe_stud_bet_driver_t *driver)
+{
+    int seat;
+
+    for (seat = 0; seat < driver->seats; seat++)
+    {
+        if (!driver->live[seat]) continue;
+        if (!driver->acted[seat]) return false;
+        if (driver->committed[seat] != driver->round.bet) return false;
+    }
+    return true;
+}
+
+static void driver_end_action(pe_stud_bet_driver_t *driver)
+{
+    int seat = driver->to_act;
+
+    driver->acted[seat] = true;
+    if (driver_round_closed(driver))
+        driver->to_act = -1;
+    else
+        driver->to_act = driver_next_live(driver, seat);
+}
+
+/* A bet or a raise makes every other live seat answer it again. */
+static void driver_clear_acted(pe_stud_bet_driver_t *driver)
+{
+    int seat;
+
+    for (seat = 0; seat < driver->seats; seat++) driver->acted[seat] = false;
+}
+
+bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
+                          const pe_stud_street_state_t *state,
+                          const pe_stud_betting_rules_t *rules)
+{
+    int seat, live = 0;
+
+    if (driver == NULL) return false;
+    memset(driver, 0, sizeof *driver);
+    driver->to_act = -1;
+    if (state == NULL || state->seats <= 0 || state->seats > PE_STUD_MAX_SEATS)
+        return false;
+    if (!PeStud_BetRoundInit(&driver->round, state, rules)) return false;
+
+    driver->seats = state->seats;
+    for (seat = 0; seat < state->seats; seat++)
+    {
+        driver->live[seat] = !state->folded[seat];
+        if (driver->live[seat]) live++;
+    }
+    if (live < 2) return false;
+
+    driver->to_act = PeStud_FirstToAct(state);
+    return driver->to_act >= 0;
+}
+
+int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver)
+{
+    return (driver == NULL) ? -1 : driver->to_act;
+}
+
+bool PeStud_BetDriverClosed(const pe_stud_bet_driver_t *driver)
+{
+    return driver == NULL || driver->to_act < 0;
+}
+
+bool PeStud_BetDriverCheck(pe_stud_bet_driver_t *driver)
+{
+    if (driver == NULL || driver->to_act < 0) return false;
+    if (driver->committed[driver->to_act] != driver->round.bet) return false;
+    driver_end_action(driver);
+    return true;
+}
+
+bool PeStud_BetDriverCall(pe_stud_bet_driver_t *driver)
+{
+    int64_t need;
+
+    if (driver == NULL || driver->to_act < 0) return false;
+    need = PeStud_BetRoundCall(&driver->round, driver->committed[driver->to_act]);
+    if (need <= 0) return false;
+    driver->committed[driver->to_act] += need;
+    driver_end_action(driver);
+    return true;
+}
+
+bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount)
+{
+    if (driver == NULL || driver->to_act < 0) return false;
+    if (!PeStud_BetRoundOpen(&driver->round, amount)) return false;
+    driver->committed[driver->to_act] = amount;
+    driver_clear_acted(driver);
+    driver_end_action(driver);
+    return true;
+}
+
+bool PeStud_BetDriverRaise(pe_stud_bet_driver_t *driver, int64_t increment)
+{
+    if (driver == NULL || driver->to_act < 0) return false;
+    if (!PeStud_BetRoundRaise(&driver->round, increment)) return false;
+    driver->committed[driver->to_act] = driver->round.bet;
+    driver_clear_acted(driver);
+    driver_end_action(driver);
+    return true;
+}
+
+bool PeStud_BetDriverFold(pe_stud_bet_driver_t *driver)
+{
+    if (driver == NULL || driver->to_act < 0) return false;
+    driver->live[driver->to_act] = false;
+    driver_end_action(driver);
     return true;
 }

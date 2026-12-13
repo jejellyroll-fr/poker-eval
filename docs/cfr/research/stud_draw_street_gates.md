@@ -158,6 +158,27 @@ not track stacks.
 rules and their refusals, the unit of every street, seven anchor boards for the
 open pair, the cap with three different caps, the big amount inside a round,
 the call amounts, and 500 random fourth-street boards.
+
+## The betting round driver
+
+`PeStud_BetDriverInit` starts a round with `PeStud_FirstToAct` as the first
+seat to act. `PeStud_BetDriverCheck`, `Call`, `Bet`, `Raise` and `Fold` take an
+action for the seat whose turn it is and move the action clockwise to the next
+live seat. A bet or a raise makes every other live seat act again. The round
+closes, and `PeStud_BetDriverToAct` returns -1, as soon as every live seat has
+acted and put in the same amount.
+
+One live seat needs no second closing rule. A fold is the only way to lose a
+live seat, and a fold that leaves one seat leaves the seat that made the last
+bet or raise: that seat has acted and has matched. A short round that could
+still owe money is closed by the step to the next live seat, which finds no
+seat and returns -1.
+
+`tests/test_stud_bet_driver.c` checks this against its own reference: three
+checks close a street with no bet, a bet and two calls close it, a raise sends
+the action back to the bettor, a fold to one live seat closes the round, the
+raise cap holds, fifth street runs the big bet, actions that do
+not fit are refused, and 300 random rounds close as the rules say.
 ## What the test checks
 
 `tests/test_stud_draw_street_gates.c` writes its reference from the rules and
@@ -203,11 +224,11 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No betting round driver.** `src/engine/stud_betting.c` prices a bet and
-   counts the raises, but nothing closes a round when every live seat has
-   matched, nothing models the ante or the completion of the bring-in, and no
-   chip or stack accounting exists. The module also does not say when a seat
-   may check, call, raise or fold in turn.
+1. **No ante, bring-in or chips.** `src/engine/stud_betting.c` runs a round in
+   turn and closes it when every live seat has matched, but nothing models the
+   ante, the bring-in or its completion, and no chip or stack accounting
+   exists. A seat can always match, so there is no all-in. Third street needs
+   the bring-in put in before the driver starts.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but

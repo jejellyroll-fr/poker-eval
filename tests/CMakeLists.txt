@@ -786,6 +786,12 @@ set_tests_properties(test_stud_street_state_machine PROPERTIES
 add_poker_test(test_stud_betting)
 set_tests_properties(test_stud_betting PROPERTIES
     LABELS "games;stud;validation;issue534")
+
+# Issue #534: the betting round driver that closes a round once every live
+# seat has acted and matched.
+add_poker_test(test_stud_bet_driver)
+set_tests_properties(test_stud_bet_driver PROPERTIES
+    LABELS "games;stud;validation;issue534")
 add_poker_test(test_triple_draw_exhaustive_multi)
 add_poker_test(test_5draw_exhaustive_multi)
 set_tests_properties(test_5draw_exhaustive_multi PROPERTIES TIMEOUT 300)

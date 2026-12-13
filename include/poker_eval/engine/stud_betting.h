@@ -68,6 +68,7 @@ typedef struct
 {
     int64_t small_bet;
     int64_t big_bet;
+    int64_t unit;      /* the street's own amount: the small or the big bet */
     int64_t bet;       /* highest total a seat must match on this street */
     int64_t increment; /* size of the opening bet or of the last raise; 0 before */
     int raise_cap;
@@ -97,6 +98,49 @@ int64_t PeStud_BetRoundCall(const pe_stud_bet_round_t *round, int64_t committed)
 /* True while another raise is allowed: the round is open and the cap is not
  * reached. */
 bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round);
+
+/* ------------------------------------------------------------------------- */
+/* The betting round driver                                                  */
+/* ------------------------------------------------------------------------- */
+
+/* The round type prices one round. The driver also moves the action: it says
+ * whose turn it is, takes the action, and closes the round as soon as every
+ * live seat has acted and matched the highest bet. One live seat closes it.
+ * It does not move chips: every seat can always match. The ante and the
+ * bring-in are not modelled. */
+typedef struct
+{
+    pe_stud_bet_round_t round;
+    int seats;
+    int64_t committed[PE_STUD_MAX_SEATS];
+    bool live[PE_STUD_MAX_SEATS];
+    bool acted[PE_STUD_MAX_SEATS]; /* acted since the last bet or raise */
+    int to_act;                    /* -1 once the round is closed */
+} pe_stud_bet_driver_t;
+
+/* Start a round at the street the state is on. `PeStud_FirstToAct` says who
+ * acts first. Fails for SHOWDOWN, for invalid rules, and for fewer than two
+ * live seats. */
+bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
+                          const pe_stud_street_state_t *state,
+                          const pe_stud_betting_rules_t *rules);
+
+/* The seat that must act now, or -1 when the round is closed. */
+int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver);
+bool PeStud_BetDriverClosed(const pe_stud_bet_driver_t *driver);
+
+/* Take an action for the seat that must act. Each returns false, and changes
+ * nothing, when the action does not fit:
+ *   - check needs nothing owed;
+ *   - call needs something owed;
+ *   - bet needs the round still unopened and an allowed size;
+ *   - raise follows PeStud_BetRoundRaise, so the cap still applies;
+ *   - fold is always allowed. */
+bool PeStud_BetDriverCheck(pe_stud_bet_driver_t *driver);
+bool PeStud_BetDriverCall(pe_stud_bet_driver_t *driver);
+bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount);
+bool PeStud_BetDriverRaise(pe_stud_bet_driver_t *driver, int64_t increment);
+bool PeStud_BetDriverFold(pe_stud_bet_driver_t *driver);
 
 #ifdef __cplusplus
 }
