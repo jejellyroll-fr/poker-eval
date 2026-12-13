@@ -41,7 +41,6 @@ extern "C" {
 #endif
 
 #define PE_DRAW_MAX_SEATS 6 /* the cap of both games */
-#define PE_DRAW_MAX_CARDS 5 /* the hand of 2-7 triple draw */
 #define PE_DRAW_DEFAULT_SMALL_BET 10
 #define PE_DRAW_DEFAULT_BIG_BET 20
 #define PE_DRAW_DEFAULT_RAISE_CAP 3
@@ -79,9 +78,6 @@ bool PeDraw_BettingRulesValid(const pe_draw_betting_rules_t *rules);
 /* The hand size of the variant, or 0 when the variant is unknown. */
 int PeDraw_HandCards(pe_draw_variant_t variant);
 
-/* The seat cap of the variant, or 0 when the variant is unknown. */
-int PeDraw_MaxSeats(pe_draw_variant_t variant);
-
 /* Step shape. The name is never NULL; an unknown step gives "invalid". */
 const char *PeDraw_StepName(pe_draw_step_t step);
 bool PeDraw_StepIsBet(pe_draw_step_t step);
@@ -115,8 +111,7 @@ typedef struct
     int64_t unit;      /* the bet size of the current betting round */
     int64_t bet;       /* highest amount a seat must match in this round */
     int64_t increment; /* the opening bet or the last raise; 0 before */
-    int raise_cap;
-    int raises; /* raises after the opening bet */
+    int raises;        /* raises after the opening bet */
 
     int64_t committed[PE_DRAW_MAX_SEATS]; /* this round only */
     bool acted[PE_DRAW_MAX_SEATS];        /* acted since the last bet or raise */
@@ -126,7 +121,7 @@ typedef struct
 } pe_draw_hand_t;
 
 /* Start a hand at the deal. Fails on a NULL hand, an unknown variant, invalid
- * rules, and a seat count outside 2..PeDraw_MaxSeats. The button wraps. */
+ * rules, and a seat count outside 2..PE_DRAW_MAX_SEATS. The button wraps. */
 bool PeDraw_HandInit(pe_draw_hand_t *hand,
                      pe_draw_variant_t variant,
                      int seats,
@@ -174,7 +169,11 @@ mask_t PeDraw_HandPendingDiscard(const pe_draw_hand_t *hand);
  * is public: a solver reads it to know how many cards the other seats took.
  * It goes back to zero at the start of each draw round, so during the betting
  * round that follows a draw it still holds that draw round's counts. A seat
- * that stood pat has 0. Returns -1 for an unknown seat. */
+ * that stood pat has 0.
+ *
+ * The result is -1 when the count means nothing: for an unknown seat, during
+ * the deal and the first betting round, before the first draw round starts,
+ * and during a draw round for a seat that has not drawn yet. */
 int PeDraw_HandRoundDraws(const pe_draw_hand_t *hand, int seat);
 
 /* Throw `discard` away for the seat to draw. An empty mask is a stand pat, and
@@ -187,10 +186,10 @@ bool PeDraw_HandDiscard(pe_draw_hand_t *hand, mask_t discard);
  * come back. Then the draw moves on to the next live seat. */
 bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement);
 
-/* Move to the next step. The deal needs every seat to hold its cards, a
- * betting round needs to be closed, and a draw round needs every live seat to
- * have drawn or stood pat. When one live seat is left, a closed betting round
- * moves the hand to the showdown. */
+/* Move to the next step. The last dealt card opens bet1 by itself, so this
+ * call does nothing during the deal. A betting round needs to be closed, and a
+ * draw round needs every live seat to have drawn or stood pat. When one live
+ * seat is left, a closed betting round moves the hand to the showdown. */
 bool PeDraw_HandAdvance(pe_draw_hand_t *hand);
 
 #ifdef __cplusplus

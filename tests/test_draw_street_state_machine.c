@@ -91,9 +91,6 @@ static void test_step_shape(void)
     assert(PeDraw_HandCards(PE_DRAW_BADUGI) == 4);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_27) == 5);
     assert(PeDraw_HandCards((pe_draw_variant_t)7) == 0);
-    assert(PeDraw_MaxSeats(PE_DRAW_BADUGI) == 6);
-    assert(PeDraw_MaxSeats(PE_DRAW_TRIPLE_DRAW_27) == 6);
-    assert(PeDraw_MaxSeats((pe_draw_variant_t)7) == 0);
 
     for (step = 0; step < PE_DRAW_STEP_COUNT; step++)
         assert(strcmp(PeDraw_StepName((pe_draw_step_t)step),
@@ -135,6 +132,10 @@ static void test_full_badugi_hand(void)
     assert(hand.hand_size == 4);
     assert(PeDraw_HandDealSeat(&hand) == 1);
     assert(PeDraw_HandToAct(&hand) == -1);
+    /* The deal opens bet1 by itself, so there is no step to advance to. */
+    assert(!PeDraw_HandAdvance(&hand));
+    /* No draw round has started, so there is no draw count to read. */
+    assert(PeDraw_HandRoundDraws(&hand, 0) == -1);
     deal_all(&hand);
 
     /* The deal goes one card at a time from the seat left of the button. */
@@ -146,6 +147,7 @@ static void test_full_badugi_hand(void)
     assert(hand.step == PE_DRAW_STEP_BET1);
     assert(hand.unit == rules.small_bet);
     assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == -1);
     bet_and_call_round(&hand);
     assert(hand.pot == 3 * rules.small_bet);
     assert(PeDraw_HandAdvance(&hand));
@@ -153,12 +155,14 @@ static void test_full_badugi_hand(void)
 
     /* Draw 1: one card each, clockwise from the seat left of the button. */
     assert(PeDraw_HandDrawSeat(&hand) == 1);
-    for (seat = 0; seat < 3; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
+    for (seat = 0; seat < 3; seat++)
+        assert(PeDraw_HandRoundDraws(&hand, seat) == -1); /* none has drawn */
     for (i = 0; i < 3; i++)
     {
         int seat_to_draw = PeDraw_HandDrawSeat(&hand);
         mask_t hand_before = hand.hand[seat_to_draw];
         int first = mask_first_set(hand_before);
+        assert(PeDraw_HandRoundDraws(&hand, seat_to_draw) == -1);
         assert(PeDraw_HandDiscard(&hand, card_mask(first)));
         assert(PeDraw_HandPendingDiscard(&hand) == card_mask(first));
         assert(PeDraw_HandReplace(&hand, card_mask(20 + i)));
@@ -291,7 +295,7 @@ static void test_27_bet_and_raise(void)
     deal_all(&hand);
     assert(!PeDraw_HandRaise(&hand));
     assert(!PeDraw_HandCall(&hand));
-    puts("27 betting: bet, raise, call, and the cap refuses a fourth bet");
+    puts("27 betting: bet, raise, call, and the cap refuses a second raise");
 }
 
 static void test_fold_ends_the_hand(void)
@@ -324,24 +328,31 @@ static void test_round_draw_counts(void)
     int seat;
 
     assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_27, 2, 0, &rules));
-    deal_all(&hand);
-    for (seat = 0; seat < 2; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == 0);
+    /* Before the first draw there is no count to read, not a count of zero. */
+    assert(PeDraw_HandRoundDraws(&hand, 0) == -1);
     assert(PeDraw_HandRoundDraws(&hand, -1) == -1);
     assert(PeDraw_HandRoundDraws(&hand, 2) == -1);
     assert(PeDraw_HandRoundDraws(NULL, 0) == -1);
+    deal_all(&hand);
+    for (seat = 0; seat < 2; seat++) assert(PeDraw_HandRoundDraws(&hand, seat) == -1);
 
     /* Draw 1: seat 1 stands pat, seat 0 throws two cards. */
     assert(check_round(&hand) == 2);
     assert(PeDraw_HandAdvance(&hand));
     assert(PeDraw_HandDrawSeat(&hand) == 1);
+    /* Neither seat has drawn yet. */
+    assert(PeDraw_HandRoundDraws(&hand, 0) == -1);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == -1);
     assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    /* A stand pat is a draw of zero, so the count is known and is 0. */
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 0);
     assert(PeDraw_HandDrawSeat(&hand) == 0);
     {
         mask_t two = first_cards(hand.hand[0], 2);
         assert(mask_popcount(two) == 2);
         assert(PeDraw_HandDiscard(&hand, two));
-        /* Nothing is replaced yet, so the count is still zero. */
-        assert(PeDraw_HandRoundDraws(&hand, 0) == 0);
+        /* The discard waits for a replacement, so the draw is not done. */
+        assert(PeDraw_HandRoundDraws(&hand, 0) == -1);
         assert(PeDraw_HandReplace(&hand, card_mask(30) | card_mask(31)));
     }
     assert(PeDraw_HandRoundDraws(&hand, 0) == 2);
@@ -350,6 +361,10 @@ static void test_round_draw_counts(void)
     assert(hand.draws[1] == 0);
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_BET2);
+    /* A seat outside the table has no count, even where the step allows one. */
+    assert(PeDraw_HandRoundDraws(&hand, 2) == -1);
+    assert(PeDraw_HandRoundDraws(&hand, -1) == -1);
+    assert(PeDraw_HandRoundDraws(&hand, 0) == 2);
     assert(check_round(&hand) == 2);
     assert(PeDraw_HandAdvance(&hand));
 
@@ -489,6 +504,7 @@ static void test_fixture_rows(void)
         /* deal, bet1, draw1, bet2, draw2, bet3, draw3, bet4 */
         assert(game->street_count == 8);
         assert(PeDraw_HandCards(variant) == game->final_cards);
+        assert(PE_DRAW_MAX_SEATS == game->players_max);
         for (row = 0; row < game->street_count; row++)
         {
             const pe_street_gate_row_t *r = &game->streets[row];

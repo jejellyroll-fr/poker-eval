@@ -238,8 +238,13 @@ default rules are $10/$20 with a cap of three raises.
   current draw round. This count is public: a solver reads it to know how many
   cards the other seats took. It goes back to zero at the start of each draw
   round, so during the betting round that follows a draw it still holds that
-  draw round's counts. `draws[]` keeps the total over the whole hand.
-- `PeDraw_HandAdvance` moves on only when the current step is complete.
+  draw round's counts. `draws[]` keeps the total over the whole hand. The
+  function returns -1 when the count means nothing: for an unknown seat, in
+  the deal and in bet1, before the first draw round starts, and during a draw
+  round for a seat that has not drawn yet. A stand pat is a real count of 0.
+- `PeDraw_HandAdvance` moves on only when the current step is complete. The
+  last dealt card opens `bet1` by itself, so the call does nothing during the
+  deal.
 
 The module has no blind and no ante yet. The seat left of the button acts
 first on every round, so a hand is not the house game, but the street order
@@ -257,9 +262,10 @@ reference, written from the rules:
   one raise that refuses the second raise and the refusals of a raise before a
   bet and a call with nothing owed;
 - folds that leave one live seat and end the hand;
-- the public draw count of each round: a two-card draw, then a stand-pat
-  round that brings the count back to zero, then a five-card draw, with the
-  totals over the hand kept apart from the round counts;
+- the public draw count of each round: -1 before the first draw and for a
+  seat that has not drawn yet, then a two-card draw, a stand-pat round that
+  brings the count back to zero, and a five-card draw, with the totals over
+  the hand kept apart from the round counts;
 - draw legality: a card the seat does not hold, a second discard, a
   replacement count that does not match, a replacement in the seat's kept
   cards, and a replacement in another seat's hand are all refused;

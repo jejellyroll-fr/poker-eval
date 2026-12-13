@@ -42,16 +42,6 @@ int PeDraw_HandCards(pe_draw_variant_t variant)
     }
 }
 
-int PeDraw_MaxSeats(pe_draw_variant_t variant)
-{
-    switch (variant)
-    {
-    case PE_DRAW_BADUGI:
-    case PE_DRAW_TRIPLE_DRAW_27: return PE_DRAW_MAX_SEATS;
-    default: return 0;
-    }
-}
-
 const char *PeDraw_StepName(pe_draw_step_t step)
 {
     if (step < 0 || step >= PE_DRAW_STEP_COUNT) return "invalid";
@@ -164,7 +154,6 @@ static void start_round(pe_draw_hand_t *hand)
     hand->unit = PeDraw_StepBet(hand->step, &hand->rules);
     hand->bet = 0;
     hand->increment = 0;
-    hand->raise_cap = hand->rules.raise_cap;
     hand->raises = 0;
     for (seat = 0; seat < hand->seats; seat++)
     {
@@ -198,7 +187,7 @@ bool PeDraw_HandInit(pe_draw_hand_t *hand,
     memset(hand, 0, sizeof *hand);
     if (PeDraw_HandCards(variant) <= 0) return false;
     if (!PeDraw_BettingRulesValid(rules)) return false;
-    if (seats < 2 || seats > PeDraw_MaxSeats(variant)) return false;
+    if (seats < 2 || seats > PE_DRAW_MAX_SEATS) return false;
 
     hand->variant = variant;
     hand->rules = *rules;
@@ -370,7 +359,7 @@ bool PeDraw_HandRaise(pe_draw_hand_t *hand)
 
     if (hand == NULL || hand->to_act < 0) return false;
     if (!PeDraw_StepIsBet(hand->step) || hand->increment <= 0) return false;
-    if (hand->raises >= hand->raise_cap) return false;
+    if (hand->raises >= hand->rules.raise_cap) return false;
 
     seat = hand->to_act;
     add = hand->bet - hand->committed[seat] + hand->unit;
@@ -410,9 +399,19 @@ mask_t PeDraw_HandPendingDiscard(const pe_draw_hand_t *hand)
     return hand->discarded[hand->draw_seat];
 }
 
+/* True once the first draw round has started. The step order is the play
+ * order, so the deal and the first betting round come before it. */
+static bool draw_round_started(pe_draw_step_t step)
+{
+    return step >= PE_DRAW_STEP_DRAW1 && step < PE_DRAW_STEP_COUNT;
+}
+
 int PeDraw_HandRoundDraws(const pe_draw_hand_t *hand, int seat)
 {
     if (hand == NULL || seat < 0 || seat >= hand->seats) return -1;
+    if (!draw_round_started(hand->step)) return -1;
+    /* On a draw round, a seat still to draw has no count yet. */
+    if (PeDraw_StepIsDraw(hand->step) && !hand->drew[seat]) return -1;
     return hand->round_draws[seat];
 }
 
@@ -443,7 +442,6 @@ bool PeDraw_HandDiscard(pe_draw_hand_t *hand, mask_t discard)
 
     if (discard == MASK_EMPTY)
     {
-        hand->discarded[seat] = MASK_EMPTY;
         hand->drew[seat] = true;
         hand->draw_seat = next_draw_seat(hand, seat);
         return true;
@@ -483,7 +481,7 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement)
 
     hand->hand[seat] = next;
     hand->draws[seat] += count;
-    hand->round_draws[seat] += count;
+    hand->round_draws[seat] = count;
     hand->discarded[seat] = MASK_EMPTY;
     hand->drew[seat] = true;
     hand->draw_seat = next_draw_seat(hand, seat);
@@ -497,10 +495,8 @@ bool PeDraw_HandAdvance(pe_draw_hand_t *hand)
     switch (hand->step)
     {
     case PE_DRAW_STEP_DEAL:
-        if (hand->deal_seat >= 0) return false;
-        hand->step = next_step(hand->step);
-        start_round(hand);
-        return true;
+        /* The last dealt card already opened bet1. */
+        return false;
 
     case PE_DRAW_STEP_BET1:
     case PE_DRAW_STEP_BET2:
