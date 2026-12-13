@@ -17,6 +17,13 @@ Syft 1.20.0 generated the SBOMs and SPDX Tools 0.8.5 validated them.
 The image package identifiers and digests are recorded in each SPDX document.
 Syft license findings, including custom `LicenseRef` expressions, are
 unreviewed leads; they do not establish license rights or compatibility.
+The [license-leads register](research-image-license-leads.json) indexes all
+598 package observations: Syft reported a license value for 529, and 69 remain
+`NOASSERTION`. Each entry stays `unreviewed` with an owner and a verification
+path. CI checks the register against these four snapshots, while the image
+workflow retains a matching per-image leads report beside each newly generated
+SBOM. This makes scanner output easier to review without treating it as a
+verified license assignment.
 Continue preserving the license files and notices present in the base image
 and installed packages. These snapshots describe the exact local image builds,
 not an image published to a registry. The

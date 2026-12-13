@@ -20,6 +20,8 @@ jobs:
         run: python3 ci/licensing_inventory.py
       - name: Validate CMake source-area coverage
         run: python3 ci/cmake_source_area_report.py --check
+      - name: Validate research image license-leads report
+        run: python3 ci/research_image_license_leads.py docs/governance/research-image-sboms/*.spdx.json --check
       - name: Validate generated SPDX source inventory
         run: pyspdxtools --infile docs/governance/source-inventory.spdx.json
       - name: Build a source archive for artifact SBOM verification

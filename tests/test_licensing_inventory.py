@@ -13,6 +13,7 @@ from ci.artifact_sbom import make_sbom
 from ci.cmake_source_area_report import build_profile_report
 from ci.release_artifact_content_audit import local_asset_path, make_content_audit
 from ci.release_artifact_inventory import make_inventory
+from ci.research_image_license_leads import make_report as make_research_image_license_leads
 from ci.verify_release_asset_notices import verify_assets
 from ci.licensing_inventory import (
     container_image_references,
@@ -27,6 +28,26 @@ from ci.licensing_inventory import (
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_scanner_license_leads_remain_explicitly_unreviewed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.spdx.json"
+            path.write_text(json.dumps({
+                "packages": [
+                    {"SPDXID": "SPDXRef-Package-a", "name": "a", "versionInfo": "1.0",
+                     "licenseDeclared": "MIT"},
+                    {"SPDXID": "SPDXRef-Package-b", "name": "b", "versionInfo": "2.0",
+                     "licenseDeclared": "NOASSERTION"},
+                ],
+            }), encoding="utf-8")
+            report = make_research_image_license_leads([path])
+        self.assertEqual(report["source_sboms"][0]["package_count"], 2)
+        self.assertEqual(report["source_sboms"][0]["packages_with_scanner_license_value"], 1)
+        packages = report["package_observations"]
+        self.assertEqual(packages[0]["scanner_reported_license"], "MIT")
+        self.assertEqual(packages[1]["scanner_reported_license"], None)
+        self.assertTrue(all(package["review_status"] == "unreviewed" for package in packages))
+        self.assertTrue(all(package["owner"] and package["remediation"] for package in packages))
+
     def test_cmake_source_report_maps_inventory_areas_to_targets(self):
         graph = {
             "configuration": "Release",

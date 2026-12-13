@@ -49,9 +49,16 @@ jobs:
         run: python3 -m pip install spdx-tools==0.8.5
       - name: Validate SPDX SBOM
         run: pyspdxtools --infile "$RUNNER_TEMP/${{ matrix.image }}.spdx.json"
-      - name: Retain image SBOM with this workflow run
+      - name: Extract unreviewed scanner license leads
+        run: |
+          python3 ci/research_image_license_leads.py \
+            "$RUNNER_TEMP/${{ matrix.image }}.spdx.json" \
+            --output "$RUNNER_TEMP/${{ matrix.image }}-license-leads.json"
+      - name: Retain image SBOM and license leads with this workflow run
         uses: actions/upload-artifact@v4
         with:
           name: poker-eval-${{ matrix.image }}-image-spdx
-          path: ${{ runner.temp }}/${{ matrix.image }}.spdx.json
+          path: |
+            ${{ runner.temp }}/${{ matrix.image }}.spdx.json
+            ${{ runner.temp }}/${{ matrix.image }}-license-leads.json
           if-no-files-found: error
