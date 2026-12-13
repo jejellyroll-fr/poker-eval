@@ -20,20 +20,18 @@ Presence checks found:
 
 These are package-presence observations, not a legal conclusion about the
 license that applies to any file. The Debian package contains the library
-payload but no license or copyright documentation. It was separately checked
-for package members; no SPDX inventory was generated for it because the
-current archive SBOM generator accepts ZIP and tar formats, not Debian ar
-packages.
+payload but no license or copyright documentation. Debian package contents
+are read from the filesystem tar stream supplied by `dpkg-deb`.
 
 ## Historical artifact SBOMs
 
-Conservative SPDX 2.3 inventories were generated for the 108 ZIP, tar, and
-wheel assets and all passed SPDX Tools 0.8.5 validation. The documents cover
-16,503 archived files and are available in the
+Conservative SPDX 2.3 inventories were generated for all 109 ZIP, tar, wheel,
+and Debian package assets and passed SPDX Tools 0.8.5 validation. The documents
+cover 16,508 files and are available in the
 [historical SBOM bundle](historical-release-sboms-2026-12-13.tar.gz). Each file
 license and copyright is `NOASSERTION`; these are byte inventories, not legal
-classifications. The single historical `.deb` is the explicit format
-exclusion described above.
+classifications. For Debian packages, the filesystem payload is inventoried;
+control metadata is not interpreted as evidence of file-level rights.
 
 ## Inspected v1.3.3 assets
 
@@ -52,7 +50,7 @@ JSON. The existing releases are not modified by this change.
 
 The release workflow adds both license texts, third-party notices, policy,
 component matrix, and downstream guide to native archives. It then downloads
-the ZIP, tar, and wheel assets uploaded for that tag, requires `LICENSE`,
+the ZIP, tar, wheel, and Debian package assets uploaded for that tag, requires `LICENSE`,
 `LICENCE`, and `THIRD_PARTY_NOTICES.md` in each, creates a conservative SPDX
 2.3 file inventory for each, validates it with SPDX Tools, and attaches those
 inventories to the release. A missing notice or invalid SBOM fails the final

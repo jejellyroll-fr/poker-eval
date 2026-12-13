@@ -175,16 +175,16 @@ components may need to be held out of a release entirely.
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
 The release workflow now includes both license texts and third-party notices
-in native archives, checks notices in each built archive and wheel, and
-attaches a validated SPDX file inventory for each ZIP, tar archive, and wheel.
-All 109 historical published assets were inspected for notice files; SPDX
-inventories were generated and validated for 108 supported ZIP, tar, and wheel
-assets. The historical Debian package is the documented format exclusion.
-Existing published releases are unchanged. The four research image
+in native archives, checks notices in each built archive, wheel, and Debian
+package, and attaches validated SPDX file inventories for each supported
+asset. All 109 historical published assets were inspected for notice files;
+SPDX inventories were generated and validated for those same 109 ZIP, tar,
+wheel, and Debian package assets. Existing published releases are unchanged.
+The four research image
 SBOMs are generated and retained by CI when the workflow runs; their package
 licenses and base-image notices need human review. The declarative scan records
-98 configured dependency/image declarations, including the digest-pinned
-Python base and Syft scanner, plus 82 distinct versioned Python distributions
+99 configured dependency/image declarations, including the digest-pinned
+Python base, Syft scanner, and Debian package reader, plus 82 distinct versioned Python distributions
 across four research image locks. Dependency licenses and transitive operating-
 system layers remain unaudited. Target-level transitive dependency/link/
 package contents need a full audit. REUSE adoption, historical release-asset

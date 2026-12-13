@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a conservative SPDX 2.3 SBOM from a built ZIP or tar artifact.
+"""Create a conservative SPDX 2.3 SBOM from ZIP, tar, or Debian artifacts.
 
 This inventories the bytes in the archive. It deliberately does not infer a
 component's license from the containing project or archive metadata.
@@ -7,8 +7,10 @@ component's license from the containing project or archive metadata.
 
 import argparse
 import hashlib
+import io
 import json
 import posixpath
+import subprocess
 import tarfile
 import zipfile
 from datetime import datetime, timezone
@@ -37,8 +39,24 @@ def archive_files(path):
                     result.append((item.filename, archive.read(item), None, None))
                 else:
                     raise ValueError(f"unsupported archive entry: {item.filename}")
-    elif tarfile.is_tarfile(path):
-        with tarfile.open(path, "r:*") as archive:
+    elif tarfile.is_tarfile(path) or path.suffix == ".deb":
+        if path.suffix == ".deb":
+            try:
+                deb_result = subprocess.run(
+                    ["dpkg-deb", "--fsys-tarfile", str(path)],
+                    check=True,
+                    capture_output=True,
+                )
+            except FileNotFoundError as exc:
+                raise ValueError("Debian package inspection requires dpkg-deb") from exc
+            archive_source = io.BytesIO(deb_result.stdout)
+        else:
+            archive_source = path
+        if isinstance(archive_source, io.BytesIO):
+            archive_context = tarfile.open(fileobj=archive_source, mode="r:*")
+        else:
+            archive_context = tarfile.open(archive_source, "r:*")
+        with archive_context as archive:
             for item in archive.getmembers():
                 if item.isdir():
                     continue
@@ -52,7 +70,7 @@ def archive_files(path):
                     raise ValueError(f"could not read archive entry: {item.name}")
                 result.append((item.name, stream.read(), None, None))
     else:
-        raise ValueError("artifact must be a ZIP or tar archive")
+        raise ValueError("artifact must be a ZIP, tar archive, or Debian package")
     if not result:
         raise ValueError("artifact contains no regular files")
     names = [name for name, *_ in result]
@@ -134,7 +152,7 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("artifact", type=Path, help="built wheel, source archive, or tar package")
+    parser.add_argument("artifact", type=Path, help="built wheel, ZIP/tar archive, or Debian package")
     parser.add_argument("--output", type=Path, required=True, help="SPDX JSON output path")
     parser.add_argument("--name", help="package name in the SBOM (defaults to archive filename)")
     parser.add_argument("--require-notices", action="store_true", help="require both license texts and third-party notices in the archive")

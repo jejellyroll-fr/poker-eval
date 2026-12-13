@@ -2000,16 +2000,12 @@
     }
   ],
   "historical_sbom_audit": {
-    "validated_asset_count": 108,
-    "archive_file_count": 16503,
+    "validated_asset_count": 109,
+    "archive_file_count": 16508,
     "validation": "All generated SPDX 2.3 documents passed spdx-tools 0.8.5 validation.",
     "bundle": "historical-release-sboms-2026-12-13.tar.gz",
-    "excluded_assets": [
-      {
-        "name": "libpoker-eval_139.0-1_amd64.deb",
-        "reason": "The existing archive SBOM generator accepts ZIP and tar formats; this historical Debian ar package was separately inspected for package contents and notices but was not converted to SPDX."
-      }
-    ],
+    "debian_reader": "dpkg-deb --fsys-tarfile; the package payload tar stream was extracted from data.tar.zst with ar/zstd for local validation.",
+    "excluded_assets": [],
     "license_classification": "NOASSERTION for every inventoried file; these SBOMs are byte inventories and do not determine license or copyright."
   }
 }

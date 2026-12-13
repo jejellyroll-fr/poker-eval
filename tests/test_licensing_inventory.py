@@ -2,14 +2,17 @@ import tempfile
 import unittest
 import json
 import io
+import subprocess
 import tarfile
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from ci.artifact_sbom import make_sbom
 from ci.release_artifact_inventory import make_inventory
 from ci.licensing_inventory import (
     container_image_references,
+    configured_dependencies,
     inventory_drift,
     load_manifest,
     parse_git_history_evidence,
@@ -41,6 +44,10 @@ class LicensingInventoryTests(unittest.TestCase):
                 ("python", "3.8-slim@sha256:" + "a" * 64),
             ],
         )
+
+    def test_debian_package_reader_is_inventory_dependency(self):
+        dependencies = configured_dependencies()
+        self.assertIn("dpkg-deb", {dependency["name"] for dependency in dependencies})
 
     def test_git_history_evidence_records_rename_commit_authors_as_leads(self):
         commit_a = "a" * 40
@@ -172,7 +179,7 @@ class LicensingInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.zip"
             artifact.write_text("not an archive", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "ZIP or tar"):
+            with self.assertRaisesRegex(ValueError, "ZIP, tar"):
                 make_sbom(artifact)
             with zipfile.ZipFile(artifact, "w") as archive:
                 archive.writestr("../outside", "content")
@@ -188,6 +195,34 @@ class LicensingInventoryTests(unittest.TestCase):
                 archive.addfile(info, io.BytesIO(b"x"))
             with self.assertRaisesRegex(ValueError, "missing required license/notice files"):
                 make_sbom(artifact, require_notices=True)
+
+    def test_artifact_sbom_reads_debian_package_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.deb"
+            artifact.write_bytes(b"fixture Debian package")
+            payload = io.BytesIO()
+            with tarfile.open(fileobj=payload, mode="w") as archive:
+                for name, content in (
+                    ("usr/share/doc/fixture/LICENSE", b"license"),
+                    ("usr/share/doc/fixture/LICENCE", b"historical license"),
+                    ("usr/share/doc/fixture/THIRD_PARTY_NOTICES.md", b"notices"),
+                    ("usr/lib/libfixture.so", b"binary"),
+                ):
+                    info = tarfile.TarInfo(name)
+                    info.size = len(content)
+                    archive.addfile(info, io.BytesIO(content))
+            result = subprocess.CompletedProcess(
+                ["dpkg-deb", "--fsys-tarfile", str(artifact)], 0, payload.getvalue(), b""
+            )
+            with patch("ci.artifact_sbom.subprocess.run", return_value=result) as reader:
+                document = make_sbom(artifact, require_notices=True)
+            reader.assert_called_once_with(
+                ["dpkg-deb", "--fsys-tarfile", str(artifact)],
+                check=True,
+                capture_output=True,
+            )
+            self.assertEqual(len(document["files"]), 4)
+            self.assertTrue(any(f["fileName"].endswith("libfixture.so") for f in document["files"]))
 
 
 if __name__ == "__main__":

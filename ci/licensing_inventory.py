@@ -136,6 +136,7 @@ def configured_dependencies():
                  *sorted((ROOT / "tools").rglob("CMakeLists.txt")),
                  *sorted((ROOT / ".github/workflows").glob("*.yml")),
                  *sorted((ROOT / ".github/workflows").glob("*.yaml")),
+                 ROOT / "ci/artifact_sbom.py",
                  *sorted((ROOT / "research").rglob("Dockerfile")),
                  *sorted((ROOT / "research").rglob("requirements.lock")))
     for path in paths:
@@ -145,6 +146,8 @@ def configured_dependencies():
             continue
         for name in patterns.findall(contents):
             findings.setdefault(name.lower(), set()).add(path.relative_to(ROOT).as_posix())
+        if re.search(r"\bdpkg-deb\b", contents):
+            findings.setdefault("dpkg-deb", set()).add(path.relative_to(ROOT).as_posix())
         for image, version in container_image_references(contents):
             key = "container-image:" + image
             findings.setdefault(key, set()).add(path.relative_to(ROOT).as_posix())

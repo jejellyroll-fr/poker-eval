@@ -256,16 +256,18 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Download all release archives and wheels
+      - name: Verify Debian package reader
+        run: dpkg-deb --version
+      - name: Download release archives, wheels, and Debian packages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p release_assets release_sboms
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release_assets \
-            --pattern '*.tar.gz' --pattern '*.zip' --pattern '*.whl'
+            --pattern '*.tar.gz' --pattern '*.zip' --pattern '*.whl' --pattern '*.deb'
       - name: Install SPDX validator
         run: python3 -m pip install spdx-tools==0.8.5
-      - name: Verify notices and generate SBOMs for every archive and wheel
+      - name: Verify notices and generate SBOMs for every package archive
         run: |
           set -eu
           count=0
