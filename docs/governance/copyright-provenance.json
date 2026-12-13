@@ -45698,7 +45698,9 @@
     },
     {
       "name": "spdx-tools",
-      "versions_or_constraints": [],
+      "versions_or_constraints": [
+        "0.8.5"
+      ],
       "evidence": [
         ".github/workflows/licensing-inventory.yml"
       ],

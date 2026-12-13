@@ -3,12 +3,12 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "poker-eval-tracked-source",
-  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/fe582be9a4610c562460a803e89a12c9d3ab4c51",
+  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/d6a9bddd8cf9380fead2d23df33b1f76653f519b",
   "creationInfo": {
     "creators": [
       "Tool: ci/licensing_inventory.py"
     ],
-    "created": "2026-12-13T16:26:36Z",
+    "created": "2026-12-13T16:27:24Z",
     "comment": "Conservative source inventory; NOASSERTION means license and copyright review is unresolved."
   },
   "packages": [
@@ -4988,11 +4988,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "b83d2daf5784c9b4409b5ab4f7c2778418b4444f"
+          "checksumValue": "f34086cdbbbbd6aaa0e5e12b9f05ab7bb22acf7c"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "c79f926a603ffd05740237ad0791241a4479b69454d1138bbe9f5f6f8cd3d7e8"
+          "checksumValue": "5f54056eea560620e73eb6396afe7e309305926c9e1d8dcde03325df88c64a1d"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -6394,11 +6394,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "b8a3fc404609ced8a7b97a6849d4243034cdd3ca"
+          "checksumValue": "758133eef8cf58d06003abd8f5be076f477b8b92"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "b7892ef8f3c6791ff9c31e498889b62ba24eb322cf3a7f280ed0178b474f5083"
+          "checksumValue": "df592930d9977d8ca950a96b8de412ac9cbacd8ee912391edc2c36e67d90fe74"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -6432,11 +6432,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "83fdf4f57fa4cca7939a330b611d8f3fb9d8d29b"
+          "checksumValue": "3f24348b56c5b5f1e4f727cc9f3e6346c37f3ecd"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "26ca57b21adfdb6f99f1ee48ef01861298bee5a2ee8e9742cacfb6e8fd1e9c0f"
+          "checksumValue": "5b209cfc338c1d3b1b050ded9eeb62c405553a15107c05a4c8378058cf9c6b4d"
         }
       ],
       "licenseConcluded": "NOASSERTION",
