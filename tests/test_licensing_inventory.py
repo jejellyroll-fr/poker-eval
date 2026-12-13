@@ -23,6 +23,7 @@ from ci.licensing_inventory import (
     git_output,
     unrecorded_dependencies,
     validate_component_assessments,
+    validate_dependency_exceptions,
     validate_notice_files,
 )
 
@@ -95,6 +96,51 @@ class LicensingInventoryTests(unittest.TestCase):
         current = [{"name": "Threads"}, {"name": "NewLib"}]
         recorded = [{"name": "Threads"}]
         self.assertEqual(unrecorded_dependencies(current, recorded), ["NewLib"])
+
+    def test_dependency_exception_is_scoped_approved_and_expires(self):
+        exception = {
+            "id": "newlib-1.2",
+            "name": "newlib",
+            "versions_or_constraints": ["1.2.0"],
+            "rationale": "Reviewed declaration for a time-bounded migration.",
+            "evidence": ["docs/governance/reviews/newlib-1.2.md"],
+            "approved_by": "maintainer-reviewer",
+            "approved_on": "2026-12-01",
+            "expires_on": "2027-06-01",
+            "status": "approved",
+        }
+        validate_dependency_exceptions([exception])
+        current = [{"name": "newlib", "versions_or_constraints": ["1.2.0"]}]
+        self.assertEqual(
+            unrecorded_dependencies(current, [], [exception], as_of="2026-12-13"), []
+        )
+        self.assertEqual(
+            unrecorded_dependencies(current, [], [exception], as_of="2027-06-02"),
+            ["newlib 1.2.0"],
+        )
+        changed_version = [{"name": "newlib", "versions_or_constraints": ["1.3.0"]}]
+        self.assertEqual(
+            unrecorded_dependencies(changed_version, [], [exception], as_of="2026-12-13"),
+            ["newlib 1.3.0"],
+        )
+
+    def test_dependency_exception_requires_approval_and_evidence(self):
+        incomplete = {
+            "id": "newlib",
+            "name": "newlib",
+            "versions_or_constraints": ["1.0"],
+            "rationale": "Reviewed.",
+            "evidence": ["docs/governance/reviews/newlib.md"],
+            "approved_by": "",
+            "approved_on": "2026-12-01",
+            "expires_on": "2027-01-01",
+            "status": "pending",
+        }
+        with self.assertRaisesRegex(ValueError, "approved_by"):
+            validate_dependency_exceptions([incomplete])
+        incomplete["approved_by"] = "reviewer"
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            validate_dependency_exceptions([incomplete])
 
     def test_pinned_container_images_are_dependency_evidence(self):
         text = (

@@ -215,3 +215,9 @@ contributor policy evaluation, and qualified legal review remain open.
 The CI check reports tracked-path drift and validates explicit unresolved
 status in report-only mode; it is not a license scanner and does not assert
 correctness of any license assignment.
+The provenance manifest now has a `dependency_exceptions` register. It is
+currently empty. Any approved entry must identify an exact dependency and
+version/constraint set, rationale, evidence, reviewer, approval date, and
+expiry; CI prints active exceptions and reports expired or out-of-scope drift.
+An exception records a review decision about inventory drift only and cannot
+establish a license grant or clear an unresolved rights risk.

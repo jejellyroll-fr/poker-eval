@@ -4,7 +4,7 @@
 import json
 import hashlib
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import tomllib
 import subprocess  # nosec: Git is invoked with fixed internal arguments and shell disabled.
 import sys
@@ -46,6 +46,7 @@ def load_manifest(path=MANIFEST):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("schema_version") != 1 or not isinstance(data.get("records"), list):
         raise ValueError("unsupported or malformed provenance manifest")
+    validate_dependency_exceptions(data.get("dependency_exceptions", []))
     for record in data["records"]:
         if not record.get("id") or not record.get("paths"):
             raise ValueError("each record needs an id and at least one path")
@@ -62,6 +63,62 @@ def load_manifest(path=MANIFEST):
             raise ValueError(f"reviewed file {item['path']} needs a license expression")
     validate_component_assessments(data)
     return data
+
+
+def validate_dependency_exceptions(exceptions):
+    """Require every dependency exception to have exact scope and dated review evidence."""
+    if not isinstance(exceptions, list):
+        raise ValueError("dependency_exceptions must be a list")
+    identifiers = set()
+    for exception in exceptions:
+        if not isinstance(exception, dict):
+            raise ValueError("each dependency exception must be an object")
+        required = (
+            "id", "name", "versions_or_constraints", "rationale", "evidence",
+            "approved_by", "approved_on", "expires_on", "status",
+        )
+        missing = [field for field in required if not exception.get(field)]
+        if missing:
+            raise ValueError(
+                f"dependency exception is missing required review fields: {', '.join(missing)}"
+            )
+        for field in ("id", "name", "rationale", "approved_by"):
+            if not isinstance(exception[field], str) or not exception[field].strip():
+                raise ValueError(f"dependency exception {field} must be a non-empty string")
+        if exception["id"] in identifiers:
+            raise ValueError(f"duplicate dependency exception id: {exception['id']}")
+        identifiers.add(exception["id"])
+        if exception["status"] != "approved":
+            raise ValueError(f"dependency exception {exception['id']} is not approved")
+        versions = exception["versions_or_constraints"]
+        if not isinstance(versions, list) or not versions or not all(
+            isinstance(item, str) and item.strip() for item in versions
+        ):
+            raise ValueError(
+                f"dependency exception {exception['id']} needs a non-empty scoped version list"
+            )
+        if len(set(versions)) != len(versions):
+            raise ValueError(f"dependency exception {exception['id']} has duplicate version scopes")
+        if not isinstance(exception["evidence"], list) or not all(
+            isinstance(item, str) and item.strip() for item in exception["evidence"]
+        ):
+            raise ValueError(f"dependency exception {exception['id']} needs evidence references")
+        try:
+            approved_on = date.fromisoformat(exception["approved_on"])
+            expires_on = date.fromisoformat(exception["expires_on"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"dependency exception {exception['id']} needs ISO dates") from exc
+        if expires_on < approved_on:
+            raise ValueError(f"dependency exception {exception['id']} expires before approval")
+
+
+def active_dependency_exceptions(exceptions, as_of=None):
+    as_of = date.fromisoformat(as_of) if isinstance(as_of, str) else (as_of or date.today())
+    return [
+        item for item in exceptions
+        if date.fromisoformat(item["approved_on"]) <= as_of
+        and date.fromisoformat(item["expires_on"]) >= as_of
+    ]
 
 
 def validate_component_assessments(manifest):
@@ -287,10 +344,16 @@ def header_observations(path):
     return {"status": "scanned_first_80_lines", "spdx_lines": spdx, "copyright_lines": copyright_lines[:10]}
 
 
-def unrecorded_dependencies(current, recorded):
+def unrecorded_dependencies(current, recorded, exceptions=(), as_of=None):
     def keys(items):
-        return {(item["name"], tuple(item.get("versions_or_constraints", []))) for item in items}
+        return {
+            (item["name"], tuple(sorted(item.get("versions_or_constraints", []))))
+            for item in items
+        }
     missing = keys(current) - keys(recorded)
+    approved = active_dependency_exceptions(exceptions, as_of)
+    excepted = keys(approved)
+    missing -= excepted
     return [f"{name}{' '+','.join(versions) if versions else ''}" for name, versions in sorted(missing)]
 
 
@@ -373,6 +436,8 @@ def main():
     )
     if manifest.get("schema_version") != 1 or not isinstance(manifest.get("records"), list):
         raise ValueError("unsupported or malformed provenance manifest")
+    if writing_inventory:
+        validate_dependency_exceptions(manifest.get("dependency_exceptions", []))
     validate_notice_files()
     paths = tracked_paths()
     if "--write-sbom" in sys.argv:
@@ -384,6 +449,7 @@ def main():
         relations = upstream_path_relations()
         additions = first_additions()
         git_history = git_history_evidence(paths)
+        manifest.setdefault("dependency_exceptions", [])
         manifest["tracked_files"] = [
             {
                 "path": path,
@@ -459,8 +525,23 @@ def main():
         print(f"tracked={len(paths)} recorded={len(recorded)} new={len(missing)} stale={len(stale)}")
     else:
         print(f"Inventory covers all {len(paths)} tracked paths (license review status remains per manifest).")
+    all_exceptions = manifest.get("dependency_exceptions", [])
+    exceptions = active_dependency_exceptions(all_exceptions)
+    active_ids = {item["id"] for item in exceptions}
+    for exception in all_exceptions:
+        if exception["id"] not in active_ids and date.fromisoformat(exception["expires_on"]) < date.today():
+            print(
+                "EXPIRED_DEPENDENCY_EXCEPTION "
+                f"{exception['id']} {exception['name']} expired_on={exception['expires_on']}"
+            )
+    for exception in exceptions:
+        print(
+            "REVIEWED_DEPENDENCY_EXCEPTION "
+            f"{exception['id']} {exception['name']} approved_by={exception['approved_by']} "
+            f"expires_on={exception['expires_on']}"
+        )
     new_dependencies = unrecorded_dependencies(
-        configured_dependencies(), manifest.get("configured_dependencies", [])
+        configured_dependencies(), manifest.get("configured_dependencies", []), exceptions
     )
     if new_dependencies:
         print("REPORT ONLY: newly observed build dependency declarations:")

@@ -76280,5 +76280,6 @@
       "owner": "maintainers",
       "remediation": "Trace this path-derived source area to build targets, package payloads, origins, authorship, rights, and license evidence before assigning a license."
     }
-  ]
+  ],
+  "dependency_exceptions": []
 }
