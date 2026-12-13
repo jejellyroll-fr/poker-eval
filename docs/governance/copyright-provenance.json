@@ -175,6 +175,15 @@
       "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
     },
     {
+      "path": ".github/workflows/licensing-inventory.yml",
+      "component": "automation",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
       "path": ".github/workflows/macos-arm64-capacity-rerun.yml",
       "component": "automation",
       "review_status": "unreviewed",
@@ -2372,6 +2381,15 @@
     },
     {
       "path": "ci/install_check/main.c",
+      "component": "tools-ci-scripts",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "ci/licensing_inventory.py",
       "component": "tools-ci-scripts",
       "review_status": "unreviewed",
       "license_expression": null,
@@ -14504,6 +14522,15 @@
     },
     {
       "path": "tests/test_legacy_vector_adapter.c",
+      "component": "tests-fixtures-submodules",
+      "review_status": "unreviewed",
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "tests/test_licensing_inventory.py",
       "component": "tests-fixtures-submodules",
       "review_status": "unreviewed",
       "license_expression": null,
