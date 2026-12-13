@@ -13,6 +13,7 @@ from ci.artifact_sbom import make_sbom
 from ci.cmake_source_area_report import build_profile_report
 from ci.release_artifact_content_audit import local_asset_path, make_content_audit
 from ci.release_artifact_inventory import make_inventory
+from ci.verify_release_asset_notices import verify_assets
 from ci.licensing_inventory import (
     container_image_references,
     configured_dependencies,
@@ -136,6 +137,20 @@ class LicensingInventoryTests(unittest.TestCase):
             self.assertEqual(report["summary"]["payloads_inspected"], 1)
             self.assertEqual(report["summary"]["all_three_notice_files"], 1)
             self.assertEqual(report["assets"][0]["api_digest_status"], "matched")
+
+    def test_release_asset_notice_gate_checks_every_archive_in_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wheelhouse = root / "wheelhouse"
+            wheelhouse.mkdir()
+            for name in ("good.whl", "missing.whl"):
+                with zipfile.ZipFile(wheelhouse / name, "w") as archive:
+                    archive.writestr("LICENSE", "license")
+                    archive.writestr("LICENCE", "historical")
+                    if name == "good.whl":
+                        archive.writestr("THIRD_PARTY_NOTICES.md", "notices")
+            with self.assertRaisesRegex(ValueError, "THIRD_PARTY_NOTICES.md"):
+                verify_assets([wheelhouse])
 
     def test_missing_required_notice_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:

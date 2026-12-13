@@ -271,12 +271,12 @@
         },
         {
           "source_area": "repository-tools-ci-scripts",
-          "tracked_path_count": 8,
+          "tracked_path_count": 9,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 8
+          "tracked_paths_not_in_this_profile": 9
         },
         {
           "source_area": "research-abstraction_eval",
@@ -865,12 +865,12 @@
         },
         {
           "source_area": "repository-tools-ci-scripts",
-          "tracked_path_count": 8,
+          "tracked_path_count": 9,
           "distinct_tracked_paths_in_targets": 0,
           "source_entries_in_targets": 0,
           "target_count": 0,
           "target_names": [],
-          "tracked_paths_not_in_this_profile": 8
+          "tracked_paths_not_in_this_profile": 9
         },
         {
           "source_area": "research-abstraction_eval",

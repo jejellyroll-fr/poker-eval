@@ -180,20 +180,24 @@ intellectual-property legal review first.
 | Proposed AGPL component, alternative commercial grant, or dual-license offer lacks rights clearance | Do not publish the offer or ship the change pending qualified legal review and an approved ADR |
 | CI inventory drift or a new dependency is reported | Reviewer must update the inventory or add a named, scoped exception with evidence and expiry/review owner; a warning must not be silently waived |
 
-These are release review gates, not a claim that the current report-only CI
-enforces them. The current inventory marks the repository's files unreviewed,
-so maintainers must first determine the actual component set in each release
-and record a reviewed baseline before converting any check to a hard CI block.
-An exception cannot supply missing license rights; unresolved high-risk
-components may need to be held out of a release entirely.
+Manifest drift and dependency findings remain report-only because the rights
+baseline has not been reviewed. The release workflow separately blocks
+publication of newly built archives and wheels until required notices are
+present and their SPDX 2.3 inventories validate; build outputs stay as workflow
+artifacts until those checks pass. This packaging gate verifies notice presence,
+not whether a notice legally applies or whether the underlying component has
+cleared rights review. An exception cannot supply missing rights; unresolved
+high-risk components may still need to be held out of a release entirely.
 
 ## Open work
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
-The release workflow now includes both license texts and third-party notices
-in native archives, checks notices in each built archive, wheel, and Debian
-package, and attaches validated SPDX file inventories for each supported
-asset. All 109 historical published assets were inspected for notice files;
+The release workflow now stages newly built native archives and wheels as
+workflow artifacts, checks notices and validates SPDX 2.3 inventories, then
+attaches the artifacts and their SBOMs to the release only after those checks
+pass. Both license texts and third-party notices are included in native
+archives and configured as Python wheel license files. All 109 historical
+published assets were inspected for notice files;
 SPDX inventories were generated and validated for those same 109 ZIP, tar,
 wheel, and Debian package assets. Existing published releases are unchanged.
 The four research image SBOMs are generated and retained by CI when the

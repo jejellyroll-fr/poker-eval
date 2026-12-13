@@ -609,8 +609,9 @@
       "first_path_addition": "eb48c23546165a6f4c640fd6de5040e8a5332f54 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 4,
+        "commit_count": 5,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "202071a6a56ceee0f542c1f76619e4843c4ee584",
           "13571281bebf32c75ab7e9bce20afba79db00b72",
           "04385272178e94f6ce9725d420f6002f75787778",
@@ -9849,16 +9850,20 @@
       "historical_path_status": "introduced_after_upstream_merge_base",
       "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
       "upstream_diff_relation": {
-        "status": "unmatched",
+        "status": "A",
         "upstream_path": null
       },
       "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
-      "first_path_addition": null,
+      "first_path_addition": "9e172a70a98ad326ee038d8de414a610fc216a2e 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 0,
-        "recent_commits": [],
-        "git_author_names": [],
+        "commit_count": 1,
+        "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e"
+        ],
+        "git_author_names": [
+          "jejellyroll-fr"
+        ],
         "limit": "Current-path Git history and author fields are review leads only; rename/copy detection and commit attribution do not establish origin, authorship, ownership, or license. Recent commits and authors are capped at 10."
       },
       "header_observations": {
@@ -10081,6 +10086,37 @@
         "git_author_names": [
           "jejellyroll-fr"
         ],
+        "limit": "Current-path Git history and author fields are review leads only; rename/copy detection and commit attribution do not establish origin, authorship, ownership, or license. Recent commits and authors are capped at 10."
+      },
+      "header_observations": {
+        "status": "scanned_first_80_lines",
+        "spdx_lines": [],
+        "copyright_lines": []
+      },
+      "license_expression": null,
+      "evidence": [],
+      "copyright_holders": [],
+      "owner": "maintainers",
+      "remediation": "Review file history, headers, origins, generated inputs, and distribution role."
+    },
+    {
+      "path": "ci/verify_release_asset_notices.py",
+      "component": "tools-ci-scripts",
+      "source_area": "repository-tools-ci-scripts",
+      "review_status": "unreviewed",
+      "historical_path_status": "introduced_after_upstream_merge_base",
+      "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
+      "upstream_diff_relation": {
+        "status": "unmatched",
+        "upstream_path": null
+      },
+      "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
+      "first_path_addition": null,
+      "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
+      "git_history_evidence": {
+        "commit_count": 0,
+        "recent_commits": [],
+        "git_author_names": [],
         "limit": "Current-path Git history and author fields are review leads only; rename/copy detection and commit attribution do not establish origin, authorship, ownership, or license. Recent commits and authors are capped at 10."
       },
       "header_observations": {
@@ -12930,16 +12966,21 @@
       "historical_path_status": "introduced_after_upstream_merge_base",
       "historical_path_evidence": "Git tree comparison only; does not determine derivation, authorship, or license.",
       "upstream_diff_relation": {
-        "status": "unmatched",
+        "status": "A",
         "upstream_path": null
       },
       "upstream_diff_limit": "Git similarity-based rename/copy detection; candidate lineage only, not a legal derivative-work finding.",
-      "first_path_addition": null,
+      "first_path_addition": "9e172a70a98ad326ee038d8de414a610fc216a2e 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 0,
-        "recent_commits": [],
-        "git_author_names": [],
+        "commit_count": 2,
+        "recent_commits": [
+          "f400de82755d82af30ce971dd5b47aa695b7eb45",
+          "9e172a70a98ad326ee038d8de414a610fc216a2e"
+        ],
+        "git_author_names": [
+          "jejellyroll-fr"
+        ],
         "limit": "Current-path Git history and author fields are review leads only; rename/copy detection and commit attribution do not establish origin, authorship, ownership, or license. Recent commits and authors are capped at 10."
       },
       "header_observations": {
@@ -13038,8 +13079,9 @@
       "first_path_addition": "a7712b9cb8a894aba862937d9978d6e69fa90868 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 24,
+        "commit_count": 25,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "4bcde3e3203b7d69b8fcbed93051a1d440023f35",
           "9e0226e2080c4802d675102136335561c90e6856",
           "7cb88208b79a011b3928e5e67307e473ddb3bb84",
@@ -13048,8 +13090,7 @@
           "8f55025d47f0c7c1ab55cd47eda2f1e95521e0f0",
           "1cc22fc967bf4b349b02e4295162912c06265849",
           "a3ebb21eeb14a12c456cd01b00ee6bef454524ec",
-          "09fc9d8b376eaefd2f5b910e0aaf23fc59219dad",
-          "d87101c6e1d69c8323c225319fd8d962a1b0dad8"
+          "09fc9d8b376eaefd2f5b910e0aaf23fc59219dad"
         ],
         "git_author_names": [
           "jejellyroll-fr"
@@ -13153,8 +13194,9 @@
       "first_path_addition": "a7712b9cb8a894aba862937d9978d6e69fa90868 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 17,
+        "commit_count": 18,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "7cb88208b79a011b3928e5e67307e473ddb3bb84",
           "f8282ee967393969b7d49d67506863bd235f4867",
           "8f55025d47f0c7c1ab55cd47eda2f1e95521e0f0",
@@ -13163,8 +13205,7 @@
           "202071a6a56ceee0f542c1f76619e4843c4ee584",
           "d6a9bddd8cf9380fead2d23df33b1f76653f519b",
           "fe582be9a4610c562460a803e89a12c9d3ab4c51",
-          "a1f05cd5d9f542f42b59853a328d7f120b755490",
-          "d80707430dfedebce9d3cef39551e7ef92ee79cf"
+          "a1f05cd5d9f542f42b59853a328d7f120b755490"
         ],
         "git_author_names": [
           "jejellyroll-fr"
@@ -13197,8 +13238,9 @@
       "first_path_addition": "a7712b9cb8a894aba862937d9978d6e69fa90868 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 24,
+        "commit_count": 25,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "4bcde3e3203b7d69b8fcbed93051a1d440023f35",
           "9e0226e2080c4802d675102136335561c90e6856",
           "7cb88208b79a011b3928e5e67307e473ddb3bb84",
@@ -13207,8 +13249,7 @@
           "f8282ee967393969b7d49d67506863bd235f4867",
           "8f55025d47f0c7c1ab55cd47eda2f1e95521e0f0",
           "1cc22fc967bf4b349b02e4295162912c06265849",
-          "a3ebb21eeb14a12c456cd01b00ee6bef454524ec",
-          "09fc9d8b376eaefd2f5b910e0aaf23fc59219dad"
+          "a3ebb21eeb14a12c456cd01b00ee6bef454524ec"
         ],
         "git_author_names": [
           "jejellyroll-fr"
@@ -13534,8 +13575,9 @@
       "first_path_addition": "04385272178e94f6ce9725d420f6002f75787778 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 30,
+        "commit_count": 31,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "4bcde3e3203b7d69b8fcbed93051a1d440023f35",
           "9e0226e2080c4802d675102136335561c90e6856",
           "7cb88208b79a011b3928e5e67307e473ddb3bb84",
@@ -13544,8 +13586,7 @@
           "f8282ee967393969b7d49d67506863bd235f4867",
           "8f55025d47f0c7c1ab55cd47eda2f1e95521e0f0",
           "1cc22fc967bf4b349b02e4295162912c06265849",
-          "a3ebb21eeb14a12c456cd01b00ee6bef454524ec",
-          "09fc9d8b376eaefd2f5b910e0aaf23fc59219dad"
+          "a3ebb21eeb14a12c456cd01b00ee6bef454524ec"
         ],
         "git_author_names": [
           "jejellyroll-fr"
@@ -62416,8 +62457,9 @@
       "first_path_addition": "eb48c23546165a6f4c640fd6de5040e8a5332f54 2026-12-13",
       "addition_evidence_limit": "Git path history; rename/copy detection is not performed and this is not authorship or provenance proof.",
       "git_history_evidence": {
-        "commit_count": 15,
+        "commit_count": 16,
         "recent_commits": [
+          "9e172a70a98ad326ee038d8de414a610fc216a2e",
           "4bcde3e3203b7d69b8fcbed93051a1d440023f35",
           "9e0226e2080c4802d675102136335561c90e6856",
           "bfcc42d70d4eb07e15127e3bfd332b01e03f016c",
@@ -62426,8 +62468,7 @@
           "1cc22fc967bf4b349b02e4295162912c06265849",
           "09fc9d8b376eaefd2f5b910e0aaf23fc59219dad",
           "d87101c6e1d69c8323c225319fd8d962a1b0dad8",
-          "202071a6a56ceee0f542c1f76619e4843c4ee584",
-          "13571281bebf32c75ab7e9bce20afba79db00b72"
+          "202071a6a56ceee0f542c1f76619e4843c4ee584"
         ],
         "git_author_names": [
           "jejellyroll-fr"
@@ -75732,7 +75773,7 @@
     },
     {
       "component": "tools-ci-scripts",
-      "tracked_path_count": 150,
+      "tracked_path_count": 151,
       "review_status": "unreviewed",
       "license_expression": null,
       "owner": "maintainers",
@@ -75950,7 +75991,7 @@
     },
     {
       "source_area": "repository-tools-ci-scripts",
-      "tracked_path_count": 8,
+      "tracked_path_count": 9,
       "review_status": "unreviewed",
       "license_expression": null,
       "owner": "maintainers",

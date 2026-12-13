@@ -86,13 +86,13 @@ jobs:
           Compress-Archive -Path release_pkg\* -DestinationPath $asset
           "ASSET_NAME=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@c12583777ecdfd3be55c69cf75464299dc01057e # v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: ${{ env.ASSET_NAME }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-native-${{ matrix.asset_suffix }}
+          path: ${{ env.ASSET_NAME }}
+          if-no-files-found: error
+          retention-days: 7
 
   build-linux-arm64:
     name: Build (Linux ARM64)
@@ -136,13 +136,13 @@ jobs:
           find build -type f -executable ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" -exec cp -p {} release_pkg/bin/ \; 2>/dev/null || true
           cd release_pkg && tar -czvf "../poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" ./*
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-linux-arm64.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-linux-arm64
+          path: poker-eval-${{ env.RELEASE_TAG }}-linux-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   build-windows-arm64:
     name: Build (Windows ARM64)
@@ -172,13 +172,13 @@ jobs:
           Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force -ErrorAction SilentlyContinue
           Compress-Archive -Path release_pkg\* -DestinationPath "poker-eval-$env:RELEASE_TAG-windows-arm64.zip"
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-windows-arm64.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-windows-arm64
+          path: poker-eval-${{ env.RELEASE_TAG }}-windows-arm64.zip
+          if-no-files-found: error
+          retention-days: 7
 
   build-freebsd:
     name: Build (FreeBSD x86_64)
@@ -204,13 +204,13 @@ jobs:
             find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \; 2>/dev/null || true
             tar -czvf poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz -C release_pkg .
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-freebsd-x86_64
+          path: poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   build-wheels:
     name: Build Python Wheels (${{ matrix.os }})
@@ -232,13 +232,13 @@ jobs:
           # Exercise the installed wheel, not the source tree (#301).
           CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py"
 
-      - name: Upload Release Wheels
-        uses: softprops/action-gh-release@v3
+      - name: Retain release wheels for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: wheelhouse/*.whl
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 7
 
   attach-release-sboms:
     name: Generate and attach release SBOMs
@@ -258,13 +258,11 @@ jobs:
           python-version: '3.12'
       - name: Verify Debian package reader
         run: dpkg-deb --version
-      - name: Download release archives, wheels, and Debian packages
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p release_assets release_sboms
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release_assets \
-            --pattern '*.tar.gz' --pattern '*.zip' --pattern '*.whl' --pattern '*.deb'
+      - name: Download build outputs for validation
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
       - name: Install SPDX validator
         run: python3 -m pip install spdx-tools==0.8.5
       - name: Verify notices and generate SBOMs for every package archive
@@ -280,10 +278,12 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -gt 0
-      - name: Attach SPDX SBOMs to this release
+      - name: Publish verified release assets and SPDX SBOMs
         uses: softprops/action-gh-release@c12583777ecdfd3be55c69cf75464299dc01057e # v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          files: release_sboms/*.spdx.json
+          files: |
+            release_assets/*
+            release_sboms/*.spdx.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
