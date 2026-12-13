@@ -30,7 +30,7 @@ def git_output(*arguments, text=True):
     resolved_git = Path(git_path).resolve()
     environment = os.environ.copy()
     environment["PATH"] = str(resolved_git.parent)
-    result = subprocess.run(  # nosec B603: static Git command and allowlisted arguments, no shell.
+    result = subprocess.run(  # nosec B603, B607: static Git command; allowlisted arguments; shell disabled.
         ["git", *arguments],  # nosec B607: PATH is restricted to the resolved Git executable directory.
         env=environment,
         cwd=ROOT,
