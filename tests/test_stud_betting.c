@@ -215,6 +215,16 @@ static void test_street_bet(void)
         assert(!PeStud_BetRoundInit(&round, &state, &rules));
     }
 
+    /* The opening amount is the street's own. */
+    {
+        pe_stud_bet_round_t round;
+
+        deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FIFTH, 0);
+        assert(PeStud_BetRoundInit(&round, &state, &rules));
+        assert(!PeStud_BetRoundOpen(&round, 10));
+        assert(PeStud_BetRoundOpen(&round, 20));
+    }
+
     /* Invalid rules give no unit. */
     {
         pe_stud_betting_rules_t bad = PeStud_DefaultBettingRules();
