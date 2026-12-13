@@ -11,7 +11,7 @@ import io
 import json
 import posixpath
 import shutil
-import subprocess
+import subprocess  # nosec: dpkg-deb extracts an archive; arguments are fixed and shell-free.
 import tarfile
 import zipfile
 from datetime import datetime, timezone
@@ -46,7 +46,7 @@ def archive_files(path):
             if executable is None:
                 raise ValueError("Debian package inspection requires dpkg-deb")
             try:
-                deb_result = subprocess.run(
+                deb_result = subprocess.run(  # nosec: fixed executable/flags, absolute validated input, shell disabled.
                     [str(Path(executable).resolve()), "--fsys-tarfile", str(path.resolve())],
                     check=True,
                     shell=False,
@@ -115,7 +115,8 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False):
                 # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
                 {
                     "algorithm": "SHA1",
-                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),
+                    # SPDX's legacy SHA1 checksum is compatibility metadata, never a security decision.
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosec
                 },
                 {"algorithm": "SHA256", "checksumValue": sha256(content)},
             ],

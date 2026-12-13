@@ -6,7 +6,7 @@ import hashlib
 import re
 from datetime import datetime, timezone
 import tomllib
-import subprocess
+import subprocess  # nosec: Git is invoked with fixed internal arguments and shell disabled.
 import sys
 import shutil
 from pathlib import Path
@@ -21,7 +21,7 @@ def git_output(*arguments, text=True):
     executable = shutil.which("git")
     if executable is None:
         raise FileNotFoundError("git executable is required for provenance inventory")
-    result = subprocess.run(
+    result = subprocess.run(  # nosec: executable is resolved, callers use fixed Git subcommands, shell disabled.
         [str(Path(executable).resolve()), *arguments],
         cwd=ROOT,
         check=True,
@@ -313,7 +313,8 @@ def write_spdx():
                 # Retain SHA1 as a legacy SBOM checksum; it is not used for security.
                 {
                     "algorithm": "SHA1",
-                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),
+                    # SPDX's legacy SHA1 checksum is compatibility metadata, never a security decision.
+                    "checksumValue": hashlib.sha1(content, usedforsecurity=False).hexdigest(),  # nosec
                 },
                 {"algorithm": "SHA256", "checksumValue": hashlib.sha256(content).hexdigest()},
             ],
