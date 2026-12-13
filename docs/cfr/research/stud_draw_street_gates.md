@@ -39,7 +39,7 @@ nothing; they only let a player replace cards.
 
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| third | 3 | 2 | 1 | 0 | small, or big with an open pair | lowest up card brings in |
+| third | 3 | 2 | 1 | 0 | small | lowest up card brings in |
 | fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | highest up hand |
 | fifth | 1 | 0 | 1 | 0 | big | highest up hand |
 | sixth | 1 | 0 | 1 | 0 | big | highest up hand |
@@ -51,7 +51,7 @@ Showdown: best 5 of 7 cards, standard high rules.
 
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| third | 3 | 2 | 1 | 0 | small, or big with an open pair | highest up card brings in |
+| third | 3 | 2 | 1 | 0 | small | highest up card brings in |
 | fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | best low board |
 | fifth | 1 | 0 | 1 | 0 | big | best low board |
 | sixth | 1 | 0 | 1 | 0 | big | best low board |

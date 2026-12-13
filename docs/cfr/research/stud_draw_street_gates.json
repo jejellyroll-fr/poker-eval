@@ -75,7 +75,7 @@
           "hidden": 2,
           "visible": 1,
           "draws": 0,
-          "bet": "small_or_big_if_open_pair",
+          "bet": "small",
           "action": "lowest_up_card_brings_in"
         },
         {
@@ -173,7 +173,7 @@
           "hidden": 2,
           "visible": 1,
           "draws": 0,
-          "bet": "small_or_big_if_open_pair",
+          "bet": "small",
           "action": "highest_up_card_brings_in"
         },
         {
