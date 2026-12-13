@@ -87,6 +87,17 @@ packages. This check covers the local Darwin TGZ/STGZ configuration only;
 platform-specific installers and third-party containers still require their
 own release checks.
 
+`ci/artifact_sbom.py` now creates a conservative SPDX 2.3 inventory from the
+contents of ZIP and tar artifacts, including checksums for each archived file
+and the artifact itself. Archived symlinks are recorded as `OTHER` entries
+with their target path. Licenses and copyright remain `NOASSERTION`; the
+generator does not infer a file's license from package metadata. SBOMs for the
+locally built wheel (8 files), sdist (1,247 files), and Darwin CPack TGZ (702
+files) validate with SPDX Tools 0.8.5. CI also builds the exact commit's Git
+source archive, generates its SBOM, and validates the SPDX document. These
+inventories describe archive contents; they do not resolve dependency licenses
+or container base/OS layers.
+
 The CMake file API snapshot links 48 configured targets to 350 source entries
 and records their direct target dependencies for one Apple arm64 shared build
 with tests, examples, bindings, and GPU disabled. It is an actual configured
@@ -149,13 +160,14 @@ components may need to be held out of a release entirely.
 ## Open work
 
 The tracked-path inventory exists, but its per-file records are unreviewed.
-Generated/untracked release artifacts and dependency licenses are not yet
-inventoried. The declarative scan records CMake/package dependencies and 82
-distinct versioned Python distributions across four research image locks;
-their licenses and transitive operating-system layers remain unaudited.
-Target-level transitive dependency/link/package contents still
-need a full audit. SPDX/REUSE adoption, SBOM and release-notice audit,
-contributor policy, qualified legal review, and a final strategy ADR are not
-complete. The CI check reports tracked-path drift and validates explicit
-unresolved status in report-only mode; it is not a license scanner and does
-not assert correctness of any license assignment.
+The archive SBOM generator covers ZIP/tar contents, but each supported release
+variant still needs a generated and retained SBOM, and the four research
+container images need image-layer SBOMs. The declarative scan records
+CMake/package dependencies and 82 distinct versioned Python distributions
+across four research image locks; their licenses and transitive operating-
+system layers remain unaudited. Target-level transitive dependency/link/
+package contents need a full audit. REUSE adoption, complete release-notice
+audit, contributor policy evaluation, and qualified legal review remain open.
+The CI check reports tracked-path drift and validates explicit unresolved
+status in report-only mode; it is not a license scanner and does not assert
+correctness of any license assignment.

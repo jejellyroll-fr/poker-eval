@@ -20,5 +20,21 @@ jobs:
         run: python3 ci/licensing_inventory.py
       - name: Validate generated SPDX source inventory
         run: pyspdxtools --infile docs/governance/source-inventory.spdx.json
+      - name: Build a source archive for artifact SBOM verification
+        run: git archive --format=tar.gz --output "$RUNNER_TEMP/poker-eval-source.tar.gz" HEAD
+      - name: Generate and validate the source archive SBOM
+        run: |
+          python3 ci/artifact_sbom.py "$RUNNER_TEMP/poker-eval-source.tar.gz" \
+            --name poker-eval-source-archive \
+            --output "$RUNNER_TEMP/poker-eval-source.spdx.json"
+          pyspdxtools --infile "$RUNNER_TEMP/poker-eval-source.spdx.json"
+      - name: Retain the source archive and SBOM with this workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-eval-source-archive-and-spdx
+          path: |
+            ${{ runner.temp }}/poker-eval-source.tar.gz
+            ${{ runner.temp }}/poker-eval-source.spdx.json
+          if-no-files-found: error
       - name: Run licensing inventory regression fixtures
         run: python3 -m unittest tests.test_licensing_inventory -v

@@ -1,8 +1,10 @@
 import tempfile
 import unittest
 import json
+import zipfile
 from pathlib import Path
 
+from ci.artifact_sbom import make_sbom
 from ci.licensing_inventory import inventory_drift, load_manifest, unrecorded_dependencies, validate_notice_files
 
 
@@ -78,6 +80,31 @@ class LicensingInventoryTests(unittest.TestCase):
             parsed = parse_file(str(path))
             errors = validate_full_spdx_document(parsed, "SPDX-2.3")
             self.assertTrue(errors)
+
+    def test_artifact_sbom_records_packaged_files_without_inventing_licenses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.whl"
+            with zipfile.ZipFile(artifact, "w") as archive:
+                archive.writestr("dist-info/licenses/LICENSE", "license text")
+                archive.writestr("module.py", "print('hello')")
+            document = make_sbom(artifact, "fixture", "2026-01-01T00:00:00Z")
+            self.assertEqual(document["spdxVersion"], "SPDX-2.3")
+            self.assertEqual(len(document["files"]), 2)
+            license_file = next(file for file in document["files"] if file["fileName"].endswith("LICENSE"))
+            self.assertEqual(license_file["licenseInfoInFiles"], ["NOASSERTION"])
+            self.assertEqual(len(license_file["checksums"]), 2)
+            self.assertEqual(document["packages"][0]["checksums"][0]["algorithm"], "SHA256")
+
+    def test_artifact_sbom_rejects_non_archive_and_unsafe_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.zip"
+            artifact.write_text("not an archive", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ZIP or tar"):
+                make_sbom(artifact)
+            with zipfile.ZipFile(artifact, "w") as archive:
+                archive.writestr("../outside", "content")
+            with self.assertRaisesRegex(ValueError, "unsafe archive path"):
+                make_sbom(artifact)
 
 
 if __name__ == "__main__":
