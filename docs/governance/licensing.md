@@ -73,6 +73,12 @@ installed payload includes both texts. These packaging changes preserve the
 records and disclose unresolved scope; they do not choose a license for the
 combined work.
 
+A local Python wheel build succeeded and inspection confirmed that `LICENSE`,
+`LICENCE`, and `THIRD_PARTY_NOTICES.md` are present under the wheel's
+`dist-info/licenses/` directory. This check covers that one macOS arm64 wheel
+configuration only; source archives and other release variants still need
+separate verification.
+
 The root CMake configuration adds `src/`, `tools/`, `tests/`, and optional
 `bindings/` subdirectories. It installs public headers and exports CMake
 targets; the C binding defines a static `poker_eval_api`, the Python binding

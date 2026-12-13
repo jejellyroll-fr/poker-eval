@@ -9,7 +9,7 @@ description = "Fast poker hand evaluation library with Python bindings"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
-license-files = ["LICENCE", "LICENSE"]
+license-files = ["LICENCE", "LICENSE", "THIRD_PARTY_NOTICES.md"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: C",

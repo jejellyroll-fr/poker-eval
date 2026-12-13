@@ -35,7 +35,7 @@ class PokerEvalConan(ConanFile):
         "use_five_cards": False
     }
     
-    exports_sources = "CMakeLists.txt", "LICENSE", "LICENCE", "cmake/*", "include/*", "examples/*", "tests/*", "gpu/*", "bindings/*"
+    exports_sources = "CMakeLists.txt", "LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md", "cmake/*", "include/*", "examples/*", "tests/*", "gpu/*", "bindings/*"
     
     def config_options(self):
         if self.settings.os == "Windows":
