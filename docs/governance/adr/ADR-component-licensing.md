@@ -75,11 +75,13 @@ repository's components or settle any particular deployment. See the
 
 The recorded blockers are: unresolved file-level origin and rights for tracked
 paths; historical contributor coverage concerns in the 2008 correspondence;
-no clearance of later external contributions; incomplete versioned transitive
-dependency and generated-asset inventories; research-container SBOMs are local
-snapshots and not registry-image audits; release-profile target coverage is
-limited to one Darwin host; and there is no qualified intellectual-property
-review. All 109 historical published GitHub release assets have now been
+no clearance of later external contributions; incomplete generated-asset
+lineage and full transitive dependency review (the four research-image SBOMs
+now have 598 package observations and 529 scanner license leads, all still
+unreviewed); research-container SBOMs are local snapshots and not
+registry-image audits; release-profile target coverage is limited to one
+Darwin host; and there is no qualified intellectual-property review. All 109
+historical published GitHub release assets have now been
 inventoried and their notice-file presence checked; SPDX inventories cover all
 109 supported payloads. The audit found absent notices in the native archives,
 wheels, and Debian package. Those published assets remain unchanged, so

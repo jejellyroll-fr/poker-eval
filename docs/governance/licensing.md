@@ -201,8 +201,9 @@ published assets were inspected for notice files;
 SPDX inventories were generated and validated for those same 109 ZIP, tar,
 wheel, and Debian package assets. Existing published releases are unchanged.
 The four research image SBOMs are generated and retained by CI when the
-workflow runs; their package
-licenses and base-image notices need human review. The declarative scan records
+workflow runs. A companion register now indexes 598 package observations and
+529 scanner-reported license values; all remain unreviewed, and base-image
+notices need human review. The declarative scan records
 99 configured dependency/image declarations, including the digest-pinned
 Python base, Syft scanner, and Debian package reader, plus 82 distinct
 versioned Python distributions across four research image locks. Dependency
