@@ -771,6 +771,66 @@ int main(void)
             pe_range_free(ranges[player]);
     }
 
+    /* ---- Multiway PLO4 splash: the four-card lane conserves it too
+       (#586) ---- */
+    {
+        pe_range_t *ranges[3] = {NULL, NULL, NULL};
+        pe_preflop_allin_game_t *game;
+        pe_preflop_root_view_t root;
+        const char *hands[3] = {"AsAhKsKh", "QdQcJdJc", "2s2h3d3c"};
+
+        for (int player = 0; player < 3; ++player)
+            assert(pe_solver_range_parse(game_omaha, hands[player], dead,
+                                         &ranges[player]) == PE_SOLVER_OK);
+        memset(&rules, 0, sizeof(rules));
+        rules.variant = PE_PREFLOP_PLO4;
+        rules.player_count = 3;
+        rules.stacks[0] = rules.stacks[1] = 100.0;
+        rules.stacks[2] = 30.0; /* the short seat caps the main pot */
+        rules.small_blind = 0.5;
+        rules.big_blind = 1.0;
+        rules.min_raise = 1.0;
+        rules.raise_cap = 4;
+        rules.allow_nonallin_call = 1;
+        rules.showdown_samples = 64;
+        rules.showdown_seed = 0x58604u;
+        rules.root_dead_money = 10.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL);
+        assert(pe_preflop_allin_player_count(game) == 3);
+        assert(pe_preflop_allin_root_view(game, &root) == 0);
+        /* The splash root is the same as in Hold'em: SB 0.5, BB 1, the third
+           seat posts nothing and acts first, pot 11.5, no seat debited. */
+        assert(fabs(root.pot - 11.5) < 1e-12);
+        assert(fabs(root.dead_money - 10.0) < 1e-12);
+        assert(root.first_to_act == 2);
+        assert(fabs(root.posts[0] - 0.5) < 1e-12);
+        assert(fabs(root.posts[1] - 1.0) < 1e-12);
+        assert(fabs(root.posts[2]) < 1e-12);
+        assert(fabs(root.behind[2] - 30.0) < 1e-12);
+
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            for (uint64_t trial = 0u; trial < 2u; ++trial)
+            {
+                pe_rng_t rng = pe_solver_rng_root(0x5860400u + trial);
+                pe_chance_sample_t sample;
+                const void *dealt = external->sample_chance_child(
+                    external->root, &rng, &sample, external->user);
+                int showdowns = 0;
+                assert(dealt != NULL);
+                check_splash_terminals(external, dealt, 3, 10.0, 2, 70.0, 0,
+                                       &showdowns);
+                assert(showdowns > 0);
+                external->release_state(dealt, external->user);
+            }
+        }
+        pe_preflop_allin_game_destroy(game);
+        for (int player = 0; player < 3; ++player)
+            pe_range_free(ranges[player]);
+    }
+
     pe_range_free(range_aa);
     pe_range_free(range_kk);
     pe_range_free(range_full_a);
