@@ -1,7 +1,11 @@
 name: Release Build Check
 
 # Replays the release builds that the regular CI does not cover, without
-# publishing anything: on every pull request, and once a week on `master`.
+# publishing anything: on every pull request, and the wheels once a week on
+# `master`. The weekly run exists for `Wheel (macos-15-intel)`, which no other
+# workflow builds, so it skips the FreeBSD VM: a release-surface replay is not
+# worth an hour of emulation every week.
+#
 # v1.3.0 shipped without its Linux and macOS wheels and its FreeBSD package
 # because each broke only here: GCC 10's -Wconversion in the manylinux image,
 # delocate refusing a Homebrew libzstd built for macOS 15, and FreeBSD keeping
@@ -18,8 +22,8 @@ on:
   # Weekly, on `master`. `Wheel (macos-15-intel)` exists only in this workflow,
   # and since the macOS Intel legs left required_status_checks a pull request
   # whose Intel job the pool starves can merge without building the wheel at
-  # all. The schedule builds it whether or not a pull request got a runner, and
-  # replays the other release artifacts once a week for the same reason.
+  # all. The schedule builds the wheels whether or not a pull request got a
+  # runner; the FreeBSD job below skips it.
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -63,6 +67,9 @@ jobs:
 
   freebsd:
     name: Build (FreeBSD x86_64)
+    # Pull requests and dispatch only: the weekly schedule is there for the
+    # Intel wheel, and this leg emulates a whole OS for an hour.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
