@@ -274,8 +274,10 @@ on the third attempt and cancelled `Native Tests (macos-15-intel)` and `Wheel
 attempts.
 
 The three legs still run and stay visible. `macOS Clang (Intel)` and `Native
-Tests (macos-15-intel)` also run on every push to `master`, and the rest of the
-required set - `Linux GCC`, `Linux Clang`, `Windows MSVC`, `Windows MinGW`,
+Tests (macos-15-intel)` also run on every push to `master`, and `Wheel
+(macos-15-intel)` runs once a week by schedule, since it exists only in
+`release-check.yml`. The rest of the required set - `Linux GCC`, `Linux Clang`,
+`Windows MSVC`, `Windows MinGW`,
 `Native Tests (ubuntu-24.04-arm)`, `Release Build & Tests` and `ASan + UBSan
 (full suite)` - still gates a merge.
 
