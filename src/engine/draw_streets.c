@@ -158,6 +158,51 @@ static int first_live_seat(const pe_draw_hand_t *hand)
     return first_live_after(hand, hand->button);
 }
 
+/* True when the seat has no chips left: a blind or a call took its stack. */
+static bool all_in(const pe_draw_hand_t *hand, int seat)
+{
+    return hand->stack[seat] <= 0;
+}
+
+/* Live seats that still have chips, so the seats that can act. */
+static int acting_seats(const pe_draw_hand_t *hand)
+{
+    int seat, live = 0;
+
+    for (seat = 0; seat < hand->seats; seat++)
+        if (!hand->folded[seat] && !all_in(hand, seat)) live++;
+    return live;
+}
+
+/* First live seat with chips left clockwise after a seat, or -1 when fewer
+ * than two seats can act: one seat has nobody to bet against. */
+static int first_to_act_after(const pe_draw_hand_t *hand, int from)
+{
+    int step, seat;
+
+    if (acting_seats(hand) < 2) return -1;
+    for (step = 1; step <= hand->seats; step++)
+    {
+        seat = (from + step) % hand->seats;
+        if (hand->folded[seat] || all_in(hand, seat)) continue;
+        return seat;
+    }
+    return -1;
+}
+
+/* Put `amount` in from a seat, as far as its stack goes, and return the part
+ * that went in. The seat is all-in when its stack runs out. */
+static int64_t pay(pe_draw_hand_t *hand, int seat, int64_t amount)
+{
+    int64_t paid = (amount < hand->stack[seat]) ? amount : hand->stack[seat];
+
+    if (paid < 0) paid = 0;
+    hand->committed[seat] += paid;
+    hand->stack[seat] -= paid;
+    hand->pot += paid;
+    return paid;
+}
+
 /* The blind seats. Heads-up the button is the small blind, because it acts
  * first before the draw. */
 static void blind_seats(const pe_draw_hand_t *hand, int *small, int *big)
@@ -193,15 +238,15 @@ static void start_round(pe_draw_hand_t *hand, bool blinds)
         int small, big;
 
         blind_seats(hand, &small, &big);
-        hand->committed[small] = hand->rules.small_blind;
-        hand->committed[big] = hand->rules.big_blind;
-        /* The big blind is the opening bet, so a plain bet is refused here. */
+        pay(hand, small, hand->rules.small_blind);
+        pay(hand, big, hand->rules.big_blind);
+        /* The big blind is the opening bet, so a plain bet is refused here. A
+         * short blind does not lower it. */
         hand->bet = hand->rules.big_blind;
         hand->increment = hand->rules.big_blind;
-        hand->pot += hand->rules.small_blind + hand->rules.big_blind;
         from = big;
     }
-    hand->to_act = first_live_after(hand, from);
+    hand->to_act = first_to_act_after(hand, from);
 }
 
 static void start_draw(pe_draw_hand_t *hand)
@@ -222,8 +267,11 @@ bool PeDraw_HandInit(pe_draw_hand_t *hand,
                      pe_draw_variant_t variant,
                      int seats,
                      int button,
-                     const pe_draw_betting_rules_t *rules)
+                     const pe_draw_betting_rules_t *rules,
+                     const int64_t *stacks)
 {
+    int seat;
+
     if (hand == NULL) return false;
     memset(hand, 0, sizeof *hand);
     if (PeDraw_HandCards(variant) <= 0) return false;
@@ -239,6 +287,19 @@ bool PeDraw_HandInit(pe_draw_hand_t *hand,
     hand->deal_seat = (hand->button + 1) % seats;
     hand->draw_seat = -1;
     hand->to_act = -1;
+    for (seat = 0; seat < seats; seat++)
+    {
+        int64_t stack;
+
+        if (stacks == NULL)
+        {
+            hand->stack[seat] = PE_DRAW_STACK_UNLIMITED;
+            continue;
+        }
+        stack = stacks[seat];
+        if (stack < 0) return false;
+        hand->stack[seat] = stack;
+    }
     return true;
 }
 
@@ -315,17 +376,25 @@ int64_t PeDraw_HandOwed(const pe_draw_hand_t *hand)
     if (hand == NULL || hand->to_act < 0) return 0;
     if (!PeDraw_StepIsBet(hand->step)) return 0;
     need = hand->bet - hand->committed[hand->to_act];
+    if (need > hand->stack[hand->to_act]) need = hand->stack[hand->to_act];
     return (need > 0) ? need : 0;
 }
 
-/* Move the action to the next live seat that still owes an action or money.
- * -1 closes the round; one live seat closes it too, because it can only be the
- * seat that acted last. */
+bool PeDraw_HandSeatAllIn(const pe_draw_hand_t *hand, int seat)
+{
+    if (hand == NULL || seat < 0 || seat >= hand->seats) return false;
+    if (hand->folded[seat]) return false;
+    return all_in(hand, seat);
+}
+
+/* Move the action to the next seat that can act and still owes an action or
+ * money. -1 closes the round; one seat left with chips closes it too, because
+ * it can only be the seat that acted last. */
 static void pass_action(pe_draw_hand_t *hand)
 {
     int step, seat;
 
-    if (live_seats(hand) < 2)
+    if (acting_seats(hand) < 2)
     {
         hand->to_act = -1;
         return;
@@ -333,7 +402,7 @@ static void pass_action(pe_draw_hand_t *hand)
     for (step = 1; step <= hand->seats; step++)
     {
         seat = (hand->to_act + step) % hand->seats;
-        if (hand->folded[seat]) continue;
+        if (hand->folded[seat] || all_in(hand, seat)) continue;
         if (!hand->acted[seat] || hand->committed[seat] < hand->bet)
         {
             hand->to_act = seat;
@@ -369,8 +438,7 @@ bool PeDraw_HandCall(pe_draw_hand_t *hand)
     if (hand == NULL || hand->to_act < 0) return false;
     owed = PeDraw_HandOwed(hand);
     if (owed <= 0) return false;
-    hand->committed[hand->to_act] += owed;
-    hand->pot += owed;
+    pay(hand, hand->to_act, owed); /* the whole stack when it does not cover */
     hand->acted[hand->to_act] = true;
     pass_action(hand);
     return true;
@@ -384,10 +452,10 @@ bool PeDraw_HandBet(pe_draw_hand_t *hand)
     if (!PeDraw_StepIsBet(hand->step) || hand->increment > 0) return false;
 
     seat = hand->to_act;
+    if (hand->stack[seat] < hand->unit) return false; /* a bet is a full bet */
     hand->bet = hand->unit;
     hand->increment = hand->unit;
-    hand->committed[seat] = hand->bet;
-    hand->pot += hand->unit;
+    pay(hand, seat, hand->unit); /* committed[seat] was 0: the round had no bet */
     reopen_action(hand, seat);
     pass_action(hand);
     return true;
@@ -404,11 +472,11 @@ bool PeDraw_HandRaise(pe_draw_hand_t *hand)
 
     seat = hand->to_act;
     add = hand->bet - hand->committed[seat] + hand->unit;
+    if (add > hand->stack[seat]) return false; /* a raise is a full raise */
     hand->bet += hand->unit;
     hand->increment = hand->unit;
-    hand->committed[seat] = hand->bet;
     hand->raises++;
-    hand->pot += add;
+    pay(hand, seat, add); /* committed[seat] becomes the new bet */
     reopen_action(hand, seat);
     pass_action(hand);
     return true;

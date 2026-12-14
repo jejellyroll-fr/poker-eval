@@ -4,7 +4,7 @@
  *
  * Issue #534. This module walks a whole draw hand: it deals, runs the four
  * betting rounds and the three draw rounds in order, and closes each round.
- * It does not evaluate the showdown and it does not move chips onto stacks.
+ * It does not evaluate the showdown and it does not pay the pot out again.
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
@@ -19,12 +19,17 @@
  *     draw. There is no ante.
  *   - A round holds one bet and at most `raise_cap` raises. Default is three
  *     raises with $5/$10 blinds and $10/$20 limits. The big blind counts as
- *     the opening bet, so bet1 starts with a call, a fold or a raise, and
- *     every seat can always call, so there is no all-in.
+ *     the opening bet, so bet1 starts with a call, a fold or a raise.
+ *   - A seat plays a stack. A blind above the stack posts the whole stack, and
+ *     the opening bet of bet1 stays the big blind, so a short blind does not
+ *     lower it. A call that costs more than the stack puts the whole stack in
+ *     and leaves the seat all-in: it never acts again. A bet and a raise must
+ *     be a full bet, so a short seat can only check, call or fold. An all-in
+ *     seat still draws. A seat owes no more than it holds.
  *   - The first betting round starts on the first live seat after the big
  *     blind. The other rounds start on the first live seat after the button.
- *   - A round closes as soon as every live seat has acted and put in the same
- *     amount. One live seat closes it.
+ *   - A round closes as soon as every live seat with chips left has acted and
+ *     put in the same amount. One live seat with chips left closes it.
  *   - A draw round lets every live seat, clockwise from the seat left of the
  *     button, throw cards away and take replacements. The number of cards a
  *     seat replaces is public; the cards themselves are not.
@@ -52,6 +57,7 @@ extern "C" {
 #define PE_DRAW_DEFAULT_SMALL_BET 10
 #define PE_DRAW_DEFAULT_BIG_BET 20
 #define PE_DRAW_DEFAULT_RAISE_CAP 3
+#define PE_DRAW_STACK_UNLIMITED INT64_MAX /* a seat with no chip limit */
 
 /* The steps of a hand, in play order. `deal` deals the hand, `drawN` replaces
  * cards, `betN` bets, and `showdown` does nothing. */
@@ -124,6 +130,8 @@ typedef struct
     int64_t increment; /* the opening bet or the last raise; 0 before */
     int raises;        /* raises after the opening bet */
 
+    int64_t stack[PE_DRAW_MAX_SEATS]; /* chips left; PE_DRAW_STACK_UNLIMITED */
+
     int64_t committed[PE_DRAW_MAX_SEATS]; /* this round only */
     bool acted[PE_DRAW_MAX_SEATS];        /* acted since the last bet or raise */
     int to_act;                           /* -1 once the round is closed */
@@ -132,12 +140,15 @@ typedef struct
 } pe_draw_hand_t;
 
 /* Start a hand at the deal. Fails on a NULL hand, an unknown variant, invalid
- * rules, and a seat count outside 2..PE_DRAW_MAX_SEATS. The button wraps. */
+ * rules, a seat count outside 2..PE_DRAW_MAX_SEATS, and a negative stack. The
+ * button wraps. `stacks` holds one stack per seat, and NULL gives every seat
+ * PE_DRAW_STACK_UNLIMITED, which is the hand without chips. */
 bool PeDraw_HandInit(pe_draw_hand_t *hand,
                      pe_draw_variant_t variant,
                      int seats,
                      int button,
-                     const pe_draw_betting_rules_t *rules);
+                     const pe_draw_betting_rules_t *rules,
+                     const int64_t *stacks);
 
 /* The seat that takes the next dealt card, or -1 when the deal is done. */
 int PeDraw_HandDealSeat(const pe_draw_hand_t *hand);
@@ -154,17 +165,26 @@ int PeDraw_LiveSeats(const pe_draw_hand_t *hand);
 int PeDraw_HandToAct(const pe_draw_hand_t *hand);
 bool PeDraw_HandRoundClosed(const pe_draw_hand_t *hand);
 
-/* What the seat to act must add to call. A seat ahead of the bet owes 0. */
+/* What the seat to act must add to call. A seat ahead of the bet owes 0, and a
+ * seat never owes more than its stack. */
 int64_t PeDraw_HandOwed(const pe_draw_hand_t *hand);
+
+/* True when the seat is live and its stack is empty: it stays in the hand and
+ * draws, but it does not act again. False for a folded seat, a seat outside
+ * the table and a NULL hand. */
+bool PeDraw_HandSeatAllIn(const pe_draw_hand_t *hand, int seat);
 
 /* Take a betting action for the seat to act. Each returns false, and changes
  * nothing, when the action does not fit:
  *   - check needs nothing owed, so the big blind may check when everybody
  *     called;
- *   - call needs something owed;
+ *   - call needs something owed, and puts the whole stack in when that is
+ *     less, which leaves the seat all-in;
  *   - bet needs a round with no bet yet, so it is never the first action of
- *     bet1, where the big blind already is the bet;
- *   - raise needs a bet or a raise in the round, and room under the cap;
+ *     bet1, where the big blind already is the bet, and a stack of at least
+ *     one unit, because a bet is always a full bet;
+ *   - raise needs a bet or a raise in the round, room under the cap, and the
+ *     chips for the call and the unit, because a raise is a full raise;
  *   - fold is always allowed. */
 bool PeDraw_HandCheck(pe_draw_hand_t *hand);
 bool PeDraw_HandCall(pe_draw_hand_t *hand);

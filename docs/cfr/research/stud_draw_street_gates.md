@@ -211,7 +211,7 @@ are refused, and 300 random rounds close as the rules say.
 
 `src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
 draw, and the fixed-limit betting between the draws. It does not evaluate the
-showdown and it does not move chips onto stacks.
+showdown and it does not pay the pot out again.
 
 A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
@@ -227,17 +227,27 @@ a raise, and it starts on the first live seat after the big blind. The other
 rounds start on the first live seat after the button.
 
 - `PeDraw_HandInit` starts the hand. It refuses an unknown variant, invalid
-  rules, and a seat count outside two to six. The six-seat cap of both games is
-  now a refusal, not only a rule in this document.
+  rules, a seat count outside two to six, and a negative stack. It takes one
+  stack per seat, and a NULL stack list gives every seat no chip limit. The
+  six-seat cap of both games is now a refusal, not only a rule in this
+  document.
 - `PeDraw_HandDeal` deals one card to `PeDraw_HandDealSeat`. It refuses a card
   outside the deck, a card a seat already holds, and a call outside the deal.
   The last card of the deal posts the blinds and opens `bet1`.
 - `PeDraw_HandToAct`, `PeDraw_HandOwed`, `PeDraw_HandCheck`, `Call`, `Bet`,
   `Raise` and `Fold` run one betting round. A plain bet is refused in `bet1`,
   where the big blind already is the bet. The big blind may check when every
-  other seat called. A round closes as soon as every live seat has acted and
-  matched. One live seat closes it, and the next advance goes straight to the
-  showdown.
+  other seat called. A round closes as soon as every live seat with chips left
+  has acted and matched. One live seat with chips left closes it, and the next
+  advance goes straight to the showdown.
+- A seat plays a stack. A blind above the stack posts the whole stack, and the
+  opening bet of `bet1` stays the big blind, so a short blind does not lower
+  it. A call that costs more than the stack puts the whole stack in and leaves
+  the seat all-in: `PeDraw_HandSeatAllIn` says so, and the seat never acts
+  again. A bet and a raise must be a full bet, so a short seat can only check,
+  call or fold. A seat owes no more than it holds. An all-in seat still draws
+  and keeps its hand to the showdown. When fewer than two seats have chips
+  left, no seat acts and the round is closed as it starts.
 - `PeDraw_HandDrawSeat`, `PeDraw_HandDiscard` and `PeDraw_HandReplace` run one
   draw round. Seats draw clockwise from the seat left of the button. A seat
   may throw only cards of its own hand, and may take back only cards that no
@@ -255,8 +265,8 @@ rounds start on the first live seat after the button.
   last dealt card opens `bet1` by itself, so the call does nothing during the
   deal.
 
-The module has no ante, no chips and no all-in yet, so a seat can always call.
-The blinds and the street order follow the house game.
+The module has no ante and no payout, so a pot stays in the hand and no seat
+collects it. The blinds, the street order and the all-in follow the house game.
 
 `tests/test_draw_street_state_machine.c` checks this against its own
 reference, written from the rules:
@@ -266,6 +276,11 @@ reference, written from the rules:
   the opening bet, `bet1` starting on the seat after the big blind and not on
   the seat after the button, the big blind checking its option, and no blind on
   `bet2`; heads-up, the button posts the small blind and acts first;
+- a short stack: a small blind of $3 against a $5 blind, the all-in seat
+  skipped in the action, a short big blind that does not lower the opening
+  bet, a heads-up seat that calls all in for less because a raise needs a full
+  bet, a seat that can check but not bet with 2 chips left, the pot after each
+  short call, and a negative stack that `PeDraw_HandInit` refuses;
 - a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
   four betting rounds closed, one card drawn by each seat, a stand-pat round, a
   two-card draw, and the showdown, with a pot of $180 and four cards per seat;
@@ -332,17 +347,17 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No chips or stacks.** `src/engine/stud_betting.c` runs a round in turn,
-   posts the ante and the bring-in, and closes the round when every live seat
-   has matched. `src/engine/draw_streets.c` keeps a pot but no stack. Neither
-   module can put a seat all-in or split a pot that a short stack did not cover.
+1. **No payout and no side pots.** `src/engine/stud_betting.c` runs a round in
+   turn, posts the ante and the bring-in, and closes the round when every live
+   seat has matched; it tracks no stack. `src/engine/draw_streets.c` now plays
+   stacks and puts a seat all-in, but it does not pay the pot out and it builds
+   no side pot, so a short stack that won leaves its chips in the pot.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but
    cannot deal a legal eighth hand.
 3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
-   close to the house game and not equal to it. No chips means no all-in, as
-   item 1 says.
+   close to the house game and not equal to it.
 4. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
    `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
    7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.
