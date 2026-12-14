@@ -146,7 +146,7 @@ static const char *const PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS[] = {
 static const char *const PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS[] = {
     "tested",
     "tested",
-    "unsupported",
+    "tested",
     "tested",
     "tested",
     "tested",

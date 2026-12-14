@@ -100,14 +100,15 @@ the next, ace low.
 | draw3 | 0 | 0 | 0 | up to 5 | none | none |
 | bet4 | 0 | 0 | 0 | 0 | big | left of the button |
 
-Showdown: 2-7 low, ace high, straights and flushes count against the hand.
+Showdown: 2-7 low, ace high, straights and flushes count against the hand. A
+hand bigger than five cards plays its best five cards, as in the Stud games.
 
 ## Gate matrix
 
 | Gate | 7-Stud | Razz | Badugi | 2-7 TD |
 | --- | --- | --- | --- | --- |
 | game parameters | tested | tested | tested | tested |
-| showdown | tested | tested | tested | tested (5 cards) |
+| showdown | tested | tested | tested | tested (5 and 7 cards) |
 | street card counts | tested | tested | n/a | n/a |
 | bring-in | tested | tested | n/a | n/a |
 | street order | tested | tested | tested | tested |
@@ -343,9 +344,14 @@ does not call the code it checks:
   five-card subsets, so the seven-card path really returns a five-card hand.
 - **2-7 triple draw.** For 500 random pairs of five-card hands, the order
   matches a reference that applies the 2-7 rules (ace high, straight and flush
-  count against the hand). The test also asserts that the evaluator returns
-  `LowHandVal_NOTHING` for seven cards, which is why the 7-card row is
-  unsupported.
+  count against the hand). For 300 random pairs of seven-card hands, the order
+  matches the same reference run over the 21 five-card subsets of each hand, so
+  the evaluator really plays the best 5 of 7. Three anchor hands check the
+  rules a seven-card path can get wrong: a hand that holds the 7-5-4-3-2 plus a
+  king and a pair of kings keeps the value of the 7-5-4-3-2; 2-3-4-5-6-7 plays
+  the 7-5-4-3-2 and not the 3-4-5-6-7 straight; and five clubs plus the nine of
+  diamonds play the 9-5-4-3-2, because every five-card hand of clubs is a
+  flush. A hand of four cards still returns `LowHandVal_NOTHING`.
 - **Badugi.** For 500 random four-card and five-card hands, the size of the
   best badugi equals the size found by a reference that tries every subset with
   distinct ranks and suits. The #595 case `6d 6s 9h 7s` must give a three-card
@@ -390,16 +396,13 @@ get a gate:
    cannot deal a legal eighth hand.
 3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
    close to the house game and not equal to it.
-4. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
-   `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
-   7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.
-5. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
+4. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
    this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
    gate: only Stud high and Razz use the street machine.
-6. **Draw replacement sampling is one round only.** The machine refuses a
+5. **Draw replacement sampling is one round only.** The machine refuses a
    replacement card that a seat already holds, but nothing samples several
    players drawing from one deck at once, and nothing checks the chance
    probabilities of a full hand.
-7. **The street machines are not wired into a solver.** No adapter or CFR lane
+6. **The street machines are not wired into a solver.** No adapter or CFR lane
    walks the Stud streets or the draw steps. The river adapters still start
    from known cards.

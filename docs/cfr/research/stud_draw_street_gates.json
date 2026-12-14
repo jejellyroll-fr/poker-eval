@@ -370,8 +370,8 @@
         },
         {
           "id": "27_triple_draw.showdown_7",
-          "status": "unsupported",
-          "evidence": "TripleDraw_27_EVAL_N returns NOTHING unless n_cards is 5, so best 5 of 7 is not implemented"
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (7-card 2-7 order against an independent best 5 of 7 reference, and two anchor hands); TripleDraw_27_EVAL_N and pe_eval_low_27 both take the best five cards"
         },
         {
           "id": "27_triple_draw.draw_chance",
