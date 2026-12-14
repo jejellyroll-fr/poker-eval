@@ -210,8 +210,9 @@ label, and `macos-arm64.yml` keeps its filter because its legs run on demand.
 They are kept out of `cmake.yml`, `ci.yml` and `release-check.yml` because a
 hosted arm64 job that never gets a runner is cancelled before its first step
 ("The job was not acquired by Runner of type hosted even after multiple
-attempts") and fails the run whatever `continue-on-error` says. Only the Intel
-macOS legs block a pull request.
+attempts") and fails the run whatever `continue-on-error` says. No macOS leg
+blocks a pull request: the Intel ones left the required set on 14 December 2026
+(see [A starved Intel leg](#a-starved-intel-leg)).
 
 | Event | arm64 legs |
 |---|---|
@@ -262,22 +263,29 @@ run needing attention.
 
 ### A starved Intel leg
 
-The Intel image starves the same way, and those legs do block a pull request:
-`macOS Clang (Intel)` in `cmake.yml`, `Native Tests (macos-15-intel)` in
-`ci.yml` and `Wheel (macos-15-intel)` in `release-check.yml` are required on
-`master`. A queued job no runner frees up for is cancelled after about fifteen
-minutes with an empty step list, which turns the run `failure` and leaves the
-pull request `BLOCKED` while everything that ran was green: on run
-`49325959178` the pool served `macOS Clang (Intel)` on the third attempt and
-cancelled `Native Tests (macos-15-intel)` and `Wheel (macos-15-intel)` twice.
+The Intel image starves the same way, on the three legs `macOS Clang (Intel)` in
+`cmake.yml`, `Native Tests (macos-15-intel)` in `ci.yml` and `Wheel
+(macos-15-intel)` in `release-check.yml`. Those three were required on `master`
+until 14 December 2026 and are not any more: a queued job no runner frees up
+for is cancelled after about fifteen minutes with an empty step list, so the
+run concluded `failure` and the pull request stayed `BLOCKED` while everything
+that ran was green. On run `49325959178` the pool served `macOS Clang (Intel)`
+on the third attempt and cancelled `Native Tests (macos-15-intel)` and `Wheel
+(macos-15-intel)` twice, which left pull request #613 blocked through all three
+attempts.
+
+The three legs still run and stay visible. `macOS Clang (Intel)` and `Native
+Tests (macos-15-intel)` also run on every push to `master`, and the rest of the
+required set - `Linux GCC`, `Linux Clang`, `Windows MSVC`, `Windows MinGW`,
+`Native Tests (ubuntu-24.04-arm)`, `Release Build & Tests` and `ASan + UBSan
+(full suite)` - still gates a merge.
 
 `macos-intel-capacity-rerun.yml` watches every completed run of `CMake Build`,
-`CI Pipeline` and `Release Build Check`, finds the required jobs that are
-`cancelled` with an empty step list, and re-runs those jobs one by one. It
-re-runs the job rather than the run on purpose: `CMake Build` also carries
-`Linux GCC`, `Windows MSVC` and the rest, which a starved Intel leg says nothing
-about. The same gates as the arm64 watcher apply, and only the first attempt is
-retried.
+`CI Pipeline` and `Release Build Check`, finds those three legs when they are
+`cancelled` with an empty step list, and re-runs them one by one. It re-runs the
+job rather than the run on purpose: `CMake Build` also carries `Linux GCC`,
+`Windows MSVC` and the rest, which a starved Intel leg says nothing about. The
+same gates as the arm64 watcher apply, and only the first attempt is retried.
 
 ### Why the native leg keeps `ENABLE_OPENMP=OFF`
 
