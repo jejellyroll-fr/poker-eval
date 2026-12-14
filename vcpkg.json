@@ -3,7 +3,7 @@
   "version": "1.3.3",
   "description": "Fast poker hand evaluation library",
   "homepage": "https://github.com/poker-eval/poker-eval",
-  "license": "BSD-3-Clause",
+  "license": "NOASSERTION",
   "dependencies": [],
   "features": {
     "gpu": {

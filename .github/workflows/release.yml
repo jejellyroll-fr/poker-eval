@@ -17,6 +17,9 @@ on:
 env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}
 
+permissions:
+  contents: read
+
 jobs:
   build-native:
     name: Build (${{ matrix.name }})
@@ -59,11 +62,14 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
+          mkdir -p release_pkg/share/licenses/poker-eval
           cp -R include/poker_eval release_pkg/include/
+          cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
+          cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
           find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \; 2>/dev/null || true
           find build -type f -perm +111 ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \; 2>/dev/null || true
           ASSET="poker-eval-${RELEASE_TAG}-${{ matrix.asset_suffix }}"
-          cd release_pkg && tar -czvf "../${ASSET}" *
+          cd release_pkg && tar -czvf "../${ASSET}" ./*
           echo "ASSET_NAME=${ASSET}" >> "$GITHUB_ENV"
 
       - name: Package (Windows)
@@ -71,20 +77,22 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Path release_pkg\bin, release_pkg\include, release_pkg\lib -Force
+          New-Item -ItemType Directory -Path release_pkg\share\licenses\poker-eval -Force
           Copy-Item -Path include\poker_eval -Destination release_pkg\include\ -Recurse
+          Copy-Item -Path LICENSE, LICENCE, THIRD_PARTY_NOTICES.md, docs\governance\licensing.md, docs\governance\license-matrix.md, docs\governance\downstream-guide.md -Destination release_pkg\share\licenses\poker-eval -Force
           Get-ChildItem -Path build -Recurse -Include *.lib, *.dll, *.a, *.pdb | Copy-Item -Destination release_pkg\lib\ -Force
           Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force -ErrorAction SilentlyContinue
           $asset = "poker-eval-$env:RELEASE_TAG-${{ matrix.asset_suffix }}"
           Compress-Archive -Path release_pkg\* -DestinationPath $asset
           "ASSET_NAME=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@c12583777ecdfd3be55c69cf75464299dc01057e # v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: ${{ env.ASSET_NAME }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-native-${{ matrix.asset_suffix }}
+          path: ${{ env.ASSET_NAME }}
+          if-no-files-found: error
+          retention-days: 7
 
   build-linux-arm64:
     name: Build (Linux ARM64)
@@ -120,18 +128,21 @@ jobs:
       - name: Package Linux ARM64
         run: |
           mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
+          mkdir -p release_pkg/share/licenses/poker-eval
           cp -R include/poker_eval release_pkg/include/
+          cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
+          cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
           find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \; 2>/dev/null || true
           find build -type f -executable ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" -exec cp -p {} release_pkg/bin/ \; 2>/dev/null || true
-          cd release_pkg && tar -czvf "../poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" *
+          cd release_pkg && tar -czvf "../poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" ./*
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-linux-arm64.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-linux-arm64
+          path: poker-eval-${{ env.RELEASE_TAG }}-linux-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   build-windows-arm64:
     name: Build (Windows ARM64)
@@ -154,18 +165,20 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Path release_pkg\bin, release_pkg\include, release_pkg\lib -Force
+          New-Item -ItemType Directory -Path release_pkg\share\licenses\poker-eval -Force
           Copy-Item -Path include\poker_eval -Destination release_pkg\include\ -Recurse
+          Copy-Item -Path LICENSE, LICENCE, THIRD_PARTY_NOTICES.md, docs\governance\licensing.md, docs\governance\license-matrix.md, docs\governance\downstream-guide.md -Destination release_pkg\share\licenses\poker-eval -Force
           Get-ChildItem -Path build -Recurse -Include *.lib, *.dll, *.a | Copy-Item -Destination release_pkg\lib\ -Force
           Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force -ErrorAction SilentlyContinue
           Compress-Archive -Path release_pkg\* -DestinationPath "poker-eval-$env:RELEASE_TAG-windows-arm64.zip"
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-windows-arm64.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-windows-arm64
+          path: poker-eval-${{ env.RELEASE_TAG }}-windows-arm64.zip
+          if-no-files-found: error
+          retention-days: 7
 
   build-freebsd:
     name: Build (FreeBSD x86_64)
@@ -176,8 +189,9 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
 
       - name: Build in FreeBSD VM
-        uses: vmactions/freebsd-vm@f0552d3b69211736abd97f02ff3d4674c56b73b1 # v1
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
         with:
+          release: "15.2"
           usesh: true
           prepare: pkg install -y cmake gmake
           run: |
@@ -185,16 +199,19 @@ jobs:
             cmake --build build
             mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
             cp -R include/poker_eval release_pkg/include/
+            mkdir -p release_pkg/share/licenses/poker-eval
+            cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
+            cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
             find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \; 2>/dev/null || true
             tar -czvf poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz -C release_pkg .
 
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v3
+      - name: Retain release asset for validation
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-freebsd-x86_64
+          path: poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   build-wheels:
     name: Build Python Wheels (${{ matrix.os }})
@@ -216,10 +233,58 @@ jobs:
           # Exercise the installed wheel, not the source tree (#301).
           CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py"
 
-      - name: Upload Release Wheels
-        uses: softprops/action-gh-release@v3
+      - name: Retain release wheels for validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  attach-release-sboms:
+    name: Generate and attach release SBOMs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    needs:
+      - build-native
+      - build-linux-arm64
+      - build-windows-arm64
+      - build-freebsd
+      - build-wheels
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Download build outputs for validation
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Install SPDX validator
+        run: python3 -m pip install spdx-tools==0.8.5
+      - name: Verify notices and generate SBOMs for every package archive
+        run: |
+          set -eu
+          count=0
+          for asset in release_assets/*; do
+            [ -f "$asset" ] || continue
+            name=$(basename "$asset")
+            python3 ci/artifact_sbom.py "$asset" --name "$name" --require-notices \
+              --output "release_sboms/${name}.spdx.json"
+            pyspdxtools --infile "release_sboms/${name}.spdx.json"
+            count=$((count + 1))
+          done
+          test "$count" -gt 0
+      - name: Publish verified release assets and SPDX SBOMs
+        uses: softprops/action-gh-release@c12583777ecdfd3be55c69cf75464299dc01057e # v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          files: wheelhouse/*.whl
+          files: |
+            release_assets/*
+            release_sboms/*.spdx.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,2339 @@
+{
+  "schema_version": 1,
+  "repository": "jejellyroll-fr/poker-eval",
+  "inspected_at": "2026-12-13T17:57:51Z",
+  "inventory_snapshot": "2026-12-13T17:57:11Z",
+  "method": "Downloads every published ZIP, tar, wheel, and Debian package from its GitHub release URL; records archive member names, notice basenames, archive file counts, wheel license metadata, and SHA-256 verification against the GitHub API where a digest was provided. This is a presence and checksum audit, not a license determination.",
+  "summary": {
+    "asset_count": 109,
+    "payloads_inspected": 109,
+    "zip_count": 23,
+    "tar_count": 28,
+    "wheel_count": 57,
+    "deb_count": 1,
+    "api_digest_matched": 104,
+    "api_digest_not_provided": 5,
+    "api_digest_mismatches": 0,
+    "all_three_notice_files": 0,
+    "archive_file_count": 16508,
+    "notice_file_sets": {
+      "none": 52,
+      "LICENCE,LICENSE": 57
+    }
+  },
+  "assets": [
+    {
+      "name": "poker-eval-v1.3.3-freebsd-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1579292,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-freebsd-x86_64.tar.gz",
+      "sha256": "931774f0ddae6c67478007cd1da23276fe7e7c6f381bd5d1ff5be74384a1d72d",
+      "api_sha256": "931774f0ddae6c67478007cd1da23276fe7e7c6f381bd5d1ff5be74384a1d72d",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 3313309,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-linux-arm64.tar.gz",
+      "sha256": "6acc39a7dc2069ea146ce9b54b561c1a4400e3ad4874cb859fde4791f1d55f3f",
+      "api_sha256": "6acc39a7dc2069ea146ce9b54b561c1a4400e3ad4874cb859fde4791f1d55f3f",
+      "api_digest_status": "matched",
+      "file_count": 402,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2526685,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-linux-x86_64.tar.gz",
+      "sha256": "8595e4cc7861c81a3879742e88e945801c100eb4c098b3c38203c1df18f37ed8",
+      "api_sha256": "8595e4cc7861c81a3879742e88e945801c100eb4c098b3c38203c1df18f37ed8",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2110103,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-macos-arm64.tar.gz",
+      "sha256": "511dd9b1a3354cfd528bccb1ec708acd4487d0a9fa09a05e36be56a122c2a3a2",
+      "api_sha256": "511dd9b1a3354cfd528bccb1ec708acd4487d0a9fa09a05e36be56a122c2a3a2",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-macos-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2102543,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-macos-x86_64.tar.gz",
+      "sha256": "cf502bff8825ff9e72b7f64b3665e610119b0e97682bd20d9f2d8612d09c46cf",
+      "api_sha256": "cf502bff8825ff9e72b7f64b3665e610119b0e97682bd20d9f2d8612d09c46cf",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 16564699,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-windows-arm64.zip",
+      "sha256": "c8e84cd53a9a613a9ab2b4f2c43824a259050bae364358dfc91c88bf11bd0c71",
+      "api_sha256": "c8e84cd53a9a613a9ab2b4f2c43824a259050bae364358dfc91c88bf11bd0c71",
+      "api_digest_status": "matched",
+      "file_count": 305,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.3-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 21788093,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/poker-eval-v1.3.3-windows-x86_64.zip",
+      "sha256": "86871099a60d7ac3d2e9c88a59de867968d5e84787991098478d2cc6591dec31",
+      "api_sha256": "86871099a60d7ac3d2e9c88a59de867968d5e84787991098478d2cc6591dec31",
+      "api_digest_status": "matched",
+      "file_count": 404,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp311-cp311-macosx_10_9_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 363390,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp311-cp311-macosx_10_9_x86_64.whl",
+      "sha256": "bb0f4c110b827ba0d718e392889be1a297d99b48f05a37f925eae3f3e3a6d960",
+      "api_sha256": "bb0f4c110b827ba0d718e392889be1a297d99b48f05a37f925eae3f3e3a6d960",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp311-cp311-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 319593,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp311-cp311-macosx_11_0_arm64.whl",
+      "sha256": "0fa7b4c6281ee8cda170c36c4d20b5d312b3f3d3d8c9f06d904791b2f2d67f54",
+      "api_sha256": "0fa7b4c6281ee8cda170c36c4d20b5d312b3f3d3d8c9f06d904791b2f2d67f54",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 655933,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "a3812344f3ad141f162cc36efee326470c23328efe9c404b93a5f546b9a36aa1",
+      "api_sha256": "a3812344f3ad141f162cc36efee326470c23328efe9c404b93a5f546b9a36aa1",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 302247,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp311-cp311-win_amd64.whl",
+      "sha256": "8b5f2f86b4ce4e2fe811a04b2ea6ebdd7a0ba17f5364a10d89c8012c8c1bbd83",
+      "api_sha256": "8b5f2f86b4ce4e2fe811a04b2ea6ebdd7a0ba17f5364a10d89c8012c8c1bbd83",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp312-cp312-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 362210,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp312-cp312-macosx_10_13_x86_64.whl",
+      "sha256": "a1e88e58aa7018df74a86d68d208613ba900a7c9f0abb12c24f88ebc138fab2f",
+      "api_sha256": "a1e88e58aa7018df74a86d68d208613ba900a7c9f0abb12c24f88ebc138fab2f",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp312-cp312-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 319142,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "1bcc6434fd12654110f9c759a7d71b70cd694a4815824c04131835e4f4ec8e8d",
+      "api_sha256": "1bcc6434fd12654110f9c759a7d71b70cd694a4815824c04131835e4f4ec8e8d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 656686,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "88d08d9d356541308a3e8771679baf863853ff5b1b24e87618d0ff2d17efc6aa",
+      "api_sha256": "88d08d9d356541308a3e8771679baf863853ff5b1b24e87618d0ff2d17efc6aa",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 302407,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp312-cp312-win_amd64.whl",
+      "sha256": "b70dec0716c2c8f2f9aef18b5aa8365b7102312502ca8bf49267ac1bee4ddbea",
+      "api_sha256": "b70dec0716c2c8f2f9aef18b5aa8365b7102312502ca8bf49267ac1bee4ddbea",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp313-cp313-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 362214,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "b9b071400d5fcdd236a45caac508950cd4fd0393ef55e48bae6b648efc6b0eab",
+      "api_sha256": "b9b071400d5fcdd236a45caac508950cd4fd0393ef55e48bae6b648efc6b0eab",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp313-cp313-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 319151,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "3f68a19542bf2bb0347099be59d551f05cd04c1ea61fd89ba2c0328ae53b6a11",
+      "api_sha256": "3f68a19542bf2bb0347099be59d551f05cd04c1ea61fd89ba2c0328ae53b6a11",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 656691,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "3b119fea9e7864dd1f12cc4367fb43e397b3c10a2fce1984437a1b636b7dc503",
+      "api_sha256": "3b119fea9e7864dd1f12cc4367fb43e397b3c10a2fce1984437a1b636b7dc503",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "pypoker_eval-1.3.3-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 302412,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.3/pypoker_eval-1.3.3-cp313-cp313-win_amd64.whl",
+      "sha256": "5220127f8097cce873c0e9be33af8a0dc0257f2831b95de539ccc9b8f2b7916a",
+      "api_sha256": "5220127f8097cce873c0e9be33af8a0dc0257f2831b95de539ccc9b8f2b7916a",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.3",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.3"
+    },
+    {
+      "name": "poker-eval-v1.3.2-freebsd-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1571090,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-freebsd-x86_64.tar.gz",
+      "sha256": "ac0e3b92c43ff0a57c49dfe24d657d20e5d422408df26adc3c4dc2fa585a8eec",
+      "api_sha256": "ac0e3b92c43ff0a57c49dfe24d657d20e5d422408df26adc3c4dc2fa585a8eec",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 3301511,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-linux-arm64.tar.gz",
+      "sha256": "f880da1bfd92d63b170a3dba6268a1f1763982e1f7b2bf84d84ce90b936e2ed5",
+      "api_sha256": "f880da1bfd92d63b170a3dba6268a1f1763982e1f7b2bf84d84ce90b936e2ed5",
+      "api_digest_status": "matched",
+      "file_count": 402,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2510258,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-linux-x86_64.tar.gz",
+      "sha256": "a080da1063484a4749c444ac0c82127313977982a98a04445ec3f8e125145665",
+      "api_sha256": "a080da1063484a4749c444ac0c82127313977982a98a04445ec3f8e125145665",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2104637,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-macos-arm64.tar.gz",
+      "sha256": "0def0cf86d33821319997f70adc0e5e48f916d79cf2a82b5bc37831741ac4260",
+      "api_sha256": "0def0cf86d33821319997f70adc0e5e48f916d79cf2a82b5bc37831741ac4260",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-macos-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2097412,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-macos-x86_64.tar.gz",
+      "sha256": "300d0849ec2b0919a5a06019d31d11176f929dbe172b440653fd53068cce62b6",
+      "api_sha256": "300d0849ec2b0919a5a06019d31d11176f929dbe172b440653fd53068cce62b6",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 16536266,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-windows-arm64.zip",
+      "sha256": "251ea7f90654c9f4f34fd81e6a9e222c0eac8b25384954485fe122aafd8605b0",
+      "api_sha256": "251ea7f90654c9f4f34fd81e6a9e222c0eac8b25384954485fe122aafd8605b0",
+      "api_digest_status": "matched",
+      "file_count": 305,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.2-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 21585405,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/poker-eval-v1.3.2-windows-x86_64.zip",
+      "sha256": "5829969a552979c390e1d226a9ca8146cdafd455d548a67e64b6e2d33c9b9f65",
+      "api_sha256": "5829969a552979c390e1d226a9ca8146cdafd455d548a67e64b6e2d33c9b9f65",
+      "api_digest_status": "matched",
+      "file_count": 404,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp311-cp311-macosx_10_9_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 356880,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp311-cp311-macosx_10_9_x86_64.whl",
+      "sha256": "66b9f80fb40d649740061bd97b311186e6280b94b60848bc83718b27eb802f71",
+      "api_sha256": "66b9f80fb40d649740061bd97b311186e6280b94b60848bc83718b27eb802f71",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp311-cp311-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 313706,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp311-cp311-macosx_11_0_arm64.whl",
+      "sha256": "5e4c3fe5ea9686a81c68bae1ea25668f53754037949b615ef2d9e101f2ee8dcc",
+      "api_sha256": "5e4c3fe5ea9686a81c68bae1ea25668f53754037949b615ef2d9e101f2ee8dcc",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 647057,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "30eae7090bb9dc70f2be3d2f0d712238e5a6bf90a6868a8adf6cf10366d050fb",
+      "api_sha256": "30eae7090bb9dc70f2be3d2f0d712238e5a6bf90a6868a8adf6cf10366d050fb",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 291002,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp311-cp311-win_amd64.whl",
+      "sha256": "77bfe3416471527999d1da46ef43040e964ecf1db69e6a4cc52f765ea6b50d4d",
+      "api_sha256": "77bfe3416471527999d1da46ef43040e964ecf1db69e6a4cc52f765ea6b50d4d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp312-cp312-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 355663,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp312-cp312-macosx_10_13_x86_64.whl",
+      "sha256": "254b2c3fd8431ea8c6820ef68bbe1787ef848e162423e29d544c65b41e459a8c",
+      "api_sha256": "254b2c3fd8431ea8c6820ef68bbe1787ef848e162423e29d544c65b41e459a8c",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp312-cp312-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 313266,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "e1642ee5186c77669a7e989524bdb228a7dfbc4af7eee6e402822f3e8f3e99a6",
+      "api_sha256": "e1642ee5186c77669a7e989524bdb228a7dfbc4af7eee6e402822f3e8f3e99a6",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 647811,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "8061d908319ee80361666e872c90863f119110208309b03550fb3f65db7b18e4",
+      "api_sha256": "8061d908319ee80361666e872c90863f119110208309b03550fb3f65db7b18e4",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 291179,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp312-cp312-win_amd64.whl",
+      "sha256": "6a52239b1192177b5b3d2b74cbbf62b94f5a12d3fae0d786b779c69ef954c974",
+      "api_sha256": "6a52239b1192177b5b3d2b74cbbf62b94f5a12d3fae0d786b779c69ef954c974",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp313-cp313-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 355665,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "123fd88d68c727494476dc0e8a4710648f93f0049edb1256020e0481b9334045",
+      "api_sha256": "123fd88d68c727494476dc0e8a4710648f93f0049edb1256020e0481b9334045",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp313-cp313-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 313271,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "3dbd9d112db368f871e000d3d16410dddd32f4a120617a98d7f3d175e8934176",
+      "api_sha256": "3dbd9d112db368f871e000d3d16410dddd32f4a120617a98d7f3d175e8934176",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 647810,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "6456d6f8b2a6e79f5e47e5a6c042a7fe674ef89eec240af84720c088a8415295",
+      "api_sha256": "6456d6f8b2a6e79f5e47e5a6c042a7fe674ef89eec240af84720c088a8415295",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "pypoker_eval-1.3.2-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 291186,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.2/pypoker_eval-1.3.2-cp313-cp313-win_amd64.whl",
+      "sha256": "6babf6f7b059d78aa837683d85898ab7c1b15623c4ac1a546c3e3f44bea42b70",
+      "api_sha256": "6babf6f7b059d78aa837683d85898ab7c1b15623c4ac1a546c3e3f44bea42b70",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.2",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.2"
+    },
+    {
+      "name": "poker-eval-v1.3.1-freebsd-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1730202,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-freebsd-x86_64.tar.gz",
+      "sha256": "e371f07e267f6ede1ddc4287c301bac077c6cb8384b9a06cb89091e32181d638",
+      "api_sha256": "e371f07e267f6ede1ddc4287c301bac077c6cb8384b9a06cb89091e32181d638",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 3302190,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-linux-arm64.tar.gz",
+      "sha256": "f126da3d18dc72ebc30e2fca6159849baa3ef07d78f3cfc2b65c850b17ab9c44",
+      "api_sha256": "f126da3d18dc72ebc30e2fca6159849baa3ef07d78f3cfc2b65c850b17ab9c44",
+      "api_digest_status": "matched",
+      "file_count": 402,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2502300,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-linux-x86_64.tar.gz",
+      "sha256": "2cb8acc26ab827523c77e45f55c36654ba27a221f32fae9bebdc747eefc9ec89",
+      "api_sha256": "2cb8acc26ab827523c77e45f55c36654ba27a221f32fae9bebdc747eefc9ec89",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2103667,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-macos-arm64.tar.gz",
+      "sha256": "826f608a5d53dc5e54c505d55ac6d39f5e00ed5987f0bc9c056fca57fe357c71",
+      "api_sha256": "826f608a5d53dc5e54c505d55ac6d39f5e00ed5987f0bc9c056fca57fe357c71",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-macos-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2096848,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-macos-x86_64.tar.gz",
+      "sha256": "2b328eedbcff252695628b522029d1fd1122ae470db4d0fe1c67211caebc9773",
+      "api_sha256": "2b328eedbcff252695628b522029d1fd1122ae470db4d0fe1c67211caebc9773",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 16536390,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-windows-arm64.zip",
+      "sha256": "bd8e34773f14ce216c6752d37a89a23abc93f2d6c3f9477c008b472aa21774b2",
+      "api_sha256": "bd8e34773f14ce216c6752d37a89a23abc93f2d6c3f9477c008b472aa21774b2",
+      "api_digest_status": "matched",
+      "file_count": 305,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.1-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 21585047,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/poker-eval-v1.3.1-windows-x86_64.zip",
+      "sha256": "74598ed4069300eb998add9e511d1cfb3bcb538142458a5afa2bb63ef99ea810",
+      "api_sha256": "74598ed4069300eb998add9e511d1cfb3bcb538142458a5afa2bb63ef99ea810",
+      "api_digest_status": "matched",
+      "file_count": 404,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp311-cp311-macosx_10_9_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 355320,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp311-cp311-macosx_10_9_x86_64.whl",
+      "sha256": "e229cb7f708eba92017cdd50c40b26ca002e197b6e4344e144d2adb2fec2b5cd",
+      "api_sha256": "e229cb7f708eba92017cdd50c40b26ca002e197b6e4344e144d2adb2fec2b5cd",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp311-cp311-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 312372,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp311-cp311-macosx_11_0_arm64.whl",
+      "sha256": "77e6dfb9ad03989b39e704a21d0a13ce1a757c88651a318cda23a1c65f8c296b",
+      "api_sha256": "77e6dfb9ad03989b39e704a21d0a13ce1a757c88651a318cda23a1c65f8c296b",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 664994,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "7b3ad17cfe3f69da488040efb0e227edb40407fd506c52f3cf130fe78cfc85a6",
+      "api_sha256": "7b3ad17cfe3f69da488040efb0e227edb40407fd506c52f3cf130fe78cfc85a6",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289034,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp311-cp311-win_amd64.whl",
+      "sha256": "c23ba5a2065bb99228462989d08e06ac34d54333878a2c7ce59d6527fd935e48",
+      "api_sha256": "c23ba5a2065bb99228462989d08e06ac34d54333878a2c7ce59d6527fd935e48",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp312-cp312-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 354217,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp312-cp312-macosx_10_13_x86_64.whl",
+      "sha256": "5716ce82ed019ef5661f010e8aa9cd976f042db47e02637f72c32aa0fe097ed0",
+      "api_sha256": "5716ce82ed019ef5661f010e8aa9cd976f042db47e02637f72c32aa0fe097ed0",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp312-cp312-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 311881,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "2afe9cda0a690ec89e609ded66e8ed118ce8a24772511efcb9084127edc33a16",
+      "api_sha256": "2afe9cda0a690ec89e609ded66e8ed118ce8a24772511efcb9084127edc33a16",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 666448,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "84688c32ddb5cd3e3fd6d8c1f72191d17a2c6f709aecd6e6b5547d4e20e69c89",
+      "api_sha256": "84688c32ddb5cd3e3fd6d8c1f72191d17a2c6f709aecd6e6b5547d4e20e69c89",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289302,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp312-cp312-win_amd64.whl",
+      "sha256": "b007ef147b22ddee2d0dbda2678125a0ca8758512bb9f587b96a4f5222626f2d",
+      "api_sha256": "b007ef147b22ddee2d0dbda2678125a0ca8758512bb9f587b96a4f5222626f2d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp313-cp313-macosx_10_13_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 354215,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "61925986448693bbbfed91a2ed06a2a478d6db5b60b603e622741f8739dce50d",
+      "api_sha256": "61925986448693bbbfed91a2ed06a2a478d6db5b60b603e622741f8739dce50d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp313-cp313-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 311882,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "0cd9f5b40a82f0cde036424c1b416e44c703bf5d1b201106b1e6bb1db1284fbd",
+      "api_sha256": "0cd9f5b40a82f0cde036424c1b416e44c703bf5d1b201106b1e6bb1db1284fbd",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 666447,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "ce34d088f774057b832240be3c7b45f091c7fd038c3f534245298e838653a9e5",
+      "api_sha256": "ce34d088f774057b832240be3c7b45f091c7fd038c3f534245298e838653a9e5",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "pypoker_eval-1.3.1-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289309,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.1/pypoker_eval-1.3.1-cp313-cp313-win_amd64.whl",
+      "sha256": "ddf14b72d218ad55edfca784548b5076631d73636556f019c2e05984dd78c9aa",
+      "api_sha256": "ddf14b72d218ad55edfca784548b5076631d73636556f019c2e05984dd78c9aa",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.1",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.1"
+    },
+    {
+      "name": "poker-eval-v1.3.0-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 3300806,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-linux-arm64.tar.gz",
+      "sha256": "c1f4703360a5f564b29bbab1b9fc35efd662ba8ad7c56d209b3ad9388ef762fa",
+      "api_sha256": "c1f4703360a5f564b29bbab1b9fc35efd662ba8ad7c56d209b3ad9388ef762fa",
+      "api_digest_status": "matched",
+      "file_count": 402,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.3.0-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2536995,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-linux-x86_64.tar.gz",
+      "sha256": "f037897e66247d3bbcc55de1306be79750cec7c30aaf286fcfc083bb5dd8b8c0",
+      "api_sha256": "f037897e66247d3bbcc55de1306be79750cec7c30aaf286fcfc083bb5dd8b8c0",
+      "api_digest_status": "matched",
+      "file_count": 283,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.3.0-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2103666,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-macos-arm64.tar.gz",
+      "sha256": "d9f616552e5129266c07df57156c1aae4e1b824eaa1b22ec74f3598d46b2bd73",
+      "api_sha256": "d9f616552e5129266c07df57156c1aae4e1b824eaa1b22ec74f3598d46b2bd73",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.3.0-macos-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 2096823,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-macos-x86_64.tar.gz",
+      "sha256": "33d164167c0b4e6d98d6b3f3f4574502fd6a25cf660798fc983c4b9d931ebe08",
+      "api_sha256": "33d164167c0b4e6d98d6b3f3f4574502fd6a25cf660798fc983c4b9d931ebe08",
+      "api_digest_status": "matched",
+      "file_count": 401,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.3.0-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 16536499,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-windows-arm64.zip",
+      "sha256": "ae5c89d658a97172d82fbccf370548dcabed12e52fc0ef516fa68362a963f59d",
+      "api_sha256": "ae5c89d658a97172d82fbccf370548dcabed12e52fc0ef516fa68362a963f59d",
+      "api_digest_status": "matched",
+      "file_count": 305,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.3.0-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 21585139,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/poker-eval-v1.3.0-windows-x86_64.zip",
+      "sha256": "5ee60f20d989cc8e01a52e52b6cc906de8f1bf3a0a029c00e951ba9ef7a8cb98",
+      "api_sha256": "5ee60f20d989cc8e01a52e52b6cc906de8f1bf3a0a029c00e951ba9ef7a8cb98",
+      "api_digest_status": "matched",
+      "file_count": 404,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "pypoker_eval-1.3.0-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289037,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/pypoker_eval-1.3.0-cp311-cp311-win_amd64.whl",
+      "sha256": "e8ceccea2b3c741b2bfc4d0ab5a99d611a01f0f620d99a4f18aae9be346d2195",
+      "api_sha256": "e8ceccea2b3c741b2bfc4d0ab5a99d611a01f0f620d99a4f18aae9be346d2195",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "pypoker_eval-1.3.0-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289305,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/pypoker_eval-1.3.0-cp312-cp312-win_amd64.whl",
+      "sha256": "372fae422e00328f3bc36146e50c2bac75df36d7a7ce6bdb3b9ca8dbcafddf79",
+      "api_sha256": "372fae422e00328f3bc36146e50c2bac75df36d7a7ce6bdb3b9ca8dbcafddf79",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "pypoker_eval-1.3.0-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 289311,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.3.0/pypoker_eval-1.3.0-cp313-cp313-win_amd64.whl",
+      "sha256": "b6de092aef1b3882027318e9d54a5f2c4c0decc42018dccd60498a154c5dd815",
+      "api_sha256": "b6de092aef1b3882027318e9d54a5f2c4c0decc42018dccd60498a154c5dd815",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.3.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.3.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-freebsd-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 947560,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-freebsd-x86_64.tar.gz",
+      "sha256": "a8b47a480273ca27c78b217cebe58d019d5cc2a8b3e4f4c3dc18a7ee9b627b07",
+      "api_sha256": "a8b47a480273ca27c78b217cebe58d019d5cc2a8b3e4f4c3dc18a7ee9b627b07",
+      "api_digest_status": "matched",
+      "file_count": 173,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1948144,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-linux-arm64.tar.gz",
+      "sha256": "54f171c3e2cd023cdea9b36701a8c1e07ec28cd469cc65f48f380d2333290ce0",
+      "api_sha256": "54f171c3e2cd023cdea9b36701a8c1e07ec28cd469cc65f48f380d2333290ce0",
+      "api_digest_status": "matched",
+      "file_count": 272,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1348382,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-linux-x86_64.tar.gz",
+      "sha256": "0ce0285aba12a8c1c264fdd5560638f7f0f506689e61e890b0c7928d998f3b74",
+      "api_sha256": "0ce0285aba12a8c1c264fdd5560638f7f0f506689e61e890b0c7928d998f3b74",
+      "api_digest_status": "matched",
+      "file_count": 173,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1279092,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-macos-arm64.tar.gz",
+      "sha256": "432bee768eafdefa5f61f705acf63331ddb544b36d4df7102d2603bbadfcfe7d",
+      "api_sha256": "432bee768eafdefa5f61f705acf63331ddb544b36d4df7102d2603bbadfcfe7d",
+      "api_digest_status": "matched",
+      "file_count": 270,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 9514982,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-windows-arm64.zip",
+      "sha256": "01be94945df5e4a8a0a22e40e7e3f0ad79ee4c50e2e8c7acb1339c3a9e279a24",
+      "api_sha256": "01be94945df5e4a8a0a22e40e7e3f0ad79ee4c50e2e8c7acb1339c3a9e279a24",
+      "api_digest_status": "matched",
+      "file_count": 179,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.2.0-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 13294731,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/poker-eval-v1.2.0-windows-x86_64.zip",
+      "sha256": "a21eba7c346323582cc65c7f059646fa8afef88d3bf879a0388a1cfba88ed68d",
+      "api_sha256": "a21eba7c346323582cc65c7f059646fa8afef88d3bf879a0388a1cfba88ed68d",
+      "api_digest_status": "matched",
+      "file_count": 274,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp311-cp311-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 179741,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp311-cp311-macosx_11_0_arm64.whl",
+      "sha256": "bca382e770d68c92b52fc5eec51989323ad0ae47917ef74a6a92f8814acdbacb",
+      "api_sha256": "bca382e770d68c92b52fc5eec51989323ad0ae47917ef74a6a92f8814acdbacb",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 439457,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "86c47717736815e52a73afdd6bc64703801499f914e5fb671c3d2d3d8575d351",
+      "api_sha256": "86c47717736815e52a73afdd6bc64703801499f914e5fb671c3d2d3d8575d351",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183921,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp311-cp311-win_amd64.whl",
+      "sha256": "18ee46a0aedfc64b9701b296ba2a70830a4c984ec6eac96c83755273da65054d",
+      "api_sha256": "18ee46a0aedfc64b9701b296ba2a70830a4c984ec6eac96c83755273da65054d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 179807,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "51d8b556ba8ced361c91fbdf91eede64c9b4cc9a9e8fa13d6eb3b8b4ce4634aa",
+      "api_sha256": "51d8b556ba8ced361c91fbdf91eede64c9b4cc9a9e8fa13d6eb3b8b4ce4634aa",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 440110,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "94823b3edfe94856966e1615dd808421e4fa4bd66a57def80ee54e347a4250fc",
+      "api_sha256": "94823b3edfe94856966e1615dd808421e4fa4bd66a57def80ee54e347a4250fc",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183983,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp312-cp312-win_amd64.whl",
+      "sha256": "98561089b990da0bff967c08b0871ac1ae591200a0c3ab37be9a25816cd6f1f7",
+      "api_sha256": "98561089b990da0bff967c08b0871ac1ae591200a0c3ab37be9a25816cd6f1f7",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 179815,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "c5d0842aa8dbb03327c0ee2f8c26ff06f88767d03ce61643d0e2bc714ccb02ce",
+      "api_sha256": "c5d0842aa8dbb03327c0ee2f8c26ff06f88767d03ce61643d0e2bc714ccb02ce",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 440113,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "a09a5a4f2856efb456fd0942f092c36a85f05e8e47feadac934bd0ac4a31af80",
+      "api_sha256": "a09a5a4f2856efb456fd0942f092c36a85f05e8e47feadac934bd0ac4a31af80",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "pypoker_eval-1.2.0-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183988,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.2.0/pypoker_eval-1.2.0-cp313-cp313-win_amd64.whl",
+      "sha256": "b46d60e046f0283149bba521940d0f3eb0f7a529894d8758c8a14df522f926dc",
+      "api_sha256": "b46d60e046f0283149bba521940d0f3eb0f7a529894d8758c8a14df522f926dc",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.2.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.2.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-freebsd-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 931157,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-freebsd-x86_64.tar.gz",
+      "sha256": "f5b8c6b05f0999b934a9ac547b1d3638cb7726e71a6451965e3b3d8f2066016d",
+      "api_sha256": "f5b8c6b05f0999b934a9ac547b1d3638cb7726e71a6451965e3b3d8f2066016d",
+      "api_digest_status": "matched",
+      "file_count": 173,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-linux-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1945578,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-linux-arm64.tar.gz",
+      "sha256": "94570543289f6f5404b4d672bda7352608d2f7f3dd4d2d3008a4db2ed6ecd45f",
+      "api_sha256": "94570543289f6f5404b4d672bda7352608d2f7f3dd4d2d3008a4db2ed6ecd45f",
+      "api_digest_status": "matched",
+      "file_count": 272,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-linux-x86_64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1346914,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-linux-x86_64.tar.gz",
+      "sha256": "7441ade8a636f8a3c351d3316dae024c9724466f66730b6a489f02e931fae0ae",
+      "api_sha256": "7441ade8a636f8a3c351d3316dae024c9724466f66730b6a489f02e931fae0ae",
+      "api_digest_status": "matched",
+      "file_count": 173,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-macos-arm64.tar.gz",
+      "kind": "tar",
+      "size_bytes": 1272981,
+      "content_type": "application/gzip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-macos-arm64.tar.gz",
+      "sha256": "9969ad41d891456c5346302446fa751e50cca229f55ce29d022ccc4318a3081c",
+      "api_sha256": "9969ad41d891456c5346302446fa751e50cca229f55ce29d022ccc4318a3081c",
+      "api_digest_status": "matched",
+      "file_count": 270,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-macos.tar.gz",
+      "kind": "tar",
+      "size_bytes": 313832,
+      "content_type": "application/x-gtar",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-macos.tar.gz",
+      "sha256": "ab0a3c5c47e6ba32836d2e69ac5159c775b14fd3020bb107cd2f43620f13d402",
+      "api_sha256": "ab0a3c5c47e6ba32836d2e69ac5159c775b14fd3020bb107cd2f43620f13d402",
+      "api_digest_status": "matched",
+      "file_count": 377,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 9501516,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-windows-arm64.zip",
+      "sha256": "d0352567cce78962af3dce586362433c0d0a1e3caf13d3e60cf6afd9caf7eb10",
+      "api_sha256": "d0352567cce78962af3dce586362433c0d0a1e3caf13d3e60cf6afd9caf7eb10",
+      "api_digest_status": "matched",
+      "file_count": 179,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-v1.1.0-windows-x86_64.zip",
+      "kind": "zip",
+      "size_bytes": 13246362,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/poker-eval-v1.1.0-windows-x86_64.zip",
+      "sha256": "b3de1f728e36af2c391775c07a06eb8e0f60b17f7732aea53b9aec31841c4124",
+      "api_sha256": "b3de1f728e36af2c391775c07a06eb8e0f60b17f7732aea53b9aec31841c4124",
+      "api_digest_status": "matched",
+      "file_count": 274,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp311-cp311-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 178902,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp311-cp311-macosx_11_0_arm64.whl",
+      "sha256": "0fb8e7774b1e28832c453e57df41298df81ca3b631e7d4e358d266dce8c2973d",
+      "api_sha256": "0fb8e7774b1e28832c453e57df41298df81ca3b631e7d4e358d266dce8c2973d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 437138,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "54847d7afa6d7916f5ae007cf3061c9a57328025a95f733428854e60fbadfedc",
+      "api_sha256": "54847d7afa6d7916f5ae007cf3061c9a57328025a95f733428854e60fbadfedc",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp311-cp311-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183003,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp311-cp311-win_amd64.whl",
+      "sha256": "f554525d79097a26c9dbf43c0237221756bdae57315182c4e9c1dc969617d29a",
+      "api_sha256": "f554525d79097a26c9dbf43c0237221756bdae57315182c4e9c1dc969617d29a",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 178978,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "21f59fd5d80cd8753ed00f6f6898307b557084e80e80923b14f9eeb7a242cdb7",
+      "api_sha256": "21f59fd5d80cd8753ed00f6f6898307b557084e80e80923b14f9eeb7a242cdb7",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 437628,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "2c474aa001c0054efab832ccbffec90a4574564a22271dce0486e08f4e05d890",
+      "api_sha256": "2c474aa001c0054efab832ccbffec90a4574564a22271dce0486e08f4e05d890",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp312-cp312-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183127,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp312-cp312-win_amd64.whl",
+      "sha256": "1bb091f6bab4f71fd5788b7e58a34159f3ba151635387cf0902e3b699f576a2d",
+      "api_sha256": "1bb091f6bab4f71fd5788b7e58a34159f3ba151635387cf0902e3b699f576a2d",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "kind": "wheel",
+      "size_bytes": 178984,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "8749f8931c6b18e84e6ea2d006ff47f11de99fff416d5a5f40fbc93196c7f069",
+      "api_sha256": "8749f8931c6b18e84e6ea2d006ff47f11de99fff416d5a5f40fbc93196c7f069",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "kind": "wheel",
+      "size_bytes": 437628,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "98296171e292fe8878442225d043b9a232c48ee69f27be39c39f1e52041c2bcf",
+      "api_sha256": "98296171e292fe8878442225d043b9a232c48ee69f27be39c39f1e52041c2bcf",
+      "api_digest_status": "matched",
+      "file_count": 8,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "pypoker_eval-1.1.0-cp313-cp313-win_amd64.whl",
+      "kind": "wheel",
+      "size_bytes": 183138,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v1.1.0/pypoker_eval-1.1.0-cp313-cp313-win_amd64.whl",
+      "sha256": "9a05aa0ed9ebd8cc86960b8450ef619c9bde1fed254b9248ec86e5a5dbb3fc14",
+      "api_sha256": "9a05aa0ed9ebd8cc86960b8450ef619c9bde1fed254b9248ec86e5a5dbb3fc14",
+      "api_digest_status": "matched",
+      "file_count": 7,
+      "license_notice_files": [
+        "LICENCE",
+        "LICENSE"
+      ],
+      "missing_notice_files": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "wheel_metadata": {
+        "Name": "pypoker-eval",
+        "Version": "1.1.0",
+        "License-Expression": "GPL-3.0-or-later"
+      },
+      "tag": "v1.1.0"
+    },
+    {
+      "name": "poker-eval-darwin-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 912354,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-darwin-amd64.zip",
+      "sha256": "7a9eb226ad5da5f5db77ff123a877515bb27a0a69536ca565507c5c2632a1ed2",
+      "api_sha256": "7a9eb226ad5da5f5db77ff123a877515bb27a0a69536ca565507c5c2632a1ed2",
+      "api_digest_status": "matched",
+      "file_count": 423,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-darwin-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 954720,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-darwin-arm64.zip",
+      "sha256": "6eff9752bd61411290c3e3d0781328d601f1e974506c574a0eaa1bee95e147fa",
+      "api_sha256": "6eff9752bd61411290c3e3d0781328d601f1e974506c574a0eaa1bee95e147fa",
+      "api_digest_status": "matched",
+      "file_count": 423,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-freebsd-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 951721,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-freebsd-amd64.zip",
+      "sha256": "9b038e239fd76a0a4c0ca865996ee8c3cd3cd82eccc512145f0e15e28c1fbda1",
+      "api_sha256": "9b038e239fd76a0a4c0ca865996ee8c3cd3cd82eccc512145f0e15e28c1fbda1",
+      "api_digest_status": "matched",
+      "file_count": 439,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-linux-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 908483,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-linux-amd64.zip",
+      "sha256": "372b96a5bbdf006aa23653844b7f2b5db728410586d706d2dd5de69bb5f73559",
+      "api_sha256": "372b96a5bbdf006aa23653844b7f2b5db728410586d706d2dd5de69bb5f73559",
+      "api_digest_status": "matched",
+      "file_count": 439,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-linux-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 934316,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-linux-arm64.zip",
+      "sha256": "4a2d846c87fd11787158fa79bca5f30a3765fc3c79e6bc3bcc9a4299d7325d20",
+      "api_sha256": "4a2d846c87fd11787158fa79bca5f30a3765fc3c79e6bc3bcc9a4299d7325d20",
+      "api_digest_status": "matched",
+      "file_count": 439,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-windows-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 4706228,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-windows-amd64.zip",
+      "sha256": "1fc4c9e74989937484ce2e511b06069ef0639f60e5df28688205cce2e4a17799",
+      "api_sha256": "1fc4c9e74989937484ce2e511b06069ef0639f60e5df28688205cce2e4a17799",
+      "api_digest_status": "matched",
+      "file_count": 42,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-windows-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 5498884,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/v140.0.4/poker-eval-windows-arm64.zip",
+      "sha256": "8f22bec9a14850107deb3ab09df818a19245ff3c633c6a5f92e9824c1a0ca7d3",
+      "api_sha256": "8f22bec9a14850107deb3ab09df818a19245ff3c633c6a5f92e9824c1a0ca7d3",
+      "api_digest_status": "matched",
+      "file_count": 42,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "v140.0.4"
+    },
+    {
+      "name": "poker-eval-darwin-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 805224,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/poker-eval-v140.0.0/poker-eval-darwin-amd64.zip",
+      "sha256": "d2799c1437dd5a85709304379be60e7c960e1005d850834243476b335746c145",
+      "api_sha256": null,
+      "api_digest_status": "not-provided",
+      "file_count": 372,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "poker-eval-v140.0.0"
+    },
+    {
+      "name": "poker-eval-linux-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 791230,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/poker-eval-v140.0.0/poker-eval-linux-amd64.zip",
+      "sha256": "a5d9ddccf77dfd9f1d55e69cad80f8a3bf6ed4c5c99334b89a7f772b7ff6edf4",
+      "api_sha256": null,
+      "api_digest_status": "not-provided",
+      "file_count": 372,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "poker-eval-v140.0.0"
+    },
+    {
+      "name": "poker-eval-linux-arm64.zip",
+      "kind": "zip",
+      "size_bytes": 791409,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/poker-eval-v140.0.0/poker-eval-linux-arm64.zip",
+      "sha256": "6a7ffac179bcbbf295c8e6cc2c8f2686b85d9df33b43be33917e4b0c2d89e8ec",
+      "api_sha256": null,
+      "api_digest_status": "not-provided",
+      "file_count": 372,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "poker-eval-v140.0.0"
+    },
+    {
+      "name": "poker-eval-windows-amd64.zip",
+      "kind": "zip",
+      "size_bytes": 3646357,
+      "content_type": "application/zip",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/poker-eval-v140.0.0/poker-eval-windows-amd64.zip",
+      "sha256": "e87871f2443a863b6687abc8cd3f26f1b09add9fe46d90d2475ce776a7f566ca",
+      "api_sha256": null,
+      "api_digest_status": "not-provided",
+      "file_count": 34,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "poker-eval-v140.0.0"
+    },
+    {
+      "name": "libpoker-eval_139.0-1_amd64.deb",
+      "kind": "deb",
+      "size_bytes": 184574,
+      "content_type": "application/octet-stream",
+      "download_url": "https://github.com/jejellyroll-fr/poker-eval/releases/download/poker-eval-v139.0/libpoker-eval_139.0-1_amd64.deb",
+      "sha256": "573ccbe5ed6b66d32f5324398be3e1ab7c2baf2840738a12a4d54deee08cc19e",
+      "api_sha256": null,
+      "api_digest_status": "not-provided",
+      "file_count": 5,
+      "license_notice_files": [],
+      "missing_notice_files": [
+        "LICENCE",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tag": "poker-eval-v139.0"
+    }
+  ],
+  "historical_sbom_audit": {
+    "validated_asset_count": 109,
+    "archive_file_count": 16508,
+    "validation": "All generated SPDX 2.3 documents passed spdx-tools 0.8.5 validation.",
+    "bundle": "historical-release-sboms-2026-12-13.tar.gz",
+    "debian_reader": "dpkg-deb --fsys-tarfile; the package payload tar stream was extracted from data.tar.zst with ar/zstd for local validation.",
+    "excluded_assets": [],
+    "license_classification": "NOASSERTION for every inventoried file; these SBOMs are byte inventories and do not determine license or copyright."
+  }
+}

@@ -50,6 +50,9 @@ jobs:
           # Exercise the installed wheel, not the source tree (#301).
           CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py"
 
+      - name: Verify built wheel license and notice files
+        run: python3 ci/verify_release_asset_notices.py wheelhouse
+
   freebsd:
     name: Build (FreeBSD x86_64)
     runs-on: ubuntu-latest
@@ -58,10 +61,21 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Build in FreeBSD VM
-        uses: vmactions/freebsd-vm@f0552d3b69211736abd97f02ff3d4674c56b73b1 # v1
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
         with:
+          release: "15.2"
           usesh: true
           prepare: pkg install -y cmake gmake
           run: |
             cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
             cmake --build build
+            mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
+            cp -R include/poker_eval release_pkg/include/
+            mkdir -p release_pkg/share/licenses/poker-eval
+            cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
+            cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
+            find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \; 2>/dev/null || true
+            tar -czvf poker-eval-release-check-freebsd.tar.gz -C release_pkg .
+
+      - name: Verify FreeBSD archive license and notice files
+        run: python3 ci/verify_release_asset_notices.py poker-eval-release-check-freebsd.tar.gz

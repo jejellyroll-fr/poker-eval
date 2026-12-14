@@ -6,7 +6,8 @@ import os
 class PokerEvalConan(ConanFile):
     name = "poker-eval"
     version = "1.3.3"
-    license = "BSD-3-Clause"
+    # Repository-wide coverage is unresolved; avoid a false package-wide grant.
+    license = "NOASSERTION"
     author = "Poker-eval Project"
     url = "https://github.com/poker-eval/poker-eval"
     description = "Fast poker hand evaluation library"
@@ -34,7 +35,7 @@ class PokerEvalConan(ConanFile):
         "use_five_cards": False
     }
     
-    exports_sources = "CMakeLists.txt", "cmake/*", "include/*", "examples/*", "tests/*", "gpu/*", "bindings/*"
+    exports_sources = "CMakeLists.txt", "LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md", "cmake/*", "include/*", "examples/*", "tests/*", "gpu/*", "bindings/*"
     
     def config_options(self):
         if self.settings.os == "Windows":

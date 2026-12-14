@@ -1,0 +1,64 @@
+name: Research image SBOMs
+
+on:
+  pull_request:
+    paths:
+      - "research/**/Dockerfile"
+      - "research/**/requirements.lock"
+      - ".github/workflows/research-image-sbom.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "research/**/Dockerfile"
+      - "research/**/requirements.lock"
+      - ".github/workflows/research-image-sbom.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-sbom:
+    name: ${{ matrix.image }} image SBOM
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        image:
+          - ddcfr
+          - deep_cfr
+          - fictitious_play
+          - sequence_form
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build research image for its pinned x86_64 CUDA dependencies
+        run: docker build --platform linux/amd64 --tag poker-eval/research:${{ matrix.image }} research/${{ matrix.image }}
+      - name: Generate SPDX SBOM from the built image and all OS layers
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            anchore/syft:v1.20.0 \
+            docker:poker-eval/research:${{ matrix.image }} \
+            -o spdx-json > "$RUNNER_TEMP/${{ matrix.image }}.spdx.json"
+      - name: Install SPDX validator
+        run: python3 -m pip install spdx-tools==0.8.5
+      - name: Validate SPDX SBOM
+        run: pyspdxtools --infile "$RUNNER_TEMP/${{ matrix.image }}.spdx.json"
+      - name: Extract unreviewed scanner license leads
+        run: |
+          python3 ci/research_image_license_leads.py \
+            "$RUNNER_TEMP/${{ matrix.image }}.spdx.json" \
+            --output "$RUNNER_TEMP/${{ matrix.image }}-license-leads.json"
+      - name: Retain image SBOM and license leads with this workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-eval-${{ matrix.image }}-image-spdx
+          path: |
+            ${{ runner.temp }}/${{ matrix.image }}.spdx.json
+            ${{ runner.temp }}/${{ matrix.image }}-license-leads.json
+          if-no-files-found: error
