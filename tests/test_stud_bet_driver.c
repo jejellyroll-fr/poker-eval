@@ -13,6 +13,10 @@
  *     act again.
  *   - A check needs nothing owed, a call needs something owed, a bet opens an
  *     unopened round, a raise follows the cap, and a fold is always allowed.
+ *   - Third street posts the ante for every seat and the bring-in for the seat
+ *     that brings in, then starts the action on that seat. The ante is dead
+ *     money, so it is not part of what a seat must match. A completion raises
+ *     the round to the small bet and uses no raise of the cap.
  */
 
 #include <assert.h>
@@ -229,6 +233,77 @@ static void test_big_street(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Third street: the ante and the bring-in                                  */
+/* ------------------------------------------------------------------------- */
+
+static void test_third_street_starts_at_the_bring_in(void)
+{
+    pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
+    pe_stud_street_state_t state;
+    pe_stud_bet_driver_t driver;
+    int bring_in, seat, actions;
+
+    deal_stud(&state, 3, PE_STUD_STREET_THIRD);
+    bring_in = PeStud_BringInSeat(&state);
+    assert(bring_in >= 0);
+
+    /* Third street must not start without the ante and the bring-in. */
+    assert(!PeStud_BetDriverInit(&driver, &state, &rules));
+
+    assert(PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
+    assert(driver.ante == 2);
+    assert(PeStud_BetDriverToAct(&driver) == bring_in);
+    for (seat = 0; seat < 3; ++seat)
+        assert(driver.committed[seat] == (seat == bring_in ? 3 : 0));
+    assert(driver.round.bet == 3 && driver.round.raises == 0);
+
+    /* The bring-in is not a bet: a raise needs a completion, and a bet is a
+     * different opening. */
+    assert(!PeStud_BetDriverRaise(&driver, 10));
+    assert(!PeStud_BetDriverBet(&driver, 10));
+    assert(PeStud_BetDriverToAct(&driver) == bring_in);
+
+    /* The bring-in seat completes for 7 more, and the other seats call 10. */
+    assert(PeStud_BetDriverComplete(&driver));
+    assert(driver.round.bet == 10 && driver.round.raises == 0);
+    assert(driver.committed[bring_in] == 10);
+    actions = 0;
+    while (!PeStud_BetDriverClosed(&driver))
+    {
+        assert(PeStud_BetDriverCall(&driver));
+        actions++;
+    }
+    assert(actions == 2);
+    for (seat = 0; seat < 3; ++seat) assert(driver.committed[seat] == 10);
+    assert(driver.round.raises == 0); /* the completion used no raise of the cap */
+
+    /* Another seat may complete instead. The bring-in seat first matches its
+     * own bring-in, then pays the 7 it owes. */
+    assert(PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
+    assert(PeStud_BetDriverCheck(&driver));
+    assert(PeStud_BetDriverToAct(&driver) == PeStud_NextSeat(&state, bring_in));
+    assert(PeStud_BetDriverComplete(&driver));
+    assert(driver.round.raises == 0);
+    while (!PeStud_BetDriverClosed(&driver)) assert(PeStud_BetDriverCall(&driver));
+    for (seat = 0; seat < 3; ++seat) assert(driver.committed[seat] == 10);
+    assert(driver.round.raises == 0);
+
+    /* A raise after the completion still uses the cap. */
+    assert(PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
+    assert(PeStud_BetDriverComplete(&driver));
+    seat = PeStud_BetDriverToAct(&driver);
+    assert(PeStud_BetDriverRaise(&driver, 10));
+    assert(driver.round.bet == 20 && driver.round.raises == 1);
+    assert(driver.committed[seat] == 20);
+
+    /* Fourth street has no ante and no bring-in. */
+    deal_stud(&state, 3, PE_STUD_STREET_FOURTH);
+    assert(!PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
+    assert(!PeStud_BetDriverComplete(&driver));
+    puts("bet driver: third street starts at the bring-in, and a completion is not a raise");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Refusals                                                                  */
 /* ------------------------------------------------------------------------- */
 
@@ -345,6 +420,7 @@ int main(void)
     test_fold_can_close_the_round();
     test_cap_and_calls();
     test_big_street();
+    test_third_street_starts_at_the_bring_in();
     test_refusals();
     test_random_rounds();
     puts("stud bet driver tests passed");

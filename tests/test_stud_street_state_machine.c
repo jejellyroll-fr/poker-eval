@@ -7,8 +7,10 @@
  * Rules used by the reference:
  *   - Third street: two down, one up. Fourth to sixth: one up. Seventh: one
  *     down. A complete hand is four up and three down.
- *   - The bring-in is the lowest up card, ace low. On a tie, clubs come before
- *     diamonds, diamonds before hearts, hearts before spades.
+ *   - The bring-in is the lowest up card on Stud high and the highest up card
+ *     on Razz, ace low in both. On a tie the lower suit brings in on Stud high
+ *     (clubs, diamonds, hearts, spades) and the higher suit on Razz (spades
+ *     first).
  *   - Third street: the first live seat clockwise after the bring-in acts.
  *   - Fourth street on: the best board acts, highest for Stud high and best
  *     A-5 low for Razz. A board has at most four cards, so no straight and no
@@ -61,8 +63,11 @@ static int ref_suit(int card) { return MODERN_GET_SUIT(card); }
 /* Reference: bring-in                                                       */
 /* ------------------------------------------------------------------------- */
 
-/* Lowest up card, ace low; on a tie the lower suit brings in. */
-static int ref_bring_in(const int up[MAX_SEATS], const int live[MAX_SEATS], int seats)
+/* `high` chooses the Razz rule: the highest up card brings in. Otherwise the
+ * lowest brings in. The ace is low in both. A tie goes to the suit: the lower
+ * suit for Stud high and the higher suit for Razz. */
+static int ref_bring_in(const int up[MAX_SEATS], const int live[MAX_SEATS], int seats,
+                        int high)
 {
     int best = -1;
     int seat;
@@ -79,8 +84,16 @@ static int ref_bring_in(const int up[MAX_SEATS], const int live[MAX_SEATS], int 
         }
         rank = ref_rank_low(up[seat]);
         best_rank = ref_rank_low(up[best]);
-        if (rank < best_rank) best = seat;
-        else if (rank == best_rank && ref_suit(up[seat]) < ref_suit(up[best])) best = seat;
+        if (rank != best_rank)
+        {
+            if (high ? (rank > best_rank) : (rank < best_rank)) best = seat;
+        }
+        else if (ref_suit(up[seat]) != ref_suit(up[best]))
+        {
+            if (high ? (ref_suit(up[seat]) > ref_suit(up[best]))
+                     : (ref_suit(up[seat]) < ref_suit(up[best])))
+                best = seat;
+        }
     }
     return best;
 }
@@ -276,31 +289,51 @@ static void test_bring_in_anchor(void)
 {
     pe_stud_street_state_t state;
 
-    /* Lowest up card brings in, ace low: A-spades beats 2-clubs. */
+    /* Stud high: the lowest up card brings in, ace low, so A-spades beats
+     * 2-clubs and K-diamonds. */
     PeStud_StateInit(&state, 3, PE_STUD_GAME_HIGH, 0);
     assert(PeStud_DealUp(&state, 0, MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)));
     assert(PeStud_DealUp(&state, 1, MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_SPADES)));
     assert(PeStud_DealUp(&state, 2, MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS)));
     assert(PeStud_BringInSeat(&state) == 1);
 
-    /* A tie goes to the lower suit: 7-clubs brings in before 7-spades. */
+    /* Razz: the same cards bring in the king, because Razz brings in the
+     * highest up card and the ace is low. */
+    PeStud_StateInit(&state, 3, PE_STUD_GAME_RAZZ, 0);
+    assert(PeStud_DealUp(&state, 0, MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)));
+    assert(PeStud_DealUp(&state, 1, MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_SPADES)));
+    assert(PeStud_DealUp(&state, 2, MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS)));
+    assert(PeStud_BringInSeat(&state) == 2);
+
+    /* Stud high: a tie goes to the lower suit, so 7-clubs brings in before
+     * 7-spades. */
     PeStud_StateInit(&state, 2, PE_STUD_GAME_HIGH, 0);
     assert(PeStud_DealUp(&state, 0, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_SPADES)));
     assert(PeStud_DealUp(&state, 1, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS)));
     assert(PeStud_BringInSeat(&state) == 1);
 
-    /* A folded seat cannot bring in. */
-    assert(PeStud_Fold(&state, 1));
+    /* Razz: the same tie goes to the higher suit. */
+    PeStud_StateInit(&state, 2, PE_STUD_GAME_RAZZ, 0);
+    assert(PeStud_DealUp(&state, 0, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_SPADES)));
+    assert(PeStud_DealUp(&state, 1, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS)));
     assert(PeStud_BringInSeat(&state) == 0);
+
+    /* A folded seat cannot bring in, in either game. */
+    PeStud_StateInit(&state, 2, PE_STUD_GAME_RAZZ, 0);
+    assert(PeStud_DealUp(&state, 0, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_SPADES)));
+    assert(PeStud_DealUp(&state, 1, MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS)));
+    assert(PeStud_Fold(&state, 0));
+    assert(PeStud_BringInSeat(&state) == 1);
 
     /* The bring-in is a third-street rule. */
     assert(PeStud_AdvanceStreet(&state) == false);
-    puts("gate 7stud.bring_in: anchor hands match the rule");
+    puts("gate 7stud.bring_in / razz.bring_in: anchor hands match the rule");
 }
 
-static void test_bring_in_exhaustive(void)
+static void bring_in_exhaustive_game(pe_stud_game_t game)
 {
     static const int ranks[4] = {MODERN_RANK_A, MODERN_RANK_2, MODERN_RANK_7, MODERN_RANK_K};
+    int high = (game == PE_STUD_GAME_RAZZ);
     int deck[16];
     int seats, i, k;
 
@@ -328,14 +361,14 @@ static void test_bring_in_exhaustive(void)
             }
             if (repeated) continue;
 
-            PeStud_StateInit(&state, seats, PE_STUD_GAME_HIGH, 0);
+            PeStud_StateInit(&state, seats, game, 0);
             for (i = 0; i < seats; ++i)
             {
                 assert(PeStud_DealUp(&state, i, deck[up[i]]));
                 up[i] = deck[up[i]];
                 live[i] = 1;
             }
-            assert(PeStud_BringInSeat(&state) == ref_bring_in(up, live, seats));
+            assert(PeStud_BringInSeat(&state) == ref_bring_in(up, live, seats, high));
         }
     }
 
@@ -347,7 +380,7 @@ static void test_bring_in_exhaustive(void)
         mask_t used = MASK_EMPTY;
 
         seats = 4 + (int)(next_rand() % (unsigned)(MAX_SEATS - 3));
-        PeStud_StateInit(&state, seats, PE_STUD_GAME_HIGH, 0);
+        PeStud_StateInit(&state, seats, game, 0);
         for (i = 0; i < seats; ++i)
         {
             int card;
@@ -361,8 +394,14 @@ static void test_bring_in_exhaustive(void)
             live[i] = (next_rand() % 5) != 0;
             if (!live[i]) assert(PeStud_Fold(&state, i));
         }
-        assert(PeStud_BringInSeat(&state) == ref_bring_in(up, live, seats));
+        assert(PeStud_BringInSeat(&state) == ref_bring_in(up, live, seats, high));
     }
+}
+
+static void test_bring_in_exhaustive(void)
+{
+    bring_in_exhaustive_game(PE_STUD_GAME_HIGH);
+    bring_in_exhaustive_game(PE_STUD_GAME_RAZZ);
     puts("gate 7stud.bring_in / razz.bring_in: exhaustive and random deals match");
 }
 
@@ -451,7 +490,7 @@ static void test_action_order(void)
             int bring_in;
 
             for (seat = 0; seat < seats; ++seat) first_up[seat] = up[seat][0];
-            bring_in = ref_bring_in(first_up, live, seats);
+            bring_in = ref_bring_in(first_up, live, seats, game == PE_STUD_GAME_RAZZ);
             expected = ref_first_to_act(up, state.n_up, live, seats, dealer,
                                         game == PE_STUD_GAME_RAZZ, bring_in);
             assert(PeStud_BringInSeat(&state) == bring_in);

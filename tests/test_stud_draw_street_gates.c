@@ -491,6 +491,64 @@ static void test_bet_column(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Fixture column: who brings in on third street                             */
+/* ------------------------------------------------------------------------- */
+
+static const char *fixture_action(const char *game_id, pe_stud_street_t street)
+{
+    for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
+    {
+        const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
+        if (strcmp(game->id, game_id) != 0) continue;
+        for (int r = 0; r < game->street_count; ++r)
+            if (strcmp(game->streets[r].street, PeStud_StreetName(street)) == 0)
+                return game->streets[r].action;
+    }
+    return NULL;
+}
+
+/* The lowest and the highest up card sit on different seats: seat 0 shows
+ * K-diamonds and seat 1 shows 2-clubs, so the rule alone decides the seat. The
+ * bring-in reads up cards only. */
+static void deal_bring_in_hand(pe_stud_street_state_t *state, pe_stud_game_t game)
+{
+    PeStud_StateInit(state, 2, game, 0);
+    assert(PeStud_DealUp(state, 0, MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS)));
+    assert(PeStud_DealUp(state, 1, MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)));
+}
+
+/* The fixture says who brings in on third street. The engine must pick the same
+ * seat, so a change in the table or in PeStud_BringInSeat alone fails here. The
+ * other streets name the board, which is not the bring-in, so an action string
+ * this test does not know fails the build too. */
+static void test_bring_in_column(void)
+{
+    static const char *const games[2] = {"7stud_high", "razz"};
+    static const pe_stud_game_t engine_games[2] = {PE_STUD_GAME_HIGH, PE_STUD_GAME_RAZZ};
+
+    for (int g = 0; g < 2; ++g)
+    {
+        pe_stud_street_state_t state;
+        const char *action;
+        int seat;
+
+        deal_bring_in_hand(&state, engine_games[g]);
+        action = fixture_action(games[g], PE_STUD_STREET_THIRD);
+        assert(action != NULL);
+
+        if (strcmp(action, "lowest_up_card_brings_in") == 0)
+            seat = 1; /* the 2, ace low */
+        else if (strcmp(action, "highest_up_card_brings_in") == 0)
+            seat = 0; /* the king */
+        else
+            assert(0 && "third street must name the card that brings in");
+
+        assert(PeStud_BringInSeat(&state) == seat);
+    }
+    puts("fixture third-street action column matches PeStud_BringInSeat");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Gate: Stud high showdown                                                   */
 /* ------------------------------------------------------------------------- */
 
@@ -825,6 +883,7 @@ int main(void)
 {
     test_fixture_matches_engine();
     test_bet_column();
+    test_bring_in_column();
     test_stud_high_showdown();
     test_razz_showdown();
     test_27_showdown();

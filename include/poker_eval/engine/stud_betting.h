@@ -7,14 +7,20 @@
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
+ *   - Every seat posts the ante before the third street action. The ante is
+ *     dead money: it is not part of the amount a seat must match.
+ *   - On third street the seat that brings in posts the bring-in: the lowest
+ *     up card on Stud high and the highest on Razz, ace low in both.
+ *     Any seat may complete it to the small bet. A completion is not a raise:
+ *     it uses no raise of the cap, and the cap still allows its full number of
+ *     raises after it.
  *   - Third and fourth street use the small bet. Fifth, sixth and seventh use
  *     the big bet, normally twice the small bet.
  *   - On fourth street only, a live seat that shows a pair in its two up cards
  *     lets any player bet or raise the small or the big amount. Once the big
  *     amount is used, the rest of the round uses the big amount.
  *   - A round holds one bet and at most `raise_cap` raises. The default cap is
- *     3 raises. A completion of the bring-in is not a raise; this module does
- *     not model the bring-in.
+ *     3 raises.
  *
  * Amounts are integers with the same unit as the money the caller uses.
  */
@@ -31,19 +37,24 @@ extern "C" {
 
 #define PE_STUD_DEFAULT_SMALL_BET 10
 #define PE_STUD_DEFAULT_BIG_BET 20
+#define PE_STUD_DEFAULT_ANTE 2
+#define PE_STUD_DEFAULT_BRING_IN 3
 #define PE_STUD_DEFAULT_RAISE_CAP 3
 
 typedef struct
 {
     int64_t small_bet;
     int64_t big_bet;
-    int raise_cap; /* raises after the opening bet; 3 means four bets */
+    int64_t ante;     /* posted by every seat before the third street action */
+    int64_t bring_in; /* the forced first amount of third street */
+    int raise_cap;    /* raises after the opening bet; 3 means four bets */
 } pe_stud_betting_rules_t;
 
-/* $10/$20 with the usual three-raise cap. */
+/* $10/$20 with a $2 ante, a $3 bring-in and the usual three-raise cap. */
 pe_stud_betting_rules_t PeStud_DefaultBettingRules(void);
 
 /* True when the small bet is positive, the big bet is at least the small bet,
+ * the ante is zero or more, the bring-in is positive and below the small bet,
  * and the raise cap is zero or more. */
 bool PeStud_BettingRulesValid(const pe_stud_betting_rules_t *rules);
 
@@ -68,11 +79,12 @@ typedef struct
 {
     int64_t small_bet;
     int64_t big_bet;
+    int64_t bring_in;  /* the rule on third street, 0 on the other streets */
     int64_t unit;      /* the street's own amount: the small or the big bet */
     int64_t bet;       /* highest total a seat must match on this street */
     int64_t increment; /* size of the opening bet or of the last raise; 0 before */
     int raise_cap;
-    int raises;        /* raises after the opening bet */
+    int raises;        /* raises after the opening bet; a completion is not one */
     bool big_option;   /* the big amount is still available in this round */
 } pe_stud_bet_round_t;
 
@@ -82,21 +94,33 @@ bool PeStud_BetRoundInit(pe_stud_bet_round_t *round,
                          const pe_stud_street_state_t *state,
                          const pe_stud_betting_rules_t *rules);
 
+/* Post the bring-in, so that every seat now owes `bring_in`. The round cannot
+ * raise yet: a raise must follow a completion. Fails on a street without a
+ * bring-in, and when the round already holds money. */
+bool PeStud_BetRoundPostBringIn(pe_stud_bet_round_t *round);
+
+/* Complete the bring-in to the unit of the street. A completion does not use a
+ * raise of the cap, so `raises` does not change and the cap offers its full
+ * number of raises afterwards. Fails when the bring-in is not the only money in
+ * the round. */
+bool PeStud_BetRoundComplete(pe_stud_bet_round_t *round);
+
 /* Open the betting with `amount`, one of PeStud_AllowedBets. Fails when the
- * round is already open. */
+ * round is already open, and on third street, which opens at the bring-in and
+ * never with a bet. */
 bool PeStud_BetRoundOpen(pe_stud_bet_round_t *round, int64_t amount);
 
 /* Raise by `increment`: the increment in play, or the big amount from
  * PeStud_AllowedBets while the open pair still allows it. Fails when the round
- * is not open and when the raise cap is reached. */
+ * holds no bet or no completion yet, and when the raise cap is reached. */
 bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round, int64_t increment);
 
 /* What a seat that already put `committed` into the street must add to call.
  * A seat ahead of the bet adds nothing, so the result is never negative. */
 int64_t PeStud_BetRoundCall(const pe_stud_bet_round_t *round, int64_t committed);
 
-/* True while another raise is allowed: the round is open and the cap is not
- * reached. */
+/* True while another raise is allowed: a bet or a completion is in and the cap
+ * is not reached. */
 bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round);
 
 /* ------------------------------------------------------------------------- */
@@ -106,24 +130,34 @@ bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round);
 /* The round type prices one round. The driver also moves the action: it says
  * whose turn it is, takes the action, and closes the round as soon as every
  * live seat has acted and matched the highest bet. One live seat closes it.
- * It does not move chips: every seat can always match. The ante and the
- * bring-in are not modelled. */
+ * It does not move chips: every seat can always match, so there is no all-in.
+ * It tracks the ante and the bring-in, but no stack. */
 typedef struct
 {
     pe_stud_bet_round_t round;
     int seats;
-    int64_t committed[PE_STUD_MAX_SEATS];
+    int64_t ante;                         /* posted by every seat; never called */
+    int64_t committed[PE_STUD_MAX_SEATS]; /* street money: bring-in and calls */
     bool live[PE_STUD_MAX_SEATS];
     bool acted[PE_STUD_MAX_SEATS]; /* acted since the last bet or raise */
     int to_act;                    /* -1 once the round is closed */
 } pe_stud_bet_driver_t;
 
 /* Start a round at the street the state is on. `PeStud_FirstToAct` says who
- * acts first. Fails for SHOWDOWN, for invalid rules, and for fewer than two
- * live seats. */
+ * acts first. Fails for SHOWDOWN, for invalid rules, for fewer than two live
+ * seats, and for third street, which starts at the bring-in. */
 bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
                           const pe_stud_street_state_t *state,
                           const pe_stud_betting_rules_t *rules);
+
+/* Start the third street round: every seat posts the ante, the bring-in seat
+ * posts the bring-in, and the action starts on that seat. `ante` and
+ * `committed` then say what each seat put in; the ante is dead money and is
+ * never part of `committed`. Third street only, with the same refusals as
+ * PeStud_BetDriverInit. */
+bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
+                                     const pe_stud_street_state_t *state,
+                                     const pe_stud_betting_rules_t *rules);
 
 /* The seat that must act now, or -1 when the round is closed. */
 int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver);
@@ -134,11 +168,13 @@ bool PeStud_BetDriverClosed(const pe_stud_bet_driver_t *driver);
  *   - check needs nothing owed;
  *   - call needs something owed;
  *   - bet needs the round still unopened and an allowed size;
+ *   - complete needs a bring-in that is still the only money in the round;
  *   - raise follows PeStud_BetRoundRaise, so the cap still applies;
  *   - fold is always allowed. */
 bool PeStud_BetDriverCheck(pe_stud_bet_driver_t *driver);
 bool PeStud_BetDriverCall(pe_stud_bet_driver_t *driver);
 bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount);
+bool PeStud_BetDriverComplete(pe_stud_bet_driver_t *driver);
 bool PeStud_BetDriverRaise(pe_stud_bet_driver_t *driver, int64_t increment);
 bool PeStud_BetDriverFold(pe_stud_bet_driver_t *driver);
 

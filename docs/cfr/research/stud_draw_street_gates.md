@@ -28,6 +28,15 @@ asserts that every row carries a known status and that the engine's own game
 parameters agree with the fixture, so a change in the engine or in the document
 that the other side does not see fails the build.
 
+The test also reads two street columns. The `bet` column is compared with
+`PeStud_AllowedBets`, and the third-street `action` column with
+`PeStud_BringInSeat`: the row says `lowest_up_card_brings_in` or
+`highest_up_card_brings_in`, and the test builds a hand where the lowest and
+the highest up card sit on different seats. The fixture and the engine must pick
+the same seat, for Stud high and for Razz. A rule that moves on one side alone
+fails the build. The Razz mismatch came from this gap: the table said highest,
+the code took the lowest, and nothing compared them.
+
 ## Streets
 
 Rows read left to right: cards dealt on the street, how many are hidden and
@@ -117,8 +126,10 @@ the deck, a folded seat, and any card past the shape of the current street.
 - `PeStud_StreetComplete` is true when every live seat holds four up and three
 down cards, as far as the street goes. `PeStud_AdvanceStreet` moves on only
 when that holds, and the seventh street moves the hand to `SHOWDOWN`.
-- `PeStud_BringInSeat` returns the seat with the lowest up card, ace low. A tie
-goes to the lower suit: clubs, diamonds, hearts, spades.
+- `PeStud_BringInSeat` returns the seat that brings in. Stud high brings in the
+  lowest up card and Razz the highest, because Razz is an ace-low game; the ace
+  counts low in both. A tie goes to the suit: the lower suit brings in Stud high
+  (clubs, diamonds, hearts, spades) and the higher suit Razz (spades first).
 - `PeStud_FirstToAct` returns the first live seat clockwise after the bring-in
 on third street. From fourth street on it returns the best board: the highest
 board for Stud high, the best A-5 low board for Razz. A tie goes to the first
@@ -133,9 +144,16 @@ it. Only the pairs change the order.
 street machine. It prices bets and raises; it does not move chips and it does
 not track stacks.
 
-- `PeStud_DefaultBettingRules` gives $10/$20 with a cap of three raises, and
-  `PeStud_BettingRulesValid` refuses a small bet that is not positive, a big
-  bet below the small bet, and a negative cap.
+- `PeStud_DefaultBettingRules` gives $10/$20, a $2 ante, a $3 bring-in and a
+  cap of three raises. `PeStud_BettingRulesValid` refuses a small bet that is
+  not positive, a big bet below the small bet, a negative ante, a bring-in that
+  is not positive or that reaches the small bet, and a negative cap.
+- `PeStud_BetRoundPostBringIn` makes every seat owe the bring-in, and
+  `PeStud_BetRoundComplete` lifts it to the unit of the street. A completion is
+  not a raise: it does not change `raises`, so the cap still offers its full
+  number of raises. No raise is possible over a bring-in, because the bring-in
+  is not a bet, and `PeStud_BetRoundOpen` refuses third street, so a bet cannot
+  stand in for the bring-in either.
 - `PeStud_StreetBet` gives the unit of the street: the small bet on third and
   fourth street, the big bet on fifth to seventh.
 - `PeStud_OpenPair` is true on fourth street when a live seat shows two up
@@ -149,7 +167,8 @@ not track stacks.
   track one round. Init copies the rules, so a later change to the caller's
   copy cannot change the cap or the sizes. Once a player uses the big amount,
   every later bet and raise in that round uses the big amount. A round holds
-  one bet and at most `raise_cap` raises.
+  one bet and at most `raise_cap` raises. A round copies the bring-in on third
+  street only, so a round on another street cannot post one.
 - `PeStud_BetRoundCall` gives the amount a seat still owes, and
   `PeStud_BetRoundCanRaise` says whether the cap leaves room for one more
   raise.
@@ -157,12 +176,18 @@ not track stacks.
 `tests/test_stud_betting.c` checks this against its own reference: the default
 rules and their refusals, the unit of every street, seven anchor boards for the
 open pair, the cap with three different caps, the big amount inside a round,
-the call amounts, and 500 random fourth-street boards.
+the call amounts, the ante and the bring-in, a completion that uses no raise of
+the cap, and 500 random fourth-street boards.
 
 ## The betting round driver
 
 `PeStud_BetDriverInit` starts a round with `PeStud_FirstToAct` as the first
-seat to act. `PeStud_BetDriverCheck`, `Call`, `Bet`, `Raise` and `Fold` take an
+seat to act, and refuses third street. `PeStud_BetDriverInitThirdStreet` starts
+the third street round: every seat posts the ante, the bring-in seat posts the
+bring-in, and the action starts on that seat. The driver keeps the ante apart
+from `committed`, because the ante is dead money: a seat matches the bring-in
+and the calls, not the ante.
+`PeStud_BetDriverCheck`, `Call`, `Bet`, `Complete`, `Raise` and `Fold` take an
 action for the seat whose turn it is and move the action clockwise to the next
 live seat. A bet or a raise makes every other live seat act again. The round
 closes, and `PeStud_BetDriverToAct` returns -1, as soon as every live seat has
@@ -177,8 +202,9 @@ seat and returns -1.
 `tests/test_stud_bet_driver.c` checks this against its own reference: three
 checks close a street with no bet, a bet and two calls close it, a raise sends
 the action back to the bettor, a fold to one live seat closes the round, the
-raise cap holds, fifth street runs the big bet, actions that do
-not fit are refused, and 300 random rounds close as the rules say.
+raise cap holds, fifth street runs the big bet, third street starts at the
+bring-in and a completion uses no raise of the cap, actions that do not fit
+are refused, and 300 random rounds close as the rules say.
 ## What the test checks
 
 `tests/test_stud_draw_street_gates.c` writes its reference from the rules and
@@ -224,11 +250,10 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No ante, bring-in or chips.** `src/engine/stud_betting.c` runs a round in
-   turn and closes it when every live seat has matched, but nothing models the
-   ante, the bring-in or its completion, and no chip or stack accounting
-   exists. A seat can always match, so there is no all-in. Third street needs
-   the bring-in put in before the driver starts.
+1. **No chips or stacks.** `src/engine/stud_betting.c` runs a round in turn,
+   posts the ante and the bring-in, and closes the round when every live seat
+   has matched. It records what each seat put in, but no chip or stack
+   accounting exists, so a seat can always match and there is no all-in.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but

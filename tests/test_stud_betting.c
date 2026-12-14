@@ -13,6 +13,9 @@
  *     that round uses the big amount.
  *   - A round holds one bet and at most `raise_cap` raises.
  *   - A round keeps the rules it started with.
+ *   - Third street opens at the bring-in, not at a bet, and any seat may
+ *     complete the bring-in to the small bet. A completion is not a raise, so
+ *     it uses no raise of the cap.
  */
 
 #include <assert.h>
@@ -174,6 +177,8 @@ static void test_default_rules(void)
 
     assert(rules.small_bet == 10);
     assert(rules.big_bet == 20);
+    assert(rules.ante == 2);
+    assert(rules.bring_in == 3);
     assert(rules.raise_cap == 3);
     assert(PeStud_BettingRulesValid(&rules));
 
@@ -185,8 +190,19 @@ static void test_default_rules(void)
     rules = PeStud_DefaultBettingRules();
     rules.raise_cap = -1;
     assert(!PeStud_BettingRulesValid(&rules));
+    rules = PeStud_DefaultBettingRules();
+    rules.ante = -1;
+    assert(!PeStud_BettingRulesValid(&rules));
+    rules = PeStud_DefaultBettingRules();
+    rules.bring_in = 0;
+    assert(!PeStud_BettingRulesValid(&rules));
+    /* A bring-in of the small bet, or more, would already be a full bet. */
+    rules = PeStud_DefaultBettingRules();
+    rules.bring_in = 10;
+    assert(!PeStud_BettingRulesValid(&rules));
     assert(!PeStud_BettingRulesValid(NULL));
-    puts("stud betting rules: $10/$20 and a three-raise cap, invalid rules refused");
+    puts("stud betting rules: $10/$20, a $2 ante, a $3 bring-in and a three-raise cap, "
+         "invalid rules refused");
 }
 
 static void test_street_bet(void)
@@ -467,6 +483,59 @@ static void test_big_amount_in_round(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* The bring-in and its completion                                          */
+/* ------------------------------------------------------------------------- */
+
+static void test_completion_is_not_a_raise(void)
+{
+    pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
+    pe_stud_street_state_t state;
+    pe_stud_bet_round_t round;
+
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_THIRD, 0);
+    assert(PeStud_BetRoundInit(&round, &state, &rules));
+    assert(round.bring_in == 3 && round.bet == 0 && round.increment == 0);
+    assert(!PeStud_BetRoundOpen(&round, 10)); /* third street opens at the bring-in */
+
+    assert(PeStud_BetRoundPostBringIn(&round));
+    assert(round.bet == 3 && round.increment == 0 && round.raises == 0);
+    assert(!PeStud_BetRoundPostBringIn(&round)); /* the bring-in is already in */
+    assert(!PeStud_BetRoundCanRaise(&round));    /* a raise needs a completion */
+    assert(!PeStud_BetRoundRaise(&round, 10));
+    assert(!PeStud_BetRoundOpen(&round, 10));    /* a bet does not complete */
+    assert(PeStud_BetRoundCall(&round, 0) == 3);
+    assert(PeStud_BetRoundCall(&round, 3) == 0);
+
+    /* The bring-in seat completes for the difference, 10 - 3. */
+    assert(PeStud_BetRoundComplete(&round));
+    assert(round.bet == 10 && round.increment == 10);
+    assert(round.raises == 0); /* a completion is not a raise */
+    assert(PeStud_BetRoundCall(&round, 0) == 10);
+    assert(PeStud_BetRoundCall(&round, 3) == 7);
+    assert(!PeStud_BetRoundComplete(&round)); /* nothing left to complete */
+
+    /* The cap is untouched: three raises still fit after the completion. */
+    for (int i = 1; i <= 3; ++i)
+    {
+        assert(PeStud_BetRoundCanRaise(&round));
+        assert(PeStud_BetRoundRaise(&round, 10));
+        assert(round.raises == i);
+    }
+    assert(round.bet == 40);
+    assert(!PeStud_BetRoundCanRaise(&round));
+    assert(!PeStud_BetRoundRaise(&round, 10));
+
+    /* A round on another street has no bring-in, so it cannot complete it. */
+    deal_stud(&state, PE_STUD_GAME_HIGH, PE_STUD_STREET_FOURTH, 0);
+    assert(PeStud_BetRoundInit(&round, &state, &rules));
+    assert(round.bring_in == 0);
+    assert(!PeStud_BetRoundPostBringIn(&round));
+    assert(!PeStud_BetRoundComplete(&round));
+    assert(PeStud_BetRoundInit(NULL, &state, &rules) == false);
+    puts("stud betting: a completion is not a raise and uses no raise of the cap");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Random boards: fourth-street pairs                                         */
 /* ------------------------------------------------------------------------- */
 
@@ -542,6 +611,7 @@ int main(void)
     test_raise_cap();
     test_round_keeps_its_rules();
     test_big_amount_in_round();
+    test_completion_is_not_a_raise();
     test_random_boards();
     puts("stud betting tests passed");
     return 0;
