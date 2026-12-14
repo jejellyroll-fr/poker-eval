@@ -5,12 +5,14 @@ independent reference fixtures for the four games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
-- Check: `tests/test_stud_draw_street_gates.c` and
-  `tests/test_stud_street_state_machine.c`.
+- Check: `tests/test_stud_draw_street_gates.c`,
+  `tests/test_stud_street_state_machine.c` and
+  `tests/test_draw_street_state_machine.c`.
 - Code under test: `include/poker_eval/engine/stud_streets.h`,
-  `src/engine/stud_streets.c` (Stud streets, bring-in, action order), and
+  `src/engine/stud_streets.c` (Stud streets, bring-in, action order),
   `include/poker_eval/engine/stud_betting.h`, `src/engine/stud_betting.c`
-  (fixed-limit betting).
+  (fixed-limit betting), and `include/poker_eval/engine/draw_streets.h`,
+  `src/engine/draw_streets.c` (draw streets and their betting rounds).
 - Regenerate: `python3 scripts/research/generate_stud_draw_street_gates.py`.
 - Stale check: `python3 scripts/research/generate_stud_draw_street_gates.py --check`.
 
@@ -73,7 +75,7 @@ Showdown: A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored.
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | deal | 4 | 4 | 0 | 0 | none | none |
-| bet1 | 0 | 0 | 0 | 0 | small | left of the button |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
 | draw1 | 0 | 0 | 0 | up to 4 | none | none |
 | bet2 | 0 | 0 | 0 | 0 | small | left of the button |
 | draw2 | 0 | 0 | 0 | up to 4 | none | none |
@@ -90,7 +92,7 @@ the next, ace low.
 | Street | Dealt | Hidden | Visible | Draws | Bet | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | deal | 5 | 5 | 0 | 0 | none | none |
-| bet1 | 0 | 0 | 0 | 0 | small | left of the button |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
 | draw1 | 0 | 0 | 0 | up to 5 | none | none |
 | bet2 | 0 | 0 | 0 | 0 | small | left of the button |
 | draw2 | 0 | 0 | 0 | up to 5 | none | none |
@@ -98,19 +100,20 @@ the next, ace low.
 | draw3 | 0 | 0 | 0 | up to 5 | none | none |
 | bet4 | 0 | 0 | 0 | 0 | big | left of the button |
 
-Showdown: 2-7 low, ace high, straights and flushes count against the hand.
+Showdown: 2-7 low, ace high, straights and flushes count against the hand. A
+hand bigger than five cards plays its best five cards, as in the Stud games.
 
 ## Gate matrix
 
 | Gate | 7-Stud | Razz | Badugi | 2-7 TD |
 | --- | --- | --- | --- | --- |
 | game parameters | tested | tested | tested | tested |
-| showdown | tested | tested | tested | tested (5 cards) |
+| showdown | tested | tested | tested | tested (5 and 7 cards) |
 | street card counts | tested | tested | n/a | n/a |
 | bring-in | tested | tested | n/a | n/a |
-| street order | tested | tested | unsupported | unsupported |
-| fixed-limit betting | tested | tested | unsupported | unsupported |
-| player cap | engine does not cap | engine does not cap | unsupported | unsupported |
+| street order | tested | tested | tested | tested |
+| fixed-limit betting | tested | tested | tested | tested |
+| player cap | engine does not cap | engine does not cap | tested | tested |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
 
 ## The Stud street machine
@@ -205,6 +208,129 @@ the action back to the bettor, a fold to one live seat closes the round, the
 raise cap holds, fifth street runs the big bet, third street starts at the
 bring-in and a completion uses no raise of the cap, actions that do not fit
 are refused, and 300 random rounds close as the rules say.
+## The draw street machine
+
+`src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
+draw, the fixed-limit betting between the draws, and the payout at the
+showdown. It does not evaluate the showdown: the caller gives the place of each
+seat, and the module pays the pot out.
+
+A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
+`bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
+five in 2-7, one card at a time clockwise from the seat left of the button.
+The first two betting rounds use the small bet, the last two the big bet. The
+default rules are $5/$10 blinds, $10/$20 limits and a cap of three raises.
+
+The deal posts the blinds before `bet1`: the seat left of the button posts the
+small blind and the seat after it the big blind. With two seats the button
+posts the small blind, because the button acts first before the draw. The big
+blind is the opening bet of `bet1`, so that round starts with a call, a fold or
+a raise, and it starts on the first live seat after the big blind. The other
+rounds start on the first live seat after the button.
+
+- `PeDraw_HandInit` starts the hand. It refuses an unknown variant, invalid
+  rules, a seat count outside two to six, and a negative stack. It takes one
+  stack per seat, and a NULL stack list gives every seat no chip limit. The
+  six-seat cap of both games is now a refusal, not only a rule in this
+  document.
+- `PeDraw_HandDeal` deals one card to `PeDraw_HandDealSeat`. It refuses a card
+  outside the deck, a card a seat already holds, and a call outside the deal.
+  The last card of the deal posts the blinds and opens `bet1`.
+- `PeDraw_HandToAct`, `PeDraw_HandOwed`, `PeDraw_HandCheck`, `Call`, `Bet`,
+  `Raise` and `Fold` run one betting round. A plain bet is refused in `bet1`,
+  where the big blind already is the bet. The big blind may check when every
+  other seat called. A round closes as soon as every live seat with chips left
+  has acted and matched. One live seat with chips left closes it, and the next
+  advance goes straight to the showdown.
+- A seat plays a stack. A blind above the stack posts the whole stack, and the
+  opening bet of `bet1` stays the big blind, so a short blind does not lower
+  it. A call that costs more than the stack puts the whole stack in and leaves
+  the seat all-in with an empty `stack[]`: the seat never acts again, but it
+  still draws and keeps its hand to the showdown. A bet and a raise must be a
+  full bet, so a short seat can only check, call or fold. A seat owes no more
+  than it holds. When fewer than two seats have chips left, no seat acts and
+  the round is closed as it starts.
+- `PeDraw_HandDrawSeat`, `PeDraw_HandDiscard` and `PeDraw_HandReplace` run one
+  draw round. Seats draw clockwise from the seat left of the button. A seat
+  may throw only cards of its own hand, and may take back only cards that no
+  seat holds. A card it threw away can come back, as in `draw_chance.h`. An
+  empty discard is a stand pat.
+- `PeDraw_HandRoundDraws` gives the number of cards a seat replaced on the
+  current draw round. This count is public: a solver reads it to know how many
+  cards the other seats took. It goes back to zero at the start of each draw
+  round, so during the betting round that follows a draw it still holds that
+  draw round's counts. `draws[]` keeps the total over the whole hand. The
+  function returns -1 when the count means nothing: for an unknown seat, in
+  the deal and in bet1, before the first draw round starts, and during a draw
+  round for a seat that has not drawn yet. A stand pat is a real count of 0.
+- `PeDraw_HandAdvance` moves on only when the current step is complete. The
+  last dealt card opens `bet1` by itself, so the call does nothing during the
+  deal.
+- `PeDraw_HandShowdown` pays the pot out. It takes the place of each seat, 1
+  for the best hand, because the module does not evaluate hands. A folded seat
+  is out, whatever place it has, and a live seat needs a place. The pot is paid
+  in layers: a seat wins from the others at most what it put in, so a short
+  all-in seat takes the main pot it covered and cannot reach the side pot above
+  it. A layer goes to the live seats with the best place that put in enough to
+  reach it. Seats that tie share their layers. When a layer does not divide,
+  every chip left over goes to one seat: the first tied seat left of the button,
+  with the folded seats passed over. The chips of the folded
+  seats are dead money: they join the lowest layer. No layer is ever left without
+  a live seat, because the seat with the highest total is always live: a seat
+  folds only to a bigger bet, so the last raise cannot fold. The winnings go back
+  on the stacks, a pile with no limit stays at the top of the stack instead of
+  going over it, the pot falls to zero, and `put_in[]` keeps what each seat put
+  in over the whole hand.
+
+The module has no ante and no payout, so a pot stays in the hand and no seat
+collects it. The blinds, the street order and the all-in follow the house game.
+
+`tests/test_draw_street_state_machine.c` checks this against its own
+reference, written from the rules:
+
+- the nine steps and their bet sizes;
+- the blinds on four seats: $5 and $10 posted before `bet1`, the big blind as
+  the opening bet, `bet1` starting on the seat after the big blind and not on
+  the seat after the button, the big blind checking its option, and no blind on
+  `bet2`; heads-up, the button posts the small blind and acts first;
+- a short stack: a small blind of $3 against a $5 blind, the all-in seat
+  skipped in the action, a short big blind that does not lower the opening
+  bet, a heads-up seat that calls all in for less because a raise needs a full
+  bet, a seat that can check but not bet with 2 chips left, the pot after each
+  short call, and a negative stack that `PeDraw_HandInit` refuses;
+- the payout of a $26 pot where one seat is all in for $6: the main pot of $18
+  goes to that seat, the $8 side pot to the best seat that reached it, and the
+  stacks keep every chip; a $15 pot where the other two seats folded goes to the
+  last seat in two layers and its dead chips come back; a $25 pot that two seats
+  tie goes 7 and 8 then 5 each, so the chip left over by the first split goes to
+  the first tied seat left of the button, not to the button; a $35 pot where
+  three seats tie goes in 20 and 15, so the first layer pays 8, 6 and 6 and both
+  chips left over go to the first tied seat left of the button, past the folded
+  seat; a pile with no limit
+  stays at the top of the stack; a second payout, a NULL hand, a NULL places
+  array, a wrong step and a live seat with no place all pay nothing; a folded
+  seat with the best place still wins nothing;
+- a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
+  four betting rounds closed, one card drawn by each seat, a stand-pat round, a
+  two-card draw, and the showdown, with a pot of $180 and four cards per seat;
+- a two-handed 2-7 hand with a raise, a re-raise and a call, plus a cap of one
+  raise that refuses the second raise;
+- folds that leave one live seat and end the hand;
+- the public draw count of each round: -1 before the first draw and for a
+  seat that has not drawn yet, then a two-card draw, a stand-pat round that
+  brings the count back to zero, and a five-card draw, with the totals over
+  the hand kept apart from the round counts;
+- draw legality: a card the seat does not hold, a second discard, a
+  replacement count that does not match, a replacement in the seat's kept
+  cards, and a replacement in another seat's hand are all refused;
+- the seat count, the button wrap, a repeated card and a card outside the deck.
+
+The test also reads the two draw games from the generated fixture. It checks
+that the rows, the street names, the bet sizes and the action agree with the
+machine: `left_of_big_blind` on `bet1`, `left_of_button` on the other rounds.
+It also checks that the `street_order`, `betting` and `player_cap` gates are
+`tested`. A change on one side alone fails the build.
+
 ## What the test checks
 
 `tests/test_stud_draw_street_gates.c` writes its reference from the rules and
@@ -218,9 +344,14 @@ does not call the code it checks:
   five-card subsets, so the seven-card path really returns a five-card hand.
 - **2-7 triple draw.** For 500 random pairs of five-card hands, the order
   matches a reference that applies the 2-7 rules (ace high, straight and flush
-  count against the hand). The test also asserts that the evaluator returns
-  `LowHandVal_NOTHING` for seven cards, which is why the 7-card row is
-  unsupported.
+  count against the hand). For 300 random pairs of seven-card hands, the order
+  matches the same reference run over the 21 five-card subsets of each hand, so
+  the evaluator really plays the best 5 of 7. Three anchor hands check the
+  rules a seven-card path can get wrong: a hand that holds the 7-5-4-3-2 plus a
+  king and a pair of kings keeps the value of the 7-5-4-3-2; 2-3-4-5-6-7 plays
+  the 7-5-4-3-2 and not the 3-4-5-6-7 straight; and five clubs plus the nine of
+  diamonds play the 9-5-4-3-2, because every five-card hand of clubs is a
+  flush. A hand of four cards still returns `LowHandVal_NOTHING`.
 - **Badugi.** For 500 random four-card and five-card hands, the size of the
   best badugi equals the size found by a reference that tries every subset with
   distinct ranks and suits. The #595 case `6d 6s 9h 7s` must give a three-card
@@ -250,28 +381,28 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No chips or stacks.** `src/engine/stud_betting.c` runs a round in turn,
-   posts the ante and the bring-in, and closes the round when every live seat
-   has matched. It records what each seat put in, but no chip or stack
-   accounting exists, so a seat can always match and there is no all-in.
+1. **No chip accounting in the stud round, and no hand ranking in the draw
+   hand.** `src/engine/stud_betting.c` runs a round in turn, posts the ante and
+   the bring-in, and closes the round when every live seat has matched. It
+   records what each seat put in, but no chip or stack accounting exists, so a
+   seat can always match and there is no all-in. `src/engine/draw_streets.c`
+   plays stacks, puts a seat all-in and pays the pot out in layers with a side
+   pot for each level, but it does not rank the hands: the caller gives the
+   place of each seat, and seats that tie split their layers, with the odd chips
+   to the first tied seat left of the button.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but
    cannot deal a legal eighth hand.
-3. **No draw street machine.** `pe_draw_chance` models one draw round. Nothing
-   models the three rounds of Badugi and 2-7, or the betting between them. The
-   draw rows of the matrix stay `unsupported` for street order.
-4. **No player cap.** The six-player cap of the draw games is a rule only. The
-   engine parameters record the hand size, not the seat count.
-5. **No 7-card 2-7 evaluator.** `TripleDraw_27_EVAL_N` returns
-   `LowHandVal_NOTHING` unless the hand has exactly five cards, so the best 5 of
-   7 path exists for A-5 (`StdDeck_Lowball_EVAL`) but not for 2-7.
-6. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
+3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
+   close to the house game and not equal to it.
+4. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
    this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
    gate: only Stud high and Razz use the street machine.
-7. **Draw replacement sampling is one round only.** The test checks the outcome
-   set of one round. It does not check that several players drawing from one
-   deck see the same remaining cards.
-8. **The Stud street machine is not wired into a solver.** No adapter or CFR
-   lane walks these streets. The river adapters still start from seven known
-   cards.
+5. **Draw replacement sampling is one round only.** The machine refuses a
+   replacement card that a seat already holds, but nothing samples several
+   players drawing from one deck at once, and nothing checks the chance
+   probabilities of a full hand.
+6. **The street machines are not wired into a solver.** No adapter or CFR lane
+   walks the Stud streets or the draw steps. The river adapters still start
+   from known cards.

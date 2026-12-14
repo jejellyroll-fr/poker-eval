@@ -256,6 +256,31 @@ static int ref_a5_cmp(const int a[5], const int b[5])
 /* 2-7: same ranking, aces high, straights and flushes count against the hand. */
 static int ref27_cmp(const ref_std_t *a, const ref_std_t *b) { return ref_std_cmp(a, b); }
 
+/* Best five-card 2-7 hand of a bigger hand: the lowest of its five-card
+ * subsets under the standard ranking, because the worst high hand wins. */
+static ref_std_t ref27_best_of_seven(const int cards[MAX_HAND], int n)
+{
+    ref_std_t best;
+    int found = 0;
+
+    for (int a = 0; a < n; ++a)
+        for (int b = a + 1; b < n; ++b)
+            for (int c = b + 1; c < n; ++c)
+                for (int d = c + 1; d < n; ++d)
+                    for (int e = d + 1; e < n; ++e)
+                    {
+                        int sub[5] = {cards[a], cards[b], cards[c], cards[d], cards[e]};
+                        ref_std_t value = ref_std_eval(sub, 0, 1);
+                        if (!found || ref_std_cmp(&value, &best) < 0)
+                        {
+                            best = value;
+                            found = 1;
+                        }
+                    }
+    assert(found);
+    return best;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Reference: badugi                                                          */
 /* ------------------------------------------------------------------------- */
@@ -365,8 +390,8 @@ static void test_fixture_matches_engine(void)
     }
     /* This test backs the "tested" rows below. The counts stop a gate from
      * disappearing from the fixture without a test noticing. */
-    assert(count_status("tested") == 20);
-    assert(count_status("unsupported") == 11);
+    assert(count_status("tested") == 27);
+    assert(count_status("unsupported") == 4);
     puts("street gate fixture matches the engine");
 }
 
@@ -739,13 +764,98 @@ static void test_27_showdown(void)
         assert(cmp == native);
     }
 
-    /* The evaluator refuses anything but five cards, so a 7-card 2-7 hand has
-     * no implementation. The fixture marks that gate "unsupported". */
+    /* Two cards that cannot help must leave the value alone: 2-3-4-5-7 plus a
+     * king and a pair of kings is still the 7-5-4-3-2. */
     {
-        mask_t seven = random_hand(7);
-        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(seven), 7) == LowHandVal_NOTHING);
+        mask_t seven = MASK_EMPTY, five = MASK_EMPTY;
+        int h7[7] = {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_HEARTS)};
+        int h5[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)};
+
+        for (int i = 0; i < 7; ++i) seven = mask_set(seven, h7[i]);
+        for (int i = 0; i < 5; ++i) five = mask_set(five, h5[i]);
+        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(seven), 7) ==
+               TripleDraw_27_EVAL_N(mask_t_to_cardmask(five), 5));
     }
-    puts("gate 27_triple_draw.showdown_5: 5-card order matches the reference");
+
+    /* The seven-card path must drop a card that makes a straight: 2-3-4-5-6-7
+     * plays the 7-5-4-3-2 and not the 3-4-5-6-7 straight. */
+    {
+        mask_t seven = MASK_EMPTY, five = MASK_EMPTY;
+        int h7[7] = {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_HEARTS)};
+        int h5[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)};
+
+        for (int i = 0; i < 7; ++i) seven = mask_set(seven, h7[i]);
+        for (int i = 0; i < 5; ++i) five = mask_set(five, h5[i]);
+        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(seven), 7) ==
+               TripleDraw_27_EVAL_N(mask_t_to_cardmask(five), 5));
+    }
+
+    /* The same for a flush: five clubs plus the nine of diamonds play the
+     * 9-5-4-3-2, because every five-card hand of clubs is a flush. */
+    {
+        mask_t seven = MASK_EMPTY, five = MASK_EMPTY;
+        int h7[7] = {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_HEARTS)};
+        int h5[5] = {MODERN_MAKE_CARD(MODERN_RANK_9, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)};
+
+        for (int i = 0; i < 7; ++i) seven = mask_set(seven, h7[i]);
+        for (int i = 0; i < 5; ++i) five = mask_set(five, h5[i]);
+        assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(seven), 7) ==
+               TripleDraw_27_EVAL_N(mask_t_to_cardmask(five), 5));
+    }
+
+    /* Seven cards: the order matches the reference on the best 5 of 7. */
+    for (int trial = 0; trial < 300; ++trial)
+    {
+        mask_t a = random_hand(7);
+        mask_t b = random_hand(7);
+        int ca[MAX_HAND], cb[MAX_HAND];
+        ref_std_t ra, rb;
+        int cmp, native;
+
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        ra = ref27_best_of_seven(ca, 7);
+        rb = ref27_best_of_seven(cb, 7);
+        cmp = ref27_cmp(&ra, &rb);
+        native = cmp_int((int)TripleDraw_27_EVAL_N(mask_t_to_cardmask(a), 7),
+                         (int)TripleDraw_27_EVAL_N(mask_t_to_cardmask(b), 7));
+        assert((cmp < 0) == (native < 0));
+        assert((cmp > 0) == (native > 0));
+    }
+
+    /* A hand shorter than five cards keeps its old answer. */
+    assert(TripleDraw_27_EVAL_N(mask_t_to_cardmask(random_hand(4)), 4) == LowHandVal_NOTHING);
+    puts("gate 27_triple_draw.showdown: 5-card order matches the reference, and 7 cards pick the best 5 of 7");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -890,9 +1000,10 @@ int main(void)
     test_badugi_showdown();
     test_draw_gates();
 
-    printf("20 tested gates checked (the rest live in "
-           "tests/test_stud_street_state_machine.c and "
-           "tests/test_stud_betting.c), 11 unsupported gates "
+    printf("27 tested gates checked (the rest live in "
+           "tests/test_stud_street_state_machine.c, "
+           "tests/test_draw_street_state_machine.c and "
+           "tests/test_stud_betting.c), 4 unsupported gates "
            "listed in the fixture\n");
     puts("street gate tests passed");
     return 0;

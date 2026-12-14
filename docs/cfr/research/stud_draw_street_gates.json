@@ -250,18 +250,18 @@
         },
         {
           "id": "badugi.street_order",
-          "status": "unsupported",
-          "evidence": "no draw state machine; pe_draw_chance models one draw round only"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
         },
         {
           "id": "badugi.betting",
-          "status": "unsupported",
-          "evidence": "no fixed-limit draw betting code in src/"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
         },
         {
           "id": "badugi.player_cap",
-          "status": "unsupported",
-          "evidence": "the six-player cap is a rule; no code enforces it"
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
         },
         {
           "id": "badugi.deck_exhaustion",
@@ -286,7 +286,7 @@
           "visible": 0,
           "draws": 0,
           "bet": "small",
-          "action": "left_of_button"
+          "action": "left_of_big_blind"
         },
         {
           "street": "draw1",
@@ -370,8 +370,8 @@
         },
         {
           "id": "27_triple_draw.showdown_7",
-          "status": "unsupported",
-          "evidence": "TripleDraw_27_EVAL_N returns NOTHING unless n_cards is 5, so best 5 of 7 is not implemented"
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (7-card 2-7 order against an independent best 5 of 7 reference, and two anchor hands); TripleDraw_27_EVAL_N and pe_eval_low_27 both take the best five cards"
         },
         {
           "id": "27_triple_draw.draw_chance",
@@ -385,18 +385,18 @@
         },
         {
           "id": "27_triple_draw.street_order",
-          "status": "unsupported",
-          "evidence": "no draw state machine; pe_draw_chance models one draw round only"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
         },
         {
           "id": "27_triple_draw.betting",
-          "status": "unsupported",
-          "evidence": "no fixed-limit draw betting code in src/"
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
         },
         {
           "id": "27_triple_draw.player_cap",
-          "status": "unsupported",
-          "evidence": "the six-player cap is a rule; no code enforces it"
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
         },
         {
           "id": "27_triple_draw.deck_exhaustion",
@@ -421,7 +421,7 @@
           "visible": 0,
           "draws": 0,
           "bet": "small",
-          "action": "left_of_button"
+          "action": "left_of_big_blind"
         },
         {
           "street": "draw1",
