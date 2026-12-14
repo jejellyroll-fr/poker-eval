@@ -1,10 +1,11 @@
 name: Release Build Check
 
-# Replays, on every pull request, the release builds that the regular CI does
-# not cover, without publishing anything. v1.3.0 shipped without its Linux and
-# macOS wheels and its FreeBSD package because each broke only here: GCC 10's
-# -Wconversion in the manylinux image, delocate refusing a Homebrew libzstd
-# built for macOS 15, and FreeBSD keeping pthread_create out of libc.
+# Replays the release builds that the regular CI does not cover, without
+# publishing anything: on every pull request, and once a week on `master`.
+# v1.3.0 shipped without its Linux and macOS wheels and its FreeBSD package
+# because each broke only here: GCC 10's -Wconversion in the manylinux image,
+# delocate refusing a Homebrew libzstd built for macOS 15, and FreeBSD keeping
+# pthread_create out of libc.
 #
 # The steps mirror release.yml; keep the two in step when either changes.
 # Wheels are built for one Python version only: the failures above depend on
@@ -14,6 +15,13 @@ on:
   # No branch filter: a stacked pull request targets another feature branch, so
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
+  # Weekly, on `master`. `Wheel (macos-15-intel)` exists only in this workflow,
+  # and since the macOS Intel legs left required_status_checks a pull request
+  # whose Intel job the pool starves can merge without building the wheel at
+  # all. The schedule builds it whether or not a pull request got a runner, and
+  # replays the other release artifacts once a week for the same reason.
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 concurrency:
