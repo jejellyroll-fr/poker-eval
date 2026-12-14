@@ -154,6 +154,20 @@ static void check_splash_terminals(const pe_external_game_t *external,
     }
 }
 
+/* The range parser's game for each preflop variant.  Every variant is listed,
+ * so a new one fails to compile here instead of quietly parsing as Hold'em. */
+static enum_game_t splash_range_game(pe_preflop_variant_t variant)
+{
+    switch (variant)
+    {
+    case PE_PREFLOP_HOLDEM: return game_holdem;
+    case PE_PREFLOP_PLO4: return game_omaha;
+    case PE_PREFLOP_PLO5: return game_omaha5;
+    case PE_PREFLOP_PLO6: return game_omaha6;
+    }
+    return game_holdem;
+}
+
 /* Shared setup for the multiway splash fixtures (#586).  A fixture names its
  * variant, hands, stacks and splash; the blinds root, the four-raise cap, the
  * seeds and the walk stay here so the cases cannot drift apart.  The splash is
@@ -180,9 +194,8 @@ static void run_splash_fixture(pe_preflop_variant_t variant,
     short_stack = stacks[0];
     for (int player = 0; player < players; ++player)
     {
-        assert(pe_solver_range_parse(
-                   variant == PE_PREFLOP_PLO4 ? game_omaha : game_holdem,
-                   hands[player], dead, &ranges[player]) == PE_SOLVER_OK);
+        assert(pe_solver_range_parse(splash_range_game(variant), hands[player],
+                                     dead, &ranges[player]) == PE_SOLVER_OK);
         if (stacks[player] < short_stack)
         {
             short_stack = stacks[player];
@@ -787,6 +800,19 @@ int main(void)
         const double stacks[3] = {100.0, 100.0, 30.0};
 
         run_splash_fixture(PE_PREFLOP_PLO4, hands, 3, stacks, 10.0, 64u, 2u);
+    }
+
+    /* ---- Multiway PLO5 and PLO6 splash: the wider Omaha lanes conserve it
+       the same way (#586) ---- */
+    {
+        const char *const hands5[3] = {"AsKsQd3c9h", "AhKhJdTc8s",
+                                       "AdKdQh2s3h"};
+        const char *const hands6[3] = {"AsKsQsJs9h8h", "AhKhQhJh9d8d",
+                                       "AdKdQdJd9c8c"};
+        const double stacks[3] = {100.0, 100.0, 30.0};
+
+        run_splash_fixture(PE_PREFLOP_PLO5, hands5, 3, stacks, 10.0, 64u, 2u);
+        run_splash_fixture(PE_PREFLOP_PLO6, hands6, 3, stacks, 10.0, 64u, 2u);
     }
 
     pe_range_free(range_aa);
