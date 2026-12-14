@@ -652,6 +652,75 @@ static void test_all_in(void)
     puts("all-in: a short stack calls for less and the round closes without it");
 }
 
+/* Pay the pot at the showdown. A short all-in seat takes the main pot it could
+ * cover, and the side pot above it goes to the best of the seats that reached
+ * it. */
+static void test_side_pots(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int64_t stacks[3];
+    int ranking[3];
+
+    /* Three seats, button 0: seat 1 posts the small blind with 6 chips, so its
+     * call leaves it all in for 6 while the other two put in 10 each. */
+    stacks[0] = 100;
+    stacks[1] = 6;
+    stacks[2] = 100;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules, stacks));
+    deal_all(&hand);
+    assert(PeDraw_HandCall(&hand)); /* seat 0 calls */
+    assert(PeDraw_HandCall(&hand)); /* seat 1 calls all in for its last chip */
+    assert(hand.stack[1] == 0);
+    assert(PeDraw_HandCheck(&hand)); /* the big blind checks */
+    assert(hand.pot == 26);
+    assert(hand.put_in[0] == 10);
+    assert(hand.put_in[1] == 6);
+    assert(hand.put_in[2] == 10);
+
+    /* Everybody stands pat and checks to the showdown. */
+    while (hand.step != PE_DRAW_STEP_SHOWDOWN)
+    {
+        if (PeDraw_StepIsDraw(hand.step))
+        {
+            while (PeDraw_HandDrawSeat(&hand) >= 0)
+                assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+        }
+        else if (PeDraw_HandToAct(&hand) >= 0)
+        {
+            check_round(&hand);
+        }
+        assert(PeDraw_HandAdvance(&hand));
+    }
+    assert(hand.pot == 26);
+
+    /* The ranking holds each live seat once, best first. */
+    assert(!PeDraw_HandShowdown(&hand, NULL, 3));
+    ranking[0] = 1;
+    ranking[1] = 0;
+    ranking[2] = 2;
+    assert(!PeDraw_HandShowdown(&hand, ranking, 2)); /* a live seat is missing */
+    ranking[1] = 1; /* seat 1 twice */
+    assert(!PeDraw_HandShowdown(&hand, ranking, 3));
+    ranking[1] = 3; /* seat 3 is outside the table */
+    assert(!PeDraw_HandShowdown(&hand, ranking, 3));
+    assert(hand.pot == 26); /* a refused ranking pays nothing */
+
+    /* Seat 1 has the best hand. It takes the three layers of 6 it covered, 18
+     * in all, and the 8 above it go to seat 0. */
+    ranking[1] = 0;
+    ranking[2] = 2;
+    assert(PeDraw_HandShowdown(&hand, ranking, 3));
+    assert(hand.stack[1] == 18);
+    assert(hand.stack[0] == 98); /* 90 left, and the 8 of the side pot */
+    assert(hand.stack[2] == 90);
+    assert(hand.pot == 0);
+    assert(hand.stack[0] + hand.stack[1] + hand.stack[2] == 206);
+    /* The pot is paid once. */
+    assert(!PeDraw_HandShowdown(&hand, ranking, 3));
+    puts("side pots: a short all-in seat wins the 18 of the main pot, not the 8 above it");
+}
+
 static void test_limits(void)
 {
     pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
@@ -775,6 +844,7 @@ int main(void)
     test_27_bet_and_raise();
     test_fold_ends_the_hand();
     test_all_in();
+    test_side_pots();
     test_round_draw_counts();
     test_draw_legality();
     test_limits();

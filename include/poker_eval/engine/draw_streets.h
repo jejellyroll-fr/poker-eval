@@ -4,7 +4,8 @@
  *
  * Issue #534. This module walks a whole draw hand: it deals, runs the four
  * betting rounds and the three draw rounds in order, and closes each round.
- * It does not evaluate the showdown and it does not pay the pot out again.
+ * It does not evaluate the showdown: the caller gives it a ranking, and it
+ * pays the pot out in layers.
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
@@ -131,7 +132,8 @@ typedef struct
     int64_t increment; /* the opening bet or the last raise; 0 before */
     int raises;        /* raises after the opening bet */
 
-    int64_t stack[PE_DRAW_MAX_SEATS]; /* chips left; 0 is all-in */
+    int64_t stack[PE_DRAW_MAX_SEATS];   /* chips left; 0 is all-in */
+    int64_t put_in[PE_DRAW_MAX_SEATS];  /* chips this seat put in, all rounds */
 
     int64_t committed[PE_DRAW_MAX_SEATS]; /* this round only */
     bool acted[PE_DRAW_MAX_SEATS];        /* acted since the last bet or raise */
@@ -220,6 +222,22 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement);
  * draw round needs every live seat to have drawn or stood pat. When one live
  * seat is left, a closed betting round moves the hand to the showdown. */
 bool PeDraw_HandAdvance(pe_draw_hand_t *hand);
+
+/* Pay the pot out at the showdown. `ranking` lists the live seats from the best
+ * hand to the worst, and `count` must be the number of live seats.
+ *
+ * The pot is paid in layers. A seat wins from the others at most what it put
+ * in, so a short all-in seat takes the main pot it covered and cannot reach
+ * the side pot above it. Every layer goes to the best-ranked seat that put in
+ * enough to reach it. Chips of the folded seats are dead money: they join the
+ * lowest layer, or the best hand when only folded seats reached a layer. The
+ * winnings go back on the stacks and the pot falls to zero.
+ *
+ * Refuses a call outside the showdown, an empty pot, a NULL ranking, a count
+ * that is not the number of live seats, and a ranking that repeats a seat, a
+ * folded seat or a seat outside the table. A tie needs an odd-chip rule, which
+ * this module does not have, so the ranking must be strict. */
+bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *ranking, int count);
 
 #ifdef __cplusplus
 }

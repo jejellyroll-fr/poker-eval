@@ -210,8 +210,8 @@ are refused, and 300 random rounds close as the rules say.
 ## The draw street machine
 
 `src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
-draw, and the fixed-limit betting between the draws. It does not evaluate the
-showdown and it does not pay the pot out again.
+draw, the fixed-limit betting between the draws, and the payout at the
+showdown. It does not evaluate the showdown: the caller gives it a ranking.
 
 A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
@@ -264,6 +264,16 @@ rounds start on the first live seat after the button.
 - `PeDraw_HandAdvance` moves on only when the current step is complete. The
   last dealt card opens `bet1` by itself, so the call does nothing during the
   deal.
+- `PeDraw_HandShowdown` pays the pot out. It takes the live seats from the best
+  hand to the worst, because the module does not evaluate hands, and it refuses
+  a ranking that is not one live seat each. The pot is paid in layers: a seat
+  wins from the others at most what it put in, so a short all-in seat takes the
+  main pot it covered and cannot reach the side pot above it. A layer goes to
+  the best-ranked seat that put in enough to reach it. The chips of the folded
+  seats are dead money: they join the lowest layer, and the best hand takes a
+  layer that only folded seats reached. The winnings go back on the stacks, the
+  pot falls to zero, and `put_in[]` keeps what each seat put in over the whole
+  hand.
 
 The module has no ante and no payout, so a pot stays in the hand and no seat
 collects it. The blinds, the street order and the all-in follow the house game.
@@ -281,6 +291,10 @@ reference, written from the rules:
   bet, a heads-up seat that calls all in for less because a raise needs a full
   bet, a seat that can check but not bet with 2 chips left, the pot after each
   short call, and a negative stack that `PeDraw_HandInit` refuses;
+- the payout of a $26 pot where one seat is all in for $6: the main pot of $18
+  goes to that seat, the $8 side pot to the best seat that reached it, the
+  stacks keep every chip, four wrong rankings pay nothing, and a second payout
+  is refused;
 - a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
   four betting rounds closed, one card drawn by each seat, a stand-pat round, a
   two-card draw, and the showdown, with a pot of $180 and four cards per seat;
@@ -347,13 +361,14 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No chip accounting in the stud round, and no payout in the draw hand.**
-   `src/engine/stud_betting.c` runs a round in turn, posts the ante and the
-   bring-in, and closes the round when every live seat has matched. It records
-   what each seat put in, but no chip or stack accounting exists, so a seat can
-   always match and there is no all-in. `src/engine/draw_streets.c` plays
-   stacks and puts a seat all-in, but it does not pay the pot out and it builds
-   no side pot, so a short stack that won leaves its chips in the pot.
+1. **No chip accounting in the stud round, and no hand ranking in the draw
+   hand.** `src/engine/stud_betting.c` runs a round in turn, posts the ante and
+   the bring-in, and closes the round when every live seat has matched. It
+   records what each seat put in, but no chip or stack accounting exists, so a
+   seat can always match and there is no all-in. `src/engine/draw_streets.c`
+   plays stacks, puts a seat all-in and pays the pot out in layers with a side
+   pot for each level, but it does not rank the hands and it has no odd-chip
+   rule: a tie has to be broken by the caller before the payout.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but

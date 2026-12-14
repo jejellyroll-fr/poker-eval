@@ -170,8 +170,18 @@ static void pay(pe_draw_hand_t *hand, int seat, int64_t amount)
     int64_t paid = (amount < hand->stack[seat]) ? amount : hand->stack[seat];
 
     hand->committed[seat] += paid;
+    hand->put_in[seat] += paid;
     hand->stack[seat] -= paid;
     hand->pot += paid;
+}
+
+/* Give a seat its winnings, without going past the top of the stack. */
+static void collect(pe_draw_hand_t *hand, int seat, int64_t amount)
+{
+    if (hand->stack[seat] > INT64_MAX - amount)
+        hand->stack[seat] = INT64_MAX;
+    else
+        hand->stack[seat] += amount;
 }
 
 /* The blind seats. Heads-up the button is the small blind, because it acts
@@ -552,6 +562,64 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement)
     hand->discarded[seat] = MASK_EMPTY;
     hand->drew[seat] = true;
     hand->draw_seat = next_draw_seat(hand, seat);
+    return true;
+}
+
+/* The best-ranked live seat that put in at least `level`, or -1 when every seat
+ * that reached that layer folded. */
+static int pot_winner(const pe_draw_hand_t *hand, int64_t level,
+                      const int *ranking, int count)
+{
+    int rank;
+
+    for (rank = 0; rank < count; rank++)
+    {
+        int seat = ranking[rank];
+
+        if (hand->put_in[seat] >= level) return seat;
+    }
+    return -1;
+}
+
+bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *ranking, int count)
+{
+    bool seen[PE_DRAW_MAX_SEATS] = {false};
+    int64_t level = 0;
+    int rank, seat;
+
+    if (hand == NULL || hand->step != PE_DRAW_STEP_SHOWDOWN) return false;
+    if (hand->pot <= 0 || ranking == NULL) return false;
+    if (count != count_seats(hand, false)) return false;
+    for (rank = 0; rank < count; rank++)
+    {
+        seat = ranking[rank];
+        if (seat < 0 || seat >= hand->seats) return false;
+        if (hand->folded[seat] || seen[seat]) return false;
+        seen[seat] = true;
+    }
+
+    /* One layer per contribution level, in turn. The seats that put in at
+     * least that much pay it, and the best hand among them takes it. */
+    for (;;)
+    {
+        int64_t next = INT64_MAX, layer;
+        int payers = 0, winner;
+
+        for (seat = 0; seat < hand->seats; seat++)
+            if (hand->put_in[seat] > level && hand->put_in[seat] < next)
+                next = hand->put_in[seat];
+        if (next == INT64_MAX) break;
+        for (seat = 0; seat < hand->seats; seat++)
+            if (hand->put_in[seat] >= next) payers++;
+        layer = (next - level) * payers;
+        level = next;
+        winner = pot_winner(hand, level, ranking, count);
+        /* Only folded seats reached this layer: the best hand takes it, so
+         * that no chip stays in the pot. */
+        if (winner < 0) winner = ranking[0];
+        collect(hand, winner, layer);
+    }
+    hand->pot = 0;
     return true;
 }
 
