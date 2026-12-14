@@ -87,29 +87,58 @@ static int root_pot_limit_raise_legal(const pe_preflop_root_view_t *root,
     return pe_betting_action_is_legal(&state, &rules, &raise) == PE_BETTING_OK;
 }
 
-/* Walk every terminal path of one dealt splash game and check that the two
- * terminal utilities sum to the externally funded dead money.  The room's
- * money is carried: it is in no seat's invested amount, so the sum of payouts
- * minus investments is the splash on a fold-out and on a showdown alike.
- * `showdowns` counts the terminals where both seats were all in, which tells
- * the caller that the walk reached the call branch and not only the folds. */
+/* Walk every terminal of one dealt splash game and check that the utilities of
+ * all `players` seats sum to the externally funded dead money.  The room's
+ * money is in no seat's invested amount, so payouts minus investments are the
+ * splash on a fold-out and on a showdown alike.  `showdowns` counts the
+ * terminals where no seat folded, so the caller knows the walk reached the
+ * call branch and not only the folds.
+ *
+ * With `seat >= 0`, that seat's utility must stay at or below `seat_max`: a
+ * stack that caps the main pot cannot win a deeper side pot.
+ *
+ * Six seats under a four-raise cap reach depth 11, so this assert only catches
+ * a walk that loops. */
 static void check_splash_terminals(const pe_external_game_t *external,
-                                   const void *state, int depth,
-                                   int *terminals, int *showdowns)
+                                   const void *state, int players,
+                                   double splash, int seat, double seat_max,
+                                   int depth, int *showdowns)
 {
     uint16_t count;
-    assert(depth < 4);
+    assert(depth < 16);
     if (external->is_terminal(state, external->user))
     {
         const pe_preflop_betting_state_t *betting = state;
-        double seat0 = external->terminal_value(state, 0, external->user);
-        double seat1 = external->terminal_value(state, 1, external->user);
-        assert(fabs(seat0 + seat1 - 10.0) < 1e-6);
+        double total = 0.0;
+        for (int player = 0; player < players; ++player)
+            total += external->terminal_value(state, player, external->user);
+        assert(fabs(total - splash) < 1e-6);
+        if (seat >= 0)
+            assert(external->terminal_value(state, seat, external->user) <=
+                   seat_max + 1e-6);
         /* betting.terminal marks a fold-out; a completed round is a
          * showdown, which is the path that must split the carried pot. */
-        if (!betting->betting.terminal)
+        if (betting->betting.terminal)
+        {
+            /* A fold-out pays the whole pot to the one live seat, the
+             * carried splash included.  A splash kept back from a short
+             * stack would still sum to the same total, so check the payout
+             * itself and not only the sum. */
+            int live = -1;
+            int live_count = 0;
+            for (int player = 0; player < players; ++player)
+                if (betting->betting.active[player])
+                {
+                    live = player;
+                    ++live_count;
+                }
+            assert(live_count == 1);
+            assert(fabs(external->terminal_value(state, live, external->user) -
+                        (betting->betting.pot -
+                         betting->betting.invested[live])) < 1e-6);
+        }
+        else
             ++*showdowns;
-        ++*terminals;
         return;
     }
     count = external->action_count(state, external->user);
@@ -119,8 +148,8 @@ static void check_splash_terminals(const pe_external_game_t *external,
         const void *child = external->apply_action(state, action,
                                                    external->user);
         assert(child != NULL);
-        check_splash_terminals(external, child, depth + 1, terminals,
-                               showdowns);
+        check_splash_terminals(external, child, players, splash, seat,
+                               seat_max, depth + 1, showdowns);
         external->release_state(child, external->user);
     }
 }
@@ -509,11 +538,10 @@ int main(void)
             pe_chance_sample_t sample;
             const void *dealt = external->sample_chance_child(
                 external->root, &rng, &sample, external->user);
-            int terminals = 0;
             int showdowns = 0;
             assert(dealt != NULL);
-            check_splash_terminals(external, dealt, 0, &terminals, &showdowns);
-            assert(terminals >= 2);
+            check_splash_terminals(external, dealt, 2, 10.0, -1, 0.0, 0,
+                                   &showdowns);
             assert(showdowns > 0);
             external->release_state(dealt, external->user);
         }
@@ -588,12 +616,10 @@ int main(void)
                 pe_chance_sample_t sample;
                 const void *dealt = external->sample_chance_child(
                     external->root, &rng, &sample, external->user);
-                int terminals = 0;
                 int showdowns = 0;
                 assert(dealt != NULL);
-                check_splash_terminals(external, dealt, 0, &terminals,
+                check_splash_terminals(external, dealt, 2, 10.0, -1, 0.0, 0,
                                        &showdowns);
-                assert(terminals >= 2);
                 assert(showdowns > 0);
                 external->release_state(dealt, external->user);
             }
@@ -627,6 +653,122 @@ int main(void)
             rules.root_pot = 5.0;
             assert(pe_preflop_allin_game_create(&rules, ranges) == NULL);
         }
+    }
+
+    /* ---- Multiway splash: the carried pot survives a side-pot ladder
+       (#586) ---- */
+    {
+        pe_range_t *ranges[3] = {NULL, NULL, NULL};
+        pe_preflop_allin_game_t *game;
+        pe_preflop_root_view_t root;
+        const char *hands[3] = {"AsAh", "KsKh", "QsQh"};
+
+        for (int player = 0; player < 3; ++player)
+            assert(pe_solver_range_parse(game_holdem, hands[player], dead,
+                                         &ranges[player]) == PE_SOLVER_OK);
+        memset(&rules, 0, sizeof(rules));
+        rules.player_count = 3;
+        rules.stacks[0] = rules.stacks[1] = 100.0;
+        rules.stacks[2] = 30.0; /* the short seat caps the main pot */
+        rules.small_blind = 0.5;
+        rules.big_blind = 1.0;
+        rules.min_raise = 1.0;
+        rules.raise_cap = 4;
+        rules.allow_nonallin_call = 1;
+        rules.showdown_samples = 64;
+        rules.showdown_seed = 0x58603u;
+        rules.root_dead_money = 10.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL);
+        assert(pe_preflop_allin_player_count(game) == 3);
+        assert(pe_preflop_allin_root_view(game, &root) == 0);
+        /* SB 0.5, BB 1, the third seat posts nothing and acts first, so the
+           splash raises the pot to 11.5 without changing what either blind
+           owes or what the opener's stack holds. */
+        assert(fabs(root.pot - 11.5) < 1e-12);
+        assert(fabs(root.dead_money - 10.0) < 1e-12);
+        assert(root.first_to_act == 2);
+        assert(fabs(root.posts[0] - 0.5) < 1e-12);
+        assert(fabs(root.posts[1] - 1.0) < 1e-12);
+        assert(fabs(root.posts[2]) < 1e-12);
+        assert(fabs(root.behind[2] - 30.0) < 1e-12);
+
+        /* Every terminal hands the 10 splash back, and the short seat never
+           takes the side pot the two deep seats contest: its best all-in
+           result is 30 from each caller plus the splash, less its own 30. */
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            for (uint64_t trial = 0u; trial < 2u; ++trial)
+            {
+                pe_rng_t rng = pe_solver_rng_root(0x5860300u + trial);
+                pe_chance_sample_t sample;
+                const void *dealt = external->sample_chance_child(
+                    external->root, &rng, &sample, external->user);
+                int showdowns = 0;
+                assert(dealt != NULL);
+                check_splash_terminals(external, dealt, 3, 10.0, 2, 70.0, 0,
+                                       &showdowns);
+                assert(showdowns > 0);
+                external->release_state(dealt, external->user);
+            }
+        }
+        pe_preflop_allin_game_destroy(game);
+        for (int player = 0; player < 3; ++player)
+            pe_range_free(ranges[player]);
+    }
+
+    /* ---- Six seats, one splash: conservation holds for a full table
+       (#586) ---- */
+    {
+        pe_range_t *ranges[6] = {NULL, NULL, NULL, NULL, NULL, NULL};
+        pe_preflop_allin_game_t *game;
+        pe_preflop_root_view_t root;
+        const char *hands[6] = {"AsAh", "KsKh", "QsQh",
+                                "JsJh", "TsTh", "9s9h"};
+
+        for (int player = 0; player < 6; ++player)
+            assert(pe_solver_range_parse(game_holdem, hands[player], dead,
+                                         &ranges[player]) == PE_SOLVER_OK);
+        memset(&rules, 0, sizeof(rules));
+        rules.player_count = 6;
+        for (int player = 0; player < 6; ++player)
+            rules.stacks[player] = 100.0;
+        rules.small_blind = 0.5;
+        rules.big_blind = 1.0;
+        rules.min_raise = 1.0;
+        rules.raise_cap = 4;
+        rules.allow_nonallin_call = 1;
+        rules.showdown_samples = 16;
+        rules.showdown_seed = 0x58606u;
+        rules.root_dead_money = 10.0;
+        game = pe_preflop_allin_game_create(&rules, ranges);
+        assert(game != NULL);
+        assert(pe_preflop_allin_player_count(game) == 6);
+        assert(pe_preflop_allin_root_view(game, &root) == 0);
+        assert(fabs(root.pot - 11.5) < 1e-12);
+        assert(fabs(root.dead_money - 10.0) < 1e-12);
+        assert(root.first_to_act == 2);
+        for (int player = 2; player < 6; ++player)
+            assert(fabs(root.posts[player]) < 1e-12);
+
+        {
+            const pe_external_game_t *external =
+                pe_preflop_allin_external(game);
+            pe_rng_t rng = pe_solver_rng_root(0x5860600u);
+            pe_chance_sample_t sample;
+            const void *dealt = external->sample_chance_child(
+                external->root, &rng, &sample, external->user);
+            int showdowns = 0;
+            assert(dealt != NULL);
+            check_splash_terminals(external, dealt, 6, 10.0, -1, 0.0, 0,
+                                   &showdowns);
+            assert(showdowns > 0);
+            external->release_state(dealt, external->user);
+        }
+        pe_preflop_allin_game_destroy(game);
+        for (int player = 0; player < 6; ++player)
+            pe_range_free(ranges[player]);
     }
 
     pe_range_free(range_aa);

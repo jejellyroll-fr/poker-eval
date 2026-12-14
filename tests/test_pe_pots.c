@@ -226,6 +226,35 @@ static void test_splash_carried_pot_reaches_earlier_all_in(void)
           awards[0] + awards[1] + awards[2]);
 }
 
+/* Two short seats tie for the best hand: the splash main pot splits
+ * between them, and the deep seat still takes the side pot it alone
+ * contests.  A tie must not hand the carried money to one winner. */
+static void test_splash_tied_main_pot(void)
+{
+    pe_betting_state_t state = {0};
+    pe_pot_slice_t slices[4] = {{0}};
+    uint8_t winners[2] = {0x03u, 0x08u};
+    double awards[4];
+    uint8_t count = 0u;
+
+    state.player_count = 4u;
+    for (uint8_t p = 0u; p < 4u; ++p)
+        state.active[p] = 1;
+    state.invested[0] = 2.0;
+    state.invested[1] = 2.0;
+    state.invested[2] = 5.0;
+    state.invested[3] = 5.0;
+    state.pot = 14.0 + 10.0;
+    CHECK(pe_pot_slices_build(&state, slices, 4u, &count) == 0 && count == 2u,
+          "tied splash ladder was not built");
+    CHECK(pe_pot_distribute(slices, count, winners, 4u, awards) == 0,
+          "tied splash distribution failed");
+    CHECK(fabs(awards[0] - 9.0) < 1e-12 && fabs(awards[1] - 9.0) < 1e-12 &&
+              fabs(awards[2]) < 1e-12 && fabs(awards[3] - 6.0) < 1e-12,
+          "tied main pot paid %g, %g, %g, %g, want 9, 9, 0, 6", awards[0],
+          awards[1], awards[2], awards[3]);
+}
+
 /* Every live seat matched the lowest level, so the carried 50 joins the
  * level-0 slice and the ladder still needs exactly three slices.  A fourth
  * slice would overflow a caller that passes capacity = player_count. */
@@ -267,6 +296,7 @@ int main(void)
     test_splash_main_pot_multiway();
     test_splash_not_paid_to_folded();
     test_splash_carried_pot_reaches_earlier_all_in();
+    test_splash_tied_main_pot();
     test_carried_money_capacity();
     if (failures)
         return 1;
