@@ -6,6 +6,7 @@
  * rounds and closes each of the four betting rounds.
  */
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -61,6 +62,24 @@ static void bet_and_call_round(pe_draw_hand_t *hand)
         assert(actions <= PE_DRAW_MAX_SEATS);
     }
     assert(PeDraw_HandRoundClosed(hand));
+}
+
+/* Stand pat and check every round, up to the showdown. */
+static void stand_pat_to_showdown(pe_draw_hand_t *hand)
+{
+    while (hand->step != PE_DRAW_STEP_SHOWDOWN)
+    {
+        if (PeDraw_StepIsDraw(hand->step))
+        {
+            while (PeDraw_HandDrawSeat(hand) >= 0)
+                assert(PeDraw_HandDiscard(hand, MASK_EMPTY));
+        }
+        else if (PeDraw_HandToAct(hand) >= 0)
+        {
+            check_round(hand);
+        }
+        assert(PeDraw_HandAdvance(hand));
+    }
 }
 
 static mask_t card_mask(int card)
@@ -372,8 +391,13 @@ static void test_fold_ends_the_hand(void)
 {
     pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
     pe_draw_hand_t hand;
+    int64_t stacks[3];
+    int last[1];
 
-    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules, NULL));
+    stacks[0] = 100;
+    stacks[1] = 100;
+    stacks[2] = 100;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules, stacks));
     deal_all(&hand);
     assert(PeDraw_HandToAct(&hand) == 0);
     assert(PeDraw_HandFold(&hand)); /* the button folds */
@@ -385,7 +409,16 @@ static void test_fold_ends_the_hand(void)
     assert(hand.pot == rules.small_blind + rules.big_blind);
     assert(PeDraw_HandAdvance(&hand));
     assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
-    puts("folds leave one seat: the hand goes to the showdown");
+
+    /* One live seat is enough for the ranking, and it wins in two layers: 10
+     * from the two blinds, then the 5 the small blind could match alone. */
+    last[0] = 2;
+    assert(PeDraw_HandShowdown(&hand, last, 1));
+    assert(hand.stack[2] == 105); /* 90 left and the 15 of the pot */
+    assert(hand.stack[1] == 95);
+    assert(hand.stack[0] == 100);
+    assert(hand.pot == 0);
+    puts("folds leave one seat: the hand goes to the showdown and that seat is paid");
 }
 
 /* The public count of a draw round: it resets at each draw round, while the
@@ -677,32 +710,21 @@ static void test_side_pots(void)
     assert(hand.put_in[0] == 10);
     assert(hand.put_in[1] == 6);
     assert(hand.put_in[2] == 10);
-
-    /* Everybody stands pat and checks to the showdown. */
-    while (hand.step != PE_DRAW_STEP_SHOWDOWN)
-    {
-        if (PeDraw_StepIsDraw(hand.step))
-        {
-            while (PeDraw_HandDrawSeat(&hand) >= 0)
-                assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
-        }
-        else if (PeDraw_HandToAct(&hand) >= 0)
-        {
-            check_round(&hand);
-        }
-        assert(PeDraw_HandAdvance(&hand));
-    }
+    stand_pat_to_showdown(&hand);
     assert(hand.pot == 26);
 
     /* The ranking holds each live seat once, best first. */
-    assert(!PeDraw_HandShowdown(&hand, NULL, 3));
     ranking[0] = 1;
     ranking[1] = 0;
     ranking[2] = 2;
+    assert(!PeDraw_HandShowdown(NULL, ranking, 3));
+    assert(!PeDraw_HandShowdown(&hand, NULL, 3));
     assert(!PeDraw_HandShowdown(&hand, ranking, 2)); /* a live seat is missing */
     ranking[1] = 1; /* seat 1 twice */
     assert(!PeDraw_HandShowdown(&hand, ranking, 3));
     ranking[1] = 3; /* seat 3 is outside the table */
+    assert(!PeDraw_HandShowdown(&hand, ranking, 3));
+    ranking[1] = -1; /* no seat at all */
     assert(!PeDraw_HandShowdown(&hand, ranking, 3));
     assert(hand.pot == 26); /* a refused ranking pays nothing */
 
@@ -718,6 +740,43 @@ static void test_side_pots(void)
     assert(hand.stack[0] + hand.stack[1] + hand.stack[2] == 206);
     /* The pot is paid once. */
     assert(!PeDraw_HandShowdown(&hand, ranking, 3));
+
+    /* Only the showdown pays, and a folded seat has no claim: seat 0 folds, so
+     * seats 1 and 2 play on. The chips of seat 0 are dead money. */
+    stacks[0] = 100;
+    stacks[1] = 100;
+    stacks[2] = 100;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 3, 0, &rules, stacks));
+    deal_all(&hand);
+    ranking[0] = 2;
+    ranking[1] = 1;
+    assert(!PeDraw_HandShowdown(&hand, ranking, 2)); /* bet1 is not the showdown */
+    assert(PeDraw_HandFold(&hand)); /* seat 0 folds with nothing in */
+    assert(PeDraw_HandCall(&hand)); /* the small blind calls 5 */
+    assert(PeDraw_HandCheck(&hand)); /* the big blind checks */
+    stand_pat_to_showdown(&hand);
+    assert(hand.pot == 20); /* 5 and 10 of blinds, then 5 more from seat 1 */
+    ranking[1] = 0;
+    assert(!PeDraw_HandShowdown(&hand, ranking, 2)); /* seat 0 has no hand */
+    ranking[1] = 1;
+    assert(PeDraw_HandShowdown(&hand, ranking, 2));
+    assert(hand.stack[2] == 110); /* 90 left, and the whole pot of 20 */
+    assert(hand.stack[1] == 90);
+    assert(hand.stack[0] == 100); /* a folded seat keeps what it did not pay */
+
+    /* A pile with no limit stays at the top of the stack: the 20 of the pot
+     * over the 10 paid in must not go over it. */
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules, NULL));
+    deal_all(&hand);
+    assert(PeDraw_HandCall(&hand)); /* the button calls 5 */
+    assert(PeDraw_HandCheck(&hand));
+    stand_pat_to_showdown(&hand);
+    assert(hand.pot == 20);
+    ranking[0] = 0;
+    ranking[1] = 1;
+    assert(PeDraw_HandShowdown(&hand, ranking, 2));
+    assert(hand.stack[0] == INT64_MAX);
+    assert(hand.stack[1] == INT64_MAX - rules.big_blind);
     puts("side pots: a short all-in seat wins the 18 of the main pot, not the 8 above it");
 }
 

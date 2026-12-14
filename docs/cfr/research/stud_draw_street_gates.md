@@ -270,10 +270,12 @@ rounds start on the first live seat after the button.
   wins from the others at most what it put in, so a short all-in seat takes the
   main pot it covered and cannot reach the side pot above it. A layer goes to
   the best-ranked seat that put in enough to reach it. The chips of the folded
-  seats are dead money: they join the lowest layer, and the best hand takes a
-  layer that only folded seats reached. The winnings go back on the stacks, the
-  pot falls to zero, and `put_in[]` keeps what each seat put in over the whole
-  hand.
+  seats are dead money: they join the lowest layer. No layer is ever left without
+  a live seat, because the seat with the highest total is always live: a seat
+  folds only to a bigger bet, so the last raise cannot fold. The winnings go back
+  on the stacks, a pile with no limit stays at the top of the stack instead of
+  going over it, the pot falls to zero, and `put_in[]` keeps what each seat put
+  in over the whole hand.
 
 The module has no ante and no payout, so a pot stays in the hand and no seat
 collects it. The blinds, the street order and the all-in follow the house game.
@@ -292,9 +294,12 @@ reference, written from the rules:
   bet, a seat that can check but not bet with 2 chips left, the pot after each
   short call, and a negative stack that `PeDraw_HandInit` refuses;
 - the payout of a $26 pot where one seat is all in for $6: the main pot of $18
-  goes to that seat, the $8 side pot to the best seat that reached it, the
-  stacks keep every chip, four wrong rankings pay nothing, and a second payout
-  is refused;
+  goes to that seat, the $8 side pot to the best seat that reached it, and the
+  stacks keep every chip; a $15 pot where the other two seats folded goes to the
+  last seat in two layers and its dead chips come back; a pile with no limit
+  stays at the top of the stack; a second payout, a NULL hand, a NULL ranking, a
+  wrong step, a missing seat, a seat twice, a seat outside the table, a seat
+  with no number and a folded seat all pay nothing;
 - a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
   four betting rounds closed, one card drawn by each seat, a stand-pat round, a
   two-card draw, and the showdown, with a pot of $180 and four cards per seat;
