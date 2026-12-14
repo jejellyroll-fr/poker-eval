@@ -211,8 +211,7 @@ They are kept out of `cmake.yml`, `ci.yml` and `release-check.yml` because a
 hosted arm64 job that never gets a runner is cancelled before its first step
 ("The job was not acquired by Runner of type hosted even after multiple
 attempts") and fails the run whatever `continue-on-error` says. No macOS leg
-blocks a pull request: the Intel ones left the required set on 14 December 2026
-(see [A starved Intel leg](#a-starved-intel-leg)).
+blocks a pull request: the Intel ones left the required set on 14 December 2026.
 
 | Event | arm64 legs |
 |---|---|
