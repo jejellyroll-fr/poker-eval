@@ -447,8 +447,9 @@ verified on the runner and in a local Release build.
 Add it when the change is worth verifying on Apple Silicon before merging — the
 build files, the CMake presets, the native test suite or the Python binding —
 and remove it when the arm64 pool is short of runners and the jobs sit queued or
-come back `cancelled`. They are not required checks, so a pull request without
-the label merges on the Intel legs alone.
+come back `cancelled`. They are not required checks, and the Intel legs left the
+required set on 14 December 2026 (see *A starved Intel leg* below), so a pull
+request without the label merges on the other seven checks.
 
 Adding or removing the label re-runs the workflow (`labeled`/`unlabeled`), so
 neither action needs a push.
