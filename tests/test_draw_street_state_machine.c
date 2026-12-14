@@ -689,7 +689,7 @@ static void test_all_in(void)
 
 /* Pay the pot at the showdown. A short all-in seat takes the main pot it could
  * cover, and the side pot above it goes to the best of the seats that reached
- * it. Two seats with the same place share their layers. */
+ * it. */
 static void test_side_pots(void)
 {
     pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
@@ -771,6 +771,17 @@ static void test_side_pots(void)
     assert(PeDraw_HandShowdown(&hand, places));
     assert(hand.stack[0] == INT64_MAX);
     assert(hand.stack[1] == INT64_MAX - rules.big_blind);
+    puts("side pots: a short all-in seat wins the 18 of the main pot, not the 8 above it");
+}
+
+/* Seats that tie share the layer they reach. The chips left over by a split all
+ * go to one seat: the first tied seat left of the button. */
+static void test_tied_pots(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int64_t stacks[4];
+    int places[4];
 
     /* Two seats tie. Seat 1 folds with its 5, so the 25 of the pot come in two
      * layers of 15 and 10. Seats 0 and 2 share both, and the chip left over by
@@ -822,7 +833,7 @@ static void test_side_pots(void)
     assert(hand.stack[1] == 95);
     assert(hand.pot == 0);
     assert(hand.stack[0] + hand.stack[1] + hand.stack[2] + hand.stack[3] == 400);
-    puts("side pots: a short all-in seat wins the 18 of the main pot, not the 8 above it");
+    puts("tied pots: 7 and 8 then 5 each, 8, 6 and 6, and the chips left over go left of the button");
 }
 
 static void test_limits(void)
@@ -949,6 +960,7 @@ int main(void)
     test_fold_ends_the_hand();
     test_all_in();
     test_side_pots();
+    test_tied_pots();
     test_round_draw_counts();
     test_draw_legality();
     test_limits();

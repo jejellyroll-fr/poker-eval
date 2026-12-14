@@ -584,16 +584,21 @@ bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *places)
         level = next;
 
         /* The best place among the seats that reached the layer, and how many
-         * seats hold it. */
+         * seats hold it, in one pass. */
         for (seat = 0; seat < hand->seats; seat++)
-            if (!hand->folded[seat] && hand->put_in[seat] >= level &&
-                (best == 0 || places[seat] < best))
+        {
+            if (hand->folded[seat] || hand->put_in[seat] < level) continue;
+            if (best == 0 || places[seat] < best)
+            {
                 best = places[seat];
-        assert(best > 0); /* the highest total is live, so a seat reached it */
-        for (seat = 0; seat < hand->seats; seat++)
-            if (!hand->folded[seat] && hand->put_in[seat] >= level &&
-                places[seat] == best)
+                ties = 1;
+            }
+            else if (places[seat] == best)
+            {
                 ties++;
+            }
+        }
+        assert(best > 0); /* the highest total is live, so a seat reached it */
 
         /* The tied seats share the layer. They take it from the first seat left
          * of the button, so the chips left over by the split go to the first
