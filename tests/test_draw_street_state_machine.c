@@ -694,8 +694,8 @@ static void test_side_pots(void)
 {
     pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
     pe_draw_hand_t hand;
-    int64_t stacks[3];
-    int places[3];
+    int64_t stacks[4];
+    int places[4];
 
     /* Three seats, button 0: seat 1 posts the small blind with 6 chips, so its
      * call leaves it all in for 6 while the other two put in 10 each. */
@@ -794,6 +794,34 @@ static void test_side_pots(void)
     assert(hand.stack[1] == 95); /* a folded seat keeps the rest of its blind */
     assert(hand.pot == 0);
     assert(hand.stack[0] + hand.stack[1] + hand.stack[2] == 300);
+
+    /* Three seats tie, and the first layer leaves two chips over. Seat 1 folds
+     * with its 5, so the 35 of the pot come in two layers of 20 and 15. The 20
+     * split three ways leave two chips, and both go to seat 2: the first tied
+     * seat left of the button, because the folded seat 1 sits in front of it. */
+    stacks[0] = 100;
+    stacks[1] = 100;
+    stacks[2] = 100;
+    stacks[3] = 100;
+    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 4, 0, &rules, stacks));
+    deal_all(&hand);
+    assert(PeDraw_HandCall(&hand)); /* seat 3 calls 10 */
+    assert(PeDraw_HandCall(&hand)); /* the button calls 10 */
+    assert(PeDraw_HandFold(&hand)); /* the small blind folds with its 5 in */
+    assert(PeDraw_HandCheck(&hand)); /* the big blind checks */
+    stand_pat_to_showdown(&hand);
+    assert(hand.pot == 35);
+    places[0] = 1;
+    places[1] = 1; /* folded, so its place does not count */
+    places[2] = 1;
+    places[3] = 1;
+    assert(PeDraw_HandShowdown(&hand, places));
+    assert(hand.stack[2] == 103); /* 90 left, then 8 and 5 */
+    assert(hand.stack[3] == 101); /* 90 left, then 6 and 5 */
+    assert(hand.stack[0] == 101);
+    assert(hand.stack[1] == 95);
+    assert(hand.pot == 0);
+    assert(hand.stack[0] + hand.stack[1] + hand.stack[2] + hand.stack[3] == 400);
     puts("side pots: a short all-in seat wins the 18 of the main pot, not the 8 above it");
 }
 

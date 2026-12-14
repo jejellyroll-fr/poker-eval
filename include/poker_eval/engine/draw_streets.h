@@ -230,9 +230,10 @@ bool PeDraw_HandAdvance(pe_draw_hand_t *hand);
  * The pot is paid in layers. A seat wins from the others at most what it put
  * in, so a short all-in seat takes the main pot it covered and cannot reach
  * the side pot above it. Every layer goes to the live seats with the best place
- * that put in enough to reach it. Seats that tie share their layers, and the
- * chips left over by a split go to the first tied seat left of the button. The
- * chips of the folded seats are dead money: they join the lowest layer, because
+ * that put in enough to reach it. Seats that tie share their layers. When a
+ * layer does not divide, every chip left over goes to one seat: the first tied
+ * seat left of the button, with the folded seats passed over. The chips of the
+ * folded seats are dead money: they join the lowest layer, because
  * the seat with the highest total is always live. The winnings go back on the
  * stacks, a pile with no limit stays at the top of the stack, and the pot falls
  * to zero.

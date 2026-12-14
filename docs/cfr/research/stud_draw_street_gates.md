@@ -271,8 +271,9 @@ rounds start on the first live seat after the button.
   in layers: a seat wins from the others at most what it put in, so a short
   all-in seat takes the main pot it covered and cannot reach the side pot above
   it. A layer goes to the live seats with the best place that put in enough to
-  reach it. Two seats that tie share their layers, and the chips left over by a
-  split go to the first tied seat left of the button. The chips of the folded
+  reach it. Seats that tie share their layers. When a layer does not divide,
+  every chip left over goes to one seat: the first tied seat left of the button,
+  with the folded seats passed over. The chips of the folded
   seats are dead money: they join the lowest layer. No layer is ever left without
   a live seat, because the seat with the highest total is always live: a seat
   folds only to a bigger bet, so the last raise cannot fold. The winnings go back
@@ -301,7 +302,10 @@ reference, written from the rules:
   stacks keep every chip; a $15 pot where the other two seats folded goes to the
   last seat in two layers and its dead chips come back; a $25 pot that two seats
   tie goes 7 and 8 then 5 each, so the chip left over by the first split goes to
-  the first tied seat left of the button, not to the button; a pile with no limit
+  the first tied seat left of the button, not to the button; a $35 pot where
+  three seats tie goes in 20 and 15, so the first layer pays 8, 6 and 6 and both
+  chips left over go to the first tied seat left of the button, past the folded
+  seat; a pile with no limit
   stays at the top of the stack; a second payout, a NULL hand, a NULL places
   array, a wrong step and a live seat with no place all pay nothing; a folded
   seat with the best place still wins nothing;
