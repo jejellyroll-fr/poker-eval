@@ -280,12 +280,24 @@ required set - `Linux GCC`, `Linux Clang`, `Windows MSVC`, `Windows MinGW`,
 `Native Tests (ubuntu-24.04-arm)`, `Release Build & Tests` and `ASan + UBSan
 (full suite)` - still gates a merge.
 
-`macos-intel-capacity-rerun.yml` watches every completed run of `CMake Build`,
-`CI Pipeline` and `Release Build Check`, finds those three legs when they are
-`cancelled` with an empty step list, and re-runs them one by one. It re-runs the
-job rather than the run on purpose: `CMake Build` also carries `Linux GCC`,
-`Windows MSVC` and the rest, which a starved Intel leg says nothing about. The
-same gates as the arm64 watcher apply, and only the first attempt is retried.
+A watcher used to do that retry on its own. There is none now: with the three
+legs out of the required set, a starved job leaves the pull request `UNSTABLE`
+and no longer holds a merge, and every retry queued one more Intel job for the
+pool the other Intel legs share. Retry by hand when you want the evidence, and
+re-run the job rather than the run: `CMake Build` also carries `Linux GCC`,
+`Windows MSVC` and the rest, which a starved Intel leg says nothing about.
+
+Read the job ids of the run, then re-run the starved ones:
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[]
+  | select(.conclusion == "cancelled" and (.steps | length) == 0)
+  | "\(.databaseId)\t\(.name)"'
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"
+```
+
+Take the id from the current attempt: an id left over from an earlier one is
+answered with `Only jobs from the current attempt can be re-run`.
 
 ### Why the native leg keeps `ENABLE_OPENMP=OFF`
 
