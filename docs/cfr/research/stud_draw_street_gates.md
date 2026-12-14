@@ -243,11 +243,11 @@ rounds start on the first live seat after the button.
 - A seat plays a stack. A blind above the stack posts the whole stack, and the
   opening bet of `bet1` stays the big blind, so a short blind does not lower
   it. A call that costs more than the stack puts the whole stack in and leaves
-  the seat all-in: `PeDraw_HandSeatAllIn` says so, and the seat never acts
-  again. A bet and a raise must be a full bet, so a short seat can only check,
-  call or fold. A seat owes no more than it holds. An all-in seat still draws
-  and keeps its hand to the showdown. When fewer than two seats have chips
-  left, no seat acts and the round is closed as it starts.
+  the seat all-in with an empty `stack[]`: the seat never acts again, but it
+  still draws and keeps its hand to the showdown. A bet and a raise must be a
+  full bet, so a short seat can only check, call or fold. A seat owes no more
+  than it holds. When fewer than two seats have chips left, no seat acts and
+  the round is closed as it starts.
 - `PeDraw_HandDrawSeat`, `PeDraw_HandDiscard` and `PeDraw_HandReplace` run one
   draw round. Seats draw clockwise from the seat left of the button. A seat
   may throw only cards of its own hand, and may take back only cards that no

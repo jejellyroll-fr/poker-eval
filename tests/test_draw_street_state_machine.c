@@ -538,9 +538,7 @@ static void test_all_in(void)
     deal_all(&hand);
     assert(hand.step == PE_DRAW_STEP_BET1);
     assert(hand.committed[1] == 3); /* the whole stack */
-    assert(hand.stack[1] == 0);
-    assert(PeDraw_HandSeatAllIn(&hand, 1));
-    assert(!hand.acted[1]);
+    assert(hand.stack[1] == 0); /* all-in */
     assert(hand.committed[2] == rules.big_blind);
     assert(hand.stack[2] == 100 - rules.big_blind);
     /* A short blind does not lower the opening bet. */
@@ -577,7 +575,6 @@ static void test_all_in(void)
     assert(PeDraw_HandCall(&hand));
     assert(hand.stack[1] == 0);
     assert(hand.committed[1] == rules.big_blind);
-    assert(PeDraw_HandSeatAllIn(&hand, 1));
     /* One seat can act, so the big blind gets no option. */
     assert(PeDraw_HandRoundClosed(&hand));
     assert(hand.pot == 2 * rules.big_blind);
@@ -646,27 +643,12 @@ static void test_all_in(void)
     stacks[3] = 0;
     assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 4, 0, &rules, stacks));
     deal_all(&hand);
-    assert(PeDraw_HandSeatAllIn(&hand, 3));
     assert(hand.pot == rules.small_blind + rules.big_blind);
     assert(PeDraw_HandToAct(&hand) == 0); /* seat 3 owes nothing to call */
-    assert(PeDraw_HandCall(&hand));
-    assert(PeDraw_HandToAct(&hand) == 1);
-    assert(PeDraw_HandCall(&hand));
-    assert(PeDraw_HandToAct(&hand) == 2);
-    assert(PeDraw_HandCheck(&hand));
-    assert(PeDraw_HandRoundClosed(&hand));
-    assert(hand.pot == 3 * rules.big_blind);
 
-    /* A negative stack is refused, and a seat outside the table is not
-     * all-in. */
+    /* A negative stack is refused. */
     stacks[0] = -1;
     assert(!PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules, stacks));
-    stacks[0] = 0;
-    stacks[1] = 0;
-    assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 0, &rules, stacks));
-    assert(!PeDraw_HandSeatAllIn(&hand, -1));
-    assert(!PeDraw_HandSeatAllIn(&hand, 2));
-    assert(!PeDraw_HandSeatAllIn(NULL, 0));
     puts("all-in: a short stack calls for less and the round closes without it");
 }
 

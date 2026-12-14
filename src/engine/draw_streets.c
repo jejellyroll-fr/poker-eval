@@ -129,78 +129,49 @@ static pe_draw_step_t next_step(pe_draw_step_t step)
     }
 }
 
-static int live_seats(const pe_draw_hand_t *hand)
-{
-    int seat, live = 0;
-
-    for (seat = 0; seat < hand->seats; seat++)
-        if (!hand->folded[seat]) live++;
-    return live;
-}
-
-/* First live seat clockwise after a seat, or -1 when fewer than two live seats
- * are left: one live seat has nobody to act against. */
-static int first_live_after(const pe_draw_hand_t *hand, int from)
-{
-    int step, seat;
-
-    if (live_seats(hand) < 2) return -1;
-    for (step = 1; step <= hand->seats; step++)
-    {
-        seat = (from + step) % hand->seats;
-        if (!hand->folded[seat]) return seat;
-    }
-    return -1;
-}
-
-static int first_live_seat(const pe_draw_hand_t *hand)
-{
-    return first_live_after(hand, hand->button);
-}
-
 /* True when the seat has no chips left: a blind or a call took its stack. */
 static bool all_in(const pe_draw_hand_t *hand, int seat)
 {
     return hand->stack[seat] <= 0;
 }
 
-/* Live seats that still have chips, so the seats that can act. */
-static int acting_seats(const pe_draw_hand_t *hand)
+/* Seats that count, so the seats that still have a hand to play. With
+ * `needs_chips` the all-in seats are left out, because they do not act. */
+static int count_seats(const pe_draw_hand_t *hand, bool needs_chips)
 {
     int seat, live = 0;
 
     for (seat = 0; seat < hand->seats; seat++)
-        if (!hand->folded[seat] && !all_in(hand, seat)) live++;
+        if (!hand->folded[seat] && (!needs_chips || !all_in(hand, seat))) live++;
     return live;
 }
 
-/* First live seat with chips left clockwise after a seat, or -1 when fewer
- * than two seats can act: one seat has nobody to bet against. */
-static int first_to_act_after(const pe_draw_hand_t *hand, int from)
+/* The first counting seat clockwise after a seat, or -1 when fewer than two
+ * count: one seat has nobody to act or draw against. */
+static int first_after(const pe_draw_hand_t *hand, int from, bool needs_chips)
 {
     int step, seat;
 
-    if (acting_seats(hand) < 2) return -1;
+    if (count_seats(hand, needs_chips) < 2) return -1;
     for (step = 1; step <= hand->seats; step++)
     {
         seat = (from + step) % hand->seats;
-        if (hand->folded[seat] || all_in(hand, seat)) continue;
+        if (hand->folded[seat]) continue;
+        if (needs_chips && all_in(hand, seat)) continue;
         return seat;
     }
     return -1;
 }
 
-/* Put `amount` in from a seat, as far as its stack goes, and return the part
- * that went in. The seat is all-in when its stack runs out. */
-static int64_t pay(pe_draw_hand_t *hand, int seat, int64_t amount)
+/* Put `amount` in from a seat, as far as its stack goes. The seat is all-in
+ * when its stack runs out. */
+static void pay(pe_draw_hand_t *hand, int seat, int64_t amount)
 {
     int64_t paid = (amount < hand->stack[seat]) ? amount : hand->stack[seat];
 
-    if (paid < 0) paid = 0;
     hand->committed[seat] += paid;
     hand->stack[seat] -= paid;
     hand->pot += paid;
-    return paid;
 }
 
 /* The blind seats. Heads-up the button is the small blind, because it acts
@@ -246,7 +217,7 @@ static void start_round(pe_draw_hand_t *hand, bool blinds)
         hand->increment = hand->rules.big_blind;
         from = big;
     }
-    hand->to_act = first_to_act_after(hand, from);
+    hand->to_act = first_after(hand, from, true);
 }
 
 static void start_draw(pe_draw_hand_t *hand)
@@ -260,7 +231,7 @@ static void start_draw(pe_draw_hand_t *hand)
         hand->round_draws[seat] = 0;
     }
     hand->to_act = -1;
-    hand->draw_seat = first_live_seat(hand);
+    hand->draw_seat = first_after(hand, hand->button, false);
 }
 
 bool PeDraw_HandInit(pe_draw_hand_t *hand,
@@ -289,14 +260,8 @@ bool PeDraw_HandInit(pe_draw_hand_t *hand,
     hand->to_act = -1;
     for (seat = 0; seat < seats; seat++)
     {
-        int64_t stack;
+        int64_t stack = (stacks == NULL) ? PE_DRAW_STACK_UNLIMITED : stacks[seat];
 
-        if (stacks == NULL)
-        {
-            hand->stack[seat] = PE_DRAW_STACK_UNLIMITED;
-            continue;
-        }
-        stack = stacks[seat];
         if (stack < 0) return false;
         hand->stack[seat] = stack;
     }
@@ -356,7 +321,7 @@ bool PeDraw_HandDeal(pe_draw_hand_t *hand, int card)
 
 int PeDraw_LiveSeats(const pe_draw_hand_t *hand)
 {
-    return (hand == NULL) ? 0 : live_seats(hand);
+    return (hand == NULL) ? 0 : count_seats(hand, false);
 }
 
 int PeDraw_HandToAct(const pe_draw_hand_t *hand)
@@ -380,13 +345,6 @@ int64_t PeDraw_HandOwed(const pe_draw_hand_t *hand)
     return (need > 0) ? need : 0;
 }
 
-bool PeDraw_HandSeatAllIn(const pe_draw_hand_t *hand, int seat)
-{
-    if (hand == NULL || seat < 0 || seat >= hand->seats) return false;
-    if (hand->folded[seat]) return false;
-    return all_in(hand, seat);
-}
-
 /* Move the action to the next seat that can act and still owes an action or
  * money. -1 closes the round; one seat left with chips closes it too, because
  * it can only be the seat that acted last. */
@@ -394,7 +352,7 @@ static void pass_action(pe_draw_hand_t *hand)
 {
     int step, seat;
 
-    if (acting_seats(hand) < 2)
+    if (count_seats(hand, true) < 2)
     {
         hand->to_act = -1;
         return;
@@ -612,7 +570,7 @@ bool PeDraw_HandAdvance(pe_draw_hand_t *hand)
     case PE_DRAW_STEP_BET3:
     case PE_DRAW_STEP_BET4:
         if (hand->to_act >= 0) return false;
-        if (live_seats(hand) < 2)
+        if (count_seats(hand, false) < 2)
         {
             hand->step = PE_DRAW_STEP_SHOWDOWN;
             return true;

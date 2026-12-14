@@ -23,9 +23,10 @@
  *   - A seat plays a stack. A blind above the stack posts the whole stack, and
  *     the opening bet of bet1 stays the big blind, so a short blind does not
  *     lower it. A call that costs more than the stack puts the whole stack in
- *     and leaves the seat all-in: it never acts again. A bet and a raise must
- *     be a full bet, so a short seat can only check, call or fold. An all-in
- *     seat still draws. A seat owes no more than it holds.
+ *     and leaves the seat all-in with an empty stack: it stays in the hand and
+ *     draws, but it never acts again. A bet and a raise must be a full bet,
+ *     so a short seat can only check, call or fold. A seat owes no more than
+ *     it holds.
  *   - The first betting round starts on the first live seat after the big
  *     blind. The other rounds start on the first live seat after the button.
  *   - A round closes as soon as every live seat with chips left has acted and
@@ -130,7 +131,7 @@ typedef struct
     int64_t increment; /* the opening bet or the last raise; 0 before */
     int raises;        /* raises after the opening bet */
 
-    int64_t stack[PE_DRAW_MAX_SEATS]; /* chips left; PE_DRAW_STACK_UNLIMITED */
+    int64_t stack[PE_DRAW_MAX_SEATS]; /* chips left; 0 is all-in */
 
     int64_t committed[PE_DRAW_MAX_SEATS]; /* this round only */
     bool acted[PE_DRAW_MAX_SEATS];        /* acted since the last bet or raise */
@@ -168,11 +169,6 @@ bool PeDraw_HandRoundClosed(const pe_draw_hand_t *hand);
 /* What the seat to act must add to call. A seat ahead of the bet owes 0, and a
  * seat never owes more than its stack. */
 int64_t PeDraw_HandOwed(const pe_draw_hand_t *hand);
-
-/* True when the seat is live and its stack is empty: it stays in the hand and
- * draws, but it does not act again. False for a folded seat, a seat outside
- * the table and a NULL hand. */
-bool PeDraw_HandSeatAllIn(const pe_draw_hand_t *hand, int seat);
 
 /* Take a betting action for the seat to act. Each returns false, and changes
  * nothing, when the action does not fit:
