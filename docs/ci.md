@@ -277,9 +277,8 @@ The three legs still run and stay visible. `macOS Clang (Intel)` and `Native
 Tests (macos-15-intel)` also run on every push to `master`, and `Wheel
 (macos-15-intel)` runs once a week by schedule, since it exists only in
 `release-check.yml`. The rest of the required set - `Linux GCC`, `Linux Clang`,
-`Windows MSVC`, `Windows MinGW`,
-`Native Tests (ubuntu-24.04-arm)`, `Release Build & Tests` and `ASan + UBSan
-(full suite)` - still gates a merge.
+`Windows MSVC`, `Windows MinGW`, `Native Tests (ubuntu-24.04-arm)`, `Release
+Build & Tests` and `ASan + UBSan (full suite)` - still gates a merge.
 
 A watcher used to do that retry on its own. There is none now: with the three
 legs out of the required set, a starved job leaves the pull request `UNSTABLE`
