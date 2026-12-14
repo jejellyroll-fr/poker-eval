@@ -158,36 +158,23 @@ static int first_live_seat(const pe_draw_hand_t *hand)
     return first_live_after(hand, hand->button);
 }
 
-/* The blind seats. The small blind is the button when only two seats are left,
- * because the button acts first before the draw. */
+/* The blind seats. Heads-up the button is the small blind, because it acts
+ * first before the draw. */
 static void blind_seats(const pe_draw_hand_t *hand, int *small, int *big)
 {
     if (hand->seats == 2)
     {
         *small = hand->button;
-        *big = (hand->button + 1) % 2;
+        *big = (hand->button + 1) % hand->seats;
         return;
     }
     *small = (hand->button + 1) % hand->seats;
     *big = (hand->button + 2) % hand->seats;
 }
 
-/* Post the blinds. The big blind is the opening bet of bet1, so a seat calls
- * it, folds, or raises it, and a plain bet is not possible. */
-static void post_blinds(pe_draw_hand_t *hand)
-{
-    int small, big;
-
-    blind_seats(hand, &small, &big);
-    hand->committed[small] = hand->rules.small_blind;
-    hand->committed[big] = hand->rules.big_blind;
-    hand->bet = hand->rules.big_blind;
-    hand->increment = hand->rules.big_blind;
-    hand->pot += hand->rules.small_blind + hand->rules.big_blind;
-}
-
-/* Start a betting round. `blinds` is true for bet1 only, which posts the blinds
- * and starts after the big blind instead of after the button. */
+/* Start a betting round. `blinds` is true for bet1 only: it posts the blinds,
+ * where the big blind is the opening bet, and starts after the big blind
+ * instead of after the button. */
 static void start_round(pe_draw_hand_t *hand, bool blinds)
 {
     int seat, from = hand->button;
@@ -204,8 +191,14 @@ static void start_round(pe_draw_hand_t *hand, bool blinds)
     if (blinds)
     {
         int small, big;
-        post_blinds(hand);
+
         blind_seats(hand, &small, &big);
+        hand->committed[small] = hand->rules.small_blind;
+        hand->committed[big] = hand->rules.big_blind;
+        /* The big blind is the opening bet, so a plain bet is refused here. */
+        hand->bet = hand->rules.big_blind;
+        hand->increment = hand->rules.big_blind;
+        hand->pot += hand->rules.small_blind + hand->rules.big_blind;
         from = big;
     }
     hand->to_act = first_live_after(hand, from);

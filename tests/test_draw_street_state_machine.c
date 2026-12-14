@@ -168,12 +168,14 @@ static void test_blinds(void)
     for (seat = 0; seat < 4; seat++) assert(hand.committed[seat] == 0);
     assert(hand.bet == 0);
     assert(PeDraw_HandToAct(&hand) == 1);
+    assert(hand.pot == 4 * rules.big_blind); /* no second blind */
 
     /* Two seats: the button posts the small blind and acts first. */
     assert(PeDraw_HandInit(&hand, PE_DRAW_BADUGI, 2, 1, &rules));
     deal_all(&hand);
     assert(hand.committed[1] == rules.small_blind);
     assert(hand.committed[0] == rules.big_blind);
+    assert(hand.pot == rules.small_blind + rules.big_blind);
     assert(PeDraw_HandToAct(&hand) == 1);
     assert(PeDraw_HandOwed(&hand) == rules.small_blind);
     puts("blinds: small 5 and big 10 before bet1, action after the big blind");
