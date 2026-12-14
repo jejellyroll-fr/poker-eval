@@ -260,6 +260,25 @@ replaced it with a newer one), and a retry that fails the same way, since only
 the first attempt is retried. A starved pool therefore costs a delay, not a red
 run needing attention.
 
+### A starved Intel leg
+
+The Intel image starves the same way, and those legs do block a pull request:
+`macOS Clang (Intel)` in `cmake.yml`, `Native Tests (macos-15-intel)` in
+`ci.yml` and `Wheel (macos-15-intel)` in `release-check.yml` are required on
+`master`. A queued job no runner frees up for is cancelled after about fifteen
+minutes with an empty step list, which turns the run `failure` and leaves the
+pull request `BLOCKED` while everything that ran was green: on run
+`49325959178` the pool served `macOS Clang (Intel)` on the third attempt and
+cancelled `Native Tests (macos-15-intel)` and `Wheel (macos-15-intel)` twice.
+
+`macos-intel-capacity-rerun.yml` watches every completed run of `CMake Build`,
+`CI Pipeline` and `Release Build Check`, finds the required jobs that are
+`cancelled` with an empty step list, and re-runs those jobs one by one. It
+re-runs the job rather than the run on purpose: `CMake Build` also carries
+`Linux GCC`, `Windows MSVC` and the rest, which a starved Intel leg says nothing
+about. The same gates as the arm64 watcher apply, and only the first attempt is
+retried.
+
 ### Why the native leg keeps `ENABLE_OPENMP=OFF`
 
 `Native Tests (arm64)` could build against Homebrew's `libomp` and get the
