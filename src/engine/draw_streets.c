@@ -557,43 +557,22 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement)
     return true;
 }
 
-/* The best-ranked seat that put in at least `level`, so the one that takes the
- * layer. The ranking holds live seats only, and the seat with the highest total
- * is always live, because a seat folds only to a bigger bet: there is always a
- * seat that reached the layer. */
-static int pot_winner(const pe_draw_hand_t *hand, int64_t level,
-                      const int *ranking, int count)
+bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *places)
 {
-    int rank;
-
-    for (rank = 0; rank < count; rank++)
-        if (hand->put_in[ranking[rank]] >= level) return ranking[rank];
-    return -1;
-}
-
-bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *ranking, int count)
-{
-    bool seen[PE_DRAW_MAX_SEATS] = {false};
     int64_t level = 0;
-    int rank, seat;
+    int seat;
 
     if (hand == NULL || hand->step != PE_DRAW_STEP_SHOWDOWN) return false;
-    if (hand->pot <= 0 || ranking == NULL) return false;
-    if (count != count_seats(hand, false)) return false;
-    for (rank = 0; rank < count; rank++)
-    {
-        seat = ranking[rank];
-        if (seat < 0 || seat >= hand->seats) return false;
-        if (hand->folded[seat] || seen[seat]) return false;
-        seen[seat] = true;
-    }
+    if (hand->pot <= 0 || places == NULL) return false;
+    for (seat = 0; seat < hand->seats; seat++)
+        if (!hand->folded[seat] && places[seat] < 1) return false;
 
     /* One layer per contribution level, in turn. The seats that put in at
-     * least that much pay it, and the best hand among them takes it. */
+     * least that much pay it, and the best place among them takes it. */
     for (;;)
     {
-        int64_t next = INT64_MAX, layer;
-        int payers = 0, winner;
+        int64_t next = INT64_MAX, layer, share, odd;
+        int payers = 0, best = 0, ties = 0, given = 0, offset;
 
         for (seat = 0; seat < hand->seats; seat++)
             if (hand->put_in[seat] > level && hand->put_in[seat] < next)
@@ -603,14 +582,41 @@ bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *ranking, int count)
             if (hand->put_in[seat] >= next) payers++;
         layer = (next - level) * payers;
         level = next;
-        winner = pot_winner(hand, level, ranking, count);
-        assert(winner >= 0); /* the highest total is live, so a seat reached it */
-        /* The winnings go back on the stack, but a pile with no limit stays at
-         * the top of the stack rather than going over it. */
-        if (hand->stack[winner] > INT64_MAX - layer)
-            hand->stack[winner] = INT64_MAX;
-        else
-            hand->stack[winner] += layer;
+
+        /* The best place among the seats that reached the layer, and how many
+         * seats hold it. */
+        for (seat = 0; seat < hand->seats; seat++)
+            if (!hand->folded[seat] && hand->put_in[seat] >= level &&
+                (best == 0 || places[seat] < best))
+                best = places[seat];
+        assert(best > 0); /* the highest total is live, so a seat reached it */
+        for (seat = 0; seat < hand->seats; seat++)
+            if (!hand->folded[seat] && hand->put_in[seat] >= level &&
+                places[seat] == best)
+                ties++;
+
+        /* The tied seats share the layer. They take it from the first seat left
+         * of the button, so the chips left over by the split go to the first
+         * tied seat in that order. */
+        share = layer / ties;
+        odd = layer % ties;
+        for (offset = 1; offset <= hand->seats; offset++)
+        {
+            int64_t won;
+
+            seat = (hand->button + offset) % hand->seats;
+            if (hand->folded[seat] || hand->put_in[seat] < level ||
+                places[seat] != best)
+                continue;
+            won = share + ((given == 0) ? odd : 0);
+            given++;
+            /* A pile with no limit stays at the top of the stack rather than
+             * going over it. */
+            if (hand->stack[seat] > INT64_MAX - won)
+                hand->stack[seat] = INT64_MAX;
+            else
+                hand->stack[seat] += won;
+        }
     }
     hand->pot = 0;
     return true;

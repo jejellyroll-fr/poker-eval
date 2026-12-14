@@ -4,8 +4,8 @@
  *
  * Issue #534. This module walks a whole draw hand: it deals, runs the four
  * betting rounds and the three draw rounds in order, and closes each round.
- * It does not evaluate the showdown: the caller gives it a ranking, and it
- * pays the pot out in layers.
+ * It does not evaluate the showdown: the caller gives the place of each seat,
+ * and the module pays the pot out in layers.
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
@@ -223,21 +223,23 @@ bool PeDraw_HandReplace(pe_draw_hand_t *hand, mask_t replacement);
  * seat is left, a closed betting round moves the hand to the showdown. */
 bool PeDraw_HandAdvance(pe_draw_hand_t *hand);
 
-/* Pay the pot out at the showdown. `ranking` lists the live seats from the best
- * hand to the worst, and `count` must be the number of live seats.
+/* Pay the pot out at the showdown. `places` gives the place of each seat, by
+ * seat number: 1 for the best hand, and two seats with the same place split
+ * what they win. A folded seat is out, whatever place it has.
  *
  * The pot is paid in layers. A seat wins from the others at most what it put
  * in, so a short all-in seat takes the main pot it covered and cannot reach
- * the side pot above it. Every layer goes to the best-ranked seat that put in
- * enough to reach it. Chips of the folded seats are dead money: they join the
- * lowest layer, or the best hand when only folded seats reached a layer. The
- * winnings go back on the stacks and the pot falls to zero.
+ * the side pot above it. Every layer goes to the live seats with the best place
+ * that put in enough to reach it. Seats that tie share their layers, and the
+ * chips left over by a split go to the first tied seat left of the button. The
+ * chips of the folded seats are dead money: they join the lowest layer, because
+ * the seat with the highest total is always live. The winnings go back on the
+ * stacks, a pile with no limit stays at the top of the stack, and the pot falls
+ * to zero.
  *
- * Refuses a call outside the showdown, an empty pot, a NULL ranking, a count
- * that is not the number of live seats, and a ranking that repeats a seat, a
- * folded seat or a seat outside the table. A tie needs an odd-chip rule, which
- * this module does not have, so the ranking must be strict. */
-bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *ranking, int count);
+ * Refuses a call outside the showdown, an empty pot, a NULL `places`, and a
+ * live seat with a place below 1. */
+bool PeDraw_HandShowdown(pe_draw_hand_t *hand, const int *places);
 
 #ifdef __cplusplus
 }

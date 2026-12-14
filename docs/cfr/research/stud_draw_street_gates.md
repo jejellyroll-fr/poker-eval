@@ -211,7 +211,8 @@ are refused, and 300 random rounds close as the rules say.
 
 `src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
 draw, the fixed-limit betting between the draws, and the payout at the
-showdown. It does not evaluate the showdown: the caller gives it a ranking.
+showdown. It does not evaluate the showdown: the caller gives the place of each
+seat, and the module pays the pot out.
 
 A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
@@ -264,12 +265,14 @@ rounds start on the first live seat after the button.
 - `PeDraw_HandAdvance` moves on only when the current step is complete. The
   last dealt card opens `bet1` by itself, so the call does nothing during the
   deal.
-- `PeDraw_HandShowdown` pays the pot out. It takes the live seats from the best
-  hand to the worst, because the module does not evaluate hands, and it refuses
-  a ranking that is not one live seat each. The pot is paid in layers: a seat
-  wins from the others at most what it put in, so a short all-in seat takes the
-  main pot it covered and cannot reach the side pot above it. A layer goes to
-  the best-ranked seat that put in enough to reach it. The chips of the folded
+- `PeDraw_HandShowdown` pays the pot out. It takes the place of each seat, 1
+  for the best hand, because the module does not evaluate hands. A folded seat
+  is out, whatever place it has, and a live seat needs a place. The pot is paid
+  in layers: a seat wins from the others at most what it put in, so a short
+  all-in seat takes the main pot it covered and cannot reach the side pot above
+  it. A layer goes to the live seats with the best place that put in enough to
+  reach it. Two seats that tie share their layers, and the chips left over by a
+  split go to the first tied seat left of the button. The chips of the folded
   seats are dead money: they join the lowest layer. No layer is ever left without
   a live seat, because the seat with the highest total is always live: a seat
   folds only to a bigger bet, so the last raise cannot fold. The winnings go back
@@ -296,10 +299,12 @@ reference, written from the rules:
 - the payout of a $26 pot where one seat is all in for $6: the main pot of $18
   goes to that seat, the $8 side pot to the best seat that reached it, and the
   stacks keep every chip; a $15 pot where the other two seats folded goes to the
-  last seat in two layers and its dead chips come back; a pile with no limit
-  stays at the top of the stack; a second payout, a NULL hand, a NULL ranking, a
-  wrong step, a missing seat, a seat twice, a seat outside the table, a seat
-  with no number and a folded seat all pay nothing;
+  last seat in two layers and its dead chips come back; a $25 pot that two seats
+  tie goes 7 and 8 then 5 each, so the chip left over by the first split goes to
+  the first tied seat left of the button, not to the button; a pile with no limit
+  stays at the top of the stack; a second payout, a NULL hand, a NULL places
+  array, a wrong step and a live seat with no place all pay nothing; a folded
+  seat with the best place still wins nothing;
 - a full three-handed Badugi hand: twelve cards dealt in order, the blinds and
   four betting rounds closed, one card drawn by each seat, a stand-pat round, a
   two-card draw, and the showdown, with a pot of $180 and four cards per seat;
@@ -372,8 +377,9 @@ get a gate:
    records what each seat put in, but no chip or stack accounting exists, so a
    seat can always match and there is no all-in. `src/engine/draw_streets.c`
    plays stacks, puts a seat all-in and pays the pot out in layers with a side
-   pot for each level, but it does not rank the hands and it has no odd-chip
-   rule: a tie has to be broken by the caller before the payout.
+   pot for each level, but it does not rank the hands: the caller gives the
+   place of each seat, and seats that tie split their layers, with the odd chips
+   to the first tied seat left of the button.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but
