@@ -347,9 +347,11 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No payout and no side pots.** `src/engine/stud_betting.c` runs a round in
-   turn, posts the ante and the bring-in, and closes the round when every live
-   seat has matched; it tracks no stack. `src/engine/draw_streets.c` now plays
+1. **No chip accounting in the stud round, and no payout in the draw hand.**
+   `src/engine/stud_betting.c` runs a round in turn, posts the ante and the
+   bring-in, and closes the round when every live seat has matched. It records
+   what each seat put in, but no chip or stack accounting exists, so a seat can
+   always match and there is no all-in. `src/engine/draw_streets.c` plays
    stacks and puts a seat all-in, but it does not pay the pot out and it builds
    no side pot, so a short stack that won leaves its chips in the pot.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
