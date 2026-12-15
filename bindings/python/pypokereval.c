@@ -79,6 +79,7 @@
 #include <poker_eval/distributions/stud_distributions.h>  // Added for Stud hand instantiation
 #include <poker_eval/equity/RangeEquity.h>                // Added for Range Equity functionality
 #include <poker_eval/equity/RangeEquity_internal.h>        // RangeEquityStats: batch-means interval
+#include <poker_eval/solver/pe_hand_features.h>
 #include <poker_eval/solver/pe_solver.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_ports.h>
@@ -1192,10 +1193,12 @@ eval_hand(PyObject *self, PyObject *args)
   int low = 0;
   CardMask hand;
   CardMask board;
+  int hand_size = 0;
   int board_size = 0;
   CardMask best;
   HandVal best_handval;
 
+  (void)self;
   StdDeck_CardMask_RESET(best);
 
   if (!PyArg_ParseTuple(args, "sOO", &hilow_string, &pyhand, &pyboard))
@@ -1203,21 +1206,82 @@ eval_hand(PyObject *self, PyObject *args)
 
   if (!strcmp(hilow_string, "low"))
     low = 1;
-
-  if (PyList2CardMask(pyhand, &hand) < 0)
+  else if (strcmp(hilow_string, "hi") != 0)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "side must be 'hi' or 'low', got '%s'", hilow_string);
     return NULL;
+  }
+
+  hand_size = PyList2CardMask(pyhand, &hand);
+  if (hand_size < 0)
+    return NULL;
+  if (hand_size != (int)PyList_Size(pyhand))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "hand must not contain placeholders ('__')");
+    return NULL;
+  }
+  if (hand_size != StdDeck_numCards(hand))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "hand contains the same card more than once");
+    return NULL;
+  }
 
   board_size = PyList2CardMask(pyboard, &board);
+  if (board_size < 0)
+    return NULL;
+  if (board_size != (int)PyList_Size(pyboard))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "board must not contain placeholders ('__')");
+    return NULL;
+  }
+  if (board_size != StdDeck_numCards(board))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "board contains the same card more than once");
+    return NULL;
+  }
 
   if (board_size > 0)
   {
     CardMask hicards;
     CardMask locards;
     HandVal hival = 0;
-    HandVal loval = 0;
+    LowHandVal loval = 0;
+    int rc;
     StdDeck_CardMask_RESET(hicards);
     StdDeck_CardMask_RESET(locards);
-    OmahaHiLow8_Best(hand, board, &hival, &loval, &hicards, &locards);
+    rc = OmahaHiLow8_Best(hand, board, &hival, &loval, &hicards, &locards);
+    if (rc != 0)
+    {
+      const char *reason;
+      switch (rc)
+      {
+      case 1:
+        reason = "too many hole cards (Omaha accepts 4 to 6)";
+        break;
+      case 2:
+        reason = "a card is both in the hole and on the board";
+        break;
+      case 3:
+        reason = "too many board cards (Omaha accepts 3 to 5)";
+        break;
+      case 4:
+        reason = "wrong number of hole cards (Omaha requires 4 to 6 with a board)";
+        break;
+      case 5:
+        reason = "wrong number of board cards (Omaha requires 3 to 5)";
+        break;
+      default:
+        reason = "invalid Omaha hand or board";
+        break;
+      }
+      PyErr_Format(PyExc_ValueError, "eval_hand: %s", reason);
+      return NULL;
+    }
     if (low)
     {
       best_handval = loval;
@@ -3396,12 +3460,389 @@ static PyObject *py_soko_street_equity(PyObject *self, PyObject *args,
   return py_result;
 }
 
+/* ------------------------------------------------------------------ *
+ * Typed Omaha hand features (issue #618)
+ * ------------------------------------------------------------------ */
+
+#define PY_HF_API_VERSION 1
+
+static const char *py_hf_enum_name(const char *const *names, unsigned count,
+                                   unsigned value)
+{
+  return value < count ? names[value] : "unknown";
+}
+
+static int py_hf_std_suit_to_modern(int std_suit)
+{
+  switch (std_suit)
+  {
+  case StdDeck_Suit_CLUBS:
+    return MODERN_SUIT_CLUBS;
+  case StdDeck_Suit_DIAMONDS:
+    return MODERN_SUIT_DIAMONDS;
+  case StdDeck_Suit_HEARTS:
+    return MODERN_SUIT_HEARTS;
+  case StdDeck_Suit_SPADES:
+    return MODERN_SUIT_SPADES;
+  default:
+    return -1;
+  }
+}
+
+/* Convert a legacy StdDeck mask (cards counted as "2h", "2d", ...) to the
+   modern card indexing used by pe_hand_features: card = rank + 13 * suit,
+   suits clubs/diamonds/hearts/spades. */
+static mask_t py_hf_legacy_to_modern(CardMask legacy)
+{
+  mask_t modern = MASK_EMPTY;
+  int c;
+
+  for (c = 0; c < StdDeck_N_CARDS; ++c)
+  {
+    int suit;
+    if (!StdDeck_CardMask_CARD_IS_SET(legacy, c))
+      continue;
+    suit = py_hf_std_suit_to_modern(StdDeck_SUIT(c));
+    if (suit >= 0)
+      modern |= (mask_t)1 << MODERN_MAKE_CARD(StdDeck_RANK(c), suit);
+  }
+  return modern;
+}
+
+/* Parse a Python card list, refusing placeholders and duplicate cards. */
+static int py_hf_parse_cards(PyObject *pycards, const char *label, mask_t *out)
+{
+  CardMask legacy;
+  int count;
+  Py_ssize_t listed;
+
+  if (!PyList_Check(pycards))
+  {
+    PyErr_Format(PyExc_TypeError, "%s must be a list of cards", label);
+    return -1;
+  }
+  listed = PyList_Size(pycards);
+  count = PyList2CardMask(pycards, &legacy);
+  if (count < 0)
+    return -1;
+  if (count != (int)listed)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "%s must not contain placeholders ('__')", label);
+    return -1;
+  }
+  *out = py_hf_legacy_to_modern(legacy);
+  if (mask_popcount(*out) != (int)listed)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "%s contains the same card more than once", label);
+    return -1;
+  }
+  return 0;
+}
+
+static int py_hf_prepare_board(PyObject *pyboard, pe_hf_board_t *out)
+{
+  mask_t board_mask;
+  pe_solver_status_t status;
+
+  if (py_hf_parse_cards(pyboard, "board", &board_mask) < 0)
+    return -1;
+  status = pe_hf_board_prepare(board_mask, out);
+  if (status == PE_SOLVER_OK)
+    return 0;
+  if (status == PE_SOLVER_ERR_NULL_ARGUMENT)
+    PyErr_SetString(PyExc_RuntimeError, "hand_features: null board output");
+  else
+    PyErr_SetString(PyExc_ValueError,
+                    "board must contain 0, 3, 4 or 5 distinct cards");
+  return -1;
+}
+
+static PyObject *py_hf_board_dict(const pe_hf_board_t *b)
+{
+  PyObject *rank_count = NULL;
+  PyObject *suit_count = NULL;
+  PyObject *nut_flush_card = NULL;
+  PyObject *result = NULL;
+
+  rank_count = Py_BuildValue("[iiiiiiiiiiiii]",
+                             (int)b->rank_count[0], (int)b->rank_count[1],
+                             (int)b->rank_count[2], (int)b->rank_count[3],
+                             (int)b->rank_count[4], (int)b->rank_count[5],
+                             (int)b->rank_count[6], (int)b->rank_count[7],
+                             (int)b->rank_count[8], (int)b->rank_count[9],
+                             (int)b->rank_count[10], (int)b->rank_count[11],
+                             (int)b->rank_count[12]);
+  suit_count = Py_BuildValue("[iiii]",
+                             (int)b->suit_count[0], (int)b->suit_count[1],
+                             (int)b->suit_count[2], (int)b->suit_count[3]);
+  nut_flush_card = Py_BuildValue("[iiii]",
+                                 (int)b->nut_flush_card[0],
+                                 (int)b->nut_flush_card[1],
+                                 (int)b->nut_flush_card[2],
+                                 (int)b->nut_flush_card[3]);
+  if (!rank_count || !suit_count || !nut_flush_card)
+    goto done;
+  result = Py_BuildValue(
+      "{s:K,s:i,s:O,s:O,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:O,s:K}",
+      "board", (unsigned long long)b->board,
+      "card_count", (int)b->card_count,
+      "rank_count", rank_count,
+      "suit_count", suit_count,
+      "rank_mask", (int)b->rank_mask,
+      "distinct_ranks", (int)b->distinct_ranks,
+      "top_rank", (int)b->top_rank,
+      "second_rank", (int)b->second_rank,
+      "bottom_rank", (int)b->bottom_rank,
+      "paired", (int)b->paired,
+      "max_suit", (int)b->max_suit,
+      "monotone", (int)b->monotone,
+      "flush_possible", (int)b->flush_possible,
+      "straight_windows", (int)b->straight_windows,
+      "nut_straight_top", (int)b->nut_straight_top,
+      "nut_straight_need", (int)b->nut_straight_need,
+      "nut_flush_card", nut_flush_card,
+      "nut_value", (unsigned long long)b->nut_value);
+
+done:
+  Py_XDECREF(rank_count);
+  Py_XDECREF(suit_count);
+  Py_XDECREF(nut_flush_card);
+  return result;
+}
+
+static PyObject *py_hf_features_dict(const pe_hand_features_t *f)
+{
+  static const char *const made_names[] = {
+      "high_card", "pair", "two_pair", "trips", "straight",
+      "flush", "full_house", "quads", "straight_flush"};
+  static const char *const detail_names[] = {
+      "none", "overpair", "underpair", "top_pair", "second_pair",
+      "low_pair", "board_pair", "top_two_pair", "top_set", "middle_set",
+      "bottom_set", "trips", "board_trips"};
+  static const char *const flush_names[] = {"none", "backdoor", "regular",
+                                            "nut"};
+  static const char *const straight_names[] = {"none", "gutshot",
+                                               "open_ended", "wrap"};
+  static const char *const connect_names[] = {"none", "rundown", "high",
+                                              "medium", "low"};
+  static const char *const blocker_names[] = {
+      "nut_flush", "nut_straight", "board_pair", "top_card"};
+  PyObject *suit_shape = NULL;
+  PyObject *blocker_list = NULL;
+  PyObject *result = NULL;
+  int i;
+
+  suit_shape = Py_BuildValue("[iiii]", (int)f->suit_shape[0],
+                             (int)f->suit_shape[1], (int)f->suit_shape[2],
+                             (int)f->suit_shape[3]);
+  if (!suit_shape)
+    return NULL;
+  blocker_list = PyList_New(0);
+  if (!blocker_list)
+  {
+    Py_DECREF(suit_shape);
+    return NULL;
+  }
+  for (i = 0; i < 4; ++i)
+  {
+    PyObject *name;
+    if (!(f->blockers & (1u << i)))
+      continue;
+    name = PyUnicode_FromString(blocker_names[i]);
+    if (!name || PyList_Append(blocker_list, name) < 0)
+    {
+      Py_XDECREF(name);
+      Py_DECREF(suit_shape);
+      Py_DECREF(blocker_list);
+      return NULL;
+    }
+    Py_DECREF(name);
+  }
+
+  result = Py_BuildValue(
+      "{s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:O,s:i,"
+      "s:i,s:s,s:i,s:i,s:s,s:i,s:s,s:i,s:i,s:i,s:s,s:i,s:i,"
+      "s:s,s:i,s:i,s:i,s:i,s:i,s:O,s:K}",
+      "hole_count", (int)f->hole_count,
+      "distinct_ranks", (int)f->distinct_ranks,
+      "highest_rank", (int)f->highest_rank,
+      "broadway_count", (int)f->broadway_count,
+      "paired_ranks", (int)f->paired_ranks,
+      "trips_ranks", (int)f->trips_ranks,
+      "rank_gaps", (int)f->rank_gaps,
+      "rank_components", (int)f->rank_components,
+      "longest_run", (int)f->longest_run,
+      "suit_shape", suit_shape,
+      "suited_groups", (int)f->suited_groups,
+      "connectivity", (int)f->connectivity,
+      "connectivity_name",
+      py_hf_enum_name(connect_names, PE_HF_CONNECT_COUNT, f->connectivity),
+      "evaluated", (int)f->evaluated,
+      "made", (int)f->made,
+      "made_name", py_hf_enum_name(made_names, PE_HF_MADE_COUNT, f->made),
+      "detail", (int)f->detail,
+      "detail_name", py_hf_enum_name(detail_names, PE_HF_DETAIL_COUNT, f->detail),
+      "is_nuts", (int)f->is_nuts,
+      "nut_flush", (int)f->nut_flush,
+      "flush_draw", (int)f->flush_draw,
+      "flush_draw_name",
+      py_hf_enum_name(flush_names, PE_HF_FLUSH_DRAW_COUNT, f->flush_draw),
+      "double_flush_draw", (int)f->double_flush_draw,
+      "straight_draw", (int)f->straight_draw,
+      "straight_draw_name",
+      py_hf_enum_name(straight_names, PE_HF_STRAIGHT_DRAW_COUNT, f->straight_draw),
+      "straight_outs", (int)f->straight_outs,
+      "straight_draw_to_nuts", (int)f->straight_draw_to_nuts,
+      "combo_draw", (int)f->combo_draw,
+      "redraw", (int)f->redraw,
+      "blockers", (int)f->blockers,
+      "blocker_names", blocker_list,
+      "made_value", (unsigned long long)f->made_value);
+  Py_DECREF(suit_shape);
+  Py_DECREF(blocker_list);
+  return result;
+}
+
+static PyObject *py_hand_features_version(PyObject *self, PyObject *args)
+{
+  (void)self;
+  (void)args;
+  return PyLong_FromLong(PY_HF_API_VERSION);
+}
+
+static PyObject *py_hand_features_board(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  pe_hf_board_t board;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "O:hand_features_board", &pyboard))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  return py_hf_board_dict(&board);
+}
+
+static PyObject *py_hand_features(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  PyObject *pyhand = NULL;
+  pe_hf_board_t board;
+  pe_hand_features_t features;
+  mask_t hole;
+  pe_solver_status_t status;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "OO:hand_features", &pyboard, &pyhand))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  if (py_hf_parse_cards(pyhand, "hand", &hole) < 0)
+    return NULL;
+  status = pe_hand_features_compute(&board, hole, &features);
+  if (status != PE_SOLVER_OK)
+  {
+    if (status == PE_SOLVER_ERR_INVALID_CONFIG)
+      PyErr_SetString(PyExc_ValueError,
+                      "hand must contain 4, 5 or 6 distinct cards, none on the board");
+    else
+      PyErr_SetString(PyExc_RuntimeError, "hand_features failed");
+    return NULL;
+  }
+  return py_hf_features_dict(&features);
+}
+
+static PyObject *py_hand_features_batch(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  PyObject *pyhands = NULL;
+  pe_hf_board_t board;
+  Py_ssize_t count;
+  mask_t *holes = NULL;
+  pe_hand_features_t *features = NULL;
+  PyObject *result = NULL;
+  size_t failed = 0;
+  pe_solver_status_t status;
+  Py_ssize_t i;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "OO:hand_features_batch", &pyboard, &pyhands))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  if (!PyList_Check(pyhands))
+  {
+    PyErr_SetString(PyExc_TypeError, "hands must be a list of hands");
+    return NULL;
+  }
+  count = PyList_Size(pyhands);
+  if (count > 0)
+  {
+    holes = PyMem_Malloc((size_t)count * sizeof(*holes));
+    features = PyMem_Malloc((size_t)count * sizeof(*features));
+    if (!holes || !features)
+    {
+      PyMem_Free(holes);
+      PyMem_Free(features);
+      return PyErr_NoMemory();
+    }
+  }
+  for (i = 0; i < count; ++i)
+  {
+    PyObject *pyhand = PyList_GetItem(pyhands, i);
+    char label[32];
+    if (!pyhand)
+      goto done;
+    snprintf(label, sizeof(label), "hand %lu", (unsigned long)i);
+    if (py_hf_parse_cards(pyhand, label, &holes[i]) < 0)
+      goto done;
+  }
+  status = pe_hand_features_compute_batch(&board, holes, (size_t)count,
+                                          features, &failed);
+  if (status != PE_SOLVER_OK)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "hand_features_batch: invalid hand at index %lu: hand must "
+                 "contain 4, 5 or 6 distinct cards, none on the board",
+                 (unsigned long)failed);
+    goto done;
+  }
+  result = PyList_New(count);
+  if (!result)
+    goto done;
+  for (i = 0; i < count; ++i)
+  {
+    PyObject *item = py_hf_features_dict(&features[i]);
+    if (!item)
+    {
+      Py_CLEAR(result);
+      goto done;
+    }
+    PyList_SET_ITEM(result, i, item);
+  }
+
+done:
+  PyMem_Free(holes);
+  PyMem_Free(features);
+  return result;
+}
+
 static PyMethodDef base_methods[] = {
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
     {"get_base_seed", (PyCFunction)py_get_base_seed, METH_NOARGS,
      "get_base_seed() -> int: the base seed the Monte Carlo PCG streams start from."},
-    {"eval_hand", (PyCFunction)eval_hand, METH_VARARGS | METH_KEYWORDS, doc_eval_hand},
+    {"eval_hand", (PyCFunction)eval_hand, METH_VARARGS, doc_eval_hand},
+    {"hand_features_version", (PyCFunction)py_hand_features_version, METH_NOARGS,
+     "hand_features_version() -> int: version of the exposed Omaha hand-feature API (1)."},
+    {"hand_features_board", (PyCFunction)py_hand_features_board, METH_VARARGS,
+     "hand_features_board(board) -> dict: prepared PLO board context (0, 3, 4 or 5 cards)."},
+    {"hand_features", (PyCFunction)py_hand_features, METH_VARARGS,
+     "hand_features(board, hand) -> dict: typed PLO4/PLO5/PLO6 features for one hand on a board."},
+    {"hand_features_batch", (PyCFunction)py_hand_features_batch, METH_VARARGS,
+     "hand_features_batch(board, hands) -> list[dict]: classify several hands on one board."},
     {"poker_eval", (PyCFunction)(void (*)(void))poker_eval, METH_VARARGS | METH_KEYWORDS, doc_poker_eval},
     {"evaln", (PyCFunction)poker_evaln, METH_VARARGS, doc_poker_evaln},
     {"string2card", (PyCFunction)string2card, METH_VARARGS, doc_string2card},

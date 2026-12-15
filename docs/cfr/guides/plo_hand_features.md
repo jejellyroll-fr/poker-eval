@@ -52,6 +52,31 @@ straight windows, the nut straight and what it needs, each suit's nut card,
 the absolute nuts). Each hand is classified against it into a caller-owned
 value type.
 
+### Python binding
+
+`pypokereval` and `PokerEval` expose the same features (issue #618). Board and
+hole cards use the card strings or integers accepted by `best()`;
+placeholders, duplicates and shared cards are refused with `ValueError`.
+
+```python
+from pokereval import PokerEval
+
+pe = PokerEval()
+pe.hand_features_version()                  # 1
+pe.hand_features_board(["Ks", "9s", "4s"])
+pe.hand_features(["Ks", "7d", "2c"], ["As", "Ah", "8c", "9d"])
+pe.hand_features_batch(["Ks", "9s", "4d", "8d"],
+    [["As", "Qs", "Ad", "Jd", "3c"], ["Qh", "Jh", "7c", "6c"]])
+```
+
+Each call returns a dict of the `pe_hand_features_t` fields. Enum fields also
+carry a readable `"<field>_name"` value (for example `made=1` and
+`made_name="pair"`); `blockers` also has a `"blocker_names"` list. The board
+call returns the `pe_hf_board_t` fields. `hand_features_batch()` prepares the
+board once and reports the failing hand's index on error.
+
+The binding test is `tests/test_python_hand_features.py`.
+
 ## Features
 
 ### Private structure

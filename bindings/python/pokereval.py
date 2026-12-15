@@ -249,6 +249,55 @@ better.
 """
         return _pokereval.evaln(cards)
 
+    def hand_features_version(self):
+        """Return the version of the native Omaha hand-feature API (1)."""
+        return _pokereval.hand_features_version()
+
+    def hand_features_board(self, board):
+        """\
+Prepare a PLO board context with pe_hf_board_prepare and return it as a dict.
+
+"board" is a list of 0, 3, 4 or 5 cards (strings such as "As" or the integer
+cards accepted by best()). Placeholders ("__") and duplicate cards are refused.
+The dict holds every pe_hf_board_t field: card_count, rank_count, suit_count,
+rank_mask, distinct_ranks, top_rank, second_rank, bottom_rank, paired,
+max_suit, monotone, flush_possible, straight_windows, nut_straight_top,
+nut_straight_need, nut_flush_card (modern card indexes) and nut_value.
+"""
+        return _pokereval.hand_features_board(board)
+
+    def hand_features(self, board, hand):
+        """\
+Classify one PLO4/PLO5/PLO6 hand on a board and return a dict of features.
+
+"board" is a list of 0, 3, 4 or 5 cards; "hand" is a list of 4, 5 or 6 cards.
+Cards may be strings ("As", "Td") or the integers accepted by best().
+Placeholders ("__"), duplicate cards and a card shared by hand and board are
+refused with ValueError. Evaluated features use the Omaha rule: exactly two
+hole cards and exactly three board cards.
+
+The dict carries every pe_hand_features_t field: hole_count, distinct_ranks,
+highest_rank (0 = deuce, 12 = ace), broadway_count, paired_ranks, trips_ranks,
+rank_gaps, rank_components, longest_run, suit_shape, suited_groups,
+connectivity, evaluated, made, detail, is_nuts, nut_flush, flush_draw,
+double_flush_draw, straight_draw, straight_outs, straight_draw_to_nuts,
+combo_draw, redraw, blockers and made_value. Enum fields also carry a readable
+name in "<field>_name"; blockers also comes as the "blocker_names" list.
+Flags are 0 or 1.
+"""
+        return _pokereval.hand_features(board, hand)
+
+    def hand_features_batch(self, board, hands):
+        """\
+Classify a list of PLO4/PLO5/PLO6 hands on one board in a single call.
+
+The board is prepared once and every hand is classified by
+pe_hand_features_compute_batch. Returns a list of dicts in input order, each
+with the same keys as hand_features(). Invalid hands raise ValueError, naming
+the failing hand's index.
+"""
+        return _pokereval.hand_features_batch(board, hands)
+
     def describe_soko_hand(self, hand):
         """\
 Describe a complete five-card Sökö hand under the official Sökö ranking.
