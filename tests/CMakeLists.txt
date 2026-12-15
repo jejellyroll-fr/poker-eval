@@ -788,9 +788,16 @@ set_tests_properties(test_stud_betting PROPERTIES
     LABELS "games;stud;validation;issue534")
 
 # Issue #534: the betting round driver that closes a round once every live
-# seat has acted and matched.
+# seat with chips has acted and matched. Covers stacks and all-ins.
 add_poker_test(test_stud_bet_driver)
 set_tests_properties(test_stud_bet_driver PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
+# Issue #534: the whole-hand Stud driver. It walks every street on the same
+# stacks, gets every live seat its cards, and pays side pots at the showdown.
+add_poker_test(test_stud_hand)
+target_include_directories(test_stud_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_hand PROPERTIES
     LABELS "games;stud;validation;issue534")
 
 # Issue #534: the draw street machine. It walks the three draw rounds of

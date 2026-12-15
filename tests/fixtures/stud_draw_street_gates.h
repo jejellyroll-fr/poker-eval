@@ -46,10 +46,14 @@ static const char *const PE_STREET_GATE_7STUD_HIGH_GATE_IDS[] = {
     "7stud.street_cards",
     "7stud.street_order",
     "7stud.betting",
+    "7stud.stacks_all_in",
+    "7stud.whole_hand",
     "7stud.deck_exhaustion",
 };
 
 static const char *const PE_STREET_GATE_7STUD_HIGH_GATE_STATUS[] = {
+    "tested",
+    "tested",
     "tested",
     "tested",
     "tested",
@@ -74,10 +78,14 @@ static const char *const PE_STREET_GATE_RAZZ_GATE_IDS[] = {
     "razz.street_cards",
     "razz.street_order",
     "razz.betting",
+    "razz.stacks_all_in",
+    "razz.whole_hand",
     "razz.deck_exhaustion",
 };
 
 static const char *const PE_STREET_GATE_RAZZ_GATE_STATUS[] = {
+    "tested",
+    "tested",
     "tested",
     "tested",
     "tested",
@@ -105,11 +113,13 @@ static const char *const PE_STREET_GATE_BADUGI_GATE_IDS[] = {
     "badugi.draw_legality",
     "badugi.street_order",
     "badugi.betting",
+    "badugi.stacks_all_in",
     "badugi.player_cap",
     "badugi.deck_exhaustion",
 };
 
 static const char *const PE_STREET_GATE_BADUGI_GATE_STATUS[] = {
+    "tested",
     "tested",
     "tested",
     "tested",
@@ -139,6 +149,7 @@ static const char *const PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS[] = {
     "27_triple_draw.draw_legality",
     "27_triple_draw.street_order",
     "27_triple_draw.betting",
+    "27_triple_draw.stacks_all_in",
     "27_triple_draw.player_cap",
     "27_triple_draw.deck_exhaustion",
 };
@@ -152,14 +163,15 @@ static const char *const PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS[] = {
     "tested",
     "tested",
     "tested",
+    "tested",
     "unsupported",
 };
 
 static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
-    {"7stud_high", "7-card Stud High", game_7stud, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HIGH_ROWS, 7, PE_STREET_GATE_7STUD_HIGH_GATE_IDS, PE_STREET_GATE_7STUD_HIGH_GATE_STATUS},
-    {"razz", "Razz (7-card Stud, A-5 low)", game_razz, 2, 8, 7, 5, 5, PE_STREET_GATE_RAZZ_ROWS, 7, PE_STREET_GATE_RAZZ_GATE_IDS, PE_STREET_GATE_RAZZ_GATE_STATUS},
-    {"badugi", "Badugi", game_badugi, 2, 6, 4, 4, 8, PE_STREET_GATE_BADUGI_ROWS, 8, PE_STREET_GATE_BADUGI_GATE_IDS, PE_STREET_GATE_BADUGI_GATE_STATUS},
-    {"27_triple_draw", "2-7 Triple Draw", game_27_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_27_TRIPLE_DRAW_ROWS, 9, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS},
+    {"7stud_high", "7-card Stud High", game_7stud, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HIGH_ROWS, 9, PE_STREET_GATE_7STUD_HIGH_GATE_IDS, PE_STREET_GATE_7STUD_HIGH_GATE_STATUS},
+    {"razz", "Razz (7-card Stud, A-5 low)", game_razz, 2, 8, 7, 5, 5, PE_STREET_GATE_RAZZ_ROWS, 9, PE_STREET_GATE_RAZZ_GATE_IDS, PE_STREET_GATE_RAZZ_GATE_STATUS},
+    {"badugi", "Badugi", game_badugi, 2, 6, 4, 4, 8, PE_STREET_GATE_BADUGI_ROWS, 9, PE_STREET_GATE_BADUGI_GATE_IDS, PE_STREET_GATE_BADUGI_GATE_STATUS},
+    {"27_triple_draw", "2-7 Triple Draw", game_27_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_27_TRIPLE_DRAW_ROWS, 10, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS},
 };
 
 static const int PE_STREET_GATE_GAME_COUNT =

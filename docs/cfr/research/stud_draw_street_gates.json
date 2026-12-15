@@ -63,6 +63,16 @@
           "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
         },
         {
+          "id": "7stud.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
+        },
+        {
           "id": "7stud.deck_exhaustion",
           "status": "unsupported",
           "evidence": "no stud deck accounting"
@@ -161,6 +171,16 @@
           "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
         },
         {
+          "id": "razz.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "razz.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
+        },
+        {
           "id": "razz.deck_exhaustion",
           "status": "unsupported",
           "evidence": "no stud deck accounting"
@@ -257,6 +277,11 @@
           "id": "badugi.betting",
           "status": "tested",
           "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "badugi.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
         },
         {
           "id": "badugi.player_cap",
@@ -392,6 +417,11 @@
           "id": "27_triple_draw.betting",
           "status": "tested",
           "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "27_triple_draw.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
         },
         {
           "id": "27_triple_draw.player_cap",
