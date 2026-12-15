@@ -91,9 +91,12 @@ debiting any seat, so it is in no player's invested amount. Every payout path
 hands the pot to the live winners, minus each seat's own investment, and the
 terminal utilities of a rake-free splash game therefore sum to the splash on
 fold-outs and showdowns alike. They do not sum to zero. A test fixture walks
-every terminal of a dealt heads-up splash game and checks that sum
-(`tests/test_preflop_allin_game.c`); the side-pot fixtures in
-`tests/test_pe_pots.c` check the award split, including a folded seat.
+every terminal of a dealt splash game at two, three and six seats in Hold'em,
+and at three seats in PLO4, PLO5 and PLO6, and checks that sum, and that the
+short three-seat stack never wins a deeper side pot
+(`tests/test_preflop_allin_game.c`). The side-pot fixtures in
+`tests/test_pe_pots.c` check the award split: a folded seat, an earlier
+all-in, and a main pot tied between two winners.
 
 That constant sum does not weaken the metrics above:
 
