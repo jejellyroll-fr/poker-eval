@@ -13,7 +13,7 @@ endif()
 
 # Project definition
 project(poker-eval
-    VERSION 1.3.3
+    VERSION 1.3.4
     DESCRIPTION "Fast poker hand evaluation library"
     LANGUAGES C CXX)
 
