@@ -454,3 +454,15 @@ the subset table to half its capacity, the deepest probe any test builds under
 instrumentation, and the file stays a few seconds instrumented. Its registration
 in `tests/CMakeLists.txt` says so, so a speed pass does not quarantine it with
 the slow cases.
+
+## The weekly release-check run
+
+`release-check.yml` runs on every pull request, on `workflow_dispatch`, and on a
+weekly schedule (`0 3 * * 1`, Monday 03:00 UTC). The schedule exists for `Wheel
+(macos-15-intel)`: that leg lives only in this workflow, so a pull request whose
+Intel job the pool starves can merge without building the wheel at all. The
+weekly run builds it whether or not that happened.
+
+`Build (FreeBSD x86_64)` is skipped on the schedule (`if: github.event_name !=
+'schedule'`): it emulates a whole OS for an hour and answers a different
+question.
