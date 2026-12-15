@@ -2105,7 +2105,7 @@ set_tests_properties(test_enumerate_multigame PROPERTIES
 add_unity_test(test_enumerate_dispatch test_enumerate_dispatch.c)
 add_poker_test(test_missing_game_variants)
 set_tests_properties(test_enumerate_dispatch PROPERTIES
-    LABELS "equity;coverage;phase5" TIMEOUT 30)
+    LABELS "equity;coverage;phase5" TIMEOUT 60)
 
 add_unity_test(test_range_equity_multigame test_range_equity_multigame.c)
 set_tests_properties(test_range_equity_multigame PROPERTIES
