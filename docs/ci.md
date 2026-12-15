@@ -210,8 +210,8 @@ label, and `macos-arm64.yml` keeps its filter because its legs run on demand.
 They are kept out of `cmake.yml`, `ci.yml` and `release-check.yml` because a
 hosted arm64 job that never gets a runner is cancelled before its first step
 ("The job was not acquired by Runner of type hosted even after multiple
-attempts") and fails the run whatever `continue-on-error` says. Only the Intel
-macOS legs block a pull request.
+attempts") and fails the run whatever `continue-on-error` says. No macOS leg
+blocks a pull request: the Intel ones left the required set on 14 December 2026.
 
 | Event | arm64 legs |
 |---|---|
@@ -259,6 +259,45 @@ a step (a real failure), a run that concluded `cancelled` (the concurrency group
 replaced it with a newer one), and a retry that fails the same way, since only
 the first attempt is retried. A starved pool therefore costs a delay, not a red
 run needing attention.
+
+### A starved Intel leg
+
+The Intel image starves the same way, on the three legs `macOS Clang (Intel)` in
+`cmake.yml`, `Native Tests (macos-15-intel)` in `ci.yml` and `Wheel
+(macos-15-intel)` in `release-check.yml`. Those three were required on `master`
+until 14 December 2026 and are not any more: a queued job no runner frees up
+for is cancelled after about fifteen minutes with an empty step list, so the
+run concluded `failure` and the pull request stayed `BLOCKED` while everything
+that ran was green. On run `49325959178` the pool served `macOS Clang (Intel)`
+on the third attempt and cancelled `Native Tests (macos-15-intel)` and `Wheel
+(macos-15-intel)` twice, which left pull request #613 blocked through all three
+attempts.
+
+The three legs still run and stay visible. `macOS Clang (Intel)` and `Native
+Tests (macos-15-intel)` also run on every push to `master`, and `Wheel
+(macos-15-intel)` runs whenever `release-check.yml` does, since it exists only
+in that workflow. The rest of the required set - `Linux GCC`, `Linux Clang`,
+`Windows MSVC`, `Windows MinGW`, `Native Tests (ubuntu-24.04-arm)`, `Release
+Build & Tests` and `ASan + UBSan (full suite)` - still gates a merge.
+
+A watcher used to do that retry on its own. There is none now: with the three
+legs out of the required set, a starved job leaves the pull request `UNSTABLE`
+and no longer holds a merge, and every retry queued one more Intel job for the
+pool the other Intel legs share. Retry by hand when you want the evidence, and
+re-run the job rather than the run: `CMake Build` also carries `Linux GCC`,
+`Windows MSVC` and the rest, which a starved Intel leg says nothing about.
+
+Read the job ids of the run, then re-run the starved ones:
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[]
+  | select(.conclusion == "cancelled" and (.steps | length) == 0)
+  | "\(.databaseId)\t\(.name)"'
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job-id>/rerun"
+```
+
+Take the id from the current attempt: an id left over from an earlier one is
+answered with `Only jobs from the current attempt can be re-run`.
 
 ### Why the native leg keeps `ENABLE_OPENMP=OFF`
 
@@ -409,8 +448,9 @@ verified on the runner and in a local Release build.
 Add it when the change is worth verifying on Apple Silicon before merging — the
 build files, the CMake presets, the native test suite or the Python binding —
 and remove it when the arm64 pool is short of runners and the jobs sit queued or
-come back `cancelled`. They are not required checks, so a pull request without
-the label merges on the Intel legs alone.
+come back `cancelled`. They are not required checks, and the Intel legs left the
+required set on 14 December 2026 (see *A starved Intel leg* below), so a pull
+request without the label merges on the other seven checks.
 
 Adding or removing the label re-runs the workflow (`labeled`/`unlabeled`), so
 neither action needs a push.
