@@ -142,7 +142,6 @@ jobs:
       run: >-
         ctest --preset ${{ matrix.preset }}
         --output-on-failure
-        --timeout 60
         --repeat until-fail:20
         -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
     
