@@ -178,6 +178,20 @@ bool PeStud_BetRoundRaise(pe_stud_bet_round_t *round, int64_t increment)
 /* The betting round driver                                                  */
 /* ------------------------------------------------------------------------- */
 
+static bool driver_all_in(const pe_stud_bet_driver_t *driver, int seat)
+{
+    return driver->stack[seat] <= 0;
+}
+
+static int driver_live_with_chips(const pe_stud_bet_driver_t *driver)
+{
+    int seat, live = 0;
+
+    for (seat = 0; seat < driver->seats; seat++)
+        if (driver->live[seat] && !driver_all_in(driver, seat)) live++;
+    return live;
+}
+
 static int driver_next_live(const pe_stud_bet_driver_t *driver, int seat)
 {
     int step;
@@ -186,25 +200,40 @@ static int driver_next_live(const pe_stud_bet_driver_t *driver, int seat)
     {
         int next = (seat + step) % driver->seats;
 
-        if (driver->live[next]) return next;
+        if (driver->live[next] && !driver_all_in(driver, next)) return next;
     }
     return -1;
 }
 
-/* Closed when every live seat has acted and put in the same amount. One live
- * seat needs no extra rule: a fold is the only way to lose a live seat, and a
- * fold that leaves one seat leaves a seat that has already acted and matched.
- * A short round that could still owe money is closed by driver_next_live,
- * which finds no seat and returns -1. */
+/* The first live seat with chips at or after `seat` clockwise, or -1. */
+static int driver_actor_from(const pe_stud_bet_driver_t *driver, int seat)
+{
+    int step;
+
+    for (step = 0; step < driver->seats; step++)
+    {
+        int next = (seat + step) % driver->seats;
+
+        if (driver->live[next] && !driver_all_in(driver, next)) return next;
+    }
+    return -1;
+}
+
+/* Closed when every live seat with chips left has put in the same amount, and
+ * has acted when another seat with chips can still answer. An all-in seat
+ * cannot act or match, so it is skipped. One live seat with chips needs no
+ * action when it owes nothing; it must still call or fold a bet from an all-in
+ * seat, because its committed amount is below the bet. */
 static bool driver_round_closed(const pe_stud_bet_driver_t *driver)
 {
-    int seat;
+    int seat, contenders = driver_live_with_chips(driver);
 
     for (seat = 0; seat < driver->seats; seat++)
     {
         if (!driver->live[seat]) continue;
-        if (!driver->acted[seat]) return false;
+        if (driver_all_in(driver, seat)) continue;
         if (driver->committed[seat] != driver->round.bet) return false;
+        if (contenders >= 2 && !driver->acted[seat]) return false;
     }
     return true;
 }
@@ -228,11 +257,32 @@ static void driver_clear_acted(pe_stud_bet_driver_t *driver)
     for (seat = 0; seat < driver->seats; seat++) driver->acted[seat] = false;
 }
 
-/* The part every round start shares: copy the rules and the live seats, and
- * leave the action unset. */
+/* Take chips from a seat, up to its stack. Returns the amount taken. */
+static int64_t take_chips(pe_stud_bet_driver_t *driver, int seat, int64_t amount)
+{
+    int64_t paid;
+
+    if (amount <= 0) return 0;
+    paid = (amount < driver->stack[seat]) ? amount : driver->stack[seat];
+    if (paid <= 0) return 0;
+    driver->stack[seat] -= paid;
+    driver->put_in[seat] += paid;
+    driver->pot += paid;
+    return paid;
+}
+
+/* Pay a street amount: chips also enter committed. */
+static void pay(pe_stud_bet_driver_t *driver, int seat, int64_t amount)
+{
+    driver->committed[seat] += take_chips(driver, seat, amount);
+}
+
+/* The part every round start shares: copy the rules and the live seats, set
+ * the stacks, and leave the action unset. */
 static bool driver_start(pe_stud_bet_driver_t *driver,
                          const pe_stud_street_state_t *state,
-                         const pe_stud_betting_rules_t *rules)
+                         const pe_stud_betting_rules_t *rules,
+                         const int64_t *stacks)
 {
     int seat, live = 0;
 
@@ -246,29 +296,47 @@ static bool driver_start(pe_stud_bet_driver_t *driver,
     driver->seats = state->seats;
     for (seat = 0; seat < state->seats; seat++)
     {
+        int64_t stack = (stacks == NULL) ? PE_STUD_STACK_UNLIMITED : stacks[seat];
+
+        if (stack < 0) return false;
+        driver->stack[seat] = stack;
         driver->live[seat] = !state->folded[seat];
         if (driver->live[seat]) live++;
     }
     return live >= 2;
 }
 
+bool PeStud_BetDriverInitStacks(pe_stud_bet_driver_t *driver,
+                                const pe_stud_street_state_t *state,
+                                const pe_stud_betting_rules_t *rules,
+                                const int64_t *stacks)
+{
+    int first;
+
+    /* Third street owes the ante and the bring-in, so it has its own start. */
+    if (state != NULL && state->street == PE_STUD_STREET_THIRD) return false;
+    if (!driver_start(driver, state, rules, stacks)) return false;
+
+    first = PeStud_FirstToAct(state);
+    if (first < 0) return false;
+    if (driver_live_with_chips(driver) >= 2)
+        driver->to_act = driver_actor_from(driver, first);
+    return true;
+}
+
 bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
                           const pe_stud_street_state_t *state,
                           const pe_stud_betting_rules_t *rules)
 {
-    /* Third street owes the ante and the bring-in, so it has its own start. */
-    if (state != NULL && state->street == PE_STUD_STREET_THIRD) return false;
-    if (!driver_start(driver, state, rules)) return false;
-
-    driver->to_act = PeStud_FirstToAct(state);
-    return driver->to_act >= 0;
+    return PeStud_BetDriverInitStacks(driver, state, rules, NULL);
 }
 
-bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
-                                     const pe_stud_street_state_t *state,
-                                     const pe_stud_betting_rules_t *rules)
+bool PeStud_BetDriverInitThirdStreetStacks(pe_stud_bet_driver_t *driver,
+                                           const pe_stud_street_state_t *state,
+                                           const pe_stud_betting_rules_t *rules,
+                                           const int64_t *stacks)
 {
-    int bring_in;
+    int bring_in, seat;
 
     /* Work out the bring-in first, so a refused hand leaves the driver as it
      * was. Another street has no bring-in, and a hand with no up card has no
@@ -276,13 +344,30 @@ bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
     if (state == NULL || state->street != PE_STUD_STREET_THIRD) return false;
     bring_in = PeStud_BringInSeat(state);
     if (bring_in < 0) return false;
-    if (!driver_start(driver, state, rules)) return false;
+    if (!driver_start(driver, state, rules, stacks)) return false;
     if (!PeStud_BetRoundPostBringIn(&driver->round)) return false;
 
     driver->ante = rules->ante;
-    driver->committed[bring_in] = driver->round.bet;
-    driver->to_act = bring_in;
+    /* The ante is dead money: it leaves the stack but never enters
+     * committed. A short stack posts what it holds and goes all-in. */
+    for (seat = 0; seat < driver->seats; seat++)
+        if (driver->live[seat]) take_chips(driver, seat, driver->ante);
+    pay(driver, bring_in, driver->round.bet);
+
+    if (driver_live_with_chips(driver) < 2)
+        driver->to_act = -1;
+    else if (!driver_all_in(driver, bring_in))
+        driver->to_act = bring_in;
+    else
+        driver->to_act = driver_next_live(driver, bring_in);
     return true;
+}
+
+bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
+                                     const pe_stud_street_state_t *state,
+                                     const pe_stud_betting_rules_t *rules)
+{
+    return PeStud_BetDriverInitThirdStreetStacks(driver, state, rules, NULL);
 }
 
 int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver)
@@ -295,10 +380,21 @@ bool PeStud_BetDriverClosed(const pe_stud_bet_driver_t *driver)
     return driver == NULL || driver->to_act < 0;
 }
 
+int64_t PeStud_BetDriverOwed(const pe_stud_bet_driver_t *driver)
+{
+    int64_t need;
+
+    if (driver == NULL || driver->to_act < 0) return 0;
+    if (driver_all_in(driver, driver->to_act)) return 0;
+    need = driver->round.bet - driver->committed[driver->to_act];
+    if (need > driver->stack[driver->to_act]) need = driver->stack[driver->to_act];
+    return (need > 0) ? need : 0;
+}
+
 bool PeStud_BetDriverCheck(pe_stud_bet_driver_t *driver)
 {
     if (driver == NULL || driver->to_act < 0) return false;
-    if (driver->committed[driver->to_act] != driver->round.bet) return false;
+    if (PeStud_BetDriverOwed(driver) != 0) return false;
     driver_end_action(driver);
     return true;
 }
@@ -308,18 +404,27 @@ bool PeStud_BetDriverCall(pe_stud_bet_driver_t *driver)
     int64_t need;
 
     if (driver == NULL || driver->to_act < 0) return false;
-    need = PeStud_BetRoundCall(&driver->round, driver->committed[driver->to_act]);
+    need = PeStud_BetDriverOwed(driver);
     if (need <= 0) return false;
-    driver->committed[driver->to_act] += need;
+    pay(driver, driver->to_act, need); /* the whole stack when it does not cover */
     driver_end_action(driver);
     return true;
 }
 
 bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount)
 {
+    pe_stud_bet_round_t next;
+    int64_t need;
+    int seat;
+
     if (driver == NULL || driver->to_act < 0) return false;
-    if (!PeStud_BetRoundOpen(&driver->round, amount)) return false;
-    driver->committed[driver->to_act] = amount;
+    next = driver->round;
+    if (!PeStud_BetRoundOpen(&next, amount)) return false;
+    seat = driver->to_act;
+    need = next.bet - driver->committed[seat];
+    if (need > driver->stack[seat]) return false; /* a bet is a full bet */
+    driver->round = next;
+    pay(driver, seat, need);
     driver_clear_acted(driver);
     driver_end_action(driver);
     return true;
@@ -327,9 +432,18 @@ bool PeStud_BetDriverBet(pe_stud_bet_driver_t *driver, int64_t amount)
 
 bool PeStud_BetDriverComplete(pe_stud_bet_driver_t *driver)
 {
+    pe_stud_bet_round_t next;
+    int64_t need;
+    int seat;
+
     if (driver == NULL || driver->to_act < 0) return false;
-    if (!PeStud_BetRoundComplete(&driver->round)) return false;
-    driver->committed[driver->to_act] = driver->round.bet;
+    next = driver->round;
+    if (!PeStud_BetRoundComplete(&next)) return false;
+    seat = driver->to_act;
+    need = next.bet - driver->committed[seat];
+    if (need > driver->stack[seat]) return false; /* a completion is a full bet */
+    driver->round = next;
+    pay(driver, seat, need);
     driver_clear_acted(driver);
     driver_end_action(driver);
     return true;
@@ -337,9 +451,18 @@ bool PeStud_BetDriverComplete(pe_stud_bet_driver_t *driver)
 
 bool PeStud_BetDriverRaise(pe_stud_bet_driver_t *driver, int64_t increment)
 {
+    pe_stud_bet_round_t next;
+    int64_t add;
+    int seat;
+
     if (driver == NULL || driver->to_act < 0) return false;
-    if (!PeStud_BetRoundRaise(&driver->round, increment)) return false;
-    driver->committed[driver->to_act] = driver->round.bet;
+    next = driver->round;
+    if (!PeStud_BetRoundRaise(&next, increment)) return false;
+    seat = driver->to_act;
+    add = next.bet - driver->committed[seat];
+    if (add > driver->stack[seat]) return false; /* a raise is a full raise */
+    driver->round = next;
+    pay(driver, seat, add);
     driver_clear_acted(driver);
     driver_end_action(driver);
     return true;

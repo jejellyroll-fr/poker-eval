@@ -3,7 +3,8 @@
  *
  * Issue #534. This module holds the money rules that go with the street
  * machine in stud_streets.h. It says what a bet costs and when a round may
- * raise no more. It does not move chips and it does not track stacks.
+ * raise no more. The rule helpers do not move chips; the betting round driver
+ * below tracks the chips, the stacks and the all-ins of one street.
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
@@ -40,6 +41,7 @@ extern "C" {
 #define PE_STUD_DEFAULT_ANTE 2
 #define PE_STUD_DEFAULT_BRING_IN 3
 #define PE_STUD_DEFAULT_RAISE_CAP 3
+#define PE_STUD_STACK_UNLIMITED INT64_MAX /* a seat with no chip limit */
 
 typedef struct
 {
@@ -127,11 +129,20 @@ bool PeStud_BetRoundCanRaise(const pe_stud_bet_round_t *round);
 /* The betting round driver                                                  */
 /* ------------------------------------------------------------------------- */
 
-/* The round type prices one round. The driver also moves the action: it says
+/*
+ * The round type prices one round. The driver also moves the action: it says
  * whose turn it is, takes the action, and closes the round as soon as every
- * live seat has acted and matched the highest bet. One live seat closes it.
- * It does not move chips: every seat can always match, so there is no all-in.
- * It tracks the ante and the bring-in, but no stack. */
+ * live seat with chips left has acted and matched the highest bet. One live
+ * seat with chips left closes it.
+ *
+ * The driver plays a stack per seat. A seat with no chips left is all-in: it
+ * stays live for the showdown, but it never acts again. A seat owes no more
+ * than it holds. A call puts the rest of the stack in when that is less than
+ * the amount owed, and leaves the seat all-in. A bet, a completion and a raise
+ * are full bets: a short seat can only check, call or fold. The ante is dead
+ * money: it leaves the stack, it enters `put_in` and `pot`, and it is never
+ * part of `committed`, which holds only the money a seat must match this
+ * street. */
 typedef struct
 {
     pe_stud_bet_round_t round;
@@ -141,35 +152,65 @@ typedef struct
     bool live[PE_STUD_MAX_SEATS];
     bool acted[PE_STUD_MAX_SEATS]; /* acted since the last bet or raise */
     int to_act;                    /* -1 once the round is closed */
+
+    int64_t stack[PE_STUD_MAX_SEATS];  /* chips left; 0 is all-in */
+    int64_t put_in[PE_STUD_MAX_SEATS]; /* chips paid this round, ante included */
+    int64_t pot;                       /* ante plus every chip paid this round */
 } pe_stud_bet_driver_t;
 
 /* Start a round at the street the state is on. `PeStud_FirstToAct` says who
- * acts first. Fails for SHOWDOWN, for invalid rules, for fewer than two live
- * seats, and for third street, which starts at the bring-in. */
+ * acts first; an all-in seat is skipped. Fails for SHOWDOWN, for invalid
+ * rules, for fewer than two live seats, and for third street, which starts at
+ * the bring-in. When fewer than two live seats have chips left, the round
+ * starts closed (`ToAct` returns -1) and this call still returns true. */
 bool PeStud_BetDriverInit(pe_stud_bet_driver_t *driver,
                           const pe_stud_street_state_t *state,
                           const pe_stud_betting_rules_t *rules);
 
-/* Start the third street round: every seat posts the ante, the bring-in seat
- * posts the bring-in, and the action starts on that seat. `ante` and
+/* Same as PeStud_BetDriverInit with one stack per seat. A NULL list gives
+ * every seat PE_STUD_STACK_UNLIMITED, the round without chips. A negative
+ * stack is refused. */
+bool PeStud_BetDriverInitStacks(pe_stud_bet_driver_t *driver,
+                                const pe_stud_street_state_t *state,
+                                const pe_stud_betting_rules_t *rules,
+                                const int64_t *stacks);
+
+/* Start the third street round: every live seat posts the ante, the bring-in
+ * seat posts the bring-in, and the action starts on that seat. `ante` and
  * `committed` then say what each seat put in; the ante is dead money and is
- * never part of `committed`. Third street only, with the same refusals as
- * PeStud_BetDriverInit. */
+ * never part of `committed`. A short stack posts what it holds and goes
+ * all-in; a short bring-in does not lower `round.bet`, as a short blind does
+ * not lower the opening bet in a draw game. Third street only, with the same
+ * refusals as PeStud_BetDriverInit. */
 bool PeStud_BetDriverInitThirdStreet(pe_stud_bet_driver_t *driver,
                                      const pe_stud_street_state_t *state,
                                      const pe_stud_betting_rules_t *rules);
+
+/* Same as PeStud_BetDriverInitThirdStreet with one stack per seat. */
+bool PeStud_BetDriverInitThirdStreetStacks(pe_stud_bet_driver_t *driver,
+                                           const pe_stud_street_state_t *state,
+                                           const pe_stud_betting_rules_t *rules,
+                                           const int64_t *stacks);
 
 /* The seat that must act now, or -1 when the round is closed. */
 int PeStud_BetDriverToAct(const pe_stud_bet_driver_t *driver);
 bool PeStud_BetDriverClosed(const pe_stud_bet_driver_t *driver);
 
+/* What the seat that must act owes to call, never more than its stack, or 0
+ * when the round is closed. */
+int64_t PeStud_BetDriverOwed(const pe_stud_bet_driver_t *driver);
+
 /* Take an action for the seat that must act. Each returns false, and changes
  * nothing, when the action does not fit:
  *   - check needs nothing owed;
- *   - call needs something owed;
- *   - bet needs the round still unopened and an allowed size;
- *   - complete needs a bring-in that is still the only money in the round;
- *   - raise follows PeStud_BetRoundRaise, so the cap still applies;
+ *   - call needs something owed, and puts the whole stack in when that is less,
+ *     which leaves the seat all-in;
+ *   - bet needs the round still unopened, an allowed size and the chips for a
+ *     full bet;
+ *   - complete needs a bring-in that is still the only money in the round and
+ *     the chips for a full completion;
+ *   - raise follows PeStud_BetRoundRaise, so the cap still applies, and needs
+ *     the chips for the call plus the full increment;
  *   - fold is always allowed. */
 bool PeStud_BetDriverCheck(pe_stud_bet_driver_t *driver);
 bool PeStud_BetDriverCall(pe_stud_bet_driver_t *driver);

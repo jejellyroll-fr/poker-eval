@@ -113,6 +113,7 @@ hand bigger than five cards plays its best five cards, as in the Stud games.
 | bring-in | tested | tested | n/a | n/a |
 | street order | tested | tested | tested | tested |
 | fixed-limit betting | tested | tested | tested | tested |
+| stacks and all-ins | tested | tested | tested | tested |
 | player cap | engine does not cap | engine does not cap | tested | tested |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
 
@@ -144,8 +145,8 @@ it. Only the pairs change the order.
 ## The Stud betting rules
 
 `src/engine/stud_betting.c` holds the fixed-limit rules that go with the
-street machine. It prices bets and raises; it does not move chips and it does
-not track stacks.
+street machine. The rule helpers price bets and raises; the betting round
+driver below moves chips and tracks stacks.
 
 - `PeStud_DefaultBettingRules` gives $10/$20, a $2 ante, a $3 bring-in and a
   cap of three raises. `PeStud_BettingRulesValid` refuses a small bet that is
@@ -190,24 +191,47 @@ the third street round: every seat posts the ante, the bring-in seat posts the
 bring-in, and the action starts on that seat. The driver keeps the ante apart
 from `committed`, because the ante is dead money: a seat matches the bring-in
 and the calls, not the ante.
+`PeStud_BetDriverInitStacks` and `PeStud_BetDriverInitThirdStreetStacks` do
+the same with one stack per seat. A NULL stack list gives every seat
+`PE_STUD_STACK_UNLIMITED`, the round without chips, so the older calls keep
+their behavior. A negative stack is refused. The driver fields `stack[]`,
+`put_in[]` and `pot` then track the chips of the round: `stack[]` is what a
+seat has left and 0 means all-in, `put_in[]` is what a seat paid this round
+including its ante, and `pot` is the ante plus every chip paid this round.
+The driver conserves chips: every stack plus the pot equals the chips the
+seats started with.
 `PeStud_BetDriverCheck`, `Call`, `Bet`, `Complete`, `Raise` and `Fold` take an
 action for the seat whose turn it is and move the action clockwise to the next
-live seat. A bet or a raise makes every other live seat act again. The round
-closes, and `PeStud_BetDriverToAct` returns -1, as soon as every live seat has
-acted and put in the same amount.
+live seat with chips. A bet or a raise makes every other live seat act again.
+The round closes, and `PeStud_BetDriverToAct` returns -1, as soon as every
+live seat with chips has acted and put in the same amount. An all-in seat
+keeps its hand, but it never acts and does not block the close. When fewer
+than two live seats have chips left, no seat acts and the round starts closed.
 
-One live seat needs no second closing rule. A fold is the only way to lose a
-live seat, and a fold that leaves one seat leaves the seat that made the last
-bet or raise: that seat has acted and has matched. A short round that could
-still owe money is closed by the step to the next live seat, which finds no
-seat and returns -1.
+A call takes no more than the stack, so a seat that cannot cover goes all-in
+for less; `PeStud_BetDriverOwed` never returns more than the stack. A bet, a
+completion and a raise are full bets: a short seat can check, call or fold,
+and a refused action changes nothing. On third street a short stack posts what
+it holds for the ante or the bring-in and goes all-in; a short bring-in does
+not lower the 3 chips the other seats must call.
+
+One live seat with chips needs no action when it owes nothing: a fold before a
+bet closes the round without the last seat checking. It must still call or
+fold a bet from an all-in seat, because its committed amount is below the bet.
+A short round that could still owe money is closed by the step to the next
+live seat with chips, which finds no seat and returns -1.
 
 `tests/test_stud_bet_driver.c` checks this against its own reference: three
 checks close a street with no bet, a bet and two calls close it, a raise sends
 the action back to the bettor, a fold to one live seat closes the round, the
 raise cap holds, fifth street runs the big bet, third street starts at the
 bring-in and a completion uses no raise of the cap, actions that do not fit
-are refused, and 300 random rounds close as the rules say.
+are refused, and 300 random rounds close as the rules say. It also checks the
+stacks: the ante leaves the stack but never enters `committed`, a short
+bring-in and a short ante go all-in, a short call takes the whole stack and
+skips the seat, a short stack cannot open a bet or raise but can call all-in,
+a short all-in call does not reopen the action, and 300 random rounds conserve
+every chip and close.
 ## The draw street machine
 
 `src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
@@ -381,15 +405,16 @@ does not call the code it checks:
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No chip accounting in the stud round, and no hand ranking in the draw
-   hand.** `src/engine/stud_betting.c` runs a round in turn, posts the ante and
-   the bring-in, and closes the round when every live seat has matched. It
-   records what each seat put in, but no chip or stack accounting exists, so a
-   seat can always match and there is no all-in. `src/engine/draw_streets.c`
-   plays stacks, puts a seat all-in and pays the pot out in layers with a side
-   pot for each level, but it does not rank the hands: the caller gives the
-   place of each seat, and seats that tie split their layers, with the odd chips
-   to the first tied seat left of the button.
+1. **No whole-hand Stud driver or pot payout, and no hand ranking in the draw
+   hand.** `src/engine/stud_betting.c` now plays the stacks and all-ins of one
+   Stud betting round, including the ante and the bring-in, and conserves the
+   chips in that round. There is still no Stud hand driver that walks every
+   street, and no Stud pot payout or side-pot split; the stacks must be passed
+   from one round to the next by the caller. `src/engine/draw_streets.c` plays
+   stacks, puts a seat all-in and pays the pot out in layers with a side pot for
+   each level, but it does not rank the hands: the caller gives the place of
+   each seat, and seats that tie split their layers, with the odd chips to the
+   first tied seat left of the button.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
    card, and nothing reshuffles. The state machine refuses a repeated card but

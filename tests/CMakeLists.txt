@@ -788,7 +788,7 @@ set_tests_properties(test_stud_betting PROPERTIES
     LABELS "games;stud;validation;issue534")
 
 # Issue #534: the betting round driver that closes a round once every live
-# seat has acted and matched.
+# seat with chips has acted and matched. Covers stacks and all-ins.
 add_poker_test(test_stud_bet_driver)
 set_tests_properties(test_stud_bet_driver PROPERTIES
     LABELS "games;stud;validation;issue534")
