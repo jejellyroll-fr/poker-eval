@@ -200,6 +200,17 @@ static void test_fold_can_close_the_round(void)
     assert(live_count(&driver) == 2);
     assert(PeStud_BetDriverCheck(&driver));
     assert(PeStud_BetDriverClosed(&driver));
+
+    /* Heads-up third street: the bring-in seat folds before anyone calls. The
+     * other seat owes nothing more, so the round closes right away. */
+    deal_stud(&state, 2, PE_STUD_STREET_THIRD);
+    assert(PeStud_BetDriverInitThirdStreet(&driver, &state, &rules));
+    assert(PeStud_BetDriverToAct(&driver) == PeStud_BringInSeat(&state));
+    assert(PeStud_BetDriverFold(&driver));
+    assert(PeStud_BetDriverClosed(&driver));
+    assert(PeStud_BetDriverToAct(&driver) == -1);
+    assert(live_count(&driver) == 1);
+    assert(driver.pot == 2 * rules.ante + rules.bring_in);
     puts("bet driver: a fold removes a seat, and one live seat closes the round");
 }
 
@@ -451,6 +462,27 @@ static void test_third_street_stacks(void)
         assert(driver.pot == 2);
         assert(driver.stack[0] == 0 && driver.stack[1] == 0);
         assert(driver.committed[0] == 0 && driver.committed[1] == 0);
+    }
+
+    /* Heads-up: the bring-in seat is all-in for the ante, so it pays no
+     * bring-in. The other seat still owes the bring-in and must act. */
+    {
+        pe_stud_street_state_t two;
+        int64_t short_bring_in[2] = {2, 100};
+
+        deal_stud(&two, 2, PE_STUD_STREET_THIRD);
+        assert(PeStud_BringInSeat(&two) == 0);
+        assert(PeStud_BetDriverInitThirdStreetStacks(&driver, &two, &rules,
+                                                     short_bring_in));
+        assert(!PeStud_BetDriverClosed(&driver));
+        assert(PeStud_BetDriverToAct(&driver) == 1);
+        assert(PeStud_BetDriverOwed(&driver) == rules.bring_in);
+        assert(driver.stack[0] == 0 && driver.put_in[0] == 2);
+        assert(driver.committed[0] == 0);
+        assert(PeStud_BetDriverCall(&driver));
+        assert(PeStud_BetDriverClosed(&driver));
+        assert(driver.pot == 7);
+        assert(stack_total(&driver) + driver.pot == 102);
     }
 
     /* A non-bring-in seat below the ante posts what it holds, stays live and

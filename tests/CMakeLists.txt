@@ -793,6 +793,13 @@ add_poker_test(test_stud_bet_driver)
 set_tests_properties(test_stud_bet_driver PROPERTIES
     LABELS "games;stud;validation;issue534")
 
+# Issue #534: the whole-hand Stud driver. It walks every street on the same
+# stacks, gets every live seat its cards, and pays side pots at the showdown.
+add_poker_test(test_stud_hand)
+target_include_directories(test_stud_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_hand PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
 # Issue #534: the draw street machine. It walks the three draw rounds of
 # Badugi and 2-7 triple draw and the four betting rounds between them. The
 # test reads the shared fixture, so the document and the machine must agree.

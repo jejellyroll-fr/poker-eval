@@ -68,6 +68,11 @@
           "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
         },
         {
+          "id": "7stud.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
+        },
+        {
           "id": "7stud.deck_exhaustion",
           "status": "unsupported",
           "evidence": "no stud deck accounting"
@@ -169,6 +174,11 @@
           "id": "razz.stacks_all_in",
           "status": "tested",
           "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "razz.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
         },
         {
           "id": "razz.deck_exhaustion",

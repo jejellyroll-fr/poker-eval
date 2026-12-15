@@ -6,6 +6,7 @@
  */
 #include <poker_eval/engine/stud_betting.h>
 
+#include <assert.h>
 #include <string.h>
 
 pe_stud_betting_rules_t PeStud_DefaultBettingRules(void)
@@ -219,14 +220,22 @@ static int driver_actor_from(const pe_stud_bet_driver_t *driver, int seat)
     return -1;
 }
 
-/* Closed when every live seat with chips left has put in the same amount, and
- * has acted when another seat with chips can still answer. An all-in seat
- * cannot act or match, so it is skipped. One live seat with chips needs no
- * action when it owes nothing; it must still call or fold a bet from an all-in
- * seat, because its committed amount is below the bet. */
+/* Closed when fewer than two live seats remain, or every live seat with chips
+ * left has put in the same amount and has acted when another seat with chips
+ * can still answer. An all-in seat cannot act or match, so it is skipped. A
+ * fold that leaves one live seat closes the round even if the folded seat put
+ * in more, as with a bring-in that folds heads-up. */
 static bool driver_round_closed(const pe_stud_bet_driver_t *driver)
 {
-    int seat, contenders = driver_live_with_chips(driver);
+    int seat, live = 0, contenders = 0;
+
+    for (seat = 0; seat < driver->seats; seat++)
+    {
+        if (!driver->live[seat]) continue;
+        live++;
+        if (!driver_all_in(driver, seat)) contenders++;
+    }
+    if (live < 2) return true;
 
     for (seat = 0; seat < driver->seats; seat++)
     {
@@ -354,7 +363,7 @@ bool PeStud_BetDriverInitThirdStreetStacks(pe_stud_bet_driver_t *driver,
         if (driver->live[seat]) take_chips(driver, seat, driver->ante);
     pay(driver, bring_in, driver->round.bet);
 
-    if (driver_live_with_chips(driver) < 2)
+    if (driver_round_closed(driver))
         driver->to_act = -1;
     else if (!driver_all_in(driver, bring_in))
         driver->to_act = bring_in;
@@ -473,5 +482,266 @@ bool PeStud_BetDriverFold(pe_stud_bet_driver_t *driver)
     if (driver == NULL || driver->to_act < 0) return false;
     driver->live[driver->to_act] = false;
     driver_end_action(driver);
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* The whole-hand driver                                                     */
+/* ------------------------------------------------------------------------- */
+
+/* Copy the active street round back into the hand totals. */
+static void hand_sync(pe_stud_hand_t *hand)
+{
+    int seat;
+
+    hand->pot = 0;
+    for (seat = 0; seat < hand->state.seats; seat++)
+    {
+        hand->stack[seat] = hand->driver.stack[seat];
+        hand->put_in[seat] = hand->put_in_before_round[seat] + hand->driver.put_in[seat];
+        hand->pot += hand->put_in[seat];
+    }
+}
+
+/* Start the betting round of the completed street. On third street the first
+ * round posts the ante and the bring-in; the other streets start at
+ * PeStud_FirstToAct. */
+static bool hand_start_betting(pe_stud_hand_t *hand)
+{
+    int seat;
+    bool ok;
+
+    if (hand->state.street == PE_STUD_STREET_THIRD)
+        ok = PeStud_BetDriverInitThirdStreetStacks(&hand->driver, &hand->state,
+                                                   &hand->rules, hand->stack);
+    else
+        ok = PeStud_BetDriverInitStacks(&hand->driver, &hand->state,
+                                        &hand->rules, hand->stack);
+    if (!ok) return false;
+
+    for (seat = 0; seat < hand->state.seats; seat++)
+        hand->put_in_before_round[seat] = hand->put_in[seat];
+    hand->round_active = true;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandInit(pe_stud_hand_t *hand, int seats, pe_stud_game_t game,
+                     int dealer, const pe_stud_betting_rules_t *rules,
+                     const int64_t *stacks)
+{
+    int seat;
+
+    if (hand == NULL) return false;
+    memset(hand, 0, sizeof *hand);
+    if (game != PE_STUD_GAME_HIGH && game != PE_STUD_GAME_RAZZ) return false;
+    if (!PeStud_BettingRulesValid(rules)) return false;
+    if (seats < 2 || seats > PE_STUD_MAX_SEATS) return false;
+    if (stacks != NULL)
+        for (seat = 0; seat < seats; seat++)
+            if (stacks[seat] < 0) return false;
+
+    PeStud_StateInit(&hand->state, seats, game, dealer);
+    hand->rules = *rules;
+    hand->driver.to_act = -1;
+    hand->driver.seats = seats;
+    for (seat = 0; seat < seats; seat++)
+        hand->stack[seat] = (stacks == NULL) ? PE_STUD_STACK_UNLIMITED : stacks[seat];
+    return true;
+}
+
+static bool hand_deal_card(pe_stud_hand_t *hand, int seat, int card, bool up)
+{
+    if (hand == NULL || hand->round_active) return false;
+    if (hand->state.street == PE_STUD_STREET_SHOWDOWN) return false;
+    if (up)
+    {
+        if (!PeStud_DealUp(&hand->state, seat, card)) return false;
+    }
+    else if (!PeStud_DealDown(&hand->state, seat, card))
+    {
+        return false;
+    }
+    if (PeStud_StreetComplete(&hand->state)) return hand_start_betting(hand);
+    return true;
+}
+
+bool PeStud_HandDealUp(pe_stud_hand_t *hand, int seat, int card)
+{
+    return hand_deal_card(hand, seat, card, true);
+}
+
+bool PeStud_HandDealDown(pe_stud_hand_t *hand, int seat, int card)
+{
+    return hand_deal_card(hand, seat, card, false);
+}
+
+int PeStud_HandToAct(const pe_stud_hand_t *hand)
+{
+    if (hand == NULL || !hand->round_active) return -1;
+    return PeStud_BetDriverToAct(&hand->driver);
+}
+
+bool PeStud_HandRoundClosed(const pe_stud_hand_t *hand)
+{
+    return hand != NULL && hand->round_active &&
+           PeStud_BetDriverClosed(&hand->driver);
+}
+
+int64_t PeStud_HandOwed(const pe_stud_hand_t *hand)
+{
+    if (hand == NULL || !hand->round_active) return 0;
+    return PeStud_BetDriverOwed(&hand->driver);
+}
+
+bool PeStud_HandCheck(pe_stud_hand_t *hand)
+{
+    if (hand == NULL || !hand->round_active) return false;
+    if (!PeStud_BetDriverCheck(&hand->driver)) return false;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandCall(pe_stud_hand_t *hand)
+{
+    if (hand == NULL || !hand->round_active) return false;
+    if (!PeStud_BetDriverCall(&hand->driver)) return false;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandBet(pe_stud_hand_t *hand, int64_t amount)
+{
+    if (hand == NULL || !hand->round_active) return false;
+    if (!PeStud_BetDriverBet(&hand->driver, amount)) return false;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandComplete(pe_stud_hand_t *hand)
+{
+    if (hand == NULL || !hand->round_active) return false;
+    if (!PeStud_BetDriverComplete(&hand->driver)) return false;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandRaise(pe_stud_hand_t *hand, int64_t increment)
+{
+    if (hand == NULL || !hand->round_active) return false;
+    if (!PeStud_BetDriverRaise(&hand->driver, increment)) return false;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandFold(pe_stud_hand_t *hand)
+{
+    int seat;
+
+    if (hand == NULL || !hand->round_active) return false;
+    seat = PeStud_BetDriverToAct(&hand->driver);
+    if (!PeStud_BetDriverFold(&hand->driver)) return false;
+    hand->state.folded[seat] = true;
+    hand_sync(hand);
+    return true;
+}
+
+bool PeStud_HandAdvance(pe_stud_hand_t *hand)
+{
+    int seat, live = 0;
+
+    if (hand == NULL || hand->state.street == PE_STUD_STREET_SHOWDOWN)
+        return false;
+    if (!hand->round_active) return false;
+    if (!PeStud_StreetComplete(&hand->state)) return false;
+    if (!PeStud_BetDriverClosed(&hand->driver)) return false;
+
+    for (seat = 0; seat < hand->state.seats; seat++)
+        if (!hand->state.folded[seat]) live++;
+    if (live < 2)
+    {
+        hand->state.street = PE_STUD_STREET_SHOWDOWN;
+        hand->round_active = false;
+        return true;
+    }
+    if (!PeStud_AdvanceStreet(&hand->state)) return false;
+    hand->round_active = false;
+    return true;
+}
+
+bool PeStud_HandShowdown(pe_stud_hand_t *hand, const int *places)
+{
+    int64_t level = 0;
+    int seat;
+
+    if (hand == NULL || hand->state.street != PE_STUD_STREET_SHOWDOWN)
+        return false;
+    if (hand->pot <= 0 || places == NULL) return false;
+    for (seat = 0; seat < hand->state.seats; seat++)
+        if (!hand->state.folded[seat] && places[seat] < 1) return false;
+
+    /* One layer per contribution level, in turn. The seats that put in at
+     * least that much pay it, and the best place among them takes it. */
+    for (;;)
+    {
+        int64_t next = INT64_MAX, layer, share, odd;
+        int payers = 0, best = 0, ties = 0, given = 0, offset;
+        bool reached = true;
+
+        for (seat = 0; seat < hand->state.seats; seat++)
+            if (hand->put_in[seat] > level && hand->put_in[seat] < next)
+                next = hand->put_in[seat];
+        if (next == INT64_MAX) break;
+        for (seat = 0; seat < hand->state.seats; seat++)
+            if (hand->put_in[seat] >= next) payers++;
+        layer = (next - level) * payers;
+        level = next;
+
+        /* The live seats that reached the layer share its best place. If no
+         * live seat reached it, only folded seats paid the layer, so the best
+         * live seat takes it. */
+        for (int pass = 0; pass < 2 && ties == 0; pass++)
+        {
+            if (pass == 1) reached = false;
+            for (seat = 0; seat < hand->state.seats; seat++)
+            {
+                if (hand->state.folded[seat]) continue;
+                if (pass == 0 && hand->put_in[seat] < level) continue;
+                if (best == 0 || places[seat] < best)
+                {
+                    best = places[seat];
+                    ties = 1;
+                }
+                else if (places[seat] == best)
+                {
+                    ties++;
+                }
+            }
+        }
+        assert(best > 0); /* a hand in play always has at least one live seat */
+
+        /* The tied seats share the layer. They take it from the first seat
+         * clockwise from the dealer, so the chips left over by the split go to
+         * the first tied seat in that order. */
+        share = layer / ties;
+        odd = layer % ties;
+        for (offset = 1; offset <= hand->state.seats; offset++)
+        {
+            int64_t won;
+
+            seat = (hand->state.dealer + offset) % hand->state.seats;
+            if (hand->state.folded[seat] || places[seat] != best) continue;
+            if (reached && hand->put_in[seat] < level) continue;
+            won = share + ((given == 0) ? odd : 0);
+            given++;
+            /* A pile with no limit stays at the top of the stack rather than
+             * going over it. */
+            if (hand->stack[seat] > INT64_MAX - won)
+                hand->stack[seat] = INT64_MAX;
+            else
+                hand->stack[seat] += won;
+        }
+    }
+    hand->pot = 0;
     return true;
 }

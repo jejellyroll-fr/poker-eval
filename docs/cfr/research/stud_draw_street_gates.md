@@ -6,13 +6,15 @@ independent reference fixtures for the four games.
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
 - Check: `tests/test_stud_draw_street_gates.c`,
-  `tests/test_stud_street_state_machine.c` and
+  `tests/test_stud_street_state_machine.c`,
+  `tests/test_stud_hand.c` and
   `tests/test_draw_street_state_machine.c`.
 - Code under test: `include/poker_eval/engine/stud_streets.h`,
   `src/engine/stud_streets.c` (Stud streets, bring-in, action order),
   `include/poker_eval/engine/stud_betting.h`, `src/engine/stud_betting.c`
-  (fixed-limit betting), and `include/poker_eval/engine/draw_streets.h`,
-  `src/engine/draw_streets.c` (draw streets and their betting rounds).
+  (fixed-limit betting and the whole-hand Stud driver), and
+  `include/poker_eval/engine/draw_streets.h`, `src/engine/draw_streets.c`
+  (draw streets and their betting rounds).
 - Regenerate: `python3 scripts/research/generate_stud_draw_street_gates.py`.
 - Stale check: `python3 scripts/research/generate_stud_draw_street_gates.py --check`.
 
@@ -114,6 +116,7 @@ hand bigger than five cards plays its best five cards, as in the Stud games.
 | street order | tested | tested | tested | tested |
 | fixed-limit betting | tested | tested | tested | tested |
 | stacks and all-ins | tested | tested | tested | tested |
+| whole-hand Stud driver and side-pot payout | tested | tested | n/a | n/a |
 | player cap | engine does not cap | engine does not cap | tested | tested |
 | deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
 
@@ -203,10 +206,12 @@ seats started with.
 `PeStud_BetDriverCheck`, `Call`, `Bet`, `Complete`, `Raise` and `Fold` take an
 action for the seat whose turn it is and move the action clockwise to the next
 live seat with chips. A bet or a raise makes every other live seat act again.
-The round closes, and `PeStud_BetDriverToAct` returns -1, as soon as every
-live seat with chips has acted and put in the same amount. An all-in seat
-keeps its hand, but it never acts and does not block the close. When fewer
-than two live seats have chips left, no seat acts and the round starts closed.
+The round closes, and `PeStud_BetDriverToAct` returns -1, when fewer than two
+live seats remain or every live seat with chips has acted and put in the same
+amount. An all-in seat keeps its hand, but it never acts and does not block
+the close. On the later streets, when fewer than two live seats have chips
+left, no seat acts and the round starts closed. On third street, a bring-in
+seat that is all-in for less leaves the next live seat to call the bring-in.
 
 A call takes no more than the stack, so a seat that cannot cover goes all-in
 for less; `PeStud_BetDriverOwed` never returns more than the stack. A bet, a
@@ -215,11 +220,10 @@ and a refused action changes nothing. On third street a short stack posts what
 it holds for the ante or the bring-in and goes all-in; a short bring-in does
 not lower the 3 chips the other seats must call.
 
-One live seat with chips needs no action when it owes nothing: a fold before a
-bet closes the round without the last seat checking. It must still call or
-fold a bet from an all-in seat, because its committed amount is below the bet.
-A short round that could still owe money is closed by the step to the next
-live seat with chips, which finds no seat and returns -1.
+A fold that leaves one live seat closes the round, even when that seat has not
+matched the bring-in of the seat that folded. A seat must still call or fold a
+bet from an all-in seat, because that seat is live and its committed amount is
+below the bet.
 
 `tests/test_stud_bet_driver.c` checks this against its own reference: three
 checks close a street with no bet, a bet and two calls close it, a raise sends
@@ -232,6 +236,65 @@ bring-in and a short ante go all-in, a short call takes the whole stack and
 skips the seat, a short stack cannot open a bet or raise but can call all-in,
 a short all-in call does not reopen the action, and 300 random rounds conserve
 every chip and close.
+
+## The whole-hand Stud driver
+
+`pe_stud_hand_t` in `stud_betting.h` walks one Stud high or Razz hand from third
+street to the showdown on the same stacks. The hand owns `state`, which holds
+the cards, the folded seats, the dealer and the game. The fields `stack[]`,
+`put_in[]` and `pot` are the totals of the whole hand, while the embedded
+`driver` runs the current street's betting round.
+
+- `PeStud_HandInit` starts on third street with a copy of the rules. It refuses
+  an invalid game or rules, a seat count outside two to eight, and a negative
+  stack. The dealer wraps, and a NULL stack list gives every seat no chip limit.
+- `PeStud_HandDealUp` and `PeStud_HandDealDown` deal the cards of the current
+  street to the live seats. They refuse a call while a street is betting or at
+  the showdown, and they pass the existing card checks: no repeat, no card
+  outside the deck, and no card to a folded seat. When the last card of a street
+  is in, the betting round starts by itself. Third street posts the ante for
+  every live seat and the bring-in for its seat; the other streets start at
+  `PeStud_FirstToAct` and keep the open-pair option on fourth street.
+- `PeStud_HandToAct`, `PeStud_HandOwed` and `PeStud_HandRoundClosed` read the
+  active round. `PeStud_HandCheck`, `Call`, `Bet`, `Complete`, `Raise` and
+  `Fold` take an action with the same rules as the round driver. A fold also
+  marks the seat folded in `state.folded`, so it gets no later card and cannot
+  win. An all-in seat stays live, gets every later card and is skipped by the
+  action. The stacks and the pot pass from street to street, and the hand
+  conserves every chip.
+- `PeStud_HandAdvance` moves to the next street only when the current street is
+  complete and its betting round is closed. When fewer than two live seats
+  remain it goes straight to `SHOWDOWN`; the seventh street also moves to
+  `SHOWDOWN`.
+- `PeStud_HandShowdown` pays the pot out at the showdown. It takes the place of
+  each seat, 1 for the best hand, because the driver does not rank the hands.
+  A folded seat is out whatever place it has, and a live seat needs a place.
+  The pot is paid in layers: a seat wins at most what it put in, so a short
+  all-in seat takes the main pot it covered and cannot reach the side pot above
+  it. Each layer goes to the live seat with the best place that reached it,
+  and tied seats share the layer. When a layer does not divide, every chip left
+  over goes to the first tied seat clockwise from the dealer, with folded seats
+  passed over. Folded chips stay in the layers their contributions reached,
+  and a layer that no live seat reached goes to the best live seat. The
+  winnings go back on the stacks, a pile with no limit stays at the top of the
+  stack, and the pot falls to zero. A call outside the showdown, an empty pot,
+  a NULL place list and a live seat with a place below 1 are refused and pay
+  nothing.
+
+`tests/test_stud_hand.c` checks this against its own reference: a full
+three-handed Stud high hand with the bring-in completed and small and big bets
+on every street, a full Razz hand with the highest up card bringing in, a
+fourth-street open pair that bets the big amount, short all-in seats in both
+games that take the main pot but not the side pot, a heads-up bring-in fold
+that ends the hand without a call, a heads-up bring-in that is all-in for the
+ante and still gets every later card, a tied pot where the odd chip goes clockwise
+from the dealer, a three-way tie with a folded seat passed over, a folded seat
+whose ante is dead money and whose place wins nothing, a pile with no limit
+that stays at the top of the stack, the refusals, and 200 random whole hands
+whose chips and side-pot payouts match the reference. The test also reads the
+fixture and checks that the `whole_hand` gate of both Stud games is marked
+`tested`.
+
 ## The draw street machine
 
 `src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
@@ -400,25 +463,40 @@ does not call the code it checks:
     and a seat outside the table are all refused;
   - the hand reaches `SHOWDOWN` only after seven cards per seat.
 
+- **Whole-hand Stud driver.** `tests/test_stud_hand.c` checks the driver from
+  street to showdown against its own reference:
+  - a full Stud high hand and a full Razz hand on three stacks, with the ante,
+    bring-in, completion and every street's bet size;
+  - a short bring-in that goes all-in in both games: the main pot goes to the
+    short seat when its place is best, the side pot goes only to a seat that
+    reached it, and the all-in seat still gets every later card;
+  - a tied pot of 15 that splits 8 and 7, with the odd chip to the first tied
+    seat clockwise from the dealer;
+  - a folded seat with the best place on paper that wins nothing, while its
+    ante stays in the pot;
+  - invalid hands, repeated cards, cards outside a round, showdown refusals
+    and an empty pot;
+  - 200 random two-to-seven-seat hands in both games whose stacks and layer
+    payouts match an independent reference written in the test.
+
 ## Holes
 
 These are the rows a solver cannot use today. Each one needs code before it can
 get a gate:
 
-1. **No whole-hand Stud driver or pot payout, and no hand ranking in the draw
-   hand.** `src/engine/stud_betting.c` now plays the stacks and all-ins of one
-   Stud betting round, including the ante and the bring-in, and conserves the
-   chips in that round. There is still no Stud hand driver that walks every
-   street, and no Stud pot payout or side-pot split; the stacks must be passed
-   from one round to the next by the caller. `src/engine/draw_streets.c` plays
-   stacks, puts a seat all-in and pays the pot out in layers with a side pot for
-   each level, but it does not rank the hands: the caller gives the place of
-   each seat, and seats that tie split their layers, with the odd chips to the
-   first tied seat left of the button.
+1. **No showdown ranking inside either hand driver.** `src/engine/stud_betting.c`
+   now walks a whole Stud hand over every street on one stack, puts seats all-in
+   and pays the pot out in layers with a side pot for each level. The hand
+   driver does not rank the hands: the caller gives the place of each seat.
+   `src/engine/draw_streets.c` plays stacks, puts a seat all-in and pays the pot
+   out the same way, with the odd chips to the first tied seat left of the
+   button, and also takes the places from the caller.
 2. **No deck accounting or reshuffle.** Eight seats need 56 cards from a 52-card
    deck on seventh street. Nothing models the short-deck rule for the last
-   card, and nothing reshuffles. The state machine refuses a repeated card but
-   cannot deal a legal eighth hand.
+   card, and nothing reshuffles. The state machine and the whole-hand Stud
+   driver refuse a repeated card but cannot deal a legal eighth hand, so the
+   driver's two-to-eight seat range cannot finish a three-card seventh street
+   with eight seats.
 3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
    close to the house game and not equal to it.
 4. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
