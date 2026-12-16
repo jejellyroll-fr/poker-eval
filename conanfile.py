@@ -5,7 +5,7 @@ import os
 
 class PokerEvalConan(ConanFile):
     name = "poker-eval"
-    version = "1.3.4"
+    version = "1.3.5"
     # Repository-wide coverage is unresolved; avoid a false package-wide grant.
     license = "NOASSERTION"
     author = "Poker-eval Project"
