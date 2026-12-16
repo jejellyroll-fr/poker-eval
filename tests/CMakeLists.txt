@@ -976,6 +976,11 @@ set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysi
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_solver_batch_orchestrator
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
+    set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+        LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
     add_test(NAME pe_population_calibration_heldout_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
