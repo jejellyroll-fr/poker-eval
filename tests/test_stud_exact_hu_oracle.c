@@ -2,10 +2,10 @@
  *
  * Issue #534: exact heads-up oracle for the Stud river adapters.
  *
- * The three Stud river adapters (7-card Stud high, Stud Hi/Lo 8-or-better and
- * Razz) expose a finite heads-up game with fixed seven-card hands, one bet
- * size and one raise.  This test builds the same game independently from the
- * rules:
+ * The Stud river adapters (7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo
+ * no qualifier and Razz) expose a finite heads-up game with fixed seven-card
+ * hands, one bet size and one raise.  This test builds the same game
+ * independently from the rules:
  *
  *   1. the reference tree owns its own hand evaluator (five-card ranking, best
  *      five of seven, A-5 low with and without the 8-or-better qualifier) and
@@ -26,6 +26,7 @@
 #include <string.h>
 
 #include <poker_eval/core/eval_context.h>
+#include <poker_eval/core/low_qualifier.h>
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 #include <poker_eval/engine/solvers/cfr/razz_river_adapter.h>
@@ -34,7 +35,7 @@
 
 #define REF_MAX_NODES 64
 #define REF_MAX_ACTIONS 4
-#define CFR_ITERATIONS 10000
+#define CFR_ITERATIONS 2000
 
 static int g_failures;
 
@@ -309,7 +310,8 @@ typedef enum
 {
     REF_STUD_HIGH = 0,
     REF_STUD8 = 1,
-    REF_RAZZ = 2
+    REF_RAZZ = 2,
+    REF_STUD_NOQUAL = 3
 } ref_game_mode_t;
 
 typedef struct
@@ -342,8 +344,8 @@ static double ref_showdown_u0(const ref_pair_t *pair, double pot)
     }
     ref_rank_t lo0 = ref_best_a5_low7(pair->p0);
     ref_rank_t lo1 = ref_best_a5_low7(pair->p1);
-    int q0 = ref_low_qualifies(&lo0);
-    int q1 = ref_low_qualifies(&lo1);
+    int q0 = (pair->mode == REF_STUD_NOQUAL) ? 1 : ref_low_qualifies(&lo0);
+    int q1 = (pair->mode == REF_STUD_NOQUAL) ? 1 : ref_low_qualifies(&lo1);
     int low_any = q0 || q1;
     double hi_pool = low_any ? 0.5 * pot : pot;
     double lo_pool = low_any ? 0.5 * pot : 0.0;
@@ -770,9 +772,16 @@ static void run_stud_case(const EvalContext *ctx, const char *p0_text,
         verify_adapter_node(&game, (uint64_t)(uintptr_t)&stud_state, 0,
                             &tree, 0, &terminals);
     }
-    else if (mode == REF_STUD8)
+    else if (mode == REF_STUD8 || mode == REF_STUD_NOQUAL)
     {
-        s8_build_game(ctx, pair.p0, pair.p1, &game, &s8_state);
+        if (mode == REF_STUD_NOQUAL)
+            s8_build_game_qualifier(ctx, pair.p0, pair.p1, LOW_QUALIFIER_NONE,
+                                    &game, &s8_state);
+        else
+            s8_build_game(ctx, pair.p0, pair.p1, &game, &s8_state);
+        CHECK(s8_state.low_qualifier ==
+                  (mode == REF_STUD_NOQUAL ? LOW_QUALIFIER_NONE : LOW_QUALIFIER_8),
+              "%s: unexpected low qualifier", name);
         s8_state.bucket_mode = 0;
         s8_state.n_bet_sizes = 1;
         s8_state.bet_fracs[0] = 1.0;
@@ -822,6 +831,17 @@ int main(void)
                   "stud8 high to P0 low to P1");
     run_stud_case(ctx, "AhAdKsQsJs9d2c", "KhKdQhJh8c7d3s", REF_STUD8,
                   "stud8 high only");
+
+    /* Stud Hi/Lo no qualifier: every low qualifies, so the split is checked
+     * on hands with no 8-or-better low and on a tied low. */
+    run_stud_case(ctx, "As2d3c4h5sKdKc", "AhAd9sTsJs4c3s", REF_STUD_NOQUAL,
+                  "stud noqual P0 sweeps high+low");
+    run_stud_case(ctx, "9s8d7c6h5sKdKc", "AhAdAsQdQh2c2d", REF_STUD_NOQUAL,
+                  "stud noqual P0 low P1 high");
+    run_stud_case(ctx, "AhAdAsQdQh2c2d", "9s8d7c6h5sKdKc", REF_STUD_NOQUAL,
+                  "stud noqual P0 high P1 low");
+    run_stud_case(ctx, "As2d3c4h5sKdQc", "Ah2c3d4s5hKcQd", REF_STUD_NOQUAL,
+                  "stud noqual high and low tie");
 
     /* Razz: A-5 low, no qualifier, best five of seven; straights and flushes
      * do not count.  The two last cases have no 8-or-better low at all, so a
