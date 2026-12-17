@@ -6,7 +6,8 @@ static int valid_variant(pe_draw_variant_t variant, unsigned *max_cards)
     if (!max_cards) return 0;
     if (variant == PE_DRAW_BADUGI) *max_cards = 4u;
     else if (variant == PE_DRAW_TRIPLE_DRAW_27 ||
-             variant == PE_DRAW_SINGLE_DRAW_27) *max_cards = 5u;
+             variant == PE_DRAW_SINGLE_DRAW_27 ||
+             variant == PE_DRAW_TRIPLE_DRAW_A5) *max_cards = 5u;
     else return 0;
     return 1;
 }

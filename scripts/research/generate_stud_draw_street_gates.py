@@ -27,6 +27,7 @@ GAME_ENUMS = {
     "game_razz",
     "game_badugi",
     "game_27_triple_draw",
+    "game_a5_triple_draw",
 }
 
 BET_VALUES = {"none", "small", "big", "small_or_big_if_open_pair"}

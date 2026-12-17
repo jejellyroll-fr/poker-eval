@@ -60,6 +60,20 @@ int main(void)
     assert(pe_draw_features(PE_DRAW_BADUGI, triple, MASK_EMPTY, &f) != 0);
     assert(pe_draw_abstraction_key(PE_DRAW_BADUGI, triple, MASK_EMPTY) == 0);
 
+    /* A-5 triple draw uses ace-low ordering and accepts five cards. */
+    {
+        pe_draw_features_t a5;
+        assert(pe_draw_features(PE_DRAW_TRIPLE_DRAW_A5,
+                                mask_set(MASK_EMPTY, badugi_cards[0]),
+                                MASK_EMPTY, &a5) == 0);
+        assert(a5.rank_sum == 1 && a5.low_cards == 1);
+        assert(pe_draw_features(PE_DRAW_TRIPLE_DRAW_A5, triple, MASK_EMPTY, &a5) == 0);
+        assert(a5.cards_kept == 5 && a5.paired_ranks == 1);
+        assert(pe_draw_abstraction_key(PE_DRAW_TRIPLE_DRAW_A5, triple, MASK_EMPTY) != 0);
+        assert(pe_draw_abstraction_key(PE_DRAW_TRIPLE_DRAW_A5, triple, MASK_EMPTY) !=
+               pe_draw_abstraction_key(PE_DRAW_TRIPLE_DRAW_27, triple, MASK_EMPTY));
+    }
+
     assert(pe_draw_features(PE_DRAW_BADUGI, (mask_t)1ULL << 52,
                             MASK_EMPTY, &f) != 0);
     assert(pe_draw_features(PE_DRAW_BADUGI, badugi, (mask_t)1ULL << 52,

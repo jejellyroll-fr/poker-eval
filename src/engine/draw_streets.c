@@ -1,6 +1,6 @@
 /*
- * Draw streets: the three draw rounds of Badugi and 2-7 triple draw, and the
- * fixed-limit betting between them. Issue #534.
+ * Draw streets: the three draw rounds of Badugi, 2-7 triple draw and A-5 triple
+ * draw, and the fixed-limit betting between them. Issue #534.
  *
  * The rules are written once, in draw_streets.h. This file only applies them.
  */
@@ -44,7 +44,8 @@ int PeDraw_HandCards(pe_draw_variant_t variant)
     switch (variant)
     {
     case PE_DRAW_BADUGI: return 4;
-    case PE_DRAW_TRIPLE_DRAW_27: return 5;
+    case PE_DRAW_TRIPLE_DRAW_27:
+    case PE_DRAW_TRIPLE_DRAW_A5: return 5;
     default: return 0;
     }
 }

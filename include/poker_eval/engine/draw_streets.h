@@ -1,6 +1,6 @@
 /*
- * Draw streets: the three draw rounds of Badugi and 2-7 triple draw, and the
- * fixed-limit betting between them.
+ * Draw streets: the three draw rounds of Badugi, 2-7 triple draw and A-5 triple
+ * draw, and the fixed-limit betting between them.
  *
  * Issue #534. This module walks a whole draw hand: it deals, runs the four
  * betting rounds and the three draw rounds in order, and closes each round.
@@ -9,8 +9,9 @@
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
- *   - Badugi deals four cards, 2-7 triple draw five. The deal goes clockwise
- *     from the seat left of the button, one card to each live seat at a time.
+ *   - Badugi deals four cards, 2-7 triple draw and A-5 triple draw five. The
+ *     deal goes clockwise from the seat left of the button, one card to each
+ *     live seat at a time.
  *   - A hand has four betting rounds: before the first draw, between the
  *     draws, and after the last draw. The first two use the small bet, the
  *     last two the big bet.
@@ -53,7 +54,7 @@
 extern "C" {
 #endif
 
-#define PE_DRAW_MAX_SEATS 6 /* the cap of both games */
+#define PE_DRAW_MAX_SEATS 6 /* the cap of all three games */
 #define PE_DRAW_DEFAULT_SMALL_BLIND 5
 #define PE_DRAW_DEFAULT_BIG_BLIND 10
 #define PE_DRAW_DEFAULT_SMALL_BET 10
@@ -114,7 +115,7 @@ typedef struct
     pe_draw_betting_rules_t rules;
     int seats;
     int button;    /* the action starts on the first live seat after it */
-    int hand_size; /* 4 for Badugi, 5 for 2-7 triple draw */
+    int hand_size; /* 4 for Badugi, 5 for the triple draw games */
     pe_draw_step_t step;
 
     mask_t hand[PE_DRAW_MAX_SEATS];

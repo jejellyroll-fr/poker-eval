@@ -1,5 +1,5 @@
 /*
- * Draw street machine: Badugi and 2-7 triple draw. Issue #534.
+ * Draw street machine: Badugi, 2-7 triple draw and A-5 triple draw. Issue #534.
  *
  * The reference in this file is written from the rules and does not call the
  * code it checks for the expected values. A full hand walks the three draw
@@ -109,6 +109,7 @@ static void test_step_shape(void)
 
     assert(PeDraw_HandCards(PE_DRAW_BADUGI) == 4);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_27) == 5);
+    assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_A5) == 5);
     assert(PeDraw_HandCards((pe_draw_variant_t)7) == 0);
 
     for (step = 0; step < PE_DRAW_STEP_COUNT; step++)
@@ -385,6 +386,34 @@ static void test_27_bet_and_raise(void)
     assert(PeDraw_HandCall(&hand));
     assert(PeDraw_HandRoundClosed(&hand));
     puts("27 betting: blind, raise, call, and the cap refuses a second raise");
+}
+
+static void test_a5_triple_draw_hand(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int seat;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_TRIPLE_DRAW_A5, 2, 0, &rules, NULL));
+    assert(hand.hand_size == 5);
+    deal_all(&hand);
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandCheck(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+    while (PeDraw_HandDrawSeat(&hand) >= 0)
+        assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+
+    stand_pat_to_showdown(&hand);
+    assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
+    for (seat = 0; seat < 2; seat++)
+        assert(mask_popcount(hand.hand[seat]) == 5);
+    assert(!mask_intersects(hand.hand[0], hand.hand[1]));
+    puts("A-5 triple draw hand: 5 cards, three draw rounds and four betting rounds");
 }
 
 static void test_fold_ends_the_hand(void)
@@ -897,6 +926,8 @@ static void test_fixture_rows(void)
             variant = PE_DRAW_BADUGI;
         else if (strcmp(game->id, "27_triple_draw") == 0)
             variant = PE_DRAW_TRIPLE_DRAW_27;
+        else if (strcmp(game->id, "a5_triple_draw") == 0)
+            variant = PE_DRAW_TRIPLE_DRAW_A5;
         else
             continue;
 
@@ -957,6 +988,7 @@ int main(void)
     test_blinds();
     test_full_badugi_hand();
     test_27_bet_and_raise();
+    test_a5_triple_draw_hand();
     test_fold_ends_the_hand();
     test_all_in();
     test_side_pots();
