@@ -40,13 +40,14 @@
         "src/engine/solvers/cfr/stud_river_adapter.c",
         "src/engine/solvers/cfr/stud8_river_adapter.c",
         "src/benchmarks/bench_cfr_stud_river.c",
-        "src/benchmarks/bench_cfr_stud8_river.c"
+        "src/benchmarks/bench_cfr_stud8_river.c",
+        "tests/test_stud_exact_hu_oracle.c"
       ],
       "id": "stud_river_cfr_adapter",
-      "limitations": "river only, known hands; no independent exact BR or equilibrium comparison in CI",
+      "limitations": "river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver",
       "name": "Heads-up Stud river CFR adapters",
       "scope": "7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands",
-      "status": "supported_not_certified",
+      "status": "tested",
       "variants": [
         "7stud_high",
         "7stud_hilo8"
@@ -57,13 +58,14 @@
         "src/engine/solvers/cfr/draw_game_adapter.c",
         "src/engine/solvers/cfr/draw_chance.c",
         "tests/test_draw_game_adapter.c",
-        "tests/test_draw_chance.c"
+        "tests/test_draw_chance.c",
+        "tests/test_draw_exact_hu_oracle.c"
       ],
       "id": "draw_one_round_cfr_adapter",
-      "limitations": "one draw round only; the adapter smoke test uses empty discard masks; no independent exact BR comparison",
+      "limitations": "one draw round only, no betting; the exact oracle uses two actions per seat (stand pat or replace one card) and one fixed starting hand per variant; no multi-round solver",
       "name": "Two-player one-draw CFR adapter",
       "scope": "one draw round with caller-supplied discard menus",
-      "status": "supported_not_certified",
+      "status": "tested",
       "variants": [
         "badugi",
         "27_triple_draw"
@@ -79,13 +81,21 @@
       "variants": []
     },
     {
-      "evidence": [],
+      "evidence": [
+        "tests/test_stud_exact_hu_oracle.c",
+        "tests/test_draw_exact_hu_oracle.c"
+      ],
       "id": "exact_hu_oracle",
-      "limitations": "no exact heads-up Stud or Draw oracle runs in CI yet",
+      "limitations": "Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver",
       "name": "Independent exact heads-up Stud/Draw oracle",
-      "scope": "exact best response and sequence-form comparison in one finite Stud or Draw game",
-      "status": "unsupported",
-      "variants": []
+      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river and one-draw games",
+      "status": "tested",
+      "variants": [
+        "7stud_high",
+        "7stud_hilo8",
+        "badugi",
+        "27_triple_draw"
+      ]
     }
   ],
   "schema_version": 1,
@@ -113,11 +123,17 @@
       "draw": 13,
       "stud": 7
     },
+    "exact_br_support_statuses": {
+      "failed": 0,
+      "supported_not_certified": 0,
+      "tested": 4,
+      "unsupported": 16
+    },
     "lanes": {
       "failed": 0,
-      "supported_not_certified": 2,
-      "tested": 2,
-      "unsupported": 2
+      "supported_not_certified": 0,
+      "tested": 5,
+      "unsupported": 1
     },
     "street_gate_statuses": {
       "failed": 0,
@@ -127,8 +143,8 @@
     },
     "variant_lane_statuses": {
       "failed": 0,
-      "supported_not_certified": 11,
-      "tested": 18,
+      "supported_not_certified": 7,
+      "tested": 22,
       "unsupported": 33
     },
     "variants": 20
@@ -151,8 +167,8 @@
       },
       "enum": "game_7stud",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
-        "status": "unsupported"
+        "detail": "tests/test_stud_exact_hu_oracle.c compares the river adapter with an independent exact best response and DCFR value on fixed hands",
+        "status": "tested"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
       "family": "stud",
@@ -218,9 +234,10 @@
         "solver": {
           "evidence": [
             "src/engine/solvers/cfr/stud_river_adapter.c",
-            "src/benchmarks/bench_cfr_stud_river.c"
+            "src/benchmarks/bench_cfr_stud_river.c",
+            "tests/test_stud_exact_hu_oracle.c"
           ],
-          "status": "supported_not_certified"
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -245,7 +262,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
@@ -285,7 +301,7 @@
       },
       "enum": "game_razz",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
+        "detail": "no independent exact best-response oracle for this Stud variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
@@ -415,8 +431,8 @@
       },
       "enum": "game_7stud8",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
-        "status": "unsupported"
+        "detail": "tests/test_stud_exact_hu_oracle.c compares the Stud8 river adapter with an independent exact best response and DCFR value on sweep and split hands",
+        "status": "tested"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
       "family": "stud",
@@ -435,9 +451,10 @@
         "solver": {
           "evidence": [
             "src/engine/solvers/cfr/stud8_river_adapter.c",
-            "src/benchmarks/bench_cfr_stud8_river.c"
+            "src/benchmarks/bench_cfr_stud8_river.c",
+            "tests/test_stud_exact_hu_oracle.c"
           ],
-          "status": "supported_not_certified"
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [],
@@ -446,7 +463,7 @@
       },
       "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
       "limitations": [
-        "split-pot payout has no independent gate",
+        "the whole-hand split-pot payout has no independent gate",
         "the street engine does not support this variant",
         "no deck reshuffle"
       ],
@@ -458,7 +475,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
@@ -469,7 +485,7 @@
         "solver_algorithm"
       ],
       "name": "7-card Stud Hi/Lo 8-or-better",
-      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; split-pot payout is not independently gated",
+      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; the river split-pot payout is checked by an independent oracle, while the whole-hand split-pot driver is not independently gated",
       "players": {
         "max": 8,
         "min": 2
@@ -496,7 +512,7 @@
       },
       "enum": "game_7studnsq",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
+        "detail": "no independent exact best-response oracle for this Stud variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
@@ -573,7 +589,7 @@
       },
       "enum": "game_soko",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
+        "detail": "no independent exact best-response oracle for this Stud variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "one down card and four up cards are dealt; every up card is public",
@@ -648,7 +664,7 @@
       },
       "enum": "game_astud",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
+        "detail": "no independent exact best-response oracle for this Stud variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
@@ -726,7 +742,7 @@
       },
       "enum": null,
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a Stud game",
+        "detail": "no independent exact best-response oracle for this Stud variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "one down card and four up cards are dealt; every up card is public",
@@ -796,8 +812,8 @@
       },
       "enum": "game_badugi",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
-        "status": "unsupported"
+        "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands",
+        "status": "tested"
       },
       "exposed_cards": "none: every dealt card is private",
       "family": "draw",
@@ -870,9 +886,10 @@
         "solver": {
           "evidence": [
             "src/engine/solvers/cfr/draw_game_adapter.c",
-            "tests/test_draw_game_adapter.c"
+            "tests/test_draw_game_adapter.c",
+            "tests/test_draw_exact_hu_oracle.c"
           ],
-          "status": "supported_not_certified"
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -895,7 +912,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
@@ -934,8 +950,8 @@
       },
       "enum": "game_27_triple_draw",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
-        "status": "unsupported"
+        "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands",
+        "status": "tested"
       },
       "exposed_cards": "none: every dealt card is private",
       "family": "draw",
@@ -1013,9 +1029,10 @@
         "solver": {
           "evidence": [
             "src/engine/solvers/cfr/draw_game_adapter.c",
-            "tests/test_draw_game_adapter.c"
+            "tests/test_draw_game_adapter.c",
+            "tests/test_draw_exact_hu_oracle.c"
           ],
-          "status": "supported_not_certified"
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -1038,7 +1055,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
@@ -1077,7 +1093,7 @@
       },
       "enum": "game_a5_triple_draw",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1154,7 +1170,7 @@
       },
       "enum": "game_lowball27",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1232,7 +1248,7 @@
       },
       "enum": "game_lowball",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1309,7 +1325,7 @@
       },
       "enum": "game_5draw",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1388,7 +1404,7 @@
       },
       "enum": "game_5draw8",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1464,7 +1480,7 @@
       },
       "enum": "game_5drawnsq",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1540,7 +1556,7 @@
       },
       "enum": "game_5draw_std",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1619,7 +1635,7 @@
       },
       "enum": "game_5draw8_std",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1695,7 +1711,7 @@
       },
       "enum": "game_5drawnsq_std",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1771,7 +1787,7 @@
       },
       "enum": "game_badugi_hilo",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",
@@ -1848,7 +1864,7 @@
       },
       "enum": "game_archie",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for a drawn hand",
+        "detail": "no independent exact best-response oracle for this Draw variant yet",
         "status": "unsupported"
       },
       "exposed_cards": "none: every dealt card is private",

@@ -29,7 +29,7 @@
       "payoff_rules": "showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
       "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
       "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
-      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for a Stud game"},
+      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for this Stud variant yet"},
       "empirical_br_support": {"status": "unsupported", "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI"},
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
       "limitations": ["no deck reshuffle or short-deck rule", "the whole-hand driver takes the showdown places from the caller"]
@@ -49,7 +49,7 @@
       "payoff_rules": "showdown ranking comes from the caller; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
-      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for a drawn hand"},
+      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for this Draw variant yet"},
       "empirical_br_support": {"status": "unsupported", "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI"},
       "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
       "limitations": ["draw replacement sampling covers one round only", "no split-pot gate for Hi/Lo draw variants", "the whole-hand driver takes the showdown places from the caller"]
@@ -87,30 +87,32 @@
     {
       "id": "stud_river_cfr_adapter",
       "name": "Heads-up Stud river CFR adapters",
-      "status": "supported_not_certified",
+      "status": "tested",
       "scope": "7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands",
       "variants": ["7stud_high", "7stud_hilo8"],
       "evidence": [
         "src/engine/solvers/cfr/stud_river_adapter.c",
         "src/engine/solvers/cfr/stud8_river_adapter.c",
         "src/benchmarks/bench_cfr_stud_river.c",
-        "src/benchmarks/bench_cfr_stud8_river.c"
+        "src/benchmarks/bench_cfr_stud8_river.c",
+        "tests/test_stud_exact_hu_oracle.c"
       ],
-      "limitations": "river only, known hands; no independent exact BR or equilibrium comparison in CI"
+      "limitations": "river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver"
     },
     {
       "id": "draw_one_round_cfr_adapter",
       "name": "Two-player one-draw CFR adapter",
-      "status": "supported_not_certified",
+      "status": "tested",
       "scope": "one draw round with caller-supplied discard menus",
       "variants": ["badugi", "27_triple_draw"],
       "evidence": [
         "src/engine/solvers/cfr/draw_game_adapter.c",
         "src/engine/solvers/cfr/draw_chance.c",
         "tests/test_draw_game_adapter.c",
-        "tests/test_draw_chance.c"
+        "tests/test_draw_chance.c",
+        "tests/test_draw_exact_hu_oracle.c"
       ],
-      "limitations": "one draw round only; the adapter smoke test uses empty discard masks; no independent exact BR comparison"
+      "limitations": "one draw round only, no betting; the exact oracle uses two actions per seat (stand pat or replace one card) and one fixed starting hand per variant; no multi-round solver"
     },
     {
       "id": "full_street_cfr_solver",
@@ -124,11 +126,14 @@
     {
       "id": "exact_hu_oracle",
       "name": "Independent exact heads-up Stud/Draw oracle",
-      "status": "unsupported",
-      "scope": "exact best response and sequence-form comparison in one finite Stud or Draw game",
-      "variants": [],
-      "evidence": [],
-      "limitations": "no exact heads-up Stud or Draw oracle runs in CI yet"
+      "status": "tested",
+      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river and one-draw games",
+      "variants": ["7stud_high", "7stud_hilo8", "badugi", "27_triple_draw"],
+      "evidence": [
+        "tests/test_stud_exact_hu_oracle.c",
+        "tests/test_draw_exact_hu_oracle.c"
+      ],
+      "limitations": "Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver"
     }
   ],
   "variants": [
@@ -139,10 +144,11 @@
       "family": "stud",
       "final_cards": 7,
       "street_gate_id": "7stud_high",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_stud_exact_hu_oracle.c compares the river adapter with an independent exact best response and DCFR value on fixed hands"},
       "lanes": {
         "street_engine": {"status": "tested", "evidence": ["tests/test_stud_street_state_machine.c", "tests/test_stud_betting.c", "tests/test_stud_bet_driver.c", "tests/test_stud_hand.c"]},
         "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/unity_tests/test_stud_draw_games.c"]},
-        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/stud_river_adapter.c", "src/benchmarks/bench_cfr_stud_river.c"]}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/stud_river_adapter.c", "src/benchmarks/bench_cfr_stud_river.c", "tests/test_stud_exact_hu_oracle.c"]}
       }
     },
     {
@@ -165,12 +171,13 @@
       "enum": "game_7stud8",
       "family": "stud",
       "final_cards": 7,
-      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; split-pot payout is not independently gated",
-      "limitations": ["split-pot payout has no independent gate", "the street engine does not support this variant", "no deck reshuffle"],
+      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; the river split-pot payout is checked by an independent oracle, while the whole-hand split-pot driver is not independently gated",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_stud_exact_hu_oracle.c compares the Stud8 river adapter with an independent exact best response and DCFR value on sweep and split hands"},
+      "limitations": ["the whole-hand split-pot payout has no independent gate", "the street engine does not support this variant", "no deck reshuffle"],
       "lanes": {
         "street_engine": {"status": "unsupported", "evidence": []},
         "showdown": {"status": "supported_not_certified", "evidence": ["tests/unity_tests/test_stud_draw_games.c"]},
-        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/stud8_river_adapter.c", "src/benchmarks/bench_cfr_stud8_river.c"]}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/stud8_river_adapter.c", "src/benchmarks/bench_cfr_stud8_river.c", "tests/test_stud_exact_hu_oracle.c"]}
       }
     },
     {
@@ -243,11 +250,12 @@
       "hand_size": 4,
       "street_gate_id": "badugi",
       "payoff_rules": "showdown uses the largest set of cards with distinct ranks and distinct suits; four-card badugi beats a three-card badugi; ties compare the highest card, then the next, ace low; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands"},
       "lanes": {
         "street_engine": {"status": "tested", "evidence": ["tests/test_draw_street_state_machine.c"]},
         "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/test_python_draw_oracles.py"]},
         "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_stud_draw_street_gates.c"]},
-        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c"]}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c", "tests/test_draw_exact_hu_oracle.c"]}
       }
     },
     {
@@ -258,11 +266,12 @@
       "hand_size": 5,
       "street_gate_id": "27_triple_draw",
       "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand; a hand bigger than five cards plays its best five cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands"},
       "lanes": {
         "street_engine": {"status": "tested", "evidence": ["tests/test_draw_street_state_machine.c"]},
         "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/test_python_draw_oracles.py"]},
         "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_stud_draw_street_gates.c"]},
-        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c"]}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c", "tests/test_draw_exact_hu_oracle.c"]}
       }
     },
     {

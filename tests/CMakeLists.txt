@@ -785,6 +785,21 @@ else()
                     "(issue #534) is not registered")
 endif()
 
+# Issue #534: exact HU oracles for the Stud river adapters and the one-draw
+# adapter. Each test carries an independent reference built from the rules.
+add_poker_test(test_stud_exact_hu_oracle)
+set_tests_properties(test_stud_exact_hu_oracle PROPERTIES
+    LABELS "games;stud;oracle;validation;issue534"
+    TIMEOUT 120)
+add_poker_test(test_draw_exact_hu_oracle)
+if(TARGET test_draw_exact_hu_oracle)
+    target_sources(test_draw_exact_hu_oracle PRIVATE
+        game_theory/analytical_oracles.c)
+endif()
+set_tests_properties(test_draw_exact_hu_oracle PROPERTIES
+    LABELS "games;draw;oracle;validation;issue534"
+    TIMEOUT 120)
+
 # Issue #534: the Stud street state machine, the bring-in and the action order.
 # The test reads the same generated fixture as the gate test above.
 add_poker_test(test_stud_street_state_machine)
