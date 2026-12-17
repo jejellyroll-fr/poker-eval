@@ -1,5 +1,6 @@
 /*
- * Stud betting: the fixed-limit rules of the Stud high and Razz streets.
+ * Stud betting: the fixed-limit rules of the Stud high, Stud Hi/Lo and Razz
+ * streets.
  *
  * Issue #534. This module holds the money rules that go with the street
  * machine in stud_streets.h. It says what a bet costs and when a round may
@@ -226,7 +227,8 @@ bool PeStud_BetDriverFold(pe_stud_bet_driver_t *driver);
 /* ------------------------------------------------------------------------- */
 
 /*
- * A whole hand of Stud high or Razz. The hand owns the street state, including
+ * A whole hand of Stud high, Stud Hi/Lo or Razz. The hand owns the street
+ * state, including
  * the cards and the folded seats, and walks the streets from third to seventh
  * on one stack per seat. The caller deals the cards of each street, takes the
  * betting actions, and advances when the round is closed.

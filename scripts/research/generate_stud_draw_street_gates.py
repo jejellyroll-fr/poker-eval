@@ -22,6 +22,8 @@ TARGET = ROOT / "tests/fixtures/stud_draw_street_gates.h"
 
 GAME_ENUMS = {
     "game_7stud",
+    "game_7stud8",
+    "game_7studnsq",
     "game_razz",
     "game_badugi",
     "game_27_triple_draw",
