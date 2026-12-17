@@ -1211,7 +1211,8 @@ static void run_discard_range_case(pe_draw_variant_t variant, int hand_size,
  * ASan, so this case checks the exact action/chance shape and a deterministic
  * sample of outcomes through the adapter, including the first and last
  * outcomes and the independent terminal payoff. */
-static void run_27_full_discard_case(const char *p0_text, const char *p1_text,
+static void run_27_full_discard_case(pe_draw_variant_t variant,
+                                     const char *p0_text, const char *p1_text,
                                      int drawer, const char *name)
 {
     ref_draw_t rg;
@@ -1229,7 +1230,7 @@ static void run_27_full_discard_case(const char *p0_text, const char *p1_text,
     int a0, a1;
 
     memset(&rg, 0, sizeof(rg));
-    rg.variant = PE_DRAW_TRIPLE_DRAW_27;
+    rg.variant = variant;
     rg.hand_size = 5;
     rg.p0 = mask_of(p0_text);
     rg.p1 = mask_of(p1_text);
@@ -1441,6 +1442,10 @@ int main(void)
                   "7s", "7h", td27_lower_better, "27 tie hand");
     run_draw_case(PE_DRAW_TRIPLE_DRAW_27, 5, "2s3d4c6h8s", "3c4d5h6s7c",
                   "8s", "7c", td27_lower_better, "27 second hand");
+    run_draw_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5hKs", "2h3c4d6s8h",
+                  "Ks", "8h", td27_lower_better, "27 single-draw exact HU");
+    run_draw_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5h7s", "2h3c4d5s7h",
+                  "7s", "7h", td27_lower_better, "27 single-draw tie");
 
     /* Discard sizes 0..4 for each seat in turn, with the other seat standing
      * pat; the exact walk covers every replacement combination. */
@@ -1454,10 +1459,20 @@ int main(void)
     run_discard_range_case(PE_DRAW_TRIPLE_DRAW_27, 5, "2s3d4c5hKs",
                            "2h3c4d6s8h", 1, 4, td27_lower_better,
                            "27 P1 discards 0..4");
-    run_27_full_discard_case("2s3d4c5hKs", "2h3c4d6s8h", 0,
-                             "27 P0 discards all 5");
-    run_27_full_discard_case("2s3d4c5hKs", "2h3c4d6s8h", 1,
-                             "27 P1 discards all 5");
+    run_discard_range_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5hKs",
+                           "2h3c4d6s8h", 0, 4, td27_lower_better,
+                           "27 single P0 discards 0..4");
+    run_discard_range_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5hKs",
+                           "2h3c4d6s8h", 1, 4, td27_lower_better,
+                           "27 single P1 discards 0..4");
+    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
+                             "2h3c4d6s8h", 0, "27 P0 discards all 5");
+    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
+                             "2h3c4d6s8h", 1, "27 P1 discards all 5");
+    run_27_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
+                             "2h3c4d6s8h", 0, "27 single P0 all 5");
+    run_27_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
+                             "2h3c4d6s8h", 1, "27 single P1 all 5");
 
     if (g_failures != 0)
     {

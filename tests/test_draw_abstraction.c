@@ -50,6 +50,13 @@ int main(void)
     mask_t triple = cards(paired, 5);
     assert(pe_draw_features(PE_DRAW_TRIPLE_DRAW_27, triple, MASK_EMPTY, &f) == 0);
     assert(f.cards_kept == 5 && f.paired_ranks == 1);
+    pe_draw_features_t single;
+    assert(pe_draw_features(PE_DRAW_SINGLE_DRAW_27, triple, MASK_EMPTY, &single) == 0);
+    assert(single.cards_kept == 5 && single.paired_ranks == 1);
+    assert(single.rank_sum == f.rank_sum && single.low_cards == f.low_cards);
+    assert(pe_draw_abstraction_key(PE_DRAW_SINGLE_DRAW_27, triple, MASK_EMPTY) != 0);
+    assert(pe_draw_abstraction_key(PE_DRAW_SINGLE_DRAW_27, triple, MASK_EMPTY) !=
+           pe_draw_abstraction_key(PE_DRAW_TRIPLE_DRAW_27, triple, MASK_EMPTY));
     assert(pe_draw_features(PE_DRAW_BADUGI, triple, MASK_EMPTY, &f) != 0);
     assert(pe_draw_abstraction_key(PE_DRAW_BADUGI, triple, MASK_EMPTY) == 0);
 

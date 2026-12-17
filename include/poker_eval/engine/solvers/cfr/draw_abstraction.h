@@ -13,7 +13,8 @@ extern "C" {
 
 typedef enum pe_draw_variant_e {
     PE_DRAW_BADUGI = 0,
-    PE_DRAW_TRIPLE_DRAW_27 = 1
+    PE_DRAW_TRIPLE_DRAW_27 = 1,
+    PE_DRAW_SINGLE_DRAW_27 = 2
 } pe_draw_variant_t;
 
 typedef struct pe_draw_features_s {

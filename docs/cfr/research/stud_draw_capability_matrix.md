@@ -26,9 +26,9 @@ checks the row and disagrees; that test fails CI.
 ## Summary
 
 - Variants: 20 (draw 13, stud 7)
-- Variant lane statuses: tested 24, supported_not_certified 7, unsupported 31, failed 0
+- Variant lane statuses: tested 25, supported_not_certified 7, unsupported 30, failed 0
 - Street gate statuses: tested 33, supported_not_certified 0, unsupported 4, failed 0
-- Exact best-response statuses: tested 6, supported_not_certified 0, unsupported 14, failed 0
+- Exact best-response statuses: tested 7, supported_not_certified 0, unsupported 13, failed 0
 - Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
 
 ## Lanes
@@ -39,9 +39,9 @@ checks the row and disagrees; that test fails CI.
 | Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller |
 | Multi-seat Draw replacement chance (`draw_multiplayer_chance`) | tested | one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards | badugi, 27_triple_draw | chance only; the test walks three seats over three draw rounds; no betting and no multi-round CFR solver |
 | Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz river games with known hands | 7stud_high, 7stud_hilo8, 7stud_hilo_noqual, razz | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
-| Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus | badugi, 27_triple_draw | one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the 2-7 five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver |
+| Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus for Badugi and 2-7 draw games | badugi, 27_triple_draw, 27_single_draw | one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the 2-7 five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver |
 | Full-street Stud/Draw CFR solver (`full_street_cfr_solver`) | unsupported | Stud or Draw street engines wired into a CFR traversal and best-response measurement | - | no adapter or CFR lane walks the Stud streets or the multi-round draw steps |
-| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo 8-or-better, Hi/Lo no qualifier and Razz) and one-draw games | 7stud_high, 7stud_hilo8, 7stud_hilo_noqual, razz, badugi, 27_triple_draw | Stud river with fixed known hands; one-draw game with fixed hands, several starting hands, tied showdowns and 0..hand-size discards without betting (exact walk 0..4, 2-7 five-card discard exact count plus sample); not a full-street Stud or Draw solver |
+| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo 8-or-better, Hi/Lo no qualifier and Razz) and one-draw games | 7stud_high, 7stud_hilo8, 7stud_hilo_noqual, razz, badugi, 27_triple_draw, 27_single_draw | Stud river with fixed known hands; one-draw game with fixed hands, several starting hands, tied showdowns and 0..hand-size discards without betting (exact walk 0..4, 2-7 five-card discard exact count plus sample); not a full-street Stud or Draw solver |
 
 ## Variants
 
@@ -57,7 +57,7 @@ checks the row and disagrees; that test fails CI.
 | Badugi (`badugi`) | `game_badugi` | draw | 2-6 | 4 | tested | tested | tested | tested | unsupported |
 | 2-7 Triple Draw (`27_triple_draw`) | `game_27_triple_draw` | draw | 2-6 | 5 | tested | tested | tested | tested | unsupported |
 | A-5 Triple Draw (`a5_triple_draw`) | `game_a5_triple_draw` | draw | 2-6 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
-| 2-7 Single Draw (`27_single_draw`) | `game_lowball27` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 2-7 Single Draw (`27_single_draw`) | `game_lowball27` | draw | 2-6 | 5 | unsupported | tested | tested | tested | unsupported |
 | 5-card Draw A-5 Lowball (`a5_single_draw`) | `game_lowball` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
 | 5-card Draw High with joker (`5draw_high_joker`) | `game_5draw` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
 | 5-card Draw Hi/Lo 8-or-better with joker (`5draw_hilo8_joker`) | `game_5draw8` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
@@ -299,11 +299,11 @@ checks the row and disagrees; that test fails CI.
 - payoff rules: showdown uses 2-7 low, ace high, straights and flushes count against the hand
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
-- exact best-response support: unsupported (no independent exact best-response oracle for this Draw variant yet)
+- exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed 2-7 hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: the draw street engine supports Badugi and 2-7 triple draw only; no independent per-street gate
-- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+- limits: the draw street engine supports Badugi and 2-7 triple draw only; the one-draw CFR adapter covers one draw round without betting; no independent per-street gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, src/engine/solvers/cfr/draw_chance.c, src/engine/solvers/cfr/draw_abstraction.c, tests/test_draw_game_adapter.c, tests/test_draw_chance.c, tests/test_draw_abstraction.c, tests/test_draw_exact_hu_oracle.c)
 
 ### 5-card Draw A-5 Lowball
 
@@ -503,7 +503,8 @@ variants list the evaluator or adapter they have, or none. An independent
 exact heads-up oracle covers the finite Stud river games (7-card Stud
 high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz, with
 known hands) and the one-draw
-games without betting, including several starting hands, tied showdowns
+games (Badugi, 2-7 triple draw and 2-7 single draw) without betting,
+including several starting hands, tied showdowns
 and discard sizes from zero to the hand size (exact walk up to four cards;
 the 2-7 five-card discard checks the exact count and a deterministic sample);
 it does not certify a full-street Stud/Draw solver or a multi-round draw
