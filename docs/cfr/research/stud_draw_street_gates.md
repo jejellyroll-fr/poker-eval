@@ -1,7 +1,7 @@
-# Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi and 2-7 triple draw
+# Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw and A-5 triple draw
 
 Issue: #534. This file covers the first acceptance item: per-street gates and
-independent reference fixtures for the six games.
+independent reference fixtures for the seven games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
@@ -155,20 +155,36 @@ the next, ace low.
 Showdown: 2-7 low, ace high, straights and flushes count against the hand. A
 hand bigger than five cards plays its best five cards, as in the Stud games.
 
+### A-5 Triple Draw
+
+| Street | Dealt | Hidden | Visible | Draws | Bet | Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| deal | 5 | 5 | 0 | 0 | none | none |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
+| draw1 | 0 | 0 | 0 | up to 5 | none | none |
+| bet2 | 0 | 0 | 0 | 0 | small | left of the button |
+| draw2 | 0 | 0 | 0 | up to 5 | none | none |
+| bet3 | 0 | 0 | 0 | 0 | big | left of the button |
+| draw3 | 0 | 0 | 0 | up to 5 | none | none |
+| bet4 | 0 | 0 | 0 | 0 | big | left of the button |
+
+Showdown: A-5 low, aces low, straights and flushes ignored. The hand plays
+exactly five cards.
+
 ## Gate matrix
 
-| Gate | 7-Stud | Stud Hi/Lo 8 | Stud Hi/Lo no qual | Razz | Badugi | 2-7 TD |
-| --- | --- | --- | --- | --- | --- | --- |
-| game parameters | tested | tested | tested | tested | tested | tested |
-| showdown | tested | tested | tested | tested | tested | tested (5 and 7 cards) |
-| street card counts | tested | tested | tested | tested | n/a | n/a |
-| bring-in | tested | tested | tested | tested | n/a | n/a |
-| street order | tested | tested | tested | tested | tested | tested |
-| fixed-limit betting | tested | tested | tested | tested | tested | tested |
-| stacks and all-ins | tested | tested | tested | tested | tested | tested |
-| whole-hand Stud driver and side-pot payout | tested | tested (places from caller) | tested (places from caller) | tested | n/a | n/a |
-| player cap | engine does not cap | engine does not cap | engine does not cap | engine does not cap | tested | tested |
-| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
+| Gate | 7-Stud | Stud Hi/Lo 8 | Stud Hi/Lo no qual | Razz | Badugi | 2-7 TD | A-5 TD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| game parameters | tested | tested | tested | tested | tested | tested | tested |
+| showdown | tested | tested | tested | tested | tested | tested (5 and 7 cards) | tested (5 cards) |
+| street card counts | tested | tested | tested | tested | n/a | n/a | n/a |
+| bring-in | tested | tested | tested | tested | n/a | n/a | n/a |
+| street order | tested | tested | tested | tested | tested | tested | tested |
+| fixed-limit betting | tested | tested | tested | tested | tested | tested | tested |
+| stacks and all-ins | tested | tested | tested | tested | tested | tested | tested |
+| whole-hand Stud driver and side-pot payout | tested | tested (places from caller) | tested (places from caller) | tested | n/a | n/a | n/a |
+| player cap | engine does not cap | engine does not cap | engine does not cap | engine does not cap | tested | tested | tested |
+| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 
 ## The Stud street machine
 
@@ -350,14 +366,14 @@ fixture and checks that the `whole_hand` gate of both Stud games is marked
 
 ## The draw street machine
 
-`src/engine/draw_streets.c` holds the street order of Badugi and 2-7 triple
-draw, the fixed-limit betting between the draws, and the payout at the
+`src/engine/draw_streets.c` holds the street order of Badugi, 2-7 triple
+draw and A-5 triple draw, the fixed-limit betting between the draws, and the payout at the
 showdown. It does not evaluate the showdown: the caller gives the place of each
 seat, and the module pays the pot out.
 
 A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
-five in 2-7, one card at a time clockwise from the seat left of the button.
+five in 2-7 and A-5, one card at a time clockwise from the seat left of the button.
 The first two betting rounds use the small bet, the last two the big bet. The
 default rules are $5/$10 blinds, $10/$20 limits and a cap of three raises.
 
@@ -371,7 +387,7 @@ rounds start on the first live seat after the button.
 - `PeDraw_HandInit` starts the hand. It refuses an unknown variant, invalid
   rules, a seat count outside two to six, and a negative stack. It takes one
   stack per seat, and a NULL stack list gives every seat no chip limit. The
-  six-seat cap of both games is now a refusal, not only a rule in this
+  six-seat cap of all three games is now a refusal, not only a rule in this
   document.
 - `PeDraw_HandDeal` deals one card to `PeDraw_HandDealSeat`. It refuses a card
   outside the deck, a card a seat already holds, and a call outside the deal.
@@ -455,6 +471,8 @@ reference, written from the rules:
   two-card draw, and the showdown, with a pot of $180 and four cards per seat;
 - a two-handed 2-7 hand with a raise, a re-raise and a call, plus a cap of one
   raise that refuses the second raise;
+- a two-handed A-5 triple draw hand with five cards per seat, three draw
+  rounds and four betting rounds;
 - folds that leave one live seat and end the hand;
 - the public draw count of each round: -1 before the first draw and for a
   seat that has not drawn yet, then a two-card draw, a stand-pat round that
@@ -465,7 +483,7 @@ reference, written from the rules:
   cards, and a replacement in another seat's hand are all refused;
 - the seat count, the button wrap, a repeated card and a card outside the deck.
 
-The test also reads the two draw games from the generated fixture. It checks
+The test also reads the three draw games from the generated fixture. It checks
 that the rows, the street names, the bet sizes and the action agree with the
 machine: `left_of_big_blind` on `bet1`, `left_of_button` on the other rounds.
 It also checks that the `street_order`, `betting` and `player_cap` gates are
@@ -492,11 +510,16 @@ does not call the code it checks:
   the 7-5-4-3-2 and not the 3-4-5-6-7 straight; and five clubs plus the nine of
   diamonds play the 9-5-4-3-2, because every five-card hand of clubs is a
   flush. A hand of four cards still returns `LowHandVal_NOTHING`.
+- **A-5 triple draw.** For 500 random pairs of five-card hands, the A-5
+  evaluator orders the pair the same way as a reference written from the rules
+  (aces low, straights and flushes ignored). Anchor hands check that a suited
+  wheel equals an unsuited wheel, and hands of four and seven cards return
+  `LowHandVal_NOTHING`.
 - **Badugi.** For 500 random four-card and five-card hands, the size of the
   best badugi equals the size found by a reference that tries every subset with
   distinct ranks and suits. The #595 case `6d 6s 9h 7s` must give a three-card
   badugi, and a hand that is already a four-card badugi must keep four cards.
-- **Draw chance.** For Badugi and 2-7, every discard count from 0 to the hand
+- **Draw chance.** For Badugi, 2-7 and A-5 triple draw, every discard count from 0 to the hand
   size must give `C(52 - kept, discarded)` outcomes, because the discarded cards
   return to the deck. Each outcome replaces exactly the discarded cards, never a
   kept card, and keeps the hand size. `tests/test_draw_multiplayer_chance.c`

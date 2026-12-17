@@ -88,6 +88,29 @@ int main(void)
                                    single_hand, MASK_EMPTY) == 0);
         assert(pe_draw_chance_outcome_count(&chance) == 1u);
     }
+    /* A-5 Triple Draw uses the same five-card one-round chance rules. */
+    {
+        const int a5_values[] = {
+            MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+            MODERN_MAKE_CARD(MODERN_RANK_7, MODERN_SUIT_DIAMONDS),
+            MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_HEARTS),
+            MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_SPADES),
+            MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_CLUBS)
+        };
+        mask_t a5_hand = cards(a5_values, 5);
+        mask_t a5_discard = mask_set(MASK_EMPTY, a5_values[4]);
+        assert(pe_draw_chance_init(&chance, PE_DRAW_TRIPLE_DRAW_A5,
+                                   a5_hand, a5_discard) == 0);
+        assert(pe_draw_chance_outcome_count(&chance) == 48u);
+        for (uint64_t i = 0; i < pe_draw_chance_outcome_count(&chance); ++i) {
+            mask_t new_hand;
+            assert(pe_draw_chance_apply(&chance, i, &new_hand) == 0);
+            assert(mask_popcount(new_hand) == 5);
+        }
+        assert(pe_draw_chance_init(&chance, PE_DRAW_TRIPLE_DRAW_A5,
+                                   a5_hand, MASK_EMPTY) == 0);
+        assert(pe_draw_chance_outcome_count(&chance) == 1u);
+    }
     puts("Draw chance tests passed");
     return 0;
 }
