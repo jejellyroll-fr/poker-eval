@@ -785,12 +785,13 @@ else()
                     "(issue #534) is not registered")
 endif()
 
-# Issue #534: exact HU oracles for the Stud river adapters and the one-draw
-# adapter. Each test carries an independent reference built from the rules.
+# Issue #534: exact HU oracles for the Stud river adapters (7-card Stud high,
+# Stud Hi/Lo 8-or-better and Razz) and the one-draw adapter. Each test carries
+# an independent reference built from the rules.
 add_poker_test(test_stud_exact_hu_oracle)
 set_tests_properties(test_stud_exact_hu_oracle PROPERTIES
-    LABELS "games;stud;oracle;validation;issue534"
-    TIMEOUT 120)
+    LABELS "games;stud;razz;oracle;validation;issue534"
+    TIMEOUT 180)
 add_poker_test(test_draw_exact_hu_oracle)
 if(TARGET test_draw_exact_hu_oracle)
     target_sources(test_draw_exact_hu_oracle PRIVATE

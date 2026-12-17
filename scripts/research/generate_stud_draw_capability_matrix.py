@@ -419,9 +419,10 @@ def render_markdown(result: dict, gates: dict) -> str:
     out.append("High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in")
     out.append("`stud_draw_street_gates.md`, with the unsupported rows explicit. The other")
     out.append("variants list the evaluator or adapter they have, or none. An independent")
-    out.append("exact heads-up oracle covers the finite Stud river games (known hands) and")
-    out.append("the one-draw games without betting; it does not certify a full-street")
-    out.append("Stud/Draw solver or a multi-round draw equilibrium.")
+    out.append("exact heads-up oracle covers the finite Stud river games (7-card Stud")
+    out.append("high, Stud Hi/Lo 8-or-better and Razz, with known hands) and the one-draw")
+    out.append("games without betting; it does not certify a full-street Stud/Draw solver")
+    out.append("or a multi-round draw equilibrium.")
     out.append("")
     return "\n".join(out)
 

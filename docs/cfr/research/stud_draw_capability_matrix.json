@@ -39,18 +39,21 @@
       "evidence": [
         "src/engine/solvers/cfr/stud_river_adapter.c",
         "src/engine/solvers/cfr/stud8_river_adapter.c",
+        "src/engine/solvers/cfr/razz_river_adapter.c",
         "src/benchmarks/bench_cfr_stud_river.c",
         "src/benchmarks/bench_cfr_stud8_river.c",
+        "src/benchmarks/bench_cfr_razz_river.c",
         "tests/test_stud_exact_hu_oracle.c"
       ],
       "id": "stud_river_cfr_adapter",
       "limitations": "river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver",
       "name": "Heads-up Stud river CFR adapters",
-      "scope": "7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands",
+      "scope": "7-card Stud high, Stud Hi/Lo 8-or-better and Razz river games with known hands",
       "status": "tested",
       "variants": [
         "7stud_high",
-        "7stud_hilo8"
+        "7stud_hilo8",
+        "razz"
       ]
     },
     {
@@ -88,11 +91,12 @@
       "id": "exact_hu_oracle",
       "limitations": "Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver",
       "name": "Independent exact heads-up Stud/Draw oracle",
-      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river and one-draw games",
+      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo and Razz) and one-draw games",
       "status": "tested",
       "variants": [
         "7stud_high",
         "7stud_hilo8",
+        "razz",
         "badugi",
         "27_triple_draw"
       ]
@@ -126,8 +130,8 @@
     "exact_br_support_statuses": {
       "failed": 0,
       "supported_not_certified": 0,
-      "tested": 4,
-      "unsupported": 16
+      "tested": 5,
+      "unsupported": 15
     },
     "lanes": {
       "failed": 0,
@@ -144,8 +148,8 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 7,
-      "tested": 22,
-      "unsupported": 33
+      "tested": 23,
+      "unsupported": 32
     },
     "variants": 20
   },
@@ -281,7 +285,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": "7stud_high",
       "street_gate_rows": 5
     },
@@ -301,8 +305,8 @@
       },
       "enum": "game_razz",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for this Stud variant yet",
-        "status": "unsupported"
+        "detail": "tests/test_stud_exact_hu_oracle.c compares the Razz river adapter with an independent A-5 low reference, exact best response and DCFR value on fixed hands, including hands with no 8-or-better low",
+        "status": "tested"
       },
       "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
       "family": "stud",
@@ -366,8 +370,12 @@
           "status": "tested"
         },
         "solver": {
-          "evidence": [],
-          "status": "unsupported"
+          "evidence": [
+            "src/engine/solvers/cfr/razz_river_adapter.c",
+            "src/benchmarks/bench_cfr_razz_river.c",
+            "tests/test_stud_exact_hu_oracle.c"
+          ],
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -392,7 +400,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
@@ -411,7 +418,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": "razz",
       "street_gate_rows": 5
     },
@@ -492,7 +499,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": null,
       "street_gate_rows": 0
     },
@@ -569,7 +576,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": null,
       "street_gate_rows": 0
     },
@@ -644,7 +651,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": null,
       "street_gate_rows": 0
     },
@@ -722,7 +729,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": null,
       "street_gate_rows": 0
     },
@@ -792,7 +799,7 @@
       },
       "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
       "resource_limits": "no enum, evaluator or street engine exists for this variant; the registry exposes Sökö/Canadian Stud instead",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
       "street_gate_id": null,
       "street_gate_rows": 0
     },
