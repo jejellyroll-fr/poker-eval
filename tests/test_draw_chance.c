@@ -38,6 +38,33 @@ int main(void)
         assert(pe_draw_chance_apply(&chance, 0u, &new_hand) == 0);
         assert(new_hand == chance.hand);
     }
+    /* A seat-aware draw removes the opponent's cards too; the drawn card
+     * must not overlap either player's kept cards. */
+    {
+        mask_t hand = cards(values, 4);
+        mask_t blocked = mask_set(MASK_EMPTY,
+            MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_CLUBS));
+        blocked = mask_set(blocked,
+            MODERN_MAKE_CARD(MODERN_RANK_8, MODERN_SUIT_DIAMONDS));
+        mask_t kept;
+        assert(pe_draw_chance_init_blocked(&chance, PE_DRAW_BADUGI, hand,
+                                           discard, blocked) == 0);
+        kept = hand & ~discard;
+        assert(pe_draw_chance_outcome_count(&chance) ==
+               (uint64_t)(52 - mask_popcount(kept) - mask_popcount(blocked)));
+        for (uint64_t i = 0; i < pe_draw_chance_outcome_count(&chance); ++i) {
+            mask_t replacement, new_hand;
+            assert(pe_draw_chance_outcome(&chance, i, &replacement) == 0);
+            assert(mask_popcount(replacement) == 1);
+            assert((replacement & kept) == MASK_EMPTY);
+            assert((replacement & blocked) == MASK_EMPTY);
+            assert(pe_draw_chance_apply(&chance, i, &new_hand) == 0);
+            assert((new_hand & blocked) == MASK_EMPTY);
+        }
+        /* Another seat cannot block a card this seat keeps. */
+        assert(pe_draw_chance_init_blocked(&chance, PE_DRAW_BADUGI, hand,
+                                           discard, kept) == -1);
+    }
     puts("Draw chance tests passed");
     return 0;
 }

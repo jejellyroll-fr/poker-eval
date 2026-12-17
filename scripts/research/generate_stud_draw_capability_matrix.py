@@ -277,6 +277,11 @@ def build_outputs(root: Path, metadata_path: Path, gates_path: Path) -> tuple[di
         for gate in game["gates"]:
             gate_status_counts[gate["status"]] = gate_status_counts.get(gate["status"], 0) + 1
 
+    exact_br_status_counts: dict[str, int] = {status: 0 for status in vocabulary}
+    for variant in variants_out:
+        status = variant["exact_br_support"]["status"]
+        exact_br_status_counts[status] += 1
+
     result = {
         "schema_version": metadata["schema_version"],
         "issue": metadata["issue"],
@@ -296,6 +301,7 @@ def build_outputs(root: Path, metadata_path: Path, gates_path: Path) -> tuple[di
             "by_family": dict(sorted(family_counts.items())),
             "variant_lane_statuses": lane_status_counts,
             "street_gate_statuses": gate_status_counts,
+            "exact_br_support_statuses": exact_br_status_counts,
             "lanes": {status: sum(1 for lane in lanes if lane["status"] == status)
                       for status in vocabulary},
         },
@@ -339,6 +345,8 @@ def render_markdown(result: dict, gates: dict) -> str:
                + ", ".join(f"{key} {value}" for key, value in summary["variant_lane_statuses"].items()))
     out.append("- Street gate statuses: "
                + ", ".join(f"{key} {value}" for key, value in summary["street_gate_statuses"].items()))
+    out.append("- Exact best-response statuses: "
+               + ", ".join(f"{key} {value}" for key, value in summary["exact_br_support_statuses"].items()))
     out.append("- Top-level lane statuses: "
                + ", ".join(f"{key} {value}" for key, value in summary["lanes"].items()))
     out.append("")
@@ -410,10 +418,10 @@ def render_markdown(result: dict, gates: dict) -> str:
     out.append("Only the four gated variants have per-street gates today: 7-card Stud")
     out.append("High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in")
     out.append("`stud_draw_street_gates.md`, with the unsupported rows explicit. The other")
-    out.append("variants list the evaluator or adapter they have, or none. No full-street")
-    out.append("solver and no independent exact heads-up oracle exist for any Stud or Draw")
-    out.append("variant yet; the one-draw adapter and the river adapters are not a")
-    out.append("certified solver.")
+    out.append("variants list the evaluator or adapter they have, or none. An independent")
+    out.append("exact heads-up oracle covers the finite Stud river games (known hands) and")
+    out.append("the one-draw games without betting; it does not certify a full-street")
+    out.append("Stud/Draw solver or a multi-round draw equilibrium.")
     out.append("")
     return "\n".join(out)
 
