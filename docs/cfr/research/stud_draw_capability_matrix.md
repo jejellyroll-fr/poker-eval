@@ -26,9 +26,9 @@ checks the row and disagrees; that test fails CI.
 ## Summary
 
 - Variants: 20 (draw 13, stud 7)
-- Variant lane statuses: tested 22, supported_not_certified 7, unsupported 33, failed 0
+- Variant lane statuses: tested 23, supported_not_certified 7, unsupported 32, failed 0
 - Street gate statuses: tested 33, supported_not_certified 0, unsupported 4, failed 0
-- Exact best-response statuses: tested 4, supported_not_certified 0, unsupported 16, failed 0
+- Exact best-response statuses: tested 5, supported_not_certified 0, unsupported 15, failed 0
 - Top-level lane statuses: tested 5, supported_not_certified 0, unsupported 1, failed 0
 
 ## Lanes
@@ -37,17 +37,17 @@ checks the row and disagrees; that test fails CI.
 | --- | --- | --- | --- | --- |
 | Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz | no deck reshuffle; showdown places come from the caller |
 | Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; no multi-seat replacement sampling; showdown places come from the caller |
-| Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands | 7stud_high, 7stud_hilo8 | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
+| Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better and Razz river games with known hands | 7stud_high, 7stud_hilo8, razz | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
 | Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus | badugi, 27_triple_draw | one draw round only, no betting; the exact oracle uses two actions per seat (stand pat or replace one card) and one fixed starting hand per variant; no multi-round solver |
 | Full-street Stud/Draw CFR solver (`full_street_cfr_solver`) | unsupported | Stud or Draw street engines wired into a CFR traversal and best-response measurement | - | no adapter or CFR lane walks the Stud streets or the multi-round draw steps |
-| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river and one-draw games | 7stud_high, 7stud_hilo8, badugi, 27_triple_draw | Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver |
+| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo and Razz) and one-draw games | 7stud_high, 7stud_hilo8, razz, badugi, 27_triple_draw | Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver |
 
 ## Variants
 
 | Variant | Enum | Family | Players | Cards | Street engine | Showdown | Solver | Exact BR | Empirical BR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 7-card Stud High (`7stud_high`) | `game_7stud` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
-| Razz (`razz`) | `game_razz` | stud | 2-8 | 7 | tested | tested | unsupported | unsupported | unsupported |
+| Razz (`razz`) | `game_razz` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
 | 7-card Stud Hi/Lo 8-or-better (`7stud_hilo8`) | `game_7stud8` | stud | 2-8 | 7 | unsupported | supported_not_certified | tested | tested | unsupported |
 | 7-card Stud Hi/Lo no qualifier (`7stud_hilo_noqual`) | `game_7studnsq` | stud | 2-8 | 7 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
 | Sökö (Canadian Stud) (`five_card_stud_soko`) | `game_soko` | stud | 2-8 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
@@ -83,7 +83,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: tested (tests/test_stud_exact_hu_oracle.c compares the river adapter with an independent exact best response and DCFR value on fixed hands)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
@@ -105,13 +105,13 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: showdown uses A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
-- exact best-response support: unsupported (no independent exact best-response oracle for this Stud variant yet)
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
+- exact best-response support: tested (tests/test_stud_exact_hu_oracle.c compares the Razz river adapter with an independent A-5 low reference, exact best response and DCFR value on fixed hands, including hands with no 8-or-better low)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
 - limits: no deck reshuffle or short-deck rule; the whole-hand driver takes the showdown places from the caller
 - per-street gates: `razz.params` tested, `razz.showdown` tested, `razz.bring_in` tested, `razz.street_cards` tested, `razz.street_order` tested, `razz.betting` tested, `razz.stacks_all_in` tested, `razz.whole_hand` tested, `razz.deck_exhaustion` unsupported
-- lane evidence: street_engine tested (tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+- lane evidence: street_engine tested (tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/razz_river_adapter.c, src/benchmarks/bench_cfr_razz_river.c, tests/test_stud_exact_hu_oracle.c)
 
 ### 7-card Stud Hi/Lo 8-or-better
 
@@ -127,7 +127,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: high hand takes the high side and a qualifying 8-or-better low takes the low side; the river split-pot payout is checked by an independent oracle, while the whole-hand split-pot driver is not independently gated
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: tested (tests/test_stud_exact_hu_oracle.c compares the Stud8 river adapter with an independent exact best response and DCFR value on sweep and split hands)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
@@ -148,7 +148,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: high and low split without a qualifier; split-pot payout is not independently gated
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: unsupported (no independent exact best-response oracle for this Stud variant yet)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
@@ -169,7 +169,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: showdown uses the official Sökö order (four-card straight and four-card flush above one pair); no split pot
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: unsupported (no independent exact best-response oracle for this Stud variant yet)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
@@ -190,7 +190,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: unsupported (no independent exact best-response oracle for this Stud variant yet)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
@@ -211,7 +211,7 @@ checks the row and disagrees; that test fails CI.
 - chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
 - payoff rules: five-card stud high ranking
 - abstraction: none in the street or betting engines; river adapters expose their own bucket settings
-- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist
 - exact best-response support: unsupported (no independent exact best-response oracle for this Stud variant yet)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: no enum, evaluator or street engine exists for this variant; the registry exposes Sökö/Canadian Stud instead
@@ -499,6 +499,7 @@ Only the four gated variants have per-street gates today: 7-card Stud
 High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in
 `stud_draw_street_gates.md`, with the unsupported rows explicit. The other
 variants list the evaluator or adapter they have, or none. An independent
-exact heads-up oracle covers the finite Stud river games (known hands) and
-the one-draw games without betting; it does not certify a full-street
-Stud/Draw solver or a multi-round draw equilibrium.
+exact heads-up oracle covers the finite Stud river games (7-card Stud
+high, Stud Hi/Lo 8-or-better and Razz, with known hands) and the one-draw
+games without betting; it does not certify a full-street Stud/Draw solver
+or a multi-round draw equilibrium.

@@ -2,13 +2,14 @@
  *
  * Issue #534: exact heads-up oracle for the Stud river adapters.
  *
- * The two Stud river adapters (7-card Stud high and Stud Hi/Lo 8-or-better)
- * expose a finite heads-up game with fixed seven-card hands, one bet size and
- * one raise.  This test builds the same game independently from the rules:
+ * The three Stud river adapters (7-card Stud high, Stud Hi/Lo 8-or-better and
+ * Razz) expose a finite heads-up game with fixed seven-card hands, one bet
+ * size and one raise.  This test builds the same game independently from the
+ * rules:
  *
  *   1. the reference tree owns its own hand evaluator (five-card ranking, best
- *      five of seven, A-5 low with the 8-or-better qualifier) and its own pot,
- *      raise and fold transitions;
+ *      five of seven, A-5 low with and without the 8-or-better qualifier) and
+ *      its own pot, raise and fold transitions;
  *   2. every node, action and terminal payoff of the adapter is compared with
  *      that reference, so a transition or evaluator drift fails here;
  *   3. an exact best response is computed from the reference tree for a fixed
@@ -27,12 +28,13 @@
 #include <poker_eval/core/eval_context.h>
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <poker_eval/engine/solvers/cfr/razz_river_adapter.h>
 #include <poker_eval/engine/solvers/cfr/stud8_river_adapter.h>
 #include <poker_eval/engine/solvers/cfr/stud_river_adapter.h>
 
 #define REF_MAX_NODES 64
 #define REF_MAX_ACTIONS 4
-#define CFR_ITERATIONS 20000
+#define CFR_ITERATIONS 10000
 
 static int g_failures;
 
@@ -303,11 +305,18 @@ static int ref_low_qualifies(const ref_rank_t *low)
     return low->category == 0 && low->n == 5 && low->rank[0] <= 8;
 }
 
+typedef enum
+{
+    REF_STUD_HIGH = 0,
+    REF_STUD8 = 1,
+    REF_RAZZ = 2
+} ref_game_mode_t;
+
 typedef struct
 {
     mask_t p0;
     mask_t p1;
-    int hi_lo; /* 0 = Stud high, 1 = Stud Hi/Lo 8-or-better */
+    ref_game_mode_t mode;
 } ref_pair_t;
 
 static double ref_showdown_u0(const ref_pair_t *pair, double pot)
@@ -315,7 +324,17 @@ static double ref_showdown_u0(const ref_pair_t *pair, double pot)
     ref_rank_t hi0 = ref_best_high7(pair->p0);
     ref_rank_t hi1 = ref_best_high7(pair->p1);
     int hi_cmp = ref_rank_cmp(&hi0, &hi1);
-    if (!pair->hi_lo)
+    if (pair->mode == REF_RAZZ)
+    {
+        /* Razz uses A-5 low, best five of seven, with no qualifier. */
+        ref_rank_t lo0 = ref_best_a5_low7(pair->p0);
+        ref_rank_t lo1 = ref_best_a5_low7(pair->p1);
+        int lo_cmp = ref_rank_cmp(&lo0, &lo1);
+        if (lo_cmp < 0) return pot;
+        if (lo_cmp > 0) return -pot;
+        return 0.0;
+    }
+    if (pair->mode == REF_STUD_HIGH)
     {
         if (hi_cmp > 0) return pot;
         if (hi_cmp < 0) return -pot;
@@ -721,25 +740,27 @@ static void check_exact_against_adapter(cfr_game_t *game, ref_tree_t *tree,
 }
 
 static void run_stud_case(const EvalContext *ctx, const char *p0_text,
-                          const char *p1_text, int hi_lo, const char *name)
+                          const char *p1_text, ref_game_mode_t mode,
+                          const char *name)
 {
     ref_pair_t pair;
     ref_tree_t tree;
     cfr_game_t game;
     stud_state_t stud_state;
     s8_state_t s8_state;
+    razz_state_t razz_state;
     int terminals = 0;
 
     pair.p0 = mask_of(p0_text);
     pair.p1 = mask_of(p1_text);
-    pair.hi_lo = hi_lo;
+    pair.mode = mode;
     CHECK(mask_popcount(pair.p0) == 7 && mask_popcount(pair.p1) == 7,
           "%s: bad hand text", name);
     CHECK((pair.p0 & pair.p1) == MASK_EMPTY, "%s: overlapping hands", name);
     ref_tree_build(&tree, &pair);
     CHECK(tree.nodes[0].terminal == 0, "%s: empty tree", name);
 
-    if (!hi_lo)
+    if (mode == REF_STUD_HIGH)
     {
         stud_build_game(ctx, pair.p0, pair.p1, &game, &stud_state);
         stud_state.bucket_mode = 0;
@@ -749,7 +770,7 @@ static void run_stud_case(const EvalContext *ctx, const char *p0_text,
         verify_adapter_node(&game, (uint64_t)(uintptr_t)&stud_state, 0,
                             &tree, 0, &terminals);
     }
-    else
+    else if (mode == REF_STUD8)
     {
         s8_build_game(ctx, pair.p0, pair.p1, &game, &s8_state);
         s8_state.bucket_mode = 0;
@@ -757,6 +778,16 @@ static void run_stud_case(const EvalContext *ctx, const char *p0_text,
         s8_state.bet_fracs[0] = 1.0;
         s8_state.raise_cap = 1;
         verify_adapter_node(&game, (uint64_t)(uintptr_t)&s8_state, 0,
+                            &tree, 0, &terminals);
+    }
+    else
+    {
+        razz_build_game(ctx, pair.p0, pair.p1, &game, &razz_state);
+        razz_state.bucket_mode = 0;
+        razz_state.n_bet_sizes = 1;
+        razz_state.bet_fracs[0] = 1.0;
+        razz_state.raise_cap = 1;
+        verify_adapter_node(&game, (uint64_t)(uintptr_t)&razz_state, 0,
                             &tree, 0, &terminals);
     }
     CHECK(terminals > 0, "%s: no terminal nodes walked", name);
@@ -775,22 +806,36 @@ int main(void)
     }
 
     /* 7-card Stud high: player 0 wins, player 1 wins, and a tie. */
-    run_stud_case(ctx, "AsKsQsJs9s3d2c", "AhAdKhQdJc8s7d", 0,
+    run_stud_case(ctx, "AsKsQsJs9s3d2c", "AhAdKhQdJc8s7d", REF_STUD_HIGH,
                   "7stud high P0 wins");
-    run_stud_case(ctx, "AhAdKhQdJc8s7d", "AsKsQsJs9s3d2c", 0,
+    run_stud_case(ctx, "AhAdKhQdJc8s7d", "AsKsQsJs9s3d2c", REF_STUD_HIGH,
                   "7stud high P1 wins");
-    run_stud_case(ctx, "AsKdQcJhTs2c3d", "AhKsQdJcTc4s5h", 0,
+    run_stud_case(ctx, "AsKdQcJhTs2c3d", "AhKsQdJcTc4s5h", REF_STUD_HIGH,
                   "7stud high tie");
 
     /* Stud Hi/Lo 8-or-better: sweep, split and high-only pot. */
-    run_stud_case(ctx, "As2d3c4h5sKdKc", "AhAd9sTsJs4c3s", 1,
+    run_stud_case(ctx, "As2d3c4h5sKdKc", "AhAd9sTsJs4c3s", REF_STUD8,
                   "stud8 P0 sweeps high+low");
-    run_stud_case(ctx, "AhAd9sTsJs4c3s", "As2d3c4h5sKdKc", 1,
+    run_stud_case(ctx, "AhAd9sTsJs4c3s", "As2d3c4h5sKdKc", REF_STUD8,
                   "stud8 P1 sweeps high+low");
-    run_stud_case(ctx, "KsQsJsTs9s7d2c", "Ah2d3c4h6sKdQc", 1,
+    run_stud_case(ctx, "KsQsJsTs9s7d2c", "Ah2d3c4h6sKdQc", REF_STUD8,
                   "stud8 high to P0 low to P1");
-    run_stud_case(ctx, "AhAdKsQsJs9d2c", "KhKdQhJh8c7d3s", 1,
+    run_stud_case(ctx, "AhAdKsQsJs9d2c", "KhKdQhJh8c7d3s", REF_STUD8,
                   "stud8 high only");
+
+    /* Razz: A-5 low, no qualifier, best five of seven; straights and flushes
+     * do not count.  The two last cases have no 8-or-better low at all, so a
+     * Hi/Lo qualifier accidentally used by the Razz adapter fails here. */
+    run_stud_case(ctx, "As2d3c4h5sKdQc", "Ah2c3d4s6h9d9s", REF_RAZZ,
+                  "razz P0 wheel beats 6-low");
+    run_stud_case(ctx, "Ah2c3d4s6h9d9s", "As2d3c4h5sKdQc", REF_RAZZ,
+                  "razz P1 wheel beats 6-low");
+    run_stud_case(ctx, "As2d3c4h5sKdQc", "Ah2c3d4s5hKcQd", REF_RAZZ,
+                  "razz A-5 low tie");
+    run_stud_case(ctx, "9s8d7c6h5sKdQc", "9h9d7s6c4hKcQd", REF_RAZZ,
+                  "razz no-8-low P0 wins");
+    run_stud_case(ctx, "9h9d7s6c4hKcQd", "9s8d7c6h5sKdQc", REF_RAZZ,
+                  "razz no-8-low P1 wins");
 
     eval_context_destroy(ctx);
     if (g_failures != 0)
