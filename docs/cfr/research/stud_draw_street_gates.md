@@ -26,8 +26,15 @@ independent reference fixtures for the four games.
   `tests/test_draw_exact_hu_oracle.c` (one draw round). Both compare the CFR
   adapters with an independent rules reference, an exact best response and a
   matrix-game LP or minimax value. They cover fixed hands only: river play
-  in Stud and one-card draws without betting in Draw. Neither is a full-street
-  solver.
+  in Stud, and one-draw games without betting in Draw with several starting
+  hands, tied showdowns and discard sizes from 0 to the hand size (one seat
+  drawing at a time; the walk is exact up to four cards, and the 2-7
+  five-card discard checks the exact count C(47,5) plus a deterministic
+  adapter sample to keep the sanitizer run bounded). Neither is a full-street
+  solver, and none claims a multi-round Draw solver.
+- Multi-seat Draw chance: `tests/test_draw_multiplayer_chance.c` checks
+  `pe_draw_chance_init_blocked` for three seats over three draw rounds in
+  Badugi and 2-7 against an independent reference. It is a chance test only.
 
 ## How to read a status
 
@@ -457,7 +464,12 @@ does not call the code it checks:
 - **Draw chance.** For Badugi and 2-7, every discard count from 0 to the hand
   size must give `C(52 - kept, discarded)` outcomes, because the discarded cards
   return to the deck. Each outcome replaces exactly the discarded cards, never a
-  kept card, and keeps the hand size.
+  kept card, and keeps the hand size. `tests/test_draw_multiplayer_chance.c`
+  extends that reference to three seats over three draw rounds: it checks
+  `C(52 - |kept union other hands|, k)`, that every available replacement subset
+  appears once, that a discarded card returns to the pool and then blocks once
+  another seat holds it, and that two tied hands still block all their cards.
+  It does not solve a multi-round game.
 - **Draw legality.** A discard outside the hand, an oversized hand and an empty
   hand are rejected.
 
@@ -513,10 +525,11 @@ get a gate:
 4. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
    this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
    gate: only Stud high and Razz use the street machine.
-5. **Draw replacement sampling is one round only.** The machine refuses a
-   replacement card that a seat already holds, but nothing samples several
-   players drawing from one deck at once, and nothing checks the chance
-   probabilities of a full hand.
+5. **No multi-round Draw chance tree in a solver.** `pe_draw_chance_init_blocked`
+   samples one seat for one draw round with the other seats' cards blocked, and
+   `tests/test_draw_multiplayer_chance.c` checks three seats over three draw
+   rounds against an independent reference. No betting or CFR adapter walks
+   those rounds, and no multi-round draw equilibrium is certified.
 6. **The street machines are not wired into a solver.** No adapter or CFR lane
    walks the Stud streets or the draw steps. The river adapters still start
    from known cards.

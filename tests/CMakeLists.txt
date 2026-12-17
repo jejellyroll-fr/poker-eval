@@ -413,6 +413,7 @@ set(TEST_SOURCES
     test_push_fold.c
     test_push_fold_multiway.c
     test_draw_chance.c
+    test_draw_multiplayer_chance.c
     test_draw_game_adapter.c
     test_a5_triple_draw.c
     test_paytable_ev.c
@@ -707,6 +708,8 @@ set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")
 set_tests_properties(test_push_fold_multiway PROPERTIES LABELS "economics;tournament;multiway")
 set_tests_properties(test_draw_chance PROPERTIES LABELS "games;draw;engine")
+set_tests_properties(test_draw_multiplayer_chance PROPERTIES
+    LABELS "games;draw;chance;validation;issue534")
 set_tests_properties(test_draw_game_adapter PROPERTIES LABELS "games;draw;engine;cfr")
 set_tests_properties(test_paytable_ev PROPERTIES LABELS "economics;paytable")
 set_tests_properties(test_draw_optimizer_fn PROPERTIES LABELS "economics;paytable")
@@ -799,7 +802,7 @@ if(TARGET test_draw_exact_hu_oracle)
 endif()
 set_tests_properties(test_draw_exact_hu_oracle PROPERTIES
     LABELS "games;draw;oracle;validation;issue534"
-    TIMEOUT 120)
+    TIMEOUT 240)
 
 # Issue #534: the Stud street state machine, the bring-in and the action order.
 # The test reads the same generated fixture as the gate test above.

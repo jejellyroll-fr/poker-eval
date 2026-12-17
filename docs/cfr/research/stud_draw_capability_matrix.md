@@ -29,18 +29,19 @@ checks the row and disagrees; that test fails CI.
 - Variant lane statuses: tested 23, supported_not_certified 7, unsupported 32, failed 0
 - Street gate statuses: tested 33, supported_not_certified 0, unsupported 4, failed 0
 - Exact best-response statuses: tested 5, supported_not_certified 0, unsupported 15, failed 0
-- Top-level lane statuses: tested 5, supported_not_certified 0, unsupported 1, failed 0
+- Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
 
 ## Lanes
 
 | Lane | Status | Scope | Variants | Limits |
 | --- | --- | --- | --- | --- |
 | Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz | no deck reshuffle; showdown places come from the caller |
-| Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; no multi-seat replacement sampling; showdown places come from the caller |
+| Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller |
+| Multi-seat Draw replacement chance (`draw_multiplayer_chance`) | tested | one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards | badugi, 27_triple_draw | chance only; the test walks three seats over three draw rounds; no betting and no multi-round CFR solver |
 | Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better and Razz river games with known hands | 7stud_high, 7stud_hilo8, razz | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
-| Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus | badugi, 27_triple_draw | one draw round only, no betting; the exact oracle uses two actions per seat (stand pat or replace one card) and one fixed starting hand per variant; no multi-round solver |
+| Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus | badugi, 27_triple_draw | one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the 2-7 five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver |
 | Full-street Stud/Draw CFR solver (`full_street_cfr_solver`) | unsupported | Stud or Draw street engines wired into a CFR traversal and best-response measurement | - | no adapter or CFR lane walks the Stud streets or the multi-round draw steps |
-| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo and Razz) and one-draw games | 7stud_high, 7stud_hilo8, razz, badugi, 27_triple_draw | Stud river with fixed known hands; one-draw game with one-card replacements and no betting; not a full-street Stud or Draw solver |
+| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | tested | exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo and Razz) and one-draw games | 7stud_high, 7stud_hilo8, razz, badugi, 27_triple_draw | Stud river with fixed known hands; one-draw game with fixed hands, several starting hands, tied showdowns and 0..hand-size discards without betting (exact walk 0..4, 2-7 five-card discard exact count plus sample); not a full-street Stud or Draw solver |
 
 ## Variants
 
@@ -229,16 +230,16 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: showdown uses the largest set of cards with distinct ranks and distinct suits; four-card badugi beats a three-card badugi; ties compare the highest card, then the next, ace low; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
-- exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands)
+- exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on several hands, tied showdowns and discard sizes 0..hand size; exact walk 0..4, and the 2-7 five-card discard by exact count and deterministic sample)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- limits: the chance sampler draws one seat and one round at a time; no multi-round CFR solver; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
 - per-street gates: `badugi.params` tested, `badugi.showdown` tested, `badugi.draw_chance` tested, `badugi.draw_legality` tested, `badugi.street_order` tested, `badugi.betting` tested, `badugi.stacks_all_in` tested, `badugi.player_cap` tested, `badugi.deck_exhaustion` unsupported
-- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c, tests/test_draw_exact_hu_oracle.c)
+- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c, tests/test_draw_exact_hu_oracle.c)
 
 ### 2-7 Triple Draw
 
@@ -251,16 +252,16 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: showdown uses 2-7 low, ace high, straights and flushes count against the hand; a hand bigger than five cards plays its best five cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
-- exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed hands)
+- exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on several hands, tied showdowns and discard sizes 0..hand size; exact walk 0..4, and the 2-7 five-card discard by exact count and deterministic sample)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- limits: the chance sampler draws one seat and one round at a time; no multi-round CFR solver; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
 - per-street gates: `27_triple_draw.params` tested, `27_triple_draw.showdown_5` tested, `27_triple_draw.showdown_7` tested, `27_triple_draw.draw_chance` tested, `27_triple_draw.draw_legality` tested, `27_triple_draw.street_order` tested, `27_triple_draw.betting` tested, `27_triple_draw.stacks_all_in` tested, `27_triple_draw.player_cap` tested, `27_triple_draw.deck_exhaustion` unsupported
-- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c, tests/test_draw_exact_hu_oracle.c)
+- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c, tests/test_draw_exact_hu_oracle.c)
 
 ### A-5 Triple Draw
 
@@ -273,7 +274,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: showdown uses A-5 low, aces low, straights and flushes ignored
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -294,7 +295,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: showdown uses 2-7 low, ace high, straights and flushes count against the hand
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -315,7 +316,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: showdown uses A-5 low, aces low, straights and flushes ignored; the joker is in the deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -336,14 +337,14 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: standard high showdown; the joker is in the deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
 - exact best-response support: unsupported (no independent exact best-response oracle for this Draw variant yet)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- limits: the chance sampler draws one seat and one round at a time; no multi-round CFR solver; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
 - lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py, tests/test_5draw_exhaustive_multi.c); solver unsupported (no code)
 
 ### 5-card Draw Hi/Lo 8-or-better with joker
@@ -357,7 +358,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: high and an 8-or-better low split the pot; the joker is in the deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -378,7 +379,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: high and low split without a qualifier; the joker is in the deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -399,14 +400,14 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: standard high showdown on the standard 52-card deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
 - exact best-response support: unsupported (no independent exact best-response oracle for this Draw variant yet)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- limits: the chance sampler draws one seat and one round at a time; no multi-round CFR solver; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
 - lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py); solver unsupported (no code)
 
 ### 5-card Draw Hi/Lo 8-or-better
@@ -420,7 +421,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: high and an 8-or-better low split the pot on the standard 52-card deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -441,7 +442,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: high and low split without a qualifier on the standard 52-card deck
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -462,7 +463,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: badugi ranking for both high and low halves; split-pot payout is not independently gated
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -483,7 +484,7 @@ checks the row and disagrees; that test fails CI.
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
 - replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
 - dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
-- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- chance distribution: pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees
 - payoff rules: high and 8-or-better low split the pot; split-pot payout is not independently gated
 - abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
 - solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
@@ -501,5 +502,10 @@ High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in
 variants list the evaluator or adapter they have, or none. An independent
 exact heads-up oracle covers the finite Stud river games (7-card Stud
 high, Stud Hi/Lo 8-or-better and Razz, with known hands) and the one-draw
-games without betting; it does not certify a full-street Stud/Draw solver
-or a multi-round draw equilibrium.
+games without betting, including several starting hands, tied showdowns
+and discard sizes from zero to the hand size (exact walk up to four cards;
+the 2-7 five-card discard checks the exact count and a deterministic sample);
+it does not certify a full-street Stud/Draw solver or a multi-round draw
+equilibrium. A separate
+independent chance test walks three seats over three draw rounds with
+blocked hands; it does not solve a multi-round game.
