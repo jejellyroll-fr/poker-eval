@@ -117,6 +117,45 @@ That constant sum does not weaken the metrics above:
   `PE_GUARANTEE_NO_REGRET_ONLY` for the same reason as a zero-sum multiplayer
   game.
 
+### Supported splash lanes and limits
+
+- **Classic blinds root.** `pe-preflop-solve --root-dead-money AMOUNT` puts
+  the splash on the classic blind root without `--root-posts`. A preflop JSON
+  tree can be given too. The splash sweep
+  (`benchmarks/solver/splash_sensitivity.py`) checks the exported root and the
+  first decision's pot against arithmetic computed outside the solver, and
+  refuses a run whose root disagrees with the declared splash.
+- **Explicit per-seat roots.** `--root-posts` keeps its rule: one post per
+  player, plus `--root-dead-money` and a preflop JSON tree.
+- **Generated lane.** Without a tree, the generated fold/all-in preflop lane
+  accepts the same `--root-dead-money`.
+- **Monker import.** A native preflop `.tree` seats its header's `dead_money`.
+  The header's posts, dead money and stacks are scaled by the same factor,
+  anchored on the declared `--sb/--bb`. A header whose posts give no big-blind
+  anchor, or whose dead money is negative or non-finite, is refused instead of
+  falling back to the command-line root
+  (`tests/check_pe_preflop_monker_identity.cmake`).
+- **Terminal fixtures.** Hold'em at two, three and six seats, and PLO4, PLO5
+  and PLO6 at three seats, walk every terminal and check the payout split.
+
+The room contributes before the first decision. The splash enters the root
+pot, belongs to no seat, and raises neither a post, the amount to call, the
+minimum raise nor the acting order. Every dealt-in seat contests it under
+main-pot rules: it stays in the main pot when a seat went all in earlier, and
+a folded seat never wins it.
+
+Rake, fees, room-specific eligibility, conditional awards and timing are not
+modelled. This lane is rake-free, so terminal utilities sum to the splash and
+no certified net EV is claimed. A splash is accepted only at a preflop root;
+`--street flop`, `turn` and `river` refuse it, as do negative and non-finite
+amounts. `--br-mode exact` refuses a splash root, as described above.
+
+The `game_fingerprint` published in the report, stored in the checkpoint and
+written as the EV JSONL `context_identity` covers the root dead money, posts,
+pot, stacks, blinds and minimum raise. `--resume` refuses a checkpoint from
+another splash amount or one written before the root entered the fingerprint,
+and the sweep refuses two splash amounts that publish the same fingerprint.
+
 ## Sampling metadata
 
 When `br_mode == PE_BR_SAMPLED`, `pe_metrics_t` also carries:
