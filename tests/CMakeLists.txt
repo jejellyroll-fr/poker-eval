@@ -919,7 +919,10 @@ set_tests_properties(test_mpf_rake PROPERTIES LABELS "engine;cfr;rake")
 # Omaha Hi/Lo 8-or-better showdowns for PLO4/5/6 (issue #237): hand-worked
 # splits, random deals against an independent oracle, and a river solve.
 add_poker_test(test_mpf_hilo8)
-set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo")
+# Six river solves plus random-deal checks: 10.91 s on ubuntu-24.04-arm,
+# 2-4 s on Linux/Windows, but the 30 s default timed out on the slow
+# macos-15-intel runner (run 50022697945). Same budget as the other CFR tests.
+set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo" TIMEOUT 180)
 # PLO4/5/6 hand features and strategy buckets (issue #238): fixtures, random
 # deals against brute force, bucket keys and strategy aggregation.
 # Issue #256: running statistics and the adaptive-variance sampling policy.
@@ -976,6 +979,11 @@ set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysi
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_solver_batch_orchestrator
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
+    set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+        LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
     add_test(NAME pe_population_calibration_heldout_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
