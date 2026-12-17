@@ -67,7 +67,7 @@ these spots.
 | First to act | big blind (OOP) | seat 1; both seats share one sampled range | n/a |
 | Betting tree | ½-pot and pot bets, pot raises to all-in, 24 decisions | one pot-sized bet, call or fold, no raise | **no** |
 | Ranges | top 10% / top 5–15%, unpublished lists | seeded uniform sample of the legal hands, same list both seats | **no** |
-| Range width | 16,790–21,100 hands | 1,024 combos (see §5 for why not ~19k) | **no** |
+| Range width | 16,790–21,100 hands | 1,024 combos (§5: ~19k is now affordable but not yet run) | **no** |
 | Rake | not published | none | unknown |
 | Exploitability formula | not published | NashConv / 2 per hand, exact BR | assumed |
 | Evaluator | vendor's separate checker | lane A exact vector BR (`guarantee=nash`) | **no** |
@@ -145,26 +145,56 @@ information sets and 1,024 uniformly sampled combos. The similar order of
 magnitude at 1,000 iterations (0.0010–0.0022% here, 0.0017–0.0065% for Hydra)
 is a coincidence of two different games, not evidence about either solver.
 
-## 5. Scaling: why the campaign uses 1,024 combos
+The ms/it and t→target columns above predate the fix in §5, which cuts the
+solve cost per iteration by about 5× at 1,024 combos without changing the
+exploitability trajectories; they have not been regenerated.
 
-Same board A, 20 DCFR iterations, one exact BR at the end, on the machine
-above:
+## 5. Scaling with the range width
 
-| Combos per range | Solve ms / iteration | BR seconds | Peak RSS |
-|---|---|---|---|
-| 1,024 | 52.9 | 0.049 | 4.2 MiB |
-| 2,048 | 219.2 | 0.121 | 6.8 MiB |
-| 4,096 | 836.8 | 0.239 | 9.6 MiB |
+Same board A, 20 DCFR iterations, seed 11, one exact BR at the end, one
+thread, on the machine above. Release build configured like the §4 one
+(`BUILD_GPU`, `ENABLE_OPENMP`, bindings and examples off); the project's
+default configuration links more libraries and reads about 4 MiB more peak
+RSS. "Before" is the solver as of `39f1a31f`, "after" the fix below:
 
-The regret updates grow with the square of the sampled range width (×4 per
-doubling), while the exact best response grows roughly linearly. Both use the
-showdown sweep for terminal values, so the quadratic term sits elsewhere in
-the solve path; it has not been located yet. Extrapolated, a Hydra-sized
-range (~19,000 combos) costs
-about 18 s per iteration, so 1,000 iterations would take about five hours per
-run; an aborted 100-iteration run at 19,000 combos was still going after
-13 minutes. That is the first performance gap to close before a matched
-comparison is worth running, and it is independent of Hydra.
+| Combos per range | Solve ms / iteration, before | Solve ms / iteration, after | BR seconds, after | Peak RSS, before | Peak RSS, after |
+|---|---|---|---|---|---|
+| 1,024 | 53.2 | 10.3 | 0.050 | 4.8 MiB | 5.1 MiB |
+| 2,048 | 209.4 | 18.4 | 0.110 | 6.4 MiB | 5.6 MiB |
+| 4,096 | 836.7 | 37.2 | 0.253 | 9.8 MiB | 11.7 MiB |
+| 8,192 | not run | 76.5 | 0.495 | not run | 14.1 MiB |
+| 19,000 | not run (≈18 s extrapolated) | 169.9 | 1.254 | not run | 40.8 MiB |
+| 178,365 (full range, enumerated, 2 iterations) | not run (≈26 min extrapolated) | 1,632 | 11.09 | not run | 187.4 MiB |
+
+Before the fix the regret updates grew with the square of the range width
+(×4 per doubling) while the exact best response grew linearly. The quadratic
+term was in the vector traversal (`src/solver/domain/traversal_full_vector.c`),
+not in the terminals: at every decision node it priced two per-combo
+quantities by walking every (combo, opponent combo) pair through the
+compatibility callback:
+
+- the non-acting player's action weight, the acting player's compatible
+  reach through the action divided by its total compatible reach;
+- the acting player's counterfactual opponent reach for the regret update.
+
+Both are the compatible-mass quantity the best response already takes from
+the game's `combo_mass` callback, which the PLO4 adapter answers with one
+inclusion-exclusion sweep. Heads-up games that provide the callback now use it
+in the traversal too (games with more players keep the pairwise walk). The
+sweep is exact in real arithmetic and differs from the pairwise sums by
+round-off only; rerunning the checked-in campaigns
+(`pe_plo4_time_to_target_spots`, `_targets`, `_turn_spots` and
+`pe_plo4_hydra_boards_fixed_horizon`) reproduces every run's iteration count,
+stopping reason and target outcome. Exploitability stays within 1e-11
+relative of the committed values: at most 9.9e-12 over the 900 checkpoints of
+the Hydra-board campaign, and at most 7.4e-14 on the final values of the other
+three (330 runs).
+
+At a Hydra-sized range (~19,000 combos) one iteration now costs about 0.17 s,
+so 1,000 iterations take about three minutes of solve time plus the exact BR
+(about 1.3 s per measurement). The full 178,365-combo river costs about 1.6 s
+per iteration; that width was timed, not compared against the old path. The range width no longer blocks a matched comparison; the
+range input and the tree in §6 still do.
 
 ## 6. What a real comparison needs
 
@@ -175,9 +205,8 @@ In order:
    instead of a seeded uniform sample.
 2. **A multi-size tree** with raises to all-in in lane A and in the
    certifier, so the 24-decision tree can be declared and certified.
-3. **A solve that scales like the BR**: find and remove the quadratic term in
-   lane A's regret updates, so a ~19k-combo river costs well under a second
-   per iteration instead of about 18 s.
+3. ~~**A solve that scales like the BR**~~: done (§5). A ~19k-combo river
+   now costs about 0.17 s per iteration instead of about 18 s.
 4. **Hydra's exact inputs**: weighted range lists, tree export, and, for a
    time comparison, solve time, hardware, threads and peak RSS on the same
    machine.
@@ -186,7 +215,7 @@ In order:
    [external_strategy_certification.md](../guides/external_strategy_certification.md)),
    so both exploitabilities come from the same best response.
 
-Until 1–3 land, poker-eval can publish only the board-matched numbers above,
+Until 1 and 2 land, poker-eval can publish only the board-matched numbers above,
 labelled as such.
 
 ## 7. Draft question for the Hydra community (not sent)

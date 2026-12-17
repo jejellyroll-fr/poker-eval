@@ -163,6 +163,236 @@ static int toy_terminal_reach_observer(
     return probe->fail ? -1 : 0;
 }
 
+/* Two-decision fixture for the aggregate-mass fast path: player 0 acts, then
+ * player 1 acts on an infoset that depends on player 0's action. Ten combos
+ * are the pairs of five cards; two combos are compatible when they share no
+ * card. Terminal values are conditional on the owner's combo, as the PLO4
+ * adapter's are, so the non-acting player's action weights matter. */
+#define DUO_COMBOS 10u
+
+typedef struct
+{
+    int depth;
+    int first;
+    int second;
+} duo_state_t;
+
+static const duo_state_t DUO_ROOT = {0, -1, -1};
+static const duo_state_t DUO_MIDDLE[2] = {{1, 0, -1}, {1, 1, -1}};
+static const duo_state_t DUO_LEAVES[2][2] = {
+    {{2, 0, 0}, {2, 0, 1}}, {{2, 1, 0}, {2, 1, 1}}};
+static unsigned duo_mass_calls;
+
+static unsigned duo_mask(pe_combo_id_t combo)
+{
+    unsigned index = 0u;
+    for (unsigned a = 0u; a < 5u; ++a)
+        for (unsigned b = a + 1u; b < 5u; ++b, ++index)
+            if (index == combo)
+                return (1u << a) | (1u << b);
+    return 0u;
+}
+
+static int duo_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return ((const duo_state_t *)state)->depth == 2;
+}
+
+static int duo_acting_player(const void *state, void *user)
+{
+    (void)user;
+    return ((const duo_state_t *)state)->depth;
+}
+
+static uint16_t duo_action_count(const void *state, void *user)
+{
+    (void)user;
+    return ((const duo_state_t *)state)->depth == 2 ? 0u : 2u;
+}
+
+static uint64_t duo_infoset_key(const void *state, void *user)
+{
+    const duo_state_t *duo = (const duo_state_t *)state;
+    (void)user;
+    return duo->depth == 0 ? UINT64_C(1) : UINT64_C(10) + (uint64_t)duo->first;
+}
+
+static int duo_strategy(const void *state, uint64_t infoset_key,
+                        uint16_t action, pe_value_vec_t *out, void *user)
+{
+    (void)state;
+    (void)user;
+    if (action > 1u)
+        return -1;
+    for (size_t combo = 0u; combo < out->n; ++combo)
+    {
+        double first = 0.15 + 0.07 * (double)combo +
+                       0.05 * (double)(infoset_key % 3u);
+        out->v[combo] = action == 0u ? first : 1.0 - first;
+    }
+    return 0;
+}
+
+static const void *duo_apply_action(const void *state, uint16_t action,
+                                    void *user)
+{
+    const duo_state_t *duo = (const duo_state_t *)state;
+    (void)user;
+    if (action > 1u || duo->depth > 1)
+        return NULL;
+    return duo->depth == 0 ? (const void *)&DUO_MIDDLE[action]
+                           : (const void *)&DUO_LEAVES[duo->first][action];
+}
+
+static int duo_combo_compatible(const void *state, uint8_t player,
+                                pe_combo_id_t player_combo, uint8_t opponent,
+                                pe_combo_id_t opponent_combo, void *user)
+{
+    (void)state;
+    (void)user;
+    return player != opponent &&
+           (duo_mask(player_combo) & duo_mask(opponent_combo)) == 0u;
+}
+
+static double duo_payoff(pe_combo_id_t hero, pe_combo_id_t villain,
+                         const duo_state_t *leaf)
+{
+    return (double)((hero * 7u + villain * 3u + (unsigned)leaf->first * 5u +
+                     (unsigned)leaf->second * 11u) % 9u) - 4.0;
+}
+
+static int duo_terminal_values(const void *state, const pe_reach_vec_t *reach,
+                               pe_value_vec_t *out_values,
+                               uint8_t player_count, void *user)
+{
+    const duo_state_t *leaf = (const duo_state_t *)state;
+    (void)user;
+    if (player_count != 2u)
+        return -1;
+    for (uint8_t player = 0u; player < 2u; ++player)
+        for (pe_combo_id_t combo = 0u; combo < DUO_COMBOS; ++combo)
+        {
+            double mass = 0.0;
+            double value = 0.0;
+            for (pe_combo_id_t other = 0u; other < DUO_COMBOS; ++other)
+            {
+                double weight;
+                if ((duo_mask(combo) & duo_mask(other)) != 0u)
+                    continue;
+                weight = reach[1u - player].v[other];
+                mass += weight;
+                value += weight * (player == 0u
+                                       ? duo_payoff(combo, other, leaf)
+                                       : -duo_payoff(other, combo, leaf));
+            }
+            out_values[player].v[combo] = mass > 0.0 ? value / mass : 0.0;
+        }
+    return 0;
+}
+
+static int duo_combo_mass(const void *state, const pe_reach_vec_t *reach,
+                          uint8_t player, pe_value_vec_t *out_mass,
+                          void *user)
+{
+    (void)state;
+    (void)user;
+    if (player > 1u || out_mass->n != DUO_COMBOS)
+        return -1;
+    for (pe_combo_id_t combo = 0u; combo < DUO_COMBOS; ++combo)
+    {
+        /* Summed backwards, so the comparison below is not bit-for-bit by
+           construction. */
+        double mass = 0.0;
+        for (pe_combo_id_t other = DUO_COMBOS; other-- > 0u;)
+            if ((duo_mask(combo) & duo_mask(other)) == 0u)
+                mass += reach[1u - player].v[other];
+        out_mass->v[combo] = mass;
+    }
+    ++duo_mass_calls;
+    return 0;
+}
+
+static int duo_run(int with_mass, pe_update_batch_t *batch)
+{
+    pe_vector_game_t game;
+    pe_traversal_ctx_t ctx;
+    const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    void *storage = NULL;
+    int rc = -1;
+
+    memset(&game, 0, sizeof(game));
+    game.root = &DUO_ROOT;
+    game.player_count = 2u;
+    game.combo_count = DUO_COMBOS;
+    game.is_terminal = duo_is_terminal;
+    game.acting_player = duo_acting_player;
+    game.action_count = duo_action_count;
+    game.infoset_key = duo_infoset_key;
+    game.strategy = duo_strategy;
+    game.apply_action = duo_apply_action;
+    game.terminal_values = duo_terminal_values;
+    game.combo_compatible = duo_combo_compatible;
+    game.combo_mass = with_mass ? duo_combo_mass : NULL;
+
+    if (pe_traversal_ctx_init(&ctx, &game) != 0)
+        return -1;
+    if (storage_ops->create(&storage, 3u) == 0 &&
+        pe_traversal_ctx_set_storage(&ctx, storage_ops, storage) == 0 &&
+        ops->begin_iteration(&ctx, 1u) == 0 &&
+        ops->run_iteration(&ctx, batch) == 0 &&
+        ops->end_iteration(&ctx, 1u) == 0)
+        rc = 0;
+    pe_traversal_ctx_destroy(&ctx);
+    if (storage)
+        storage_ops->destroy(storage);
+    return rc;
+}
+
+/* The aggregate callback must reproduce the pairwise walk: same regret and
+ * average deltas at both decisions, including player 0's root regrets, which
+ * read player 0's values through player 1's action weights. */
+static void test_combo_mass_matches_pairwise(void)
+{
+    pe_update_batch_t pairwise = {0};
+    pe_update_batch_t aggregate = {0};
+
+    duo_mass_calls = 0u;
+    CHECK(duo_run(0, &pairwise) == 0, "pairwise traversal failed");
+    CHECK(duo_mass_calls == 0u, "pairwise run called combo_mass");
+    CHECK(duo_run(1, &aggregate) == 0, "aggregate traversal failed");
+    CHECK(duo_mass_calls > 0u, "aggregate run never called combo_mass");
+    CHECK(pairwise.soa.group_count == 3u &&
+              aggregate.soa.group_count == pairwise.soa.group_count &&
+              aggregate.soa.value_count == pairwise.soa.value_count,
+          "group layout differs: %zu/%zu groups, %zu/%zu values",
+          (size_t)pairwise.soa.group_count, (size_t)aggregate.soa.group_count,
+          (size_t)pairwise.soa.value_count, (size_t)aggregate.soa.value_count);
+    if (aggregate.soa.value_count == pairwise.soa.value_count)
+    {
+        double largest = 0.0;
+        for (size_t slot = 0u; slot < pairwise.soa.value_count; ++slot)
+        {
+            double scale = 1.0 + fabs(pairwise.soa.deltas[slot]);
+            CHECK(fabs(aggregate.soa.deltas[slot] -
+                       pairwise.soa.deltas[slot]) <= 1e-12 * scale,
+                  "regret delta %zu: aggregate %.17g, pairwise %.17g", slot,
+                  aggregate.soa.deltas[slot], pairwise.soa.deltas[slot]);
+            CHECK(fabs(aggregate.soa.average_deltas[slot] -
+                       pairwise.soa.average_deltas[slot]) <= 1e-12,
+                  "average delta %zu: aggregate %.17g, pairwise %.17g", slot,
+                  aggregate.soa.average_deltas[slot],
+                  pairwise.soa.average_deltas[slot]);
+            if (fabs(pairwise.soa.deltas[slot]) > largest)
+                largest = fabs(pairwise.soa.deltas[slot]);
+        }
+        CHECK(largest > 0.1, "fixture produced no regret signal");
+    }
+    pe_update_batch_destroy(&pairwise);
+    pe_update_batch_destroy(&aggregate);
+}
+
 static void test_batch_lifetime(void)
 {
     pe_update_batch_t batch = {0};
@@ -347,6 +577,7 @@ int main(void)
     test_batch_lifetime();
     test_toy_tree();
     test_locked_strategy();
+    test_combo_mass_matches_pairwise();
     if (failures != 0)
     {
         fprintf(stderr, "test_pe_traversal_vector: %d failure(s)\n", failures);

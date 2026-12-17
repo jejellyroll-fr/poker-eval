@@ -109,8 +109,11 @@ typedef struct pe_vector_game_t
        player's reach over the combos compatible with it. When set, the best
        response and policy value use one call per terminal instead of one
        compatibility check per (own combo, opponent combo) pair, which is what
-       keeps a full 178,365-combo PLO4 range tractable. A non-zero return
-       fails the measurement. */
+       keeps a full 178,365-combo PLO4 range tractable. In a heads-up game
+       the CFR vector traversal also uses it, per decision node, for the
+       opponent's action weights and the counterfactual opponent reach of the
+       regret update; with more players it keeps the pairwise walk. A
+       non-zero return fails the measurement or the iteration. */
     int (*combo_mass)(const void *state, const pe_reach_vec_t *reach,
                       uint8_t player, pe_value_vec_t *out_mass, void *user);
     /* Optional private-combo prior mass (issue #283). Returning a weight per

@@ -599,11 +599,29 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         strategy_locked = (infoset_flags & PE_INFOSET_LOCKED) != 0u;
     }
 
-    if (actions > SIZE_MAX / (size_t)game->combo_count ||
-        actions * (size_t)game->combo_count > SIZE_MAX / sizeof(double))
+    /* Heads-up games with an aggregate mass callback price the opponent's
+       compatible reach in one pass over the range instead of one
+       compatibility check per (combo, opponent combo) pair. Two per-combo
+       quantities below, the non-acting player's action weights and the
+       acting player's counterfactual opponent reach, are quadratic in the
+       range width without it. With more than two players the callback's
+       product does not enforce opponent-versus-opponent compatibility, so
+       those games keep the exact pairwise walk. */
+    const int mass_fast = game->combo_mass != NULL &&
+                          game->player_count == 2u;
+    const uint8_t other = (uint8_t)(1u - (uint8_t)player);
+    const size_t slab = (size_t)actions * game->combo_count;
+
+    if (2u * (size_t)actions + 1u >
+        SIZE_MAX / sizeof(double) / (size_t)game->combo_count)
         return -1;
+    /* The fast path's per-action masses and their per-combo total share the
+       strategy allocation, so every exit that frees `strategies` frees them. */
     double *strategies = (double *)calloc(
-        (size_t)actions * game->combo_count, sizeof(*strategies));
+        mass_fast ? 2u * slab + game->combo_count : slab,
+        sizeof(*strategies));
+    double *action_mass = mass_fast && strategies ? strategies + slab : NULL;
+    double *mass_total = action_mass ? action_mass + slab : NULL;
     pe_value_vec_t *child_values = (pe_value_vec_t *)calloc(
         (size_t)actions * game->player_count, sizeof(*child_values));
     if (!strategies || !child_values)
@@ -765,6 +783,29 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
             pe_vec_copy(&child_reach[p], &reach[p]);
         }
         pe_vec_mul(&child_reach[player], &strategy);
+        if (mass_fast && strategies != NULL)
+        {
+            /* Compatible mass of the acting player's reach through this
+               action, per combo of the other player: the numerator of that
+               player's action weight below. Read it now, while the child
+               reach exists; the callback's scratch is free between visits. */
+            pe_value_vec_t mass = pe_vec_wrap(
+                action_mass + (size_t)action * game->combo_count,
+                game->combo_count);
+            if (game->combo_mass(state, child_reach, other, &mass,
+                                 game->user) != 0)
+            {
+                for (uint8_t q = 0u; q < game->player_count; ++q)
+                    pe_vec_free(&child_reach[q]);
+                for (uint16_t a = 0u; a < action; ++a)
+                    for (uint8_t q = 0u; q < game->player_count; ++q)
+                        pe_vec_free(&child_values[(size_t)a *
+                                                  game->player_count + q]);
+                free(strategies);
+                free(child_values);
+                return -1;
+            }
+        }
         child = game->apply_action(state, action, game->user);
         for (p = 0u; p < game->player_count; ++p)
         {
@@ -801,6 +842,33 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         }
     }
 
+    if (mass_fast)
+    {
+        /* The sweep behind combo_mass is inclusion-exclusion: exact in real
+           arithmetic, but a mass that is truly zero can come back as a tiny
+           residual of either sign. Clamp each action's mass at zero and
+           normalize by their sum, so the weights stay in [0, 1] and sum to
+           one, as the pairwise ratio below does. */
+        memset(mass_total, 0, (size_t)game->combo_count * sizeof(*mass_total));
+        for (size_t slot = 0u; slot < slab; ++slot)
+        {
+            double mass = action_mass[slot];
+            if (!pe_finite_double(mass))
+            {
+                for (uint16_t a = 0u; a < actions; ++a)
+                    for (uint8_t q = 0u; q < game->player_count; ++q)
+                        pe_vec_free(&child_values[(size_t)a *
+                                                  game->player_count + q]);
+                free(strategies);
+                free(child_values);
+                return -1;
+            }
+            if (mass < 0.0)
+                action_mass[slot] = mass = 0.0;
+            mass_total[slot % game->combo_count] += mass;
+        }
+    }
+
     for (p = 0u; p < game->player_count; ++p)
         pe_vec_fill(&out_values[p], 0.0);
     for (uint16_t action = 0u; action < actions; ++action)
@@ -809,6 +877,20 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         {
             pe_value_vec_t *child = &child_values[
                 (size_t)action * game->player_count + p];
+            if (mass_fast && p == other)
+            {
+                const double *mass =
+                    action_mass + (size_t)action * game->combo_count;
+                for (pe_combo_id_t combo = 0u; combo < game->combo_count;
+                     ++combo)
+                {
+                    double total = mass_total[combo];
+                    if (total > 0.0)
+                        out_values[p].v[combo] +=
+                            mass[combo] / total * child->v[combo];
+                }
+                continue;
+            }
             for (pe_combo_id_t combo = 0u; combo < game->combo_count;
                  ++combo)
             {
@@ -859,21 +941,61 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
             return -1;
         }
         opponent_reach = opponent.v;
-        for (pe_combo_id_t combo = 0u; combo < game->combo_count; ++combo)
+        if (mass_fast)
         {
-            uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS];
-            pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS];
-            uint8_t opponent_count = 0u;
-
+            /* One aggregate pass replaces the per-combo pairwise walk. */
+            int mass_rc = game->combo_mass(state, reach, (uint8_t)player,
+                                           &opponent, game->user);
+            for (pe_combo_id_t combo = 0u;
+                 mass_rc == 0 && combo < game->combo_count; ++combo)
+            {
+                if (!pe_finite_double(opponent_reach[combo]))
+                    mass_rc = -1;
+                else if (opponent_reach[combo] < 0.0)
+                    opponent_reach[combo] = 0.0;
+            }
+            if (mass_rc != 0)
+            {
+                pe_vec_free(&opponent);
+                for (uint16_t a = 0u; a < actions; ++a)
+                    for (uint8_t q = 0u; q < game->player_count; ++q)
+                        pe_vec_free(&child_values[(size_t)a *
+                                                  game->player_count + q]);
+                free(strategies);
+                free(child_values);
+                return -1;
+            }
+        }
+        else if (!game->combo_compatible)
+        {
+            /* Without a compatibility rule every opponent combo counts, so
+               the product is the same for every own combo. */
+            double product = 1.0;
             for (p = 0u; p < game->player_count; ++p)
                 if (p != (uint8_t)player)
-                    opponents[opponent_count++] = p;
-            if (game->combo_compatible)
-                opponent_reach[combo] = 0.0;
-            else
-                opponent_reach[combo] = 1.0;
-            if (game->combo_compatible)
+                {
+                    double compatible_reach = 0.0;
+                    pe_combo_id_t opponent_combo;
+                    for (opponent_combo = 0u;
+                         opponent_combo < game->combo_count; ++opponent_combo)
+                        compatible_reach += reach[p].v[opponent_combo];
+                    product *= compatible_reach;
+                }
+            for (pe_combo_id_t combo = 0u; combo < game->combo_count; ++combo)
+                opponent_reach[combo] = product;
+        }
+        else
+            for (pe_combo_id_t combo = 0u; combo < game->combo_count;
+                 ++combo)
             {
+                uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS];
+                pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS];
+                uint8_t opponent_count = 0u;
+
+                for (p = 0u; p < game->player_count; ++p)
+                    if (p != (uint8_t)player)
+                        opponents[opponent_count++] = p;
+                opponent_reach[combo] = 0.0;
                 if (vector_joint_opponent_reach(
                         game, state, reach, (uint8_t)player, opponents,
                         opponent_count, 0u, combo, selected, 1.0,
@@ -889,19 +1011,6 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                     return -1;
                 }
             }
-            else
-                for (p = 0u; p < game->player_count; ++p)
-                    if (p != (uint8_t)player)
-                    {
-                        double compatible_reach = 0.0;
-                        pe_combo_id_t opponent_combo;
-                        for (opponent_combo = 0u;
-                             opponent_combo < game->combo_count;
-                             ++opponent_combo)
-                            compatible_reach += reach[p].v[opponent_combo];
-                        opponent_reach[combo] *= compatible_reach;
-                    }
-        }
         if (pe_update_batch_soa_begin_group(
                 out_batch, infoset, actions, game->combo_count,
                 &deltas, &average_deltas) != 0)
