@@ -28,7 +28,7 @@
       "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
       "payoff_rules": "showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
       "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
-      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter and razz_river_adapter exist",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter, stud8_river_adapter (8-or-better and no qualifier) and razz_river_adapter exist",
       "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for this Stud variant yet"},
       "empirical_br_support": {"status": "unsupported", "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI"},
       "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
@@ -101,8 +101,8 @@
       "id": "stud_river_cfr_adapter",
       "name": "Heads-up Stud river CFR adapters",
       "status": "tested",
-      "scope": "7-card Stud high, Stud Hi/Lo 8-or-better and Razz river games with known hands",
-      "variants": ["7stud_high", "7stud_hilo8", "razz"],
+      "scope": "7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz river games with known hands",
+      "variants": ["7stud_high", "7stud_hilo8", "7stud_hilo_noqual", "razz"],
       "evidence": [
         "src/engine/solvers/cfr/stud_river_adapter.c",
         "src/engine/solvers/cfr/stud8_river_adapter.c",
@@ -142,8 +142,8 @@
       "id": "exact_hu_oracle",
       "name": "Independent exact heads-up Stud/Draw oracle",
       "status": "tested",
-      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo and Razz) and one-draw games",
-      "variants": ["7stud_high", "7stud_hilo8", "razz", "badugi", "27_triple_draw"],
+      "scope": "exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo 8-or-better, Hi/Lo no qualifier and Razz) and one-draw games",
+      "variants": ["7stud_high", "7stud_hilo8", "7stud_hilo_noqual", "razz", "badugi", "27_triple_draw"],
       "evidence": [
         "tests/test_stud_exact_hu_oracle.c",
         "tests/test_draw_exact_hu_oracle.c"
@@ -202,12 +202,13 @@
       "enum": "game_7studnsq",
       "family": "stud",
       "final_cards": 7,
-      "payoff_rules": "high and low split without a qualifier; split-pot payout is not independently gated",
-      "limitations": ["split-pot payout has no independent gate", "the street engine does not support this variant"],
+      "payoff_rules": "high and low split without a qualifier; the river split-pot payout is checked by an independent oracle, while the whole-hand split-pot driver is not independently gated",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_stud_exact_hu_oracle.c compares the Stud Hi/Lo no-qualifier river adapter with an independent exact best response and DCFR value on sweep, split and tied hands"},
+      "limitations": ["the whole-hand split-pot payout has no independent gate", "the street engine does not support this variant", "no deck reshuffle"],
       "lanes": {
         "street_engine": {"status": "unsupported", "evidence": []},
         "showdown": {"status": "supported_not_certified", "evidence": ["tests/unity_tests/test_stud_draw_games.c"]},
-        "solver": {"status": "unsupported", "evidence": []}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/stud8_river_adapter.c", "src/benchmarks/bench_cfr_stud8_river.c", "tests/test_stud_exact_hu_oracle.c"]}
       }
     },
     {

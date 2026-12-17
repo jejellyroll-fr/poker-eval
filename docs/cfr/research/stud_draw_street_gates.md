@@ -22,7 +22,8 @@ independent reference fixtures for the four games.
   `python3 scripts/research/generate_stud_draw_capability_matrix.py
   --check`.
 - Exact heads-up oracle: `tests/test_stud_exact_hu_oracle.c` (Stud river:
-  7-card Stud high, Stud Hi/Lo 8-or-better and Razz) and
+  7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz)
+  and
   `tests/test_draw_exact_hu_oracle.c` (one draw round). Both compare the CFR
   adapters with an independent rules reference, an exact best response and a
   matrix-game LP or minimax value. They cover fixed hands only: river play
