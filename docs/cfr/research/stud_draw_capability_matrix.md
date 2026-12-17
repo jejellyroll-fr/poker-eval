@@ -1,0 +1,503 @@
+# Stud and Draw solver capability matrix
+
+Issue: #534. Generated from the variant metadata, the per-street
+gates and the game parameter table. Do not edit by hand.
+
+- Source data: `docs/cfr/research/stud_draw_variant_metadata.json`
+- Per-street gates: `docs/cfr/research/stud_draw_street_gates.json` and
+  `docs/cfr/research/stud_draw_street_gates.md`
+- Regenerate: `python3 scripts/research/generate_stud_draw_capability_matrix.py`
+- Stale check: `python3 scripts/research/generate_stud_draw_capability_matrix.py --check`
+
+## Status vocabulary
+
+| Status | Meaning |
+| --- | --- |
+| `tested` | A test in this repository checks this row against an independent reference, and the test runs in CI. |
+| `supported_not_certified` | The code path exists, but no independent reference checks it. |
+| `unsupported` | The repository has no code for this row, so a solver cannot rely on it. |
+| `failed` | A test checks this row and it disagrees with the reference. |
+
+A `tested` row has an independent reference in the repository and runs in
+CI. `supported_not_certified` means code exists but no independent reference
+checks it. `unsupported` means no code path exists. `failed` means a test
+checks the row and disagrees; that test fails CI.
+
+## Summary
+
+- Variants: 20 (draw 13, stud 7)
+- Variant lane statuses: tested 18, supported_not_certified 11, unsupported 33, failed 0
+- Street gate statuses: tested 33, supported_not_certified 0, unsupported 4, failed 0
+- Top-level lane statuses: tested 2, supported_not_certified 2, unsupported 2, failed 0
+
+## Lanes
+
+| Lane | Status | Scope | Variants | Limits |
+| --- | --- | --- | --- | --- |
+| Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz | no deck reshuffle; showdown places come from the caller |
+| Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; no multi-seat replacement sampling; showdown places come from the caller |
+| Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | supported_not_certified | 7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands | 7stud_high, 7stud_hilo8 | river only, known hands; no independent exact BR or equilibrium comparison in CI |
+| Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | supported_not_certified | one draw round with caller-supplied discard menus | badugi, 27_triple_draw | one draw round only; the adapter smoke test uses empty discard masks; no independent exact BR comparison |
+| Full-street Stud/Draw CFR solver (`full_street_cfr_solver`) | unsupported | Stud or Draw street engines wired into a CFR traversal and best-response measurement | - | no adapter or CFR lane walks the Stud streets or the multi-round draw steps |
+| Independent exact heads-up Stud/Draw oracle (`exact_hu_oracle`) | unsupported | exact best response and sequence-form comparison in one finite Stud or Draw game | - | no exact heads-up Stud or Draw oracle runs in CI yet |
+
+## Variants
+
+| Variant | Enum | Family | Players | Cards | Street engine | Showdown | Solver | Exact BR | Empirical BR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 7-card Stud High (`7stud_high`) | `game_7stud` | stud | 2-8 | 7 | tested | tested | supported_not_certified | unsupported | unsupported |
+| Razz (`razz`) | `game_razz` | stud | 2-8 | 7 | tested | tested | unsupported | unsupported | unsupported |
+| 7-card Stud Hi/Lo 8-or-better (`7stud_hilo8`) | `game_7stud8` | stud | 2-8 | 7 | unsupported | supported_not_certified | supported_not_certified | unsupported | unsupported |
+| 7-card Stud Hi/Lo no qualifier (`7stud_hilo_noqual`) | `game_7studnsq` | stud | 2-8 | 7 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+| Sökö (Canadian Stud) (`five_card_stud_soko`) | `game_soko` | stud | 2-8 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+| Asian / Spanish Stud (`asian_stud`) | `game_astud` | stud | 2-8 | 7 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+| Five-card Stud High (classic) (`five_card_stud_high`) | none | stud | 2-8 | 5 | unsupported | unsupported | unsupported | unsupported | unsupported |
+| Badugi (`badugi`) | `game_badugi` | draw | 2-6 | 4 | tested | tested | supported_not_certified | unsupported | unsupported |
+| 2-7 Triple Draw (`27_triple_draw`) | `game_27_triple_draw` | draw | 2-6 | 5 | tested | tested | supported_not_certified | unsupported | unsupported |
+| A-5 Triple Draw (`a5_triple_draw`) | `game_a5_triple_draw` | draw | 2-6 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+| 2-7 Single Draw (`27_single_draw`) | `game_lowball27` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw A-5 Lowball (`a5_single_draw`) | `game_lowball` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw High with joker (`5draw_high_joker`) | `game_5draw` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw Hi/Lo 8-or-better with joker (`5draw_hilo8_joker`) | `game_5draw8` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw Hi/Lo no qualifier with joker (`5draw_hilonq_joker`) | `game_5drawnsq` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw High (`5draw_high_std`) | `game_5draw_std` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw Hi/Lo 8-or-better (`5draw_hilo8_std`) | `game_5draw8_std` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| 5-card Draw Hi/Lo no qualifier (`5draw_hilonq_std`) | `game_5drawnsq_std` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
+| Badugi Hi/Lo (`badugi_hilo`) | `game_badugi_hilo` | draw | 2-6 | 4 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+| Archie Triple Draw Hi/Lo (`archie_triple_draw_hilo`) | `game_archie` | draw | 2-6 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
+
+## Per-variant record
+
+### 7-card Stud High
+
+- id: `7stud_high`, enum: `game_7stud`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 7 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action
+- exposed cards: third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public
+- hidden cards: two down on third street and one down on seventh street; hidden cards are private and still block the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: no deck reshuffle or short-deck rule; the whole-hand driver takes the showdown places from the caller
+- per-street gates: `7stud.params` tested, `7stud.showdown` tested, `7stud.bring_in` tested, `7stud.street_cards` tested, `7stud.street_order` tested, `7stud.betting` tested, `7stud.stacks_all_in` tested, `7stud.whole_hand` tested, `7stud.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver supported_not_certified (src/engine/solvers/cfr/stud_river_adapter.c, src/benchmarks/bench_cfr_stud_river.c)
+
+### Razz
+
+- id: `razz`, enum: `game_razz`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 7 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action
+- exposed cards: third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public
+- hidden cards: two down on third street and one down on seventh street; hidden cards are private and still block the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: showdown uses A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: no deck reshuffle or short-deck rule; the whole-hand driver takes the showdown places from the caller
+- per-street gates: `razz.params` tested, `razz.showdown` tested, `razz.bring_in` tested, `razz.street_cards` tested, `razz.street_order` tested, `razz.betting` tested, `razz.stacks_all_in` tested, `razz.whole_hand` tested, `razz.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+
+### 7-card Stud Hi/Lo 8-or-better
+
+- id: `7stud_hilo8`, enum: `game_7stud8`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 7 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action
+- exposed cards: third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public
+- hidden cards: two down on third street and one down on seventh street; hidden cards are private and still block the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: high hand takes the high side and a qualifying 8-or-better low takes the low side; split-pot payout is not independently gated
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: split-pot payout has no independent gate; the street engine does not support this variant; no deck reshuffle
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/unity_tests/test_stud_draw_games.c); solver supported_not_certified (src/engine/solvers/cfr/stud8_river_adapter.c, src/benchmarks/bench_cfr_stud8_river.c)
+
+### 7-card Stud Hi/Lo no qualifier
+
+- id: `7stud_hilo_noqual`, enum: `game_7studnsq`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 7 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action
+- exposed cards: third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public
+- hidden cards: two down on third street and one down on seventh street; hidden cards are private and still block the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: high and low split without a qualifier; split-pot payout is not independently gated
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: split-pot payout has no independent gate; the street engine does not support this variant
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+
+### Sökö (Canadian Stud)
+
+- id: `five_card_stud_soko`, enum: `game_soko`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action
+- exposed cards: one down card and four up cards are dealt; every up card is public
+- hidden cards: one down card is private and still blocks the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: showdown uses the official Sökö order (four-card straight and four-card flush above one pair); no split pot
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: no independent street gate; the street engine does not support this variant
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/test_equity_no_board_games.c, tests/test_game_names.c); solver unsupported (no code)
+
+### Asian / Spanish Stud
+
+- id: `asian_stud`, enum: `game_astud`, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 7 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action
+- exposed cards: third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public
+- hidden cards: two down on third street and one down on seventh street; hidden cards are private and still block the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
+- limits: no independent street gate; the street engine does not support this variant
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (src/core/deck_astud.c); solver unsupported (no code)
+
+### Five-card Stud High (classic)
+
+- id: `five_card_stud_high`, enum: none, family: stud
+- players: 2-8; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises
+- legal actions: five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action
+- exposed cards: one down card and four up cards are dealt; every up card is public
+- hidden cards: one down card is private and still blocks the deck
+- discard visibility: not applicable: Stud has no draw round
+- replacement rules: none: a later street deals one new card to every live seat in seat order
+- dead-card rules: every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled
+- chance distribution: uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree
+- payoff rules: five-card stud high ranking
+- abstraction: none in the street or betting engines; river adapters expose their own bucket settings
+- solver algorithm: no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist
+- exact best-response support: unsupported (no independent exact best-response oracle for a Stud game)
+- empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: no enum, evaluator or street engine exists for this variant; the registry exposes Sökö/Canadian Stud instead
+- limits: unsupported: no enum or evaluator for classic five-card Stud High
+- lane evidence: street_engine unsupported (no code); showdown unsupported (no code); solver unsupported (no code)
+
+### Badugi
+
+- id: `badugi`, enum: `game_badugi`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 4 cards, best 4
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: showdown uses the largest set of cards with distinct ranks and distinct suits; four-card badugi beats a three-card badugi; ties compare the highest card, then the next, ace low; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- per-street gates: `badugi.params` tested, `badugi.showdown` tested, `badugi.draw_chance` tested, `badugi.draw_legality` tested, `badugi.street_order` tested, `badugi.betting` tested, `badugi.stacks_all_in` tested, `badugi.player_cap` tested, `badugi.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_stud_draw_street_gates.c); solver supported_not_certified (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c)
+
+### 2-7 Triple Draw
+
+- id: `27_triple_draw`, enum: `game_27_triple_draw`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: showdown uses 2-7 low, ace high, straights and flushes count against the hand; a hand bigger than five cards plays its best five cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- per-street gates: `27_triple_draw.params` tested, `27_triple_draw.showdown_5` tested, `27_triple_draw.showdown_7` tested, `27_triple_draw.draw_chance` tested, `27_triple_draw.draw_legality` tested, `27_triple_draw.street_order` tested, `27_triple_draw.betting` tested, `27_triple_draw.stacks_all_in` tested, `27_triple_draw.player_cap` tested, `27_triple_draw.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/test_python_draw_oracles.py); draw_chance tested (tests/test_draw_chance.c, tests/test_stud_draw_street_gates.c); solver supported_not_certified (src/engine/solvers/cfr/draw_game_adapter.c, tests/test_draw_game_adapter.c)
+
+### A-5 Triple Draw
+
+- id: `a5_triple_draw`, enum: `game_a5_triple_draw`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: showdown uses A-5 low, aces low, straights and flushes ignored
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: the draw street engine supports Badugi and 2-7 triple draw only; no independent per-street gate
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/test_a5_triple_draw.c); solver unsupported (no code)
+
+### 2-7 Single Draw
+
+- id: `27_single_draw`, enum: `game_lowball27`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: showdown uses 2-7 low, ace high, straights and flushes count against the hand
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: the draw street engine supports Badugi and 2-7 triple draw only; no independent per-street gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+
+### 5-card Draw A-5 Lowball
+
+- id: `a5_single_draw`, enum: `game_lowball`, family: draw
+- players: 2-6; deck: 53 cards, joker yes; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: showdown uses A-5 low, aces low, straights and flushes ignored; the joker is in the deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: the draw street engine supports Badugi and 2-7 triple draw only; no independent per-street gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
+
+### 5-card Draw High with joker
+
+- id: `5draw_high_joker`, enum: `game_5draw`, family: draw
+- players: 2-6; deck: 53 cards, joker yes; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: standard high showdown; the joker is in the deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py, tests/test_5draw_exhaustive_multi.c); solver unsupported (no code)
+
+### 5-card Draw Hi/Lo 8-or-better with joker
+
+- id: `5draw_hilo8_joker`, enum: `game_5draw8`, family: draw
+- players: 2-6; deck: 53 cards, joker yes; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: high and an 8-or-better low split the pot; the joker is in the deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py, tests/test_5draw8_exhaustive_multi.c); solver unsupported (no code)
+
+### 5-card Draw Hi/Lo no qualifier with joker
+
+- id: `5draw_hilonq_joker`, enum: `game_5drawnsq`, family: draw
+- players: 2-6; deck: 53 cards, joker yes; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: high and low split without a qualifier; the joker is in the deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py, tests/test_5drawnsq_exhaustive_multi.c); solver unsupported (no code)
+
+### 5-card Draw High
+
+- id: `5draw_high_std`, enum: `game_5draw_std`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: standard high showdown on the standard 52-card deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: draw replacement sampling covers one round only; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py); solver unsupported (no code)
+
+### 5-card Draw Hi/Lo 8-or-better
+
+- id: `5draw_hilo8_std`, enum: `game_5draw8_std`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: high and an 8-or-better low split the pot on the standard 52-card deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py); solver unsupported (no code)
+
+### 5-card Draw Hi/Lo no qualifier
+
+- id: `5draw_hilonq_std`, enum: `game_5drawnsq_std`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: high and low split without a qualifier on the standard 52-card deck
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate
+- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_games.py); solver unsupported (no code)
+
+### Badugi Hi/Lo
+
+- id: `badugi_hilo`, enum: `game_badugi_hilo`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 4 cards, best 4
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: badugi ranking for both high and low halves; split-pot payout is not independently gated
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate; the draw street engine supports Badugi high only
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/test_python_draw_games.py); solver unsupported (no code)
+
+### Archie Triple Draw Hi/Lo
+
+- id: `archie_triple_draw_hilo`, enum: `game_archie`, family: draw
+- players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
+- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- exposed cards: none: every dealt card is private
+- hidden cards: all cards are private on every street; only the number of cards replaced is public
+- discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
+- replacement rules: a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck
+- dead-card rules: held cards block the deck; discarded cards return and do not block; no reshuffle is modelled
+- chance distribution: pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled
+- payoff rules: high and 8-or-better low split the pot; split-pot payout is not independently gated
+- abstraction: draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction
+- solver algorithm: no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus
+- exact best-response support: unsupported (no independent exact best-response oracle for a drawn hand)
+- empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
+- resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
+- limits: split-pot payout has no independent gate; the draw street engine supports Badugi and 2-7 triple draw only
+- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/test_python_draw_games.py); solver unsupported (no code)
+
+## Reading the table
+
+Only the four gated variants have per-street gates today: 7-card Stud
+High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in
+`stud_draw_street_gates.md`, with the unsupported rows explicit. The other
+variants list the evaluator or adapter they have, or none. No full-street
+solver and no independent exact heads-up oracle exist for any Stud or Draw
+variant yet; the one-draw adapter and the river adapters are not a
+certified solver.

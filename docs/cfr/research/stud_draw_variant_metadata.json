@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "issue": 534,
+  "status_vocabulary": [
+    "tested",
+    "supported_not_certified",
+    "unsupported",
+    "failed"
+  ],
+  "status_meaning": {
+    "tested": "A test in this repository checks this row against an independent reference, and the test runs in CI.",
+    "supported_not_certified": "The code path exists, but no independent reference checks it.",
+    "unsupported": "The repository has no code for this row, so a solver cannot rely on it.",
+    "failed": "A test checks this row and it disagrees with the reference."
+  },
+  "family_defaults": {
+    "stud": {
+      "players": {"min": 2, "max": 8},
+      "deck": {"cards": 52, "joker": false},
+      "final_uses": 5,
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "payoff_rules": "showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for a Stud game"},
+      "empirical_br_support": {"status": "unsupported", "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI"},
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "limitations": ["no deck reshuffle or short-deck rule", "the whole-hand driver takes the showdown places from the caller"]
+    },
+    "draw": {
+      "players": {"min": 2, "max": 6},
+      "deck": {"cards": 52, "joker": false},
+      "final_uses": 5,
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "exposed_cards": "none: every dealt card is private",
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "payoff_rules": "showdown ranking comes from the caller; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "exact_br_support": {"status": "unsupported", "detail": "no independent exact best-response oracle for a drawn hand"},
+      "empirical_br_support": {"status": "unsupported", "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI"},
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "limitations": ["draw replacement sampling covers one round only", "no split-pot gate for Hi/Lo draw variants", "the whole-hand driver takes the showdown places from the caller"]
+    }
+  },
+  "lanes": [
+    {
+      "id": "stud_street_engine",
+      "name": "Stud street and betting engine",
+      "status": "tested",
+      "scope": "7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver",
+      "variants": ["7stud_high", "razz"],
+      "evidence": [
+        "src/engine/stud_streets.c",
+        "src/engine/stud_betting.c",
+        "tests/test_stud_street_state_machine.c",
+        "tests/test_stud_betting.c",
+        "tests/test_stud_bet_driver.c",
+        "tests/test_stud_hand.c"
+      ],
+      "limitations": "no deck reshuffle; showdown places come from the caller"
+    },
+    {
+      "id": "draw_street_engine",
+      "name": "Draw street and betting engine",
+      "status": "tested",
+      "scope": "Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
+      "variants": ["badugi", "27_triple_draw"],
+      "evidence": [
+        "src/engine/draw_streets.c",
+        "tests/test_draw_street_state_machine.c"
+      ],
+      "limitations": "no ante; no multi-seat replacement sampling; showdown places come from the caller"
+    },
+    {
+      "id": "stud_river_cfr_adapter",
+      "name": "Heads-up Stud river CFR adapters",
+      "status": "supported_not_certified",
+      "scope": "7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands",
+      "variants": ["7stud_high", "7stud_hilo8"],
+      "evidence": [
+        "src/engine/solvers/cfr/stud_river_adapter.c",
+        "src/engine/solvers/cfr/stud8_river_adapter.c",
+        "src/benchmarks/bench_cfr_stud_river.c",
+        "src/benchmarks/bench_cfr_stud8_river.c"
+      ],
+      "limitations": "river only, known hands; no independent exact BR or equilibrium comparison in CI"
+    },
+    {
+      "id": "draw_one_round_cfr_adapter",
+      "name": "Two-player one-draw CFR adapter",
+      "status": "supported_not_certified",
+      "scope": "one draw round with caller-supplied discard menus",
+      "variants": ["badugi", "27_triple_draw"],
+      "evidence": [
+        "src/engine/solvers/cfr/draw_game_adapter.c",
+        "src/engine/solvers/cfr/draw_chance.c",
+        "tests/test_draw_game_adapter.c",
+        "tests/test_draw_chance.c"
+      ],
+      "limitations": "one draw round only; the adapter smoke test uses empty discard masks; no independent exact BR comparison"
+    },
+    {
+      "id": "full_street_cfr_solver",
+      "name": "Full-street Stud/Draw CFR solver",
+      "status": "unsupported",
+      "scope": "Stud or Draw street engines wired into a CFR traversal and best-response measurement",
+      "variants": [],
+      "evidence": [],
+      "limitations": "no adapter or CFR lane walks the Stud streets or the multi-round draw steps"
+    },
+    {
+      "id": "exact_hu_oracle",
+      "name": "Independent exact heads-up Stud/Draw oracle",
+      "status": "unsupported",
+      "scope": "exact best response and sequence-form comparison in one finite Stud or Draw game",
+      "variants": [],
+      "evidence": [],
+      "limitations": "no exact heads-up Stud or Draw oracle runs in CI yet"
+    }
+  ],
+  "variants": [
+    {
+      "id": "7stud_high",
+      "name": "7-card Stud High",
+      "enum": "game_7stud",
+      "family": "stud",
+      "final_cards": 7,
+      "street_gate_id": "7stud_high",
+      "lanes": {
+        "street_engine": {"status": "tested", "evidence": ["tests/test_stud_street_state_machine.c", "tests/test_stud_betting.c", "tests/test_stud_bet_driver.c", "tests/test_stud_hand.c"]},
+        "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/stud_river_adapter.c", "src/benchmarks/bench_cfr_stud_river.c"]}
+      }
+    },
+    {
+      "id": "razz",
+      "name": "Razz",
+      "enum": "game_razz",
+      "family": "stud",
+      "final_cards": 7,
+      "street_gate_id": "razz",
+      "payoff_rules": "showdown uses A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
+      "lanes": {
+        "street_engine": {"status": "tested", "evidence": ["tests/test_stud_street_state_machine.c", "tests/test_stud_betting.c", "tests/test_stud_bet_driver.c", "tests/test_stud_hand.c"]},
+        "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "7stud_hilo8",
+      "name": "7-card Stud Hi/Lo 8-or-better",
+      "enum": "game_7stud8",
+      "family": "stud",
+      "final_cards": 7,
+      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; split-pot payout is not independently gated",
+      "limitations": ["split-pot payout has no independent gate", "the street engine does not support this variant", "no deck reshuffle"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/stud8_river_adapter.c", "src/benchmarks/bench_cfr_stud8_river.c"]}
+      }
+    },
+    {
+      "id": "7stud_hilo_noqual",
+      "name": "7-card Stud Hi/Lo no qualifier",
+      "enum": "game_7studnsq",
+      "family": "stud",
+      "final_cards": 7,
+      "payoff_rules": "high and low split without a qualifier; split-pot payout is not independently gated",
+      "limitations": ["split-pot payout has no independent gate", "the street engine does not support this variant"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "five_card_stud_soko",
+      "name": "Sökö (Canadian Stud)",
+      "enum": "game_soko",
+      "family": "stud",
+      "final_cards": 5,
+      "payoff_rules": "showdown uses the official Sökö order (four-card straight and four-card flush above one pair); no split pot",
+      "legal_actions": "five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action",
+      "exposed_cards": "one down card and four up cards are dealt; every up card is public",
+      "hidden_cards": "one down card is private and still blocks the deck",
+      "limitations": ["no independent street gate", "the street engine does not support this variant"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/test_equity_no_board_games.c", "tests/test_game_names.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "asian_stud",
+      "name": "Asian / Spanish Stud",
+      "enum": "game_astud",
+      "family": "stud",
+      "final_cards": 7,
+      "limitations": ["no independent street gate", "the street engine does not support this variant"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["src/core/deck_astud.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "five_card_stud_high",
+      "name": "Five-card Stud High (classic)",
+      "enum": null,
+      "family": "stud",
+      "final_cards": 5,
+      "payoff_rules": "five-card stud high ranking",
+      "legal_actions": "five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action",
+      "exposed_cards": "one down card and four up cards are dealt; every up card is public",
+      "hidden_cards": "one down card is private and still blocks the deck",
+      "resource_limits": "no enum, evaluator or street engine exists for this variant; the registry exposes Sökö/Canadian Stud instead",
+      "limitations": ["unsupported: no enum or evaluator for classic five-card Stud High"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "unsupported", "evidence": []},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "badugi",
+      "name": "Badugi",
+      "enum": "game_badugi",
+      "family": "draw",
+      "hand_size": 4,
+      "street_gate_id": "badugi",
+      "payoff_rules": "showdown uses the largest set of cards with distinct ranks and distinct suits; four-card badugi beats a three-card badugi; ties compare the highest card, then the next, ace low; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "lanes": {
+        "street_engine": {"status": "tested", "evidence": ["tests/test_draw_street_state_machine.c"]},
+        "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/test_python_draw_oracles.py"]},
+        "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_stud_draw_street_gates.c"]},
+        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c"]}
+      }
+    },
+    {
+      "id": "27_triple_draw",
+      "name": "2-7 Triple Draw",
+      "enum": "game_27_triple_draw",
+      "family": "draw",
+      "hand_size": 5,
+      "street_gate_id": "27_triple_draw",
+      "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand; a hand bigger than five cards plays its best five cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "lanes": {
+        "street_engine": {"status": "tested", "evidence": ["tests/test_draw_street_state_machine.c"]},
+        "showdown": {"status": "tested", "evidence": ["tests/test_stud_draw_street_gates.c", "tests/test_python_draw_oracles.py"]},
+        "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_stud_draw_street_gates.c"]},
+        "solver": {"status": "supported_not_certified", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "tests/test_draw_game_adapter.c"]}
+      }
+    },
+    {
+      "id": "a5_triple_draw",
+      "name": "A-5 Triple Draw",
+      "enum": "game_a5_triple_draw",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "showdown uses A-5 low, aces low, straights and flushes ignored",
+      "limitations": ["the draw street engine supports Badugi and 2-7 triple draw only", "no independent per-street gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/test_a5_triple_draw.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "27_single_draw",
+      "name": "2-7 Single Draw",
+      "enum": "game_lowball27",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand",
+      "limitations": ["the draw street engine supports Badugi and 2-7 triple draw only", "no independent per-street gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_oracles.py", "tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "a5_single_draw",
+      "name": "5-card Draw A-5 Lowball",
+      "enum": "game_lowball",
+      "family": "draw",
+      "hand_size": 5,
+      "deck": {"cards": 53, "joker": true},
+      "payoff_rules": "showdown uses A-5 low, aces low, straights and flushes ignored; the joker is in the deck",
+      "limitations": ["the draw street engine supports Badugi and 2-7 triple draw only", "no independent per-street gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_oracles.py", "tests/unity_tests/test_stud_draw_games.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_high_joker",
+      "name": "5-card Draw High with joker",
+      "enum": "game_5draw",
+      "family": "draw",
+      "hand_size": 5,
+      "deck": {"cards": 53, "joker": true},
+      "payoff_rules": "standard high showdown; the joker is in the deck",
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py", "tests/test_5draw_exhaustive_multi.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_hilo8_joker",
+      "name": "5-card Draw Hi/Lo 8-or-better with joker",
+      "enum": "game_5draw8",
+      "family": "draw",
+      "hand_size": 5,
+      "deck": {"cards": 53, "joker": true},
+      "payoff_rules": "high and an 8-or-better low split the pot; the joker is in the deck",
+      "limitations": ["split-pot payout has no independent gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py", "tests/test_5draw8_exhaustive_multi.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_hilonq_joker",
+      "name": "5-card Draw Hi/Lo no qualifier with joker",
+      "enum": "game_5drawnsq",
+      "family": "draw",
+      "hand_size": 5,
+      "deck": {"cards": 53, "joker": true},
+      "payoff_rules": "high and low split without a qualifier; the joker is in the deck",
+      "limitations": ["split-pot payout has no independent gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py", "tests/test_5drawnsq_exhaustive_multi.c"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_high_std",
+      "name": "5-card Draw High",
+      "enum": "game_5draw_std",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "standard high showdown on the standard 52-card deck",
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_hilo8_std",
+      "name": "5-card Draw Hi/Lo 8-or-better",
+      "enum": "game_5draw8_std",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "high and an 8-or-better low split the pot on the standard 52-card deck",
+      "limitations": ["split-pot payout has no independent gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "5draw_hilonq_std",
+      "name": "5-card Draw Hi/Lo no qualifier",
+      "enum": "game_5drawnsq_std",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "high and low split without a qualifier on the standard 52-card deck",
+      "limitations": ["split-pot payout has no independent gate"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "badugi_hilo",
+      "name": "Badugi Hi/Lo",
+      "enum": "game_badugi_hilo",
+      "family": "draw",
+      "hand_size": 4,
+      "payoff_rules": "badugi ranking for both high and low halves; split-pot payout is not independently gated",
+      "limitations": ["split-pot payout has no independent gate", "the draw street engine supports Badugi high only"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/test_python_draw_games.py"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    },
+    {
+      "id": "archie_triple_draw_hilo",
+      "name": "Archie Triple Draw Hi/Lo",
+      "enum": "game_archie",
+      "family": "draw",
+      "hand_size": 5,
+      "payoff_rules": "high and 8-or-better low split the pot; split-pot payout is not independently gated",
+      "limitations": ["split-pot payout has no independent gate", "the draw street engine supports Badugi and 2-7 triple draw only"],
+      "lanes": {
+        "street_engine": {"status": "unsupported", "evidence": []},
+        "showdown": {"status": "supported_not_certified", "evidence": ["tests/test_python_draw_games.py"]},
+        "solver": {"status": "unsupported", "evidence": []}
+      }
+    }
+  ]
+}
