@@ -1,7 +1,7 @@
 /*
  * Stud streets: the deal order, the bring-in and the per-street action order.
  *
- * Issue #534. This module holds the rules of the Stud high and Razz streets.
+ * Issue #534. This module holds the rules of the Stud high, Stud Hi/Lo and Razz streets.
  * It does not bet and it does not evaluate showdown: it says who brings in,
  * who acts first, and how many cards each street deals. A solver can use it to
  * walk the streets; the betting rules stay outside.
@@ -38,11 +38,13 @@ typedef enum
 /* Which card brings in on third street, and which board decides the action
  * order from fourth street on: the highest card and board for Stud high, the
  * lowest card and the best A-5 low board for Razz. The deal order and the
- * action order are the same in both games. */
+ * action order are the same in all three games. Stud Hi/Lo follows Stud high
+ * on every street; the split-pot showdown stays outside this module. */
 typedef enum
 {
     PE_STUD_GAME_HIGH = 0, /* Stud high: the highest board acts first */
-    PE_STUD_GAME_RAZZ      /* Razz: the best A-5 low board acts first */
+    PE_STUD_GAME_RAZZ,     /* Razz: the best A-5 low board acts first */
+    PE_STUD_GAME_HILO      /* Stud Hi/Lo: same streets as Stud high */
 } pe_stud_game_t;
 
 typedef struct

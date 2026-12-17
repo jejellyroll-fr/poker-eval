@@ -26,8 +26,8 @@ checks the row and disagrees; that test fails CI.
 ## Summary
 
 - Variants: 20 (draw 13, stud 7)
-- Variant lane statuses: tested 25, supported_not_certified 7, unsupported 30, failed 0
-- Street gate statuses: tested 33, supported_not_certified 0, unsupported 4, failed 0
+- Variant lane statuses: tested 29, supported_not_certified 5, unsupported 28, failed 0
+- Street gate statuses: tested 49, supported_not_certified 0, unsupported 6, failed 0
 - Exact best-response statuses: tested 7, supported_not_certified 0, unsupported 13, failed 0
 - Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
 
@@ -35,7 +35,7 @@ checks the row and disagrees; that test fails CI.
 
 | Lane | Status | Scope | Variants | Limits |
 | --- | --- | --- | --- | --- |
-| Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz | no deck reshuffle; showdown places come from the caller |
+| Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz, 7stud_hilo8, 7stud_hilo_noqual | no deck reshuffle; showdown places come from the caller; split-pot payout is not part of the whole-hand driver |
 | Draw street and betting engine (`draw_street_engine`) | tested | Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw | no ante; the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller |
 | Multi-seat Draw replacement chance (`draw_multiplayer_chance`) | tested | one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards | badugi, 27_triple_draw | chance only; the test walks three seats over three draw rounds; no betting and no multi-round CFR solver |
 | Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz river games with known hands | 7stud_high, 7stud_hilo8, 7stud_hilo_noqual, razz | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
@@ -49,8 +49,8 @@ checks the row and disagrees; that test fails CI.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 7-card Stud High (`7stud_high`) | `game_7stud` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
 | Razz (`razz`) | `game_razz` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
-| 7-card Stud Hi/Lo 8-or-better (`7stud_hilo8`) | `game_7stud8` | stud | 2-8 | 7 | unsupported | supported_not_certified | tested | tested | unsupported |
-| 7-card Stud Hi/Lo no qualifier (`7stud_hilo_noqual`) | `game_7studnsq` | stud | 2-8 | 7 | unsupported | supported_not_certified | tested | tested | unsupported |
+| 7-card Stud Hi/Lo 8-or-better (`7stud_hilo8`) | `game_7stud8` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
+| 7-card Stud Hi/Lo no qualifier (`7stud_hilo_noqual`) | `game_7studnsq` | stud | 2-8 | 7 | tested | tested | tested | tested | unsupported |
 | Sökö (Canadian Stud) (`five_card_stud_soko`) | `game_soko` | stud | 2-8 | 5 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
 | Asian / Spanish Stud (`asian_stud`) | `game_astud` | stud | 2-8 | 7 | unsupported | supported_not_certified | unsupported | unsupported | unsupported |
 | Five-card Stud High (classic) (`five_card_stud_high`) | none | stud | 2-8 | 5 | unsupported | unsupported | unsupported | unsupported | unsupported |
@@ -132,8 +132,9 @@ checks the row and disagrees; that test fails CI.
 - exact best-response support: tested (tests/test_stud_exact_hu_oracle.c compares the Stud8 river adapter with an independent exact best response and DCFR value on sweep and split hands)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
-- limits: the whole-hand split-pot payout has no independent gate; the street engine does not support this variant; no deck reshuffle
-- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/stud8_river_adapter.c, src/benchmarks/bench_cfr_stud8_river.c, tests/test_stud_exact_hu_oracle.c)
+- limits: the whole-hand split-pot payout has no independent gate; no deck reshuffle
+- per-street gates: `7stud_hilo8.params` tested, `7stud_hilo8.showdown` tested, `7stud_hilo8.bring_in` tested, `7stud_hilo8.street_cards` tested, `7stud_hilo8.street_order` tested, `7stud_hilo8.betting` tested, `7stud_hilo8.stacks_all_in` tested, `7stud_hilo8.whole_hand` tested, `7stud_hilo8.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (include/poker_eval/engine/stud_streets.h, src/engine/stud_streets.c, src/engine/stud_betting.c, tests/test_stud_draw_street_gates.c, tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/stud8_river_adapter.c, src/benchmarks/bench_cfr_stud8_river.c, tests/test_stud_exact_hu_oracle.c)
 
 ### 7-card Stud Hi/Lo no qualifier
 
@@ -153,8 +154,9 @@ checks the row and disagrees; that test fails CI.
 - exact best-response support: tested (tests/test_stud_exact_hu_oracle.c compares the Stud Hi/Lo no-qualifier river adapter with an independent exact best response and DCFR value on sweep, split and tied hands)
 - empirical best-response support: unsupported (no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled
-- limits: the whole-hand split-pot payout has no independent gate; the street engine does not support this variant; no deck reshuffle
-- lane evidence: street_engine unsupported (no code); showdown supported_not_certified (tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/stud8_river_adapter.c, src/benchmarks/bench_cfr_stud8_river.c, tests/test_stud_exact_hu_oracle.c)
+- limits: the whole-hand split-pot payout has no independent gate; no deck reshuffle
+- per-street gates: `7stud_hilo_noqual.params` tested, `7stud_hilo_noqual.showdown` tested, `7stud_hilo_noqual.bring_in` tested, `7stud_hilo_noqual.street_cards` tested, `7stud_hilo_noqual.street_order` tested, `7stud_hilo_noqual.betting` tested, `7stud_hilo_noqual.stacks_all_in` tested, `7stud_hilo_noqual.whole_hand` tested, `7stud_hilo_noqual.deck_exhaustion` unsupported
+- lane evidence: street_engine tested (include/poker_eval/engine/stud_streets.h, src/engine/stud_streets.c, src/engine/stud_betting.c, tests/test_stud_draw_street_gates.c, tests/test_stud_street_state_machine.c, tests/test_stud_betting.c, tests/test_stud_bet_driver.c, tests/test_stud_hand.c); showdown tested (tests/test_stud_draw_street_gates.c, tests/unity_tests/test_stud_draw_games.c); solver tested (src/engine/solvers/cfr/stud8_river_adapter.c, src/benchmarks/bench_cfr_stud8_river.c, tests/test_stud_exact_hu_oracle.c)
 
 ### Sökö (Canadian Stud)
 
@@ -496,8 +498,9 @@ checks the row and disagrees; that test fails CI.
 
 ## Reading the table
 
-Only the four gated variants have per-street gates today: 7-card Stud
-High, Razz, Badugi and 2-7 Triple Draw. Their gates are listed in
+Only the six gated variants have per-street gates today: 7-card Stud
+High, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier, Razz, Badugi and
+2-7 Triple Draw. Their gates are listed in
 `stud_draw_street_gates.md`, with the unsupported rows explicit. The other
 variants list the evaluator or adapter they have, or none. An independent
 exact heads-up oracle covers the finite Stud river games (7-card Stud

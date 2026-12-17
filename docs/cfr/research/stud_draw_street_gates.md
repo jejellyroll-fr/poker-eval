@@ -1,7 +1,7 @@
-# Per-street gates for Stud high, Razz, Badugi and 2-7 triple draw
+# Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi and 2-7 triple draw
 
 Issue: #534. This file covers the first acceptance item: per-street gates and
-independent reference fixtures for the four games.
+independent reference fixtures for the six games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
@@ -57,9 +57,9 @@ The test also reads two street columns. The `bet` column is compared with
 `PeStud_BringInSeat`: the row says `lowest_up_card_brings_in` or
 `highest_up_card_brings_in`, and the test builds a hand where the lowest and
 the highest up card sit on different seats. The fixture and the engine must pick
-the same seat, for Stud high and for Razz. A rule that moves on one side alone
-fails the build. The Razz mismatch came from this gap: the table said highest,
-the code took the lowest, and nothing compared them.
+the same seat, for Stud high, Stud Hi/Lo and Razz. A rule that moves on one side
+alone fails the build. The Razz mismatch came from this gap: the table said
+highest, the code took the lowest, and nothing compared them.
 
 ## Streets
 
@@ -79,6 +79,36 @@ nothing; they only let a player replace cards.
 | seventh | 1 | 1 | 0 | 0 | big | highest up hand |
 
 Showdown: best 5 of 7 cards, standard high rules.
+
+### 7-card Stud Hi/Lo 8-or-better
+
+| Street | Dealt | Hidden | Visible | Draws | Bet | Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| third | 3 | 2 | 1 | 0 | small | lowest up card brings in |
+| fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | highest up hand |
+| fifth | 1 | 0 | 1 | 0 | big | highest up hand |
+| sixth | 1 | 0 | 1 | 0 | big | highest up hand |
+| seventh | 1 | 1 | 0 | 0 | big | highest up hand |
+
+Showdown: the high hand takes the high side, and a qualifying A-5 low takes the
+low side. The low needs five distinct ranks no higher than eight, ace low,
+straights and flushes ignored, and plays the best five of seven cards. The
+street rules match Stud high; the whole-hand driver takes the places from the
+caller, so the split-pot payout is not part of this gate.
+
+### 7-card Stud Hi/Lo no qualifier
+
+| Street | Dealt | Hidden | Visible | Draws | Bet | Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| third | 3 | 2 | 1 | 0 | small | lowest up card brings in |
+| fourth | 1 | 0 | 1 | 0 | small, or big with an open pair | highest up hand |
+| fifth | 1 | 0 | 1 | 0 | big | highest up hand |
+| sixth | 1 | 0 | 1 | 0 | big | highest up hand |
+| seventh | 1 | 1 | 0 | 0 | big | highest up hand |
+
+Showdown: the high hand and the A-5 low hand split, and every low hand plays
+without an 8-or-better qualifier, best five of seven cards. The street rules
+match Stud high; the split-pot payout is not part of this gate.
 
 ### Razz
 
@@ -127,23 +157,25 @@ hand bigger than five cards plays its best five cards, as in the Stud games.
 
 ## Gate matrix
 
-| Gate | 7-Stud | Razz | Badugi | 2-7 TD |
-| --- | --- | --- | --- | --- |
-| game parameters | tested | tested | tested | tested |
-| showdown | tested | tested | tested | tested (5 and 7 cards) |
-| street card counts | tested | tested | n/a | n/a |
-| bring-in | tested | tested | n/a | n/a |
-| street order | tested | tested | tested | tested |
-| fixed-limit betting | tested | tested | tested | tested |
-| stacks and all-ins | tested | tested | tested | tested |
-| whole-hand Stud driver and side-pot payout | tested | tested | n/a | n/a |
-| player cap | engine does not cap | engine does not cap | tested | tested |
-| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported |
+| Gate | 7-Stud | Stud Hi/Lo 8 | Stud Hi/Lo no qual | Razz | Badugi | 2-7 TD |
+| --- | --- | --- | --- | --- | --- | --- |
+| game parameters | tested | tested | tested | tested | tested | tested |
+| showdown | tested | tested | tested | tested | tested | tested (5 and 7 cards) |
+| street card counts | tested | tested | tested | tested | n/a | n/a |
+| bring-in | tested | tested | tested | tested | n/a | n/a |
+| street order | tested | tested | tested | tested | tested | tested |
+| fixed-limit betting | tested | tested | tested | tested | tested | tested |
+| stacks and all-ins | tested | tested | tested | tested | tested | tested |
+| whole-hand Stud driver and side-pot payout | tested | tested (places from caller) | tested (places from caller) | tested | n/a | n/a |
+| player cap | engine does not cap | engine does not cap | engine does not cap | engine does not cap | tested | tested |
+| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 
 ## The Stud street machine
 
-`src/engine/stud_streets.c` holds the rules of the Stud high and Razz streets.
-It does not bet and it does not evaluate the showdown.
+`src/engine/stud_streets.c` holds the rules of the Stud high, Stud Hi/Lo and
+Razz streets. It does not bet and it does not evaluate the showdown. Stud Hi/Lo
+uses `PE_STUD_GAME_HILO` and follows Stud high on every street; the split-pot
+showdown stays outside this module.
 
 - `PeStud_StreetDealt`, `PeStud_StreetHidden` and `PeStud_StreetVisible` give
 the shape of each street: third deals three cards, two of them hidden; fourth
@@ -153,14 +185,15 @@ the deck, a folded seat, and any card past the shape of the current street.
 - `PeStud_StreetComplete` is true when every live seat holds four up and three
 down cards, as far as the street goes. `PeStud_AdvanceStreet` moves on only
 when that holds, and the seventh street moves the hand to `SHOWDOWN`.
-- `PeStud_BringInSeat` returns the seat that brings in. Stud high brings in the
-  lowest up card and Razz the highest, because Razz is an ace-low game; the ace
-  counts low in both. A tie goes to the suit: the lower suit brings in Stud high
-  (clubs, diamonds, hearts, spades) and the higher suit Razz (spades first).
+- `PeStud_BringInSeat` returns the seat that brings in. Stud high and Stud Hi/Lo
+  bring in the lowest up card and Razz the highest, because Razz is an ace-low
+  game; the ace counts low in all three. A tie goes to the suit: the lower suit
+  brings in Stud high and Stud Hi/Lo (clubs, diamonds, hearts, spades) and the
+  higher suit Razz (spades first).
 - `PeStud_FirstToAct` returns the first live seat clockwise after the bring-in
 on third street. From fourth street on it returns the best board: the highest
-board for Stud high, the best A-5 low board for Razz. A tie goes to the first
-live seat clockwise from the dealer.
+board for Stud high and Stud Hi/Lo, the best A-5 low board for Razz. A tie goes
+to the first live seat clockwise from the dealer.
 
 A board holds at most four cards, so a straight or a flush cannot appear in
 it. Only the pairs change the order.
@@ -477,32 +510,33 @@ does not call the code it checks:
 
 - **Stud street machine.** `tests/test_stud_street_state_machine.c` checks the
   street shape and the action seat against its own reference:
-  - the deal shape of every street agrees with the fixture, for Stud high and
-    Razz;
+  - the deal shape of every street agrees with the fixture, for Stud high,
+    Stud Hi/Lo and Razz;
   - the bring-in matches on every assignment of two and three distinct up
     cards from a 16-card reduced deck, and on 2,000 random deals from four to
     eight seats, folds included;
   - the action seat matches on 1,500 random hands across third to seventh
-    street, both games, two to seven seats and every dealer seat;
+    street, all three game modes, two to seven seats and every dealer seat;
   - a fifth up card, a repeated card, a card outside the deck, a folded seat
     and a seat outside the table are all refused;
   - the hand reaches `SHOWDOWN` only after seven cards per seat.
 
 - **Whole-hand Stud driver.** `tests/test_stud_hand.c` checks the driver from
   street to showdown against its own reference:
-  - a full Stud high hand and a full Razz hand on three stacks, with the ante,
-    bring-in, completion and every street's bet size;
-  - a short bring-in that goes all-in in both games: the main pot goes to the
-    short seat when its place is best, the side pot goes only to a seat that
-    reached it, and the all-in seat still gets every later card;
+  - a full Stud high hand, a full Razz hand and heads-up hands in all three
+    game modes on three stacks, with the ante, bring-in, completion and every
+    street's bet size;
+  - a short bring-in that goes all-in in all three game modes: the main pot
+    goes to the short seat when its place is best, the side pot goes only to a
+    seat that reached it, and the all-in seat still gets every later card;
   - a tied pot of 15 that splits 8 and 7, with the odd chip to the first tied
     seat clockwise from the dealer;
   - a folded seat with the best place on paper that wins nothing, while its
     ante stays in the pot;
   - invalid hands, repeated cards, cards outside a round, showdown refusals
     and an empty pot;
-  - 200 random two-to-seven-seat hands in both games whose stacks and layer
-    payouts match an independent reference written in the test.
+  - 200 random two-to-seven-seat hands in all three game modes whose stacks and
+    layer payouts match an independent reference written in the test.
 
 ## Holes
 
@@ -524,9 +558,11 @@ get a gate:
    with eight seats.
 3. **No ante.** The draw machine posts the blinds but no ante, so a hand is
    close to the house game and not equal to it.
-4. **No split-pot gate.** Badugi Hi/Lo and the Stud Hi/Lo games have no gate in
-   this file. Splitting the pot is untested here. Stud Hi/Lo also has no street
-   gate: only Stud high and Razz use the street machine.
+4. **No split-pot whole-hand gate.** Badugi Hi/Lo and the Stud Hi/Lo split-pot
+   payout have no whole-hand split-pot gate in this file. The Stud Hi/Lo street
+   gates cover the shared street machine and the high and low showdown with and
+   without the 8-or-better qualifier, but the whole-hand driver takes the places
+   from the caller and the split payout is not part of it.
 5. **No multi-round Draw chance tree in a solver.** `pe_draw_chance_init_blocked`
    samples one seat for one draw round with the other seats' cards blocked, and
    `tests/test_draw_multiplayer_chance.c` checks three seats over three draw

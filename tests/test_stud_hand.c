@@ -1,7 +1,7 @@
 /* test_stud_hand.c
  *
- * Issue #534: the whole-hand Stud driver. It walks every street of Stud high
- * and Razz on one stack per seat, posts the ante and the bring-in, deals the
+ * Issue #534: the whole-hand Stud driver. It walks every street of Stud high,
+ * Stud Hi/Lo and Razz on one stack per seat, posts the ante and the bring-in, deals the
  * cards of each street, runs the betting round, and pays the pot at the
  * showdown with side pots.
  *
@@ -517,10 +517,10 @@ static void test_folded_seat_dead_money(void)
 static void test_bring_in_fold_heads_up(void)
 {
     pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
-    pe_stud_game_t games[2] = {PE_STUD_GAME_HIGH, PE_STUD_GAME_RAZZ};
+    pe_stud_game_t games[3] = {PE_STUD_GAME_HIGH, PE_STUD_GAME_RAZZ, PE_STUD_GAME_HILO};
     int g;
 
-    for (g = 0; g < 2; ++g)
+    for (g = 0; g < 3; ++g)
     {
         pe_stud_hand_t hand;
         int64_t stacks[2] = {100, 100};
@@ -551,7 +551,7 @@ static void test_bring_in_fold_heads_up(void)
         assert(hand.stack[bring_in] == 95);
         assert(hand.pot == 0 && stack_total(&hand) == 200);
     }
-    puts("heads-up bring-in fold: the last live seat wins without a call");
+    puts("heads-up bring-in fold: the last live seat wins without a call (high, Razz, Hi/Lo)");
 }
 
 /* Heads-up: the bring-in seat is all-in for its ante, so it pays no bring-in.
@@ -840,13 +840,14 @@ static void test_showdown_refusals_and_empty_pot(void)
 /* Gates and random hands                                                    */
 /* ------------------------------------------------------------------------- */
 
-/* The fixture marks the whole-hand gates of both Stud games as tested. */
+/* The fixture marks the whole-hand gates of all Stud games as tested. */
 static void test_gate_status(void)
 {
-    static const char *const games[2] = {"7stud_high", "razz"};
+    static const char *const games[4] = {"7stud_high", "razz", "7stud_hilo8",
+                                        "7stud_hilo_noqual"};
     int g;
 
-    for (g = 0; g < 2; ++g)
+    for (g = 0; g < 4; ++g)
     {
         int found = 0, i;
 
@@ -869,7 +870,7 @@ static void test_gate_status(void)
         }
         assert(found == 1);
     }
-    puts("fixture marks the whole-hand gate as tested for 7-stud and Razz");
+    puts("fixture marks the whole-hand gate as tested for 7-stud, Razz and Stud Hi/Lo");
 }
 
 /* Independent layering of the pot, written from the rules. */
@@ -941,7 +942,10 @@ static void test_random_hands(void)
         int folded[MAX_SEATS];
         int64_t initial = 0, total = 0;
         int seats = 2 + (int)(next_rand() % 6u); /* 2..7: an eight-seat hand needs 56 cards */
-        pe_stud_game_t game = (next_rand() % 2u) ? PE_STUD_GAME_RAZZ : PE_STUD_GAME_HIGH;
+        unsigned game_pick = next_rand() % 3u;
+        pe_stud_game_t game = (game_pick == 1u) ? PE_STUD_GAME_RAZZ :
+                              (game_pick == 2u) ? PE_STUD_GAME_HILO :
+                                                   PE_STUD_GAME_HIGH;
         int dealer = (int)(next_rand() % (unsigned)seats);
         int next_card = 0, seat;
 

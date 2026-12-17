@@ -534,7 +534,9 @@ bool PeStud_HandInit(pe_stud_hand_t *hand, int seats, pe_stud_game_t game,
 
     if (hand == NULL) return false;
     memset(hand, 0, sizeof *hand);
-    if (game != PE_STUD_GAME_HIGH && game != PE_STUD_GAME_RAZZ) return false;
+    if (game != PE_STUD_GAME_HIGH && game != PE_STUD_GAME_RAZZ &&
+        game != PE_STUD_GAME_HILO)
+        return false;
     if (!PeStud_BettingRulesValid(rules)) return false;
     if (seats < 2 || seats > PE_STUD_MAX_SEATS) return false;
     if (stacks != NULL)

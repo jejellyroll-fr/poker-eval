@@ -217,6 +217,9 @@ static void test_street_bet(void)
         deal_stud(&state, PE_STUD_GAME_RAZZ, street, 0);
         assert(state.street == street);
         assert(PeStud_StreetBet(&state, &rules) == expected[street]);
+        deal_stud(&state, PE_STUD_GAME_HILO, street, 0);
+        assert(state.street == street);
+        assert(PeStud_StreetBet(&state, &rules) == expected[street]);
     }
 
     /* The last street deals and has no betting round. */

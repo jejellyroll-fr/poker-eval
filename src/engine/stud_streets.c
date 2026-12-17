@@ -5,12 +5,13 @@
  *
  *   - Third street deals two down and one up. Fourth to sixth deal one up.
  *     Seventh deals one down. A hand ends with four up and three down.
- *   - The bring-in is the lowest up card on Stud high and the highest on Razz,
- *     ace low in both. Clubs, diamonds, hearts and spades run low to high, so a
+ *   - The bring-in is the lowest up card on Stud high and Stud Hi/Lo and the
+ *     highest on Razz, ace low in all of them. Clubs, diamonds, hearts and
+ *     spades run low to high, so a
  *     tie goes to the lower suit on Stud high and to the higher suit on Razz.
  *   - The seat after the bring-in acts first on third street. From fourth
- *     street on, the best board acts first: the highest hand for Stud high,
- *     the best A-5 low hand for Razz. A tie goes to the first live seat
+ *     street on, the best board acts first: the highest hand for Stud high and
+ *     Stud Hi/Lo, the best A-5 low hand for Razz. A tie goes to the first live seat
  *     clockwise from the dealer.
  *   - A board is at most four cards, so a straight or a flush cannot appear in
  *     it. Only the pairs matter.
@@ -216,10 +217,10 @@ int PeStud_BringInSeat(const pe_stud_street_state_t *state)
 
     if (state == NULL || state->street != PE_STUD_STREET_THIRD) return -1;
 
-    /* Stud high brings in the lowest up card and Razz the highest, because
-     * Razz is an ace-low game. The ace is low in both games. A tie goes to the
-     * suit: the lower suit brings in on Stud high (clubs first), the higher
-     * suit on Razz (spades first). */
+    /* Stud high and Stud Hi/Lo bring in the lowest up card and Razz the
+     * highest, because Razz is an ace-low game. The ace is low in all of
+     * them. A tie goes to the suit: the lower suit brings in on Stud high and
+     * Stud Hi/Lo (clubs first), the higher suit on Razz (spades first). */
     high = (state->game == PE_STUD_GAME_RAZZ);
     for (seat = 0; seat < state->seats; seat++)
     {
