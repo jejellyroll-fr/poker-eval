@@ -1,0 +1,1913 @@
+{
+  "issue": 534,
+  "lanes": [
+    {
+      "evidence": [
+        "src/engine/stud_streets.c",
+        "src/engine/stud_betting.c",
+        "tests/test_stud_street_state_machine.c",
+        "tests/test_stud_betting.c",
+        "tests/test_stud_bet_driver.c",
+        "tests/test_stud_hand.c"
+      ],
+      "id": "stud_street_engine",
+      "limitations": "no deck reshuffle; showdown places come from the caller",
+      "name": "Stud street and betting engine",
+      "scope": "7-card Stud high and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver",
+      "status": "tested",
+      "variants": [
+        "7stud_high",
+        "razz"
+      ]
+    },
+    {
+      "evidence": [
+        "src/engine/draw_streets.c",
+        "tests/test_draw_street_state_machine.c"
+      ],
+      "id": "draw_street_engine",
+      "limitations": "no ante; no multi-seat replacement sampling; showdown places come from the caller",
+      "name": "Draw street and betting engine",
+      "scope": "Badugi and 2-7 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
+      "status": "tested",
+      "variants": [
+        "badugi",
+        "27_triple_draw"
+      ]
+    },
+    {
+      "evidence": [
+        "src/engine/solvers/cfr/stud_river_adapter.c",
+        "src/engine/solvers/cfr/stud8_river_adapter.c",
+        "src/benchmarks/bench_cfr_stud_river.c",
+        "src/benchmarks/bench_cfr_stud8_river.c"
+      ],
+      "id": "stud_river_cfr_adapter",
+      "limitations": "river only, known hands; no independent exact BR or equilibrium comparison in CI",
+      "name": "Heads-up Stud river CFR adapters",
+      "scope": "7-card Stud high and Stud Hi/Lo 8-or-better river games with known hands",
+      "status": "supported_not_certified",
+      "variants": [
+        "7stud_high",
+        "7stud_hilo8"
+      ]
+    },
+    {
+      "evidence": [
+        "src/engine/solvers/cfr/draw_game_adapter.c",
+        "src/engine/solvers/cfr/draw_chance.c",
+        "tests/test_draw_game_adapter.c",
+        "tests/test_draw_chance.c"
+      ],
+      "id": "draw_one_round_cfr_adapter",
+      "limitations": "one draw round only; the adapter smoke test uses empty discard masks; no independent exact BR comparison",
+      "name": "Two-player one-draw CFR adapter",
+      "scope": "one draw round with caller-supplied discard menus",
+      "status": "supported_not_certified",
+      "variants": [
+        "badugi",
+        "27_triple_draw"
+      ]
+    },
+    {
+      "evidence": [],
+      "id": "full_street_cfr_solver",
+      "limitations": "no adapter or CFR lane walks the Stud streets or the multi-round draw steps",
+      "name": "Full-street Stud/Draw CFR solver",
+      "scope": "Stud or Draw street engines wired into a CFR traversal and best-response measurement",
+      "status": "unsupported",
+      "variants": []
+    },
+    {
+      "evidence": [],
+      "id": "exact_hu_oracle",
+      "limitations": "no exact heads-up Stud or Draw oracle runs in CI yet",
+      "name": "Independent exact heads-up Stud/Draw oracle",
+      "scope": "exact best response and sequence-form comparison in one finite Stud or Draw game",
+      "status": "unsupported",
+      "variants": []
+    }
+  ],
+  "schema_version": 1,
+  "sources": {
+    "game_parameters": "src/equity/enumerate.c",
+    "generator": "scripts/research/generate_stud_draw_capability_matrix.py",
+    "street_gates": "docs/cfr/research/stud_draw_street_gates.json",
+    "variant_metadata": "docs/cfr/research/stud_draw_variant_metadata.json"
+  },
+  "status_meaning": {
+    "failed": "A test checks this row and it disagrees with the reference.",
+    "supported_not_certified": "The code path exists, but no independent reference checks it.",
+    "tested": "A test in this repository checks this row against an independent reference, and the test runs in CI.",
+    "unsupported": "The repository has no code for this row, so a solver cannot rely on it."
+  },
+  "status_rule": "a failed row is a test that disagrees with its independent reference; such a test fails CI instead of passing silently",
+  "status_vocabulary": [
+    "tested",
+    "supported_not_certified",
+    "unsupported",
+    "failed"
+  ],
+  "summary": {
+    "by_family": {
+      "draw": 13,
+      "stud": 7
+    },
+    "lanes": {
+      "failed": 0,
+      "supported_not_certified": 2,
+      "tested": 2,
+      "unsupported": 2
+    },
+    "street_gate_statuses": {
+      "failed": 0,
+      "supported_not_certified": 0,
+      "tested": 33,
+      "unsupported": 4
+    },
+    "variant_lane_statuses": {
+      "failed": 0,
+      "supported_not_certified": 11,
+      "tested": 18,
+      "unsupported": 33
+    },
+    "variants": 20
+  },
+  "title": "Stud and Draw solver capability and independent oracle matrix",
+  "variants": [
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_7stud",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "family": "stud",
+      "final_cards": 7,
+      "final_uses": 5,
+      "gates": [
+        {
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_7stud_game_params",
+          "id": "7stud.params",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (best 5 of 7 against 21 five-card evaluations)",
+          "id": "7stud.showdown",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c",
+          "id": "7stud.bring_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c",
+          "id": "7stud.street_cards",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c",
+          "id": "7stud.street_order",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c",
+          "id": "7stud.betting",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c",
+          "id": "7stud.stacks_all_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c",
+          "id": "7stud.whole_hand",
+          "status": "tested"
+        },
+        {
+          "evidence": "no stud deck accounting",
+          "id": "7stud.deck_exhaustion",
+          "status": "unsupported"
+        }
+      ],
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "id": "7stud_high",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_stud_draw_street_gates.c",
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [
+            "src/engine/solvers/cfr/stud_river_adapter.c",
+            "src/benchmarks/bench_cfr_stud_river.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "street_engine": {
+          "evidence": [
+            "tests/test_stud_street_state_machine.c",
+            "tests/test_stud_betting.c",
+            "tests/test_stud_bet_driver.c",
+            "tests/test_stud_hand.c"
+          ],
+          "status": "tested"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "limitations": [
+        "no deck reshuffle or short-deck rule",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "payoff_rules",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "7-card Stud High",
+      "payoff_rules": "showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": "7stud_high",
+      "street_gate_rows": 5
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_razz",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "family": "stud",
+      "final_cards": 7,
+      "final_uses": 5,
+      "gates": [
+        {
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_razz_game_params",
+          "id": "razz.params",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card A-5 order against an independent reference; the 7-card path equals the best of its 21 subsets)",
+          "id": "razz.showdown",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c",
+          "id": "razz.bring_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c",
+          "id": "razz.street_cards",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c",
+          "id": "razz.street_order",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c",
+          "id": "razz.betting",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c",
+          "id": "razz.stacks_all_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c",
+          "id": "razz.whole_hand",
+          "status": "tested"
+        },
+        {
+          "evidence": "no stud deck accounting",
+          "id": "razz.deck_exhaustion",
+          "status": "unsupported"
+        }
+      ],
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "id": "razz",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_stud_draw_street_gates.c",
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [
+            "tests/test_stud_street_state_machine.c",
+            "tests/test_stud_betting.c",
+            "tests/test_stud_bet_driver.c",
+            "tests/test_stud_hand.c"
+          ],
+          "status": "tested"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "limitations": [
+        "no deck reshuffle or short-deck rule",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Razz",
+      "payoff_rules": "showdown uses A-5 low, best 5 of 7 cards, aces low, straights and flushes ignored; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": "razz",
+      "street_gate_rows": 5
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_7stud8",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "family": "stud",
+      "final_cards": 7,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "id": "7stud_hilo8",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [
+            "src/engine/solvers/cfr/stud8_river_adapter.c",
+            "src/benchmarks/bench_cfr_stud8_river.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "limitations": [
+        "split-pot payout has no independent gate",
+        "the street engine does not support this variant",
+        "no deck reshuffle"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "7-card Stud Hi/Lo 8-or-better",
+      "payoff_rules": "high hand takes the high side and a qualifying 8-or-better low takes the low side; split-pot payout is not independently gated",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_7studnsq",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "family": "stud",
+      "final_cards": 7,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "id": "7stud_hilo_noqual",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "limitations": [
+        "split-pot payout has no independent gate",
+        "the street engine does not support this variant"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "7-card Stud Hi/Lo no qualifier",
+      "payoff_rules": "high and low split without a qualifier; split-pot payout is not independently gated",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_soko",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "one down card and four up cards are dealt; every up card is public",
+      "family": "stud",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "one down card is private and still blocks the deck",
+      "id": "five_card_stud_soko",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_equity_no_board_games.c",
+            "tests/test_game_names.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action",
+      "limitations": [
+        "no independent street gate",
+        "the street engine does not support this variant"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "final_uses",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Sökö (Canadian Stud)",
+      "payoff_rules": "showdown uses the official Sökö order (four-card straight and four-card flush above one pair); no split pot",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_astud",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "third street deals two down and one up; fourth to sixth deal one up; seventh deals one down; every up card is public",
+      "family": "stud",
+      "final_cards": 7,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "two down on third street and one down on seventh street; hidden cards are private and still block the deck",
+      "id": "asian_stud",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "src/core/deck_astud.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; third street adds the bring-in and its completion; no draw action",
+      "limitations": [
+        "no independent street gate",
+        "the street engine does not support this variant"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "payoff_rules",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Asian / Spanish Stud",
+      "payoff_rules": "showdown uses the best 5 of 7 cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat clockwise from the dealer",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "two to eight seats; a 52-card deck cannot finish seventh street with eight seats (56 cards needed) and no reshuffle is modelled",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "none in the street or betting engines; river adapters expose their own bucket settings",
+      "betting_rules": "fixed-limit: small bet on third and fourth street, big bet on fifth to seventh; fourth street may use the big bet when an open pair shows; one bet plus a raise cap, default three raises",
+      "chance_distribution": "uniform deal without replacement from the remaining deck; the street engine takes supplied cards and does not sample a full-street chance tree",
+      "dead_card_rules": "every dealt card blocks the deck, including hidden cards and cards of folded seats; a repeated card is refused; no reshuffle or short-deck rule is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "not applicable: Stud has no draw round",
+      "empirical_br_support": {
+        "detail": "no bounded Stud sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": null,
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a Stud game",
+        "status": "unsupported"
+      },
+      "exposed_cards": "one down card and four up cards are dealt; every up card is public",
+      "family": "stud",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "one down card is private and still blocks the deck",
+      "id": "five_card_stud_high",
+      "lanes": {
+        "showdown": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "five-card stud: one down card and four up cards; check, bet, call, raise and fold; no draw action",
+      "limitations": [
+        "unsupported: no enum or evaluator for classic five-card Stud High"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "final_uses",
+        "players",
+        "replacement_rules",
+        "solver_algorithm"
+      ],
+      "name": "Five-card Stud High (classic)",
+      "payoff_rules": "five-card stud high ranking",
+      "players": {
+        "max": 8,
+        "min": 2
+      },
+      "replacement_rules": "none: a later street deals one new card to every live seat in seat order",
+      "resource_limits": "no enum, evaluator or street engine exists for this variant; the registry exposes Sökö/Canadian Stud instead",
+      "solver_algorithm": "no full-street CFR lane; only the heads-up river adapters stud_river_adapter and stud8_river_adapter exist",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_badugi",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 4,
+      "final_uses": 4,
+      "gates": [
+        {
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_badugi_game_params",
+          "id": "badugi.params",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (badugi size against an independent subset search, plus the #595 case), tests/test_python_draw_oracles.py",
+          "id": "badugi.showdown",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts and replacements), tests/test_draw_chance.c",
+          "id": "badugi.draw_chance",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than four cards",
+          "id": "badugi.draw_legality",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture",
+          "id": "badugi.street_order",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet",
+          "id": "badugi.betting",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c",
+          "id": "badugi.stacks_all_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c",
+          "id": "badugi.player_cap",
+          "status": "tested"
+        },
+        {
+          "evidence": "no multi-player deck accounting",
+          "id": "badugi.deck_exhaustion",
+          "status": "unsupported"
+        }
+      ],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "badugi",
+      "lanes": {
+        "draw_chance": {
+          "evidence": [
+            "tests/test_draw_chance.c",
+            "tests/test_stud_draw_street_gates.c"
+          ],
+          "status": "tested"
+        },
+        "showdown": {
+          "evidence": [
+            "tests/test_stud_draw_street_gates.c",
+            "tests/test_python_draw_oracles.py"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [
+            "src/engine/solvers/cfr/draw_game_adapter.c",
+            "tests/test_draw_game_adapter.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "street_engine": {
+          "evidence": [
+            "tests/test_draw_street_state_machine.c"
+          ],
+          "status": "tested"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "draw replacement sampling covers one round only",
+        "no split-pot gate for Hi/Lo draw variants",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Badugi",
+      "payoff_rules": "showdown uses the largest set of cards with distinct ranks and distinct suits; four-card badugi beats a three-card badugi; ties compare the highest card, then the next, ace low; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": "badugi",
+      "street_gate_rows": 8
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_27_triple_draw",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [
+        {
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_27_triple_draw_game_params",
+          "id": "27_triple_draw.params",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card 2-7 order against an independent reference), tests/test_python_draw_oracles.py",
+          "id": "27_triple_draw.showdown_5",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (7-card 2-7 order against an independent best 5 of 7 reference, and two anchor hands); TripleDraw_27_EVAL_N and pe_eval_low_27 both take the best five cards",
+          "id": "27_triple_draw.showdown_7",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards)",
+          "id": "27_triple_draw.draw_chance",
+          "status": "tested"
+        },
+        {
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards",
+          "id": "27_triple_draw.draw_legality",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture",
+          "id": "27_triple_draw.street_order",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet",
+          "id": "27_triple_draw.betting",
+          "status": "tested"
+        },
+        {
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c",
+          "id": "27_triple_draw.stacks_all_in",
+          "status": "tested"
+        },
+        {
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c",
+          "id": "27_triple_draw.player_cap",
+          "status": "tested"
+        },
+        {
+          "evidence": "no multi-player deck accounting",
+          "id": "27_triple_draw.deck_exhaustion",
+          "status": "unsupported"
+        }
+      ],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "27_triple_draw",
+      "lanes": {
+        "draw_chance": {
+          "evidence": [
+            "tests/test_draw_chance.c",
+            "tests/test_stud_draw_street_gates.c"
+          ],
+          "status": "tested"
+        },
+        "showdown": {
+          "evidence": [
+            "tests/test_stud_draw_street_gates.c",
+            "tests/test_python_draw_oracles.py"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [
+            "src/engine/solvers/cfr/draw_game_adapter.c",
+            "tests/test_draw_game_adapter.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "street_engine": {
+          "evidence": [
+            "tests/test_draw_street_state_machine.c"
+          ],
+          "status": "tested"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "draw replacement sampling covers one round only",
+        "no split-pot gate for Hi/Lo draw variants",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "2-7 Triple Draw",
+      "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand; a hand bigger than five cards plays its best five cards; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": "27_triple_draw",
+      "street_gate_rows": 8
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_a5_triple_draw",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "a5_triple_draw",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_a5_triple_draw.c"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "the draw street engine supports Badugi and 2-7 triple draw only",
+        "no independent per-street gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "A-5 Triple Draw",
+      "payoff_rules": "showdown uses A-5 low, aces low, straights and flushes ignored",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_lowball27",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "27_single_draw",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_oracles.py",
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "the draw street engine supports Badugi and 2-7 triple draw only",
+        "no independent per-street gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "2-7 Single Draw",
+      "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 53,
+        "joker": true
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_lowball",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "a5_single_draw",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_oracles.py",
+            "tests/unity_tests/test_stud_draw_games.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "the draw street engine supports Badugi and 2-7 triple draw only",
+        "no independent per-street gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw A-5 Lowball",
+      "payoff_rules": "showdown uses A-5 low, aces low, straights and flushes ignored; the joker is in the deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 53,
+        "joker": true
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5draw",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_high_joker",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py",
+            "tests/test_5draw_exhaustive_multi.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "draw replacement sampling covers one round only",
+        "no split-pot gate for Hi/Lo draw variants",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw High with joker",
+      "payoff_rules": "standard high showdown; the joker is in the deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 53,
+        "joker": true
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5draw8",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_hilo8_joker",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py",
+            "tests/test_5draw8_exhaustive_multi.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw Hi/Lo 8-or-better with joker",
+      "payoff_rules": "high and an 8-or-better low split the pot; the joker is in the deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 53,
+        "joker": true
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5drawnsq",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_hilonq_joker",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py",
+            "tests/test_5drawnsq_exhaustive_multi.c"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw Hi/Lo no qualifier with joker",
+      "payoff_rules": "high and low split without a qualifier; the joker is in the deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5draw_std",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_high_std",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "draw replacement sampling covers one round only",
+        "no split-pot gate for Hi/Lo draw variants",
+        "the whole-hand driver takes the showdown places from the caller"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "limitations",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw High",
+      "payoff_rules": "standard high showdown on the standard 52-card deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5draw8_std",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_hilo8_std",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw Hi/Lo 8-or-better",
+      "payoff_rules": "high and an 8-or-better low split the pot on the standard 52-card deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_5drawnsq_std",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "5draw_hilonq_std",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py"
+          ],
+          "status": "tested"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "5-card Draw Hi/Lo no qualifier",
+      "payoff_rules": "high and low split without a qualifier on the standard 52-card deck",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_badugi_hilo",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 4,
+      "final_uses": 4,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "badugi_hilo",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate",
+        "the draw street engine supports Badugi high only"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Badugi Hi/Lo",
+      "payoff_rules": "badugi ranking for both high and low halves; split-pot payout is not independently gated",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    },
+    {
+      "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
+      "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - kept, discarded) equally likely subsets for one round; no multi-seat full-hand chance tree is sampled",
+      "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
+      "deck": {
+        "cards": 52,
+        "joker": false
+      },
+      "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
+      "empirical_br_support": {
+        "detail": "no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI",
+        "status": "unsupported"
+      },
+      "enum": "game_archie",
+      "exact_br_support": {
+        "detail": "no independent exact best-response oracle for a drawn hand",
+        "status": "unsupported"
+      },
+      "exposed_cards": "none: every dealt card is private",
+      "family": "draw",
+      "final_cards": 5,
+      "final_uses": 5,
+      "gates": [],
+      "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
+      "id": "archie_triple_draw_hilo",
+      "lanes": {
+        "showdown": {
+          "evidence": [
+            "tests/test_python_draw_games.py"
+          ],
+          "status": "supported_not_certified"
+        },
+        "solver": {
+          "evidence": [],
+          "status": "unsupported"
+        },
+        "street_engine": {
+          "evidence": [],
+          "status": "unsupported"
+        }
+      },
+      "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
+      "limitations": [
+        "split-pot payout has no independent gate",
+        "the draw street engine supports Badugi and 2-7 triple draw only"
+      ],
+      "merged_from_family_defaults": [
+        "abstraction",
+        "betting_rules",
+        "chance_distribution",
+        "dead_card_rules",
+        "deck",
+        "discard_visibility",
+        "empirical_br_support",
+        "exact_br_support",
+        "exposed_cards",
+        "final_uses",
+        "hidden_cards",
+        "legal_actions",
+        "players",
+        "replacement_rules",
+        "resource_limits",
+        "solver_algorithm"
+      ],
+      "name": "Archie Triple Draw Hi/Lo",
+      "payoff_rules": "high and 8-or-better low split the pot; split-pot payout is not independently gated",
+      "players": {
+        "max": 6,
+        "min": 2
+      },
+      "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
+      "resource_limits": "two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller",
+      "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
+      "street_gate_id": null,
+      "street_gate_rows": 0
+    }
+  ]
+}

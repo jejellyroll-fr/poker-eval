@@ -768,6 +768,16 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_stud_draw_street_gates_fixture PROPERTIES
         LABELS "games;stud;draw;validation;issue534"
         TIMEOUT 60)
+    # Issue #534: the variant and lane capability matrix is generated from its
+    # metadata, the gate JSON and the game parameter table. A drift, missing
+    # evidence file or unregistered test fails the suite.
+    add_test(NAME pe_stud_draw_capability_matrix
+        COMMAND Python3::Interpreter
+            ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_capability_matrix.py
+            --check)
+    set_tests_properties(pe_stud_draw_capability_matrix PROPERTIES
+        LABELS "games;stud;draw;validation;issue534"
+        TIMEOUT 60)
 else()
     # Do not drop this check without a trace: the CI jobs install Python 3 on
     # purpose, so a configure log without the test is a bug, not a hosts quirk.
