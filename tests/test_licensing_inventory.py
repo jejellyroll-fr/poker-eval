@@ -374,6 +374,20 @@ class LicensingInventoryTests(unittest.TestCase):
             self.assertEqual(len(license_file["checksums"]), 2)
             self.assertEqual(document["packages"][0]["checksums"][0]["algorithm"], "SHA256")
 
+    def test_artifact_sbom_accepts_windows_backslash_separators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.zip"
+            with zipfile.ZipFile(artifact, "w") as archive:
+                archive.writestr("share\\licenses\\", b"")
+                for name in ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
+                    archive.writestr("share\\licenses\\" + name, b"text")
+                archive.writestr("bin\\fixture.exe", b"binary")
+            document = make_sbom(artifact, require_notices=True)
+            names = {file["fileName"] for file in document["files"]}
+            self.assertEqual(len(names), 4)
+            self.assertIn("./share/licenses/LICENSE", names)
+            self.assertIn("./bin/fixture.exe", names)
+
     def test_deb_inspection_reads_data_archive_without_extracting(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.deb"

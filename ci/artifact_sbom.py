@@ -62,14 +62,17 @@ def archive_files(path):
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as archive:
             for item in archive.infolist():
-                if item.is_dir():
+                # Windows PowerShell's Compress-Archive writes backslash
+                # separators, including on directory entries.
+                member_name = item.filename.replace("\\", "/")
+                if item.is_dir() or member_name.endswith("/"):
                     continue
                 mode = item.external_attr >> 16
                 entry_type = mode & 0o170000
                 if entry_type == 0o120000:
-                    result.append((item.filename, archive.read(item), "OTHER", "Symbolic link target"))
+                    result.append((member_name, archive.read(item), "OTHER", "Symbolic link target"))
                 elif entry_type in (0, 0o100000):
-                    result.append((item.filename, archive.read(item), None, None))
+                    result.append((member_name, archive.read(item), None, None))
                 else:
                     raise ValueError(f"unsupported archive entry: {item.filename}")
     elif tarfile.is_tarfile(path) or path.suffix == ".deb":
