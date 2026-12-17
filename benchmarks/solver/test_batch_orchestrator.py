@@ -196,6 +196,15 @@ class BatchFixture:
 
 
 class CampaignValidationTests(unittest.TestCase):
+    def test_hash_pinned_kuhn_fixture_uses_lf_line_endings(self) -> None:
+        artifact = REPO_ROOT / "research" / "fixtures" / "kuhn_poker_v1.json"
+        for path in (KUHN_MANIFEST, artifact):
+            self.assertNotIn(
+                b"\r\n",
+                path.read_bytes(),
+                f"{path} must keep LF line endings on every platform",
+            )
+
     def test_job_id_is_deterministic_and_ignores_run_id(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             fixture = BatchFixture(Path(raw))
