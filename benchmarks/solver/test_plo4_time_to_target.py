@@ -287,6 +287,33 @@ class ParsingTests(unittest.TestCase):
                 "--interval", "3",
             ])
 
+    def test_hydra_spots_are_opt_in(self) -> None:
+        hydra = ["hydra_a_k9632", "hydra_b_qj843", "hydra_c_t9872"]
+        for identifier in hydra:
+            self.assertNotIn(identifier, probe.spot_ids())
+            self.assertIn(identifier, probe.known_spot_ids())
+        self.assertEqual(probe.parse_spots("hydra"), hydra)
+        self.assertEqual(
+            probe.parse_spots("k9_certified,hydra_b_qj843"),
+            ["k9_certified", "hydra_b_qj843"],
+        )
+
+    def test_hydra_spots_match_the_published_pot_and_stack(self) -> None:
+        # 20 bb pot and 80 bb behind at the probe's 2-chip big blind, the
+        # only game parameters the board-matched proxies share with Hydra.
+        boards = {
+            "hydra_a_k9632": "Ks9h6d3c2h",
+            "hydra_b_qj843": "QhJh8h4s3d",
+            "hydra_c_t9872": "Ts9s8d7c2h",
+        }
+        for identifier, board in boards.items():
+            spot = probe.spot_by_id(identifier)
+            self.assertEqual(spot["board"], board)
+            self.assertEqual(spot["street"], "river")
+            self.assertEqual(spot["pot"], 20 * probe.BIG_BLIND)
+            self.assertEqual(spot["stack"], 80 * probe.BIG_BLIND)
+            self.assertEqual(spot["group"], "hydra")
+
     def test_spots_declare_street_specific_distinct_cards(self) -> None:
         turn_spots = [spot for spot in probe.SPOTS
                       if spot["street"] == "turn"]

@@ -1216,3 +1216,18 @@ the reached count stays visible. Every target crossing is bracketed by exact BR
 checkpoints; solver time and BR certification time are reported separately.
 The paired seeds compare the same sampled range across methods, while the
 spread across seeds also includes variation between sampled ranges.
+
+### HydraSolver board-matched spots (opt-in)
+
+`--spot hydra` selects three opt-in river spots on the boards HydraSolver
+publishes for its heads-up PLO4 proof (`hydra_a_k9632`, `hydra_b_qj843`,
+`hydra_c_t9872`), at its 20 bb pot and 80 bb behind. `all` does not include
+them, so the checked-in campaigns keep their spot set. Only the board, pot and
+stack match Hydra: lane A still offers one pot-sized bet over a seeded uniform
+range sample, while Hydra's tree has half-pot/pot bets with raises to all-in
+and unpublished top-% ranges. `hydra_plo4_comparison.py` turns a
+`--fixed-horizon` campaign over these spots into exploitability at Hydra's
+100/250/500/1,000 iteration counts and the time to 0.1%, 0.01% and 0.005% of
+the pot, with `comparable: false` and the list of unmatched dimensions. The
+measurements, the gap analysis and what a matched comparison still needs are in
+[hydra_plo4_river_comparison.md](../../docs/cfr/research/hydra_plo4_river_comparison.md).

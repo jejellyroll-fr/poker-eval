@@ -213,7 +213,51 @@ SPOTS: tuple[dict[str, Any], ...] = (
         "river_baseline_id": "t9_coordinated",
         "note": "connected turn with two flush suits and a river runout",
     },
+    # Board-matched proxies of HydraSolver's three published heads-up PLO4
+    # river spots: 20 bb pot (40 chips at BIG_BLIND 2), 80 bb behind, one
+    # pot-sized bet. Only the board, pot and stack match; Hydra's tree has
+    # half-pot/pot bets with raises to all-in and top-% ranges that this lane
+    # cannot express. They are opt-in (`--spot hydra`), outside `all`, so the
+    # checked-in campaigns keep their spot set. See
+    # docs/cfr/research/hydra_plo4_river_comparison.md.
+    {
+        "id": "hydra_a_k9632",
+        "street": "river",
+        "board": "Ks9h6d3c2h",
+        "pot": 40.0,
+        "stack": 160.0,
+        "bet_size": 40.0,
+        "group": "hydra",
+        "reference": "hydrasolver.com/proofs/pot-limit-omaha spot A",
+        "note": "Hydra spot A board; tree and ranges not matched",
+    },
+    {
+        "id": "hydra_b_qj843",
+        "street": "river",
+        "board": "QhJh8h4s3d",
+        "pot": 40.0,
+        "stack": 160.0,
+        "bet_size": 40.0,
+        "group": "hydra",
+        "reference": "hydrasolver.com/proofs/pot-limit-omaha spot B",
+        "note": "Hydra spot B board; tree and ranges not matched",
+    },
+    {
+        "id": "hydra_c_t9872",
+        "street": "river",
+        "board": "Ts9s8d7c2h",
+        "pot": 40.0,
+        "stack": 160.0,
+        "bet_size": 40.0,
+        "group": "hydra",
+        "reference": "hydrasolver.com/proofs/pot-limit-omaha spot C",
+        "note": "Hydra spot C board; tree and ranges not matched",
+    },
 )
+
+# Named spot groups `--spot` accepts besides `all`. Spots that carry a group are
+# selected only through it or by id, never by `all`.
+SPOT_GROUPS = ("hydra",)
 
 # The compared methods. `schedule` is the DCFR schedule flag and only applies to
 # the DCFR presets; the other presets ignore it. Keep every vector-lane update
@@ -385,7 +429,17 @@ UNSUPPORTED_METHODS = (
 
 
 def spot_ids() -> tuple[str, ...]:
+    """The spots `all` selects: every spot outside an opt-in group."""
+    return tuple(spot["id"] for spot in SPOTS if "group" not in spot)
+
+
+def known_spot_ids() -> tuple[str, ...]:
+    """Every spot id `--spot` accepts, opt-in groups included."""
     return tuple(spot["id"] for spot in SPOTS)
+
+
+def group_spot_ids(group: str) -> tuple[str, ...]:
+    return tuple(spot["id"] for spot in SPOTS if spot.get("group") == group)
 
 
 def spot_by_id(identifier: str) -> dict[str, Any]:
@@ -396,17 +450,29 @@ def spot_by_id(identifier: str) -> dict[str, Any]:
 
 
 def parse_spots(text: str) -> list[str]:
-    """Parse a comma-separated spot selection; unknown ids are rejected."""
+    """Parse a comma-separated spot selection; unknown ids are rejected.
+
+    `all` selects the default spots; a group name (`hydra`) expands to the
+    spots of that opt-in group.
+    """
     if text == "all":
         return list(spot_ids())
-    identifiers = [part.strip() for part in text.split(",") if part.strip()]
+    identifiers: list[str] = []
+    for part in (part.strip() for part in text.split(",")):
+        if not part:
+            continue
+        if part in SPOT_GROUPS:
+            identifiers.extend(group_spot_ids(part))
+        elif part in known_spot_ids():
+            identifiers.append(part)
+        else:
+            raise argparse.ArgumentTypeError(
+                f"unknown spot {part!r}; known: "
+                f"{', '.join(known_spot_ids())}; groups: "
+                f"{', '.join(SPOT_GROUPS)}"
+            )
     if not identifiers:
         raise argparse.ArgumentTypeError("at least one spot id is required")
-    for identifier in identifiers:
-        if identifier not in spot_ids():
-            raise argparse.ArgumentTypeError(
-                f"unknown spot {identifier!r}; known: {', '.join(spot_ids())}"
-            )
     return identifiers
 
 
@@ -1783,7 +1849,7 @@ def build_document(
         "spots": [
             {key: spot[key] for key in (
                 "id", "street", "board", "pot", "stack", "bet_size",
-                "river_baseline_id", "note"
+                "river_baseline_id", "group", "reference", "note"
             ) if key in spot}
             for spot in (spot_by_id(identifier) for identifier in spots)
         ],
@@ -1917,8 +1983,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--spot", type=parse_spots, default=list(spot_ids()),
         help=(
-            "comma-separated spot ids, or 'all' (default); "
-            f"known: {', '.join(spot_ids())}"
+            "comma-separated spot ids or groups, or 'all' (default, "
+            f"{len(spot_ids())} spots); known: {', '.join(known_spot_ids())}; "
+            f"opt-in groups: {', '.join(SPOT_GROUPS)}"
         ),
     )
     parser.add_argument(

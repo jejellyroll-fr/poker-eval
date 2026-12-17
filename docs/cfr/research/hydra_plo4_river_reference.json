@@ -1,0 +1,72 @@
+{
+  "schema": "pe-external-solver-reference/v1",
+  "issue": 284,
+  "solver": "HydraSolver",
+  "solver_versions": ["1.2.10", "1.2.11"],
+  "source": {
+    "url": "https://hydrasolver.com/proofs/pot-limit-omaha/",
+    "retrieved": "2026-12-17",
+    "measured_by_vendor": "2026-11-16 to 2026-11-22",
+    "status": "self_reported",
+    "note": "Vendor figures transcribed from the public proof page. Nothing here was re-measured by poker-eval."
+  },
+  "game": {
+    "variant": "plo4",
+    "players": 2,
+    "street": "river",
+    "pot_bb": 20,
+    "stack_behind_bb": 80,
+    "first_to_act": "big blind",
+    "betting": "bets and raises of half pot or pot; pot raises continue until all-in",
+    "decisions_per_spot": 24,
+    "rake": "not_published",
+    "ranges": {
+      "button": "top 10% of starting hands",
+      "big_blind": "top 5% to 15% of starting hands",
+      "exact_weighted_lists": "not_published"
+    },
+    "solve_mode": "exact river solve (each hand solved by itself)"
+  },
+  "metric": {
+    "vendor_unit": "exploitability as a share of the 20 bb pot",
+    "normalization": "not_published",
+    "assumed_normalization": "half the NashConv per hand, the convention pe-plo4-certify and pe-plo4-lane-a use; unconfirmed",
+    "mbb_per_hand_conversion": "percent_of_pot * 20 bb * 1000 / 100, valid only under the assumed normalization",
+    "verification": "a separate checker written in another language rebuilds the river from the rules and computes the best counter-strategy; it matched at 1,000 iterations"
+  },
+  "spots": [
+    {
+      "id": "A",
+      "poker_eval_spot": "hydra_a_k9632",
+      "board": "Ks9h6d3c2h",
+      "hands": {"button": 18945, "big_blind": 19882},
+      "exploitability_percent_of_pot": {"100": 0.082, "250": 0.016, "500": 0.0051, "1000": 0.0017},
+      "exploitability_mbb_per_hand_assumed": {"100": 16.4, "250": 3.2, "500": 1.02, "1000": 0.34}
+    },
+    {
+      "id": "B",
+      "poker_eval_spot": "hydra_b_qj843",
+      "board": "QhJh8h4s3d",
+      "hands": {"button": 18369, "big_blind": 16790},
+      "exploitability_percent_of_pot": {"100": 0.234, "250": 0.053, "500": 0.018, "1000": 0.0065},
+      "exploitability_mbb_per_hand_assumed": {"100": 46.8, "250": 10.6, "500": 3.6, "1000": 1.3}
+    },
+    {
+      "id": "C",
+      "poker_eval_spot": "hydra_c_t9872",
+      "board": "Ts9s8d7c2h",
+      "hands": {"button": 21100, "big_blind": 19593},
+      "exploitability_percent_of_pot": {"100": 0.186, "250": 0.042, "500": 0.013, "1000": 0.0046},
+      "exploitability_mbb_per_hand_assumed": {"100": 37.2, "250": 8.4, "500": 2.6, "1000": 0.92}
+    }
+  ],
+  "not_published": [
+    "exact weighted ranges",
+    "full betting tree export",
+    "solve wall-clock time",
+    "hardware and thread count",
+    "peak memory for these spots",
+    "exploitability normalization formula",
+    "algorithm and averaging scheme"
+  ]
+}
