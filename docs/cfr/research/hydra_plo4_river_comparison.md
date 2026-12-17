@@ -1,0 +1,201 @@
+# HydraSolver PLO4 river figures: what poker-eval can and cannot compare
+
+Issue #284 (time to a fixed strategy-quality target). This note records
+HydraSolver's published heads-up PLO4 river figures, measures poker-eval on the
+same three boards, and lists what is still missing before the two can be put on
+one scale. **It is not a reproduction of Hydra's benchmark**: only the board,
+the pot and the stack match.
+
+- Reference data: [`hydra_plo4_river_reference.json`](hydra_plo4_river_reference.json)
+- Board-matched campaign: [`benchmarks/baseline/pe_plo4_hydra_boards_fixed_horizon.json`](../../../benchmarks/baseline/pe_plo4_hydra_boards_fixed_horizon.json)
+- Summary: [`benchmarks/baseline/pe_plo4_hydra_boards_comparison.json`](../../../benchmarks/baseline/pe_plo4_hydra_boards_comparison.json)
+- Scripts: `benchmarks/solver/plo4_time_to_target.py --spot hydra` and
+  `benchmarks/solver/hydra_plo4_comparison.py`
+
+## 1. What Hydra publishes
+
+Source: <https://hydrasolver.com/proofs/pot-limit-omaha/>, retrieved
+2026-12-17. HydraSolver 1.2.10 and 1.2.11, measured by the vendor between
+2026-11-16 and 2026-11-22. The figures are self-reported; poker-eval has not
+re-measured any of them.
+
+Common game: heads-up river, 20 bb pot, 80 bb behind, the big blind acts first.
+Bets and raises are half pot or pot, and pot raises continue until all-in: 24
+decisions per spot. Button range "top 10%", big-blind range "top 5% to 15%".
+The vendor says a separately written checker in another language rebuilt the
+river and computed the best counter-strategy, and matched at 1,000 iterations.
+
+| Spot | Board | Hands (BTN / BB) | 100 it | 250 it | 500 it | 1,000 it |
+|---|---|---|---|---|---|---|
+| A | `Ks9h6d3c2h` | 18,945 / 19,882 | 0.082% | 0.016% | 0.0051% | 0.0017% |
+| B | `QhJh8h4s3d` | 18,369 / 16,790 | 0.234% | 0.053% | 0.018% | 0.0065% |
+| C | `Ts9s8d7c2h` | 21,100 / 19,593 | 0.186% | 0.042% | 0.013% | 0.0046% |
+
+Exploitability as a share of the 20 bb pot. Converted to mbb per hand
+(`% × 20 bb × 1000 / 100`), the 1,000-iteration figures are 0.34, 1.30 and
+0.92 mbb/hand. That conversion **assumes** Hydra's share is half the NashConv
+per hand, the convention `pe-plo4-certify` and `pe-plo4-lane-a` use; Hydra
+does not publish its formula.
+
+**Not published:** the exact weighted ranges, a tree export, solve
+wall-clock, hardware, thread count, peak memory for these spots, the
+algorithm and its averaging scheme. The solver page's RAM table ("PLO4
+heads-up river sim 5 GB") is a per-product estimate, not a measurement of
+these spots.
+
+## 2. Two corrections to how these numbers get quoted
+
+1. **poker-eval's "8 s / ~80 MiB" is a certification time, not a solve
+   time.** [plo4_river_certification.md](../guides/plo4_river_certification.md#full-river-range)
+   measures the exact best response of one *fixed* strategy over the full
+   178,365-combo range, on a single-bet tree. It says nothing about how long
+   poker-eval takes to *compute* a near-equilibrium strategy, and it must not
+   be put next to a solver's solve time.
+2. **Exploitability after N iterations is not a cross-solver quality
+   comparison.** Hydra's 1,000-iteration figures and poker-eval's figures
+   below come from different trees, ranges and algorithms. The only
+   cross-solver claim #284 accepts is wall-clock time to the same
+   exploitability target on the same declared game, measured by the same
+   evaluator.
+
+## 3. Game-equivalence gap
+
+| Dimension | Hydra spot | poker-eval `hydra_*` spot | Matched |
+|---|---|---|---|
+| Board | published | same cards | yes |
+| Pot / stack | 20 bb / 80 bb | 40 / 160 chips at bb = 2 | yes |
+| First to act | big blind (OOP) | seat 1; both seats share one sampled range | n/a |
+| Betting tree | ½-pot and pot bets, pot raises to all-in, 24 decisions | one pot-sized bet, call or fold, no raise | **no** |
+| Ranges | top 10% / top 5–15%, unpublished lists | seeded uniform sample of the legal hands, same list both seats | **no** |
+| Range width | 16,790–21,100 hands | 1,024 combos (see §5 for why not ~19k) | **no** |
+| Rake | not published | none | unknown |
+| Exploitability formula | not published | NashConv / 2 per hand, exact BR | assumed |
+| Evaluator | vendor's separate checker | lane A exact vector BR (`guarantee=nash`) | **no** |
+| Hardware / threads | not published | below | **no** |
+
+`pe-plo4-lane-a` and `pe-plo4-certify` cannot express Hydra's tree or ranges
+today, so the gap is not a parameter choice.
+
+## 4. Board-matched measurements
+
+Campaign: `pe-plo4-lane-a`, fixed horizon of 1,000 iterations, exact BR every
+50 iterations, 1,024 sampled combos per range, seeds 11/23/37, f64 storage,
+methods DCFR (fixed), HS-DCFR(30), CFR+, PCFR+ and HS-PCFR+(30). Medians
+over the three seeds; each seed samples a different range, so the spread is
+between-range variation.
+
+```bash
+python3 benchmarks/solver/plo4_time_to_target.py \
+    --solver build/local/tools/pe-plo4-lane-a --spot hydra \
+    --methods dcfr,dcfr_hs30,cfr_plus,pcfr_plus,hs_pcfr_plus_30 \
+    --baseline-method dcfr \
+    --fixed-horizon --iterations 1000 --interval 50 --combos 1024 \
+    --seeds 11,23,37 \
+    --output benchmarks/baseline/pe_plo4_hydra_boards_fixed_horizon.json
+python3 benchmarks/solver/hydra_plo4_comparison.py \
+    benchmarks/baseline/pe_plo4_hydra_boards_fixed_horizon.json \
+    --output benchmarks/baseline/pe_plo4_hydra_boards_comparison.json --markdown
+```
+
+Machine: Apple M5, 10 logical cores, macOS 27, Release build of the solver
+sources at `e2ac55be` (v1.3.6; no `src/`, `include/` or `tools/` change since),
+one solver thread per run. 45 runs, no stalled run, no method or seed flagged as inert.
+
+Exploitability as a share of the 20 bb pot (median over seeds), solve seconds
+to the pot-share target (median, exact-BR checkpoints every 50 iterations, so
+an upper bound at that resolution, best-response time excluded), solve
+milliseconds per iteration and peak RSS:
+
+| Board | Method | 100 it (% pot) | 250 it (% pot) | 500 it (% pot) | 1000 it (% pot) | t→0.1% (s) | t→0.01% (s) | t→0.005% (s) | ms/it | RSS MiB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ks9h6d3c2h | cfr_plus | 0.595 | 0.143 | 0.0427 | 0.0126 | 21 | unreached (0/3) | unreached (0/3) | 56.2 | 4.53 |
+| Ks9h6d3c2h | dcfr | 1.29 | 0.529 | 0.248 | 0.119 | unreached (0/3) | unreached (0/3) | unreached (0/3) | 55.2 | 4.81 |
+| Ks9h6d3c2h | dcfr_hs30 | 1.2 | 0.446 | 0.184 | 0.0823 | 49.2 | unreached (0/3) | unreached (0/3) | 55.8 | 4.83 |
+| Ks9h6d3c2h | hs_pcfr_plus_30 | 0.0497 | 0.0123 | 0.00498 | 0.00222 | 5.52 | 16.3 | 27 | 52.6 | 4.67 |
+| Ks9h6d3c2h | pcfr_plus | 0.0523 | 0.0125 | 0.00388 | 0.00152 | 9.17 | 26.8 | 41.7 | 90.3 | 4.61 |
+| QhJh8h4s3d | cfr_plus | 0.59 | 0.121 | 0.035 | 0.0102 | 15.7 | unreached (1/3) | unreached (0/3) | 49.8 | 4.72 |
+| QhJh8h4s3d | dcfr | 1.36 | 0.512 | 0.238 | 0.113 | unreached (0/3) | unreached (0/3) | unreached (0/3) | 51.9 | 4.47 |
+| QhJh8h4s3d | dcfr_hs30 | 1.26 | 0.395 | 0.163 | 0.0728 | 42.7 | unreached (0/3) | unreached (0/3) | 53.5 | 4.7 |
+| QhJh8h4s3d | hs_pcfr_plus_30 | 0.042 | 0.0101 | 0.00385 | 0.00182 | 5 | 14.8 | 19.6 | 48.4 | 4.83 |
+| QhJh8h4s3d | pcfr_plus | 0.0488 | 0.0112 | 0.00379 | 0.00133 | 8.58 | 25.2 | 37.4 | 82.6 | 4.27 |
+| Ts9s8d7c2h | cfr_plus | 0.462 | 0.0914 | 0.0274 | 0.00812 | 13.1 | 45.6 | unreached (0/3) | 50.5 | 4.34 |
+| Ts9s8d7c2h | dcfr | 1.23 | 0.451 | 0.213 | 0.102 | unreached (1/3) | unreached (0/3) | unreached (0/3) | 49.3 | 4.97 |
+| Ts9s8d7c2h | dcfr_hs30 | 1.15 | 0.347 | 0.144 | 0.0647 | 40.1 | unreached (0/3) | unreached (0/3) | 49.8 | 4.3 |
+| Ts9s8d7c2h | hs_pcfr_plus_30 | 0.0411 | 0.00905 | 0.00337 | 0.00148 | 5.11 | 12.5 | 20.5 | 49.5 | 5.05 |
+| Ts9s8d7c2h | pcfr_plus | 0.0391 | 0.00944 | 0.00308 | 0.00103 | 8.3 | 20.9 | 33.1 | 82.2 | 4.36 |
+
+What the numbers say about poker-eval, on this declared game:
+
+- **Predictive CFR is the method to quote.** PCFR+ and HS-PCFR+(30) reach
+  0.0010–0.0022% of the pot after 1,000 iterations on all three boards.
+  HS-PCFR+(30) reaches 0.005% of the pot in 19.6–27 s of solve time; PCFR+ is
+  slightly more accurate at 1,000 iterations but costs 82–91 ms per iteration
+  against 48–55 ms, so it gets there later (33–42 s).
+- **Fixed DCFR is the slowest method here**: 0.10–0.12% of the pot after
+  1,000 iterations, and it misses 0.1% on most seeds. HS-DCFR(30) improves it
+  by 30–40% and CFR+ by about 10×, but neither reaches 0.005%.
+- **The game is small.** Each run has 4 information sets (one bet size, no
+  raise) over 1,024 combos per seat; storage is 129–257 KiB and peak RSS
+  under 5.1 MiB. The full exact best response costs about 1 s per run
+  (20 measurements).
+
+What they do **not** say: that poker-eval matches, beats or trails Hydra.
+Hydra's spots have 24 decisions and ~19k-hand top-% ranges; these have 4
+information sets and 1,024 uniformly sampled combos. The similar order of
+magnitude at 1,000 iterations (0.0010–0.0022% here, 0.0017–0.0065% for Hydra)
+is a coincidence of two different games, not evidence about either solver.
+
+## 5. Scaling: why the campaign uses 1,024 combos
+
+Same board A, 20 DCFR iterations, one exact BR at the end, on the machine
+above:
+
+| Combos per range | Solve ms / iteration | BR seconds | Peak RSS |
+|---|---|---|---|
+| 1,024 | 52.9 | 0.049 | 4.2 MiB |
+| 2,048 | 219.2 | 0.121 | 6.8 MiB |
+| 4,096 | 836.8 | 0.239 | 9.6 MiB |
+
+The regret updates grow with the square of the sampled range width (×4 per
+doubling), while the exact best response grows roughly linearly. Both use the
+showdown sweep for terminal values, so the quadratic term sits elsewhere in
+the solve path; it has not been located yet. Extrapolated, a Hydra-sized
+range (~19,000 combos) costs
+about 18 s per iteration, so 1,000 iterations would take about five hours per
+run; an aborted 100-iteration run at 19,000 combos was still going after
+13 minutes. That is the first performance gap to close before a matched
+comparison is worth running, and it is independent of Hydra.
+
+## 6. What a real comparison needs
+
+In order:
+
+1. **Range input** for lane A and the certifier: weighted per-combo ranges
+   (e.g. through the [PLO range syntax](../guides/plo_range_syntax.md)),
+   instead of a seeded uniform sample.
+2. **A multi-size tree** with raises to all-in in lane A and in the
+   certifier, so the 24-decision tree can be declared and certified.
+3. **A solve that scales like the BR**: find and remove the quadratic term in
+   lane A's regret updates, so a ~19k-combo river costs well under a second
+   per iteration instead of about 18 s.
+4. **Hydra's exact inputs**: weighted range lists, tree export, and, for a
+   time comparison, solve time, hardware, threads and peak RSS on the same
+   machine.
+5. **One evaluator for both**: import Hydra's frozen strategy and certify it
+   with `pe-plo4-certify` (see
+   [external_strategy_certification.md](../guides/external_strategy_certification.md)),
+   so both exploitabilities come from the same best response.
+
+Until 1–3 land, poker-eval can publish only the board-matched numbers above,
+labelled as such.
+
+## 7. Draft question for the Hydra community (not sent)
+
+> poker-eval is an open-source library with a heads-up PLO4 river solver,
+> an exact best-response certifier and a reproducible time-to-target
+> benchmark that records peak memory. I'd like to reproduce your three
+> published PLO4 river spots. Are the exact weighted ranges, the betting tree,
+> the solve times, the hardware/thread count and the peak memory available?
+> And is "share of the pot" half the NashConv per hand? The goal is to compare
+> on the same game definition and accuracy target rather than on iteration
+> counts.
