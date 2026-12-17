@@ -84,11 +84,12 @@
       "id": "draw_one_round_cfr_adapter",
       "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the 2-7 five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver",
       "name": "Two-player one-draw CFR adapter",
-      "scope": "one draw round with caller-supplied discard menus",
+      "scope": "one draw round with caller-supplied discard menus for Badugi and 2-7 draw games",
       "status": "tested",
       "variants": [
         "badugi",
-        "27_triple_draw"
+        "27_triple_draw",
+        "27_single_draw"
       ]
     },
     {
@@ -116,7 +117,8 @@
         "7stud_hilo_noqual",
         "razz",
         "badugi",
-        "27_triple_draw"
+        "27_triple_draw",
+        "27_single_draw"
       ]
     }
   ],
@@ -148,8 +150,8 @@
     "exact_br_support_statuses": {
       "failed": 0,
       "supported_not_certified": 0,
-      "tested": 6,
-      "unsupported": 14
+      "tested": 7,
+      "unsupported": 13
     },
     "lanes": {
       "failed": 0,
@@ -166,8 +168,8 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 7,
-      "tested": 24,
-      "unsupported": 31
+      "tested": 25,
+      "unsupported": 30
     },
     "variants": 20
   },
@@ -1201,8 +1203,8 @@
       },
       "enum": "game_lowball27",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for this Draw variant yet",
-        "status": "unsupported"
+        "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed 2-7 hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample",
+        "status": "tested"
       },
       "exposed_cards": "none: every dealt card is private",
       "family": "draw",
@@ -1220,8 +1222,16 @@
           "status": "tested"
         },
         "solver": {
-          "evidence": [],
-          "status": "unsupported"
+          "evidence": [
+            "src/engine/solvers/cfr/draw_game_adapter.c",
+            "src/engine/solvers/cfr/draw_chance.c",
+            "src/engine/solvers/cfr/draw_abstraction.c",
+            "tests/test_draw_game_adapter.c",
+            "tests/test_draw_chance.c",
+            "tests/test_draw_abstraction.c",
+            "tests/test_draw_exact_hu_oracle.c"
+          ],
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [],
@@ -1231,6 +1241,7 @@
       "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
       "limitations": [
         "the draw street engine supports Badugi and 2-7 triple draw only",
+        "the one-draw CFR adapter covers one draw round without betting",
         "no independent per-street gate"
       ],
       "merged_from_family_defaults": [
@@ -1241,7 +1252,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
