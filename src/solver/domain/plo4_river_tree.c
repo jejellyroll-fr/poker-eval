@@ -1300,6 +1300,22 @@ const pe_plo4_river_tree_node_t *pe_plo4_river_tree_find_node(
     return NULL;
 }
 
+int pe_plo4_river_tree_sha256_hex(const char *data, size_t size,
+                                  char out_hash[72])
+{
+    tree_sha256_ctx_t ctx;
+    unsigned char digest[32];
+
+    if (!out_hash || (size > 0u && !data))
+        return -1;
+    tree_sha256_init(&ctx);
+    if (size > 0u)
+        tree_sha256_update(&ctx, (const unsigned char *)data, size);
+    tree_sha256_final(&ctx, digest);
+    tree_hash_hex(digest, out_hash);
+    return 0;
+}
+
 const char *pe_plo4_river_tree_action_id_name(
     const pe_plo4_tree_action_t *action)
 {

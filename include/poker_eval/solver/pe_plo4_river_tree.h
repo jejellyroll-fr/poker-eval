@@ -153,6 +153,10 @@ int pe_plo4_river_tree_manifest_write(
     FILE *out, const pe_plo4_river_tree_t *tree,
     const pe_plo4_weighted_range_t *ranges, mask_t board);
 
+/* SHA-256 helper shared by the frozen-strategy identity (issue 632). */
+int pe_plo4_river_tree_sha256_hex(const char *data, size_t size,
+                                  char out_hash[72]);
+
 #ifdef __cplusplus
 }
 #endif

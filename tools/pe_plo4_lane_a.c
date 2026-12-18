@@ -144,6 +144,7 @@ typedef struct
     int first_to_act;
     const char *range_text[2];
     const char *manifest_output;
+    const char *frozen_output;
     int tree_mode;
     double bet_fractions[PE_LANE_A_MAX_FRACTIONS];
     size_t bet_fraction_count;
@@ -552,6 +553,8 @@ static void usage(const char *program)
             "  --no-short-all-in     drop capped raises below min_raise\n"
             "  --tree-version N      tree schema version (must be 1)\n"
             "  --tree-manifest PATH  write the canonical tree/range manifest\n"
+            "  --frozen-strategy PATH  write the solved average profile bound to\n"
+            "                        the tree and explicit range hashes\n"
             "  --big-blind CHIPS     unit for bb/mbb (default 2)\n"
             "  --combos N            combos per range up to 178365 (default 512)\n"
             "  --first-to-act SEAT   seat acting first at the root (default 1)\n"
@@ -832,10 +835,12 @@ int main(int argc, char **argv)
     pe_plo4_weighted_range_t weighted[2];
     pe_plo4_weighted_range_t manifest_ranges[2];
     pe_plo4_river_tree_t tree;
+    pe_plo4_tree_profile_t profile;
     pe_omaha_combo_t *combos = NULL;
     FILE *trace_file = NULL;
     mask_t board = MASK_EMPTY;
     int tree_built = 0;
+    int profile_built = 0;
     int exit_code = 1;
     int arg;
 
@@ -857,6 +862,8 @@ int main(int argc, char **argv)
     options.precision_error_budget = config.execution.precision_error_budget;
     options.short_all_in = 1;
     memset(weighted, 0, sizeof(weighted));
+    memset(&profile, 0, sizeof(profile));
+    memset(&profile, 0, sizeof(profile));
     memset(manifest_ranges, 0, sizeof(manifest_ranges));
     memset(&tree, 0, sizeof(tree));
 
@@ -992,6 +999,8 @@ int main(int argc, char **argv)
             options.range_text[1] = value;
         else if (strcmp(name, "--tree-manifest") == 0 && value)
             options.manifest_output = value;
+        else if (strcmp(name, "--frozen-strategy") == 0 && value)
+            options.frozen_output = value;
         else if (strcmp(name, "--bet-fractions") == 0 && value)
         {
             if (parse_fraction_list(value, options.bet_fractions,
@@ -1074,6 +1083,19 @@ int main(int argc, char **argv)
     {
         fprintf(stderr,
                 "pe-plo4-lane-a: --tree-manifest requires --bet-fractions\n");
+        return 2;
+    }
+    if (options.frozen_output && !options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --frozen-strategy requires --bet-fractions\n");
+        return 2;
+    }
+    if (options.frozen_output && !options.range_text[0])
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --frozen-strategy requires explicit\n"
+                "--range0 and --range1 declarations\n");
         return 2;
     }
     if (parse_cards(options.board_text, &board) != 0 ||
@@ -1265,8 +1287,21 @@ int main(int argc, char **argv)
         observer.on_showdown_reach = lane_reach_trace;
         observer.showdown_reach_user = &trace_writer;
     }
-    if (pe_plo4_cert_solve_observed(&spec, &config, &observer, &result) !=
-        PE_SOLVER_OK)
+    if (options.frozen_output)
+    {
+        if (pe_plo4_cert_solve_observed_tree_profile(
+                &spec, &config, &observer, &weighted[0], board, &profile,
+                &result) != PE_SOLVER_OK)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: solve or frozen profile failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        profile_built = 1;
+    }
+    else if (pe_plo4_cert_solve_observed(&spec, &config, &observer,
+                                         &result) != PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
         exit_code = 1;
@@ -1290,6 +1325,24 @@ int main(int argc, char **argv)
         exit_code = 1;
         goto cleanup;
     }
+    if (options.frozen_output)
+    {
+        FILE *frozen = fopen(options.frozen_output, "w");
+        int frozen_status = -1;
+        if (frozen)
+        {
+            frozen_status = pe_plo4_tree_profile_write(frozen, &profile);
+            if (fclose(frozen) != 0)
+                frozen_status = -1;
+        }
+        if (frozen_status != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: frozen strategy write failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+    }
     if (write_report(options.output, &options, options.board_text, &history,
                      &result, tree_built ? &tree : NULL,
                      manifest_ranges) != 0)
@@ -1308,6 +1361,8 @@ cleanup:
     pe_plo4_weighted_range_free(&weighted[1]);
     pe_plo4_weighted_range_free(&manifest_ranges[0]);
     pe_plo4_weighted_range_free(&manifest_ranges[1]);
+    if (profile_built)
+        pe_plo4_tree_profile_free(&profile);
     if (tree_built)
         pe_plo4_river_tree_free(&tree);
     return exit_code;

@@ -79,8 +79,12 @@ target_include_directories(pe-omaha-turn-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 # pthread_create in libc, but FreeBSD's is in libthr, so it needs this to link.
 target_link_libraries(pe-omaha-turn-bench PRIVATE poker_eval_modular Threads::Threads m)
 
-add_executable(pe-plo4-certify pe_plo4_certify.c)
-target_include_directories(pe-plo4-certify PRIVATE ${TOOLS_COMMON_INCLUDES})
+add_executable(pe-plo4-certify
+    pe_plo4_certify.c
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr/jsmn.c)
+target_include_directories(pe-plo4-certify PRIVATE
+    ${TOOLS_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
 target_link_libraries(pe-plo4-certify PRIVATE poker_eval_modular m)
 
 # Deterministic quality/memory comparison for the versioned abstraction port.

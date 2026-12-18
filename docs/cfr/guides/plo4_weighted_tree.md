@@ -91,8 +91,8 @@ It contains:
   cards; they use the declared pot and showdown operator.
 
 This manifest is the input surface for independent certification; exact
-best-response certification of frozen strategies on this tree is the
-separate #632 work.
+best-response certification of frozen strategies on this tree is implemented
+by issue #632, documented in [plo4_tree_certification.md](plo4_tree_certification.md).
 
 ## Legacy one-size fixture
 
