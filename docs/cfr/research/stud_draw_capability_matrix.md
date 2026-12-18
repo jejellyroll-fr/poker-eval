@@ -27,7 +27,7 @@ checks the row and disagrees; that test fails CI.
 
 - Variants: 20 (draw 13, stud 7)
 - Variant lane statuses: tested 37, supported_not_certified 4, unsupported 24, failed 0
-- Street gate statuses: tested 65, supported_not_certified 0, unsupported 8, failed 0
+- Street gate statuses: tested 73, supported_not_certified 0, unsupported 9, failed 0
 - Exact best-response statuses: tested 8, supported_not_certified 0, unsupported 12, failed 0
 - Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
 
@@ -412,6 +412,7 @@ checks the row and disagrees; that test fails CI.
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
 - limits: the chance sampler draws one seat and one round at a time; no multi-round CFR solver; no split-pot gate for Hi/Lo draw variants; the whole-hand driver takes the showdown places from the caller
+- per-street gates: `5draw_high_std.params` tested, `5draw_high_std.showdown_5` tested, `5draw_high_std.draw_chance` tested, `5draw_high_std.draw_legality` tested, `5draw_high_std.street_order` tested, `5draw_high_std.betting` tested, `5draw_high_std.stacks_all_in` tested, `5draw_high_std.player_cap` tested, `5draw_high_std.deck_exhaustion` unsupported
 - lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_python_draw_games.py); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver unsupported (no code)
 
 ### 5-card Draw Hi/Lo 8-or-better
@@ -500,9 +501,10 @@ checks the row and disagrees; that test fails CI.
 
 ## Reading the table
 
-Only the eight gated variants have per-street gates today: 7-card Stud
+Only the nine gated variants have per-street gates today: 7-card Stud
 High, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier, Razz, Badugi,
-2-7 Triple Draw, A-5 Triple Draw and 2-7 Single Draw. Their gates are listed in
+2-7 Triple Draw, A-5 Triple Draw, 2-7 Single Draw and 5-card Draw High.
+Their gates are listed in
 `stud_draw_street_gates.md`, with the unsupported rows explicit. The other
 variants list the evaluator or adapter they have, or none. An independent
 exact heads-up oracle covers the finite Stud river games (7-card Stud

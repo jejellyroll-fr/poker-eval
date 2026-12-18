@@ -1,10 +1,10 @@
 /* test_stud_draw_street_gates.c
  *
  * Issue #534: per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi,
- * 2-7 triple draw, A-5 triple draw and 2-7 single draw.
+ * 2-7 triple draw, A-5 triple draw, 2-7 single draw and 5-card draw high.
  *
  * The fixture in docs/cfr/research/stud_draw_street_gates.json describes every
- * street of the eight games. The generated header in tests/fixtures/ holds the
+ * street of the nine games. The generated header in tests/fixtures/ holds the
  * same data. This test checks two things:
  *
  *   1. the fixture matches the engine, so the document cannot drift;
@@ -362,7 +362,7 @@ static int count_status(const char *status)
 
 static void test_fixture_matches_engine(void)
 {
-    assert(PE_STREET_GATE_GAME_COUNT == 8);
+    assert(PE_STREET_GATE_GAME_COUNT == 9);
     for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
     {
         const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
@@ -377,6 +377,11 @@ static void test_fixture_matches_engine(void)
         {
             assert(params->hashipot == 1);
             assert(params->haslopot == 1);
+        }
+        if (strcmp(game->id, "5draw_high_std") == 0)
+        {
+            assert(params->hashipot == 1);
+            assert(params->haslopot == 0);
         }
         /* The engine's own card count must agree with the fixture. */
         assert(params->maxpocket == game->final_cards);
@@ -400,8 +405,8 @@ static void test_fixture_matches_engine(void)
     }
     /* This test backs the "tested" rows below. The counts stop a gate from
      * disappearing from the fixture without a test noticing. */
-    assert(count_status("tested") == 65);
-    assert(count_status("unsupported") == 8);
+    assert(count_status("tested") == 73);
+    assert(count_status("unsupported") == 9);
     puts("street gate fixture matches the engine");
 }
 
@@ -1114,6 +1119,52 @@ static void test_27_single_draw_showdown(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Gate: 5-card draw high showdown                                            */
+/* ------------------------------------------------------------------------- */
+
+static void test_5draw_high_showdown(void)
+{
+    int high_is_better;
+    {
+        mask_t a = MASK_EMPTY, b = MASK_EMPTY;
+        int ha[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_9, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_8, 0)};
+        int hb[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 2), MODERN_MAKE_CARD(MODERN_RANK_3, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 0)};
+        for (int i = 0; i < 5; ++i)
+        {
+            a = mask_set(a, ha[i]);
+            b = mask_set(b, hb[i]);
+        }
+        assert(StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(a), 5) !=
+               StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(b), 5));
+        high_is_better = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(a), 5) >
+                         StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(b), 5);
+    }
+
+    for (int trial = 0; trial < 500; ++trial)
+    {
+        mask_t a = random_hand(5);
+        mask_t b = random_hand(5);
+        int ca[5], cb[5];
+        ref_std_t ra, rb;
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        ra = ref_std_eval(ca, 0, 1);
+        rb = ref_std_eval(cb, 0, 1);
+        cmp = ref_std_cmp(&ra, &rb);
+        native = cmp_int((int)StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(a), 5),
+                         (int)StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(b), 5));
+        if (!high_is_better) native = -native;
+        assert(cmp == native);
+    }
+    puts("gate 5draw_high_std.showdown_5: 5-card high order matches the reference");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Gate: A-5 triple draw showdown                                             */
 /* ------------------------------------------------------------------------- */
 
@@ -1339,6 +1390,7 @@ int main(void)
     test_stud_hilo_showdown();
     test_27_showdown();
     test_27_single_draw_showdown();
+    test_5draw_high_showdown();
     test_a5_triple_draw_showdown();
     test_badugi_showdown();
     test_draw_gates();

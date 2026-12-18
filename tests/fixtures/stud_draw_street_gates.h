@@ -297,6 +297,37 @@ static const char *const PE_STREET_GATE_27_SINGLE_DRAW_GATE_STATUS[] = {
     "unsupported",
 };
 
+static const pe_street_gate_row_t PE_STREET_GATE_5DRAW_HIGH_STD_ROWS[] = {
+    {"deal", 5, 5, 0, 0, "none", "none"},
+    {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
+    {"draw1", 0, 0, 0, 5, "none", "none"},
+    {"bet2", 0, 0, 0, 0, "big", "left_of_button"},
+};
+
+static const char *const PE_STREET_GATE_5DRAW_HIGH_STD_GATE_IDS[] = {
+    "5draw_high_std.params",
+    "5draw_high_std.showdown_5",
+    "5draw_high_std.draw_chance",
+    "5draw_high_std.draw_legality",
+    "5draw_high_std.street_order",
+    "5draw_high_std.betting",
+    "5draw_high_std.stacks_all_in",
+    "5draw_high_std.player_cap",
+    "5draw_high_std.deck_exhaustion",
+};
+
+static const char *const PE_STREET_GATE_5DRAW_HIGH_STD_GATE_STATUS[] = {
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "unsupported",
+};
+
 static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
     {"7stud_high", "7-card Stud High", game_7stud, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HIGH_ROWS, 9, PE_STREET_GATE_7STUD_HIGH_GATE_IDS, PE_STREET_GATE_7STUD_HIGH_GATE_STATUS},
     {"razz", "Razz (7-card Stud, A-5 low)", game_razz, 2, 8, 7, 5, 5, PE_STREET_GATE_RAZZ_ROWS, 9, PE_STREET_GATE_RAZZ_GATE_IDS, PE_STREET_GATE_RAZZ_GATE_STATUS},
@@ -306,6 +337,7 @@ static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
     {"27_triple_draw", "2-7 Triple Draw", game_27_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_27_TRIPLE_DRAW_ROWS, 10, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS},
     {"a5_triple_draw", "A-5 Triple Draw", game_a5_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_A5_TRIPLE_DRAW_ROWS, 9, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_STATUS},
     {"27_single_draw", "2-7 Single Draw", game_lowball27, 2, 6, 5, 5, 4, PE_STREET_GATE_27_SINGLE_DRAW_ROWS, 9, PE_STREET_GATE_27_SINGLE_DRAW_GATE_IDS, PE_STREET_GATE_27_SINGLE_DRAW_GATE_STATUS},
+    {"5draw_high_std", "5-card Draw High", game_5draw_std, 2, 6, 5, 5, 4, PE_STREET_GATE_5DRAW_HIGH_STD_ROWS, 9, PE_STREET_GATE_5DRAW_HIGH_STD_GATE_IDS, PE_STREET_GATE_5DRAW_HIGH_STD_GATE_STATUS},
 };
 
 static const int PE_STREET_GATE_GAME_COUNT =
