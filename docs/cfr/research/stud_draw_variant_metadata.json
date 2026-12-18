@@ -322,11 +322,12 @@
       "enum": "game_lowball27",
       "family": "draw",
       "hand_size": 5,
+      "street_gate_id": "27_single_draw",
       "betting_rules": "fixed-limit: two rounds (small before the draw, big after the draw); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
       "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on the single draw round",
       "payoff_rules": "showdown uses 2-7 low, ace high, straights and flushes count against the hand",
       "exact_br_support": {"status": "tested", "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed 2-7 hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample"},
-      "limitations": ["the one-draw CFR adapter covers one draw round without betting", "no independent per-street gate"],
+      "limitations": ["the one-draw CFR adapter covers one draw round without betting"],
       "lanes": {
         "street_engine": {
           "status": "tested",

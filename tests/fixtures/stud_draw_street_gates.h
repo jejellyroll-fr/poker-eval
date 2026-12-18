@@ -266,6 +266,37 @@ static const char *const PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_STATUS[] = {
     "unsupported",
 };
 
+static const pe_street_gate_row_t PE_STREET_GATE_27_SINGLE_DRAW_ROWS[] = {
+    {"deal", 5, 5, 0, 0, "none", "none"},
+    {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
+    {"draw1", 0, 0, 0, 5, "none", "none"},
+    {"bet2", 0, 0, 0, 0, "big", "left_of_button"},
+};
+
+static const char *const PE_STREET_GATE_27_SINGLE_DRAW_GATE_IDS[] = {
+    "27_single_draw.params",
+    "27_single_draw.showdown_5",
+    "27_single_draw.draw_chance",
+    "27_single_draw.draw_legality",
+    "27_single_draw.street_order",
+    "27_single_draw.betting",
+    "27_single_draw.stacks_all_in",
+    "27_single_draw.player_cap",
+    "27_single_draw.deck_exhaustion",
+};
+
+static const char *const PE_STREET_GATE_27_SINGLE_DRAW_GATE_STATUS[] = {
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "unsupported",
+};
+
 static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
     {"7stud_high", "7-card Stud High", game_7stud, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HIGH_ROWS, 9, PE_STREET_GATE_7STUD_HIGH_GATE_IDS, PE_STREET_GATE_7STUD_HIGH_GATE_STATUS},
     {"razz", "Razz (7-card Stud, A-5 low)", game_razz, 2, 8, 7, 5, 5, PE_STREET_GATE_RAZZ_ROWS, 9, PE_STREET_GATE_RAZZ_GATE_IDS, PE_STREET_GATE_RAZZ_GATE_STATUS},
@@ -274,6 +305,7 @@ static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
     {"badugi", "Badugi", game_badugi, 2, 6, 4, 4, 8, PE_STREET_GATE_BADUGI_ROWS, 9, PE_STREET_GATE_BADUGI_GATE_IDS, PE_STREET_GATE_BADUGI_GATE_STATUS},
     {"27_triple_draw", "2-7 Triple Draw", game_27_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_27_TRIPLE_DRAW_ROWS, 10, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS},
     {"a5_triple_draw", "A-5 Triple Draw", game_a5_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_A5_TRIPLE_DRAW_ROWS, 9, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_STATUS},
+    {"27_single_draw", "2-7 Single Draw", game_lowball27, 2, 6, 5, 5, 4, PE_STREET_GATE_27_SINGLE_DRAW_ROWS, 9, PE_STREET_GATE_27_SINGLE_DRAW_GATE_IDS, PE_STREET_GATE_27_SINGLE_DRAW_GATE_STATUS},
 };
 
 static const int PE_STREET_GATE_GAME_COUNT =

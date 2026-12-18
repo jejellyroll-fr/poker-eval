@@ -1010,11 +1010,15 @@ static void test_fixture_rows(void)
             variant = PE_DRAW_TRIPLE_DRAW_27;
         else if (strcmp(game->id, "a5_triple_draw") == 0)
             variant = PE_DRAW_TRIPLE_DRAW_A5;
+        else if (strcmp(game->id, "27_single_draw") == 0)
+            variant = PE_DRAW_SINGLE_DRAW_27;
         else
             continue;
 
-        /* deal, bet1, draw1, bet2, draw2, bet3, draw3, bet4 */
-        assert(game->street_count == 8);
+        /* Triple draw and Badugi use 8 steps; single draw uses deal, bet1,
+         * draw1 and bet2. */
+        assert(game->street_count ==
+               (variant == PE_DRAW_SINGLE_DRAW_27 ? 4 : 8));
         assert(PeDraw_HandCards(variant) == game->final_cards);
         assert(PE_DRAW_MAX_SEATS == game->players_max);
         for (row = 0; row < game->street_count; row++)
@@ -1025,7 +1029,7 @@ static void test_fixture_rows(void)
             assert(strcmp(PeDraw_StepName(step), r->street) == 0);
             if (PeDraw_StepIsBet(step))
             {
-                int64_t unit = PeDraw_StepBet(step, &rules);
+                int64_t unit = PeDraw_StepBetForVariant(step, variant, &rules);
                 assert(unit > 0);
                 /* bet1 starts after the big blind, the rest after the button. */
                 assert(strcmp(r->action, step == PE_DRAW_STEP_BET1

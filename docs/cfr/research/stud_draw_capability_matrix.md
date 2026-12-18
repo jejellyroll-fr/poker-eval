@@ -27,7 +27,7 @@ checks the row and disagrees; that test fails CI.
 
 - Variants: 20 (draw 13, stud 7)
 - Variant lane statuses: tested 35, supported_not_certified 4, unsupported 25, failed 0
-- Street gate statuses: tested 57, supported_not_certified 0, unsupported 7, failed 0
+- Street gate statuses: tested 65, supported_not_certified 0, unsupported 8, failed 0
 - Exact best-response statuses: tested 8, supported_not_certified 0, unsupported 12, failed 0
 - Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
 
@@ -305,7 +305,8 @@ checks the row and disagrees; that test fails CI.
 - exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed 2-7 hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: the one-draw CFR adapter covers one draw round without betting; no independent per-street gate
+- limits: the one-draw CFR adapter covers one draw round without betting
+- per-street gates: `27_single_draw.params` tested, `27_single_draw.showdown_5` tested, `27_single_draw.draw_chance` tested, `27_single_draw.draw_legality` tested, `27_single_draw.street_order` tested, `27_single_draw.betting` tested, `27_single_draw.stacks_all_in` tested, `27_single_draw.player_cap` tested, `27_single_draw.deck_exhaustion` unsupported
 - lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, src/engine/solvers/cfr/draw_chance.c, src/engine/solvers/cfr/draw_abstraction.c, tests/test_draw_game_adapter.c, tests/test_draw_chance.c, tests/test_draw_abstraction.c, tests/test_draw_exact_hu_oracle.c)
 
 ### 5-card Draw A-5 Lowball
@@ -499,9 +500,9 @@ checks the row and disagrees; that test fails CI.
 
 ## Reading the table
 
-Only the seven gated variants have per-street gates today: 7-card Stud
+Only the eight gated variants have per-street gates today: 7-card Stud
 High, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier, Razz, Badugi,
-2-7 Triple Draw and A-5 Triple Draw. Their gates are listed in
+2-7 Triple Draw, A-5 Triple Draw and 2-7 Single Draw. Their gates are listed in
 `stud_draw_street_gates.md`, with the unsupported rows explicit. The other
 variants list the evaluator or adapter they have, or none. An independent
 exact heads-up oracle covers the finite Stud river games (7-card Stud

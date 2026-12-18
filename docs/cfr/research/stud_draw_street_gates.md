@@ -1,7 +1,7 @@
-# Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw and A-5 triple draw
+# Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single draw
 
 Issue: #534. This file covers the first acceptance item: per-street gates and
-independent reference fixtures for the seven games.
+independent reference fixtures for the eight games.
 
 - Source of truth: `docs/cfr/research/stud_draw_street_gates.json`.
 - Generated C fixture: `tests/fixtures/stud_draw_street_gates.h`.
@@ -36,7 +36,8 @@ independent reference fixtures for the seven games.
   solver, and none claims a multi-round Draw solver.
 - Multi-seat Draw chance: `tests/test_draw_multiplayer_chance.c` checks
   `pe_draw_chance_init_blocked` for three seats over three draw rounds in
-  Badugi and 2-7 against an independent reference. It is a chance test only.
+  Badugi and 2-7, and over one draw round in 2-7 single draw, against an
+  independent reference. It is a chance test only.
 
 ## How to read a status
 
@@ -171,20 +172,32 @@ hand bigger than five cards plays its best five cards, as in the Stud games.
 Showdown: A-5 low, aces low, straights and flushes ignored. The hand plays
 exactly five cards.
 
+### 2-7 Single Draw
+
+| Street | Dealt | Hidden | Visible | Draws | Bet | Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| deal | 5 | 5 | 0 | 0 | none | none |
+| bet1 | 0 | 0 | 0 | 0 | small | left of the big blind |
+| draw1 | 0 | 0 | 0 | up to 5 | none | none |
+| bet2 | 0 | 0 | 0 | 0 | big | left of the button |
+
+Showdown: 2-7 low, ace high, straights and flushes count against the hand. The
+hand plays exactly five cards.
+
 ## Gate matrix
 
-| Gate | 7-Stud | Stud Hi/Lo 8 | Stud Hi/Lo no qual | Razz | Badugi | 2-7 TD | A-5 TD |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| game parameters | tested | tested | tested | tested | tested | tested | tested |
-| showdown | tested | tested | tested | tested | tested | tested (5 and 7 cards) | tested (5 cards) |
-| street card counts | tested | tested | tested | tested | n/a | n/a | n/a |
-| bring-in | tested | tested | tested | tested | n/a | n/a | n/a |
-| street order | tested | tested | tested | tested | tested | tested | tested |
-| fixed-limit betting | tested | tested | tested | tested | tested | tested | tested |
-| stacks and all-ins | tested | tested | tested | tested | tested | tested | tested |
-| whole-hand Stud driver and side-pot payout | tested | tested (places from caller) | tested (places from caller) | tested | n/a | n/a | n/a |
-| player cap | engine does not cap | engine does not cap | engine does not cap | engine does not cap | tested | tested | tested |
-| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
+| Gate | 7-Stud | Stud Hi/Lo 8 | Stud Hi/Lo no qual | Razz | Badugi | 2-7 TD | A-5 TD | 2-7 SD |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| game parameters | tested | tested | tested | tested | tested | tested | tested | tested |
+| showdown | tested | tested | tested | tested | tested | tested (5 and 7 cards) | tested (5 cards) | tested (5 cards) |
+| street card counts | tested | tested | tested | tested | n/a | n/a | n/a | n/a |
+| bring-in | tested | tested | tested | tested | n/a | n/a | n/a | n/a |
+| street order | tested | tested | tested | tested | tested | tested | tested | tested |
+| fixed-limit betting | tested | tested | tested | tested | tested | tested | tested | tested |
+| stacks and all-ins | tested | tested | tested | tested | tested | tested | tested | tested |
+| whole-hand Stud driver and side-pot payout | tested | tested (places from caller) | tested (places from caller) | tested | n/a | n/a | n/a | n/a |
+| player cap | engine does not cap | engine does not cap | engine does not cap | engine does not cap | tested | tested | tested | tested |
+| deck exhaustion and reshuffle | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 
 ## The Stud street machine
 
