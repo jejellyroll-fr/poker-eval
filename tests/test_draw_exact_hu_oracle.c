@@ -7,14 +7,14 @@
  * uniform replacement draws and a terminal showdown callback.  This test
  * checks it against an oracle written from the rules:
  *
- *   1. the independent reference owns the Badugi and 2-7 low evaluators, the
- *      discard/keep replacement pools and the public discard count;
+ *   1. the independent reference owns the Badugi, 2-7 and A-5 low evaluators,
+ *      the discard/keep replacement pools and the public discard count;
  *   2. every P0 action, P1 action, replacement outcome and terminal payoff is
  *      walked through the adapter and compared with the reference, including
  *      every replacement combination and the no-overlap invariant;
  *   3. the oracle covers several fixed starting hands, tied showdowns and
  *      discard sizes from 0 to the hand size for each seat; the exact walk
- *      covers Badugi 0..4 and 2-7 0..4, and the 2-7 five-card discard is
+ *      covers Badugi 0..4 and 2-7/A-5 0..4, and the five-card discard is
  *      checked by its exact outcome count and a deterministic adapter sample
  *      because C(47,5) leaves would dominate the sanitizer run;
  *   4. a fixed behavioral strategy is evaluated and responded to exactly by
@@ -298,6 +298,93 @@ static int ref_std_cmp(const ref_std_t *a, const ref_std_t *b)
     return 0;
 }
 
+typedef struct
+{
+    int category;
+    int n;
+    int rank[5];
+} ref_a5_t;
+
+/* A-5 low: aces low, straights and flushes ignored. Lower category and lower
+ * ranks are better, the same direction as the standard low ranking. */
+static ref_a5_t ref_a5_eval(mask_t hand)
+{
+    int ranks[5], n = 0;
+    int counts[15] = {0};
+    int quads = -1, trips = -1, pairs = 0, pair_high = -1, pair_low = -1;
+    ref_a5_t out;
+    mask_t bits = hand;
+    memset(&out, 0, sizeof(out));
+    MASK_FOR_EACH_SET_BIT(bits, card)
+    {
+        if (n < 5) ranks[n++] = card_rank_ace_low(card);
+    }
+    if (n != 5) return out;
+    for (int i = 0; i < 5; ++i) counts[ranks[i]]++;
+    sort_desc(ranks, 5);
+    for (int rank = 14; rank >= 1; --rank)
+    {
+        if (counts[rank] == 4) quads = rank;
+        else if (counts[rank] == 3) trips = rank;
+        else if (counts[rank] == 2)
+        {
+            if (pair_high < 0) pair_high = rank;
+            else pair_low = rank;
+            pairs++;
+        }
+    }
+    if (quads >= 0)
+    {
+        int k = 1;
+        out.category = 5; out.rank[0] = quads;
+        for (int i = 0; i < 5; ++i)
+            if (ranks[i] != quads) out.rank[k++] = ranks[i];
+        out.n = 2;
+    }
+    else if (trips >= 0 && pairs >= 1)
+    {
+        out.category = 4; out.rank[0] = trips; out.rank[1] = pair_high; out.n = 2;
+    }
+    else if (trips >= 0)
+    {
+        int k = 1; out.category = 3; out.rank[0] = trips;
+        for (int i = 0; i < 5 && k < 3; ++i)
+            if (ranks[i] != trips) out.rank[k++] = ranks[i];
+        out.n = 3;
+    }
+    else if (pairs == 2)
+    {
+        out.category = 2; out.rank[0] = pair_high; out.rank[1] = pair_low;
+        for (int i = 0; i < 5; ++i)
+            if (counts[ranks[i]] == 1) { out.rank[2] = ranks[i]; break; }
+        out.n = 3;
+    }
+    else if (pairs == 1)
+    {
+        int k = 1; out.category = 1; out.rank[0] = pair_high;
+        for (int i = 0; i < 5 && k < 4; ++i)
+            if (counts[ranks[i]] == 1) out.rank[k++] = ranks[i];
+        out.n = 4;
+    }
+    else
+    {
+        out.category = 0;
+        for (int i = 0; i < 5; ++i) out.rank[i] = ranks[i];
+        out.n = 5;
+    }
+    return out;
+}
+
+static int ref_a5_cmp(const ref_a5_t *a, const ref_a5_t *b)
+{
+    if (a->category != b->category)
+        return ref_cmp_int(a->category, b->category);
+    for (int i = 0; i < a->n && i < b->n; ++i)
+        if (a->rank[i] != b->rank[i])
+            return ref_cmp_int(a->rank[i], b->rank[i]);
+    return 0;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Independent one-draw game                                                 */
 /* ------------------------------------------------------------------------- */
@@ -360,6 +447,16 @@ static double ref_showdown_u0(const ref_draw_t *rg, mask_t p0, mask_t p1)
         ref_badugi_t b = ref_badugi_eval(p1);
         int cmp = ref_badugi_cmp(&a, &b);
         return (cmp > 0) ? 1.0 : (cmp < 0) ? -1.0 : 0.0;
+    }
+    if (rg->variant == PE_DRAW_TRIPLE_DRAW_A5)
+    {
+        ref_a5_t a = ref_a5_eval(p0);
+        ref_a5_t b = ref_a5_eval(p1);
+        int cmp = ref_a5_cmp(&a, &b);
+        /* A-5 lowball: the lower hand wins. */
+        if (cmp < 0) return 1.0;
+        if (cmp > 0) return -1.0;
+        return 0.0;
     }
     {
         ref_std_t a = ref_high5(p0);
@@ -561,8 +658,17 @@ static double prod_terminal_value(mask_t p0, mask_t p1, int player, void *user)
     }
     else
     {
-        LowHandVal a = TripleDraw_27_EVAL_N(to_std_mask(p0), mask_popcount(p0));
-        LowHandVal b = TripleDraw_27_EVAL_N(to_std_mask(p1), mask_popcount(p1));
+        LowHandVal a, b;
+        if (ctx->variant == PE_DRAW_TRIPLE_DRAW_A5)
+        {
+            a = TripleDraw_A5_EVAL_N(to_std_mask(p0), mask_popcount(p0));
+            b = TripleDraw_A5_EVAL_N(to_std_mask(p1), mask_popcount(p1));
+        }
+        else
+        {
+            a = TripleDraw_27_EVAL_N(to_std_mask(p0), mask_popcount(p0));
+            b = TripleDraw_27_EVAL_N(to_std_mask(p1), mask_popcount(p1));
+        }
         if (ctx->td27_lower_better)
             u0 = (a < b) ? 1.0 : (a > b) ? -1.0 : 0.0;
         else
@@ -1446,6 +1552,12 @@ int main(void)
                   "Ks", "8h", td27_lower_better, "27 single-draw exact HU");
     run_draw_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5h7s", "2h3c4d5s7h",
                   "7s", "7h", td27_lower_better, "27 single-draw tie");
+    run_draw_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4h5s", "Ah2c3s4d6h",
+                  "5s", "6h", 1, "a5 triple-draw exact HU");
+    run_draw_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4h5s", "Ah2c3s4d5h",
+                  "5s", "5h", 1, "a5 tie hand");
+    run_draw_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4hKs", "Ah2c3s4dQh",
+                  "Ks", "Qh", 1, "a5 second hand");
 
     /* Discard sizes 0..4 for each seat in turn, with the other seat standing
      * pat; the exact walk covers every replacement combination. */
@@ -1465,6 +1577,12 @@ int main(void)
     run_discard_range_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5hKs",
                            "2h3c4d6s8h", 1, 4, td27_lower_better,
                            "27 single P1 discards 0..4");
+    run_discard_range_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4hKs",
+                           "Ah2c3s4dQh", 0, 4, 1,
+                           "a5 P0 discards 0..4");
+    run_discard_range_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4hKs",
+                           "Ah2c3s4dQh", 1, 4, 1,
+                           "a5 P1 discards 0..4");
     run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
                              "2h3c4d6s8h", 0, "27 P0 discards all 5");
     run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
@@ -1473,6 +1591,10 @@ int main(void)
                              "2h3c4d6s8h", 0, "27 single P0 all 5");
     run_27_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
                              "2h3c4d6s8h", 1, "27 single P1 all 5");
+    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
+                             "Ah2c3s4dQh", 0, "a5 P0 discards all 5");
+    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
+                             "Ah2c3s4dQh", 1, "a5 P1 discards all 5");
 
     if (g_failures != 0)
     {

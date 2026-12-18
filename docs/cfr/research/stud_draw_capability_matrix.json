@@ -86,14 +86,15 @@
         "tests/test_draw_exact_hu_oracle.c"
       ],
       "id": "draw_one_round_cfr_adapter",
-      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the 2-7 five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver",
+      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver",
       "name": "Two-player one-draw CFR adapter",
-      "scope": "one draw round with caller-supplied discard menus for Badugi and 2-7 draw games",
+      "scope": "one draw round with caller-supplied discard menus for Badugi, 2-7 draw games and A-5 triple draw",
       "status": "tested",
       "variants": [
         "badugi",
         "27_triple_draw",
-        "27_single_draw"
+        "27_single_draw",
+        "a5_triple_draw"
       ]
     },
     {
@@ -111,7 +112,7 @@
         "tests/test_draw_exact_hu_oracle.c"
       ],
       "id": "exact_hu_oracle",
-      "limitations": "Stud river with fixed known hands; one-draw game with fixed hands, several starting hands, tied showdowns and 0..hand-size discards without betting (exact walk 0..4, 2-7 five-card discard exact count plus sample); not a full-street Stud or Draw solver",
+      "limitations": "Stud river with fixed known hands; one-draw game with fixed hands, several starting hands, tied showdowns and 0..hand-size discards without betting (exact walk 0..4, five-card discard exact count plus sample); not a full-street Stud or Draw solver",
       "name": "Independent exact heads-up Stud/Draw oracle",
       "scope": "exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo 8-or-better, Hi/Lo no qualifier and Razz) and one-draw games",
       "status": "tested",
@@ -122,7 +123,8 @@
         "razz",
         "badugi",
         "27_triple_draw",
-        "27_single_draw"
+        "27_single_draw",
+        "a5_triple_draw"
       ]
     }
   ],
@@ -154,8 +156,8 @@
     "exact_br_support_statuses": {
       "failed": 0,
       "supported_not_certified": 0,
-      "tested": 7,
-      "unsupported": 13
+      "tested": 8,
+      "unsupported": 12
     },
     "lanes": {
       "failed": 0,
@@ -172,8 +174,8 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 4,
-      "tested": 32,
-      "unsupported": 27
+      "tested": 33,
+      "unsupported": 26
     },
     "variants": 20
   },
@@ -1240,8 +1242,8 @@
       },
       "enum": "game_a5_triple_draw",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for this Draw variant yet",
-        "status": "unsupported"
+        "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent A-5 low evaluator, exact best response and matrix-game LP on fixed hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample",
+        "status": "tested"
       },
       "exposed_cards": "none: every dealt card is private",
       "family": "draw",
@@ -1314,8 +1316,16 @@
           "status": "tested"
         },
         "solver": {
-          "evidence": [],
-          "status": "unsupported"
+          "evidence": [
+            "src/engine/solvers/cfr/draw_game_adapter.c",
+            "src/engine/solvers/cfr/draw_chance.c",
+            "src/engine/solvers/cfr/draw_abstraction.c",
+            "tests/test_draw_game_adapter.c",
+            "tests/test_draw_chance.c",
+            "tests/test_draw_abstraction.c",
+            "tests/test_draw_exact_hu_oracle.c"
+          ],
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -1327,7 +1337,7 @@
       "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
       "limitations": [
         "no ante",
-        "the one-draw CFR adapter and exact oracle do not cover A-5 triple draw",
+        "the one-draw CFR adapter covers one draw round without betting",
         "no multi-round Draw solver"
       ],
       "merged_from_family_defaults": [
@@ -1338,7 +1348,6 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
