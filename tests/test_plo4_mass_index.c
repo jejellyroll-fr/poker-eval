@@ -329,7 +329,8 @@ static void test_zero_support_and_stale_guard(void)
               PE_SOLVER_OK,
           "stale fixture zero query");
     for (i = 0u; i < width; ++i)
-        CHECK(fabs(mass[i]) == 0.0 && !signbit(mass[i]),
+        CHECK(!(mass[i] > 0.0) && !(mass[i] < 0.0) &&
+              !signbit(mass[i]),
               "zero query left stale mass %zu %.17g", i, mass[i]);
     /* A sparse action reach must not see values from the dense query. */
     CHECK(pe_showdown_vector_mass(hero, strength, width, opp, strength,
@@ -443,7 +444,8 @@ static void test_tiny_legal_mass_and_blockers(void)
     }
     CHECK(mass[1] > 0.0 && fabs(mass[1] - 1e-12) <= 1e-24,
           "tiny legal mass %.17g was lost", mass[1]);
-    CHECK(fabs(mass[2]) == 0.0, "fully blocked combo got mass %.17g", mass[2]);
+    CHECK(!(mass[2] > 0.0) && !(mass[2] < 0.0) && !signbit(mass[2]),
+          "fully blocked combo got mass %.17g", mass[2]);
     CHECK(metrics.pairwise_fallback_heroes > 0u,
           "tiny support did not take the pairwise safety fallback");
     pe_plo4_mass_index_destroy(index);
@@ -468,13 +470,15 @@ static void test_tiny_legal_mass_and_blockers(void)
             CHECK(pe_plo4_mass_index_query(blocked, 0u, w, out, NULL) ==
                       PE_SOLVER_OK,
                   "blocked fixture query p0");
-            CHECK(out[0] == 0.0 && out[1] > 0.0,
+            CHECK(!(out[0] > 0.0) && !(out[0] < 0.0) &&
+                      !signbit(out[0]) && out[1] > 0.0,
                   "board-blocked hero mass wrong: %.17g %.17g", out[0],
                   out[1]);
             CHECK(pe_plo4_mass_index_query(blocked, 1u, w, out, NULL) ==
                       PE_SOLVER_OK,
                   "blocked fixture query p1");
-            CHECK(out[1] == 0.0 && out[0] > 0.0,
+            CHECK(!(out[1] > 0.0) && !(out[1] < 0.0) &&
+                      !signbit(out[1]) && out[0] > 0.0,
                   "board-blocked opponent mass wrong: %.17g %.17g", out[0],
                   out[1]);
             pe_plo4_mass_index_destroy(blocked);

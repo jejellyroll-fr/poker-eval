@@ -78,7 +78,7 @@ static double now_seconds(void)
 }
 
 static uint32_t combinadic_rank(const int *cards, unsigned count,
-                                const uint32_t binom[53][5])
+                                uint32_t binom[53][5])
 {
     uint32_t rank = 0u;
     unsigned j;
@@ -110,7 +110,7 @@ static void build_binomials(uint32_t binom[53][5])
 }
 
 static uint32_t subset_slot(const int *cards, unsigned subset,
-                            const uint32_t binom[53][5])
+                            uint32_t binom[53][5])
 {
     int selected[PLO4_MI_HOLE_CARDS];
     unsigned selected_count = 0u;
@@ -136,7 +136,7 @@ static uint32_t subset_slot(const int *cards, unsigned subset,
 
 static pe_solver_status_t build_player_keys(
     uint32_t *keys, const mask_t *masks, size_t combo_count, mask_t dead,
-    const uint32_t binom[53][5])
+    uint32_t binom[53][5])
 {
     size_t combo;
 
@@ -289,9 +289,9 @@ pe_solver_status_t pe_plo4_mass_index_query(
     const uint32_t *opp_keys;
     double total = 0.0;
     double start = 0.0;
-    double reset_end;
-    double accumulate_end;
-    double query_end;
+    double reset_end = 0.0;
+    double accumulate_end = 0.0;
+    double query_end = 0.0;
     size_t combo;
     int measure = out_metrics != NULL;
 
@@ -328,7 +328,7 @@ pe_solver_status_t pe_plo4_mass_index_query(
         {
             uint32_t slot = slots[subset];
 
-            if (index->table[slot] == 0.0)
+            if (index->table[slot] <= 0.0)
             {
                 if (index->touched_count >= PLO4_MI_SLOTS)
                 {
