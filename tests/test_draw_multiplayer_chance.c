@@ -6,7 +6,7 @@
  * other seat holds: C(52 - |kept union blocked|, k) equally likely k-subsets.
  * This test compares it with a reference written from the rules:
  *
- *   - three seats draw in order for three rounds in Badugi and 2-7;
+ *   - three seats draw in order for three rounds in Badugi, 2-7 and A-5;
  *   - every seat's outcome count equals C(52 - |kept union other hands|, k);
  *   - every outcome replaces exactly k cards, keeps the hand size, avoids
  *     kept and blocked cards, and the outcomes cover every available subset
@@ -593,7 +593,7 @@ static void test_tie_blockers(const char *label, pe_draw_variant_t variant,
               "%s: the two hands are not a Badugi tie in the reference", label);
     else
         CHECK(ref_show5_equal(hands[0], hands[1]),
-              "%s: the two hands are not a 2-7 tie in the reference", label);
+              "%s: the two hands are not a five-card tie in the reference", label);
 
     /* Both tied hands still remove their cards from the third seat's pool. */
     verify_chance(label, variant, hands[2], take_cards(hands[2], 1, 0),
@@ -630,6 +630,11 @@ int main(void)
         {2, 1, 0},
         {1, 0, 2}
     };
+    static const int tda5_counts[3][3] = {
+        {1, 2, 1},
+        {2, 0, 2},
+        {1, 1, 0}
+    };
 
     test_three_seat_rounds("badugi three seats", PE_DRAW_BADUGI, 4,
                            "As2d7c7h", "KsQdJc9h", "8s8d6c5h",
@@ -637,16 +642,23 @@ int main(void)
     test_three_seat_rounds("27 three seats", PE_DRAW_TRIPLE_DRAW_27, 5,
                            "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c",
                            td27_counts);
+    test_three_seat_rounds("a5 three seats", PE_DRAW_TRIPLE_DRAW_A5, 5,
+                           "As2d3c4hKs", "5s6d7c8hTs", "9sJdQhKhTc",
+                           tda5_counts);
 
     test_discard_returns("badugi discarded card returns", PE_DRAW_BADUGI,
                          "As2d7c7h", "KsQdJc9h", "8s8d6c5h", "7h");
     test_discard_returns("27 discarded card returns", PE_DRAW_TRIPLE_DRAW_27,
                          "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", "Ks");
+    test_discard_returns("a5 discarded card returns", PE_DRAW_TRIPLE_DRAW_A5,
+                         "As2d3c4hKs", "5s6d7c8hTs", "9sJdQhKhTc", "Ks");
 
     test_tie_blockers("badugi tie blockers", PE_DRAW_BADUGI, 4,
                       "As2d3h4c", "Ah2c3s4d", "5s6d7c8h");
     test_tie_blockers("27 tie blockers", PE_DRAW_TRIPLE_DRAW_27, 5,
                       "2s3d4c5h7s", "2h3c4d5s7h", "6s8d9cThJs");
+    test_tie_blockers("a5 tie blockers", PE_DRAW_TRIPLE_DRAW_A5, 5,
+                      "As2d3h4c5s", "Ah2c3s4d5h", "6s7d8c9hTs");
 
     if (g_failures != 0)
     {
