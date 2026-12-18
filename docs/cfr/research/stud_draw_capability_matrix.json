@@ -52,7 +52,8 @@
       "status": "tested",
       "variants": [
         "badugi",
-        "27_triple_draw"
+        "27_triple_draw",
+        "a5_triple_draw"
       ]
     },
     {
@@ -1303,6 +1304,7 @@
           "evidence": [
             "tests/test_draw_chance.c",
             "tests/test_draw_abstraction.c",
+            "tests/test_draw_multiplayer_chance.c",
             "tests/test_stud_draw_street_gates.c"
           ],
           "status": "tested"
