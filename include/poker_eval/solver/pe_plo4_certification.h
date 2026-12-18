@@ -67,6 +67,7 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_plo4_river_tree.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_traversal.h>
@@ -190,7 +191,8 @@ typedef struct
     size_t max_policy_bytes;
     /* Optional cap for exact conditional action EV workspace and output
        batches. Zero disables EV calculation and leaves its row pointers NULL.
-       Delta-sweep terminal approximations cannot be used when enabled. */
+       Delta-sweep terminal approximations cannot be used when enabled; frozen
+       multi-size trees use pe_plo4_cert_evaluate_tree_profile() instead. */
     size_t max_action_ev_bytes;
     /* Four complete source identities indexed by infoset key 0..3. The
        caller supplies canonical hashes; the evaluator checks compatibility
@@ -413,6 +415,45 @@ pe_solver_status_t pe_plo4_cert_evaluate(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
     pe_plo4_cert_result_t *out_result);
+
+/*
+ * Evaluate a frozen weighted-range multi-size tree profile (issue 632).
+ * The profile is validated before any traversal: hashes and board must match
+ * the declared tree/ranges, every decision node must have exactly one row in
+ * tree order, action identities and order must match, and every row must be
+ * normalized over the full combo width.  The strategy is then measured by
+ * the same independent exact best response as pe_plo4_cert_evaluate().
+ */
+pe_solver_status_t pe_plo4_cert_evaluate_tree_profile(
+    const pe_plo4_river_tree_t *tree,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    const pe_plo4_tree_profile_t *profile,
+    const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/*
+ * Solve the declared weighted multi-size tree and capture the solver's average
+ * policy as a complete frozen profile bound to the tree and range hashes.
+ * The profile is validated before it is returned.
+ */
+pe_solver_status_t pe_plo4_cert_solve_tree_profile(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Same solve with checkpoints/reach observers and a frozen profile. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result);
 
 /*
  * Freeze and stream all four information sets of a fixed strategy, then

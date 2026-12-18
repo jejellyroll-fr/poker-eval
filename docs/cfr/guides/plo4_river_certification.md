@@ -254,9 +254,9 @@ converge. The API adds an optional `combo_prior` callback to
 `pe_vector_game_t`, so a weighted range is measured with the same root prior in
 the policy and the best response.
 
-The certifier CLI still generates its own ranges and fixed strategy.  Explicit
-weighted ranges and the versioned multi-size pot-limit tree added by issue
-#629 are documented in [plo4_weighted_tree.md](plo4_weighted_tree.md); that
-tree can be measured through `pe_plo4_cert_evaluate()` with a tree-aware
-strategy callback, while frozen-strategy certification of that tree is
-issue #632.
+The certifier CLI still generates its own ranges and fixed strategy in the
+legacy mode. Explicit weighted ranges and the versioned multi-size
+pot-limit tree added by issue #629 are documented in
+[plo4_weighted_tree.md](plo4_weighted_tree.md); frozen-strategy
+certification of that tree added by issue #632 is documented in
+[plo4_tree_certification.md](plo4_tree_certification.md).

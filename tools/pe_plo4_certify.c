@@ -17,7 +17,10 @@
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_solver_plan.h>
+
+#include "plo4_profile_json.h"
 
 #include <float.h>
 #include <stdint.h>
@@ -33,6 +36,33 @@
 /* C(47, 4): every legal four-card hand on a five-card river board. */
 #define PE_CERTIFY_MAX_COMBOS 178365u
 #define PE_CERTIFY_DEFAULT_ITERATIONS 64u
+
+static void print_json_string(FILE *out, const char *text)
+{
+    const unsigned char *cursor = (const unsigned char *)text;
+
+    if (!cursor)
+        return;
+    for (; *cursor; ++cursor)
+    {
+        switch (*cursor)
+        {
+        case '"': fputs("\\\"", out); break;
+        case '\\': fputs("\\\\", out); break;
+        case '\b': fputs("\\b", out); break;
+        case '\f': fputs("\\f", out); break;
+        case '\n': fputs("\\n", out); break;
+        case '\r': fputs("\\r", out); break;
+        case '\t': fputs("\\t", out); break;
+        default:
+            if (*cursor < 0x20u)
+                fprintf(out, "\\u%04x", (unsigned)*cursor);
+            else
+                fputc((int)*cursor, out);
+            break;
+        }
+    }
+}
 
 typedef struct
 {
@@ -50,6 +80,10 @@ typedef struct
     int solve;
     int solve_delta_sweep;
     int probe_metrics;
+    int board_given;
+    const char *tree_manifest;
+    const char *strategy_path;
+    const char *range_text[2];
     pe_algorithm_preset_t preset;
 } options_t;
 
@@ -316,6 +350,10 @@ static void usage(const char *program)
             "  --combos N           combos per range up to 178365 (default 64)\n"
             "  --max-iterations N   BR convergence budget (default 64)\n"
             "  --strategy MODE      uniform or mixed (default uniform)\n"
+            "  --tree-manifest PATH  certify a frozen multi-size tree profile\n"
+            "  --frozen-strategy PATH  frozen pe-plo4-frozen-strategy/v1 profile\n"
+            "  --range0 TEXT        explicit weighted range for player 0\n"
+            "  --range1 TEXT        explicit weighted range for player 1\n"
             "  --delta-sweep        use the non-certified incremental reach path\n"
             "  --probe-metrics      include runtime fields for issue probes\n"
             "  --solve              run the configured CFR solver instead of BR\n"
@@ -403,6 +441,166 @@ static void print_delta_sweep_json(
     printf("  ],\n");
 }
 
+static int run_tree_certification_mode(const options_t *options)
+{
+    plo4_loaded_tree_t loaded;
+    pe_plo4_weighted_range_t weighted[2];
+    pe_plo4_tree_profile_t profile;
+    pe_plo4_cert_result_t result;
+    pe_best_response_vector_config_t config;
+    pe_solver_status_t status;
+    mask_t board;
+    char board_buffer[16];
+    size_t i;
+
+    memset(&loaded, 0, sizeof(loaded));
+    memset(weighted, 0, sizeof(weighted));
+    memset(&profile, 0, sizeof(profile));
+    if (!options->tree_manifest || !options->strategy_path ||
+        !options->range_text[0] || !options->range_text[1])
+    {
+        fail("tree certification requires --tree-manifest,\n"
+             "--frozen-strategy, --range0 and --range1");
+        return 2;
+    }
+    if (options->solve || options->delta_sweep || options->solve_delta_sweep ||
+        options->weighted)
+    {
+        fail("tree certification does not combine with generated-range "
+             "or solve options");
+        return 2;
+    }
+    if (!plo4_json_load_tree_manifest(options->tree_manifest, &loaded))
+    {
+        fail("invalid or incompatible tree manifest");
+        return 2;
+    }
+    board = loaded.board;
+    if (options->board_given)
+    {
+        mask_t explicit_board = MASK_EMPTY;
+        if (parse_cards(options->board_text, &explicit_board) != 0 ||
+            mask_popcount(explicit_board) != 5 ||
+            explicit_board != board)
+        {
+            fail("board does not match the tree manifest");
+            plo4_loaded_tree_release(&loaded);
+            return 2;
+        }
+    }
+    for (i = 0u; i < 2u; ++i)
+    {
+        if (pe_plo4_weighted_range_parse(options->range_text[i], board,
+                                         &weighted[i]) != 0)
+        {
+            fail("invalid explicit range for tree certification");
+            goto invalid;
+        }
+        if (strcmp(weighted[i].hash, loaded.range_hash[i]) != 0 ||
+            weighted[i].count != loaded.declared_combos[i] ||
+            weighted[i].live_count != loaded.live_combos[i] ||
+            !plo4_json_close(weighted[i].declared_weight_sum,
+                             loaded.declared_weight_sum[i]) ||
+            !plo4_json_close(weighted[i].positive_weight_sum,
+                             loaded.positive_weight_sum[i]))
+        {
+            fail("ranges do not match the tree manifest");
+            goto invalid;
+        }
+    }
+    if (!plo4_json_load_profile(options->strategy_path, &loaded.tree,
+                                weighted, board, &profile))
+    {
+        fail("invalid or incompatible frozen strategy profile");
+        goto invalid;
+    }
+
+    config = pe_best_response_vector_config_default();
+    config.max_iterations = options->max_iterations;
+    status = pe_plo4_cert_evaluate_tree_profile(
+        &loaded.tree, weighted, board, &profile, &config, &result);
+    if (status != PE_SOLVER_OK)
+    {
+        fprintf(stderr,
+                "pe-plo4-certify: tree profile evaluation failed with status %d\n",
+                (int)status);
+        pe_plo4_tree_profile_free(&profile);
+        goto invalid;
+    }
+
+    board_text(board, board_buffer);
+    printf("{\n");
+    printf("  \"schema\": \"pe-plo4-tree-certification/v1\",\n");
+    printf("  \"generated_by\": \"pe-plo4-certify\",\n");
+    printf("  \"issue\": 632,\n");
+    printf("  \"tree_hash\": \"%s\",\n", loaded.tree.hash);
+    printf("  \"strategy_hash\": \"%s\",\n", profile.hash);
+    printf("  \"range_hashes\": [\"%s\", \"%s\"],\n",
+           weighted[0].hash, weighted[1].hash);
+    printf("  \"board\": \"%s\",\n", board_buffer);
+    printf("  \"game_scope\": \"%s\",\n", result.game_scope);
+    printf("  \"mode\": \"%s\",\n", result.mode);
+    printf("  \"guarantee\": \"%s\",\n", result.guarantee);
+    printf("  \"verdict\": \"%s\",\n",
+           pe_plo4_cert_verdict_name(result.verdict));
+    printf("  \"reason\": \"%s\",\n",
+           pe_plo4_cert_reason_name(result.reason));
+    printf("  \"converged\": %s,\n", result.converged ? "true" : "false");
+    printf("  \"averaging\": \"%s\",\n", profile.averaging);
+    printf("  \"quantization\": \"%s\",\n", profile.quantization);
+    printf("  \"combo_width\": %zu,\n", profile.combo_width);
+    printf("  \"combos\": {\"declared\": [%zu, %zu], \"width\": %u, "
+           "\"live\": [%zu, %zu], \"joint_mass\": %.17g},\n",
+           weighted[0].count, weighted[1].count,
+           (unsigned)result.combo_count, result.live_combos[0],
+           result.live_combos[1], result.joint_mass);
+    printf("  \"br_iterations\": [%u, %u],\n",
+           result.br_iterations[0], result.br_iterations[1]);
+    print_value("policy_value", result.policy_value, result.big_blind);
+    print_value("br_value", result.br_value, result.big_blind);
+    print_value("br_gap", result.br_gap, result.big_blind);
+    printf("  \"nashconv\": {\"chips\": %.17g, \"bb\": %.17g, "
+           "\"mbb_per_game\": %.17g},\n",
+           result.nashconv, result.nashconv / result.big_blind,
+           result.nashconv / result.big_blind * 1000.0);
+    printf("  \"exploitability\": {\"chips\": %.17g, \"bb\": %.17g, "
+           "\"mbb_per_game\": %.17g, \"percent_of_reference_pot\": %.17g},\n",
+           result.exploitability, result.exploitability / result.big_blind,
+           result.exploitability_mbb_per_game,
+           result.exploitability_pct_of_pot);
+    printf("  \"normalization\": {\"unit\": \"chips per hand under the "
+           "declared joint range prior\", \"initial_pot_reference\": %.17g, "
+           "\"nashconv\": \"unilateral gap 0 + unilateral gap 1\", "
+           "\"exploitability\": \"NashConv / 2 for two-player zero-sum\"},\n",
+           result.pot_reference);
+    printf("  \"exactness_scope\": {\"kind\": \"exact_exhaustive_declared_tree"
+           "_and_legal_deals\", \"br_mode\": \"exact_best_response\", "
+           "\"all_legal_deviations\": true, \"zero_reach_rows_required\": "
+           "true, \"certification_cost\": {\"br_iterations\": [%u, %u], "
+           "\"decision_nodes\": %zu, \"terminal_nodes\": %zu, "
+           "\"combo_width\": %zu}},\n",
+           result.br_iterations[0], result.br_iterations[1],
+           loaded.tree.decision_count, loaded.tree.terminal_count,
+           profile.combo_width);
+    fputs("  \"input\": {\"tree_manifest\": \"", stdout);
+    print_json_string(stdout, options->tree_manifest);
+    fputs("\", \"frozen_strategy\": \"", stdout);
+    print_json_string(stdout, options->strategy_path);
+    printf("\", \"max_iterations\": %u}\n", options->max_iterations);
+    printf("}\n");
+    pe_plo4_tree_profile_free(&profile);
+    plo4_loaded_tree_release(&loaded);
+    pe_plo4_weighted_range_free(&weighted[0]);
+    pe_plo4_weighted_range_free(&weighted[1]);
+    return result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED ? 0 : 1;
+
+invalid:
+    plo4_loaded_tree_release(&loaded);
+    pe_plo4_weighted_range_free(&weighted[0]);
+    pe_plo4_weighted_range_free(&weighted[1]);
+    return 2;
+}
+
 int main(int argc, char **argv)
 {
     options_t options;
@@ -474,7 +672,18 @@ int main(int argc, char **argv)
         if (!value)
             return usage_error(argv[0]);
         if (strcmp(name, "--board") == 0)
+        {
             options.board_text = value;
+            options.board_given = 1;
+        }
+        else if (strcmp(name, "--tree-manifest") == 0)
+            options.tree_manifest = value;
+        else if (strcmp(name, "--frozen-strategy") == 0)
+            options.strategy_path = value;
+        else if (strcmp(name, "--range0") == 0)
+            options.range_text[0] = value;
+        else if (strcmp(name, "--range1") == 0)
+            options.range_text[1] = value;
         else if (strcmp(name, "--pot") == 0)
         {
             if (parse_double(value, &options.pot) != 0)
@@ -532,6 +741,10 @@ int main(int argc, char **argv)
             return usage_error(argv[0]);
         ++arg;
     }
+
+    if (options.tree_manifest || options.strategy_path ||
+        options.range_text[0] || options.range_text[1])
+        return run_tree_certification_mode(&options);
 
     if (parse_cards(options.board_text, &board) != 0 ||
         mask_popcount(board) != 5)

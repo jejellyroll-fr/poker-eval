@@ -278,13 +278,15 @@ In order:
 
 1. **Range input** for lane A and the certifier: weighted per-combo ranges
    (e.g. through the [PLO range syntax](../guides/plo_range_syntax.md)),
-   instead of a seeded uniform sample.  Issue #629 added explicit weighted
-   ranges to lane A and the core game spec; independent frozen-strategy
-   certification (#632) is still open.
+   instead of a seeded uniform sample. Issue #629 added explicit weighted
+   ranges to lane A and the core game spec, and issue #632 certifies a frozen
+   profile on that declared game with
+   [exact tree certification](../guides/plo4_tree_certification.md).
 2. **A multi-size tree** with raises to all-in in lane A and in the
-   certifier, so the 24-decision tree can be declared and certified.  Issue
-   #629 added the declared tree to lane A and the core game spec; certifier
-   integration (#632) remains open.
+   certifier, so the 24-decision tree can be declared and certified. Issue
+   #629 added the declared tree to lane A and the core game spec; issue #632
+   added manifest reconstruction, validation and exact best-response
+   certification of frozen profiles on that tree.
 3. ~~**A solve that scales like the BR**~~: done (§5). A ~19k-combo river
    now costs about 0.17 s per iteration instead of about 18 s.
 4. **Hydra's exact inputs**: weighted range lists, tree export, and, for a
@@ -295,8 +297,10 @@ In order:
    [external_strategy_certification.md](../guides/external_strategy_certification.md)),
    so both exploitabilities come from the same best response.
 
-Until 1 and 2 land, poker-eval can publish only the board-matched numbers above,
-labelled as such.
+The declared tree and frozen-profile certification path now exist, but Hydra's
+exact ranges and tree export are still not published. Poker-eval therefore
+still publishes only the board-matched numbers above, labelled as such, until
+the external inputs in 4 and 5 are available.
 
 ## 7. Draft question for the Hydra community (not sent)
 
