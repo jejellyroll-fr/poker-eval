@@ -66,6 +66,7 @@
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
+#include <poker_eval/solver/pe_plo4_river_tree.h>
 #include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_traversal.h>
@@ -222,6 +223,12 @@ typedef struct
     /* Seat that acts first at the root: 0 (default) or 1. The tree is the
        same river value/bluff tree either way. */
     uint8_t first_to_act;
+    /* Optional versioned multi-size tree (issue 629).  When NULL the legacy
+       fixed-bet tree above is used unchanged.  When set, pot, invested,
+       stacks and first_to_act must match the tree configuration; bet_size is
+       ignored and the strategy callback receives decision-node IDs as
+       infoset keys with each node's own action count. */
+    const pe_plo4_river_tree_t *tree;
 } pe_plo4_cert_spec_t;
 
 typedef struct
