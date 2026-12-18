@@ -91,14 +91,15 @@
         "tests/test_draw_exact_hu_oracle.c"
       ],
       "id": "draw_one_round_cfr_adapter",
-      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver",
+      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver; 5-card draw high is on the standard 52-card deck only",
       "name": "Two-player one-draw CFR adapter",
-      "scope": "one draw round with caller-supplied discard menus for Badugi, 2-7 draw games and A-5 triple draw",
+      "scope": "one draw round with caller-supplied discard menus for Badugi, 2-7 draw games, A-5 triple draw and 5-card draw high",
       "status": "tested",
       "variants": [
         "badugi",
         "27_triple_draw",
         "27_single_draw",
+        "5draw_high_std",
         "a5_triple_draw"
       ]
     },
@@ -129,6 +130,7 @@
         "badugi",
         "27_triple_draw",
         "27_single_draw",
+        "5draw_high_std",
         "a5_triple_draw"
       ]
     }
@@ -161,8 +163,8 @@
     "exact_br_support_statuses": {
       "failed": 0,
       "supported_not_certified": 0,
-      "tested": 8,
-      "unsupported": 12
+      "tested": 9,
+      "unsupported": 11
     },
     "lanes": {
       "failed": 0,
@@ -179,8 +181,8 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 4,
-      "tested": 37,
-      "unsupported": 24
+      "tested": 38,
+      "unsupported": 23
     },
     "variants": 20
   },
@@ -1837,8 +1839,8 @@
       },
       "enum": "game_5draw_std",
       "exact_br_support": {
-        "detail": "no independent exact best-response oracle for this Draw variant yet",
-        "status": "unsupported"
+        "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent standard high reference, exact best response and matrix-game LP on fixed 5-card high hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample",
+        "status": "tested"
       },
       "exposed_cards": "none: every dealt card is private",
       "family": "draw",
@@ -1909,8 +1911,16 @@
           "status": "tested"
         },
         "solver": {
-          "evidence": [],
-          "status": "unsupported"
+          "evidence": [
+            "src/engine/solvers/cfr/draw_game_adapter.c",
+            "src/engine/solvers/cfr/draw_chance.c",
+            "src/engine/solvers/cfr/draw_abstraction.c",
+            "tests/test_draw_game_adapter.c",
+            "tests/test_draw_chance.c",
+            "tests/test_draw_abstraction.c",
+            "tests/test_draw_exact_hu_oracle.c"
+          ],
+          "status": "tested"
         },
         "street_engine": {
           "evidence": [
@@ -1921,9 +1931,7 @@
       },
       "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
       "limitations": [
-        "the chance sampler draws one seat and one round at a time; no multi-round CFR solver",
-        "no split-pot gate for Hi/Lo draw variants",
-        "the whole-hand driver takes the showdown places from the caller"
+        "the one-draw CFR adapter covers one draw round without betting"
       ],
       "merged_from_family_defaults": [
         "abstraction",
@@ -1933,12 +1941,10 @@
         "deck",
         "discard_visibility",
         "empirical_br_support",
-        "exact_br_support",
         "exposed_cards",
         "final_uses",
         "hidden_cards",
         "legal_actions",
-        "limitations",
         "players",
         "replacement_rules",
         "resource_limits",
