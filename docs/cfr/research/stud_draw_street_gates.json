@@ -1,6 +1,6 @@
 {
   "issue": 534,
-  "title": "Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw and A-5 triple draw",
+  "title": "Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single draw",
   "status_vocabulary": [
     "tested",
     "supported_not_certified",
@@ -851,6 +851,105 @@
         },
         {
           "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "27_single_draw",
+      "name": "2-7 Single Draw",
+      "enum": "game_lowball27",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "2-7 low, ace high, straights and flushes count against the hand; exactly five cards"
+      },
+      "gates": [
+        {
+          "id": "27_single_draw.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_lowball27_game_params"
+        },
+        {
+          "id": "27_single_draw.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card 2-7 order against an independent reference), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "27_single_draw.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards), tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c"
+        },
+        {
+          "id": "27_single_draw.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "27_single_draw.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "27_single_draw.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBetForVariant, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "27_single_draw.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_single_draw.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_single_draw.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
           "dealt": 0,
           "hidden": 0,
           "visible": 0,
