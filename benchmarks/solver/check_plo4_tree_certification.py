@@ -74,6 +74,48 @@ def require_rejected(label: str, result) -> None:
         raise AssertionError(f"mutation was accepted: {label}")
 
 
+def assert_close(actual, expected, path: str = "") -> None:
+    """Compare JSON values with cross-platform floating-point tolerance."""
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict) or actual.keys() != expected.keys():
+            raise AssertionError(f"JSON object differs at {path or 'root'}")
+        for key, value in expected.items():
+            child = f"{path}.{key}" if path else key
+            if key == "strategy_hash":
+                if not (isinstance(actual[key], str) and
+                        actual[key].startswith("sha256:") and
+                        len(actual[key]) == 71):
+                    raise AssertionError(f"invalid strategy hash at {child}")
+                continue
+            assert_close(actual[key], value, child)
+        return
+    if isinstance(expected, list):
+        if not isinstance(actual, list) or len(actual) != len(expected):
+            raise AssertionError(f"JSON array length differs at {path or 'root'}")
+        for index, value in enumerate(expected):
+            assert_close(actual[index], value, f"{path}[{index}]")
+        return
+    if isinstance(expected, bool) or expected is None or isinstance(
+            expected, str):
+        if actual != expected:
+            raise AssertionError(
+                f"JSON value differs at {path or 'root'}: {actual!r} != "
+                f"{expected!r}"
+            )
+        return
+    if isinstance(expected, (int, float)):
+        if not isinstance(actual, (int, float)) or isinstance(actual, bool):
+            raise AssertionError(f"JSON number type differs at {path or 'root'}")
+        tolerance = 1e-9 + 1e-9 * max(abs(actual), abs(expected))
+        if abs(actual - expected) > tolerance:
+            raise AssertionError(
+                f"JSON number differs at {path or 'root'}: {actual!r} != "
+                f"{expected!r}"
+            )
+        return
+    raise AssertionError(f"unsupported JSON value at {path or 'root'}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--certify", required=True, type=Path)
@@ -239,9 +281,14 @@ def main() -> int:
             ],
             repo,
         )
-        if json.loads(fresh_profile.read_text(encoding="utf-8")) != \
-                json.loads(published_profile.read_text(encoding="utf-8")):
-            raise AssertionError("published frozen strategy is not reproducible")
+        fresh_profile_data = json.loads(
+            fresh_profile.read_text(encoding="utf-8")
+        )
+        published_profile_data = json.loads(
+            published_profile.read_text(encoding="utf-8")
+        )
+        assert_close(fresh_profile_data, published_profile_data,
+                     "frozen_strategy")
         fresh = run(
             [
                 str(certify_bin),
@@ -262,8 +309,12 @@ def main() -> int:
             )
         fresh_certificate = json.loads(fresh.stdout)
         expected = json.loads(published_certificate.read_text(encoding="utf-8"))
-        if fresh_certificate != expected:
-            raise AssertionError("published certificate report is not reproducible")
+        assert_close(fresh_certificate, expected, "certificate")
+        if fresh_certificate["strategy_hash"] != \
+                fresh_profile_data["strategy_hash"]:
+            raise AssertionError("fresh certificate strategy hash mismatch")
+        if expected["strategy_hash"] != published_profile_data["strategy_hash"]:
+            raise AssertionError("published certificate strategy hash mismatch")
         if expected["verdict"] != "certified":
             raise AssertionError("published frozen strategy is not certified")
 

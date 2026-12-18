@@ -37,6 +37,33 @@
 #define PE_CERTIFY_MAX_COMBOS 178365u
 #define PE_CERTIFY_DEFAULT_ITERATIONS 64u
 
+static void print_json_string(FILE *out, const char *text)
+{
+    const unsigned char *cursor = (const unsigned char *)text;
+
+    if (!cursor)
+        return;
+    for (; *cursor; ++cursor)
+    {
+        switch (*cursor)
+        {
+        case '"': fputs("\\\"", out); break;
+        case '\\': fputs("\\\\", out); break;
+        case '\b': fputs("\\b", out); break;
+        case '\f': fputs("\\f", out); break;
+        case '\n': fputs("\\n", out); break;
+        case '\r': fputs("\\r", out); break;
+        case '\t': fputs("\\t", out); break;
+        default:
+            if (*cursor < 0x20u)
+                fprintf(out, "\\u%04x", (unsigned)*cursor);
+            else
+                fputc((int)*cursor, out);
+            break;
+        }
+    }
+}
+
 typedef struct
 {
     const char *board_text;
@@ -555,10 +582,11 @@ static int run_tree_certification_mode(const options_t *options)
            result.br_iterations[0], result.br_iterations[1],
            loaded.tree.decision_count, loaded.tree.terminal_count,
            profile.combo_width);
-    printf("  \"input\": {\"tree_manifest\": \"%s\", "
-           "\"frozen_strategy\": \"%s\", \"max_iterations\": %u}\n",
-           options->tree_manifest, options->strategy_path,
-           options->max_iterations);
+    fputs("  \"input\": {\"tree_manifest\": \"", stdout);
+    print_json_string(stdout, options->tree_manifest);
+    fputs("\", \"frozen_strategy\": \"", stdout);
+    print_json_string(stdout, options->strategy_path);
+    printf("\", \"max_iterations\": %u}\n", options->max_iterations);
     printf("}\n");
     pe_plo4_tree_profile_free(&profile);
     plo4_loaded_tree_release(&loaded);
