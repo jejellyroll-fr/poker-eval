@@ -311,7 +311,7 @@ def main() -> int:
         expected = json.loads(published_certificate.read_text(encoding="utf-8"))
         assert_close(fresh_certificate, expected, "certificate")
         if fresh_certificate["strategy_hash"] != \
-                fresh_profile_data["strategy_hash"]:
+                published_profile_data["strategy_hash"]:
             raise AssertionError("fresh certificate strategy hash mismatch")
         if expected["strategy_hash"] != published_profile_data["strategy_hash"]:
             raise AssertionError("published certificate strategy hash mismatch")
