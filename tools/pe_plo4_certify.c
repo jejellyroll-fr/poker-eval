@@ -337,6 +337,46 @@ static void print_value(const char *name, const double values[2],
            values[1] / big_blind * 1000.0);
 }
 
+static char *read_text_arg(const char *path)
+{
+    FILE *file;
+    long length;
+    char *buffer;
+
+    if (!path || !path[0])
+        return NULL;
+    file = fopen(path, "rb");
+    if (!file)
+        return NULL;
+    if (fseek(file, 0L, SEEK_END) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    length = ftell(file);
+    if (length < 0L || length > 64L * 1024L * 1024L)
+    {
+        fclose(file);
+        return NULL;
+    }
+    rewind(file);
+    buffer = (char *)malloc((size_t)length + 1u);
+    if (!buffer)
+    {
+        fclose(file);
+        return NULL;
+    }
+    if (fread(buffer, 1u, (size_t)length, file) != (size_t)length)
+    {
+        free(buffer);
+        fclose(file);
+        return NULL;
+    }
+    buffer[length] = '\0';
+    fclose(file);
+    return buffer;
+}
+
 static void usage(const char *program)
 {
     fprintf(stderr,
@@ -352,8 +392,8 @@ static void usage(const char *program)
             "  --strategy MODE      uniform or mixed (default uniform)\n"
             "  --tree-manifest PATH  certify a frozen multi-size tree profile\n"
             "  --frozen-strategy PATH  frozen pe-plo4-frozen-strategy/v1 profile\n"
-            "  --range0 TEXT        explicit weighted range for player 0\n"
-            "  --range1 TEXT        explicit weighted range for player 1\n"
+            "  --range0 TEXT|@PATH explicit weighted range, or a text file\n"
+            "  --range1 TEXT|@PATH explicit weighted range for player 1\n"
             "  --delta-sweep        use the non-certified incremental reach path\n"
             "  --probe-metrics      include runtime fields for issue probes\n"
             "  --solve              run the configured CFR solver instead of BR\n"
@@ -744,7 +784,33 @@ int main(int argc, char **argv)
 
     if (options.tree_manifest || options.strategy_path ||
         options.range_text[0] || options.range_text[1])
-        return run_tree_certification_mode(&options);
+    {
+        char *loaded_ranges[2] = {NULL, NULL};
+        int tree_exit;
+        size_t range_index;
+
+        for (range_index = 0u; range_index < 2u; ++range_index)
+        {
+            if (options.range_text[range_index] &&
+                options.range_text[range_index][0] == '@')
+            {
+                loaded_ranges[range_index] = read_text_arg(
+                    options.range_text[range_index] + 1);
+                if (!loaded_ranges[range_index])
+                {
+                    fail("cannot read explicit range file");
+                    free(loaded_ranges[0]);
+                    return 2;
+                }
+                options.range_text[range_index] =
+                    loaded_ranges[range_index];
+            }
+        }
+        tree_exit = run_tree_certification_mode(&options);
+        free(loaded_ranges[0]);
+        free(loaded_ranges[1]);
+        return tree_exit;
+    }
 
     if (parse_cards(options.board_text, &board) != 0 ||
         mask_popcount(board) != 5)

@@ -1739,6 +1739,23 @@ def parse_seeds(text: str) -> list[int]:
     return seeds
 
 
+def parse_int_list(text: str) -> list[int]:
+    try:
+        values = [int(part) for part in text.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("values must be integers") from exc
+    if not values or any(value <= 0 for value in values):
+        raise argparse.ArgumentTypeError("values must be positive integers")
+    return values
+
+
+def parse_token_list(text: str) -> list[str]:
+    values = [part.strip() for part in text.split(",") if part.strip()]
+    if not values:
+        raise argparse.ArgumentTypeError("at least one value is required")
+    return values
+
+
 def campaign(
     solver: Path,
     spots: list[str],
@@ -1981,19 +1998,90 @@ def main(argv: list[str]) -> int:
         help="path to pe-plo4-lane-a",
     )
     parser.add_argument(
-        "--spot", type=parse_spots, default=list(spot_ids()),
+        "--spot", type=parse_spots, default=None,
         help=(
             "comma-separated spot ids or groups, or 'all' (default, "
-            f"{len(spot_ids())} spots); known: {', '.join(known_spot_ids())}; "
+            f"{len(spot_ids())} spots; matrix default k9_certified); "
+            f"known: {', '.join(known_spot_ids())}; "
             f"opt-in groups: {', '.join(SPOT_GROUPS)}"
         ),
     )
     parser.add_argument(
-        "--methods", type=parse_methods, default=list(METHOD_LABELS),
+        "--methods", type=parse_methods, default=None,
         help=(
             "comma-separated method ids, or 'all' (default); "
             f"known: {', '.join(METHOD_LABELS)}"
         ),
+    )
+    parser.add_argument(
+        "--matrix", action="store_true",
+        help=(
+            "run the issue #627 cross-backend execution matrix instead of "
+            "the single-axis time-to-target campaign"
+        ),
+    )
+    parser.add_argument(
+        "--backends", type=parse_token_list, default=None,
+        help=(
+            "matrix backend axis: cpu_ref,cpu_par,metal,cuda,hip,opencl "
+            "(default: cpu_ref)"
+        ),
+    )
+    parser.add_argument(
+        "--simd-kernels", type=parse_token_list, default=None,
+        help=(
+            "matrix kernel axis: scalar,auto,neon,avx2,avx512 "
+            "(default: scalar,auto)"
+        ),
+    )
+    parser.add_argument(
+        "--threads", type=parse_int_list, default=None,
+        help="matrix thread-count axis (default: 1)",
+    )
+    parser.add_argument(
+        "--precisions", type=parse_token_list, default=None,
+        help=(
+            "matrix storage-precision axis: f64,f32,mixed,fixed16,adaptive "
+            "(default: --precision value)"
+        ),
+    )
+    parser.add_argument(
+        "--traversals", type=parse_token_list, default=None,
+        help="matrix traversal axis (default: full-vector)",
+    )
+    parser.add_argument(
+        "--widths", type=parse_int_list, default=None,
+        help="matrix combo-width axis (default: --combos value)",
+    )
+    parser.add_argument(
+        "--certify", default=None,
+        help=("independent CPU FP64 certifier path for --matrix "
+              "(default: sibling pe-plo4-certify of --solver)"),
+    )
+    parser.add_argument(
+        "--repo", default=".",
+        help="repository directory used to run the matrix commands",
+    )
+    parser.add_argument(
+        "--warmups", type=int, default=1,
+        help="matrix warm-up runs per cell (default: 1)",
+    )
+    parser.add_argument(
+        "--repeats", type=int, default=1,
+        help="matrix measured repeats per cell (default: 1)",
+    )
+    parser.add_argument(
+        "--certify-iterations", type=int, default=64,
+        help="matrix independent BR iteration cap (default: 64)",
+    )
+    parser.add_argument(
+        "--memory-budget-mib", type=float, default=256.0,
+        help="matrix process-memory gate in MiB (default: 256)",
+    )
+    parser.add_argument(
+        "--compute-bench", default=None,
+        help=("optional bench_pe_compute path for separate dense-kernel "
+              "throughput probes"),
     )
     parser.add_argument(
         "--baseline-method", default="cfr",
@@ -2052,6 +2140,16 @@ def main(argv: list[str]) -> int:
     )
     options = parser.parse_args(argv[1:])
 
+    if options.spot is None:
+        options.spot = ["k9_certified"] if options.matrix else list(spot_ids())
+    if options.methods is None:
+        if options.matrix:
+            options.methods = [
+                "cfr", "cfr_plus", "dcfr", "dcfr_hs15", "dcfr_hs30"
+            ]
+        else:
+            options.methods = list(METHOD_LABELS)
+
     if options.list_spots:
         for spot in SPOTS:
             print(
@@ -2084,19 +2182,25 @@ def main(argv: list[str]) -> int:
         parser.error(
             "--iterations must be a multiple of --interval in fixed-horizon mode"
         )
-    output = Path(
-        options.output
-        or (
-            "build/plo4-fixed-horizon.json"
-            if fixed_horizon else "build/plo4-time-to-target.json"
-        )
-    )
+    if options.output:
+        output = Path(options.output)
+    elif options.matrix:
+        output = Path("build/plo4-cross-backend-matrix.json")
+    elif fixed_horizon:
+        output = Path("build/plo4-fixed-horizon.json")
+    else:
+        output = Path("build/plo4-time-to-target.json")
 
     solver = Path(options.solver)
     if not solver.is_file():
         print(f"missing solver: {solver}", file=sys.stderr)
         return 2
     output.parent.mkdir(parents=True, exist_ok=True)
+
+    if options.matrix:
+        import plo4_cross_backend_matrix as matrix
+        options.output = str(output)
+        return matrix.run(options)
 
     spots = options.spot
     targets: list[float | None] = (

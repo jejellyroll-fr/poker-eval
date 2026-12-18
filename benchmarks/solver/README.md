@@ -944,6 +944,37 @@ RSS, so a method cannot look faster merely by being certified less often. The
 certification cost is read from the bracket's first below-target checkpoint,
 not from the whole process lifetime.
 
+### Cross-backend execution matrix (#627)
+
+Add `--matrix` to compare algorithms, backends, SIMD kernels, threads and
+storage precisions on a fixed river game and export a versioned per-cell
+report (`pe-plo4-cross-backend-matrix/v1`).  The matrix always adds the CPU
+FP64 scalar single-thread reference per group, records unsupported backends
+and ISAs with a reason, rejects forced fallback and precision changes, freezes
+an average profile for each measured cell and evaluates it with independent
+CPU FP64 `pe-plo4-certify`.  Only cells that reach the target, pass the
+predeclared #355 parity tolerance, keep the same tree/range hashes, stay under
+the #285 memory gate and vary at most one acceleration axis are ranked by
+median certified end-to-end time.  Warm-ups, repeats, dispersion, separate
+dense-kernel throughput and excluded-cell reasons stay in the report; timings
+are not blocking CI thresholds.
+
+```sh
+python3 benchmarks/solver/plo4_time_to_target.py --matrix \
+  --solver build/tools/pe-plo4-lane-a \
+  --certify build/tools/pe-plo4-certify \
+  --spot k9_certified --methods cfr,cfr_plus,dcfr,dcfr_hs15,dcfr_hs30 \
+  --backends cpu_ref,metal --simd-kernels scalar,neon,avx2,avx512 \
+  --precisions f64,f32,fixed16 --widths 8 --targets 3000 \
+  --iterations 128 --interval 16 --warmups 1 --repeats 3 \
+  --compute-bench build/bin/bench_pe_compute \
+  --output build/plo4-cross-backend-matrix.json
+```
+
+See `docs/cfr/guides/plo4_cross_backend_matrix.md` for the CLI axes, refusal
+reasons, published same-host reports under `docs/cfr/research/` and the CPU-only
+contract checks.
+
 ### Method availability
 
 A preset is not always applicable to every spot. `cfr+-chance` resolves to the

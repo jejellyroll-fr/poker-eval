@@ -1516,6 +1516,26 @@ if(TARGET pe-plo4-certify)
             LABELS "solver;cli;plo4;river;certification;simd;iss628"
             TIMEOUT 120)
     endif()
+    # Issue #627: CPU-only contract tests for the cross-backend matrix cover
+    # unsupported devices, forced fallback, parity failure and missed targets;
+    # noisy timings stay outside blocking CI.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a)
+        add_test(NAME pe_plo4_cross_backend_matrix_contract
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/test_plo4_cross_backend_matrix.py)
+        set_tests_properties(pe_plo4_cross_backend_matrix_contract PROPERTIES
+            LABELS "solver;plo4;river;matrix;contract;iss627"
+            TIMEOUT 60)
+        add_test(NAME pe_plo4_cross_backend_matrix_cli
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_plo4_cross_backend_matrix.py
+                --lane-a $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --repo ${CMAKE_SOURCE_DIR})
+        set_tests_properties(pe_plo4_cross_backend_matrix_cli PROPERTIES
+            LABELS "solver;cli;plo4;river;matrix;iss627"
+            TIMEOUT 120)
+    endif()
     # Issue #631: Metal CFR+/DCFR fused updates and frozen policies must pass
     # the CPU parity, explicit-refusal and memory-accounting contract checks.
     if(Python3_Interpreter_FOUND AND TARGET pe-metal-cfr-bench)
