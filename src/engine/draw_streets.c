@@ -1,7 +1,7 @@
 /*
  * Draw streets: the three draw rounds of Badugi, 2-7 triple draw and A-5 triple
- * draw, the single draw round of 2-7 single draw, and the fixed-limit betting
- * between them. Issue #534.
+ * draw, the single draw round of 2-7 single draw and 5-card draw high, and the
+ * fixed-limit betting between them. Issue #534.
  *
  * The rules are written once, in draw_streets.h. This file only applies them.
  */
@@ -47,6 +47,7 @@ int PeDraw_HandCards(pe_draw_variant_t variant)
     case PE_DRAW_BADUGI: return 4;
     case PE_DRAW_TRIPLE_DRAW_27:
     case PE_DRAW_SINGLE_DRAW_27:
+    case PE_DRAW_SINGLE_DRAW_HIGH:
     case PE_DRAW_TRIPLE_DRAW_A5: return 5;
     default: return 0;
     }
@@ -114,12 +115,19 @@ int64_t PeDraw_StepBet(pe_draw_step_t step,
     }
 }
 
+/* True for the single draw games: one draw round and two betting rounds. */
+static bool is_single_draw(pe_draw_variant_t variant)
+{
+    return variant == PE_DRAW_SINGLE_DRAW_27 ||
+           variant == PE_DRAW_SINGLE_DRAW_HIGH;
+}
+
 int64_t PeDraw_StepBetForVariant(pe_draw_step_t step,
                                  pe_draw_variant_t variant,
                                  const pe_draw_betting_rules_t *rules)
 {
     if (!PeDraw_BettingRulesValid(rules)) return 0;
-    if (variant == PE_DRAW_SINGLE_DRAW_27 && step == PE_DRAW_STEP_BET2)
+    if (is_single_draw(variant) && step == PE_DRAW_STEP_BET2)
         return rules->big_bet;
     return PeDraw_StepBet(step, rules);
 }
@@ -128,7 +136,7 @@ int64_t PeDraw_StepBetForVariant(pe_draw_step_t step,
  * round and goes to the showdown. */
 static pe_draw_step_t next_step(pe_draw_variant_t variant, pe_draw_step_t step)
 {
-    if (variant == PE_DRAW_SINGLE_DRAW_27 && step == PE_DRAW_STEP_BET2)
+    if (is_single_draw(variant) && step == PE_DRAW_STEP_BET2)
         return PE_DRAW_STEP_SHOWDOWN;
     switch (step)
     {

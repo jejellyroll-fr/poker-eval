@@ -380,15 +380,18 @@ fixture and checks that the `whole_hand` gate of both Stud games is marked
 ## The draw street machine
 
 `src/engine/draw_streets.c` holds the street order of Badugi, 2-7 triple
-draw and A-5 triple draw, the fixed-limit betting between the draws, and the payout at the
-showdown. It does not evaluate the showdown: the caller gives the place of each
-seat, and the module pays the pot out.
+draw, A-5 triple draw, 2-7 single draw and 5-card draw high, the fixed-limit
+betting between the draws, and the payout at the showdown. It does not evaluate
+the showdown: the caller gives the place of each seat, and the module pays the
+pot out.
 
 A hand has nine steps, in this order: `deal`, `bet1`, `draw1`, `bet2`, `draw2`,
 `bet3`, `draw3`, `bet4`, `showdown`. The deal gives four cards in Badugi and
 five in 2-7 and A-5, one card at a time clockwise from the seat left of the button.
 The first two betting rounds use the small bet, the last two the big bet. The
-default rules are $5/$10 blinds, $10/$20 limits and a cap of three raises.
+default rules are $5/$10 blinds, $10/$20 limits and a cap of three raises. A
+single draw hand uses `deal`, `bet1`, `draw1`, `bet2` and `showdown`, with the
+small bet before the draw and the big bet after it.
 
 The deal posts the blinds before `bet1`: the seat left of the button posts the
 small blind and the seat after it the big blind. With two seats the button

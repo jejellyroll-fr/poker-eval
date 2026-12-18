@@ -1,26 +1,26 @@
 /*
  * Draw streets: the three draw rounds of Badugi, 2-7 triple draw and A-5 triple
- * draw, the single draw round of 2-7 single draw, and the fixed-limit betting
- * between them.
+ * draw, the single draw round of 2-7 single draw and 5-card draw high, and the
+ * fixed-limit betting between them.
  *
  * Issue #534. This module walks a whole draw hand: it deals, runs the betting
  * and draw rounds in order, and closes each round. Triple draw and Badugi play
- * four betting rounds and three draw rounds. 2-7 single draw plays two betting
- * rounds and one draw round.
+ * four betting rounds and three draw rounds. The single draw games play two
+ * betting rounds and one draw round.
  * It does not evaluate the showdown: the caller gives the place of each seat,
  * and the module pays the pot out in layers.
  *
  * The rules used here, once, so that the callers do not repeat them:
  *
- *   - Badugi deals four cards, 2-7 triple draw, A-5 triple draw and 2-7
- *     single draw five. The deal goes clockwise from the seat left of the
- *     button, one card to each live seat at a time.
+ *   - Badugi deals four cards, 2-7 triple draw, A-5 triple draw, 2-7 single
+ *     draw and 5-card draw high five. The deal goes clockwise from the seat
+ *     left of the button, one card to each live seat at a time.
  *   - A triple draw or Badugi hand has four betting rounds: before the first
  *     draw, between the draws, and after the last draw. The first two use the
  *     small bet, the last two the big bet.
- *   - A 2-7 single draw hand has two betting rounds: bet1 before the draw uses
- *     the small bet, and bet2 after the draw uses the big bet. It stops there
- *     and goes to the showdown.
+ *   - A single draw hand (2-7 single draw or 5-card draw high) has two betting
+ *     rounds: bet1 before the draw uses the small bet, and bet2 after the draw
+ *     uses the big bet. It stops there and goes to the showdown.
  *   - The seat left of the button posts the small blind, and the seat after it
  *     posts the big blind, before the first betting round. With two seats the
  *     button posts the small blind, because the button acts first before the
@@ -69,7 +69,7 @@ extern "C" {
 #define PE_DRAW_STACK_UNLIMITED INT64_MAX /* a seat with no chip limit */
 
 /* The steps of a hand, in play order. `deal` deals the hand, `drawN` replaces
- * cards, `betN` bets, and `showdown` does nothing. A 2-7 single draw hand uses
+ * cards, `betN` bets, and `showdown` does nothing. A single draw hand uses
  * deal, bet1, draw1 and bet2, then goes to showdown. */
 typedef enum
 {
@@ -115,8 +115,8 @@ bool PeDraw_StepIsDraw(pe_draw_step_t step);
 int64_t PeDraw_StepBet(pe_draw_step_t step,
                        const pe_draw_betting_rules_t *rules);
 
-/* The unit of a step for a variant. It matches PeDraw_StepBet except in 2-7
- * single draw, where bet2 uses the big bet. */
+/* The unit of a step for a variant. It matches PeDraw_StepBet except in the
+ * single draw games, where bet2 uses the big bet. */
 int64_t PeDraw_StepBetForVariant(pe_draw_step_t step,
                                  pe_draw_variant_t variant,
                                  const pe_draw_betting_rules_t *rules);

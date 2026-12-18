@@ -1,6 +1,6 @@
 /*
- * Draw street machine: Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single
- * draw. Issue #534.
+ * Draw street machine: Badugi, 2-7 triple draw, A-5 triple draw, 2-7 single
+ * draw and 5-card draw high. Issue #534.
  *
  * The reference in this file is written from the rules and does not call the
  * code it checks for the expected values. A triple draw hand walks the three
@@ -112,6 +112,7 @@ static void test_step_shape(void)
     assert(PeDraw_HandCards(PE_DRAW_BADUGI) == 4);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_27) == 5);
     assert(PeDraw_HandCards(PE_DRAW_SINGLE_DRAW_27) == 5);
+    assert(PeDraw_HandCards(PE_DRAW_SINGLE_DRAW_HIGH) == 5);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_A5) == 5);
     assert(PeDraw_HandCards((pe_draw_variant_t)7) == 0);
 
@@ -138,6 +139,9 @@ static void test_step_shape(void)
            rules.small_bet);
     assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
                                     PE_DRAW_SINGLE_DRAW_27, &rules) ==
+           rules.big_bet);
+    assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
+                                    PE_DRAW_SINGLE_DRAW_HIGH, &rules) ==
            rules.big_bet);
     assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
                                     PE_DRAW_TRIPLE_DRAW_27, &rules) ==
@@ -496,6 +500,61 @@ static void test_single_draw_hand(void)
     assert(hand.stack[0] + hand.stack[1] + hand.stack[2] == 300);
     assert(hand.pot == 0);
     puts("27 single draw hand: 5 cards, one draw round and two betting rounds");
+}
+
+/* Walk a heads-up 5-card draw high hand: one small betting round, one draw
+ * round, one big betting round and the showdown. */
+static void test_5draw_high_hand(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int64_t stacks[2] = {100, 100};
+    int places[2] = {1, 2};
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_SINGLE_DRAW_HIGH, 2, 0,
+                           &rules, stacks));
+    assert(hand.hand_size == 5);
+    deal_all(&hand);
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(hand.unit == rules.small_bet);
+    /* Heads-up: the button posts the small blind and calls, then checks. */
+    assert(PeDraw_HandCall(&hand));
+    assert(PeDraw_HandCheck(&hand));
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(hand.pot == 2 * rules.small_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+    {
+        mask_t two = first_cards(hand.hand[1], 2);
+        mask_t replacement = mask_set(mask_set(MASK_EMPTY, 20), 21);
+        assert(mask_popcount(two) == 2);
+        assert(PeDraw_HandDiscard(&hand, two));
+        assert(PeDraw_HandReplace(&hand, replacement));
+        assert(PeDraw_HandRoundDraws(&hand, 1) == 2);
+    }
+    assert(PeDraw_HandDrawSeat(&hand) == 0);
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDrawSeat(&hand) == -1);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+    assert(hand.unit == rules.big_bet);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    assert(PeDraw_HandRoundDraws(&hand, 1) == 2);
+    assert(PeDraw_HandRoundDraws(&hand, 0) == 0);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 2 * rules.small_bet + 2 * rules.big_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
+    assert(PeDraw_HandDrawSeat(&hand) == -1);
+    assert(!PeDraw_HandAdvance(&hand));
+    assert(PeDraw_HandShowdown(&hand, places));
+    assert(hand.stack[0] == 100 - rules.small_bet - rules.big_bet +
+                             2 * rules.small_bet + 2 * rules.big_bet);
+    assert(hand.stack[1] == 100 - rules.small_bet - rules.big_bet);
+    assert(hand.pot == 0);
+    puts("5-card draw high hand: 5 cards, one draw round and two betting rounds");
 }
 
 static void test_fold_ends_the_hand(void)
@@ -1076,6 +1135,7 @@ int main(void)
     test_27_bet_and_raise();
     test_a5_triple_draw_hand();
     test_single_draw_hand();
+    test_5draw_high_hand();
     test_fold_ends_the_hand();
     test_all_in();
     test_side_pots();

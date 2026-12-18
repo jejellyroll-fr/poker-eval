@@ -29,14 +29,15 @@
         "tests/test_draw_street_state_machine.c"
       ],
       "id": "draw_street_engine",
-      "limitations": "no ante; 2-7 single draw has one draw round and two betting rounds (small, big); the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller",
+      "limitations": "no ante; the single draw games (2-7 single draw and 5-card draw high) have one draw round and two betting rounds (small, big); the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller",
       "name": "Draw street and betting engine",
-      "scope": "Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
+      "scope": "Badugi, 2-7 triple draw, A-5 triple draw, 2-7 single draw and 5-card draw high steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
       "status": "tested",
       "variants": [
         "badugi",
         "27_triple_draw",
         "27_single_draw",
+        "5draw_high_std",
         "a5_triple_draw"
       ]
     },
@@ -178,8 +179,8 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 4,
-      "tested": 36,
-      "unsupported": 25
+      "tested": 37,
+      "unsupported": 24
     },
     "variants": 20
   },
@@ -1866,8 +1867,10 @@
           "status": "unsupported"
         },
         "street_engine": {
-          "evidence": [],
-          "status": "unsupported"
+          "evidence": [
+            "tests/test_draw_street_state_machine.c"
+          ],
+          "status": "tested"
         }
       },
       "legal_actions": "fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds",
