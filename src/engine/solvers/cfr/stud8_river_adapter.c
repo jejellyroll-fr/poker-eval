@@ -86,8 +86,7 @@ static bool s8_is_terminal(const void *s, double util[2])
         mask_to_stddeck(seven1, &s1);
         LowHandVal lo0 = pe_eval_low_a5(s0);
         LowHandVal lo1 = pe_eval_low_a5(s1);
-        enum_gameparams_t *gp = enumGameParams(game_7stud8);
-        low_qualifier_t qualifier = gp ? gp->low_qualifier : LOW_QUALIFIER_8;
+        low_qualifier_t qualifier = st->low_qualifier;
         bool lo0q = pe_low_qualify5(lo0, qualifier);
         bool lo1q = pe_low_qualify5(lo1, qualifier);
         if (!lo0q)
@@ -288,7 +287,9 @@ static uint64_t s8_infoset_key(const void *s)
            ((uint64_t)(p & 1) << 4);
 }
 
-void s8_build_game(const EvalContext *ctx, mask_t seven0, mask_t seven1, cfr_game_t *out_game, s8_state_t *out_state)
+static void s8_build_game_impl(const EvalContext *ctx, mask_t seven0, mask_t seven1,
+                               low_qualifier_t low_qualifier,
+                               cfr_game_t *out_game, s8_state_t *out_state)
 {
     memset(out_state, 0, sizeof(*out_state));
     memset(out_game, 0, sizeof(*out_game));
@@ -308,6 +309,7 @@ void s8_build_game(const EvalContext *ctx, mask_t seven0, mask_t seven1, cfr_gam
     out_state->bucket_mode = 3;
     out_state->bucket_bins = 8;
     out_state->bucket_thresh_count = 0;
+    out_state->low_qualifier = low_qualifier;
     out_game->initial_state = out_state;
     out_game->game_data = out_state;
     out_game->is_terminal = s8_is_terminal_wrapper;
@@ -319,4 +321,17 @@ void s8_build_game(const EvalContext *ctx, mask_t seven0, mask_t seven1, cfr_gam
     out_game->current_player = s8_current_player_wrapper;
     out_game->num_players = 2;
     out_game->state_size = sizeof(*out_state);
+}
+
+void s8_build_game(const EvalContext *ctx, mask_t seven0, mask_t seven1,
+                   cfr_game_t *out_game, s8_state_t *out_state)
+{
+    s8_build_game_impl(ctx, seven0, seven1, LOW_QUALIFIER_8, out_game, out_state);
+}
+
+void s8_build_game_qualifier(const EvalContext *ctx, mask_t seven0, mask_t seven1,
+                             low_qualifier_t low_qualifier,
+                             cfr_game_t *out_game, s8_state_t *out_state)
+{
+    s8_build_game_impl(ctx, seven0, seven1, low_qualifier, out_game, out_state);
 }

@@ -2328,12 +2328,19 @@ int main(int argc, char **argv)
             /* Falling back to the command-line root would solve a game the
              * header does not describe: its posts, stacks and dead money
              * would be silently dropped. */
-            fprintf(stderr,
-                    "could not seat Monker tree %s: its header's posts give "
-                    "no big blind to anchor on (the big blind seat -- seat %d "
-                    "-- is all in from its post, or no seat shows the ante "
-                    "and the blind posts do not fit --sb/--bb)\n",
-                    options.tree, options.players == 2 ? 1 : 2);
+            if (!(tree_header.dead_money >= 0.0))
+                fprintf(stderr,
+                        "could not seat Monker tree %s: its header's dead "
+                        "money is negative or non-finite (%g)\n",
+                        options.tree, tree_header.dead_money);
+            else
+                fprintf(stderr,
+                        "could not seat Monker tree %s: its header's posts "
+                        "give no big blind to anchor on (the big blind seat "
+                        "-- seat %d -- is all in from its post, or no seat "
+                        "shows the ante and the blind posts do not fit "
+                        "--sb/--bb)\n",
+                        options.tree, options.players == 2 ? 1 : 2);
             goto fail;
         }
     }

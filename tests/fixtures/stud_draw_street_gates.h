@@ -95,6 +95,70 @@ static const char *const PE_STREET_GATE_RAZZ_GATE_STATUS[] = {
     "unsupported",
 };
 
+static const pe_street_gate_row_t PE_STREET_GATE_7STUD_HILO8_ROWS[] = {
+    {"third", 3, 2, 1, 0, "small", "lowest_up_card_brings_in"},
+    {"fourth", 1, 0, 1, 0, "small_or_big_if_open_pair", "highest_up_hand"},
+    {"fifth", 1, 0, 1, 0, "big", "highest_up_hand"},
+    {"sixth", 1, 0, 1, 0, "big", "highest_up_hand"},
+    {"seventh", 1, 1, 0, 0, "big", "highest_up_hand"},
+};
+
+static const char *const PE_STREET_GATE_7STUD_HILO8_GATE_IDS[] = {
+    "7stud_hilo8.params",
+    "7stud_hilo8.showdown",
+    "7stud_hilo8.bring_in",
+    "7stud_hilo8.street_cards",
+    "7stud_hilo8.street_order",
+    "7stud_hilo8.betting",
+    "7stud_hilo8.stacks_all_in",
+    "7stud_hilo8.whole_hand",
+    "7stud_hilo8.deck_exhaustion",
+};
+
+static const char *const PE_STREET_GATE_7STUD_HILO8_GATE_STATUS[] = {
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "unsupported",
+};
+
+static const pe_street_gate_row_t PE_STREET_GATE_7STUD_HILO_NOQUAL_ROWS[] = {
+    {"third", 3, 2, 1, 0, "small", "lowest_up_card_brings_in"},
+    {"fourth", 1, 0, 1, 0, "small_or_big_if_open_pair", "highest_up_hand"},
+    {"fifth", 1, 0, 1, 0, "big", "highest_up_hand"},
+    {"sixth", 1, 0, 1, 0, "big", "highest_up_hand"},
+    {"seventh", 1, 1, 0, 0, "big", "highest_up_hand"},
+};
+
+static const char *const PE_STREET_GATE_7STUD_HILO_NOQUAL_GATE_IDS[] = {
+    "7stud_hilo_noqual.params",
+    "7stud_hilo_noqual.showdown",
+    "7stud_hilo_noqual.bring_in",
+    "7stud_hilo_noqual.street_cards",
+    "7stud_hilo_noqual.street_order",
+    "7stud_hilo_noqual.betting",
+    "7stud_hilo_noqual.stacks_all_in",
+    "7stud_hilo_noqual.whole_hand",
+    "7stud_hilo_noqual.deck_exhaustion",
+};
+
+static const char *const PE_STREET_GATE_7STUD_HILO_NOQUAL_GATE_STATUS[] = {
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "unsupported",
+};
+
 static const pe_street_gate_row_t PE_STREET_GATE_BADUGI_ROWS[] = {
     {"deal", 4, 4, 0, 0, "none", "none"},
     {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
@@ -167,11 +231,49 @@ static const char *const PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS[] = {
     "unsupported",
 };
 
+static const pe_street_gate_row_t PE_STREET_GATE_A5_TRIPLE_DRAW_ROWS[] = {
+    {"deal", 5, 5, 0, 0, "none", "none"},
+    {"bet1", 0, 0, 0, 0, "small", "left_of_big_blind"},
+    {"draw1", 0, 0, 0, 5, "none", "none"},
+    {"bet2", 0, 0, 0, 0, "small", "left_of_button"},
+    {"draw2", 0, 0, 0, 5, "none", "none"},
+    {"bet3", 0, 0, 0, 0, "big", "left_of_button"},
+    {"draw3", 0, 0, 0, 5, "none", "none"},
+    {"bet4", 0, 0, 0, 0, "big", "left_of_button"},
+};
+
+static const char *const PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_IDS[] = {
+    "a5_triple_draw.params",
+    "a5_triple_draw.showdown_5",
+    "a5_triple_draw.draw_chance",
+    "a5_triple_draw.draw_legality",
+    "a5_triple_draw.street_order",
+    "a5_triple_draw.betting",
+    "a5_triple_draw.stacks_all_in",
+    "a5_triple_draw.player_cap",
+    "a5_triple_draw.deck_exhaustion",
+};
+
+static const char *const PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_STATUS[] = {
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "tested",
+    "unsupported",
+};
+
 static const pe_street_gate_game_t PE_STREET_GATE_GAMES[] = {
     {"7stud_high", "7-card Stud High", game_7stud, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HIGH_ROWS, 9, PE_STREET_GATE_7STUD_HIGH_GATE_IDS, PE_STREET_GATE_7STUD_HIGH_GATE_STATUS},
     {"razz", "Razz (7-card Stud, A-5 low)", game_razz, 2, 8, 7, 5, 5, PE_STREET_GATE_RAZZ_ROWS, 9, PE_STREET_GATE_RAZZ_GATE_IDS, PE_STREET_GATE_RAZZ_GATE_STATUS},
+    {"7stud_hilo8", "7-card Stud Hi/Lo 8-or-better", game_7stud8, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HILO8_ROWS, 9, PE_STREET_GATE_7STUD_HILO8_GATE_IDS, PE_STREET_GATE_7STUD_HILO8_GATE_STATUS},
+    {"7stud_hilo_noqual", "7-card Stud Hi/Lo no qualifier", game_7studnsq, 2, 8, 7, 5, 5, PE_STREET_GATE_7STUD_HILO_NOQUAL_ROWS, 9, PE_STREET_GATE_7STUD_HILO_NOQUAL_GATE_IDS, PE_STREET_GATE_7STUD_HILO_NOQUAL_GATE_STATUS},
     {"badugi", "Badugi", game_badugi, 2, 6, 4, 4, 8, PE_STREET_GATE_BADUGI_ROWS, 9, PE_STREET_GATE_BADUGI_GATE_IDS, PE_STREET_GATE_BADUGI_GATE_STATUS},
     {"27_triple_draw", "2-7 Triple Draw", game_27_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_27_TRIPLE_DRAW_ROWS, 10, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_27_TRIPLE_DRAW_GATE_STATUS},
+    {"a5_triple_draw", "A-5 Triple Draw", game_a5_triple_draw, 2, 6, 5, 5, 8, PE_STREET_GATE_A5_TRIPLE_DRAW_ROWS, 9, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_IDS, PE_STREET_GATE_A5_TRIPLE_DRAW_GATE_STATUS},
 };
 
 static const int PE_STREET_GATE_GAME_COUNT =

@@ -412,6 +412,49 @@ within the same decision; prior contributions cancel in that difference. The
 report remains exploratory and does not provide the independent common-game
 evaluation or strategy lift required for a full #447 conclusion.
 
+## Weighted batch campaign orchestrator (#536)
+
+`batch_orchestrator.py` runs many independent protocol v1 jobs and aggregates
+their independently verified reports. It does not add a second solver or a new
+benchmark report format. A campaign manifest
+(`pe-solver-batch-campaign/v1`, schema in `batch-campaign.schema.json`) lists
+existing `pe-benchmark-command/v1` specs with an explicit positive `weight` and
+an optional `required` flag. Each spec is validated with its
+`pe-benchmark-game/v1` manifest before any job starts.
+
+The job ID is the SHA-256 of the canonical game-manifest hash plus the full
+command-spec configuration, excluding only the mutable `run_id`. Two jobs with
+the same configuration therefore collide and are rejected even if their
+`run_id` values differ. Every execution goes through
+`benchmarks/protocol/v1/run.py` in its own `attempts/<job_id>/attempt-NNN`
+directory. A successful result is written once to `results/<job_id>.json`; a
+later run reuses it without adding an attempt or overwriting evidence. Failed
+attempts are retried up to `max_attempts` with new attempt directories.
+
+Local workers are bounded by `workers` and by `max_total_threads`, which
+accounts for each job's declared thread count. Results are aggregated by the
+explicit job weights in deterministic manifest order. The report records
+per-job quality, verification status, strategy hash, target status, coverage,
+failed jobs and the aggregate weighted mean and worst quality. A quality
+certificate is emitted only when every job is completed and verified, all
+quality definitions match and every target is reached; a failed, missing or
+incompatible job is listed explicitly and prevents the certificate. The
+aggregate is marked `partial` when coverage is below one instead of treating
+missing boards as zero.
+
+```bash
+python3 benchmarks/solver/batch_orchestrator.py validate campaign.json
+python3 benchmarks/solver/batch_orchestrator.py run campaign.json \
+  --output-dir build/batch-campaign --output build/batch-report.json
+```
+
+This first bounded implementation supports explicit boards and weights only.
+Suit-isomorphism enumeration is rejected until all rules, dead cards and
+weighted ranges prove symmetry, and a transport-neutral multi-machine worker
+protocol is not yet implemented. The manifest hash, command-spec hashes,
+seeds, environment metadata and immutable result hashes remain in the report
+for later history and orchestration layers.
+
 ## Reproducibility contract
 
 The default baseline is intentionally conservative:

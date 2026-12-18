@@ -1,9 +1,10 @@
 /* test_stud_draw_street_gates.c
  *
- * Issue #534: per-street gates for Stud high, Razz, Badugi and 2-7 triple draw.
+ * Issue #534: per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi,
+ * 2-7 triple draw and A-5 triple draw.
  *
  * The fixture in docs/cfr/research/stud_draw_street_gates.json describes every
- * street of the four games. The generated header in tests/fixtures/ holds the
+ * street of the seven games. The generated header in tests/fixtures/ holds the
  * same data. This test checks two things:
  *
  *   1. the fixture matches the engine, so the document cannot drift;
@@ -22,6 +23,8 @@
 #include <poker_eval/core/eval.h>
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/core/cardmask_compat.h>
+#include <poker_eval/core/low_eval.h>
+#include <poker_eval/core/low_qualifier.h>
 #include <poker_eval/games/badugi_eval.h>
 #include <poker_eval/games/eval_low.h>
 #include <poker_eval/games/triple_draw.h>
@@ -358,7 +361,7 @@ static int count_status(const char *status)
 
 static void test_fixture_matches_engine(void)
 {
-    assert(PE_STREET_GATE_GAME_COUNT == 4);
+    assert(PE_STREET_GATE_GAME_COUNT == 7);
     for (int g = 0; g < PE_STREET_GATE_GAME_COUNT; ++g)
     {
         const pe_street_gate_game_t *game = &PE_STREET_GATE_GAMES[g];
@@ -368,6 +371,12 @@ static void test_fixture_matches_engine(void)
         assert(params != NULL);
         assert(game->players_min <= game->players_max);
         assert(game->final_uses <= game->final_cards);
+        if (strcmp(game->id, "7stud_hilo8") == 0 ||
+            strcmp(game->id, "7stud_hilo_noqual") == 0)
+        {
+            assert(params->hashipot == 1);
+            assert(params->haslopot == 1);
+        }
         /* The engine's own card count must agree with the fixture. */
         assert(params->maxpocket == game->final_cards);
         assert(game->street_count > 0);
@@ -390,8 +399,8 @@ static void test_fixture_matches_engine(void)
     }
     /* This test backs the "tested" rows below. The counts stop a gate from
      * disappearing from the fixture without a test noticing. */
-    assert(count_status("tested") == 33);
-    assert(count_status("unsupported") == 4);
+    assert(count_status("tested") == 57);
+    assert(count_status("unsupported") == 7);
     puts("street gate fixture matches the engine");
 }
 
@@ -401,7 +410,8 @@ static void test_fixture_matches_engine(void)
 
 /* Deal a two-seat Stud hand up to `street`. Seat 0 shows 7-7 on fourth street
  * when `open_pair` is set; the cards are fixed so each board is readable. */
-static void deal_stud_street(pe_stud_street_state_t *state, int street, int open_pair)
+static void deal_stud_street(pe_stud_street_state_t *state, int street, int open_pair,
+                             pe_stud_game_t game)
 {
     const int down[2][PE_STUD_MAX_DOWN_CARDS] = {
         {MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
@@ -421,7 +431,7 @@ static void deal_stud_street(pe_stud_street_state_t *state, int street, int open
          MODERN_MAKE_CARD(MODERN_RANK_Q, MODERN_SUIT_HEARTS),
          MODERN_MAKE_CARD(MODERN_RANK_K, MODERN_SUIT_HEARTS)}};
 
-    PeStud_StateInit(state, 2, PE_STUD_GAME_HIGH, 0);
+    PeStud_StateInit(state, 2, game, 0);
     for (int s = PE_STUD_STREET_THIRD; s <= street; ++s)
     {
         for (int seat = 0; seat < 2; ++seat)
@@ -461,17 +471,22 @@ static const char *fixture_bet(const char *game_id, pe_stud_street_t street)
  * the big amount is never on offer there. */
 static void test_bet_column(void)
 {
-    static const char *const games[2] = {"7stud_high", "razz"};
+    static const char *const games[4] = {"7stud_high", "razz", "7stud_hilo8",
+                                          "7stud_hilo_noqual"};
+    static const pe_stud_game_t engine_games[4] = {PE_STUD_GAME_HIGH,
+                                                   PE_STUD_GAME_RAZZ,
+                                                   PE_STUD_GAME_HILO,
+                                                   PE_STUD_GAME_HILO};
     const pe_stud_betting_rules_t rules = PeStud_DefaultBettingRules();
 
-    for (int g = 0; g < 2; ++g)
+    for (int g = 0; g < 4; ++g)
         for (int street = PE_STUD_STREET_THIRD; street <= PE_STUD_STREET_SEVENTH; ++street)
         {
             pe_stud_street_state_t state;
             const char *bet;
             int64_t sizes[2];
 
-            deal_stud_street(&state, street, 0);
+            deal_stud_street(&state, street, 0, engine_games[g]);
             bet = fixture_bet(games[g], (pe_stud_street_t)street);
             assert(bet != NULL);
             assert(PeStud_AllowedBets(&state, &rules, sizes) == 1);
@@ -497,7 +512,7 @@ static void test_bet_column(void)
         pe_stud_street_state_t state;
         int64_t sizes[2];
 
-        deal_stud_street(&state, PE_STUD_STREET_FOURTH, 1);
+        deal_stud_street(&state, PE_STUD_STREET_FOURTH, 1, PE_STUD_GAME_HIGH);
         assert(strcmp(fixture_bet("7stud_high", PE_STUD_STREET_FOURTH),
                       "small_or_big_if_open_pair") == 0);
         assert(PeStud_AllowedBets(&state, &rules, sizes) == 2);
@@ -548,10 +563,14 @@ static void deal_bring_in_hand(pe_stud_street_state_t *state, pe_stud_game_t gam
  * this test does not know fails the build too. */
 static void test_bring_in_column(void)
 {
-    static const char *const games[2] = {"7stud_high", "razz"};
-    static const pe_stud_game_t engine_games[2] = {PE_STUD_GAME_HIGH, PE_STUD_GAME_RAZZ};
+    static const char *const games[4] = {"7stud_high", "razz", "7stud_hilo8",
+                                          "7stud_hilo_noqual"};
+    static const pe_stud_game_t engine_games[4] = {PE_STUD_GAME_HIGH,
+                                                   PE_STUD_GAME_RAZZ,
+                                                   PE_STUD_GAME_HILO,
+                                                   PE_STUD_GAME_HILO};
 
-    for (int g = 0; g < 2; ++g)
+    for (int g = 0; g < 4; ++g)
     {
         pe_stud_street_state_t state;
         const char *action;
@@ -721,6 +740,195 @@ static void test_razz_showdown(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Gate: Stud Hi/Lo showdown (high, and A-5 low with or without qualifier)    */
+/* ------------------------------------------------------------------------- */
+
+/* A-5 8-or-better: five distinct ranks, all at most eight, ace low. */
+static int ref_a5_qualifies8(const ref_std_t *value)
+{
+    return value->category == 0 && value->rank[0] <= 8;
+}
+
+/* Best A-5 low of seven cards, optionally restricted to the 8-or-better
+ * qualifier. Returns 1 when a qualifying five-card hand exists. */
+static int ref_best_a5_low7(mask_t seven, int eight_or_better, ref_std_t *out)
+{
+    int cards[MAX_HAND];
+    int n = hand_cards(seven, cards);
+    int found = 0;
+    ref_std_t best;
+
+    memset(&best, 0, sizeof(best));
+    assert(n == 7);
+    for (int a = 0; a < n; ++a)
+        for (int b = a + 1; b < n; ++b)
+            for (int c = b + 1; c < n; ++c)
+                for (int d = c + 1; d < n; ++d)
+                    for (int e = d + 1; e < n; ++e)
+                    {
+                        int sub[5] = {cards[a], cards[b], cards[c], cards[d], cards[e]};
+                        ref_std_t value = ref_std_eval(sub, 1, 0);
+                        if (eight_or_better && !ref_a5_qualifies8(&value))
+                            continue;
+                        if (!found || ref_std_cmp(&value, &best) < 0)
+                        {
+                            best = value;
+                            found = 1;
+                        }
+                    }
+    *out = best;
+    return found;
+}
+
+static void test_stud_hilo_showdown(void)
+{
+    int low_bigger = 1;  /* 1 when a larger LowHandVal is the better hand */
+
+    /* High side: anchor king high against seven high, then compare the engine
+     * order with the reference on five cards and best five of seven. */
+    {
+        mask_t weak = MASK_EMPTY, strong = MASK_EMPTY;
+        int hw[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_9, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_8, 0)};
+        int hs[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 0), MODERN_MAKE_CARD(MODERN_RANK_3, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 2)};
+        for (int i = 0; i < 5; ++i)
+        {
+            weak = mask_set(weak, hw[i]);
+            strong = mask_set(strong, hs[i]);
+        }
+        assert(StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(weak), 5) >
+               StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(strong), 5));
+    }
+
+    for (int trial = 0; trial < 200; ++trial)
+    {
+        mask_t a = random_hand(5), b = random_hand(5);
+        int ca[5], cb[5];
+        ref_std_t ra, rb;
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        ra = ref_std_eval(ca, 0, 1);
+        rb = ref_std_eval(cb, 0, 1);
+        cmp = ref_std_cmp(&ra, &rb);
+        native = cmp_int((int)StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(a), 5),
+                         (int)StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(b), 5));
+        assert(native == cmp);
+    }
+
+    for (int trial = 0; trial < 200; ++trial)
+    {
+        mask_t seven = random_hand(7);
+        int cards[MAX_HAND];
+        int n = hand_cards(seven, cards);
+        HandVal full = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(seven), 7);
+        HandVal best = 0;
+        int found = 0;
+        assert(n == 7);
+        for (int a = 0; a < n; ++a)
+            for (int b = a + 1; b < n; ++b)
+                for (int c = b + 1; c < n; ++c)
+                    for (int d = c + 1; d < n; ++d)
+                        for (int e = d + 1; e < n; ++e)
+                        {
+                            mask_t sub = MASK_EMPTY;
+                            HandVal value;
+                            sub = mask_set(sub, cards[a]);
+                            sub = mask_set(sub, cards[b]);
+                            sub = mask_set(sub, cards[c]);
+                            sub = mask_set(sub, cards[d]);
+                            sub = mask_set(sub, cards[e]);
+                            value = StdDeck_StdRules_EVAL_N(mask_t_to_cardmask(sub), 5);
+                            if (!found || value > best)
+                            {
+                                best = value;
+                                found = 1;
+                            }
+                        }
+        assert(found && full == best);
+    }
+
+    /* Low side: anchor 7-5-4-3-2 against K-Q-J-T-9 to read the direction. */
+    {
+        mask_t strong = MASK_EMPTY, weak = MASK_EMPTY;
+        int hs[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 2), MODERN_MAKE_CARD(MODERN_RANK_3, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 0)};
+        int hw[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_T, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_9, 0)};
+        LowHandVal vs, vw;
+        for (int i = 0; i < 5; ++i)
+        {
+            strong = mask_set(strong, hs[i]);
+            weak = mask_set(weak, hw[i]);
+        }
+        vs = pe_eval_low_a5(mask_t_to_cardmask(strong));
+        vw = pe_eval_low_a5(mask_t_to_cardmask(weak));
+        assert(vs != vw);
+        low_bigger = (vs > vw) ? 1 : -1;
+    }
+
+    /* Five-card A-5 order and the 8-or-better qualifier against the
+     * reference. */
+    for (int trial = 0; trial < 300; ++trial)
+    {
+        mask_t a = random_hand(5), b = random_hand(5);
+        int ca[5], cb[5];
+        ref_std_t ra;
+        LowHandVal va, vb;
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        va = pe_eval_low_a5(mask_t_to_cardmask(a));
+        vb = pe_eval_low_a5(mask_t_to_cardmask(b));
+        cmp = ref_a5_cmp(ca, cb);
+        native = cmp_int((int)va, (int)vb);
+        if (low_bigger > 0) native = -native;
+        assert(cmp == native);
+        ra = ref_std_eval(ca, 1, 0);
+        assert((pe_low_qualify5(va, LOW_QUALIFIER_8) ? 1 : 0) ==
+               ref_a5_qualifies8(&ra));
+        assert(pe_low_qualify5(va, LOW_QUALIFIER_NONE));
+    }
+
+    /* Seven-card low: both qualifier modes compare the best five-card low of
+     * each hand with the reference, and a hand with no 8-or-better low fails
+     * the 8 qualifier. */
+    for (int trial = 0; trial < 300; ++trial)
+    {
+        mask_t a = random_hand(7), b = random_hand(7);
+        LowHandVal va = pe_eval_low_a5(mask_t_to_cardmask(a));
+        LowHandVal vb = pe_eval_low_a5(mask_t_to_cardmask(b));
+
+        for (int mode = 0; mode < 2; ++mode)
+        {
+            low_qualifier_t qualifier = (mode == 0) ? LOW_QUALIFIER_NONE
+                                                    : LOW_QUALIFIER_8;
+            int eight = (mode == 1);
+            bool qa = pe_low_qualify5(va, qualifier);
+            bool qb = pe_low_qualify5(vb, qualifier);
+            ref_std_t ra, rb;
+            int fa = ref_best_a5_low7(a, eight, &ra);
+            int fb = ref_best_a5_low7(b, eight, &rb);
+            assert((qa ? 1 : 0) == fa);
+            assert((qb ? 1 : 0) == fb);
+            if (fa && fb)
+            {
+                int native = cmp_int((int)va, (int)vb);
+                if (low_bigger > 0) native = -native;
+                assert(native == ref_std_cmp(&ra, &rb));
+            }
+        }
+    }
+    puts("gate 7stud_hilo8.showdown / 7stud_hilo_noqual.showdown: high and A-5 low "
+         "match the reference, with and without the 8-or-better qualifier");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Gate: 2-7 showdown                                                         */
 /* ------------------------------------------------------------------------- */
 
@@ -859,6 +1067,88 @@ static void test_27_showdown(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Gate: A-5 triple draw showdown                                             */
+/* ------------------------------------------------------------------------- */
+
+static void test_a5_triple_draw_showdown(void)
+{
+    int high_is_better;
+    {
+        mask_t a = MASK_EMPTY, b = MASK_EMPTY;
+        int ha[5] = {MODERN_MAKE_CARD(MODERN_RANK_7, 0), MODERN_MAKE_CARD(MODERN_RANK_5, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, 2), MODERN_MAKE_CARD(MODERN_RANK_3, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, 0)};
+        int hb[5] = {MODERN_MAKE_CARD(MODERN_RANK_K, 0), MODERN_MAKE_CARD(MODERN_RANK_Q, 1),
+                     MODERN_MAKE_CARD(MODERN_RANK_J, 2), MODERN_MAKE_CARD(MODERN_RANK_T, 3),
+                     MODERN_MAKE_CARD(MODERN_RANK_9, 0)};
+        for (int i = 0; i < 5; ++i)
+        {
+            a = mask_set(a, ha[i]);
+            b = mask_set(b, hb[i]);
+        }
+        assert(TripleDraw_A5_EVAL_N(mask_t_to_cardmask(a), 5) !=
+               TripleDraw_A5_EVAL_N(mask_t_to_cardmask(b), 5));
+        high_is_better = TripleDraw_A5_EVAL_N(mask_t_to_cardmask(a), 5) >
+                         TripleDraw_A5_EVAL_N(mask_t_to_cardmask(b), 5);
+    }
+
+    for (int trial = 0; trial < 500; ++trial)
+    {
+        mask_t a = random_hand(5);
+        mask_t b = random_hand(5);
+        int ca[5], cb[5];
+        int cmp, native;
+        hand_cards(a, ca);
+        hand_cards(b, cb);
+        cmp = ref_a5_cmp(ca, cb);
+        native = cmp_int((int)TripleDraw_A5_EVAL_N(mask_t_to_cardmask(a), 5),
+                         (int)TripleDraw_A5_EVAL_N(mask_t_to_cardmask(b), 5));
+        if (high_is_better) native = -native;
+        assert(cmp == native);
+    }
+
+    /* Anchor: the wheel is best even as a straight or a flush, because A-5
+     * ignores both. */
+    {
+        mask_t wheel = MASK_EMPTY, suited = MASK_EMPTY, six = MASK_EMPTY;
+        int hw[5] = {MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS)};
+        int hs[5] = {MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_5, MODERN_SUIT_CLUBS)};
+        int h6[5] = {MODERN_MAKE_CARD(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+                     MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_DIAMONDS),
+                     MODERN_MAKE_CARD(MODERN_RANK_3, MODERN_SUIT_HEARTS),
+                     MODERN_MAKE_CARD(MODERN_RANK_4, MODERN_SUIT_SPADES),
+                     MODERN_MAKE_CARD(MODERN_RANK_6, MODERN_SUIT_CLUBS)};
+        for (int i = 0; i < 5; ++i)
+        {
+            wheel = mask_set(wheel, hw[i]);
+            suited = mask_set(suited, hs[i]);
+            six = mask_set(six, h6[i]);
+        }
+        assert(TripleDraw_A5_EVAL_N(mask_t_to_cardmask(wheel), 5) ==
+               TripleDraw_A5_EVAL_N(mask_t_to_cardmask(suited), 5));
+        assert(TripleDraw_A5_EVAL_N(mask_t_to_cardmask(wheel), 5) !=
+               TripleDraw_A5_EVAL_N(mask_t_to_cardmask(six), 5));
+        assert(ref_a5_cmp(hw, h6) < 0);
+    }
+
+    /* A-5 triple draw plays exactly five cards. */
+    assert(TripleDraw_A5_EVAL_N(mask_t_to_cardmask(random_hand(4)), 4) ==
+           LowHandVal_NOTHING);
+    assert(TripleDraw_A5_EVAL_N(mask_t_to_cardmask(random_hand(7)), 7) ==
+           LowHandVal_NOTHING);
+    puts("gate a5_triple_draw.showdown_5: 5-card A-5 order matches the reference, "
+         "straights and flushes ignored");
+}
+
+/* ------------------------------------------------------------------------- */
 /* Gate: Badugi showdown                                                      */
 /* ------------------------------------------------------------------------- */
 
@@ -985,6 +1275,7 @@ static void test_draw_gates(void)
 {
     check_draw_variant(PE_DRAW_BADUGI, 4, "badugi.draw_chance");
     check_draw_variant(PE_DRAW_TRIPLE_DRAW_27, 5, "27_triple_draw.draw_chance");
+    check_draw_variant(PE_DRAW_TRIPLE_DRAW_A5, 5, "a5_triple_draw.draw_chance");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -996,7 +1287,9 @@ int main(void)
     test_bring_in_column();
     test_stud_high_showdown();
     test_razz_showdown();
+    test_stud_hilo_showdown();
     test_27_showdown();
+    test_a5_triple_draw_showdown();
     test_badugi_showdown();
     test_draw_gates();
 

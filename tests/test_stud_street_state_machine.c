@@ -229,7 +229,8 @@ static void test_street_shape(void)
 {
     static const int dealt[PE_STUD_STREET_COUNT] = {3, 1, 1, 1, 1, 0};
     static const int hidden[PE_STUD_STREET_COUNT] = {2, 0, 0, 0, 1, 0};
-    const char *games[2] = {"7stud_high", "razz"};
+    const char *games[4] = {"7stud_high", "razz", "7stud_hilo8",
+                            "7stud_hilo_noqual"};
 
     for (int street = PE_STUD_STREET_THIRD; street < PE_STUD_STREET_COUNT; ++street)
     {
@@ -238,7 +239,7 @@ static void test_street_shape(void)
         assert(PeStud_StreetVisible((pe_stud_street_t)street) ==
                dealt[street] - hidden[street]);
         if (street == PE_STUD_STREET_SHOWDOWN) continue;
-        for (int g = 0; g < 2; ++g)
+        for (int g = 0; g < 4; ++g)
         {
             int d = -1, h = -1, v = -1;
             assert(fixture_row(games[g], (pe_stud_street_t)street, &d, &h, &v));
@@ -248,16 +249,17 @@ static void test_street_shape(void)
         }
     }
     assert(PeStud_StreetDealt(PE_STUD_STREET_COUNT) == -1);
-    puts("gate 7stud.street_cards / razz.street_cards: deal shape matches the fixture");
+    puts("gate 7stud.street_cards / razz.street_cards / 7stud_hilo*: deal shape matches the fixture");
 }
 
 /* The gates this test backs must say so in the fixture. */
 static void test_gate_status(void)
 {
-    const char *games[2] = {"7stud_high", "razz"};
+    const char *games[4] = {"7stud_high", "razz", "7stud_hilo8",
+                            "7stud_hilo_noqual"};
     const char *gates[2] = {"bring_in", "street_order"};
 
-    for (int g = 0; g < 2; ++g)
+    for (int g = 0; g < 4; ++g)
     {
         int found = 0;
         for (int i = 0; i < PE_STREET_GATE_GAME_COUNT; ++i)
@@ -402,7 +404,9 @@ static void test_bring_in_exhaustive(void)
 {
     bring_in_exhaustive_game(PE_STUD_GAME_HIGH);
     bring_in_exhaustive_game(PE_STUD_GAME_RAZZ);
-    puts("gate 7stud.bring_in / razz.bring_in: exhaustive and random deals match");
+    bring_in_exhaustive_game(PE_STUD_GAME_HILO);
+    puts("gate 7stud.bring_in / razz.bring_in / 7stud_hilo*.bring_in: "
+         "exhaustive and random deals match");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -454,7 +458,7 @@ static void test_action_order(void)
         /* Seven seats hold 49 of the 52 cards: the eighth would need 56 and
          * the deck cannot pay. Deck exhaustion is still an open hole (#534). */
         int seats = 2 + (int)(next_rand() % 6u);
-        int game = (int)(next_rand() % 2);
+        int game = (int)(next_rand() % 3);
         int dealer = (int)(next_rand() % (unsigned)seats);
         int last = PE_STUD_STREET_THIRD + (int)(next_rand() % 5);
         int expected, actual, seat, card;

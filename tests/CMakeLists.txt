@@ -413,6 +413,7 @@ set(TEST_SOURCES
     test_push_fold.c
     test_push_fold_multiway.c
     test_draw_chance.c
+    test_draw_multiplayer_chance.c
     test_draw_game_adapter.c
     test_a5_triple_draw.c
     test_paytable_ev.c
@@ -707,6 +708,8 @@ set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")
 set_tests_properties(test_push_fold_multiway PROPERTIES LABELS "economics;tournament;multiway")
 set_tests_properties(test_draw_chance PROPERTIES LABELS "games;draw;engine")
+set_tests_properties(test_draw_multiplayer_chance PROPERTIES
+    LABELS "games;draw;chance;validation;issue534")
 set_tests_properties(test_draw_game_adapter PROPERTIES LABELS "games;draw;engine;cfr")
 set_tests_properties(test_paytable_ev PROPERTIES LABELS "economics;paytable")
 set_tests_properties(test_draw_optimizer_fn PROPERTIES LABELS "economics;paytable")
@@ -768,12 +771,38 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_stud_draw_street_gates_fixture PROPERTIES
         LABELS "games;stud;draw;validation;issue534"
         TIMEOUT 60)
+    # Issue #534: the variant and lane capability matrix is generated from its
+    # metadata, the gate JSON and the game parameter table. A drift, missing
+    # evidence file or unregistered test fails the suite.
+    add_test(NAME pe_stud_draw_capability_matrix
+        COMMAND Python3::Interpreter
+            ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_capability_matrix.py
+            --check)
+    set_tests_properties(pe_stud_draw_capability_matrix PROPERTIES
+        LABELS "games;stud;draw;validation;issue534"
+        TIMEOUT 60)
 else()
     # Do not drop this check without a trace: the CI jobs install Python 3 on
     # purpose, so a configure log without the test is a bug, not a hosts quirk.
     message(WARNING "Python 3 not found: the street gate fixture check "
                     "(issue #534) is not registered")
 endif()
+
+# Issue #534: exact HU oracles for the Stud river adapters (7-card Stud high,
+# Stud Hi/Lo 8-or-better and Razz) and the one-draw adapter. Each test carries
+# an independent reference built from the rules.
+add_poker_test(test_stud_exact_hu_oracle)
+set_tests_properties(test_stud_exact_hu_oracle PROPERTIES
+    LABELS "games;stud;razz;oracle;validation;issue534"
+    TIMEOUT 180)
+add_poker_test(test_draw_exact_hu_oracle)
+if(TARGET test_draw_exact_hu_oracle)
+    target_sources(test_draw_exact_hu_oracle PRIVATE
+        game_theory/analytical_oracles.c)
+endif()
+set_tests_properties(test_draw_exact_hu_oracle PROPERTIES
+    LABELS "games;draw;oracle;validation;issue534"
+    TIMEOUT 240)
 
 # Issue #534: the Stud street state machine, the bring-in and the action order.
 # The test reads the same generated fixture as the gate test above.
@@ -919,7 +948,10 @@ set_tests_properties(test_mpf_rake PROPERTIES LABELS "engine;cfr;rake")
 # Omaha Hi/Lo 8-or-better showdowns for PLO4/5/6 (issue #237): hand-worked
 # splits, random deals against an independent oracle, and a river solve.
 add_poker_test(test_mpf_hilo8)
-set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo")
+# Six river solves plus random-deal checks: 10.91 s on ubuntu-24.04-arm,
+# 2-4 s on Linux/Windows, but the 30 s default timed out on the slow
+# macos-15-intel runner (run 50022697945). Same budget as the other CFR tests.
+set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo" TIMEOUT 180)
 # PLO4/5/6 hand features and strategy buckets (issue #238): fixtures, random
 # deals against brute force, bucket keys and strategy aggregation.
 # Issue #256: running statistics and the adaptive-variance sampling policy.
@@ -976,6 +1008,11 @@ set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysi
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_solver_batch_orchestrator
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
+    set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+        LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
     add_test(NAME pe_population_calibration_heldout_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)

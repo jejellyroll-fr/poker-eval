@@ -1,0 +1,4 @@
+# Hash-pinned game fixtures: keep identical bytes on every platform so raw
+# SHA-256 checks match after a Windows checkout (Git autocrlf).
+benchmarks/protocol/v1/examples/** text eol=lf
+research/fixtures/** text eol=lf

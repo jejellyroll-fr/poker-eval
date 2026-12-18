@@ -6,7 +6,9 @@
 static int pe_draw_max_cards(pe_draw_variant_t variant)
 {
     return variant == PE_DRAW_BADUGI ? 4 :
-           variant == PE_DRAW_TRIPLE_DRAW_27 ? 5 : 0;
+           (variant == PE_DRAW_TRIPLE_DRAW_27 ||
+            variant == PE_DRAW_SINGLE_DRAW_27 ||
+            variant == PE_DRAW_TRIPLE_DRAW_A5) ? 5 : 0;
 }
 
 int pe_draw_features(pe_draw_variant_t variant,
@@ -36,9 +38,11 @@ int pe_draw_features(pe_draw_variant_t variant,
         const int suit = MODERN_GET_SUIT(card);
         rank_counts[rank]++;
         suit_counts[suit]++;
-        /* Badugi uses ace-to-five lowball ordering; 2-7 Triple Draw
-         * treats aces as high, like the rest of the 2-7 evaluator. */
-        const int draw_rank = (variant == PE_DRAW_BADUGI &&
+        /* Badugi and A-5 triple draw use ace-to-five lowball ordering; the
+         * 2-7 draw variants treat aces as high, like the rest of the 2-7
+         * evaluator. */
+        const int draw_rank = ((variant == PE_DRAW_BADUGI ||
+                                variant == PE_DRAW_TRIPLE_DRAW_A5) &&
                                rank == MODERN_RANK_A) ? 1 : rank + 2;
         out->rank_sum = (uint16_t)(out->rank_sum + (uint16_t)draw_rank);
         if (draw_rank <= 8)

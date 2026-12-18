@@ -1,7 +1,8 @@
-/* razz_river_adapter.c - Razz (A-5 lowball) HU river - using high eval inverted for simplicity */
+/* razz_river_adapter.c - Razz (A-5 lowball) HU river */
 #include <poker_eval/engine/solvers/cfr/razz_river_adapter.h>
 #include <string.h>
 #include <stdlib.h>
+#include <poker_eval/core/cardmask_compat.h>
 #include <poker_eval/core/eval_context.h>
 #include <poker_eval/core/low_eval.h>
 
@@ -60,16 +61,10 @@ static bool razz_is_terminal(const void *s, double util[2])
     bool bet_call = (((st->hist & (1u << 2)) && (st->hist & (1u << 4))) || ((st->hist & (1u << 3)) && (st->hist & (1u << 4))));
     if (check_check || bet_call)
     {
-        /* For Razz: compare best A-5 lows from 7 cards */
-        eval_t hi_tmp = 0;
-        eval_t lo_eval0 = 0, lo_eval1 = 0;
-        bool loq0 = false, loq1 = false;
-        if (!pe_eval_7c_hilo(st->ctx, st->seven0, &hi_tmp, &lo_eval0, &loq0))
-            loq0 = false;
-        if (!pe_eval_7c_hilo(st->ctx, st->seven1, &hi_tmp, &lo_eval1, &loq1))
-            loq1 = false;
-        LowHandVal lo0 = loq0 ? (LowHandVal)lo_eval0 : LowHandVal_NOTHING;
-        LowHandVal lo1 = loq1 ? (LowHandVal)lo_eval1 : LowHandVal_NOTHING;
+        /* Razz has no 8-or-better qualifier: compare the best A-5 lows from
+         * seven cards directly.  Lower LowHandVal is better. */
+        LowHandVal lo0 = pe_eval_low_a5(mask_t_to_cardmask(st->seven0));
+        LowHandVal lo1 = pe_eval_low_a5(mask_t_to_cardmask(st->seven1));
         if (lo0 < lo1)
         {
             util[0] = st->pot;

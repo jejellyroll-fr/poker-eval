@@ -552,11 +552,12 @@ static void check_short_bring_in(pe_stud_game_t game, int64_t stack)
 
 static void test_short_bring_in_both_games(void)
 {
-    /* Stud high: the last 2 chips make the bring-in short. Razz: the bring-in
-     * posts the full 3 and is all-in on the last chip. */
+    /* Stud high and Stud Hi/Lo: the last 2 chips make the bring-in short.
+     * Razz: the bring-in posts the full 3 and is all-in on the last chip. */
     check_short_bring_in(PE_STUD_GAME_HIGH, 4);
     check_short_bring_in(PE_STUD_GAME_RAZZ, 5);
-    puts("stacks: a short bring-in goes all-in in Stud high and Razz");
+    check_short_bring_in(PE_STUD_GAME_HILO, 4);
+    puts("stacks: a short bring-in goes all-in in Stud high, Razz and Stud Hi/Lo");
 }
 
 /* A completion is a full bet: a short seat cannot complete the bring-in, but

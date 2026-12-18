@@ -68,6 +68,8 @@ make_tree("${dir}/posts.tree" "1200,2200" 0 10000)
 make_tree("${dir}/dead.tree" "1000,2000" 2000 10000)
 # Same posts and dead money, twice the header stack: 10 BB instead of 5.
 make_tree("${dir}/stacks.tree" "1000,2000" 0 20000)
+# A negative dead-money field is not a splash of zero.
+make_tree("${dir}/negative.tree" "1000,2000" -2000 10000)
 
 solve_tree("${dir}/base.tree" "${dir}/base.json")
 solve_tree("${dir}/imported-again.tree" "${dir}/imported-again.json")
@@ -80,6 +82,20 @@ read_report("${dir}/imported-again.json" again)
 read_report("${dir}/posts.json" posts)
 read_report("${dir}/dead.json" dead)
 read_report("${dir}/stacks.json" stacks)
+
+# 0. The header's file units convert to big blinds.  1000/2000 posts are
+#    0.5/1 BB, 2000 dead money is 1 BB and a 10000 stack is 5 BB, so a dead
+#    money scaled apart from the posts or the stacks cannot pass.
+if(NOT base_post0 STREQUAL "0.5" OR NOT base_post1 STREQUAL "1" OR
+   NOT base_dead STREQUAL "0" OR NOT base_stack0 STREQUAL "5")
+    message(FATAL_ERROR
+        "base header read as posts ${base_post0}/${base_post1} dead ${base_dead} stack ${base_stack0}; want 0.5/1, dead 0, stack 5")
+endif()
+if(NOT dead_post0 STREQUAL "0.5" OR NOT dead_post1 STREQUAL "1" OR
+   NOT dead_dead STREQUAL "1" OR NOT dead_stack0 STREQUAL "5")
+    message(FATAL_ERROR
+        "dead-money header read as posts ${dead_post0}/${dead_post1} dead ${dead_dead} stack ${dead_stack0}; want 0.5/1, dead 1, stack 5")
+endif()
 
 # 1. The same header, imported again, names the same game.
 if(NOT base_fingerprint STREQUAL again_fingerprint)
@@ -115,6 +131,30 @@ endif()
 if(base_fingerprint STREQUAL stacks_fingerprint)
     message(FATAL_ERROR
         "a changed header stack kept the identity ${base_fingerprint}")
+endif()
+
+# 5. A negative dead-money field fails closed, with no report.
+execute_process(
+    COMMAND "${PE_SOLVE}" --game holdem --players 2
+        --tree "${dir}/negative.tree" --range0 AA --range1 KK
+        --iterations 1 --samples 1 --br-samples 1 --ev-samples 2
+        --algorithm external-mccfr --backend cpu_ref --precision f64
+        --threads 1 --target-mbb 0 --seed 7 --max-ram 512
+        --desc-limit 64 --report-rows 0 --output "${dir}/negative.json"
+    RESULT_VARIABLE negative_result
+    OUTPUT_VARIABLE negative_stdout
+    ERROR_VARIABLE negative_stderr)
+if(negative_result EQUAL 0)
+    message(FATAL_ERROR
+        "a Monker header with negative dead money was seated: ${negative_stdout}")
+endif()
+if(NOT negative_stderr MATCHES "dead money")
+    message(FATAL_ERROR
+        "the negative dead money refusal did not name it: ${negative_stderr}")
+endif()
+if(EXISTS "${dir}/negative.json")
+    message(FATAL_ERROR
+        "a refused negative-dead-money tree still wrote a report")
 endif()
 
 message(STATUS
