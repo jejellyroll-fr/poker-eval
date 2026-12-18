@@ -26,7 +26,7 @@ checks the row and disagrees; that test fails CI.
 ## Summary
 
 - Variants: 20 (draw 13, stud 7)
-- Variant lane statuses: tested 34, supported_not_certified 4, unsupported 26, failed 0
+- Variant lane statuses: tested 35, supported_not_certified 4, unsupported 25, failed 0
 - Street gate statuses: tested 57, supported_not_certified 0, unsupported 7, failed 0
 - Exact best-response statuses: tested 8, supported_not_certified 0, unsupported 12, failed 0
 - Top-level lane statuses: tested 6, supported_not_certified 0, unsupported 1, failed 0
@@ -36,7 +36,7 @@ checks the row and disagrees; that test fails CI.
 | Lane | Status | Scope | Variants | Limits |
 | --- | --- | --- | --- | --- |
 | Stud street and betting engine (`stud_street_engine`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz streets, bring-in, street order, fixed-limit betting, stacks and the whole-hand driver | 7stud_high, razz, 7stud_hilo8, 7stud_hilo_noqual | no deck reshuffle; showdown places come from the caller; split-pot payout is not part of the whole-hand driver |
-| Draw street and betting engine (`draw_street_engine`) | tested | Badugi, 2-7 triple draw and A-5 triple draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw, a5_triple_draw | no ante; the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller |
+| Draw street and betting engine (`draw_street_engine`) | tested | Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver | badugi, 27_triple_draw, 27_single_draw, a5_triple_draw | no ante; 2-7 single draw has one draw round and two betting rounds (small, big); the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller |
 | Multi-seat Draw replacement chance (`draw_multiplayer_chance`) | tested | one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards | badugi, 27_triple_draw, 27_single_draw, a5_triple_draw | chance only; the test walks three seats over three draw rounds (one draw round for 2-7 single draw); no betting and no multi-round CFR solver |
 | Heads-up Stud river CFR adapters (`stud_river_cfr_adapter`) | tested | 7-card Stud high, Stud Hi/Lo 8-or-better, Stud Hi/Lo no qualifier and Razz river games with known hands | 7stud_high, 7stud_hilo8, 7stud_hilo_noqual, razz | river only, known hands; the exact oracle uses one bet size, a raise cap of one and fixed hands; no full-street solver |
 | Two-player one-draw CFR adapter (`draw_one_round_cfr_adapter`) | tested | one draw round with caller-supplied discard menus for Badugi, 2-7 draw games and A-5 triple draw | badugi, 27_triple_draw, 27_single_draw, a5_triple_draw | one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver |
@@ -57,7 +57,7 @@ checks the row and disagrees; that test fails CI.
 | Badugi (`badugi`) | `game_badugi` | draw | 2-6 | 4 | tested | tested | tested | tested | unsupported |
 | 2-7 Triple Draw (`27_triple_draw`) | `game_27_triple_draw` | draw | 2-6 | 5 | tested | tested | tested | tested | unsupported |
 | A-5 Triple Draw (`a5_triple_draw`) | `game_a5_triple_draw` | draw | 2-6 | 5 | tested | tested | tested | tested | unsupported |
-| 2-7 Single Draw (`27_single_draw`) | `game_lowball27` | draw | 2-6 | 5 | unsupported | tested | tested | tested | unsupported |
+| 2-7 Single Draw (`27_single_draw`) | `game_lowball27` | draw | 2-6 | 5 | tested | tested | tested | tested | unsupported |
 | 5-card Draw A-5 Lowball (`a5_single_draw`) | `game_lowball` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
 | 5-card Draw High with joker (`5draw_high_joker`) | `game_5draw` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
 | 5-card Draw Hi/Lo 8-or-better with joker (`5draw_hilo8_joker`) | `game_5draw8` | draw | 2-6 | 5 | unsupported | tested | unsupported | unsupported | unsupported |
@@ -291,8 +291,8 @@ checks the row and disagrees; that test fails CI.
 
 - id: `27_single_draw`, enum: `game_lowball27`, family: draw
 - players: 2-6; deck: 52 cards, joker no; final hand: 5 cards, best 5
-- betting rules: fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
-- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on each of the three draw rounds
+- betting rules: fixed-limit: two rounds (small before the draw, big after the draw); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises
+- legal actions: fold, check, bet, call, raise; discard zero to the hand size cards on the single draw round
 - exposed cards: none: every dealt card is private
 - hidden cards: all cards are private on every street; only the number of cards replaced is public
 - discard visibility: the number of cards a seat replaces is public; the discarded and replacement cards are hidden
@@ -305,8 +305,8 @@ checks the row and disagrees; that test fails CI.
 - exact best-response support: tested (tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent exact best response and a matrix-game LP on fixed 2-7 hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: the draw street engine supports Badugi and 2-7 triple draw only; the one-draw CFR adapter covers one draw round without betting; no independent per-street gate
-- lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, src/engine/solvers/cfr/draw_chance.c, src/engine/solvers/cfr/draw_abstraction.c, tests/test_draw_game_adapter.c, tests/test_draw_chance.c, tests/test_draw_abstraction.c, tests/test_draw_exact_hu_oracle.c)
+- limits: the one-draw CFR adapter covers one draw round without betting; no independent per-street gate
+- lane evidence: street_engine tested (tests/test_draw_street_state_machine.c); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); draw_chance tested (tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c, tests/test_stud_draw_street_gates.c); solver tested (src/engine/solvers/cfr/draw_game_adapter.c, src/engine/solvers/cfr/draw_chance.c, src/engine/solvers/cfr/draw_abstraction.c, tests/test_draw_game_adapter.c, tests/test_draw_chance.c, tests/test_draw_abstraction.c, tests/test_draw_exact_hu_oracle.c)
 
 ### 5-card Draw A-5 Lowball
 
@@ -326,7 +326,7 @@ checks the row and disagrees; that test fails CI.
 - exact best-response support: unsupported (no independent exact best-response oracle for this Draw variant yet)
 - empirical best-response support: unsupported (no bounded draw sample with seeds, sample size, uncertainty, game hash and units runs in CI)
 - resource limits: two to six seats; no ante; no reshuffle; the whole-hand driver takes the showdown places from the caller
-- limits: the draw street engine supports Badugi and 2-7 triple draw only; no independent per-street gate
+- limits: the draw street engine does not support A-5 single draw; no independent per-street gate
 - lane evidence: street_engine unsupported (no code); showdown tested (tests/test_python_draw_oracles.py, tests/unity_tests/test_stud_draw_games.c); solver unsupported (no code)
 
 ### 5-card Draw High with joker
