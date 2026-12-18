@@ -182,6 +182,8 @@ static const duo_state_t DUO_MIDDLE[2] = {{1, 0, -1}, {1, 1, -1}};
 static const duo_state_t DUO_LEAVES[2][2] = {
     {{2, 0, 0}, {2, 0, 1}}, {{2, 1, 0}, {2, 1, 1}}};
 static unsigned duo_mass_calls;
+/* 0 = normal, 1 = callback error, 2 = NaN, 3 = +Infinity. */
+static int duo_bad_mass;
 
 static unsigned duo_mask(pe_combo_id_t combo)
 {
@@ -299,6 +301,8 @@ static int duo_combo_mass(const void *state, const pe_reach_vec_t *reach,
     (void)user;
     if (player > 1u || out_mass->n != DUO_COMBOS)
         return -1;
+    if (duo_bad_mass == 1)
+        return -1;
     for (pe_combo_id_t combo = 0u; combo < DUO_COMBOS; ++combo)
     {
         /* Summed backwards, so the comparison below is not bit-for-bit by
@@ -309,6 +313,10 @@ static int duo_combo_mass(const void *state, const pe_reach_vec_t *reach,
                 mass += reach[1u - player].v[other];
         out_mass->v[combo] = mass;
     }
+    if (duo_bad_mass == 2)
+        out_mass->v[0] = NAN;
+    else if (duo_bad_mass == 3)
+        out_mass->v[0] = INFINITY;
     ++duo_mass_calls;
     return 0;
 }
@@ -391,6 +399,211 @@ static void test_combo_mass_matches_pairwise(void)
     }
     pe_update_batch_destroy(&pairwise);
     pe_update_batch_destroy(&aggregate);
+}
+
+static void test_combo_mass_rejects_failures(void)
+{
+    int mode;
+
+    for (mode = 1; mode <= 3; ++mode)
+    {
+        pe_update_batch_t batch = {0};
+        duo_bad_mass = mode;
+        CHECK(duo_run(1, &batch) != 0,
+              "bad combo_mass mode %d was not rejected", mode);
+        pe_update_batch_destroy(&batch);
+    }
+    duo_bad_mass = 0;
+}
+
+/* Three-player game with one root decision.  Compatibility is pairwise
+ * disjointness of tiny card masks.  Terminal values are +1 on action 0 and
+ * -1 on action 1, so with the uniform strategy each root combo's regret
+ * delta is half its exact compatible pair count. */
+#define TRIO_COMBOS 4u
+
+typedef struct
+{
+    int terminal;
+} trio_state_t;
+
+static const trio_state_t TRIO_ROOT = {0};
+static const trio_state_t TRIO_LEAVES[2] = {{1}, {1}};
+
+static unsigned trio_mask(pe_combo_id_t combo)
+{
+    static const unsigned masks[TRIO_COMBOS] = {
+        (1u << 0) | (1u << 1),
+        (1u << 2) | (1u << 3),
+        (1u << 4) | (1u << 5),
+        (1u << 1) | (1u << 2)
+    };
+    return combo < TRIO_COMBOS ? masks[combo] : 0u;
+}
+
+static int trio_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return ((const trio_state_t *)state)->terminal;
+}
+
+static int trio_acting_player(const void *state, void *user)
+{
+    (void)state;
+    (void)user;
+    return 0;
+}
+
+static uint16_t trio_action_count(const void *state, void *user)
+{
+    (void)user;
+    return ((const trio_state_t *)state)->terminal ? 0u : 2u;
+}
+
+static uint64_t trio_infoset_key(const void *state, void *user)
+{
+    (void)state;
+    (void)user;
+    return UINT64_C(77);
+}
+
+static int trio_strategy(const void *state, uint64_t infoset_key,
+                         uint16_t action, pe_value_vec_t *out, void *user)
+{
+    (void)state;
+    (void)user;
+    if (infoset_key != UINT64_C(77) || action > 1u)
+        return -1;
+    for (size_t combo = 0u; combo < out->n; ++combo)
+        out->v[combo] = 0.5;
+    return 0;
+}
+
+static const void *trio_apply_action(const void *state, uint16_t action,
+                                     void *user)
+{
+    (void)state;
+    (void)user;
+    return action < 2u ? (const void *)&TRIO_LEAVES[action] : NULL;
+}
+
+static int trio_combo_compatible(const void *state, uint8_t player,
+                                 pe_combo_id_t player_combo,
+                                 uint8_t opponent,
+                                 pe_combo_id_t opponent_combo, void *user)
+{
+    (void)state;
+    (void)user;
+    return player != opponent &&
+           (trio_mask(player_combo) & trio_mask(opponent_combo)) == 0u;
+}
+
+static int trio_terminal_values(const void *state,
+                                const pe_reach_vec_t *reach,
+                                pe_value_vec_t *out_values,
+                                uint8_t player_count, void *user)
+{
+    (void)reach;
+    (void)user;
+    if (player_count != 3u)
+        return -1;
+    for (uint8_t player = 0u; player < 3u; ++player)
+        for (pe_combo_id_t combo = 0u; combo < TRIO_COMBOS; ++combo)
+            out_values[player].v[combo] =
+                state == &TRIO_LEAVES[0] ? 1.0 : -1.0;
+    return 0;
+}
+
+static unsigned trio_sabotage_calls;
+
+static int trio_sabotage_mass(const void *state, const pe_reach_vec_t *reach,
+                              uint8_t player, pe_value_vec_t *out_mass,
+                              void *user)
+{
+    (void)state;
+    (void)reach;
+    (void)player;
+    (void)user;
+    for (size_t combo = 0u; combo < out_mass->n; ++combo)
+        out_mass->v[combo] = 12345.0;
+    ++trio_sabotage_calls;
+    return 0;
+}
+
+static int trio_run(int with_mass, pe_update_batch_t *batch)
+{
+    pe_vector_game_t game;
+    pe_traversal_ctx_t ctx;
+    const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    void *storage = NULL;
+    int rc = -1;
+
+    memset(&game, 0, sizeof(game));
+    game.root = &TRIO_ROOT;
+    game.player_count = 3u;
+    game.combo_count = TRIO_COMBOS;
+    game.is_terminal = trio_is_terminal;
+    game.acting_player = trio_acting_player;
+    game.action_count = trio_action_count;
+    game.infoset_key = trio_infoset_key;
+    game.strategy = trio_strategy;
+    game.apply_action = trio_apply_action;
+    game.terminal_values = trio_terminal_values;
+    game.combo_compatible = trio_combo_compatible;
+    game.combo_mass = with_mass ? trio_sabotage_mass : NULL;
+    if (pe_traversal_ctx_init(&ctx, &game) != 0)
+        return -1;
+    if (storage_ops->create(&storage, 1u) == 0 &&
+        pe_traversal_ctx_set_storage(&ctx, storage_ops, storage) == 0 &&
+        ops->begin_iteration(&ctx, 1u) == 0 &&
+        ops->run_iteration(&ctx, batch) == 0 &&
+        ops->end_iteration(&ctx, 1u) == 0)
+        rc = 0;
+    pe_traversal_ctx_destroy(&ctx);
+    if (storage)
+        storage_ops->destroy(storage);
+    return rc;
+}
+
+static void test_three_player_keeps_joint_compatibility(void)
+{
+    pe_update_batch_t plain = {0};
+    pe_update_batch_t with_mass = {0};
+    static const double expected[TRIO_COMBOS] = {2.0, 2.0, 2.0, 0.0};
+
+    trio_sabotage_calls = 0u;
+    CHECK(trio_run(0, &plain) == 0, "three-player pairwise traversal failed");
+    CHECK(trio_run(1, &with_mass) == 0,
+          "three-player traversal with a combo_mass callback failed");
+    CHECK(trio_sabotage_calls == 0u,
+          "three-player traversal called the heads-up combo_mass callback");
+    CHECK(plain.soa.group_count == 1u && plain.soa.value_count == 8u,
+          "three-player batch layout %zu groups, %zu values",
+          (size_t)plain.soa.group_count, (size_t)plain.soa.value_count);
+    CHECK(with_mass.soa.value_count == plain.soa.value_count,
+          "three-player callback changed the batch layout");
+    if (plain.soa.value_count == 8u && with_mass.soa.value_count == 8u)
+    {
+        for (size_t combo = 0u; combo < TRIO_COMBOS; ++combo)
+        {
+            CHECK(fabs(plain.soa.deltas[combo] - expected[combo]) < 1e-12,
+                  "three-player combo %zu action 0 delta %.17g", combo,
+                  plain.soa.deltas[combo]);
+            CHECK(fabs(plain.soa.deltas[TRIO_COMBOS + combo] +
+                       expected[combo]) < 1e-12,
+                  "three-player combo %zu action 1 delta %.17g", combo,
+                  plain.soa.deltas[TRIO_COMBOS + combo]);
+            CHECK(fabs(with_mass.soa.deltas[combo] - plain.soa.deltas[combo]) <
+                      1e-12,
+                  "three-player combo %zu changed with callback", combo);
+        }
+        for (size_t slot = 0u; slot < 8u; ++slot)
+            CHECK(fabs(plain.soa.average_deltas[slot] - 0.5) < 1e-12,
+                  "three-player average delta %zu", slot);
+    }
+    pe_update_batch_destroy(&plain);
+    pe_update_batch_destroy(&with_mass);
 }
 
 static void test_batch_lifetime(void)
@@ -578,6 +791,8 @@ int main(void)
     test_toy_tree();
     test_locked_strategy();
     test_combo_mass_matches_pairwise();
+    test_combo_mass_rejects_failures();
+    test_three_player_keeps_joint_compatibility();
     if (failures != 0)
     {
         fprintf(stderr, "test_pe_traversal_vector: %d failure(s)\n", failures);
