@@ -1,9 +1,11 @@
 /*
- * Draw street machine: Badugi, 2-7 triple draw and A-5 triple draw. Issue #534.
+ * Draw street machine: Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single
+ * draw. Issue #534.
  *
  * The reference in this file is written from the rules and does not call the
- * code it checks for the expected values. A full hand walks the three draw
- * rounds and closes each of the four betting rounds.
+ * code it checks for the expected values. A triple draw hand walks the three
+ * draw rounds and closes each of the four betting rounds. A single draw hand
+ * walks one draw round and two betting rounds.
  */
 #include <assert.h>
 #include <stdint.h>
@@ -109,6 +111,7 @@ static void test_step_shape(void)
 
     assert(PeDraw_HandCards(PE_DRAW_BADUGI) == 4);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_27) == 5);
+    assert(PeDraw_HandCards(PE_DRAW_SINGLE_DRAW_27) == 5);
     assert(PeDraw_HandCards(PE_DRAW_TRIPLE_DRAW_A5) == 5);
     assert(PeDraw_HandCards((pe_draw_variant_t)7) == 0);
 
@@ -128,6 +131,19 @@ static void test_step_shape(void)
     assert(PeDraw_StepBet(PE_DRAW_STEP_BET4, &rules) == rules.big_bet);
     assert(PeDraw_StepBet(PE_DRAW_STEP_SHOWDOWN, &rules) == 0);
     assert(PeDraw_StepBet(PE_DRAW_STEP_BET1, NULL) == 0);
+
+    /* 2-7 single draw: small bet before the draw, big bet after the draw. */
+    assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET1,
+                                    PE_DRAW_SINGLE_DRAW_27, &rules) ==
+           rules.small_bet);
+    assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
+                                    PE_DRAW_SINGLE_DRAW_27, &rules) ==
+           rules.big_bet);
+    assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
+                                    PE_DRAW_TRIPLE_DRAW_27, &rules) ==
+           rules.small_bet);
+    assert(PeDraw_StepBetForVariant(PE_DRAW_STEP_BET2,
+                                    PE_DRAW_SINGLE_DRAW_27, NULL) == 0);
 
     assert(!PeDraw_StepIsBet(PE_DRAW_STEP_DEAL));
     assert(PeDraw_StepIsBet(PE_DRAW_STEP_BET4));
@@ -414,6 +430,72 @@ static void test_a5_triple_draw_hand(void)
         assert(mask_popcount(hand.hand[seat]) == 5);
     assert(!mask_intersects(hand.hand[0], hand.hand[1]));
     puts("A-5 triple draw hand: 5 cards, three draw rounds and four betting rounds");
+}
+
+/* Walk a three-handed 2-7 single draw hand: deal, one small betting round, one
+ * draw round, one big betting round, then the showdown. */
+static void test_single_draw_hand(void)
+{
+    pe_draw_betting_rules_t rules = PeDraw_DefaultBettingRules();
+    pe_draw_hand_t hand;
+    int64_t stacks[3] = {100, 100, 100};
+    int places[3] = {1, 2, 3};
+    int seat;
+
+    assert(PeDraw_HandInit(&hand, PE_DRAW_SINGLE_DRAW_27, 3, 0, &rules, stacks));
+    assert(hand.hand_size == 5);
+    deal_all(&hand);
+    assert(hand.step == PE_DRAW_STEP_BET1);
+    assert(hand.unit == rules.small_bet);
+    assert(PeDraw_HandCall(&hand)); /* button calls the big blind */
+    assert(PeDraw_HandCall(&hand)); /* small blind completes */
+    assert(PeDraw_HandCheck(&hand)); /* big blind checks */
+    assert(PeDraw_HandRoundClosed(&hand));
+    assert(hand.pot == 3 * rules.small_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_DRAW1);
+
+    /* One draw round: seat 1 replaces two cards, seats 2 and 0 stand pat. */
+    assert(PeDraw_HandDrawSeat(&hand) == 1);
+    {
+        mask_t two = first_cards(hand.hand[1], 2);
+        mask_t replacement = mask_set(mask_set(MASK_EMPTY, 20), 21);
+        assert(mask_popcount(two) == 2);
+        assert(PeDraw_HandDiscard(&hand, two));
+        assert(PeDraw_HandReplace(&hand, replacement));
+        assert(hand.draws[1] == 2);
+        assert(PeDraw_HandRoundDraws(&hand, 1) == 2);
+    }
+    assert(PeDraw_HandDrawSeat(&hand) == 2);
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDrawSeat(&hand) == 0);
+    assert(PeDraw_HandDiscard(&hand, MASK_EMPTY));
+    assert(PeDraw_HandDrawSeat(&hand) == -1);
+    assert(PeDraw_HandAdvance(&hand));
+    assert(hand.step == PE_DRAW_STEP_BET2);
+    assert(hand.unit == rules.big_bet);
+    assert(PeDraw_HandToAct(&hand) == 1);
+    for (seat = 0; seat < 3; seat++)
+    {
+        assert(hand.committed[seat] == 0);
+        assert(PeDraw_HandRoundDraws(&hand, seat) == (seat == 1 ? 2 : 0));
+    }
+    assert(hand.pot == 3 * rules.small_bet);
+    bet_and_call_round(&hand);
+    assert(hand.pot == 3 * rules.small_bet + 3 * rules.big_bet);
+    assert(PeDraw_HandAdvance(&hand));
+    /* No draw2, bet3, draw3 or bet4: single draw goes straight to showdown. */
+    assert(hand.step == PE_DRAW_STEP_SHOWDOWN);
+    assert(PeDraw_HandDrawSeat(&hand) == -1);
+    assert(!PeDraw_HandAdvance(&hand));
+    assert(PeDraw_HandShowdown(&hand, places));
+    assert(hand.stack[0] == 100 - rules.small_bet - rules.big_bet +
+                             3 * rules.small_bet + 3 * rules.big_bet);
+    assert(hand.stack[1] == 100 - rules.small_bet - rules.big_bet);
+    assert(hand.stack[2] == 100 - rules.small_bet - rules.big_bet);
+    assert(hand.stack[0] + hand.stack[1] + hand.stack[2] == 300);
+    assert(hand.pot == 0);
+    puts("27 single draw hand: 5 cards, one draw round and two betting rounds");
 }
 
 static void test_fold_ends_the_hand(void)
@@ -989,6 +1071,7 @@ int main(void)
     test_full_badugi_hand();
     test_27_bet_and_raise();
     test_a5_triple_draw_hand();
+    test_single_draw_hand();
     test_fold_ends_the_hand();
     test_all_in();
     test_side_pots();

@@ -1,6 +1,7 @@
 /*
  * Draw streets: the three draw rounds of Badugi, 2-7 triple draw and A-5 triple
- * draw, and the fixed-limit betting between them. Issue #534.
+ * draw, the single draw round of 2-7 single draw, and the fixed-limit betting
+ * between them. Issue #534.
  *
  * The rules are written once, in draw_streets.h. This file only applies them.
  */
@@ -45,6 +46,7 @@ int PeDraw_HandCards(pe_draw_variant_t variant)
     {
     case PE_DRAW_BADUGI: return 4;
     case PE_DRAW_TRIPLE_DRAW_27:
+    case PE_DRAW_SINGLE_DRAW_27:
     case PE_DRAW_TRIPLE_DRAW_A5: return 5;
     default: return 0;
     }
@@ -112,9 +114,22 @@ int64_t PeDraw_StepBet(pe_draw_step_t step,
     }
 }
 
-/* The next step in play order. */
-static pe_draw_step_t next_step(pe_draw_step_t step)
+int64_t PeDraw_StepBetForVariant(pe_draw_step_t step,
+                                 pe_draw_variant_t variant,
+                                 const pe_draw_betting_rules_t *rules)
 {
+    if (!PeDraw_BettingRulesValid(rules)) return 0;
+    if (variant == PE_DRAW_SINGLE_DRAW_27 && step == PE_DRAW_STEP_BET2)
+        return rules->big_bet;
+    return PeDraw_StepBet(step, rules);
+}
+
+/* The next step in play order. Single draw stops after its second betting
+ * round and goes to the showdown. */
+static pe_draw_step_t next_step(pe_draw_variant_t variant, pe_draw_step_t step)
+{
+    if (variant == PE_DRAW_SINGLE_DRAW_27 && step == PE_DRAW_STEP_BET2)
+        return PE_DRAW_STEP_SHOWDOWN;
     switch (step)
     {
     case PE_DRAW_STEP_DEAL: return PE_DRAW_STEP_BET1;
@@ -198,7 +213,8 @@ static void start_round(pe_draw_hand_t *hand, bool blinds)
 {
     int seat, from = hand->button;
 
-    hand->unit = PeDraw_StepBet(hand->step, &hand->rules);
+    hand->unit = PeDraw_StepBetForVariant(hand->step, hand->variant,
+                                          &hand->rules);
     hand->bet = 0;
     hand->increment = 0;
     hand->raises = 0;
@@ -316,7 +332,7 @@ bool PeDraw_HandDeal(pe_draw_hand_t *hand, int card)
     hand->deal_seat = next_deal_seat(hand, seat);
     if (hand->deal_seat < 0)
     {
-        hand->step = next_step(hand->step);
+        hand->step = next_step(hand->variant, hand->step);
         start_round(hand, true);
     }
     return true;
@@ -648,15 +664,18 @@ bool PeDraw_HandAdvance(pe_draw_hand_t *hand)
             hand->step = PE_DRAW_STEP_SHOWDOWN;
             return true;
         }
-        hand->step = next_step(hand->step);
-        start_draw(hand);
+        hand->step = next_step(hand->variant, hand->step);
+        if (PeDraw_StepIsDraw(hand->step))
+            start_draw(hand);
+        else if (PeDraw_StepIsBet(hand->step))
+            start_round(hand, false);
         return true;
 
     case PE_DRAW_STEP_DRAW1:
     case PE_DRAW_STEP_DRAW2:
     case PE_DRAW_STEP_DRAW3:
         if (hand->draw_seat >= 0) return false;
-        hand->step = next_step(hand->step);
+        hand->step = next_step(hand->variant, hand->step);
         start_round(hand, false);
         return true;
 
