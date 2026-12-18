@@ -6,7 +6,8 @@
  * other seat holds: C(52 - |kept union blocked|, k) equally likely k-subsets.
  * This test compares it with a reference written from the rules:
  *
- *   - three seats draw in order for three rounds in Badugi, 2-7 and A-5;
+ *   - three seats draw in order for three rounds in Badugi, 2-7 and A-5,
+ *     and for one round in 2-7 single draw;
  *   - every seat's outcome count equals C(52 - |kept union other hands|, k);
  *   - every outcome replaces exactly k cards, keeps the hand size, avoids
  *     kept and blocked cards, and the outcomes cover every available subset
@@ -443,7 +444,7 @@ static mask_t masks_unset_self(const mask_t hands[3], int seat)
 
 static void test_three_seat_rounds(const char *label, pe_draw_variant_t variant,
                                    int hand_size, const char *h0, const char *h1,
-                                   const char *h2,
+                                   const char *h2, int rounds,
                                    const int counts[3][3])
 {
     mask_t hands[3];
@@ -460,7 +461,7 @@ static void test_three_seat_rounds(const char *label, pe_draw_variant_t variant,
           (hands[1] & hands[2]) == MASK_EMPTY,
           "%s: starting hands overlap", label);
 
-    for (int round = 0; round < 3; ++round)
+    for (int round = 0; round < rounds; ++round)
     {
         for (int seat = 0; seat < 3; ++seat)
         {
@@ -637,14 +638,18 @@ int main(void)
     };
 
     test_three_seat_rounds("badugi three seats", PE_DRAW_BADUGI, 4,
-                           "As2d7c7h", "KsQdJc9h", "8s8d6c5h",
+                           "As2d7c7h", "KsQdJc9h", "8s8d6c5h", 3,
                            badugi_counts);
     test_three_seat_rounds("27 three seats", PE_DRAW_TRIPLE_DRAW_27, 5,
-                           "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c",
+                           "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", 3,
                            td27_counts);
     test_three_seat_rounds("a5 three seats", PE_DRAW_TRIPLE_DRAW_A5, 5,
-                           "As2d3c4hKs", "5s6d7c8hTs", "9sJdQhKhTc",
+                           "As2d3c4hKs", "5s6d7c8hTs", "9sJdQhKhTc", 3,
                            tda5_counts);
+    test_three_seat_rounds("27 single draw three seats",
+                           PE_DRAW_SINGLE_DRAW_27, 5,
+                           "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", 1,
+                           td27_counts);
 
     test_discard_returns("badugi discarded card returns", PE_DRAW_BADUGI,
                          "As2d7c7h", "KsQdJc9h", "8s8d6c5h", "7h");
@@ -652,6 +657,9 @@ int main(void)
                          "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", "Ks");
     test_discard_returns("a5 discarded card returns", PE_DRAW_TRIPLE_DRAW_A5,
                          "As2d3c4hKs", "5s6d7c8hTs", "9sJdQhKhTc", "Ks");
+    test_discard_returns("27 single draw discarded card returns",
+                         PE_DRAW_SINGLE_DRAW_27,
+                         "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", "Ks");
 
     test_tie_blockers("badugi tie blockers", PE_DRAW_BADUGI, 4,
                       "As2d3h4c", "Ah2c3s4d", "5s6d7c8h");
@@ -659,6 +667,8 @@ int main(void)
                       "2s3d4c5h7s", "2h3c4d5s7h", "6s8d9cThJs");
     test_tie_blockers("a5 tie blockers", PE_DRAW_TRIPLE_DRAW_A5, 5,
                       "As2d3h4c5s", "Ah2c3s4d5h", "6s7d8c9hTs");
+    test_tie_blockers("27 single draw tie blockers", PE_DRAW_SINGLE_DRAW_27, 5,
+                      "2s3d4c5h7s", "2h3c4d5s7h", "6s8d9cThJs");
 
     if (g_failures != 0)
     {

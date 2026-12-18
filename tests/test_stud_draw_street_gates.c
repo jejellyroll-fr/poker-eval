@@ -1276,6 +1276,7 @@ static void test_draw_gates(void)
     check_draw_variant(PE_DRAW_BADUGI, 4, "badugi.draw_chance");
     check_draw_variant(PE_DRAW_TRIPLE_DRAW_27, 5, "27_triple_draw.draw_chance");
     check_draw_variant(PE_DRAW_TRIPLE_DRAW_A5, 5, "a5_triple_draw.draw_chance");
+    check_draw_variant(PE_DRAW_SINGLE_DRAW_27, 5, "27_single_draw.draw_chance");
 }
 
 /* ------------------------------------------------------------------------- */
