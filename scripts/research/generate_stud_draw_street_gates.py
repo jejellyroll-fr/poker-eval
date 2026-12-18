@@ -29,6 +29,7 @@ GAME_ENUMS = {
     "game_27_triple_draw",
     "game_a5_triple_draw",
     "game_lowball27",
+    "game_5draw_std",
 }
 
 BET_VALUES = {"none", "small", "big", "small_or_big_if_open_pair"}

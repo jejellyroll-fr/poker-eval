@@ -1071,13 +1071,16 @@ static void test_fixture_rows(void)
             variant = PE_DRAW_TRIPLE_DRAW_A5;
         else if (strcmp(game->id, "27_single_draw") == 0)
             variant = PE_DRAW_SINGLE_DRAW_27;
+        else if (strcmp(game->id, "5draw_high_std") == 0)
+            variant = PE_DRAW_SINGLE_DRAW_HIGH;
         else
             continue;
 
         /* Triple draw and Badugi use 8 steps; single draw uses deal, bet1,
          * draw1 and bet2. */
         assert(game->street_count ==
-               (variant == PE_DRAW_SINGLE_DRAW_27 ? 4 : 8));
+               ((variant == PE_DRAW_SINGLE_DRAW_27 ||
+                 variant == PE_DRAW_SINGLE_DRAW_HIGH) ? 4 : 8));
         assert(PeDraw_HandCards(variant) == game->final_cards);
         assert(PE_DRAW_MAX_SEATS == game->players_max);
         for (row = 0; row < game->street_count; row++)
