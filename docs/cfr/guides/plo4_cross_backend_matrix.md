@@ -101,6 +101,10 @@ ranking when any of these checks fails:
   comparison only);
 * the cell is unsupported, failed, or produced no successful repeat.
 
+On Windows `pe-plo4-lane-a` reports `peak_rss_bytes: null`; the matrix harness
+then records the child process peak working set through PSAPI and identifies it
+with `peak_rss_source: "windows_psapi"` instead of dropping the memory gate.
+
 Excluded cells retain all raw evidence and reasons under `ranking.groups[].excluded`
 and `cells[].invalid_reasons`.  The report's `summary` and `comparisons` only
 list eligible winners and one-axis speedups, so an invalid fast cell cannot win.

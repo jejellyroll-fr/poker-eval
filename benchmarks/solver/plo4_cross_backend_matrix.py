@@ -1042,23 +1042,71 @@ def _template_command(command: list[str], replacements: dict[str, str]) -> list[
     return result
 
 
+def _windows_peak_rss_bytes(process: subprocess.Popen) -> int | None:
+    """Return a Windows child's peak working set in bytes (PSAPI)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class ProcessMemoryCounters(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        counters = ProcessMemoryCounters()
+        counters.cb = ctypes.sizeof(counters)
+        psapi = ctypes.windll.psapi
+        psapi.GetProcessMemoryInfo.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(ProcessMemoryCounters),
+            wintypes.DWORD,
+        ]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+        if not psapi.GetProcessMemoryInfo(
+            process._handle, ctypes.byref(counters), counters.cb
+        ):
+            return None
+        value = int(counters.PeakWorkingSetSize)
+        return value if value > 0 else None
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
 def _run_command(
     command: list[str], repo: Path, timeout: int = 1200
-) -> tuple[int, str, str, float]:
+) -> tuple[int, str, str, float, int | None]:
     started = time.perf_counter()
     try:
-        completed = subprocess.run(
-            command, cwd=repo, text=True, capture_output=True, check=False,
-            timeout=timeout,
+        process = subprocess.Popen(
+            command,
+            cwd=repo,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
         )
+    except OSError as exc:
+        return 127, "", str(exc), time.perf_counter() - started, None
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        return 124, "", f"timeout after {timeout} s", time.perf_counter() - started
-    return (
-        completed.returncode,
-        completed.stdout,
-        completed.stderr,
-        time.perf_counter() - started,
-    )
+        process.kill()
+        process.communicate()
+        return (
+            124, "", f"timeout after {timeout} s",
+            time.perf_counter() - started, None,
+        )
+    elapsed = time.perf_counter() - started
+    peak = _windows_peak_rss_bytes(process) if os.name == "nt" else None
+    return process.returncode, stdout, stderr, elapsed, peak
 
 
 def _dict_number(value: Any) -> float | None:
@@ -1139,7 +1187,9 @@ def execute_cell(
             solver, spot, cell, options, str(range0), str(range1),
             str(manifest), str(profile), str(report_path),
         )
-        code, _stdout, stderr, elapsed = _run_command(command, repo)
+        code, _stdout, stderr, elapsed, process_peak_rss = _run_command(
+            command, repo
+        )
         if code != 0:
             detail = stderr.strip() or "no diagnostic"
             invalid.append(
@@ -1184,8 +1234,8 @@ def execute_cell(
             certify, str(range0), str(range1), cert_manifest, cert_profile,
             options.certify_iterations,
         )
-        cert_code, cert_stdout, cert_stderr, cert_elapsed = _run_command(
-            cert_command, repo
+        cert_code, cert_stdout, cert_stderr, cert_elapsed, _cert_peak = (
+            _run_command(cert_command, repo)
         )
         certificate: dict[str, Any] | None = None
         certificate_error = ""
@@ -1247,6 +1297,10 @@ def execute_cell(
         if cell["target_mbb"] is not None and not reached:
             invalid.append(f"target_not_reached:{label}")
         peak_rss = _dict_number(report.get("peak_rss_bytes"))
+        peak_rss_source = "solver_report"
+        if peak_rss is None and process_peak_rss is not None:
+            peak_rss = float(process_peak_rss)
+            peak_rss_source = "windows_psapi"
         storage = _dict_number(metrics.get("storage_bytes"))
         budget_bytes = options.memory_budget_mib * 1024.0 * 1024.0
         if peak_rss is None:
@@ -1296,6 +1350,7 @@ def execute_cell(
             "storage_bytes": storage,
             "storage_memory": metrics.get("storage_memory"),
             "peak_rss_bytes": peak_rss,
+            "peak_rss_source": peak_rss_source,
             "terminal_value_batches": metrics.get("terminal_value_batches"),
             "terminal_value_slots": metrics.get("terminal_value_slots"),
             "tree_hash": tree_hash,
@@ -1319,7 +1374,9 @@ def execute_cell(
             solver, spot, cell, options, str(range0), str(range1),
             str(manifest), str(profile), str(report_path),
         )
-        code, _stdout, stderr, elapsed = _run_command(command, repo)
+        code, _stdout, stderr, elapsed, _warmup_peak = _run_command(
+            command, repo
+        )
         if code != 0:
             detail = stderr.strip() or "no diagnostic"
             invalid.append(
