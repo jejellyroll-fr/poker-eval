@@ -141,6 +141,7 @@ typedef struct
     pe_precision_mode_t precision;
     double precision_error_budget;
     pe_simd_kernel_t simd_kernel;
+    pe_plo4_blocker_mass_mode_t blocker_mass_mode;
     int range_enumerated;
     int first_to_act;
     const char *range_text[2];
@@ -570,6 +571,7 @@ static void usage(const char *program)
             "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
             "  --simd-kernel NAME    auto, scalar, neon, avx2 or avx512\n"
             "  --list-simd-kernels  report per-ISA solver kernel availability\n"
+            "  --blocker-mass MODE   cached (default) or legacy compatible mass\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
             "  --reach-trace PATH   JSONL live CFR showdown reaches (river only)\n"
@@ -1038,6 +1040,15 @@ int main(int argc, char **argv)
             if (pe_simd_kernel_parse(value, &options.simd_kernel) != 0)
                 return 2;
         }
+        else if (strcmp(name, "--blocker-mass") == 0 && value)
+        {
+            if (strcmp(value, "cached") == 0)
+                options.blocker_mass_mode = PE_PLO4_BLOCKER_MASS_CACHED;
+            else if (strcmp(value, "legacy") == 0)
+                options.blocker_mass_mode = PE_PLO4_BLOCKER_MASS_LEGACY;
+            else
+                return 2;
+        }
         else if (strcmp(name, "--ablation") == 0 && value)
         {
             options.ablation = pe_experimental_ablation_from_name(value);
@@ -1250,6 +1261,7 @@ int main(int argc, char **argv)
     spec.bet_size = options.bet_size;
     spec.big_blind = options.big_blind;
     spec.first_to_act = (uint8_t)options.first_to_act;
+    spec.blocker_mass_mode = options.blocker_mass_mode;
 
     if (options.tree_mode)
     {

@@ -73,6 +73,10 @@ add_executable(pe-plo4-river-bench pe_plo4_river_bench.c)
 target_include_directories(pe-plo4-river-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-plo4-river-bench PRIVATE poker_eval_modular m)
 
+add_executable(pe-plo4-mass-bench pe_plo4_mass_bench.c)
+target_include_directories(pe-plo4-mass-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-plo4-mass-bench PRIVATE poker_eval_modular m)
+
 add_executable(pe-omaha-turn-bench pe_omaha_turn_bench.c)
 target_include_directories(pe-omaha-turn-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 # --threads fans the candidate rivers out over pthreads. glibc and macOS keep

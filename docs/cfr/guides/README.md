@@ -43,6 +43,7 @@ can jump directly to the topic you need.
 
 | Versioned Abstraction Policies | Stable policy IDs, declared capabilities, identity, lossless suit and strength presets, model provenance, versioned artifacts and explicit unsupported lanes (issue #349) | ✅ — see `abstraction_policies.md` |
 | Solver SIMD kernels | selectable scalar/NEON/AVX2/AVX-512 dense kernels, OS-aware runtime resolution, differential tests, independent certification and same-host benchmark (issue #628) | ✅ — see `solver_simd_kernels.md` |
+| PLO4 blocker-aware mass index | cached subset-key compatible-mass aggregation, legacy switch, dense/sparse measurements, memory, break-even and frozen BR gate (issue #633) | ✅ — see `plo4_blocker_mass.md` |
 
 ## CLI helpers
 
