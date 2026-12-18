@@ -208,8 +208,8 @@ int pe_plo4_tree_profile_init(const pe_plo4_river_tree_t *tree,
     out_profile->combo_width = width;
     out_profile->decision_count = row_count;
     memcpy(out_profile->averaging, averaging, strlen(averaging) + 1u);
-    memcpy(out_profile->quantization, "float64",
-           sizeof(out_profile->quantization));
+    memset(out_profile->quantization, 0, sizeof(out_profile->quantization));
+    memcpy(out_profile->quantization, "float64", sizeof("float64"));
     out_profile->rows = (pe_plo4_tree_profile_row_t *)calloc(
         row_count, sizeof(*out_profile->rows));
     if (!out_profile->rows)
