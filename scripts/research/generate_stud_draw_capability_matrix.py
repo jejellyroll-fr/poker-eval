@@ -429,8 +429,9 @@ def render_markdown(result: dict, gates: dict) -> str:
     out.append("the five-card discard checks the exact count and a deterministic sample);")
     out.append("it does not certify a full-street Stud/Draw solver or a multi-round draw")
     out.append("equilibrium. A separate")
-    out.append("independent chance test walks three seats over three draw rounds with")
-    out.append("blocked hands; it does not solve a multi-round game.")
+    out.append("independent chance test walks three seats over three draw rounds (one")
+    out.append("round for single draw games) with blocked hands; it does not solve a")
+    out.append("multi-round game.")
     out.append("")
     return "\n".join(out)
 

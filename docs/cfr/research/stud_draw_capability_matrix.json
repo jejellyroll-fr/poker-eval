@@ -47,7 +47,7 @@
         "tests/test_draw_multiplayer_chance.c"
       ],
       "id": "draw_multiplayer_chance",
-      "limitations": "chance only; the test walks three seats over three draw rounds (one draw round for 2-7 single draw); no betting and no multi-round CFR solver",
+      "limitations": "chance only; the test walks three seats over three draw rounds (one draw round for the single draw games); no betting and no multi-round CFR solver",
       "name": "Multi-seat Draw replacement chance",
       "scope": "one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards",
       "status": "tested",
@@ -55,6 +55,7 @@
         "badugi",
         "27_triple_draw",
         "27_single_draw",
+        "5draw_high_std",
         "a5_triple_draw"
       ]
     },
@@ -177,7 +178,7 @@
     "variant_lane_statuses": {
       "failed": 0,
       "supported_not_certified": 4,
-      "tested": 35,
+      "tested": 36,
       "unsupported": 25
     },
     "variants": 20
@@ -949,7 +950,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1088,7 +1089,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1232,7 +1233,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1376,7 +1377,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: two rounds (small before the draw, big after the draw); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1514,7 +1515,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 53,
@@ -1591,7 +1592,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 53,
@@ -1670,7 +1671,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 53,
@@ -1746,7 +1747,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 53,
@@ -1822,7 +1823,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1846,6 +1847,14 @@
       "hidden_cards": "all cards are private on every street; only the number of cards replaced is public",
       "id": "5draw_high_std",
       "lanes": {
+        "draw_chance": {
+          "evidence": [
+            "tests/test_draw_chance.c",
+            "tests/test_draw_multiplayer_chance.c",
+            "tests/test_stud_draw_street_gates.c"
+          ],
+          "status": "tested"
+        },
         "showdown": {
           "evidence": [
             "tests/test_python_draw_games.py"
@@ -1901,7 +1910,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -1977,7 +1986,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -2053,7 +2062,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,
@@ -2130,7 +2139,7 @@
     {
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "betting_rules": "fixed-limit: four rounds (small, small, big, big); blinds from the seat left of the button; no ante; one bet plus a raise cap, default three raises",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for the single draw games: 2-7 single draw and 5-card draw high) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
       "deck": {
         "cards": 52,

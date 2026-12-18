@@ -8,6 +8,7 @@ static int pe_draw_max_cards(pe_draw_variant_t variant)
     return variant == PE_DRAW_BADUGI ? 4 :
            (variant == PE_DRAW_TRIPLE_DRAW_27 ||
             variant == PE_DRAW_SINGLE_DRAW_27 ||
+            variant == PE_DRAW_SINGLE_DRAW_HIGH ||
             variant == PE_DRAW_TRIPLE_DRAW_A5) ? 5 : 0;
 }
 
@@ -39,8 +40,7 @@ int pe_draw_features(pe_draw_variant_t variant,
         rank_counts[rank]++;
         suit_counts[suit]++;
         /* Badugi and A-5 triple draw use ace-to-five lowball ordering; the
-         * 2-7 draw variants treat aces as high, like the rest of the 2-7
-         * evaluator. */
+         * 2-7 and 5-card draw high variants treat aces as high. */
         const int draw_rank = ((variant == PE_DRAW_BADUGI ||
                                 variant == PE_DRAW_TRIPLE_DRAW_A5) &&
                                rank == MODERN_RANK_A) ? 1 : rank + 2;

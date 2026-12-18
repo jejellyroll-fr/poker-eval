@@ -7,7 +7,7 @@
  * This test compares it with a reference written from the rules:
  *
  *   - three seats draw in order for three rounds in Badugi, 2-7 and A-5,
- *     and for one round in 2-7 single draw;
+ *     and for one round in the single draw games (2-7 and 5-card draw high);
  *   - every seat's outcome count equals C(52 - |kept union other hands|, k);
  *   - every outcome replaces exactly k cards, keeps the hand size, avoids
  *     kept and blocked cards, and the outcomes cover every available subset
@@ -650,6 +650,10 @@ int main(void)
                            PE_DRAW_SINGLE_DRAW_27, 5,
                            "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", 1,
                            td27_counts);
+    test_three_seat_rounds("5-card draw high three seats",
+                           PE_DRAW_SINGLE_DRAW_HIGH, 5,
+                           "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", 1,
+                           td27_counts);
 
     test_discard_returns("badugi discarded card returns", PE_DRAW_BADUGI,
                          "As2d7c7h", "KsQdJc9h", "8s8d6c5h", "7h");
@@ -660,6 +664,9 @@ int main(void)
     test_discard_returns("27 single draw discarded card returns",
                          PE_DRAW_SINGLE_DRAW_27,
                          "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", "Ks");
+    test_discard_returns("5-card draw high discarded card returns",
+                         PE_DRAW_SINGLE_DRAW_HIGH,
+                         "2s3d4c5hKs", "6s7d8c9hTs", "JcQdKhAh9c", "Ks");
 
     test_tie_blockers("badugi tie blockers", PE_DRAW_BADUGI, 4,
                       "As2d3h4c", "Ah2c3s4d", "5s6d7c8h");
@@ -668,6 +675,9 @@ int main(void)
     test_tie_blockers("a5 tie blockers", PE_DRAW_TRIPLE_DRAW_A5, 5,
                       "As2d3h4c5s", "Ah2c3s4d5h", "6s7d8c9hTs");
     test_tie_blockers("27 single draw tie blockers", PE_DRAW_SINGLE_DRAW_27, 5,
+                      "2s3d4c5h7s", "2h3c4d5s7h", "6s8d9cThJs");
+    test_tie_blockers("5-card draw high tie blockers",
+                      PE_DRAW_SINGLE_DRAW_HIGH, 5,
                       "2s3d4c5h7s", "2h3c4d5s7h", "6s8d9cThJs");
 
     if (g_failures != 0)
