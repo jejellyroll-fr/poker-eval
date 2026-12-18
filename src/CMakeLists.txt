@@ -58,6 +58,7 @@ add_library(poker_solver
     solver/domain/runout_report.c
     solver/domain/omaha_river.c
     solver/domain/omaha_turn.c
+    solver/domain/plo4_river_tree.c
     solver/domain/plo4_certification.c
     solver/adapters/plo4_strategy_analysis.c
     solver/domain/hand_features.c

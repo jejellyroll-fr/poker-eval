@@ -49,6 +49,7 @@ typedef struct
 typedef struct
 {
     const pe_plo4_cert_spec_t *spec;
+    const pe_plo4_river_tree_t *tree;
     pe_combo_count_t combo_count;
     size_t live_combos[PE_PLO4_CERT_PLAYERS];
     /* Player-major arrays: index player * combo_count + combo. */
@@ -131,8 +132,24 @@ static int valid_spec(const pe_plo4_cert_spec_t *spec, int require_strategy)
         (mask_popcount(spec->board) != (int)PE_PLO4_CERT_TURN_BOARD_CARDS &&
          mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return 0;
-    if (!finite_positive(spec->pot) || !finite_positive(spec->big_blind) ||
-        !finite_positive(spec->bet_size))
+    if (!finite_positive(spec->pot) || !finite_positive(spec->big_blind))
+        return 0;
+    if (spec->tree)
+    {
+        const pe_plo4_river_tree_t *tree = spec->tree;
+        if (tree->version != PE_PLO4_RIVER_TREE_VERSION ||
+            tree->node_count == 0u || !tree->nodes ||
+            mask_popcount(spec->board) !=
+                (int)PE_PLO4_CERT_RIVER_BOARD_CARDS ||
+            fabs(tree->config.pot - spec->pot) > 1e-12 ||
+            fabs(tree->config.invested[0] - spec->invested[0]) > 1e-12 ||
+            fabs(tree->config.invested[1] - spec->invested[1]) > 1e-12 ||
+            fabs(tree->config.stacks[0] - spec->stacks[0]) > 1e-12 ||
+            fabs(tree->config.stacks[1] - spec->stacks[1]) > 1e-12 ||
+            tree->config.first_to_act != spec->first_to_act)
+            return 0;
+    }
+    else if (!finite_positive(spec->bet_size))
         return 0;
     for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
     {
@@ -143,7 +160,7 @@ static int valid_spec(const pe_plo4_cert_spec_t *spec, int require_strategy)
             !finite_positive(spec->stacks[player]) || range->count == 0u ||
             range->count > (size_t)PE_COMBO_COUNT_MAX || !range->combos)
             return 0;
-        if (!(spec->bet_size <= spec->stacks[player]))
+        if (!spec->tree && !(spec->bet_size <= spec->stacks[player]))
             return 0;
         for (index = 0u; index < range->count; ++index)
         {
@@ -157,6 +174,34 @@ static int valid_spec(const pe_plo4_cert_spec_t *spec, int require_strategy)
         }
     }
     return 1;
+}
+
+static pe_solver_status_t check_strategy_row(
+    plo4_cert_ctx_t *ctx, uint16_t infoset, uint16_t action_count,
+    pe_vec_t *row, pe_vec_t *column)
+{
+    uint16_t action;
+    pe_combo_id_t combo;
+
+    pe_vec_fill(row, 0.0);
+    for (action = 0u; action < action_count; ++action)
+    {
+        pe_vec_fill(column, 0.0);
+        if (ctx->spec->strategy(ctx->spec->strategy_user, infoset, action,
+                                column) != 0)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        for (combo = 0u; combo < ctx->combo_count; ++combo)
+        {
+            double probability = column->v[combo];
+            if (!(probability >= 0.0) || !(probability <= 1.0))
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+            row->v[combo] += probability;
+        }
+    }
+    for (combo = 0u; combo < ctx->combo_count; ++combo)
+        if (fabs(row->v[combo] - 1.0) > PE_PLO4_CERT_SUM_EPSILON)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+    return PE_SOLVER_OK;
 }
 
 static pe_solver_status_t strategy_is_normalized(plo4_cert_ctx_t *ctx)
@@ -173,42 +218,29 @@ static pe_solver_status_t strategy_is_normalized(plo4_cert_ctx_t *ctx)
         pe_vec_free(&row);
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
     }
-    for (infoset = 0u;
-         infoset < PE_PLO4_CERT_INFOSET_COUNT && status == PE_SOLVER_OK;
-         ++infoset)
+    if (ctx->tree)
     {
-        uint16_t action;
-
-        pe_vec_fill(&row, 0.0);
-        for (action = 0u;
-             action < PE_PLO4_CERT_ACTION_COUNT && status == PE_SOLVER_OK;
-             ++action)
+        size_t node;
+        for (node = 0u; node < ctx->tree->node_count &&
+                        status == PE_SOLVER_OK;
+             ++node)
         {
-            pe_combo_id_t combo;
-
-            pe_vec_fill(&column, 0.0);
-            if (ctx->spec->strategy(ctx->spec->strategy_user, infoset, action,
-                                    &column) != 0)
-            {
-                status = PE_SOLVER_ERR_INVALID_CONFIG;
-                break;
-            }
-            for (combo = 0u; combo < ctx->combo_count; ++combo)
-            {
-                double probability = column.v[combo];
-
-                if (!(probability >= 0.0) || !(probability <= 1.0))
-                {
-                    status = PE_SOLVER_ERR_INVALID_CONFIG;
-                    break;
-                }
-                row.v[combo] += probability;
-            }
+            const pe_plo4_river_tree_node_t *entry =
+                &ctx->tree->nodes[node];
+            if (entry->terminal)
+                continue;
+            status = check_strategy_row(ctx, (uint16_t)entry->id,
+                                        entry->action_count, &row, &column);
         }
-        for (pe_combo_id_t combo = 0u;
-             status == PE_SOLVER_OK && combo < ctx->combo_count; ++combo)
-            if (fabs(row.v[combo] - 1.0) > PE_PLO4_CERT_SUM_EPSILON)
-                status = PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    else
+    {
+        for (infoset = 0u;
+             infoset < PE_PLO4_CERT_INFOSET_COUNT && status == PE_SOLVER_OK;
+             ++infoset)
+            status = check_strategy_row(ctx, infoset,
+                                        PE_PLO4_CERT_ACTION_COUNT, &row,
+                                        &column);
     }
     pe_vec_free(&column);
     pe_vec_free(&row);
@@ -498,17 +530,30 @@ static int plo4_terminal_values(const pe_betting_state_t *state,
         }
         goto count_terminal_batch;
     }
-    for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
     {
-        uint8_t opponent = (uint8_t)(1u - player);
+        double pot = state->pot;
+        if (ctx->tree && ctx->tree->config.rake_fraction > 0.0)
+        {
+            double rake = ctx->tree->config.rake_fraction * pot;
+            if (ctx->tree->config.rake_cap > 0.0 &&
+                rake > ctx->tree->config.rake_cap)
+                rake = ctx->tree->config.rake_cap;
+            if (rake > pot)
+                rake = pot;
+            pot -= rake;
+        }
+        for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
+        {
+            uint8_t opponent = (uint8_t)(1u - player);
 
-        if (showdown_values(ctx, player, &reach[opponent], state->pot,
-                            state->invested[player], &out_values[player]) !=
-            PE_SOLVER_OK)
-            return -1;
-        if (ctx->terminal_showdown_batches == UINT64_MAX)
-            return -1;
-        ++ctx->terminal_showdown_batches;
+            if (showdown_values(ctx, player, &reach[opponent], pot,
+                                state->invested[player],
+                                &out_values[player]) != PE_SOLVER_OK)
+                return -1;
+            if (ctx->terminal_showdown_batches == UINT64_MAX)
+                return -1;
+            ++ctx->terminal_showdown_batches;
+        }
     }
 count_terminal_batch:
     if (ctx->terminal_value_batches == UINT64_MAX ||
@@ -597,6 +642,13 @@ static int plo4_combo_prior(uint8_t player, pe_combo_id_t combo, double *out,
 
 static uint16_t plo4_action_count(const pe_betting_state_t *state, void *user)
 {
+    plo4_cert_ctx_t *ctx = (plo4_cert_ctx_t *)user;
+    if (ctx && ctx->tree)
+    {
+        const pe_plo4_river_tree_node_t *node =
+            pe_plo4_river_tree_find_node(ctx->tree, state);
+        return node ? node->action_count : 0u;
+    }
     (void)user;
     return state ? (uint16_t)PE_PLO4_CERT_ACTION_COUNT : 0u;
 }
@@ -607,6 +659,15 @@ static pe_action_status_t plo4_action_at(const pe_betting_state_t *state,
 {
     plo4_cert_ctx_t *ctx = (plo4_cert_ctx_t *)user;
 
+    if (ctx && ctx->tree)
+    {
+        const pe_plo4_river_tree_node_t *node =
+            pe_plo4_river_tree_find_node(ctx->tree, state);
+        if (!node || !out || action >= node->action_count)
+            return PE_ACTION_ERR_OUT_OF_RANGE;
+        *out = node->actions[action].semantic;
+        return PE_ACTION_OK;
+    }
     if (!ctx || !state || !out || action >= PE_PLO4_CERT_ACTION_COUNT)
         return PE_ACTION_ERR_OUT_OF_RANGE;
     *out = pe_action_invalid();
@@ -633,9 +694,15 @@ static pe_action_status_t plo4_action_at(const pe_betting_state_t *state,
 
 static uint64_t plo4_infoset_key(const pe_betting_state_t *state, void *user)
 {
+    plo4_cert_ctx_t *ctx = (plo4_cert_ctx_t *)user;
     uint64_t facing;
 
-    (void)user;
+    if (ctx && ctx->tree)
+    {
+        const pe_plo4_river_tree_node_t *node =
+            pe_plo4_river_tree_find_node(ctx->tree, state);
+        return node ? (uint64_t)node->id : UINT64_MAX;
+    }
     if (!state || state->to_act < 0)
         return 0u;
     facing = state->to_call > PE_PLO4_CERT_CALL_EPSILON ? 1u : 0u;
@@ -647,6 +714,16 @@ static int plo4_strategy(const pe_betting_state_t *state, uint64_t infoset_key,
 {
     plo4_cert_ctx_t *ctx = (plo4_cert_ctx_t *)user;
 
+    if (ctx && ctx->tree)
+    {
+        const pe_plo4_river_tree_node_t *node =
+            pe_plo4_river_tree_find_node(ctx->tree, state);
+        if (!node || node->id != (uint32_t)infoset_key || !out ||
+            action >= node->action_count)
+            return -1;
+        return ctx->spec->strategy(ctx->spec->strategy_user,
+                                   (uint16_t)node->id, action, out);
+    }
     (void)state;
     if (!ctx || !out || action >= PE_PLO4_CERT_ACTION_COUNT ||
         infoset_key >= (uint64_t)PE_PLO4_CERT_INFOSET_COUNT)
@@ -672,10 +749,12 @@ static int plo4_solver_average_strategy(
     int found = 0;
 
     (void)state;
-    if (!game || !out || !out->v || action >= PE_PLO4_CERT_ACTION_COUNT)
+    if (!game || !out || !out->v)
         return -1;
     ctx = (plo4_cert_ctx_t *)game->user;
     if (!ctx || !ctx->average_solver)
+        return -1;
+    if (!ctx->tree && action >= PE_PLO4_CERT_ACTION_COUNT)
         return -1;
     width = (size_t)ctx->combo_count;
     if (out->n != width)
@@ -697,8 +776,23 @@ static int plo4_solver_average_strategy(
         return -1;
     query.infoset = infoset;
     if (pe_solver_strategy(ctx->average_solver, &query, &view) != PE_SOLVER_OK ||
-        view.values == NULL || view.action_count != PE_PLO4_CERT_ACTION_COUNT ||
-        view.combo_count != ctx->combo_count || action >= view.action_count)
+        view.values == NULL || view.combo_count != ctx->combo_count ||
+        action >= view.action_count)
+        return -1;
+    if (ctx->tree)
+    {
+        const pe_plo4_river_tree_node_t *node = NULL;
+        size_t index;
+        for (index = 0u; index < ctx->tree->node_count; ++index)
+            if ((uint64_t)ctx->tree->nodes[index].id == infoset_key)
+            {
+                node = &ctx->tree->nodes[index];
+                break;
+            }
+        if (!node || node->terminal || view.action_count < node->action_count)
+            return -1;
+    }
+    else if (view.action_count != PE_PLO4_CERT_ACTION_COUNT)
         return -1;
     for (pe_combo_id_t combo = 0u; combo < ctx->combo_count; ++combo)
         out->v[combo] = view.values[
@@ -754,14 +848,22 @@ static pe_solver_status_t init_game(plo4_cert_ctx_t *ctx,
     const pe_plo4_cert_spec_t *spec = ctx->spec;
     pe_betting_vector_ops_t ops;
 
-    pe_betting_rules_default(rules, PE_PLO4_CERT_PLAYERS);
-    rules->min_raise = spec->bet_size;
-    if (pe_betting_state_init(root, rules, spec->stacks,
-                              PE_PLO4_CERT_PLAYERS, spec->first_to_act,
-                              spec->pot, 0.0) != PE_BETTING_OK)
-        return PE_SOLVER_ERR_INVALID_CONFIG;
-    root->invested[0] = spec->invested[0];
-    root->invested[1] = spec->invested[1];
+    if (ctx->tree)
+    {
+        *rules = ctx->tree->rules;
+        *root = ctx->tree->root;
+    }
+    else
+    {
+        pe_betting_rules_default(rules, PE_PLO4_CERT_PLAYERS);
+        rules->min_raise = spec->bet_size;
+        if (pe_betting_state_init(root, rules, spec->stacks,
+                                  PE_PLO4_CERT_PLAYERS, spec->first_to_act,
+                                  spec->pot, 0.0) != PE_BETTING_OK)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        root->invested[0] = spec->invested[0];
+        root->invested[1] = spec->invested[1];
+    }
 
     memset(&ops, 0, sizeof(ops));
     ops.action_count = plo4_action_count;
@@ -1647,10 +1749,14 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
                 PE_PLO4_CERT_REASON_INVALID_GAME);
     if (!valid_spec(spec, 1))
         return PE_SOLVER_ERR_INVALID_CONFIG;
-    out_result->game_scope =
-        mask_popcount(spec->board) == (int)PE_PLO4_CERT_TURN_BOARD_CARDS
-            ? "heads-up PLO4 turn, one fixed bet size, no rake, declared private ranges"
-            : "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges";
+    out_result->game_scope = spec->tree
+        ? "heads-up PLO4 river, declared versioned tree, declared weighted ranges and rake"
+        : (mask_popcount(spec->board) ==
+                   (int)PE_PLO4_CERT_TURN_BOARD_CARDS
+               ? "heads-up PLO4 turn, one fixed bet size, no rake, declared private ranges"
+               : "heads-up PLO4 river, one fixed bet size, no rake, declared private ranges");
+    if (spec->tree && (rows_options != NULL || use_delta_sweep))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     if (!config)
     {
         defaults = pe_best_response_vector_config_default();
@@ -1662,6 +1768,7 @@ static pe_solver_status_t pe_plo4_cert_evaluate_impl(
     memset(&ctx, 0, sizeof(ctx));
     memset(&snapshot_context, 0, sizeof(snapshot_context));
     ctx.spec = spec;
+    ctx.tree = spec->tree;
     ctx.use_delta_sweep = use_delta_sweep;
     status = build_ranges(&ctx);
     if (status == PE_SOLVER_OK && rows_options != NULL)
@@ -1924,6 +2031,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_result, 0, sizeof(*out_result));
     if (!valid_spec(spec, 0) ||
+        (spec->tree && use_delta_sweep) ||
         (use_delta_sweep &&
          mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return PE_SOLVER_ERR_INVALID_CONFIG;
@@ -1943,6 +2051,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
 
     memset(&ctx, 0, sizeof(ctx));
     ctx.spec = spec;
+    ctx.tree = spec->tree;
     ctx.use_delta_sweep = use_delta_sweep;
     status = build_ranges(&ctx);
     if (status == PE_SOLVER_OK)
@@ -1958,8 +2067,12 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     /* The solver owns the regrets: it must not read the fixed-strategy
        callback the measurement path installs. */
     game.vector.strategy = NULL;
-    cfg.problem.expected_infosets = PE_PLO4_CERT_INFOSET_COUNT;
-    cfg.problem.expected_actions = PE_PLO4_CERT_ACTION_COUNT;
+    cfg.problem.expected_infosets = ctx.tree
+        ? ctx.tree->decision_count
+        : (size_t)PE_PLO4_CERT_INFOSET_COUNT;
+    cfg.problem.expected_actions = ctx.tree
+        ? ctx.tree->max_action_count
+        : (uint16_t)PE_PLO4_CERT_ACTION_COUNT;
     cfg.problem.expected_combos = ctx.combo_count;
     cfg.execution.big_blind = spec->big_blind;
 

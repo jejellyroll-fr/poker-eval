@@ -30,6 +30,7 @@
 #endif
 
 #define PE_LANE_A_MAX_COMBOS 194580u
+#define PE_LANE_A_MAX_FRACTIONS PE_PLO4_RIVER_TREE_MAX_SIZES
 
 typedef struct
 {
@@ -141,6 +142,21 @@ typedef struct
     double precision_error_budget;
     int range_enumerated;
     int first_to_act;
+    const char *range_text[2];
+    const char *manifest_output;
+    int tree_mode;
+    double bet_fractions[PE_LANE_A_MAX_FRACTIONS];
+    size_t bet_fraction_count;
+    double raise_fractions[PE_LANE_A_MAX_FRACTIONS];
+    size_t raise_fraction_count;
+    int raise_fractions_set;
+    double min_raise;
+    double rounding_chip;
+    double rake_fraction;
+    double rake_cap;
+    uint32_t raise_cap;
+    int all_in_action;
+    int short_all_in;
 } options_t;
 
 typedef struct
@@ -418,6 +434,100 @@ static int parse_u64(const char *text, uint64_t *out)
     return 0;
 }
 
+static int parse_fraction_list(const char *text, double *out,
+                               size_t *out_count)
+{
+    const char *cursor;
+    size_t count = 0u;
+
+    if (!text || !out || !out_count || !*text)
+        return -1;
+    cursor = text;
+    while (*cursor != '\0')
+    {
+        char *end = NULL;
+        double value;
+
+        while (*cursor == ',' || *cursor == ' ' || *cursor == '\t')
+            ++cursor;
+        if (*cursor == '\0')
+            break;
+        if (count >= PE_LANE_A_MAX_FRACTIONS)
+            return -1;
+        value = strtod(cursor, &end);
+        if (end == cursor || !(value > 0.0) || !(value <= DBL_MAX))
+            return -1;
+        if (*end != ',' && *end != '\0' && *end != ' ' && *end != '\t')
+            return -1;
+        out[count++] = value;
+        cursor = end;
+    }
+    if (count == 0u)
+        return -1;
+    *out_count = count;
+    return 0;
+}
+
+static uint64_t lane_mask_key(mask_t mask)
+{
+    uint64_t key = 0u;
+    int card;
+
+    for (card = 0; card < MODERN_DECK_SIZE; ++card)
+        if (mask_is_set(mask, card))
+            key |= UINT64_C(1) << (unsigned)card;
+    return key;
+}
+
+static int lane_combo_order(const void *left, const void *right)
+{
+    const pe_omaha_combo_t *a = (const pe_omaha_combo_t *)left;
+    const pe_omaha_combo_t *b = (const pe_omaha_combo_t *)right;
+    uint64_t ka = lane_mask_key(a->cards);
+    uint64_t kb = lane_mask_key(b->cards);
+    if (ka < kb)
+        return -1;
+    return ka > kb ? 1 : 0;
+}
+
+static int lane_range_view(const pe_omaha_range_t *source,
+                           pe_plo4_weighted_range_t *out)
+{
+    size_t i;
+    double declared = 0.0;
+    double positive = 0.0;
+    size_t live = 0u;
+
+    memset(out, 0, sizeof(*out));
+    out->combos = (pe_omaha_combo_t *)calloc(source->count,
+                                             sizeof(*out->combos));
+    if (!out->combos)
+        return -1;
+    for (i = 0u; i < source->count; ++i)
+        out->combos[i] = source->combos[i];
+    qsort(out->combos, source->count, sizeof(*out->combos),
+          lane_combo_order);
+    for (i = 0u; i < source->count; ++i)
+    {
+        declared += out->combos[i].weight;
+        if (out->combos[i].weight > 0.0)
+        {
+            positive += out->combos[i].weight;
+            ++live;
+        }
+    }
+    out->count = source->count;
+    out->live_count = live;
+    out->declared_weight_sum = declared;
+    out->positive_weight_sum = positive;
+    if (pe_plo4_weighted_range_hash(out, out->hash) != 0)
+    {
+        pe_plo4_weighted_range_free(out);
+        return -1;
+    }
+    return 0;
+}
+
 static void usage(const char *program)
 {
     fprintf(stderr,
@@ -428,6 +538,20 @@ static void usage(const char *program)
             "  --invested CHIPS      both players' prior investment (default 0)\n"
             "  --stack CHIPS         remaining stack per player (default 68.5)\n"
             "  --bet-size CHIPS      the single bet size (default 63)\n"
+            "  --range0 TEXT         explicit weighted combos, e.g. AsKdQcJh:0.5\n"
+            "  --range1 TEXT         explicit weighted combos for player 1\n"
+            "  --bet-fractions LIST  pot fractions, e.g. 0.5,1 (enables the\n"
+            "                        versioned multi-size tree; default none)\n"
+            "  --raise-fractions LIST  pot fractions for raises, or 'none'\n"
+            "  --min-raise CHIPS     minimum raise increment (default big blind)\n"
+            "  --rounding CHIP       round sized bets/raises down to this chip\n"
+            "  --rake-fraction X     showdown rake fraction (default 0)\n"
+            "  --rake-cap CHIPS      rake cap (0 = uncapped)\n"
+            "  --raise-cap N         full-raise cap (0 = unlimited)\n"
+            "  --all-in              add an explicit all-in action\n"
+            "  --no-short-all-in     drop capped raises below min_raise\n"
+            "  --tree-version N      tree schema version (must be 1)\n"
+            "  --tree-manifest PATH  write the canonical tree/range manifest\n"
             "  --big-blind CHIPS     unit for bb/mbb (default 2)\n"
             "  --combos N            combos per range up to 178365 (default 512)\n"
             "  --first-to-act SEAT   seat acting first at the root (default 1)\n"
@@ -519,7 +643,9 @@ static uint64_t peak_rss_bytes(void)
 
 static int write_report(const char *path, const options_t *options,
                         const char *board_text, const lane_history_t *history,
-                        const pe_plo4_cert_solve_result_t *result)
+                        const pe_plo4_cert_solve_result_t *result,
+                        const pe_plo4_river_tree_t *tree,
+                        const pe_plo4_weighted_range_t ranges[2])
 {
     FILE *file = path ? fopen(path, "w") : stdout;
     const pe_metrics_t *metrics = &result->metrics;
@@ -612,7 +738,9 @@ static int write_report(const char *path, const options_t *options,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
             options->precision_error_budget,
-            options->range_enumerated ? "enumerated" : "sampled",
+            options->range_text[0] ? "explicit"
+                                   : (options->range_enumerated ? "enumerated"
+                                                                : "sampled"),
             turn_board ? "enumerated" : "not_applicable",
             turn_board ? (size_t)(MODERN_DECK_SIZE - 4u) : 0u,
             turn_board
@@ -655,6 +783,36 @@ static int write_report(const char *path, const options_t *options,
         write_checkpoints(file, history, scale, options->big_blind,
                           options->pot);
     }
+    fprintf(file, ",\"range_hashes\":[\"%s\",\"%s\"]",
+            ranges[0].hash, ranges[1].hash);
+    if (tree)
+    {
+        size_t i;
+        fprintf(file,
+                ",\"tree\":{\"version\":%u,\"hash\":\"%s\","
+                "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,"
+                "\"max_actions\":%u,\"bet_fractions\":[",
+                (unsigned)tree->version, tree->hash, tree->node_count,
+                tree->decision_count, tree->terminal_count,
+                (unsigned)tree->max_action_count);
+        for (i = 0u; i < tree->config.bet_fraction_count; ++i)
+            fprintf(file, "%s%.17g", i ? "," : "",
+                    tree->config.bet_fractions[i]);
+        fputs("],\"raise_fractions\":[", file);
+        for (i = 0u; i < tree->config.raise_fraction_count; ++i)
+            fprintf(file, "%s%.17g", i ? "," : "",
+                    tree->config.raise_fractions[i]);
+        fprintf(file,
+                "],\"min_raise\":%.17g,\"rounding_chip\":%.17g,"
+                "\"rake_fraction\":%.17g,\"rake_cap\":%.17g,"
+                "\"short_all_in\":%s,\"all_in_action\":%s,"
+                "\"raise_cap\":%u}",
+                tree->config.min_raise, tree->config.rounding_chip,
+                tree->config.rake_fraction, tree->config.rake_cap,
+                tree->config.short_all_in ? "true" : "false",
+                tree->config.all_in_action ? "true" : "false",
+                (unsigned)tree->config.raise_cap);
+    }
     fputs("}\n", file);
     if (path)
         fclose(file);
@@ -671,9 +829,14 @@ int main(int argc, char **argv)
     pe_plo4_cert_observer_t observer;
     reach_trace_writer_t trace_writer = {0};
     pe_omaha_range_t ranges[2];
+    pe_plo4_weighted_range_t weighted[2];
+    pe_plo4_weighted_range_t manifest_ranges[2];
+    pe_plo4_river_tree_t tree;
     pe_omaha_combo_t *combos = NULL;
     FILE *trace_file = NULL;
     mask_t board = MASK_EMPTY;
+    int tree_built = 0;
+    int exit_code = 1;
     int arg;
 
     memset(&options, 0, sizeof(options));
@@ -692,6 +855,10 @@ int main(int argc, char **argv)
     options.first_to_act = 1;
     options.precision = config.execution.precision;
     options.precision_error_budget = config.execution.precision_error_budget;
+    options.short_all_in = 1;
+    memset(weighted, 0, sizeof(weighted));
+    memset(manifest_ranges, 0, sizeof(manifest_ranges));
+    memset(&tree, 0, sizeof(tree));
 
     arg = 1;
     while (arg < argc)
@@ -703,6 +870,18 @@ int main(int argc, char **argv)
         {
             usage(argv[0]);
             return 0;
+        }
+        if (strcmp(name, "--all-in") == 0)
+        {
+            options.all_in_action = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--no-short-all-in") == 0)
+        {
+            options.short_all_in = 0;
+            ++arg;
+            continue;
         }
         if (strcmp(name, "--board") == 0 && value)
             options.board_text = value;
@@ -807,6 +986,68 @@ int main(int argc, char **argv)
             if (options.ablation == PE_EXPERIMENTAL_ABLATION_COUNT)
                 return 2;
         }
+        else if (strcmp(name, "--range0") == 0 && value)
+            options.range_text[0] = value;
+        else if (strcmp(name, "--range1") == 0 && value)
+            options.range_text[1] = value;
+        else if (strcmp(name, "--tree-manifest") == 0 && value)
+            options.manifest_output = value;
+        else if (strcmp(name, "--bet-fractions") == 0 && value)
+        {
+            if (parse_fraction_list(value, options.bet_fractions,
+                                    &options.bet_fraction_count) != 0)
+                return 2;
+            options.tree_mode = 1;
+        }
+        else if (strcmp(name, "--raise-fractions") == 0 && value)
+        {
+            if (strcmp(value, "none") == 0)
+                options.raise_fraction_count = 0u;
+            else if (parse_fraction_list(value, options.raise_fractions,
+                                         &options.raise_fraction_count) != 0)
+                return 2;
+            options.raise_fractions_set = 1;
+            options.tree_mode = 1;
+        }
+        else if (strcmp(name, "--min-raise") == 0 && value)
+        {
+            if (parse_double(value, &options.min_raise) != 0 ||
+                !(options.min_raise > 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--rounding") == 0 && value)
+        {
+            if (parse_double(value, &options.rounding_chip) != 0 ||
+                !(options.rounding_chip >= 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--rake-fraction") == 0 && value)
+        {
+            if (parse_double(value, &options.rake_fraction) != 0 ||
+                !(options.rake_fraction >= 0.0) ||
+                options.rake_fraction > 1.0)
+                return 2;
+        }
+        else if (strcmp(name, "--rake-cap") == 0 && value)
+        {
+            if (parse_double(value, &options.rake_cap) != 0 ||
+                !(options.rake_cap >= 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--raise-cap") == 0 && value)
+        {
+            uint64_t cap;
+            if (parse_u64(value, &cap) != 0 || cap > 10000u)
+                return 2;
+            options.raise_cap = (uint32_t)cap;
+        }
+        else if (strcmp(name, "--tree-version") == 0 && value)
+        {
+            uint64_t version;
+            if (parse_u64(value, &version) != 0 ||
+                version != PE_PLO4_RIVER_TREE_VERSION)
+                return 2;
+        }
         else
         {
             usage(argv[0]);
@@ -816,11 +1057,36 @@ int main(int argc, char **argv)
         arg += 2;
     }
 
+    if ((options.range_text[0] != NULL) != (options.range_text[1] != NULL))
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --range0 and --range1 must be given together\n");
+        return 2;
+    }
+    if (options.tree_mode && !options.raise_fractions_set)
+    {
+        size_t i;
+        options.raise_fraction_count = options.bet_fraction_count;
+        for (i = 0u; i < options.raise_fraction_count; ++i)
+            options.raise_fractions[i] = options.bet_fractions[i];
+    }
+    if (options.manifest_output && !options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --tree-manifest requires --bet-fractions\n");
+        return 2;
+    }
     if (parse_cards(options.board_text, &board) != 0 ||
         (mask_popcount(board) != 4 && mask_popcount(board) != 5))
     {
         fprintf(stderr,
                 "pe-plo4-lane-a: board must hold four turn or five river cards\n");
+        return 2;
+    }
+    if (options.tree_mode && mask_popcount(board) != 5)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: the multi-size tree requires a river board\n");
         return 2;
     }
     if (options.reach_trace_output && mask_popcount(board) != 5)
@@ -829,26 +1095,63 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: --reach-trace requires a five-card river board\n");
         return 2;
     }
-    if (options.combos > pe_omaha_combo_count(board, 4u))
-    {
-        fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
-        return 2;
-    }
 
-    options.range_enumerated =
-        options.combos == pe_omaha_combo_count(board, 4u);
-    combos = (pe_omaha_combo_t *)calloc(options.combos, sizeof(*combos));
-    if (!combos || enumerate_hands(board, options.combos, options.seed,
-                                   combos) != 0)
+    if (options.range_text[0])
     {
-        fprintf(stderr, "pe-plo4-lane-a: range generation failed\n");
-        free(combos);
-        return 1;
+        size_t i;
+        for (i = 0u; i < 2u; ++i)
+        {
+            if (pe_plo4_weighted_range_parse(options.range_text[i], board,
+                                             &weighted[i]) != 0)
+            {
+                fprintf(stderr,
+                        "pe-plo4-lane-a: invalid --range%zu explicit range\n",
+                        i);
+                exit_code = 2;
+                goto cleanup;
+            }
+            ranges[i].combos = weighted[i].combos;
+            ranges[i].count = weighted[i].count;
+        }
+        options.combos = ranges[0].count > ranges[1].count
+                             ? ranges[0].count
+                             : ranges[1].count;
+        options.range_enumerated = 0;
     }
-    ranges[0].combos = combos;
-    ranges[0].count = options.combos;
-    ranges[1].combos = combos;
-    ranges[1].count = options.combos;
+    else
+    {
+        if (options.combos > pe_omaha_combo_count(board, 4u))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
+            return 2;
+        }
+        options.range_enumerated =
+            options.combos == pe_omaha_combo_count(board, 4u);
+        combos = (pe_omaha_combo_t *)calloc(options.combos, sizeof(*combos));
+        if (!combos || enumerate_hands(board, options.combos, options.seed,
+                                       combos) != 0)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: range generation failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        ranges[0].combos = combos;
+        ranges[0].count = options.combos;
+        ranges[1].combos = combos;
+        ranges[1].count = options.combos;
+    }
+    {
+        size_t i;
+        for (i = 0u; i < 2u; ++i)
+        {
+            if (lane_range_view(&ranges[i], &manifest_ranges[i]) != 0)
+            {
+                fprintf(stderr, "pe-plo4-lane-a: range summary failed\n");
+                exit_code = 1;
+                goto cleanup;
+            }
+        }
+    }
 
     memset(&spec, 0, sizeof(spec));
     spec.board = board;
@@ -861,6 +1164,70 @@ int main(int argc, char **argv)
     spec.bet_size = options.bet_size;
     spec.big_blind = options.big_blind;
     spec.first_to_act = (uint8_t)options.first_to_act;
+
+    if (options.tree_mode)
+    {
+        pe_plo4_river_tree_config_t tree_config;
+        size_t i;
+
+        pe_plo4_river_tree_config_default(&tree_config);
+        tree_config.version = PE_PLO4_RIVER_TREE_VERSION;
+        tree_config.pot = options.pot;
+        tree_config.invested[0] = options.invested[0];
+        tree_config.invested[1] = options.invested[1];
+        tree_config.stacks[0] = options.stacks[0];
+        tree_config.stacks[1] = options.stacks[1];
+        tree_config.big_blind = options.big_blind;
+        tree_config.first_to_act = (uint8_t)options.first_to_act;
+        tree_config.rake_fraction = options.rake_fraction;
+        tree_config.rake_cap = options.rake_cap;
+        tree_config.bet_fraction_count = options.bet_fraction_count;
+        for (i = 0u; i < options.bet_fraction_count; ++i)
+            tree_config.bet_fractions[i] = options.bet_fractions[i];
+        tree_config.raise_fraction_count = options.raise_fraction_count;
+        for (i = 0u; i < options.raise_fraction_count; ++i)
+            tree_config.raise_fractions[i] = options.raise_fractions[i];
+        tree_config.min_raise = options.min_raise > 0.0
+                                    ? options.min_raise
+                                    : options.big_blind;
+        tree_config.pot_limit = 1;
+        tree_config.rounding_chip = options.rounding_chip;
+        tree_config.all_in_action = (uint8_t)options.all_in_action;
+        tree_config.short_all_in = (uint8_t)options.short_all_in;
+        tree_config.raise_cap = options.raise_cap;
+        if (pe_plo4_river_tree_build(&tree_config, &tree) != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: invalid or unsupported tree declaration\n");
+            exit_code = 2;
+            goto cleanup;
+        }
+        tree_built = 1;
+        spec.tree = &tree;
+    }
+
+    if (options.manifest_output)
+    {
+        FILE *manifest = fopen(options.manifest_output, "w");
+        int manifest_status;
+        if (!manifest)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot write manifest %s\n",
+                    options.manifest_output);
+            exit_code = 1;
+            goto cleanup;
+        }
+        manifest_status = pe_plo4_river_tree_manifest_write(
+            manifest, &tree, manifest_ranges, board);
+        if (fclose(manifest) != 0)
+            manifest_status = -1;
+        if (manifest_status != 0)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: tree manifest write failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+    }
 
     config.algorithm.preset = options.algorithm;
     config.algorithm.experimental_ablation = options.ablation;
@@ -885,8 +1252,8 @@ int main(int argc, char **argv)
         {
             fprintf(stderr, "pe-plo4-lane-a: cannot write reach trace %s\n",
                     options.reach_trace_output);
-            free(combos);
-            return 1;
+            exit_code = 1;
+            goto cleanup;
         }
         trace_writer.file = trace_file;
         trace_writer.board_text = options.board_text;
@@ -902,36 +1269,46 @@ int main(int argc, char **argv)
         PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
-        if (trace_file)
-            fclose(trace_file);
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
-    if (trace_file && fclose(trace_file) != 0)
-        trace_writer.failed = 1;
+    if (trace_file)
+    {
+        if (fclose(trace_file) != 0)
+            trace_writer.failed = 1;
+        trace_file = NULL;
+    }
     if (trace_writer.failed)
     {
         fprintf(stderr, "pe-plo4-lane-a: reach trace write failed\n");
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
     if (history.failed)
     {
         fprintf(stderr, "pe-plo4-lane-a: checkpoint allocation failed\n");
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
     if (write_report(options.output, &options, options.board_text, &history,
-                     &result) != 0)
+                     &result, tree_built ? &tree : NULL,
+                     manifest_ranges) != 0)
     {
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
+    exit_code = 0;
+
+cleanup:
+    if (trace_file)
+        fclose(trace_file);
     free(history.items);
     free(combos);
-    return 0;
+    pe_plo4_weighted_range_free(&weighted[0]);
+    pe_plo4_weighted_range_free(&weighted[1]);
+    pe_plo4_weighted_range_free(&manifest_ranges[0]);
+    pe_plo4_weighted_range_free(&manifest_ranges[1]);
+    if (tree_built)
+        pe_plo4_river_tree_free(&tree);
+    return exit_code;
 }

@@ -1471,6 +1471,18 @@ if(TARGET pe-plo4-lane-a)
     endif()
 endif()
 if(TARGET pe-plo4-certify)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        # Issue #629: the multi-size weighted tree must solve through lane A
+        # and emit its canonical manifest.
+        add_test(NAME pe_plo4_lane_a_multi_size_tree
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_lane_a_multi_size.py
+                $<TARGET_FILE:pe-plo4-lane-a>)
+        set_tests_properties(pe_plo4_lane_a_multi_size_tree PROPERTIES
+            LABELS "solver;cli;plo4;river;lane-a;tree;ranges;iss629"
+            TIMEOUT 120)
+    endif()
     # Issue #283: the CLI must emit a certified exact certificate for the
     # deterministic ranges and strategy it generates itself.
     add_test(NAME pe_plo4_certify_cli
@@ -1559,6 +1571,7 @@ set_tests_properties(test_wide_sweep_fuzz PROPERTIES
     TIMEOUT 60
     LABELS "solver;solver-v3;sweep;fuzz")
 add_poker_test(test_plo4_certification)
+add_poker_test(test_plo4_river_tree)
 add_poker_test(test_pe_holdem_round)
 add_poker_test(test_pe_variant)
 add_poker_test(test_pe_variant_terminal)
@@ -1588,6 +1601,7 @@ set_tests_properties(test_pe_showdown PROPERTIES LABELS "solver;solver-v3;vec06"
 set_tests_properties(test_pe_holdem_river_ranges PROPERTIES LABELS "solver;solver-v3;vec10")
 set_tests_properties(test_plo4_river_oracle PROPERTIES LABELS "solver;solver-v3;plo4;river;oracle;showdown;iss280" TIMEOUT 120)
 set_tests_properties(test_plo4_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;iss283" TIMEOUT 120)
+set_tests_properties(test_plo4_river_tree PROPERTIES LABELS "solver;solver-v3;plo4;river;tree;ranges;iss629" TIMEOUT 120)
 set_tests_properties(test_plo4_turn_oracle PROPERTIES LABELS "solver;solver-v3;plo4;turn;chance;oracle;iss285" TIMEOUT 120)
 set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332;issue558" TIMEOUT 120)
 set_tests_properties(test_wide_sweep PROPERTIES LABELS "solver;solver-v3;omaha;blockers;sweep;iss332" TIMEOUT 120)

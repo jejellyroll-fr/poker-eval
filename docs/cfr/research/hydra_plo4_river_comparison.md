@@ -73,8 +73,14 @@ these spots.
 | Evaluator | vendor's separate checker | lane A exact vector BR (`guarantee=nash`) | **no** |
 | Hardware / threads | not published | below | **no** |
 
-`pe-plo4-lane-a` and `pe-plo4-certify` cannot express Hydra's tree or ranges
-today, so the gap is not a parameter choice.
+The board-matched campaign above used the legacy single-size tree.  Issue
+#629 now gives `pe-plo4-lane-a` explicit weighted ranges and a versioned
+multi-size pot-limit tree (see
+[plo4_weighted_tree.md](../guides/plo4_weighted_tree.md)); its 20 bb / 80 bb
+half-pot/pot manifest has 24 decision nodes.  Hydra's exact weighted ranges,
+tree export and minimum-raise/rounding choices are still unpublished, so
+external comparability remains false and this note is not a Hydra
+reproduction.
 
 ## 4. Board-matched measurements
 
@@ -272,9 +278,13 @@ In order:
 
 1. **Range input** for lane A and the certifier: weighted per-combo ranges
    (e.g. through the [PLO range syntax](../guides/plo_range_syntax.md)),
-   instead of a seeded uniform sample.
+   instead of a seeded uniform sample.  Issue #629 added explicit weighted
+   ranges to lane A and the core game spec; independent frozen-strategy
+   certification (#632) is still open.
 2. **A multi-size tree** with raises to all-in in lane A and in the
-   certifier, so the 24-decision tree can be declared and certified.
+   certifier, so the 24-decision tree can be declared and certified.  Issue
+   #629 added the declared tree to lane A and the core game spec; certifier
+   integration (#632) remains open.
 3. ~~**A solve that scales like the BR**~~: done (§5). A ~19k-combo river
    now costs about 0.17 s per iteration instead of about 18 s.
 4. **Hydra's exact inputs**: weighted range lists, tree export, and, for a
