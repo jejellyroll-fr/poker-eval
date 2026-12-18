@@ -756,7 +756,8 @@ static int tree_action_candidate(pe_plo4_tree_action_t *out,
     out->fraction = fraction;
     out->commitment = commitment;
     out->to = to;
-    (void)snprintf(out->id, sizeof(out->id), "%s", id ? id : "");
+    (void)snprintf(out->id, sizeof(out->id), "%.*s",
+                   (int)sizeof(out->id) - 1, id ? id : "");
     out->child = UINT32_MAX;
     out->semantic = pe_action_invalid();
     if (kind == PE_ACTION_FOLD)
