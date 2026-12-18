@@ -1478,7 +1478,7 @@ if(TARGET pe-plo4-certify)
         add_test(NAME pe_plo4_lane_a_multi_size_tree
             COMMAND Python3::Interpreter
                 ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_lane_a_multi_size.py
-                $<TARGET_FILE:pe-plo4-lane-a>)
+                --solver $<TARGET_FILE:pe-plo4-lane-a>)
         set_tests_properties(pe_plo4_lane_a_multi_size_tree PROPERTIES
             LABELS "solver;cli;plo4;river;lane-a;tree;ranges;iss629"
             TIMEOUT 120)
