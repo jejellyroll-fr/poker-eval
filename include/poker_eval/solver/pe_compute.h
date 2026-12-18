@@ -8,6 +8,7 @@
 #include <poker_eval/solver/pe_batch.h>
 #include <poker_eval/solver/pe_storage_port.h>
 #include <poker_eval/solver/pe_capabilities.h>
+#include <poker_eval/solver/pe_compute_simd.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_vector.h>
 #include <poker_eval/core/enumdefs.h>
@@ -54,6 +55,11 @@ typedef struct pe_compute_config_t
     uint64_t wop_warmup_iterations;
     uint64_t vad_warmup_iterations;
     pe_experimental_ablation_t experimental_ablation;
+
+    /* Selectable SIMD kernel for dense CPU strategy/update/reduction work.
+       PE_SIMD_KERNEL_AUTO keeps the widest supported kernel on this host;
+       an explicit ISA is resolved before the adapter is created. */
+    pe_simd_kernel_t simd_kernel;
 } pe_compute_config_t;
 
 /*
