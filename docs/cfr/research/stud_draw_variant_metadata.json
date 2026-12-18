@@ -45,7 +45,7 @@
       "discard_visibility": "the number of cards a seat replaces is public; the discarded and replacement cards are hidden",
       "replacement_rules": "a seat replaces up to its hand size from cards no seat holds; a discarded card can return to the deck",
       "dead_card_rules": "held cards block the deck; discarded cards return and do not block; no reshuffle is modelled",
-      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
+      "chance_distribution": "pe_draw_chance enumerates C(52 - |kept union blocked|, discarded) equally likely subsets for one seat and one round; pe_draw_chance_init_blocked takes the other seats' cards; tests/test_draw_multiplayer_chance.c checks three seats over three draw rounds (one draw round for 2-7 single draw) against an independent reference, but no multi-round CFR solver samples full-hand chance trees",
       "payoff_rules": "showdown ranking comes from the caller; the whole-hand driver pays caller-supplied places in layers with side pots and the odd chip to the first tied seat left of the button",
       "abstraction": "draw_abstraction key for the one-draw CFR adapter; no full-hand abstraction",
       "solver_algorithm": "no full-street CFR lane; pe_draw_cfr_build_game builds a two-player one-draw game with caller-supplied discard menus",
@@ -94,13 +94,13 @@
       "name": "Multi-seat Draw replacement chance",
       "status": "tested",
       "scope": "one draw round at a time: sequential three-seat replacement from one deck with blocked hands, stand pat and multi-card replacements, returned discards",
-      "variants": ["badugi", "27_triple_draw", "a5_triple_draw"],
+      "variants": ["badugi", "27_triple_draw", "27_single_draw", "a5_triple_draw"],
       "evidence": [
         "src/engine/solvers/cfr/draw_chance.c",
         "tests/test_draw_chance.c",
         "tests/test_draw_multiplayer_chance.c"
       ],
-      "limitations": "chance only; the test walks three seats over three draw rounds; no betting and no multi-round CFR solver"
+      "limitations": "chance only; the test walks three seats over three draw rounds (one draw round for 2-7 single draw); no betting and no multi-round CFR solver"
     },
     {
       "id": "stud_river_cfr_adapter",
@@ -327,6 +327,7 @@
       "lanes": {
         "street_engine": {"status": "unsupported", "evidence": []},
         "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_oracles.py", "tests/unity_tests/test_stud_draw_games.c"]},
+        "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_draw_multiplayer_chance.c", "tests/test_stud_draw_street_gates.c"]},
         "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "src/engine/solvers/cfr/draw_chance.c", "src/engine/solvers/cfr/draw_abstraction.c", "tests/test_draw_game_adapter.c", "tests/test_draw_chance.c", "tests/test_draw_abstraction.c", "tests/test_draw_exact_hu_oracle.c"]}
       }
     },
