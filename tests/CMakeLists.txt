@@ -1513,6 +1513,21 @@ if(TARGET pe-plo4-certify)
             LABELS "solver;cli;plo4;river;certification;simd;iss628"
             TIMEOUT 120)
     endif()
+    # Issue #633: cached PLO4 compatible-mass index must pass the mass budget,
+    # zero-support/stale-reach guards, frozen-strategy BR and lane A parity.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a AND
+       TARGET pe-plo4-mass-bench)
+        add_test(NAME pe_plo4_blocker_mass_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/plo4_blocker_mass_probe.py
+                --bench $<TARGET_FILE:pe-plo4-mass-bench>
+                --solver $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --check)
+        set_tests_properties(pe_plo4_blocker_mass_parity PROPERTIES
+            LABELS "solver;cli;plo4;river;mass;blocker;iss633"
+            TIMEOUT 120)
+    endif()
     # Issue #283: the CLI must emit a certified exact certificate for the
     # deterministic ranges and strategy it generates itself.
     add_test(NAME pe_plo4_certify_cli
@@ -1601,6 +1616,7 @@ set_tests_properties(test_wide_sweep_fuzz PROPERTIES
     TIMEOUT 60
     LABELS "solver;solver-v3;sweep;fuzz")
 add_poker_test(test_plo4_certification)
+add_poker_test(test_plo4_mass_index)
 add_poker_test(test_plo4_river_tree)
 add_poker_test(test_plo4_tree_certification)
 add_poker_test(test_pe_holdem_round)
@@ -1632,6 +1648,7 @@ set_tests_properties(test_pe_showdown PROPERTIES LABELS "solver;solver-v3;vec06"
 set_tests_properties(test_pe_holdem_river_ranges PROPERTIES LABELS "solver;solver-v3;vec10")
 set_tests_properties(test_plo4_river_oracle PROPERTIES LABELS "solver;solver-v3;plo4;river;oracle;showdown;iss280" TIMEOUT 120)
 set_tests_properties(test_plo4_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;iss283" TIMEOUT 120)
+set_tests_properties(test_plo4_mass_index PROPERTIES LABELS "solver;solver-v3;plo4;river;mass;iss633" TIMEOUT 120)
 set_tests_properties(test_plo4_river_tree PROPERTIES LABELS "solver;solver-v3;plo4;river;tree;ranges;iss629" TIMEOUT 120)
 set_tests_properties(test_plo4_tree_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;tree;profile;oracle;iss632" TIMEOUT 120)
 set_tests_properties(test_plo4_turn_oracle PROPERTIES LABELS "solver;solver-v3;plo4;turn;chance;oracle;iss285" TIMEOUT 120)

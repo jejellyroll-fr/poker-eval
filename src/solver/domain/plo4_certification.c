@@ -23,6 +23,7 @@
 #include <poker_eval/deck/deck_std.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <poker_eval/solver/pe_betting_vector.h>
+#include <poker_eval/solver/pe_plo4_mass_index.h>
 
 #include "finite_double.h"
 
@@ -71,6 +72,7 @@ typedef struct
     uint64_t terminal_showdown_batches;
     int use_delta_sweep;
     pe_solver_t *average_solver;
+    pe_plo4_mass_index_t *mass_index;
     uint64_t delta_access_order;
     plo4_cert_delta_slot_t delta[PE_PLO4_CERT_PLAYERS]
                                       [PE_PLO4_CERT_DELTA_POT_SLOTS];
@@ -128,6 +130,9 @@ static int valid_spec(const pe_plo4_cert_spec_t *spec, int require_strategy)
 
     if (!spec || !spec->ranges || spec->first_to_act > 1u ||
         (require_strategy && !spec->strategy))
+        return 0;
+    if (spec->blocker_mass_mode != PE_PLO4_BLOCKER_MASS_CACHED &&
+        spec->blocker_mass_mode != PE_PLO4_BLOCKER_MASS_LEGACY)
         return 0;
     if (!mask_is_valid(spec->board) ||
         (mask_popcount(spec->board) != (int)PE_PLO4_CERT_TURN_BOARD_CARDS &&
@@ -325,6 +330,16 @@ static pe_solver_status_t build_ranges(plo4_cert_ctx_t *ctx)
         if (ctx->live_combos[player] == 0u)
             return PE_SOLVER_ERR_INVALID_CONFIG;
     }
+    if (ctx->spec->blocker_mass_mode == PE_PLO4_BLOCKER_MASS_CACHED &&
+        width >= (size_t)PE_SHOWDOWN_PLO4_MIN_OPPONENTS)
+    {
+        pe_solver_status_t status = pe_plo4_mass_index_create(
+            &ctx->mass_index, ctx->masks, ctx->masks + width, width,
+            ctx->spec->board);
+
+        if (status != PE_SOLVER_OK)
+            return status;
+    }
     if (turn)
     {
         size_t runout;
@@ -358,6 +373,7 @@ static void free_ctx(plo4_cert_ctx_t *ctx)
     for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
         for (size_t slot = 0u; slot < PE_PLO4_CERT_DELTA_POT_SLOTS; ++slot)
             pe_showdown_delta_destroy(ctx->delta[player][slot].operator);
+    pe_plo4_mass_index_destroy(ctx->mass_index);
     free(ctx->mass);
     free(ctx->shares);
     free(ctx->runout_mass);
@@ -590,6 +606,12 @@ static int plo4_combo_mass(const pe_betting_state_t *state,
         return -1;
     base = (size_t)player * width;
     opponent_base = (size_t)(1u - player) * width;
+    if (ctx->mass_index != NULL)
+        return pe_plo4_mass_index_query(ctx->mass_index, player,
+                                        reach[1u - player].v, out_mass->v,
+                                        NULL) == PE_SOLVER_OK
+                   ? 0
+                   : -1;
     scratch = pe_vec_wrap(ctx->shares, width);
     if (pe_showdown_vector_mass(
             ctx->masks + base, ctx->strength + base, width,

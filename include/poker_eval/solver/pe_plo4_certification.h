@@ -202,6 +202,16 @@ typedef struct
     void *user;
 } pe_plo4_cert_strategy_rows_options_v1_t;
 
+/* Compatible-mass aggregation mode (issue #633).  CACHED is the default:
+   plo4_combo_mass answers from a precomputed subset-key index.  LEGACY keeps
+   the full showdown sweep of pe_showdown_vector_mass for measurements that
+   compare the two paths or need the old numeric order. */
+typedef enum
+{
+    PE_PLO4_BLOCKER_MASS_CACHED = 0,
+    PE_PLO4_BLOCKER_MASS_LEGACY = 1
+} pe_plo4_blocker_mass_mode_t;
+
 typedef struct
 {
     /* Four-card turn board or five-card river board. */
@@ -231,6 +241,8 @@ typedef struct
        ignored and the strategy callback receives decision-node IDs as
        infoset keys with each node's own action count. */
     const pe_plo4_river_tree_t *tree;
+    /* Optional compatible-mass path; zero initializes to CACHED. */
+    pe_plo4_blocker_mass_mode_t blocker_mass_mode;
 } pe_plo4_cert_spec_t;
 
 typedef struct

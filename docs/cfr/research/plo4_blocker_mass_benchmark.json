@@ -1,0 +1,571 @@
+{
+  "schema": "pe-plo4-blocker-mass-report/v1",
+  "issue": 633,
+  "board": "Ks9h6d3c2h",
+  "host": {
+    "system": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64",
+    "processor": "arm",
+    "logical_cpus": 10
+  },
+  "fixture": {
+    "board": "Ks9h6d3c2h",
+    "ranges": "deterministic shuffled C(47,4) hands, independent seeds per player; dense and sparse (1/8 live reach)",
+    "budget": {
+      "mass_abs_tol": 1e-09,
+      "formula": "|delta mass| <= 1e-9 * (1 + sum opponent reach)"
+    }
+  },
+  "micro_probe": {
+    "schema": "pe-plo4-blocker-mass-bench/v1",
+    "issue": 633,
+    "board": "Ks9h6d3c2h",
+    "total_combos": 178365,
+    "cases": [
+      {
+        "kind": "dense",
+        "width": 1024,
+        "repetitions": 5,
+        "baseline_seconds": 0.001964000053703785,
+        "index_seconds": 1.5999656170606613e-05,
+        "speedup": 122.75264122937222,
+        "index_build_seconds": 0.00018299976363778114,
+        "phase_seconds": {
+          "reset": 2.00001522898674e-06,
+          "accumulate": 1.0999850928783417e-05,
+          "query": 2.9997900128364563e-06,
+          "sum": 1.5999656170606613e-05
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 3674004,
+          "index_bytes": 139264,
+          "scratch_bytes": 3534532,
+          "peak_touched_slots": 5624,
+          "last_touched_slots": 5624
+        },
+        "correctness": {
+          "max_abs_error": 1.9895196601282805e-13,
+          "abs_budget": 4.4129411764706023e-07,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 6144,
+          "opponent_subset_adds": 92160,
+          "hero_queries": 8192,
+          "hero_subset_lookups": 122880,
+          "zero_mass_heroes": 2048,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 28120
+        },
+        "build_amortization_queries": 0.0939423646265782
+      },
+      {
+        "kind": "sparse",
+        "width": 1024,
+        "repetitions": 5,
+        "baseline_seconds": 0.0006920001469552517,
+        "index_seconds": 4.999805241823196e-06,
+        "speedup": 138.40542050852193,
+        "index_build_seconds": 0.000261000357568264,
+        "phase_seconds": {
+          "reset": 0,
+          "accumulate": 2.00001522898674e-06,
+          "query": 2.9997900128364563e-06,
+          "sum": 4.999805241823196e-06
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 3674004,
+          "index_bytes": 139264,
+          "scratch_bytes": 3534532,
+          "peak_touched_slots": 1222,
+          "last_touched_slots": 1222
+        },
+        "correctness": {
+          "max_abs_error": 4.263256414560601e-14,
+          "abs_budget": 5.600588235294117e-08,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 768,
+          "opponent_subset_adds": 11520,
+          "hero_queries": 8192,
+          "hero_subset_lookups": 122880,
+          "zero_mass_heroes": 2048,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 6110
+        },
+        "build_amortization_queries": 0.3799129952647625
+      },
+      {
+        "kind": "dense",
+        "width": 4096,
+        "repetitions": 5,
+        "baseline_seconds": 0.008796000387519598,
+        "index_seconds": 0.00010999990627169609,
+        "speedup": 79.9637080216575,
+        "index_build_seconds": 0.0010049999691545963,
+        "phase_seconds": {
+          "reset": 6.00004568696022e-06,
+          "accumulate": 7.499987259507179e-05,
+          "query": 2.8999987989664078e-05,
+          "sum": 0.00010999990627169609
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 4104084,
+          "index_bytes": 557056,
+          "scratch_bytes": 3546820,
+          "peak_touched_slots": 15292,
+          "last_touched_slots": 15292
+        },
+        "correctness": {
+          "max_abs_error": 3.865352482534945e-12,
+          "abs_budget": 1.7600352941176565e-06,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 24576,
+          "opponent_subset_adds": 368640,
+          "hero_queries": 32768,
+          "hero_subset_lookups": 491520,
+          "zero_mass_heroes": 8192,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 76460
+        },
+        "build_amortization_queries": 0.1157034208464849
+      },
+      {
+        "kind": "sparse",
+        "width": 4096,
+        "repetitions": 5,
+        "baseline_seconds": 0.004028999712318182,
+        "index_seconds": 2.00001522898674e-05,
+        "speedup": 201.4484516880093,
+        "index_build_seconds": 0.001031000167131424,
+        "phase_seconds": {
+          "reset": 1.000240445137024e-06,
+          "accumulate": 8.00006091594696e-06,
+          "query": 1.200009137392044e-05,
+          "sum": 2.1000392735004425e-05
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 4104084,
+          "index_bytes": 557056,
+          "scratch_bytes": 3546820,
+          "peak_touched_slots": 3462,
+          "last_touched_slots": 3462
+        },
+        "correctness": {
+          "max_abs_error": 1.4210854715202004e-13,
+          "abs_budget": 2.21105882352941e-07,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 3072,
+          "opponent_subset_adds": 46080,
+          "hero_queries": 32768,
+          "hero_subset_lookups": 491520,
+          "zero_mass_heroes": 8192,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 17310
+        },
+        "build_amortization_queries": 0.25717143434262246
+      },
+      {
+        "kind": "dense",
+        "width": 19000,
+        "repetitions": 5,
+        "baseline_seconds": 0.02729699993506074,
+        "index_seconds": 0.00042399996891617775,
+        "speedup": 64.37972154770887,
+        "index_build_seconds": 0.004733999725431204,
+        "phase_seconds": {
+          "reset": 2.200016751885414e-05,
+          "accumulate": 0.00034399982541799545,
+          "query": 6.800005212426186e-05,
+          "sum": 0.00043400004506111145
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 6190644,
+          "index_bytes": 2584000,
+          "scratch_bytes": 3606436,
+          "peak_touched_slots": 36141,
+          "last_touched_slots": 36141
+        },
+        "correctness": {
+          "max_abs_error": 1.8189894035458565e-11,
+          "abs_budget": 8.159864705882395e-06,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 114000,
+          "opponent_subset_adds": 1710000,
+          "hero_queries": 152000,
+          "hero_subset_lookups": 2280000,
+          "zero_mass_heroes": 38000,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 180705
+        },
+        "build_amortization_queries": 0.17616193694024648
+      },
+      {
+        "kind": "sparse",
+        "width": 19000,
+        "repetitions": 5,
+        "baseline_seconds": 0.019600000232458115,
+        "index_seconds": 0.00018700025975704193,
+        "speedup": 104.81268987499378,
+        "index_build_seconds": 0.006258000154048204,
+        "phase_seconds": {
+          "reset": 4.999805241823196e-06,
+          "accumulate": 6.800005212426186e-05,
+          "query": 8.399970829486847e-05,
+          "sum": 0.00015699956566095352
+        },
+        "normalization_seconds": 0,
+        "memory": {
+          "resident_bytes": 6190644,
+          "index_bytes": 2584000,
+          "scratch_bytes": 3606436,
+          "peak_touched_slots": 10616,
+          "last_touched_slots": 10616
+        },
+        "correctness": {
+          "max_abs_error": 7.958078640513122e-13,
+          "abs_budget": 1.0207294117646968e-06,
+          "within_budget": true,
+          "zero_support": true,
+          "stale_reach_guard": true,
+          "finite": true
+        },
+        "counters": {
+          "queries": 8,
+          "opponent_contributions": 14250,
+          "opponent_subset_adds": 213750,
+          "hero_queries": 152000,
+          "hero_subset_lookups": 2280000,
+          "zero_mass_heroes": 38000,
+          "pairwise_fallback_heroes": 0,
+          "reset_slots_total": 53080
+        },
+        "build_amortization_queries": 0.3223613126692589
+      }
+    ],
+    "full_range": {
+      "kind": "dense_full_range",
+      "width": 178365,
+      "repetitions": 1,
+      "label": "timing_only",
+      "baseline_seconds": 0.3706149999052286,
+      "index_seconds": 0.006730999797582626,
+      "speedup": 55.06091383903048,
+      "index_build_seconds": 0.04631399968639016,
+      "phase_seconds": {
+        "reset": 0,
+        "accumulate": 0.004102999810129404,
+        "query": 0.0026270002126693726
+      },
+      "normalization_seconds": 0,
+      "memory": {
+        "resident_bytes": 28501744,
+        "index_bytes": 24257640,
+        "scratch_bytes": 4243896,
+        "peak_touched_slots": 195708
+      },
+      "correctness": {
+        "max_abs_error": 8.731149137020111e-10,
+        "abs_budget": 7.65929882353006e-05,
+        "within_budget": true,
+        "zero_support": true,
+        "stale_reach_guard": true,
+        "finite": true
+      },
+      "counters": {
+        "queries": 4,
+        "opponent_subset_adds": 5350950,
+        "hero_subset_lookups": 10701900
+      }
+    }
+  },
+  "cache": {
+    "design": "15 nonempty card-subset keys per PLO4 combo, combinadic direct table with 294203 slots, touched-slot reset, current opponent reach folded once per query, hero inclusion-exclusion over the 15 lookups; tiny legal mass falls back to exact pairwise over active opponents",
+    "subset_keys_per_combo": 15,
+    "direct_table_slots": 294203,
+    "per_width": [
+      {
+        "width": 1024,
+        "index_bytes": 139264,
+        "scratch_bytes": 3534532,
+        "resident_bytes": 3674004,
+        "dense_peak_touched_slots": 5624,
+        "sparse_peak_touched_slots": 1222,
+        "dense_opponent_subset_adds": 92160,
+        "dense_hero_subset_lookups": 122880,
+        "dense_zero_mass_heroes": 2048,
+        "sparse_zero_mass_heroes": 2048,
+        "dense_pairwise_fallback_heroes": 0,
+        "sparse_pairwise_fallback_heroes": 0
+      },
+      {
+        "width": 4096,
+        "index_bytes": 557056,
+        "scratch_bytes": 3546820,
+        "resident_bytes": 4104084,
+        "dense_peak_touched_slots": 15292,
+        "sparse_peak_touched_slots": 3462,
+        "dense_opponent_subset_adds": 368640,
+        "dense_hero_subset_lookups": 491520,
+        "dense_zero_mass_heroes": 8192,
+        "sparse_zero_mass_heroes": 8192,
+        "dense_pairwise_fallback_heroes": 0,
+        "sparse_pairwise_fallback_heroes": 0
+      },
+      {
+        "width": 19000,
+        "index_bytes": 2584000,
+        "scratch_bytes": 3606436,
+        "resident_bytes": 6190644,
+        "dense_peak_touched_slots": 36141,
+        "sparse_peak_touched_slots": 10616,
+        "dense_opponent_subset_adds": 1710000,
+        "dense_hero_subset_lookups": 2280000,
+        "dense_zero_mass_heroes": 38000,
+        "sparse_zero_mass_heroes": 38000,
+        "dense_pairwise_fallback_heroes": 0,
+        "sparse_pairwise_fallback_heroes": 0
+      }
+    ]
+  },
+  "break_even": {
+    "note": "query-path crossover before index build amortization; production enables the cached index from width 32; null speedup means the index path was below timer resolution",
+    "first_query_win_width_dense": 32,
+    "first_query_win_width_dense_and_sparse": 64,
+    "rows": [
+      {
+        "width": 32,
+        "dense_speedup": 10.002328830926874,
+        "sparse_speedup": null,
+        "sparse_timing_below_resolution": true,
+        "build_seconds": 2.00001522898674e-05,
+        "build_amortization_queries_dense": 2.2221647350993377,
+        "build_amortization_queries_sparse": 2.2,
+        "resident_bytes": 3535124,
+        "scratch_bytes": 3530564
+      },
+      {
+        "width": 64,
+        "dense_speedup": 55.9864990689013,
+        "sparse_speedup": 15.996275605214153,
+        "sparse_timing_below_resolution": false,
+        "build_seconds": 6.099976599216461e-05,
+        "build_amortization_queries_dense": 1.1090922945364954,
+        "build_amortization_queries_sparse": 2.266701850242146,
+        "resident_bytes": 3539604,
+        "scratch_bytes": 3530692
+      },
+      {
+        "width": 128,
+        "dense_speedup": 38.49965075669383,
+        "sparse_speedup": 77.01769911504425,
+        "sparse_timing_below_resolution": false,
+        "build_seconds": 3.300001844763756e-05,
+        "build_amortization_queries_dense": 0.4400009934124338,
+        "build_amortization_queries_sparse": 0.5394706206727529,
+        "resident_bytes": 3548564,
+        "scratch_bytes": 3530948
+      },
+      {
+        "width": 256,
+        "dense_speedup": 92.80357641799385,
+        "sparse_speedup": 94.99930151338766,
+        "sparse_timing_below_resolution": false,
+        "build_seconds": 0.00017300015315413475,
+        "build_amortization_queries_dense": 0.3769066496228549,
+        "build_amortization_queries_sparse": 0.16755381730723978,
+        "resident_bytes": 3566484,
+        "scratch_bytes": 3531460
+      },
+      {
+        "width": 512,
+        "dense_speedup": 66.49947613504075,
+        "sparse_speedup": 185.0128841974542,
+        "sparse_timing_below_resolution": false,
+        "build_seconds": 0.0002210000529885292,
+        "build_amortization_queries_dense": 0.42175598805987125,
+        "build_amortization_queries_sparse": 0.42210170143519843,
+        "resident_bytes": 3602324,
+        "scratch_bytes": 3532484
+      },
+      {
+        "width": 1024,
+        "dense_speedup": 219.8554465325129,
+        "sparse_speedup": 139.99245669584653,
+        "sparse_timing_below_resolution": false,
+        "build_seconds": 0.0003309999592602253,
+        "build_amortization_queries_dense": 0.10802872206506828,
+        "build_amortization_queries_sparse": 0.23165478616094728,
+        "resident_bytes": 3674004,
+        "scratch_bytes": 3534532
+      }
+    ]
+  },
+  "end_to_end": {
+    "fixture": {
+      "board": "Ks9h6d3c2h",
+      "pot": 40.0,
+      "stack": 160.0,
+      "bet_size": 40.0,
+      "big_blind": 2.0,
+      "algorithm": "dcfr",
+      "seed": 11,
+      "solver_threads": 1
+    },
+    "note": "solve and BR are measured separately on one paired run per mode; timings are noisy evidence, not CI thresholds",
+    "rows": [
+      {
+        "width": 1024,
+        "iterations": 20,
+        "interval": 20,
+        "legacy": {
+          "solve_seconds": 0.5219350000843406,
+          "br_seconds": 0.12132999999448657,
+          "elapsed_seconds": 0.6432650000788271,
+          "exploitability_mbb_per_game": 634.1394371267044,
+          "nash_conv": 2.5365577485068176,
+          "terminal_value_batches": 146
+        },
+        "cached": {
+          "solve_seconds": 0.19097499968484044,
+          "br_seconds": 0.07593200029805303,
+          "elapsed_seconds": 0.26690699998289347,
+          "exploitability_mbb_per_game": 634.1394371267173,
+          "nash_conv": 2.536557748506869,
+          "terminal_value_batches": 146
+        },
+        "solve_speedup": 2.73300170674524,
+        "br_speedup": 1.5978770415402528,
+        "nash_conv_abs_diff": 5.1514348342607263e-14,
+        "exploitability_mbb_abs_diff": 1.2960299500264227e-11
+      },
+      {
+        "width": 4096,
+        "iterations": 20,
+        "interval": 20,
+        "legacy": {
+          "solve_seconds": 1.9115569996647537,
+          "br_seconds": 0.5301680001430213,
+          "elapsed_seconds": 2.441724999807775,
+          "exploitability_mbb_per_game": 634.1844116312494,
+          "nash_conv": 2.5367376465249976,
+          "terminal_value_batches": 146
+        },
+        "cached": {
+          "solve_seconds": 0.5345370001159608,
+          "br_seconds": 0.29586199996992946,
+          "elapsed_seconds": 0.8303990000858903,
+          "exploitability_mbb_per_game": 634.1844116312801,
+          "nash_conv": 2.5367376465251206,
+          "terminal_value_batches": 146
+        },
+        "solve_speedup": 3.5760985661424116,
+        "br_speedup": 1.7919435419111143,
+        "nash_conv_abs_diff": 1.2301271112846734e-13,
+        "exploitability_mbb_abs_diff": 3.069544618483633e-11
+      },
+      {
+        "width": 19000,
+        "iterations": 20,
+        "interval": 20,
+        "legacy": {
+          "solve_seconds": 6.3090099999681115,
+          "br_seconds": 2.055178000126034,
+          "elapsed_seconds": 8.364188000094146,
+          "exploitability_mbb_per_game": 637.8758840788604,
+          "nash_conv": 2.5515035363154417,
+          "terminal_value_batches": 146
+        },
+        "cached": {
+          "solve_seconds": 2.2114190002903342,
+          "br_seconds": 1.2757879998534918,
+          "elapsed_seconds": 3.487207000143826,
+          "exploitability_mbb_per_game": 637.875884078789,
+          "nash_conv": 2.551503536315156,
+          "terminal_value_batches": 146
+        },
+        "solve_speedup": 2.8529238462452433,
+        "br_speedup": 1.6109087092542378,
+        "nash_conv_abs_diff": 2.8554936193359026e-13,
+        "exploitability_mbb_abs_diff": 7.139533408917487e-11
+      }
+    ],
+    "all_within_budget": true,
+    "measured": true
+  },
+  "frozen_strategy": {
+    "profile_solver_mode": "legacy",
+    "certified_by": "pe-plo4-certify (cached mass path, default)",
+    "range_combos": 32,
+    "iterations": 4,
+    "verdict": "certified",
+    "converged": true,
+    "nashconv_chips": 34.44422278601316,
+    "lane_a_nash_conv": 34.444222786013164,
+    "nash_conv_abs_diff": 7.105427357601002e-15,
+    "tree_hash": "sha256:1025730f18a6e0498c3a424a4b4a64d44f3a1d5a41604fe23940286312276439",
+    "strategy_hash": "sha256:df95638bf6ff0d8d659b28e07a99b99bad0b50b77c2052efc069e6d25fe93a47",
+    "measured": true
+  },
+  "candidate": {
+    "name": "cached subset-key PLO4 compatible-mass index",
+    "production_scope": "plo4_combo_mass when width >= 32; legacy sweep remains selectable",
+    "decision": "adopt",
+    "evidence": "dense/sparse query speedups above 10x at 1024, 4096 and 19000 combos; independent pairwise oracle, baseline budget, zero support, stale reach guard and frozen BR checks pass"
+  },
+  "other_candidates": {
+    "simd_query_batches": {
+      "decision": "not_selected",
+      "reason": "query phase is memory-bound indexed table lookups and already small after removing sort/allocation; no SIMD implementation was justified before the index candidate was measured"
+    },
+    "thread_local_accumulation": {
+      "decision": "not_selected",
+      "reason": "each PLO4 certification context owns its index and query scratch; the full vector traversal is single-threaded per context, and deterministic reduction uses the fixed subset order"
+    },
+    "device_execution": {
+      "decision": "deferred",
+      "reason": "issue #335 transfer/bandwidth analysis is the gate; CPU index removes the repeated sweep first"
+    }
+  },
+  "verification": {
+    "unit_test": "test_plo4_mass_index",
+    "ctest_check": "pe_plo4_blocker_mass_parity",
+    "zero_support": true,
+    "stale_reach_guard": true,
+    "mass_budget": true,
+    "frozen_strategy_br": true
+  }
+}
