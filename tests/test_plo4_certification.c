@@ -35,6 +35,18 @@ static int failures;
         }                                                              \
     } while (0)
 
+#define CHECKF(condition, ...)                                         \
+    do                                                                 \
+    {                                                                  \
+        if (!(condition))                                              \
+        {                                                              \
+            fprintf(stderr, "FAIL %s:%d: ", __FILE__, __LINE__);       \
+            fprintf(stderr, __VA_ARGS__);                              \
+            fputc('\n', stderr);                                       \
+            failures++;                                                \
+        }                                                              \
+    } while (0)
+
 #define FIXTURE_MAX_COMBOS 4u
 
 typedef struct
@@ -74,11 +86,68 @@ static StdDeck_CardMask to_std_mask(mask_t cards)
     return result;
 }
 
+static int card_from_text(char rank_char, char suit_char)
+{
+    static const char ranks[] = "23456789TJQKA";
+    const char *found = strchr(ranks, rank_char);
+    int suit;
+
+    if (!found || rank_char == '\0')
+        return -1;
+    switch (suit_char)
+    {
+    case 'c': suit = MODERN_SUIT_CLUBS; break;
+    case 'd': suit = MODERN_SUIT_DIAMONDS; break;
+    case 'h': suit = MODERN_SUIT_HEARTS; break;
+    case 's': suit = MODERN_SUIT_SPADES; break;
+    default: return -1;
+    }
+    return MODERN_MAKE_CARD((int)(found - ranks), suit);
+}
+
+static mask_t mask_from_text(const char *text)
+{
+    mask_t result = MASK_EMPTY;
+    size_t i;
+
+    for (i = 0u; text[i] != '\0' && text[i + 1u] != '\0'; i += 2u)
+    {
+        int value = card_from_text(text[i], text[i + 1u]);
+        CHECK(value >= 0, "bad card text");
+        if (value >= 0)
+            result = mask_set(result, value);
+    }
+    return result;
+}
+
+static mask_t relabel_suits(mask_t cards)
+{
+    mask_t result = MASK_EMPTY;
+    int card_index;
+
+    for (card_index = 0; card_index < MODERN_DECK_SIZE; ++card_index)
+        if (mask_is_set(cards, card_index))
+        {
+            int rank = MODERN_GET_RANK(card_index);
+            int suit = (MODERN_GET_SUIT(card_index) + 1) % 4;
+            result = mask_set(result, MODERN_MAKE_CARD(rank, suit));
+        }
+    return result;
+}
+
+static int g_strategy_mode = 0;
+
 /* The strategy the module is handed, mirrored here as a pure function so the
  * oracle can read it without calling the module. */
 static double strategy_prob(uint16_t infoset, size_t combo, uint16_t action)
 {
     double second;
+    if (g_strategy_mode == 1)
+    {
+        static const double second_by_infoset[4] = {0.25, 0.4, 0.55, 0.75};
+        second = second_by_infoset[infoset % 4u];
+        return action == 1u ? second : 1.0 - second;
+    }
     switch (infoset)
     {
     case PE_PLO4_CERT_INFOSET_OPEN_P0: second = combo == 0u ? 0.0 : 1.0; break;
@@ -187,6 +256,45 @@ static int setup_fixture(fixture_t *fixture, int weighted)
             fixture->strength[player][combo] = value;
         }
     return 0;
+}
+
+static int fixture_recompute_strengths(fixture_t *fixture)
+{
+    size_t player;
+    size_t combo;
+
+    for (player = 0u; player < 2u; ++player)
+        for (combo = 0u; combo < fixture->count[player]; ++combo)
+        {
+            HandVal value = HandVal_NOTHING;
+
+            if (StdDeck_OmahaHi_EVAL(
+                    to_std_mask(fixture->combos[player][combo].cards),
+                    to_std_mask(fixture->board), &value) != 0)
+                return -1;
+            fixture->strength[player][combo] = value;
+        }
+    return 0;
+}
+
+static void init_custom_fixture(fixture_t *fixture)
+{
+    memset(fixture, 0, sizeof(*fixture));
+    fixture->board = mask_from_text("2c7dThJsQc");
+    fixture->pot = 10.0;
+    fixture->invested[0] = 5.0;
+    fixture->invested[1] = 5.0;
+    fixture->bet_size = 5.0;
+    fixture->big_blind = 2.0;
+}
+
+static void set_combo(fixture_t *fixture, size_t player, size_t index,
+                      const char *text, double weight)
+{
+    fixture->combos[player][index].cards = mask_from_text(text);
+    fixture->combos[player][index].weight = weight;
+    if (index + 1u > fixture->count[player])
+        fixture->count[player] = index + 1u;
 }
 
 static void build_spec(const fixture_t *fixture, pe_plo4_cert_spec_t *spec,
@@ -1707,6 +1815,352 @@ static void test_retained_value_against_bounded_plo4_br(void)
           "fixture failed to distinguish frozen-continuation local regret from global BR");
 }
 
+/* Issue #630: differential tests of the PLO4 adapter's aggregate compatible
+ * mass against an oracle that enumerates legal pairs by hand. */
+#define PLO4_DIFF_ABS_TOL 1e-9
+#define PLO4_DIFF_REL_TOL 1e-9
+
+static double g_worst_abs;
+static double g_worst_rel;
+static int g_fixed_fixtures;
+static int g_seeded_fixtures;
+
+static void record_oracle_error(const char *label, const fixture_t *fixture,
+                                const pe_plo4_cert_result_t *result)
+{
+    oracle_t oracle = oracle_measure(fixture);
+    const double actual[8] = {
+        result->policy_value[0], result->policy_value[1],
+        result->br_value[0], result->br_value[1],
+        result->br_gap[0], result->br_gap[1],
+        result->nashconv, result->exploitability
+    };
+    const double expected[8] = {
+        oracle.policy[0], oracle.policy[1],
+        oracle.br[0], oracle.br[1],
+        oracle.gap[0], oracle.gap[1],
+        oracle.nashconv, oracle.exploitability
+    };
+    size_t index;
+
+    for (index = 0u; index < 8u; ++index)
+    {
+        double diff = fabs(actual[index] - expected[index]);
+        double rel = diff / (1.0 + fabs(expected[index]));
+
+        if (diff > g_worst_abs)
+            g_worst_abs = diff;
+        if (rel > g_worst_rel)
+            g_worst_rel = rel;
+        CHECKF(diff <= PLO4_DIFF_ABS_TOL,
+               "%s: field %zu absolute error %.3g exceeds %.0e", label,
+               index, diff, PLO4_DIFF_ABS_TOL);
+        CHECKF(rel <= PLO4_DIFF_REL_TOL,
+               "%s: field %zu relative error %.3g exceeds %.0e", label,
+               index, rel, PLO4_DIFF_REL_TOL);
+    }
+}
+
+static void test_combo_mass_fully_blocked_and_single_pair(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_plo4_cert_result_t result;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    double naive_mass;
+
+    /* P0[0] is blocked by every P1 combo; P0[1] has two legal pairs. */
+    init_custom_fixture(&fixture);
+    set_combo(&fixture, 0u, 0u, "AsKsQhJh", 1.0);
+    set_combo(&fixture, 0u, 1u, "9s9h8s8h", 2.0);
+    set_combo(&fixture, 1u, 0u, "AsKdQdJd", 0.5);
+    set_combo(&fixture, 1u, 1u, "KsAdQdJd", 1.5);
+    CHECK(fixture_recompute_strengths(&fixture) == 0,
+          "fully blocked fixture strength evaluation");
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) == PE_SOLVER_OK,
+          "fully blocked fixture evaluation");
+    CHECK(result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED,
+          "fully blocked fixture must stay certified");
+    CHECK(isfinite(result.policy_value[0]) && isfinite(result.policy_value[1]) &&
+              isfinite(result.br_value[0]) && isfinite(result.br_value[1]) &&
+              isfinite(result.nashconv) && isfinite(result.joint_mass),
+          "fully blocked fixture produced a non-finite output");
+    CHECKF(fabs(result.joint_mass - 4.0) <= 1e-12,
+           "fully blocked fixture joint mass %.17g != 4", result.joint_mass);
+    check_against_oracle("fully blocked combo", &fixture, &result);
+    record_oracle_error("fully blocked combo", &fixture, &result);
+    naive_mass = (1.0 + 2.0) * (0.5 + 1.5);
+    CHECK(fabs(result.joint_mass - naive_mass) > 1e-6,
+          "wrong-blocker control did not differ from production mass");
+    g_fixed_fixtures++;
+
+    /* Only P0[1] with P1[0] is legal; P1[1] overlaps both P0 combos. */
+    init_custom_fixture(&fixture);
+    set_combo(&fixture, 0u, 0u, "AsKsQhJh", 1.0);
+    set_combo(&fixture, 0u, 1u, "9s9h8s8h", 2.0);
+    set_combo(&fixture, 1u, 0u, "AsKdQdJd", 0.5);
+    set_combo(&fixture, 1u, 1u, "As9s3d4d", 1.5);
+    CHECK(fixture_recompute_strengths(&fixture) == 0,
+          "single-pair fixture strength evaluation");
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) == PE_SOLVER_OK,
+          "single-pair fixture evaluation");
+    CHECKF(fabs(result.joint_mass - 1.0) <= 1e-12,
+           "single legal pair joint mass %.17g != 1", result.joint_mass);
+    CHECK(isfinite(result.policy_value[0]) &&
+              isfinite(result.policy_value[1]),
+          "single-pair fixture produced a non-finite output");
+    check_against_oracle("single legal pair", &fixture, &result);
+    record_oracle_error("single legal pair", &fixture, &result);
+    g_fixed_fixtures++;
+}
+
+static void test_combo_mass_tiny_mass_and_sparse_range(void)
+{
+    fixture_t fixture;
+    fixture_t wrong;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_plo4_cert_result_t result;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    oracle_t oracle;
+    oracle_t wrong_oracle;
+
+    /* Tiny positive legal mass beside huge blocked weights. */
+    init_custom_fixture(&fixture);
+    set_combo(&fixture, 0u, 0u, "AsKsQhJh", 1e12);
+    set_combo(&fixture, 0u, 1u, "9s9h8s8h", 1.0);
+    set_combo(&fixture, 1u, 0u, "AsKdQdJd", 1e-12);
+    set_combo(&fixture, 1u, 1u, "As9s3d4d", 1e12);
+    CHECK(fixture_recompute_strengths(&fixture) == 0,
+          "tiny-mass fixture strength evaluation");
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) == PE_SOLVER_OK,
+          "tiny-mass fixture evaluation");
+    CHECKF(result.joint_mass > 0.0 && isfinite(result.joint_mass) &&
+               fabs(result.joint_mass - 1e-12) <= 1e-24,
+           "tiny legal mass %.17g lost", result.joint_mass);
+    CHECK(isfinite(result.policy_value[0]) &&
+              isfinite(result.policy_value[1]) &&
+              isfinite(result.nashconv),
+          "tiny legal mass produced a non-finite output");
+    check_against_oracle("tiny legal mass", &fixture, &result);
+    record_oracle_error("tiny legal mass", &fixture, &result);
+    g_fixed_fixtures++;
+
+    /* Sparse asymmetric ranges: one P0 combo, four P1 entries with a blocked
+     * combo, a zero-weight combo, and a zero-probability P0 bet action. */
+    init_custom_fixture(&fixture);
+    set_combo(&fixture, 0u, 0u, "9s9h8s8h", 2.5);
+    set_combo(&fixture, 1u, 0u, "AsKsQhJh", 1.5);
+    set_combo(&fixture, 1u, 1u, "3s4s5h6h", 0.5);
+    set_combo(&fixture, 1u, 2u, "9sAdKdQd", 2.0);
+    set_combo(&fixture, 1u, 3u, "3c4c5c6c", 0.0);
+    CHECK(fixture_recompute_strengths(&fixture) == 0,
+          "sparse fixture strength evaluation");
+    CHECK(strategy_prob(PE_PLO4_CERT_INFOSET_OPEN_P0, 0u, 1u) == 0.0,
+          "sparse fixture must have zero P0 open-bet support");
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) == PE_SOLVER_OK,
+          "sparse fixture evaluation");
+    CHECK(result.combo_count == 4u && result.live_combos[0] == 1u &&
+              result.live_combos[1] == 3u,
+          "sparse fixture width/live combos");
+    check_against_oracle("sparse asymmetric", &fixture, &result);
+    record_oracle_error("sparse asymmetric", &fixture, &result);
+    g_fixed_fixtures++;
+
+    /* Intentional wrong weight must change the independent oracle and must
+     * not match production. */
+    oracle = oracle_measure(&fixture);
+    wrong = fixture;
+    wrong.combos[1][0].weight *= 2.0;
+    wrong_oracle = oracle_measure(&wrong);
+    CHECK(fabs(wrong_oracle.policy[0] - oracle.policy[0]) > 1e-9,
+          "wrong-weight control did not change the oracle");
+    CHECK(fabs(result.policy_value[0] - wrong_oracle.policy[0]) > 1e-9,
+          "wrong-weight control unexpectedly matched production");
+
+    /* Empty legal support must fail before normalization, never turn into a
+     * zero-mass policy or a spurious action. */
+    init_custom_fixture(&fixture);
+    set_combo(&fixture, 0u, 0u, "AsKsQhJh", 1.0);
+    set_combo(&fixture, 1u, 0u, "AsKdQdJd", 1.0);
+    CHECK(fixture_recompute_strengths(&fixture) == 0,
+          "empty-support fixture strength evaluation");
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    memset(&result, 0, sizeof(result));
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &result) ==
+              PE_SOLVER_ERR_INVALID_CONFIG,
+          "empty legal support was accepted");
+    CHECK(result.joint_mass == 0.0 && result.policy_value[0] == 0.0 &&
+              result.policy_value[1] == 0.0,
+          "empty-support failure did not leave a zero result");
+}
+
+static void compare_results(const char *label,
+                            const pe_plo4_cert_result_t *left,
+                            const pe_plo4_cert_result_t *right)
+{
+    CHECKF(fabs(left->policy_value[0] - right->policy_value[0]) <= 1e-9 &&
+               fabs(left->policy_value[1] - right->policy_value[1]) <= 1e-9 &&
+               fabs(left->br_value[0] - right->br_value[0]) <= 1e-9 &&
+               fabs(left->br_value[1] - right->br_value[1]) <= 1e-9 &&
+               fabs(left->nashconv - right->nashconv) <= 1e-9,
+           "%s: values changed", label);
+    CHECKF(fabs(left->joint_mass - right->joint_mass) <= 1e-12,
+           "%s: joint mass changed", label);
+}
+
+static void test_combo_mass_permutation_and_suit_relabeling(void)
+{
+    fixture_t fixture;
+    fixture_t permuted;
+    fixture_t relabeled;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_plo4_cert_result_t base;
+    pe_plo4_cert_result_t perm;
+    pe_plo4_cert_result_t suit;
+    pe_best_response_vector_config_t config =
+        pe_best_response_vector_config_default();
+    size_t player;
+    size_t combo;
+
+    if (setup_fixture(&fixture, 1) != 0)
+    {
+        CHECK(0, "base fixture for permutation test");
+        return;
+    }
+    g_strategy_mode = 1; /* strategy independent of combo index */
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &base) == PE_SOLVER_OK,
+          "base fixture evaluation for permutation test");
+    check_against_oracle("permutation base", &fixture, &base);
+    record_oracle_error("permutation base", &fixture, &base);
+    g_fixed_fixtures++;
+
+    permuted = fixture;
+    for (player = 0u; player < 2u; ++player)
+        for (combo = 0u; combo + 1u < permuted.count[player]; ++combo)
+        {
+            pe_omaha_combo_t tmp = permuted.combos[player][combo];
+            permuted.combos[player][combo] =
+                permuted.combos[player][combo + 1u];
+            permuted.combos[player][combo + 1u] = tmp;
+        }
+    CHECK(fixture_recompute_strengths(&permuted) == 0,
+          "permuted fixture strength evaluation");
+    build_spec(&permuted, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &perm) == PE_SOLVER_OK,
+          "permuted fixture evaluation");
+    check_against_oracle("permuted ranges", &permuted, &perm);
+    record_oracle_error("permuted ranges", &permuted, &perm);
+    compare_results("permuted ranges", &base, &perm);
+
+    relabeled = fixture;
+    relabeled.board = relabel_suits(fixture.board);
+    for (player = 0u; player < 2u; ++player)
+        for (combo = 0u; combo < relabeled.count[player]; ++combo)
+            relabeled.combos[player][combo].cards =
+                relabel_suits(fixture.combos[player][combo].cards);
+    CHECK(fixture_recompute_strengths(&relabeled) == 0,
+          "relabeled fixture strength evaluation");
+    build_spec(&relabeled, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_evaluate(&spec, &config, &suit) == PE_SOLVER_OK,
+          "suit-relabeled fixture evaluation");
+    check_against_oracle("suit relabeling", &relabeled, &suit);
+    record_oracle_error("suit relabeling", &relabeled, &suit);
+    compare_results("suit relabeling", &base, &suit);
+    g_fixed_fixtures += 2;
+    g_strategy_mode = 0;
+}
+
+static uint64_t rng_next(uint64_t *state)
+{
+    *state = *state * UINT64_C(6364136223846793005) +
+             UINT64_C(1442695040888963407);
+    return *state >> 33;
+}
+
+static void test_combo_mass_seeded_random_fixtures(void)
+{
+    int attempts;
+    int evaluated = 0;
+
+    for (attempts = 0; attempts < 40 && evaluated < 8; ++attempts)
+    {
+        fixture_t fixture;
+        pe_plo4_cert_spec_t spec;
+        pe_omaha_range_t ranges[2];
+        pe_plo4_cert_result_t result;
+        pe_best_response_vector_config_t config =
+            pe_best_response_vector_config_default();
+        uint64_t rng = UINT64_C(0x9e3779b97f4a7c15) ^ (uint64_t)(attempts + 1);
+        int deck[MODERN_DECK_SIZE];
+        int i;
+        mask_t board = MASK_EMPTY;
+        size_t player;
+        size_t combo;
+        char label[64];
+
+        for (i = 0; i < MODERN_DECK_SIZE; ++i)
+            deck[i] = i;
+        for (i = 0; i < 5; ++i)
+        {
+            int pick = i + (int)(rng_next(&rng) % (uint64_t)(MODERN_DECK_SIZE - i));
+            int tmp = deck[i];
+            deck[i] = deck[pick];
+            deck[pick] = tmp;
+            board = mask_set(board, deck[i]);
+        }
+        memset(&fixture, 0, sizeof(fixture));
+        fixture.board = board;
+        fixture.pot = 10.0;
+        fixture.invested[0] = 5.0;
+        fixture.invested[1] = 5.0;
+        fixture.bet_size = 5.0;
+        fixture.big_blind = 2.0;
+        for (player = 0u; player < 2u; ++player)
+            for (combo = 0u; combo < 4u; ++combo)
+            {
+                mask_t hand = MASK_EMPTY;
+                while (mask_popcount(hand) < 4)
+                {
+                    int pick = 5 + (int)(rng_next(&rng) % 47u);
+                    hand = mask_set(hand, deck[pick]);
+                }
+                fixture.combos[player][combo].cards = hand;
+                fixture.combos[player][combo].weight =
+                    0.25 + 0.5 * (double)(rng_next(&rng) % 5u);
+                fixture.count[player] = combo + 1u;
+            }
+        if (fixture_recompute_strengths(&fixture) != 0)
+            continue;
+        build_spec(&fixture, &spec, ranges, fixture_strategy);
+        if (pe_plo4_cert_evaluate(&spec, &config, &result) != PE_SOLVER_OK)
+            continue;
+        {
+            oracle_t oracle = oracle_measure(&fixture);
+            if (!(oracle.joint_mass > 0.0))
+                continue;
+        }
+        (void)snprintf(label, sizeof(label), "seeded fixture %d", attempts);
+        check_against_oracle(label, &fixture, &result);
+        record_oracle_error(label, &fixture, &result);
+        CHECK(isfinite(result.joint_mass) && result.joint_mass > 0.0,
+              "seeded fixture joint mass is not positive finite");
+        g_seeded_fixtures++;
+        ++evaluated;
+    }
+    CHECKF(evaluated >= 4,
+           "expected at least four seeded fixtures, got %d", evaluated);
+}
+
 int main(void)
 {
     test_weighted_fixture();
@@ -1718,6 +2172,14 @@ int main(void)
     test_live_cfr_terminal_reach_observer();
     test_profile_strategy_row_export();
     test_retained_value_against_bounded_plo4_br();
+    test_combo_mass_fully_blocked_and_single_pair();
+    test_combo_mass_tiny_mass_and_sparse_range();
+    test_combo_mass_permutation_and_suit_relabeling();
+    test_combo_mass_seeded_random_fixtures();
+    printf("PLO4 combo_mass differential: %d fixed + %d seeded fixtures, "
+           "worst abs error %.3g, worst rel error %.3g (tolerances %.0e/%.0e)\n",
+           g_fixed_fixtures, g_seeded_fixtures, g_worst_abs, g_worst_rel,
+           PLO4_DIFF_ABS_TOL, PLO4_DIFF_REL_TOL);
     if (failures)
         fprintf(stderr, "test_plo4_certification: %d failure(s)\n", failures);
     else
