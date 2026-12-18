@@ -140,6 +140,7 @@ typedef struct
     uint64_t horizon;
     pe_precision_mode_t precision;
     double precision_error_budget;
+    pe_simd_kernel_t simd_kernel;
     int range_enumerated;
     int first_to_act;
     const char *range_text[2];
@@ -567,6 +568,8 @@ static void usage(const char *program)
             "  --dcfr-horizon N      n in the schedule equations (default 1000)\n"
             "  --precision NAME      f64, f32, mixed, fixed16 or adaptive\n"
             "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
+            "  --simd-kernel NAME    auto, scalar, neon, avx2 or avx512\n"
+            "  --list-simd-kernels  report per-ISA solver kernel availability\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
             "  --reach-trace PATH   JSONL live CFR showdown reaches (river only)\n"
@@ -656,6 +659,8 @@ static int write_report(const char *path, const options_t *options,
     double last_elapsed_seconds = 0.0;
     double last_solve_seconds = 0.0;
     pe_dcfr_params_t params;
+    pe_simd_kernel_t simd_selected;
+    char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
     char peak_rss_text[32];
@@ -677,6 +682,16 @@ static int write_report(const char *path, const options_t *options,
     if (resolve_params(options, params_iteration, &params) != 0)
     {
         fprintf(stderr, "pe-plo4-lane-a: cannot resolve the DCFR parameters\n");
+        if (path)
+            fclose(file);
+        return -1;
+    }
+    if (pe_simd_kernel_resolve(options->simd_kernel, &simd_selected,
+                               simd_reason, sizeof(simd_reason)) != 0)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: SIMD kernel %s unavailable: %s\n",
+                pe_simd_kernel_name(options->simd_kernel), simd_reason);
         if (path)
             fclose(file);
         return -1;
@@ -703,6 +718,8 @@ static int write_report(const char *path, const options_t *options,
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
             "\"precision\":\"%s\",\"precision_error_budget\":%.17g,"
+            "\"solver_kernel\":\"%s\",\"solver_precision\":\"%s\","
+            "\"cpu_threads\":%d,"
             "\"range_mode\":\"%s\","
             "\"chance\":{\"mode\":\"%s\",\"candidate_outcomes\":%zu,"
             "\"weight_per_candidate\":%.17g,"
@@ -741,6 +758,9 @@ static int write_report(const char *path, const options_t *options,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
             options->precision_error_budget,
+            pe_simd_kernel_name(simd_selected),
+            pe_simd_kernel_precision(simd_selected),
+            1,
             options->range_text[0] ? "explicit"
                                    : (options->range_enumerated ? "enumerated"
                                                                 : "sampled"),
@@ -860,6 +880,7 @@ int main(int argc, char **argv)
     options.first_to_act = 1;
     options.precision = config.execution.precision;
     options.precision_error_budget = config.execution.precision_error_budget;
+    options.simd_kernel = config.execution.simd_kernel;
     options.short_all_in = 1;
     memset(weighted, 0, sizeof(weighted));
     memset(&profile, 0, sizeof(profile));
@@ -876,6 +897,31 @@ int main(int argc, char **argv)
         if (strcmp(name, "--help") == 0 || strcmp(name, "-h") == 0)
         {
             usage(argv[0]);
+            return 0;
+        }
+        if (strcmp(name, "--list-simd-kernels") == 0)
+        {
+            pe_simd_kernel_probe_t probe;
+            pe_simd_kernel_t kernels[3] =
+                {PE_SIMD_KERNEL_NEON, PE_SIMD_KERNEL_AVX2,
+                 PE_SIMD_KERNEL_AVX512};
+            size_t index;
+            if (pe_simd_kernel_probe(&probe) != 0)
+                return 1;
+            printf("{\"selected\":\"%s\",\"precision\":\"%s\","
+                   "\"kernels\":{\"scalar\":{\"available\":true,"
+                   "\"reason\":\"\"}",
+                   pe_simd_kernel_name(probe.selected), probe.precision);
+            for (index = 0u; index < 3u; ++index)
+            {
+                char reason[PE_SIMD_KERNEL_REASON_MAX] = "";
+                int available = pe_simd_kernel_available(
+                    kernels[index], reason, sizeof(reason));
+                printf(",\"%s\":{\"available\":%s,\"reason\":\"%s\"}",
+                       pe_simd_kernel_name(kernels[index]),
+                       available ? "true" : "false", reason);
+            }
+            printf("}}\n");
             return 0;
         }
         if (strcmp(name, "--all-in") == 0)
@@ -987,6 +1033,11 @@ int main(int argc, char **argv)
                 !(options.precision_error_budget > 0.0))
                 return 2;
         }
+        else if (strcmp(name, "--simd-kernel") == 0 && value)
+        {
+            if (pe_simd_kernel_parse(value, &options.simd_kernel) != 0)
+                return 2;
+        }
         else if (strcmp(name, "--ablation") == 0 && value)
         {
             options.ablation = pe_experimental_ablation_from_name(value);
@@ -1064,6 +1115,19 @@ int main(int argc, char **argv)
         }
         /* Every accepted option takes one value. */
         arg += 2;
+    }
+
+    {
+        pe_simd_kernel_t selected;
+        char reason[PE_SIMD_KERNEL_REASON_MAX];
+        if (pe_simd_kernel_resolve(options.simd_kernel, &selected, reason,
+                                   sizeof(reason)) != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: SIMD kernel %s unavailable: %s\n",
+                    pe_simd_kernel_name(options.simd_kernel), reason);
+            return 2;
+        }
     }
 
     if ((options.range_text[0] != NULL) != (options.range_text[1] != NULL))
@@ -1261,6 +1325,7 @@ int main(int argc, char **argv)
     config.seed = options.seed;
     config.execution.precision = options.precision;
     config.execution.precision_error_budget = options.precision_error_budget;
+    config.execution.simd_kernel = options.simd_kernel;
 
     history.schedule = options.schedule;
     history.horizon = options.horizon;

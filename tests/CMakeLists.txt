@@ -1325,6 +1325,9 @@ add_poker_test(test_pe_compute_cpu_par)
 set_tests_properties(test_pe_compute_cpu_par PROPERTIES LABELS "solver;solver-v3;par03")
 add_poker_test(test_compute_cpu_ref)
 set_tests_properties(test_compute_cpu_ref PROPERTIES LABELS "solver;solver-v3;gpu01")
+add_poker_test(test_pe_compute_simd)
+set_tests_properties(test_pe_compute_simd PROPERTIES
+    LABELS "solver;solver-v3;simd;iss628")
 add_poker_test(test_pe_compute_gpu_updates)
 target_include_directories(test_pe_compute_gpu_updates PRIVATE
     ${CMAKE_SOURCE_DIR}/src/solver/adapters)
@@ -1493,6 +1496,21 @@ if(TARGET pe-plo4-certify)
                 --repo ${CMAKE_SOURCE_DIR})
         set_tests_properties(pe_plo4_tree_certification_cli PROPERTIES
             LABELS "solver;cli;plo4;river;certification;tree;profile;iss632"
+            TIMEOUT 120)
+    endif()
+    # Issue #628: scalar and selected SIMD profiles must agree and be
+    # independently certified; unsupported forced ISAs fail before solving.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a AND
+       TARGET mpf_run_with_metrics)
+        add_test(NAME pe_plo4_compute_simd_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_compute_simd.py
+                --lane-a $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --mpf $<TARGET_FILE:mpf_run_with_metrics>
+                --repo ${CMAKE_SOURCE_DIR})
+        set_tests_properties(pe_plo4_compute_simd_parity PROPERTIES
+            LABELS "solver;cli;plo4;river;certification;simd;iss628"
             TIMEOUT 120)
     endif()
     # Issue #283: the CLI must emit a certified exact certificate for the

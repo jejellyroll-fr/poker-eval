@@ -43,6 +43,8 @@ typedef struct
     pe_averaging_mode_t averaging;
     int have_precision;
     pe_precision_mode_t precision;
+    int have_simd_kernel;
+    pe_simd_kernel_t simd_kernel;
     int have_alpha;
     double alpha;
     int have_beta;
@@ -72,7 +74,9 @@ static int run_vector_backend(cfr_game_t *legacy, int iterations,
     pe_progress_t progress;
     pe_metrics_t metrics;
     pe_runtime_capabilities_t runtime;
-    const pe_runtime_backend_info_t *runtime_backend;
+    const     pe_runtime_backend_info_t *runtime_backend;
+    pe_simd_kernel_t simd_selected = PE_SIMD_KERNEL_AUTO;
+    char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
     int adapter_ready = 0;
 
     if (!legacy || !backend_name || iterations <= 0)
@@ -145,6 +149,15 @@ static int run_vector_backend(cfr_game_t *legacy, int iterations,
     config.execution.backend = kind;
     config.execution.precision = precision;
     config.execution.cpu_threads = cpu_threads;
+    if (overrides != NULL && overrides->have_simd_kernel)
+        config.execution.simd_kernel = overrides->simd_kernel;
+    if (pe_simd_kernel_resolve(config.execution.simd_kernel, &simd_selected,
+                               simd_reason, sizeof(simd_reason)) != 0)
+    {
+        fprintf(stderr, "SIMD kernel unavailable: %s\n", simd_reason);
+        pe_legacy_vector_adapter_destroy(&adapter);
+        return -1;
+    }
     /* The game tree remains owned by the exact legacy-to-vector adapter. GPU
        compute ports are used for batched updates/terminal jobs; CPU backends
        execute the same traversal with their selected update kernel. */
@@ -166,11 +179,15 @@ static int run_vector_backend(cfr_game_t *legacy, int iterations,
     status = solver ? pe_solver_run(solver) : PE_SOLVER_ERR_OUT_OF_MEMORY;
     printf("v3_backend=%s status=%d\n", backend_name, (int)status);
     printf("v3_runtime=backend_validated=1 simd_detected=%s simd_cfr=%s "
+           "simd_kernel=%s simd_precision=%s threads=%d "
            "algorithm=%s traversal=%s regret=%s policy=%s averaging=%s\n",
            pe_runtime_simd_name(runtime.simd),
            (kind == PE_COMPUTE_CPU_REF || kind == PE_COMPUTE_CPU_PAR)
-               ? (runtime.simd == SIMD_NONE ? "scalar-fallback" : "integrated")
+               ? (simd_selected == PE_SIMD_KERNEL_SCALAR
+                      ? "scalar-fallback" : "integrated")
                : "not-integrated",
+           pe_simd_kernel_name(simd_selected),
+           pe_simd_kernel_precision(simd_selected), cpu_threads,
            config.algorithm.preset == PE_PRESET_CUSTOM
                ? "custom" : pe_preset_name(algorithm),
            pe_traversal_name(config.algorithm.traversal),
@@ -263,6 +280,8 @@ static void usage(const char *prog)
             "  --print-execution-plan  Print the resolved v3 execution plan and exit\n"
             "  --help                   Show this message\n",
             prog);
+    fprintf(stderr,
+            "  --simd-kernel <isa>     Solver SIMD kernel: auto, scalar, neon, avx2, avx512\n");
 }
 
 static void print_algorithms(void)
@@ -338,6 +357,8 @@ static int run_introspection(pe_algorithm_preset_t preset, int have_preset,
     {
         if (overrides->have_precision)
             config.execution.precision = overrides->precision;
+        if (overrides->have_simd_kernel)
+            config.execution.simd_kernel = overrides->simd_kernel;
         if (overrides->have_alpha)
             config.algorithm.dcfr_alpha = overrides->alpha;
         if (overrides->have_beta)
@@ -973,6 +994,7 @@ int main(int argc, char **argv)
     pe_algorithm_preset_t selected_preset = PE_PRESET_EXTERNAL_MCCFR;
     pe_compute_kind_t selected_backend = PE_COMPUTE_AUTO;
     pe_precision_mode_t selected_precision = PE_PREC_F64;
+    pe_simd_kernel_t selected_simd_kernel = PE_SIMD_KERNEL_AUTO;
     cli_solver_overrides_t overrides;
 
     memset(&overrides, 0, sizeof(overrides));
@@ -1199,6 +1221,15 @@ int main(int argc, char **argv)
         {
             precision_name = argv[++i];
         }
+        else if (strcmp(argv[i], "--simd-kernel") == 0 && i + 1 < argc)
+        {
+            if (pe_simd_kernel_parse(argv[++i], &overrides.simd_kernel) != 0)
+            {
+                fprintf(stderr, "Unknown SIMD kernel: %s\n", argv[i]);
+                return 1;
+            }
+            overrides.have_simd_kernel = 1;
+        }
         else if (strcmp(argv[i], "--alpha") == 0 && i + 1 < argc)
         {
             if (!parse_double(argv[++i], &overrides.alpha))
@@ -1330,6 +1361,18 @@ int main(int argc, char **argv)
         }
     }
 
+    {
+        char reason[PE_SIMD_KERNEL_REASON_MAX];
+        if (pe_simd_kernel_resolve(
+                overrides.have_simd_kernel ? overrides.simd_kernel
+                                           : PE_SIMD_KERNEL_AUTO,
+                &selected_simd_kernel, reason, sizeof(reason)) != 0)
+        {
+            fprintf(stderr, "SIMD kernel unavailable: %s\n", reason);
+            return 2;
+        }
+    }
+
     if (list_algorithms)
     {
         print_algorithms();
@@ -1348,6 +1391,7 @@ int main(int argc, char **argv)
         pe_compute_kind_t backend = PE_COMPUTE_COUNT;
         int have_expert_override = traversal_name != NULL || regret_name != NULL ||
                                    policy_name != NULL ||
+                                   overrides.have_simd_kernel ||
                                    averaging_name != NULL || precision_name != NULL ||
                                    overrides.have_alpha || overrides.have_beta ||
                                    overrides.have_gamma ||
@@ -1964,6 +2008,9 @@ int main(int argc, char **argv)
         lane_cfg.execution.stages.terminal_eval = lane_backend;
         lane_cfg.execution.precision = selected_precision;
         lane_cfg.execution.cpu_threads = cpu_threads;
+        lane_cfg.execution.simd_kernel = overrides.have_simd_kernel
+                                              ? overrides.simd_kernel
+                                              : PE_SIMD_KERNEL_AUTO;
         lane_cfg.execution.sample_batch_size = (size_t)sample_batch;
         lane_cfg.execution.deterministic = 1;
         lane_cfg.problem.expected_infosets = 1u;
@@ -2019,10 +2066,13 @@ int main(int argc, char **argv)
                pe_precision_name(selected_precision), cpu_threads,
                sample_batch, iterations, (int)lane_status);
         printf("lane_b_runtime=backend_validated=%d simd_detected=%s "
-               "simd_cfr=not-integrated\n",
+               "simd_cfr=not-integrated simd_kernel=%s simd_precision=%s "
+               "threads=%d\n",
                runtime_caps_valid ? 1 : 0,
                runtime_caps_valid ? pe_runtime_simd_name(runtime_caps.simd)
-                                   : "unknown");
+                                   : "unknown",
+               pe_simd_kernel_name(selected_simd_kernel),
+               pe_simd_kernel_precision(selected_simd_kernel), cpu_threads);
         printf("lane_b_benchmark=cpu_seconds:%.6f trajectories:%llu throughput:%.3f/s\n",
                elapsed_cpu, (unsigned long long)trajectories,
                trajectories_per_second);
@@ -2064,6 +2114,8 @@ int main(int argc, char **argv)
                         "\"averaging\":\"%s\",\"backend\":\"%s\","
                         "\"backend_validated\":%s,\"precision\":\"%s\","
                         "\"simd_detected\":\"%s\","
+                        "\"solver_kernel\":\"%s\","
+                        "\"solver_precision\":\"%s\","
                         "\"simd_cfr_integrated\":false,\"threads\":%d,"
                         "\"iterations\":%d,\"sample_batch\":%d,"
                         "\"trajectories\":%llu,\"cpu_seconds\":%.9f,"
@@ -2079,6 +2131,8 @@ int main(int argc, char **argv)
                         pe_precision_name(selected_precision),
                         runtime_caps_valid ? pe_runtime_simd_name(runtime_caps.simd)
                                            : "unknown",
+                        pe_simd_kernel_name(selected_simd_kernel),
+                        pe_simd_kernel_precision(selected_simd_kernel),
                         cpu_threads,
                         iterations, sample_batch,
                         (unsigned long long)trajectories, elapsed_cpu,

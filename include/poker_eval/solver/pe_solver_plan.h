@@ -130,6 +130,9 @@ struct pe_execution_plan_t {
     uint64_t wop_warmup_iterations;
     uint64_t vad_warmup_iterations;
     pe_experimental_ablation_t experimental_ablation;
+
+    /* Concrete SIMD kernel selected for CPU dense operations, never AUTO. */
+    pe_simd_kernel_t simd_kernel;
 };
 
 /* ------------------------------------------------------------------ *

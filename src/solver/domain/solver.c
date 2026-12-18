@@ -937,6 +937,7 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     memset(&compute_config, 0, sizeof(compute_config));
     compute_config.cpu_threads = solver->config.execution.cpu_threads;
     compute_config.deterministic = solver->config.execution.deterministic;
+    compute_config.simd_kernel = plan->simd_kernel;
     compute_config.sample_batch_size = solver->config.execution.sample_batch_size;
     compute_config.terminal_batch_size = solver->config.execution.terminal_batch_size;
     compute_config.update_batch_size = solver->config.execution.update_batch_size;
@@ -1753,6 +1754,7 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
     memset(&compute_config, 0, sizeof(compute_config));
     compute_config.cpu_threads = solver->config.execution.cpu_threads;
     compute_config.deterministic = solver->config.execution.deterministic;
+    compute_config.simd_kernel = plan->simd_kernel;
     compute_config.sample_batch_size = solver->config.execution.sample_batch_size;
     compute_config.terminal_batch_size = solver->config.execution.terminal_batch_size;
     compute_config.update_batch_size = solver->config.execution.update_batch_size;
