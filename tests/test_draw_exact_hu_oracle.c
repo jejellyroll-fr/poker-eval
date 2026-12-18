@@ -7,14 +7,15 @@
  * uniform replacement draws and a terminal showdown callback.  This test
  * checks it against an oracle written from the rules:
  *
- *   1. the independent reference owns the Badugi, 2-7 and A-5 low evaluators,
- *      the discard/keep replacement pools and the public discard count;
+ *   1. the independent reference owns the Badugi, 2-7, A-5 low and 5-card high
+ *      evaluators, the discard/keep replacement pools and the public discard
+ *      count;
  *   2. every P0 action, P1 action, replacement outcome and terminal payoff is
  *      walked through the adapter and compared with the reference, including
  *      every replacement combination and the no-overlap invariant;
  *   3. the oracle covers several fixed starting hands, tied showdowns and
  *      discard sizes from 0 to the hand size for each seat; the exact walk
- *      covers Badugi 0..4 and 2-7/A-5 0..4, and the five-card discard is
+ *      covers Badugi 0..4 and 2-7/A-5/5-card high 0..4, and the five-card discard is
  *      checked by its exact outcome count and a deterministic adapter sample
  *      because C(47,5) leaves would dominate the sanitizer run;
  *   4. a fixed behavioral strategy is evaluated and responded to exactly by
@@ -35,6 +36,7 @@
 #include <string.h>
 
 #include <poker_eval/core/cardmask_compat.h>
+#include <poker_eval/core/eval.h>
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 #include <poker_eval/engine/solvers/cfr/draw_game_adapter.h>
@@ -188,8 +190,10 @@ typedef struct
 
 static int ref_cmp_int(int a, int b) { return (a > b) - (a < b); }
 
-/* Standard five-card high rank, written from the rules. Higher is better. */
-static ref_std_t ref_high5(mask_t hand)
+/* Standard five-card high rank, written from the rules. Higher is better.
+ * With wheel_straight set, A-2-3-4-5 is a 5-high straight (5-card high);
+ * without it, the wheel is not a straight (2-7 lowball). */
+static ref_std_t ref_high5_variant(mask_t hand, int wheel_straight)
 {
     int cards[5], n = 0;
     int ranks[5];
@@ -220,9 +224,13 @@ static ref_std_t ref_high5(mask_t hand)
     }
     sort_desc(ranks, 5);
     if (distinct == 5 && max_rank - min_rank == 4)
+        straight = 1;
+    else if (wheel_straight && distinct == 5 &&
+             ranks[0] == 14 && ranks[1] == 5 && ranks[2] == 4 &&
+             ranks[3] == 3 && ranks[4] == 2)
     {
         straight = 1;
-        if (ranks[0] == 14 && ranks[1] == 5) straight = 0;
+        ranks[0] = 5; /* the wheel counts as a 5-high straight */
     }
     for (int rank = 14; rank >= 1; --rank)
     {
@@ -286,6 +294,16 @@ static ref_std_t ref_high5(mask_t hand)
         out.n = 5;
     }
     return out;
+}
+
+static ref_std_t ref_high5(mask_t hand)
+{
+    return ref_high5_variant(hand, 0);
+}
+
+static ref_std_t ref_high_std5(mask_t hand)
+{
+    return ref_high5_variant(hand, 1);
 }
 
 static int ref_std_cmp(const ref_std_t *a, const ref_std_t *b)
@@ -456,6 +474,16 @@ static double ref_showdown_u0(const ref_draw_t *rg, mask_t p0, mask_t p1)
         /* A-5 lowball: the lower hand wins. */
         if (cmp < 0) return 1.0;
         if (cmp > 0) return -1.0;
+        return 0.0;
+    }
+    if (rg->variant == PE_DRAW_SINGLE_DRAW_HIGH)
+    {
+        ref_std_t a = ref_high_std5(p0);
+        ref_std_t b = ref_high_std5(p1);
+        int cmp = ref_std_cmp(&a, &b);
+        /* 5-card high: the higher standard hand wins. */
+        if (cmp > 0) return 1.0;
+        if (cmp < 0) return -1.0;
         return 0.0;
     }
     {
@@ -654,6 +682,13 @@ static double prod_terminal_value(mask_t p0, mask_t p1, int player, void *user)
                                                      mask_popcount(p0));
         BadugiHandVal b = StdDeck_BadugiRules_EVAL_N(to_std_mask(p1),
                                                      mask_popcount(p1));
+        u0 = (a > b) ? 1.0 : (a < b) ? -1.0 : 0.0;
+    }
+    else if (ctx->variant == PE_DRAW_SINGLE_DRAW_HIGH)
+    {
+        /* Standard high HandVal: the larger value is the better hand. */
+        HandVal a = StdDeck_StdRules_EVAL_N(to_std_mask(p0), mask_popcount(p0));
+        HandVal b = StdDeck_StdRules_EVAL_N(to_std_mask(p1), mask_popcount(p1));
         u0 = (a > b) ? 1.0 : (a < b) ? -1.0 : 0.0;
     }
     else
@@ -1312,12 +1347,12 @@ static void run_discard_range_case(pe_draw_variant_t variant, int hand_size,
     run_draw_case_ref(&rg, td27_lower_better, 0, name);
 }
 
-/* The 2-7 five-card discard has C(47,5) = 1,533,939 replacement outcomes per
+/* A five-card discard has C(47,5) = 1,533,939 replacement outcomes per
  * seat.  Walking every leaf through the allocating adapter is too slow under
  * ASan, so this case checks the exact action/chance shape and a deterministic
  * sample of outcomes through the adapter, including the first and last
  * outcomes and the independent terminal payoff. */
-static void run_27_full_discard_case(pe_draw_variant_t variant,
+static void run_full_discard_case(pe_draw_variant_t variant,
                                      const char *p0_text, const char *p1_text,
                                      int drawer, const char *name)
 {
@@ -1552,6 +1587,12 @@ int main(void)
                   "Ks", "8h", td27_lower_better, "27 single-draw exact HU");
     run_draw_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5h7s", "2h3c4d5s7h",
                   "7s", "7h", td27_lower_better, "27 single-draw tie");
+    run_draw_case(PE_DRAW_SINGLE_DRAW_HIGH, 5, "AsKdQcJh9s", "AdKcQsJd8h",
+                  "9s", "8h", 0, "5-card high exact HU");
+    run_draw_case(PE_DRAW_SINGLE_DRAW_HIGH, 5, "AsAdKcQdJh", "AhAcKsQsJs",
+                  "Jh", "Js", 0, "5-card high tie");
+    run_draw_case(PE_DRAW_SINGLE_DRAW_HIGH, 5, "As2d3c4h6s", "KdQcJh9s8d",
+                  "6s", "8d", 0, "5-card high second hand");
     run_draw_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4h5s", "Ah2c3s4d6h",
                   "5s", "6h", 1, "a5 triple-draw exact HU");
     run_draw_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4h5s", "Ah2c3s4d5h",
@@ -1577,24 +1618,34 @@ int main(void)
     run_discard_range_case(PE_DRAW_SINGLE_DRAW_27, 5, "2s3d4c5hKs",
                            "2h3c4d6s8h", 1, 4, td27_lower_better,
                            "27 single P1 discards 0..4");
+    run_discard_range_case(PE_DRAW_SINGLE_DRAW_HIGH, 5, "AsKdQcJh9s",
+                           "AdKcQsJd8h", 0, 4, 0,
+                           "5-card high P0 discards 0..4");
+    run_discard_range_case(PE_DRAW_SINGLE_DRAW_HIGH, 5, "AsKdQcJh9s",
+                           "AdKcQsJd8h", 1, 4, 0,
+                           "5-card high P1 discards 0..4");
     run_discard_range_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4hKs",
                            "Ah2c3s4dQh", 0, 4, 1,
                            "a5 P0 discards 0..4");
     run_discard_range_case(PE_DRAW_TRIPLE_DRAW_A5, 5, "As2d3c4hKs",
                            "Ah2c3s4dQh", 1, 4, 1,
                            "a5 P1 discards 0..4");
-    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
-                             "2h3c4d6s8h", 0, "27 P0 discards all 5");
-    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
-                             "2h3c4d6s8h", 1, "27 P1 discards all 5");
-    run_27_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
-                             "2h3c4d6s8h", 0, "27 single P0 all 5");
-    run_27_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
-                             "2h3c4d6s8h", 1, "27 single P1 all 5");
-    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
-                             "Ah2c3s4dQh", 0, "a5 P0 discards all 5");
-    run_27_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
-                             "Ah2c3s4dQh", 1, "a5 P1 discards all 5");
+    run_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
+                          "2h3c4d6s8h", 0, "27 P0 discards all 5");
+    run_full_discard_case(PE_DRAW_TRIPLE_DRAW_27, "2s3d4c5hKs",
+                          "2h3c4d6s8h", 1, "27 P1 discards all 5");
+    run_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
+                          "2h3c4d6s8h", 0, "27 single P0 all 5");
+    run_full_discard_case(PE_DRAW_SINGLE_DRAW_27, "2s3d4c5hKs",
+                          "2h3c4d6s8h", 1, "27 single P1 all 5");
+    run_full_discard_case(PE_DRAW_SINGLE_DRAW_HIGH, "AsKdQcJh9s",
+                          "AdKcQsJd8h", 0, "5-card high P0 all 5");
+    run_full_discard_case(PE_DRAW_SINGLE_DRAW_HIGH, "AsKdQcJh9s",
+                          "AdKcQsJd8h", 1, "5-card high P1 all 5");
+    run_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
+                          "Ah2c3s4dQh", 0, "a5 P0 discards all 5");
+    run_full_discard_case(PE_DRAW_TRIPLE_DRAW_A5, "As2d3c4hKs",
+                          "Ah2c3s4dQh", 1, "a5 P1 discards all 5");
 
     if (g_failures != 0)
     {

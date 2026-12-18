@@ -125,8 +125,8 @@
       "id": "draw_one_round_cfr_adapter",
       "name": "Two-player one-draw CFR adapter",
       "status": "tested",
-      "scope": "one draw round with caller-supplied discard menus for Badugi, 2-7 draw games and A-5 triple draw",
-      "variants": ["badugi", "27_triple_draw", "27_single_draw", "a5_triple_draw"],
+      "scope": "one draw round with caller-supplied discard menus for Badugi, 2-7 draw games, A-5 triple draw and 5-card draw high",
+      "variants": ["badugi", "27_triple_draw", "27_single_draw", "5draw_high_std", "a5_triple_draw"],
       "evidence": [
         "src/engine/solvers/cfr/draw_game_adapter.c",
         "src/engine/solvers/cfr/draw_chance.c",
@@ -134,7 +134,7 @@
         "tests/test_draw_chance.c",
         "tests/test_draw_exact_hu_oracle.c"
       ],
-      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver"
+      "limitations": "one draw round only, no betting; the exact oracle covers several fixed starting hands, tied showdowns and discard sizes 0..hand size (exact walk 0..4 and the five-card discard by exact count plus deterministic sample, one seat drawing at a time); no multi-round solver; 5-card draw high is on the standard 52-card deck only"
     },
     {
       "id": "full_street_cfr_solver",
@@ -150,7 +150,7 @@
       "name": "Independent exact heads-up Stud/Draw oracle",
       "status": "tested",
       "scope": "exact best response and exact LP value comparison in finite heads-up Stud river (high, Hi/Lo 8-or-better, Hi/Lo no qualifier and Razz) and one-draw games",
-      "variants": ["7stud_high", "7stud_hilo8", "7stud_hilo_noqual", "razz", "badugi", "27_triple_draw", "27_single_draw", "a5_triple_draw"],
+      "variants": ["7stud_high", "7stud_hilo8", "7stud_hilo_noqual", "razz", "badugi", "27_triple_draw", "27_single_draw", "5draw_high_std", "a5_triple_draw"],
       "evidence": [
         "tests/test_stud_exact_hu_oracle.c",
         "tests/test_draw_exact_hu_oracle.c"
@@ -406,6 +406,8 @@
       "hand_size": 5,
       "street_gate_id": "5draw_high_std",
       "payoff_rules": "standard high showdown on the standard 52-card deck",
+      "exact_br_support": {"status": "tested", "detail": "tests/test_draw_exact_hu_oracle.c compares the one-draw adapter with an independent standard high reference, exact best response and matrix-game LP on fixed 5-card high hands, a tied showdown and discard sizes 0..hand size; exact walk 0..4, and the five-card discard by exact count and deterministic sample"},
+      "limitations": ["the one-draw CFR adapter covers one draw round without betting"],
       "lanes": {
         "street_engine": {
           "status": "tested",
@@ -415,7 +417,7 @@
         },
         "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py"]},
         "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_draw_multiplayer_chance.c", "tests/test_stud_draw_street_gates.c"]},
-        "solver": {"status": "unsupported", "evidence": []}
+        "solver": {"status": "tested", "evidence": ["src/engine/solvers/cfr/draw_game_adapter.c", "src/engine/solvers/cfr/draw_chance.c", "src/engine/solvers/cfr/draw_abstraction.c", "tests/test_draw_game_adapter.c", "tests/test_draw_chance.c", "tests/test_draw_abstraction.c", "tests/test_draw_exact_hu_oracle.c"]}
       }
     },
     {
