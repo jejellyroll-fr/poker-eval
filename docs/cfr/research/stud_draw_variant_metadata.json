@@ -77,18 +77,19 @@
       "id": "draw_street_engine",
       "name": "Draw street and betting engine",
       "status": "tested",
-            "scope": "Badugi, 2-7 triple draw, A-5 triple draw and 2-7 single draw steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
+            "scope": "Badugi, 2-7 triple draw, A-5 triple draw, 2-7 single draw and 5-card draw high steps, draw legality, fixed-limit betting, stacks and the whole-hand driver",
       "variants": [
         "badugi",
         "27_triple_draw",
         "27_single_draw",
+        "5draw_high_std",
         "a5_triple_draw"
       ],
       "evidence": [
         "src/engine/draw_streets.c",
         "tests/test_draw_street_state_machine.c"
       ],
-      "limitations": "no ante; 2-7 single draw has one draw round and two betting rounds (small, big); the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller"
+      "limitations": "no ante; the single draw games (2-7 single draw and 5-card draw high) have one draw round and two betting rounds (small, big); the street engine does not sample replacements (pe_draw_chance and the multi-seat chance test cover that separately); showdown places come from the caller"
     },
     {
       "id": "draw_multiplayer_chance",
@@ -398,14 +399,19 @@
       }
     },
     {
-      "id": "5draw_high_std",
+            "id": "5draw_high_std",
       "name": "5-card Draw High",
       "enum": "game_5draw_std",
       "family": "draw",
       "hand_size": 5,
       "payoff_rules": "standard high showdown on the standard 52-card deck",
       "lanes": {
-        "street_engine": {"status": "unsupported", "evidence": []},
+        "street_engine": {
+          "status": "tested",
+          "evidence": [
+            "tests/test_draw_street_state_machine.c"
+          ]
+        },
         "showdown": {"status": "tested", "evidence": ["tests/test_python_draw_games.py"]},
         "draw_chance": {"status": "tested", "evidence": ["tests/test_draw_chance.c", "tests/test_draw_multiplayer_chance.c", "tests/test_stud_draw_street_gates.c"]},
         "solver": {"status": "unsupported", "evidence": []}
