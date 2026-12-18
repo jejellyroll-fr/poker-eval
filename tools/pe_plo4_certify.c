@@ -590,6 +590,8 @@ static int run_tree_certification_mode(const options_t *options)
     printf("}\n");
     pe_plo4_tree_profile_free(&profile);
     plo4_loaded_tree_release(&loaded);
+    pe_plo4_weighted_range_free(&weighted[0]);
+    pe_plo4_weighted_range_free(&weighted[1]);
     return result.verdict == PE_PLO4_CERT_VERDICT_CERTIFIED ? 0 : 1;
 
 invalid:
