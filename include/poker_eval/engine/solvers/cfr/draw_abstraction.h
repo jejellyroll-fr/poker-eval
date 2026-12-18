@@ -15,7 +15,8 @@ typedef enum pe_draw_variant_e {
     PE_DRAW_BADUGI = 0,
     PE_DRAW_TRIPLE_DRAW_27 = 1,
     PE_DRAW_SINGLE_DRAW_27 = 2,
-    PE_DRAW_TRIPLE_DRAW_A5 = 3
+    PE_DRAW_TRIPLE_DRAW_A5 = 3,
+    PE_DRAW_SINGLE_DRAW_HIGH = 4
 } pe_draw_variant_t;
 
 typedef struct pe_draw_features_s {

@@ -74,6 +74,20 @@ int main(void)
                pe_draw_abstraction_key(PE_DRAW_TRIPLE_DRAW_27, triple, MASK_EMPTY));
     }
 
+    /* 5-card draw high uses ace-high ordering and a distinct key. */
+    {
+        pe_draw_features_t high;
+        assert(pe_draw_features(PE_DRAW_SINGLE_DRAW_HIGH,
+                                mask_set(MASK_EMPTY, badugi_cards[0]),
+                                MASK_EMPTY, &high) == 0);
+        assert(high.rank_sum == 14 && high.low_cards == 0);
+        assert(pe_draw_features(PE_DRAW_SINGLE_DRAW_HIGH, triple, MASK_EMPTY, &high) == 0);
+        assert(high.cards_kept == 5 && high.paired_ranks == 1);
+        assert(pe_draw_abstraction_key(PE_DRAW_SINGLE_DRAW_HIGH, triple, MASK_EMPTY) != 0);
+        assert(pe_draw_abstraction_key(PE_DRAW_SINGLE_DRAW_HIGH, triple, MASK_EMPTY) !=
+               pe_draw_abstraction_key(PE_DRAW_SINGLE_DRAW_27, triple, MASK_EMPTY));
+    }
+
     assert(pe_draw_features(PE_DRAW_BADUGI, (mask_t)1ULL << 52,
                             MASK_EMPTY, &f) != 0);
     assert(pe_draw_features(PE_DRAW_BADUGI, badugi, (mask_t)1ULL << 52,

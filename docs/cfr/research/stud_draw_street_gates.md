@@ -36,8 +36,8 @@ independent reference fixtures for the eight games.
   solver, and none claims a multi-round Draw solver.
 - Multi-seat Draw chance: `tests/test_draw_multiplayer_chance.c` checks
   `pe_draw_chance_init_blocked` for three seats over three draw rounds in
-  Badugi and 2-7, and over one draw round in 2-7 single draw, against an
-  independent reference. It is a chance test only.
+  Badugi and 2-7, and over one draw round in the single draw games (2-7 and
+  5-card draw high), against an independent reference. It is a chance test only.
 
 ## How to read a status
 
