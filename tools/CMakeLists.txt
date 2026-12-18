@@ -77,6 +77,13 @@ add_executable(pe-plo4-mass-bench pe_plo4_mass_bench.c)
 target_include_directories(pe-plo4-mass-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-plo4-mass-bench PRIVATE poker_eval_modular m)
 
+if(TARGET poker_metal_regret)
+    add_executable(pe-metal-cfr-bench pe_metal_cfr_bench.c)
+    target_include_directories(pe-metal-cfr-bench PRIVATE
+        ${TOOLS_COMMON_INCLUDES})
+    target_link_libraries(pe-metal-cfr-bench PRIVATE poker_eval_modular m)
+endif()
+
 add_executable(pe-omaha-turn-bench pe_omaha_turn_bench.c)
 target_include_directories(pe-omaha-turn-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 # --threads fans the candidate rivers out over pthreads. glibc and macOS keep

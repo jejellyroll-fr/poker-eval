@@ -384,6 +384,7 @@ here instead of silently skipping it.")
                     LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
             install(FILES
                 ${CMAKE_SOURCE_DIR}/include/poker_eval/gpu/pe_regret_metal.h
+                ${CMAKE_SOURCE_DIR}/include/poker_eval/gpu/pe_compute_metal_diag.h
                 DESTINATION include/poker_eval/gpu)
         else()
             message(STATUS "Metal framework not found - the Metal backend will NOT be built")

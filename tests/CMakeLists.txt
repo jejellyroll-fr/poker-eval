@@ -1343,6 +1343,9 @@ add_poker_test(test_compute_regret_gpu)
 set_tests_properties(test_compute_regret_gpu PROPERTIES
     LABELS "solver;solver-v3;gpu;parity"
     SKIP_RETURN_CODE 77)
+add_poker_test(test_compute_metal_contract)
+set_tests_properties(test_compute_metal_contract PROPERTIES
+    LABELS "solver;solver-v3;gpu;metal;iss631")
 add_poker_test(test_solver_gpu_parity)
 set_tests_properties(test_solver_gpu_parity PROPERTIES
     LABELS "solver;solver-v3;gpu05"
@@ -1512,6 +1515,19 @@ if(TARGET pe-plo4-certify)
         set_tests_properties(pe_plo4_compute_simd_parity PROPERTIES
             LABELS "solver;cli;plo4;river;certification;simd;iss628"
             TIMEOUT 120)
+    endif()
+    # Issue #631: Metal CFR+/DCFR fused updates and frozen policies must pass
+    # the CPU parity, explicit-refusal and memory-accounting contract checks.
+    if(Python3_Interpreter_FOUND AND TARGET pe-metal-cfr-bench)
+        add_test(NAME pe_metal_cfr_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/bench_metal_cfr.py
+                --bench $<TARGET_FILE:pe-metal-cfr-bench>
+                --check)
+        set_tests_properties(pe_metal_cfr_parity PROPERTIES
+            LABELS "solver;cli;metal;gpu;iss631"
+            SKIP_RETURN_CODE 77
+            TIMEOUT 180)
     endif()
     # Issue #633: cached PLO4 compatible-mass index must pass the mass budget,
     # zero-support/stale-reach guards, frozen-strategy BR and lane A parity.
