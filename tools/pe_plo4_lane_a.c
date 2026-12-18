@@ -531,6 +531,46 @@ static int lane_range_view(const pe_omaha_range_t *source,
     return 0;
 }
 
+static char *read_text_arg(const char *path)
+{
+    FILE *file;
+    long length;
+    char *buffer;
+
+    if (!path || !path[0])
+        return NULL;
+    file = fopen(path, "rb");
+    if (!file)
+        return NULL;
+    if (fseek(file, 0L, SEEK_END) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    length = ftell(file);
+    if (length < 0L || length > 64L * 1024L * 1024L)
+    {
+        fclose(file);
+        return NULL;
+    }
+    rewind(file);
+    buffer = (char *)malloc((size_t)length + 1u);
+    if (!buffer)
+    {
+        fclose(file);
+        return NULL;
+    }
+    if (fread(buffer, 1u, (size_t)length, file) != (size_t)length)
+    {
+        free(buffer);
+        fclose(file);
+        return NULL;
+    }
+    buffer[length] = '\0';
+    fclose(file);
+    return buffer;
+}
+
 static void usage(const char *program)
 {
     fprintf(stderr,
@@ -541,8 +581,8 @@ static void usage(const char *program)
             "  --invested CHIPS      both players' prior investment (default 0)\n"
             "  --stack CHIPS         remaining stack per player (default 68.5)\n"
             "  --bet-size CHIPS      the single bet size (default 63)\n"
-            "  --range0 TEXT         explicit weighted combos, e.g. AsKdQcJh:0.5\n"
-            "  --range1 TEXT         explicit weighted combos for player 1\n"
+            "  --range0 TEXT|@PATH  explicit weighted combos, or a text file\n"
+            "  --range1 TEXT|@PATH  explicit weighted combos for player 1\n"
             "  --bet-fractions LIST  pot fractions, e.g. 0.5,1 (enables the\n"
             "                        versioned multi-size tree; default none)\n"
             "  --raise-fractions LIST  pot fractions for raises, or 'none'\n"
@@ -859,6 +899,7 @@ int main(int argc, char **argv)
     pe_plo4_river_tree_t tree;
     pe_plo4_tree_profile_t profile;
     pe_omaha_combo_t *combos = NULL;
+    char *loaded_ranges[2] = {NULL, NULL};
     FILE *trace_file = NULL;
     mask_t board = MASK_EMPTY;
     int tree_built = 0;
@@ -1198,6 +1239,20 @@ int main(int argc, char **argv)
         size_t i;
         for (i = 0u; i < 2u; ++i)
         {
+            if (options.range_text[i] &&
+                options.range_text[i][0] == '@')
+            {
+                loaded_ranges[i] = read_text_arg(options.range_text[i] + 1);
+                if (!loaded_ranges[i])
+                {
+                    fprintf(stderr,
+                            "pe-plo4-lane-a: cannot read range file %s\n",
+                            options.range_text[i] + 1);
+                    exit_code = 2;
+                    goto cleanup;
+                }
+                options.range_text[i] = loaded_ranges[i];
+            }
             if (pe_plo4_weighted_range_parse(options.range_text[i], board,
                                              &weighted[i]) != 0)
             {
@@ -1434,6 +1489,8 @@ cleanup:
         fclose(trace_file);
     free(history.items);
     free(combos);
+    free(loaded_ranges[0]);
+    free(loaded_ranges[1]);
     pe_plo4_weighted_range_free(&weighted[0]);
     pe_plo4_weighted_range_free(&weighted[1]);
     pe_plo4_weighted_range_free(&manifest_ranges[0]);

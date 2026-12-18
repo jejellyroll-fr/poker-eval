@@ -45,6 +45,7 @@ can jump directly to the topic you need.
 | Solver SIMD kernels | selectable scalar/NEON/AVX2/AVX-512 dense kernels, OS-aware runtime resolution, differential tests, independent certification and same-host benchmark (issue #628) | ✅ — see `solver_simd_kernels.md` |
 | PLO4 blocker-aware mass index | cached subset-key compatible-mass aggregation, legacy switch, dense/sparse measurements, memory, break-even and frozen BR gate (issue #633) | ✅ — see `plo4_blocker_mass.md` |
 | Metal CFR+/DCFR updates | fused F32 Metal update kernel, explicit refusal of unsupported modes, persistent buffers, phase/memory metrics and same-host go/no-go (issue #631) | experimental opt-in; no-go for default on Apple M5 — see `metal_cfr_updates.md` |
+| PLO4 cross-backend matrix | versioned per-cell algorithm/ISA/precision matrix, explicit unsupported cells, independent frozen-policy certification, #355 parity, #285 memory gate and gated ranking (issue #627) | ✅ — see `plo4_cross_backend_matrix.md` |
 
 ## CLI helpers
 
