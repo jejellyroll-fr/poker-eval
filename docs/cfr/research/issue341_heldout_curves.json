@@ -1,0 +1,594 @@
+{
+  "issue": 341,
+  "paper_revision": "2602.16928v3",
+  "paper_url": "https://arxiv.org/abs/2602.16928v3",
+  "protocol": {
+    "paper_split": "held-out / test games",
+    "paper_test_games": [
+      "4-player Kuhn Poker",
+      "3-player Leduc Poker"
+    ],
+    "initial_policy": "uniform from zero cumulative regret",
+    "horizon": 1000,
+    "reported_iterations": [
+      1,
+      250,
+      500,
+      501,
+      750,
+      1000
+    ],
+    "warmup_iterations": 500,
+    "average_first_valid_iteration": 501,
+    "cpu_threads": 1,
+    "deterministic": true,
+    "compute": "CPU F64 reference",
+    "policy_value": "independent exhaustive tree enumeration",
+    "best_response": "exact exhaustive unilateral best responses",
+    "exploitability": "paper Expl: raw NashConv divided by player count",
+    "paper_baselines": [
+      "CFR",
+      "CFR+",
+      "LCFR",
+      "DCFR",
+      "PCFR+",
+      "DPCFR+",
+      "HS-PCFR+(30)"
+    ],
+    "experimental": [
+      "WOP-CFR",
+      "VAD-CFR"
+    ],
+    "note": "Held-out comparison on the exact OpenSpiel-compatible game trees (no suit-isomorphic reduction). The 4-player Kuhn sweep is complete; full 3-player Leduc curves were not run under the current CPU budget and that limitation is recorded explicitly."
+  },
+  "heldout_games": [
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "infosets": 160,
+      "terminal_histories": 3960,
+      "curves_complete": true,
+      "algorithms": [
+        "CFR",
+        "CFR+",
+        "LCFR",
+        "DCFR",
+        "WOP-CFR",
+        "VAD-CFR"
+      ]
+    },
+    {
+      "game": "3-player Leduc Poker",
+      "players": 3,
+      "infosets": 25800,
+      "terminal_histories": 1043952,
+      "curves_complete": false,
+      "reason": "Measured single-thread CPU cost makes the full 1,000-iteration six-algorithm sweep and exact best-response checkpoints exceed the repository CI and interactive budget; the fixture is shape- and playthrough-validated and solver-integration checked instead."
+    }
+  ],
+  "curves": [
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "CFR",
+      "points": [
+        {
+          "iteration": 1,
+          "policy_values": [
+            0.309895833333,
+            0.0182291666667,
+            -0.127604166667,
+            -0.200520833333
+          ],
+          "nashconv": 3.47604166667,
+          "exploitability": 0.869010416667
+        },
+        {
+          "iteration": 250,
+          "policy_values": [
+            -0.0214366645616,
+            -0.018814928653,
+            -0.00288387977471,
+            0.0431354729893
+          ],
+          "nashconv": 0.0498337779373,
+          "exploitability": 0.0124584444843
+        },
+        {
+          "iteration": 500,
+          "policy_values": [
+            -0.0199706827484,
+            -0.0161264426062,
+            -0.00530630946028,
+            0.0414034348148
+          ],
+          "nashconv": 0.0301308895223,
+          "exploitability": 0.00753272238059
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.0199503889091,
+            -0.0161897704045,
+            -0.00529362929666,
+            0.0414337886102
+          ],
+          "nashconv": 0.0299345723484,
+          "exploitability": 0.00748364308711
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.0190539783698,
+            -0.0169857431087,
+            -0.00596720604688,
+            0.0420069275254
+          ],
+          "nashconv": 0.019628835237,
+          "exploitability": 0.00490720880924
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.019432240911,
+            -0.0173145406127,
+            -0.0054536259939,
+            0.0422004075176
+          ],
+          "nashconv": 0.0164194618865,
+          "exploitability": 0.00410486547163
+        }
+      ]
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "CFR+",
+      "points": [
+        {
+          "iteration": 1,
+          "policy_values": [
+            0.309895833333,
+            0.0182291666667,
+            -0.127604166667,
+            -0.200520833333
+          ],
+          "nashconv": 3.47604166667,
+          "exploitability": 0.869010416667
+        },
+        {
+          "iteration": 250,
+          "policy_values": [
+            -0.0170168752985,
+            -0.0158648394797,
+            -0.00700268773234,
+            0.0398844025106
+          ],
+          "nashconv": 0.0126135657443,
+          "exploitability": 0.00315339143607
+        },
+        {
+          "iteration": 500,
+          "policy_values": [
+            -0.014765557011,
+            -0.0144381755077,
+            -0.00830894142726,
+            0.037512673946
+          ],
+          "nashconv": 0.00501389080978,
+          "exploitability": 0.00125347270245
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.0147749733781,
+            -0.0144140705366,
+            -0.00830176816389,
+            0.0374908120786
+          ],
+          "nashconv": 0.00502737946341,
+          "exploitability": 0.00125684486585
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.0139221932831,
+            -0.0139113136833,
+            -0.00901166865053,
+            0.036845175617
+          ],
+          "nashconv": 0.00294896733509,
+          "exploitability": 0.000737241833771
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.0137077908379,
+            -0.0134911078976,
+            -0.00937510959133,
+            0.0365740083268
+          ],
+          "nashconv": 0.00181765141781,
+          "exploitability": 0.000454412854453
+        }
+      ]
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "LCFR",
+      "points": [
+        {
+          "iteration": 1,
+          "policy_values": [
+            0.309895833333,
+            0.0182291666667,
+            -0.127604166667,
+            -0.200520833333
+          ],
+          "nashconv": 3.47604166667,
+          "exploitability": 0.869010416667
+        },
+        {
+          "iteration": 250,
+          "policy_values": [
+            -0.0202850915813,
+            -0.0185082099572,
+            -0.00334300678665,
+            0.0421363083252
+          ],
+          "nashconv": 0.0414467557827,
+          "exploitability": 0.0103616889457
+        },
+        {
+          "iteration": 500,
+          "policy_values": [
+            -0.0175771178624,
+            -0.0182942361662,
+            -0.00644272462745,
+            0.0423140786561
+          ],
+          "nashconv": 0.0225976592303,
+          "exploitability": 0.00564941480757
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.0173606129236,
+            -0.0183523251717,
+            -0.00658505071907,
+            0.0422979888144
+          ],
+          "nashconv": 0.0227353301661,
+          "exploitability": 0.00568383254153
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.0180130958591,
+            -0.0135888125866,
+            -0.00594472555666,
+            0.0375466340024
+          ],
+          "nashconv": 0.0211312818927,
+          "exploitability": 0.00528282047317
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.017662534241,
+            -0.0155929404717,
+            -0.00691035654914,
+            0.0401658312618
+          ],
+          "nashconv": 0.0176339820095,
+          "exploitability": 0.00440849550238
+        }
+      ]
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "DCFR",
+      "points": [
+        {
+          "iteration": 1,
+          "policy_values": [
+            0.309895833333,
+            0.0182291666667,
+            -0.127604166667,
+            -0.200520833333
+          ],
+          "nashconv": 3.47604166667,
+          "exploitability": 0.869010416667
+        },
+        {
+          "iteration": 250,
+          "policy_values": [
+            -0.0222595990835,
+            -0.0164765589784,
+            -0.00247326883558,
+            0.0412094268975
+          ],
+          "nashconv": 0.058537196402,
+          "exploitability": 0.0146342991005
+        },
+        {
+          "iteration": 500,
+          "policy_values": [
+            -0.0191748449374,
+            -0.0164002752097,
+            -0.00512366809284,
+            0.04069878824
+          ],
+          "nashconv": 0.0291185683951,
+          "exploitability": 0.00727964209878
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.0191651883165,
+            -0.0163804990101,
+            -0.00513652525612,
+            0.0406822125827
+          ],
+          "nashconv": 0.0290867322241,
+          "exploitability": 0.00727168305601
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.0175185437468,
+            -0.0158597553933,
+            -0.00653547250696,
+            0.039913771647
+          ],
+          "nashconv": 0.018486340012,
+          "exploitability": 0.00462158500301
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.0166510006838,
+            -0.0153217122557,
+            -0.00731710633969,
+            0.0392898192792
+          ],
+          "nashconv": 0.013780866071,
+          "exploitability": 0.00344521651775
+        }
+      ]
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "WOP-CFR",
+      "points": [
+        {
+          "iteration": 1,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 250,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 500,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.0136514731044,
+            -0.00167055698729,
+            -0.00972272112243,
+            0.0250447512142
+          ],
+          "nashconv": 0.0859385377525,
+          "exploitability": 0.0214846344381
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.01509801287,
+            -0.0146583376799,
+            -0.00950269828825,
+            0.0392590488382
+          ],
+          "nashconv": 0.00262158477338,
+          "exploitability": 0.000655396193345
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.0149047361574,
+            -0.0143212914969,
+            -0.00957410520685,
+            0.0388001328611
+          ],
+          "nashconv": 0.00204592854709,
+          "exploitability": 0.000511482136773
+        }
+      ]
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "players": 4,
+      "terminal_histories": 3960,
+      "algorithm": "VAD-CFR",
+      "points": [
+        {
+          "iteration": 1,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 250,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 500,
+          "average_valid": false,
+          "exploitability": null
+        },
+        {
+          "iteration": 501,
+          "policy_values": [
+            -0.00701541562927,
+            -0.0278982432397,
+            -0.0105915498559,
+            0.0455052087248
+          ],
+          "nashconv": 0.24571997379,
+          "exploitability": 0.0614299934476
+        },
+        {
+          "iteration": 750,
+          "policy_values": [
+            -0.0159952428925,
+            -0.0158231231257,
+            -0.00857027235283,
+            0.040388638371
+          ],
+          "nashconv": 0.0067290354526,
+          "exploitability": 0.00168225886315
+        },
+        {
+          "iteration": 1000,
+          "policy_values": [
+            -0.0155290185944,
+            -0.0140028856268,
+            -0.00879618227861,
+            0.0383280864998
+          ],
+          "nashconv": 0.00438883200787,
+          "exploitability": 0.00109720800197
+        }
+      ]
+    }
+  ],
+  "unavailable": [
+    {
+      "game": "4-player Kuhn Poker",
+      "algorithm": "PCFR+",
+      "reason": "Repository solver rejects predictive presets when player_count != 2; this lane is implemented only for two-player games."
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "algorithm": "HS-PCFR+(30)",
+      "reason": "Repository solver rejects predictive presets when player_count != 2; this lane is implemented only for two-player games."
+    },
+    {
+      "game": "4-player Kuhn Poker",
+      "algorithm": "DPCFR+",
+      "reason": "Not implemented in this repository; tracked by issue #342. PDCFR+ is a different two-player-only preset and is not substituted for DPCFR+."
+    },
+    {
+      "game": "3-player Leduc Poker",
+      "algorithm": "CFR, CFR+, LCFR, DCFR, WOP-CFR, VAD-CFR (1,000-iteration curves)",
+      "reason": "Not run under the current CPU budget; see three_player_leduc.feasibility for measured costs."
+    },
+    {
+      "game": "3-player Leduc Poker",
+      "algorithm": "PCFR+",
+      "reason": "Repository solver rejects predictive presets when player_count != 2 (explicit rejection verified)."
+    },
+    {
+      "game": "3-player Leduc Poker",
+      "algorithm": "HS-PCFR+(30)",
+      "reason": "Repository solver rejects predictive presets when player_count != 2 (explicit rejection verified)."
+    },
+    {
+      "game": "3-player Leduc Poker",
+      "algorithm": "DPCFR+",
+      "reason": "Not implemented in this repository; tracked by issue #342. PDCFR+ is a different two-player-only preset and is not substituted for DPCFR+."
+    }
+  ],
+  "three_player_leduc": {
+    "validated": {
+      "players": 3,
+      "private_card_deals": 336,
+      "deck_cards": 8,
+      "infosets": 25800,
+      "terminal_histories": 1043952,
+      "rules": "Deck (N+1) ranks x 2 suits; ante 1; raises 2 (round 1) and 4 (round 2); at most two raises per round; fold/call/raise; pair beats high card; split ties; no suit-isomorphic reduction.",
+      "open_spiel_playthrough": {
+        "deal": [
+          4,
+          2,
+          3
+        ],
+        "public_card": 1,
+        "round_1": [
+          "call",
+          "raise",
+          "call",
+          "fold"
+        ],
+        "round_2": [
+          "raise",
+          "call"
+        ],
+        "returns": [
+          -1.0,
+          0.5,
+          0.5
+        ]
+      },
+      "solver_one_iteration": [
+        {
+          "algorithm": "CFR",
+          "status": "ok",
+          "average_valid": true
+        },
+        {
+          "algorithm": "CFR+",
+          "status": "ok",
+          "average_valid": true
+        },
+        {
+          "algorithm": "LCFR",
+          "status": "ok",
+          "average_valid": true
+        },
+        {
+          "algorithm": "DCFR",
+          "status": "ok",
+          "average_valid": true
+        },
+        {
+          "algorithm": "WOP-CFR",
+          "status": "ok",
+          "average_valid": false
+        },
+        {
+          "algorithm": "VAD-CFR",
+          "status": "ok",
+          "average_valid": false
+        }
+      ],
+      "unsupported": [
+        "PCFR+",
+        "HS-PCFR+(30)"
+      ],
+      "unsupported_reason": "Predictive presets are rejected explicitly for player_count != 2."
+    },
+    "feasibility": {
+      "measured_host": "Apple M5, macOS 27.0.1, CPU F64, one thread",
+      "cfr_plus_one_iteration_seconds": 0.586,
+      "cfr_plus_five_iterations_seconds": 2.919,
+      "best_response_probe": "did not complete within 180 s for one exact checkpoint probe",
+      "full_1000_iteration_sweep_run": false,
+      "decision": "One 1,000-iteration solve costs roughly 10 minutes before exact best-response evaluation, and the exact evaluator did not finish within 180 s. The full 3-player Leduc curve sweep was therefore not run and is reported as an explicit resource limit rather than silently replaced by a reduced game."
+    }
+  }
+}
