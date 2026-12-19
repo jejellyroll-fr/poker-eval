@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stderr
 import csv
 import hashlib
+import io
 import json
 import struct
 import subprocess
@@ -215,6 +217,91 @@ def main() -> int:
         assert fit["calibration"]["observed"] == 100
         assert abs(fit["calibration"]["observation_coverage"] - 100 / 120) < 1e-12
         assert fit["private_hand_policy_identified"] is False
+        monker_report_data = json.loads(json.dumps(report))
+        monker_report_data["source_artifacts"] = {
+            "monker_tree_sha256": "sha256:" + "9" * 64,
+            "monker_mkr_sha256": "sha256:" + "a" * 64,
+        }
+        monker_report_data["groups"] = [{
+            "row_encoding_provenance": {
+                "source_encoding": "byte_quantized",
+                "decoder_version": 2,
+            }
+        }]
+        monker_report_data["strategy_analysis"]["decoder_version"] = 2
+        monker_rows = [
+            dict(row, source_row_encoding="byte_quantized", decoder_version=2)
+            for row in exported_rows
+        ]
+        monker_report = root / "monker-source-report.json"
+        monker_analysis = root / "monker-analysis-rows.jsonl"
+
+        def write_monker_fixture(report_data, row_data):
+            monker_report.write_text(json.dumps(report_data), encoding="utf-8")
+            monker_analysis.write_text(
+                "".join(json.dumps(row) + "\n" for row in row_data),
+                encoding="utf-8",
+            )
+
+        write_monker_fixture(monker_report_data, monker_rows)
+        assert knowledge_main([
+            "build-native", "--source-report", str(monker_report),
+            "--analysis-rows", str(monker_analysis),
+            "--rule-report", str(rule_report), "--rule-rows", str(rule_rows_path),
+            "--feature-schema-revision", "plo4-v1", "--output",
+            str(root / "monker-bundle.json"),
+        ]) == 0
+        monker_impact = run_native_campaign(
+            monker_report, monker_analysis, rule_report, rule_rows_path,
+            resolved_rows, args.population_evaluator, uncertainty_multiplier=1.0)
+        assert monker_impact["schema"] == "pe-population-root-impact-rows-result/v1"
+
+        stale_summary = json.loads(json.dumps(monker_report_data))
+        stale_summary["strategy_analysis"].pop("decoder_version")
+        write_monker_fixture(stale_summary, monker_rows)
+        errors = io.StringIO()
+        with redirect_stderr(errors):
+            status = knowledge_main([
+                "build-native", "--source-report", str(monker_report),
+                "--analysis-rows", str(monker_analysis),
+                "--rule-report", str(rule_report), "--rule-rows", str(rule_rows_path),
+                "--feature-schema-revision", "plo4-v1", "--output",
+                str(root / "stale-bundle.json"),
+            ])
+        assert status == 2
+        assert "decoder_version: 2" in errors.getvalue()
+        try:
+            run_native_campaign(
+                monker_report, monker_analysis, rule_report, rule_rows_path,
+                resolved_rows, args.population_evaluator, uncertainty_multiplier=1.0)
+        except CampaignError as error:
+            assert "decoder_version: 2" in str(error)
+        else:
+            raise AssertionError("stale Monker summary must fail in the campaign")
+
+        stale_rows = [dict(row) for row in monker_rows]
+        stale_rows[0].pop("decoder_version")
+        write_monker_fixture(monker_report_data, stale_rows)
+        errors = io.StringIO()
+        with redirect_stderr(errors):
+            status = knowledge_main([
+                "build-native", "--source-report", str(monker_report),
+                "--analysis-rows", str(monker_analysis),
+                "--rule-report", str(rule_report), "--rule-rows", str(rule_rows_path),
+                "--feature-schema-revision", "plo4-v1", "--output",
+                str(root / "stale-rows-bundle.json"),
+            ])
+        assert status == 2
+        assert "decoder_version: 2" in errors.getvalue()
+        try:
+            run_native_campaign(
+                monker_report, monker_analysis, rule_report, rule_rows_path,
+                resolved_rows, args.population_evaluator, uncertainty_multiplier=1.0)
+        except CampaignError as error:
+            assert "decoder_version: 2" in str(error)
+        else:
+            raise AssertionError("stale Monker analysis rows must fail in the campaign")
+
         invalid_dataset = json.loads(population_observations.read_text(encoding="utf-8"))
         invalid_dataset["observations"][0]["solver_decision_context_sha256"] = (
             "sha256:" + "f" * 64
