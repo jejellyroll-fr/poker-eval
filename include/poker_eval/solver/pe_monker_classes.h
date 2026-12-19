@@ -4,20 +4,29 @@
  * A stored strategy is indexed by hand class. This interface exposes the
  * deterministic numbering used by the compatible four-card strategy format.
  *
- * Three things define it, and getting any of them wrong yields a numbering
- * that is also a bijection onto 16432 classes and is not this one:
+ * The numbering is the solver's own, not an enumeration of the deck. A class
+ * is the multiset of rank sets its suits hold, and the solver numbers those
+ * multisets block by block, one block per suit pattern (largest suit first):
  *
- *   - The deck is suit-major. Card i has suit i / 13 and rank i % 13, with
- *     suits ordered s, h, c, d and ranks 2 through ace. The rank-major
- *     alternative produces 16432 classes too, and disagrees.
- *   - Hands are enumerated lexicographically over sorted four-tuples of card
- *     indices, the plain nested c0 < c1 < c2 < c3 loop.
- *   - A class index is minted the first time a canonical form appears in that
- *     enumeration. It is not a sort of anything.
+ *   - 1111 (rainbow): classes 0..1819 (1820 classes)
+ *   - 211:            classes 1820..8917 (7098 classes)
+ *   - 22:             classes 8918..11998 (3081 classes)
+ *   - 31:             classes 11999..15716 (3718 classes)
+ *   - 4 (monotone):   classes 15717..16431 (715 classes)
  *
- * There is no arithmetic shortcut: the numbering is defined by the order of
- * first appearance, so the enumeration has to be run. It is run once, into a
- * table the caller owns.
+ * Inside a block, the rank sets of the largest size vary slowest. The rank
+ * sets of one size are a multiset of the k-rank combinations in lexicographic
+ * order, 2 through A. The deck is still suit-major (card i has suit i / 13 and
+ * rank i % 13; suits s, h, c, d; ranks 2..A), but it only names cards and
+ * canonical forms; it does not order classes.
+ *
+ * An earlier lexicographic first-appearance enumeration produced a different
+ * bijection onto the same 16432 classes and read every hand under another
+ * hand's stored strategy. Anchor hands of the solver numbering are 2s2h2c2d =
+ * 0, AsAhAcAd = 1819, AhKs4h3s = 10357 and JQKA monotone = 16431.
+ *
+ * There is no arithmetic shortcut: the numbering is defined by the solver
+ * blocks, so the enumeration is run once into a table the caller owns.
  */
 
 #ifndef POKER_EVAL_PE_MONKER_CLASSES_H

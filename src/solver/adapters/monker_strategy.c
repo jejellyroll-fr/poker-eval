@@ -113,6 +113,11 @@ void pe_monker_strategy_close(pe_monker_strategy_t *view)
     free(view);
 }
 
+uint32_t pe_monker_strategy_decoder_version(void)
+{
+    return PE_MONKER_STRATEGY_DECODER_VERSION;
+}
+
 uint32_t pe_monker_strategy_class_count(const pe_monker_strategy_t *view)
 {
     return view == NULL ? 0u : view->class_count;
@@ -133,7 +138,7 @@ static pe_monker_status_t strategy_probs_impl(
     int actions;
     uint32_t base;
     uint64_t stored_byte_sum = 0u;
-    double total = 0.0;
+    uint64_t stored_step_sum = 0u;
     int a;
 
     if (view == NULL || cards == NULL || out_probs == NULL ||
@@ -157,41 +162,53 @@ static pe_monker_status_t strategy_probs_impl(
     base = hand_class * (uint32_t)actions;
     if (base + (uint32_t)actions > view->stored->slots[slot].count)
         return PE_MONKER_ERR_TRUNCATED;
+    /* Stored rows are in the solver's action order, the reverse of the
+       tree's child order. A stored byte is signed; adding 100 gives the
+       half-point step, from 0 (never) to 200 (always). */
     for (a = 0; a < actions; ++a)
     {
-        out_probs[a] = (double)view->stored->slots[slot].bytes[base + (uint32_t)a];
-        stored_byte_sum += view->stored->slots[slot].bytes[base + (uint32_t)a];
-        total += out_probs[a];
+        unsigned char raw = view->stored->slots[slot].bytes[
+            base + (uint32_t)(actions - 1 - a)];
+        int steps = (raw > 127u ? (int)raw - 256 : (int)raw) + 100;
+        stored_byte_sum += raw;
+        if (steps < 0 || steps > 200)
+            return PE_MONKER_ERR_INVALID_HEADER;
+        stored_step_sum += (uint64_t)steps;
+        out_probs[a] = (double)steps / 200.0;
     }
     *out_action_count = (uint16_t)actions;
-    if (total > 0.0)
+    if (stored_step_sum == 0u)
     {
-        /* Renormalise rather than divide by 256: the format rounds each
-           action independently, so a hand's bytes sum to 256 or sometimes
-           257, and dividing by a constant would leave the probabilities
-           slightly off one. */
         for (a = 0; a < actions; ++a)
-            out_probs[a] /= total;
+            out_probs[a] = 1.0 / (double)actions;
         if (out_specified != NULL)
-            *out_specified = 1;
+            *out_specified = 0;
         if (out_provenance != NULL)
         {
             pe_monker_strategy_row_provenance_v1_t provenance = {
-                PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED,
-                (uint16_t)actions,
-                stored_byte_sum};
+                PE_MONKER_STRATEGY_ROW_UNSPECIFIED, (uint16_t)actions,
+                stored_byte_sum, 0u};
             *out_provenance = provenance;
         }
         return PE_MONKER_OK;
     }
+    /* Each action is rounded independently, so the row's steps land within
+       action_count // 2 of 200; anything further away is not a strategy. */
+    if (stored_step_sum + (uint64_t)(actions / 2) < 200u ||
+        stored_step_sum > 200u + (uint64_t)(actions / 2))
+        return PE_MONKER_ERR_INVALID_HEADER;
+    /* Renormalise because each action is rounded to its own half-point: the
+       row's steps land near 200, not always on it. The normalisation moves
+       each probability by at most about 0.5 percentage point. */
     for (a = 0; a < actions; ++a)
-        out_probs[a] = 1.0 / (double)actions;
+        out_probs[a] = out_probs[a] * 200.0 / (double)stored_step_sum;
     if (out_specified != NULL)
-        *out_specified = 0;
+        *out_specified = 1;
     if (out_provenance != NULL)
     {
         pe_monker_strategy_row_provenance_v1_t provenance = {
-            PE_MONKER_STRATEGY_ROW_UNSPECIFIED, (uint16_t)actions, 0u};
+            PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED, (uint16_t)actions,
+            stored_byte_sum, stored_step_sum};
         *out_provenance = provenance;
     }
     return PE_MONKER_OK;

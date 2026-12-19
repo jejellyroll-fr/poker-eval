@@ -95,10 +95,11 @@ static int strategy_decode_combo(const void *state, pe_combo_id_t combo,
     (void)combo;
     (void)user;
     *out_node = 0;
+    /* 2s2h2c2d, the absent/uniform class 0 of the solver numbering. */
     out_cards[0] = 0;
-    out_cards[1] = 1;
-    out_cards[2] = 2;
-    out_cards[3] = 3;
+    out_cards[1] = 13;
+    out_cards[2] = 26;
+    out_cards[3] = 39;
     return 0;
 }
 
@@ -280,6 +281,37 @@ static void be32(unsigned char *b, size_t *at, uint32_t v)
 }
 
 /*
+ * root with three actions, all leading to leaves. Four nodes; storage order
+ * (children last to first) is 0, 3, 2, 1, so the strategy has an array in
+ * slot 0 and three absent slots after it.
+ */
+static int write_tree3(const char *path)
+{
+    unsigned char b[128];
+    size_t at = 0u;
+    FILE *f;
+    unsigned i;
+    for (i = 0u; i < 4u; ++i) b[at++] = 0u;
+    be32(b, &at, 33487u);
+    be32(b, &at, 1u);
+    be32(b, &at, 2u);
+    be32(b, &at, 0u);
+    be32(b, &at, 1u);
+    be32(b, &at, 0u);
+    be32(b, &at, 10000u);
+    be32(b, &at, 10000u);
+    be16(b, &at, 3u);
+    be16(b, &at, 0u); be16(b, &at, 0u);
+    be16(b, &at, 1u); be16(b, &at, 0u);
+    be16(b, &at, 3u); be16(b, &at, 0u);
+    b[at++] = 0u;
+    f = fopen(path, "wb");
+    if (f == NULL) return -1;
+    if (fwrite(b, 1u, at, f) != at || fclose(f) != 0) return -1;
+    return 0;
+}
+
+/*
  * root with two actions, both leading to leaves. Three nodes; the storage
  * order (children last to first) is 0, 2, 1, so the strategy has an array in
  * slot 0 and absent slots after it.
@@ -312,12 +344,17 @@ static int write_tree(const char *path)
 }
 
 /*
- * A strategy entry: block-data bucket count, then one array of
- * 16432 * 2 bytes for the root, then two absent slots.
+ * A strategy entry: leading node-count block, then one array of 16432 * 2
+ * signed half-point bytes for the root, then two absent slots.
  *
- * Every class gets 200/56 except class 0, which gets 0/0 so the
- * "no strategy stored" path is exercised, and class 1, which gets 129/128 —
- * summing to 257, the independent-rounding case required by the format.
+ * The stored row is in solver action order, reversed from the tree's child
+ * order. Every class gets bytes 200/56 except:
+ *   - class 0 (2s2h2c2d): absent row 156/156 (steps 0/0)
+ *   - class 1 (2s2h2c3d): 0/0 = steps 100/100: all-zero bytes are now a
+ *     specified 50/50 row, not an unspecified one.
+ *   - class 2 (2s2h2c4d): 0/1 = steps 100/101, the sum-201 case whose decoded
+ *     child order is 101/200 and 100/200.
+ * 200/56 decodes in child order to 156/200 (0.78) and 44/200 (0.22).
  */
 static unsigned char *build_strategy(size_t *out_size)
 {
@@ -338,12 +375,52 @@ static unsigned char *build_strategy(size_t *out_size)
     be32(s, &at, (uint32_t)bytes);
     for (i = 0u; i < classes; ++i)
     {
-        if (i == 0u)       { s[at++] = 0u;   s[at++] = 0u;   }
-        else if (i == 1u)  { s[at++] = 129u; s[at++] = 128u; }
+        if (i == 0u)       { s[at++] = 156u; s[at++] = 156u; }
+        else if (i == 1u)  { s[at++] = 0u;   s[at++] = 0u;   }
+        else if (i == 2u)  { s[at++] = 0u;   s[at++] = 1u;   }
         else               { s[at++] = 200u; s[at++] = 56u;  }
     }
     s[at++] = 0x70u;   /* slot for node 2 */
     s[at++] = 0x70u;   /* slot for node 1 */
+    *out_size = at;
+    return s;
+}
+
+/*
+ * A three-action root, to check the reversed action axis and invalid row
+ * handling beyond two actions. Stored rows are in solver order:
+ *   - class 0: 156/156/156 absent row
+ *   - class 1: 0/0/0 all-zero bytes = steps 100/100/100, sum 300: not a strategy
+ *   - class 2: 101/0/0 = one step above 200: invalid frequency
+ *   - others:  100/156/156 = steps 200/0/0 in solver order, child order 0/0/1.
+ */
+static unsigned char *build_strategy3(size_t *out_size)
+{
+    size_t classes = 16432u;
+    size_t bytes = classes * 3u;
+    size_t cap = bytes + 256u;
+    unsigned char *s = (unsigned char *)malloc(cap);
+    size_t at = 0u;
+    size_t i;
+    unsigned j;
+    if (s == NULL) return NULL;
+    s[at++] = 0xacu; s[at++] = 0xedu; be16(s, &at, 5u);
+    s[at++] = 0x77u; s[at++] = 4u; be32(s, &at, 5u);
+    s[at++] = 0x75u; s[at++] = 0x72u;
+    be16(s, &at, 2u); s[at++] = '['; s[at++] = 'B';
+    for (j = 0u; j < 8u; ++j) s[at++] = 0u;
+    s[at++] = 0x02u; be16(s, &at, 0u); s[at++] = 0x78u; s[at++] = 0x70u;
+    be32(s, &at, (uint32_t)bytes);
+    for (i = 0u; i < classes; ++i)
+    {
+        if (i == 0u)       { s[at++] = 156u; s[at++] = 156u; s[at++] = 156u; }
+        else if (i == 1u)  { s[at++] = 0u;   s[at++] = 0u;   s[at++] = 0u;   }
+        else if (i == 2u)  { s[at++] = 101u; s[at++] = 0u;   s[at++] = 0u;   }
+        else               { s[at++] = 100u; s[at++] = 156u; s[at++] = 156u; }
+    }
+    s[at++] = 0x70u;   /* three terminal slots */
+    s[at++] = 0x70u;
+    s[at++] = 0x70u;
     *out_size = at;
     return s;
 }
@@ -517,52 +594,58 @@ int main(void)
     if (view == NULL) return 1;
     CHECK(pe_monker_strategy_class_count(view) == 16432u,
           "view reports %u classes", pe_monker_strategy_class_count(view));
+    CHECK(pe_monker_strategy_decoder_version() == 2u,
+          "decoder reports version %u, expected 2",
+          pe_monker_strategy_decoder_version());
 
-    /* 2s3s4s5s is class 0, which the fixture stores as all zero. */
+    /* 2s2h2c2d is class 0 of the solver numbering; the fixture stores it as
+       the absent row 156/156 (steps 0/0). */
     {
-        int cards[4] = {0, 1, 2, 3};
+        int cards[4] = {0, 13, 26, 39};
         double p[4] = {0.0, 0.0, 0.0, 0.0};
         uint16_t n = 0u;
         int specified = 1;
+        uint32_t k = 99u;
         pe_monker_strategy_row_provenance_v1_t provenance = {0};
+        CHECK(pe_monker_class_of(classes, cards, &k) == PE_MONKER_OK && k == 0u,
+              "2s2h2c2d is class %u, expected 0", k);
         CHECK(pe_monker_strategy_probs(view, tree->root_index, cards, p,
                                        4u, &n, &specified) == PE_MONKER_OK,
               "class 0 could not be read");
         CHECK(n == 2u, "root has %u actions, expected 2", n);
-        CHECK(specified == 0, "an all-zero class was reported as specified");
+        CHECK(specified == 0, "an absent row was reported as specified");
         CHECK(fabs(p[0] - 0.5) < 1e-12 && fabs(p[1] - 0.5) < 1e-12,
-              "an unstored class gave %.6f/%.6f, expected uniform", p[0], p[1]);
+              "an absent class gave %.6f/%.6f, expected uniform", p[0], p[1]);
         CHECK(pe_monker_strategy_probs_with_provenance_v1(
                   view, tree->root_index, cards, p, 4u, &provenance) ==
                   PE_MONKER_OK,
               "class 0 provenance could not be read");
         CHECK(provenance.encoding == PE_MONKER_STRATEGY_ROW_UNSPECIFIED &&
                   provenance.action_count == 2u &&
-                  provenance.stored_byte_sum == 0u,
-              "missing row provenance was %d/%u/%" PRIu64,
+                  provenance.stored_byte_sum == 312u &&
+                  provenance.stored_step_sum == 0u,
+              "absent row provenance was %d/%u/%" PRIu64 "/%" PRIu64,
               (int)provenance.encoding, provenance.action_count,
-              provenance.stored_byte_sum);
+              provenance.stored_byte_sum, provenance.stored_step_sum);
     }
 
-    /* 2s3s4s6s is class 1: 129/128, which sums to 257 and must still
-       normalise to one. */
+    /* 2s2h2c3d is class 1: bytes 0/0 decode to steps 100/100, a specified
+       50/50 row. All-zero bytes are not an unspecified row. */
     {
-        int cards[4] = {0, 1, 2, 4};
+        int cards[4] = {0, 13, 26, 40};
         double p[4] = {0.0, 0.0, 0.0, 0.0};
         uint16_t n = 0u;
         int specified = 0;
         uint32_t k = 99u;
         pe_monker_strategy_row_provenance_v1_t provenance = {0};
         CHECK(pe_monker_class_of(classes, cards, &k) == PE_MONKER_OK && k == 1u,
-              "2s3s4s6s is class %u, expected 1", k);
+              "2s2h2c3d is class %u, expected 1", k);
         CHECK(pe_monker_strategy_probs(view, tree->root_index, cards, p,
                                        4u, &n, &specified) == PE_MONKER_OK,
               "class 1 could not be read");
-        CHECK(specified == 1, "a stored class was reported as unstored");
-        CHECK(fabs(p[0] + p[1] - 1.0) < 1e-12,
-              "129/128 normalised to %.12f, not 1", p[0] + p[1]);
-        CHECK(fabs(p[0] - 129.0 / 257.0) < 1e-12,
-              "129 of 257 became %.12f", p[0]);
+        CHECK(specified == 1, "an all-zero-byte row was reported as unstored");
+        CHECK(fabs(p[0] - 0.5) < 1e-12 && fabs(p[1] - 0.5) < 1e-12,
+              "all-zero bytes gave %.12f/%.12f, expected 50/50", p[0], p[1]);
         CHECK(pe_monker_strategy_probs_with_provenance_v1(
                   view, tree->root_index, cards, p, 4u, &provenance) ==
                   PE_MONKER_OK,
@@ -570,22 +653,66 @@ int main(void)
         CHECK(provenance.encoding ==
                   PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED &&
                   provenance.action_count == 2u &&
-                  provenance.stored_byte_sum == 257u,
-              "quantized row provenance was %d/%u/%" PRIu64,
+                  provenance.stored_byte_sum == 0u &&
+                  provenance.stored_step_sum == 200u,
+              "50/50 row provenance was %d/%u/%" PRIu64 "/%" PRIu64,
               (int)provenance.encoding, provenance.action_count,
-              provenance.stored_byte_sum);
+              provenance.stored_byte_sum, provenance.stored_step_sum);
     }
 
-    /* Any other class is 200/56, and suit relabelling must not change it. */
+    /* 2s2h2c4d is class 2: bytes 0/1 decode to steps 100/101 (sum 201), and
+       the stored solver order reverses into child order 101/100. */
     {
-        int a[4] = {0, 1, 2, 5};
-        int b[4] = {13, 14, 15, 18};
+        int cards[4] = {0, 13, 26, 41};
+        double p[4] = {0.0, 0.0, 0.0, 0.0};
+        uint16_t n = 0u;
+        int specified = 0;
+        uint32_t k = 99u;
+        pe_monker_strategy_row_provenance_v1_t provenance = {0};
+        CHECK(pe_monker_class_of(classes, cards, &k) == PE_MONKER_OK && k == 2u,
+              "2s2h2c4d is class %u, expected 2", k);
+        CHECK(pe_monker_strategy_probs(view, tree->root_index, cards, p,
+                                       4u, &n, &specified) == PE_MONKER_OK,
+              "class 2 could not be read");
+        CHECK(specified == 1, "a stored class was reported as unstored");
+        CHECK(fabs(p[0] - 101.0 / 201.0) < 1e-12 &&
+                  fabs(p[1] - 100.0 / 201.0) < 1e-12,
+              "class 2 child order was %.12f/%.12f, expected 101/201 and "
+              "100/201", p[0], p[1]);
+        CHECK(fabs(p[0] + p[1] - 1.0) < 1e-12,
+              "class 2 sum became %.12f, expected 1", p[0] + p[1]);
+        CHECK(pe_monker_strategy_probs_with_provenance_v1(
+                  view, tree->root_index, cards, p, 4u, &provenance) ==
+                  PE_MONKER_OK,
+              "class 2 provenance could not be read");
+        CHECK(provenance.encoding ==
+                  PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED &&
+                  provenance.action_count == 2u &&
+                  provenance.stored_byte_sum == 1u &&
+                  provenance.stored_step_sum == 201u,
+              "quantized row provenance was %d/%u/%" PRIu64 "/%" PRIu64,
+              (int)provenance.encoding, provenance.action_count,
+              provenance.stored_byte_sum, provenance.stored_step_sum);
+    }
+
+    /* Any other class is stored 200/56: solver steps 44/156, child order
+       156/200 (0.78) and 44/200 (0.22), and suit relabelling must not change
+       it. Class 3 is 2s2h2c5d. */
+    {
+        int a[4] = {0, 13, 26, 42};
+        int b[4] = {13, 26, 39, 3};
         double pa[4] = {0}, pb[4] = {0};
         uint16_t na = 0u, nb = 0u;
+        uint32_t ka = 99u, kb = 99u;
+        pe_monker_class_of(classes, a, &ka);
+        pe_monker_class_of(classes, b, &kb);
+        CHECK(ka == 3u && kb == 3u,
+              "relabelled class 3 looked up as %u and %u", ka, kb);
         pe_monker_strategy_probs(view, tree->root_index, a, pa, 4u, &na, NULL);
         pe_monker_strategy_probs(view, tree->root_index, b, pb, 4u, &nb, NULL);
-        CHECK(fabs(pa[0] - 200.0 / 256.0) < 1e-12,
-              "200 of 256 became %.12f", pa[0]);
+        CHECK(fabs(pa[0] - 156.0 / 200.0) < 1e-12 &&
+                  fabs(pa[1] - 44.0 / 200.0) < 1e-12,
+              "200/56 became %.12f/%.12f, expected 0.78/0.22", pa[0], pa[1]);
         CHECK(fabs(pa[0] - pb[0]) < 1e-15 && fabs(pa[1] - pb[1]) < 1e-15,
               "the same hand in other suits gave %.12f and %.12f", pa[0], pb[0]);
     }
@@ -664,7 +791,7 @@ int main(void)
         pe_external_br_config_t config = pe_external_br_config_default();
         pe_external_reach_result_t result = {0};
         external_strategy_context_t context = {0};
-        const double expected[2] = {129.0 / 257.0, 128.0 / 257.0};
+        const double expected[2] = {0.5, 0.5};
         context.classes = classes;
         context.class_id = 1u;
         base.root = &external_strategy_root;
@@ -701,7 +828,7 @@ int main(void)
                       1e-12,
               "exact reach did not propagate the source row to child histories");
 
-        /* An all-zero source row remains missing; strict mode cannot turn the
+        /* An absent source row remains missing; strict mode cannot turn the
          * legacy uniform compatibility fallback into a certified policy. */
         memset(&context, 0, sizeof(context));
         context.classes = classes;
@@ -855,8 +982,8 @@ int main(void)
     }
 
     /* A concrete PLO4 deal is now valued after the imported policy is
-     * applied. The fixture folds 200/256 and reaches showdown 56/256; the
-     * selected hand wins at showdown, so net EV is -200/256 + 56/256. */
+     * applied. The fixture folds 156/200 and reaches showdown 44/200; the
+     * selected hand wins at showdown, so net EV is -156/200 + 44/200. */
     {
         EvalConfig config = eval_config_holdem();
         EvalContext *context = eval_context_create(&config);
@@ -910,9 +1037,9 @@ int main(void)
                   fabs(path_weight - 1.0) < 1e-12,
               "weighted deal accounting was %zu/%.12f/%.12f", deals, weight,
               path_weight);
-        CHECK(fabs(values[0] + 0.5625) < 1e-12 &&
-                  fabs(values[1] - 0.5625) < 1e-12,
-              "weighted EV was %.12f/%.12f, expected -0.5625/0.5625",
+        CHECK(fabs(values[0] + 0.56) < 1e-12 &&
+                  fabs(values[1] - 0.56) < 1e-12,
+              "weighted EV was %.12f/%.12f, expected -0.56/0.56",
               values[0], values[1]);
         eval_context_destroy(context);
     }
@@ -959,6 +1086,86 @@ int main(void)
             {
                 CHECK(0, "int-array archive was not readable");
             }
+        }
+    }
+
+    /* Three actions: the solver order reverses to child order, absent rows
+       and the two invalid row shapes are separated, and every class uses
+       three bytes per row. */
+    {
+        const char *tree3_path = "/tmp/poker_eval_monker_view3.tree";
+        const char *mkr3_path = "/tmp/poker_eval_monker_view3.mkr";
+        unsigned char *payload3;
+        size_t payload3_size = 0u;
+        mpf_tree_def_t *tree3 = NULL;
+        pe_monker_mkr_t archive3;
+        pe_monker_mkr_strategy_t stored3;
+        pe_monker_strategy_t *view3 = NULL;
+        memset(&archive3, 0, sizeof(archive3));
+        memset(&stored3, 0, sizeof(stored3));
+        CHECK(write_tree3(tree3_path) == 0, "3-action tree fixture write failed");
+        payload3 = build_strategy3(&payload3_size);
+        CHECK(payload3 != NULL, "3-action strategy fixture build failed");
+        if (payload3 != NULL)
+        {
+            CHECK(write_archive(mkr3_path, payload3, payload3_size) == 0,
+                  "3-action archive fixture write failed");
+            free(payload3);
+            if (pe_monker_tree_load(tree3_path, &tree3) == PE_MONKER_OK &&
+                tree3 != NULL &&
+                pe_monker_mkr_read(mkr3_path, &archive3) == PE_MONKER_MKR_OK &&
+                pe_monker_mkr_read_strategy(&archive3, "storedstrategy0",
+                                            &stored3) == PE_MONKER_MKR_OK &&
+                pe_monker_strategy_open(tree3, &stored3, classes, &view3) ==
+                    PE_MONKER_OK &&
+                view3 != NULL)
+            {
+                int cards[4];
+                double p[4] = {0};
+                uint16_t n = 0u;
+                int specified = 0;
+                CHECK(tree3->nodes[tree3->root_index].action_count == 3,
+                      "3-action fixture root has %d actions",
+                      tree3->nodes[tree3->root_index].action_count);
+                CHECK(pe_monker_class_representative(classes, 0u, cards) ==
+                          PE_MONKER_OK &&
+                      pe_monker_strategy_probs(view3, tree3->root_index, cards,
+                                               p, 4u, &n, &specified) ==
+                          PE_MONKER_OK && n == 3u && specified == 0 &&
+                      fabs(p[0] - 1.0 / 3.0) < 1e-12 &&
+                      fabs(p[1] - 1.0 / 3.0) < 1e-12 &&
+                      fabs(p[2] - 1.0 / 3.0) < 1e-12,
+                      "class 0 absent three-action row was not uniform");
+                CHECK(pe_monker_class_representative(classes, 1u, cards) ==
+                          PE_MONKER_OK &&
+                      pe_monker_strategy_probs(view3, tree3->root_index, cards,
+                                               p, 4u, &n, &specified) !=
+                          PE_MONKER_OK,
+                      "all-zero bytes were accepted as a three-action strategy");
+                CHECK(pe_monker_class_representative(classes, 2u, cards) ==
+                          PE_MONKER_OK &&
+                      pe_monker_strategy_probs(view3, tree3->root_index, cards,
+                                               p, 4u, &n, &specified) !=
+                          PE_MONKER_OK,
+                      "a frequency above 200 steps was accepted");
+                CHECK(pe_monker_class_representative(classes, 3u, cards) ==
+                          PE_MONKER_OK &&
+                      pe_monker_strategy_probs(view3, tree3->root_index, cards,
+                                               p, 4u, &n, &specified) ==
+                          PE_MONKER_OK && specified == 1 &&
+                      fabs(p[0]) < 1e-12 && fabs(p[1]) < 1e-12 &&
+                      fabs(p[2] - 1.0) < 1e-12,
+                      "three-action reversal gave %.12f/%.12f/%.12f, expected "
+                      "0/0/1", p[0], p[1], p[2]);
+            }
+            else
+            {
+                CHECK(0, "3-action fixture did not open");
+            }
+            pe_monker_strategy_close(view3);
+            pe_monker_mkr_strategy_free(&stored3);
+            pe_monker_mkr_free(&archive3);
+            mpf_tree_free(tree3);
         }
     }
 

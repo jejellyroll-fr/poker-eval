@@ -1,5 +1,6 @@
 /* Validate a Monker .tree/.mkr pair and emit a machine-readable audit. */
 #include <poker_eval/solver/pe_monker.h>
+#include <poker_eval/solver/pe_monker_strategy.h>
 #include <poker_eval/engine/solvers/cfr/mpf_tree.h>
 
 #include <stdio.h>
@@ -146,17 +147,25 @@ int main(int argc, char **argv)
         iscount_ok = metadata.iscount <= 0 ||
                      metadata.iscount == (int64_t)(decisions * (size_t)class_count);
     }
+    {
+        int version_supported = metadata_ok &&
+            metadata.version == PE_MONKER_MKR_SUPPORTED_VERSION;
+        if (!version_supported) iscount_ok = 0;
+    }
 report:
     json = json_path ? fopen(json_path, "w") : stdout;
     if (!json) goto done;
     fprintf(json, "{\"schema\":\"pe-monker-validation/v1\",\"game\":\"%s\","
                  "\"tree_nodes\":%d,\"decision_nodes\":%zu,\"range_combo_count\":%u,"
                  "\"strategy\":\"%s\",\"class_count\":%u,\"binding_ok\":%s,"
-                 "\"metadata_ok\":%s,\"iscount_ok\":%s,\"codec_status\":\"%s\"}\n",
+                 "\"metadata_ok\":%s,\"iscount_ok\":%s,\"codec_status\":\"%s\","
+                 "\"decoder_version\":%u,\"supported_version\":%d}\n",
             game_name(layout.game), tree->node_count, decisions, ranges.combo_count,
             selected_strategy, class_count, binding_ok ? "true" : "false",
             metadata_ok ? "true" : "false", iscount_ok ? "true" : "false",
-            layout.game == game_omaha ? "exact-plo4" : "structural-only-reference-required");
+            layout.game == game_omaha ? "exact-plo4" : "structural-only-reference-required",
+            PE_MONKER_STRATEGY_DECODER_VERSION,
+            PE_MONKER_MKR_SUPPORTED_VERSION);
     if (json_path) { fclose(json); json = NULL; }
     result = binding_ok && iscount_ok && (!have_expected || class_count == expected_classes) ? 0 : 1;
 done:
