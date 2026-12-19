@@ -12,7 +12,10 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from research.strategy_knowledge.adapter import load_inputs, load_native_inputs, read_bundle
+from research.strategy_knowledge.adapter import (
+    load_inputs, load_native_inputs, read_bundle,
+    validate_monker_artifact_provenance,
+)
 from research.strategy_knowledge.cli import main
 from research.strategy_knowledge.domain import (
     Action, BundleError, Context, EvidenceArtifact, KnowledgeInputs, Observation,
@@ -169,6 +172,43 @@ class StrategyKnowledgeTests(unittest.TestCase):
             rows_path.write_bytes(rule_rows.encode("utf-8"))
             inputs = load_native_inputs(source_path, analysis_path, rule_path, rows_path,
                                         feature_schema_revision="plo4-v1")
+            monker_report = json.loads(json.dumps(source_report))
+            monker_report["source_artifacts"] = {
+                "monker_tree_sha256": _digest(9),
+                "monker_mkr_sha256": _digest(10),
+            }
+            monker_report["groups"] = [{
+                "row_encoding_provenance": {
+                    "source_encoding": "byte_quantized",
+                    "decoder_version": 2,
+                }
+            }]
+            monker_report["strategy_analysis"]["decoder_version"] = 2
+            monker_rows = [dict(row, source_row_encoding="byte_quantized",
+                                decoder_version=2) for row in rows]
+            monker_source_path = root / "monker-source.json"
+            monker_analysis_path = root / "monker-analysis.jsonl"
+            monker_source_path.write_text(json.dumps(monker_report), encoding="utf-8")
+            monker_analysis_path.write_text(
+                "".join(json.dumps(row) + "\n" for row in monker_rows),
+                encoding="utf-8")
+            load_native_inputs(monker_source_path, monker_analysis_path, rule_path, rows_path,
+                               feature_schema_revision="plo4-v1")
+            stale_report = json.loads(json.dumps(monker_report))
+            stale_report["strategy_analysis"].pop("decoder_version")
+            monker_source_path.write_text(json.dumps(stale_report), encoding="utf-8")
+            with self.assertRaisesRegex(BundleError, "decoder_version: 2"):
+                load_native_inputs(monker_source_path, monker_analysis_path, rule_path,
+                                   rows_path, feature_schema_revision="plo4-v1")
+            monker_source_path.write_text(json.dumps(monker_report), encoding="utf-8")
+            stale_rows = [dict(row) for row in monker_rows]
+            stale_rows[0].pop("decoder_version")
+            monker_analysis_path.write_text(
+                "".join(json.dumps(row) + "\n" for row in stale_rows),
+                encoding="utf-8")
+            with self.assertRaisesRegex(BundleError, "decoder_version: 2"):
+                load_native_inputs(monker_source_path, monker_analysis_path, rule_path,
+                                   rows_path, feature_schema_revision="plo4-v1")
             bundle = build_bundle(inputs)
             verify_bundle(bundle)
             native_bundle_path = root / "native-bundle.json"
@@ -195,6 +235,64 @@ class StrategyKnowledgeTests(unittest.TestCase):
             with self.assertRaisesRegex(BundleError, "digest"):
                 load_native_inputs(source_path, analysis_path, rule_path, rows_path,
                                    feature_schema_revision="plo4-v1")
+
+    def test_monker_derived_artifacts_require_decoder_version_two(self) -> None:
+        good_report = {
+            "schema": "pe-solution-report/v7",
+            "source_artifacts": {
+                "monker_tree_sha256": _digest(9),
+                "monker_mkr_sha256": _digest(10),
+            },
+            "groups": [{
+                "row_encoding_provenance": {
+                    "source_encoding": "byte_quantized",
+                    "decoder_version": 2,
+                }
+            }],
+        }
+        rows = [{
+            "source_row_encoding": "byte_quantized",
+            "decoder_version": 2,
+        }]
+        validate_monker_artifact_provenance(good_report)
+        validate_monker_artifact_provenance(good_report, rows)
+
+        cases = []
+        missing_provenance = json.loads(json.dumps(good_report))
+        missing_provenance["groups"][0].pop("row_encoding_provenance")
+        cases.append((missing_provenance, None, "decoder_version: 2"))
+        missing_version = json.loads(json.dumps(good_report))
+        missing_version["groups"][0]["row_encoding_provenance"].pop(
+            "decoder_version"
+        )
+        cases.append((missing_version, None, "decoder_version: 2"))
+        for stale in (1, 3, "2", True, None):
+            wrong_version = json.loads(json.dumps(good_report))
+            wrong_version["groups"][0]["row_encoding_provenance"][
+                "decoder_version"
+            ] = stale
+            cases.append((wrong_version, None, "decoder_version: 2"))
+        cases.append((good_report, [{"source_row_encoding": "byte_quantized"}],
+                      "decoder_version: 2"))
+        cases.append((good_report, [{"decoder_version": 1}],
+                      "decoder_version: 2"))
+        cases.append(({"schema": "pe-solution-report/v9"}, rows,
+                      "decoder_version: 2"))
+        summary_report = json.loads(json.dumps(good_report))
+        summary_report["schema"] = "pe-solution-report/v9"
+        summary_report["strategy_analysis"] = {
+            "schema": "pe-strategy-analysis-summary/v1"
+        }
+        cases.append((summary_report, rows, "decoder_version: 2"))
+        for report, row_values, message in cases:
+            with self.assertRaisesRegex(BundleError, message):
+                validate_monker_artifact_provenance(report, row_values)
+
+        # Native reports and rows without Monker markers stay accepted.
+        validate_monker_artifact_provenance(
+            {"schema": "pe-solution-report/v9", "strategy_analysis": {}},
+            [{"schema": "pe-strategy-analysis-row/v1"}],
+        )
 
     def test_bounded_plo4_bundle_preserves_caveats_and_recomputes(self) -> None:
         bundle = build_bundle(_inputs())

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -15,6 +16,86 @@ from .domain import (
 
 
 INPUT_SCHEMA = "pe-strategy-knowledge-input/v1"
+MONKER_DECODER_VERSION = 2
+
+
+def _require_monker_decoder_version(value: Any, label: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value != MONKER_DECODER_VERSION:
+        raise BundleError(f"{label} is missing decoder_version: 2")
+
+
+def validate_monker_artifact_provenance(
+    report: Mapping[str, Any],
+    rows: Sequence[Mapping[str, Any]] | None = None,
+) -> None:
+    """Reject Monker-derived reports and analysis rows without decoder_version: 2.
+
+    A report is Monker-derived when it is a v7 report, names a Monker source
+    artifact, or carries row_encoding_provenance. Its groups and strategy
+    analysis summary must then record decoder_version 2. Analysis rows must
+    carry decoder_version 2 and cannot appear without a Monker report.
+    """
+    artifacts = report.get("source_artifacts")
+    artifacts = artifacts if isinstance(artifacts, Mapping) else {}
+    groups = report.get("groups")
+    groups = groups if isinstance(groups, list) else []
+    has_group_provenance = any(
+        isinstance(group, Mapping) and "row_encoding_provenance" in group
+        for group in groups
+    )
+    monker_report = (
+        report.get("schema") == "pe-solution-report/v7"
+        or bool(artifacts.get("monker_mkr_sha256"))
+        or bool(artifacts.get("monker_tree_sha256"))
+        or has_group_provenance
+    )
+    monker_rows = rows is not None and any(
+        isinstance(row, Mapping)
+        and ("source_row_encoding" in row or "decoder_version" in row)
+        for row in rows
+    )
+    if not monker_report:
+        if monker_rows:
+            raise BundleError(
+                "Monker-derived analysis rows require a Monker-derived source "
+                "report and decoder_version: 2"
+            )
+        return
+    if not groups:
+        raise BundleError(
+            "Monker-derived report has no groups carrying decoder_version: 2"
+        )
+    for index, group in enumerate(groups):
+        if not isinstance(group, Mapping):
+            raise BundleError(
+                f"Monker-derived report group {index} is missing decoder_version: 2"
+            )
+        provenance = group.get("row_encoding_provenance")
+        if not isinstance(provenance, Mapping):
+            raise BundleError(
+                f"Monker-derived report group {index} is missing "
+                "row_encoding_provenance with decoder_version: 2"
+            )
+        _require_monker_decoder_version(
+            provenance.get("decoder_version"),
+            f"Monker-derived report group {index}",
+        )
+    summary = report.get("strategy_analysis")
+    if isinstance(summary, Mapping):
+        _require_monker_decoder_version(
+            summary.get("decoder_version"),
+            "Monker-derived strategy analysis summary",
+        )
+    if rows is not None:
+        for index, row in enumerate(rows):
+            if not isinstance(row, Mapping):
+                raise BundleError(
+                    f"Monker-derived analysis row {index} is missing decoder_version: 2"
+                )
+            _require_monker_decoder_version(
+                row.get("decoder_version"),
+                f"Monker-derived analysis row {index}",
+            )
 
 
 def load_inputs(path: str | Path) -> KnowledgeInputs:
@@ -155,6 +236,12 @@ def _load_native_inputs(
     source_report, _source_bytes = read_json(source_report_path, "native solution report")
     rule_report, _rule_bytes = read_json(rule_report_path, "native rule report")
     try:
+        raw_rows = Path(analysis_rows_path).read_bytes()
+        rows_text = raw_rows.decode("utf-8")
+        row_values = [json.loads(line) for line in rows_text.splitlines() if line.strip()]
+        raw_rule_rows = Path(rule_rows_path).read_bytes()
+        rule_rows_text = raw_rule_rows.decode("utf-8")
+        validate_monker_artifact_provenance(source_report, row_values)
         if source_report.get("schema") not in {
                 "pe-solution-report/v9", "pe-solution-report/v10"}:
             raise BundleError("native solution report must use pe-solution-report/v9 or v10")
@@ -163,11 +250,6 @@ def _load_native_inputs(
             raise BundleError("native report has no supported strategy analysis summary")
         if rule_report.get("schema") != "pe-strategy-rules/v1":
             raise BundleError("native rule report must use pe-strategy-rules/v1")
-        raw_rows = Path(analysis_rows_path).read_bytes()
-        rows_text = raw_rows.decode("utf-8")
-        row_values = [json.loads(line) for line in rows_text.splitlines() if line.strip()]
-        raw_rule_rows = Path(rule_rows_path).read_bytes()
-        rule_rows_text = raw_rule_rows.decode("utf-8")
     except BundleError:
         raise
     except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError) as error:

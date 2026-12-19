@@ -957,6 +957,7 @@ def main() -> int:
             monker_document = json.loads(monker_analysis.stdout)
             monker_summary = monker_document["strategy_analysis"]
             assert monker_summary["source_sha256"] == analysis_mkr_hash
+            assert monker_summary["decoder_version"] == 2
             assert monker_summary["weight_kind"] == "unit_fallback_unverified"
             assert monker_summary["weight_semantics_status"] == (
                 "synthetic_unverified_fallback"
@@ -982,6 +983,7 @@ def main() -> int:
             assert first_monker_row["hand_mapping"] == "abstraction_key"
             assert first_monker_row["hand_id"] == "0x0000000000000000"
             assert first_monker_row["source_row_encoding"] == "byte_quantized"
+            assert first_monker_row["decoder_version"] == 2
             assert first_monker_row["conditional_action_ev_available"] is True
             assert first_monker_row["conditional_action_ev_status"] == (
                 "bound_to_source_context_and_actions"
