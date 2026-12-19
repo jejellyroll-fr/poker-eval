@@ -76,14 +76,18 @@ jobs:
     
     - name: Install dependencies (Linux)
       if: runner.os == 'Linux'
+      shell: bash
       run: |
-        # Keep the runner's Azure-local mirror (the fast path here) and let apt
-        # retry the download; see the note in gpu-build.yml. A slow mirror must
-        # fail this step with the real apt error rather than be masked by
-        # `|| true` and surface later as a missing tool.
-        sudo DEBIAN_FRONTEND=noninteractive apt-get update \
-          -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
-          -o Acquire::https::Timeout=30
+        # These dependencies come from Ubuntu. Avoid the runner image's
+        # unrelated Microsoft feed, which can return 403 and fail apt update.
+        apt_update_options=(
+          -o "Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources"
+          -o "Dir::Etc::sourceparts=-"
+          -o "Acquire::Retries=3"
+          -o "Acquire::http::Timeout=30"
+          -o "Acquire::https::Timeout=30"
+        )
+        sudo DEBIAN_FRONTEND=noninteractive apt-get update "${apt_update_options[@]}"
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
           --no-install-recommends lcov libomp-dev
     
