@@ -1094,6 +1094,16 @@ if(Python3_Interpreter_FOUND)
         FIXTURES_REQUIRED pe_strategy_generalization_br_report
         RUN_SERIAL TRUE
         TIMEOUT 180)
+    add_test(NAME pe_plo4_flop_call_ev_oracle
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_flop_call_ev.py
+            $<TARGET_FILE:pe-plo4-flop-call-ev>
+            ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/plo4_flop_call_ev_v1.json
+            ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/plo4_flop_call_ev_v1.sha256)
+    set_tests_properties(pe_plo4_flop_call_ev_oracle PROPERTIES
+        LABELS "solver;plo4;flop;call-ev;oracle;iss659"
+        RUN_SERIAL TRUE
+        TIMEOUT 120)
 endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
@@ -1655,6 +1665,7 @@ add_poker_test(test_plo4_certification)
 add_poker_test(test_plo4_mass_index)
 add_poker_test(test_plo4_river_tree)
 add_poker_test(test_plo4_tree_certification)
+add_poker_test(test_plo4_flop_call_ev)
 add_poker_test(test_pe_holdem_round)
 add_poker_test(test_pe_variant)
 add_poker_test(test_pe_variant_terminal)
@@ -1728,6 +1739,7 @@ set_tests_properties(test_plo4_river_oracle PROPERTIES LABELS "solver;solver-v3;
 set_tests_properties(test_plo4_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;iss283" TIMEOUT 120)
 set_tests_properties(test_plo4_mass_index PROPERTIES LABELS "solver;solver-v3;plo4;river;mass;iss633" TIMEOUT 120)
 set_tests_properties(test_plo4_river_tree PROPERTIES LABELS "solver;solver-v3;plo4;river;tree;ranges;iss629" TIMEOUT 120)
+set_tests_properties(test_plo4_flop_call_ev PROPERTIES LABELS "solver;solver-v3;plo4;flop;call-ev;oracle;iss659" TIMEOUT 120)
 set_tests_properties(test_plo4_tree_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;tree;profile;oracle;iss632" TIMEOUT 120)
 set_tests_properties(test_plo4_turn_oracle PROPERTIES LABELS "solver;solver-v3;plo4;turn;chance;oracle;iss285" TIMEOUT 120)
 set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332;issue558" TIMEOUT 120)
