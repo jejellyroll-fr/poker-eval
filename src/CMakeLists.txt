@@ -61,6 +61,7 @@ add_library(poker_solver
     solver/domain/plo4_river_tree.c
     solver/domain/plo4_tree_profile.c
     solver/domain/plo4_certification.c
+    solver/domain/plo4_flop_call_ev.c
     solver/domain/plo4_mass_index.c
     solver/adapters/plo4_strategy_analysis.c
     solver/domain/hand_features.c

@@ -57,6 +57,10 @@ add_executable(pe-strategy-rules pe_strategy_rules_report.c pe_sha256.c)
 target_include_directories(pe-strategy-rules PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-strategy-rules PRIVATE poker_eval_modular m)
 
+add_executable(pe-plo4-flop-call-ev pe_plo4_flop_call_ev.c)
+target_include_directories(pe-plo4-flop-call-ev PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-plo4-flop-call-ev PRIVATE poker_eval_modular m)
+
 add_executable(pe-runout-report pe_runout_report.c)
 target_include_directories(pe-runout-report PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-runout-report PRIVATE poker_eval_modular m)
