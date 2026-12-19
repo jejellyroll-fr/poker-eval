@@ -2540,6 +2540,13 @@ if(TARGET pe-solution-report)
             LABELS "research;strategy;issue455;issue556"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             TIMEOUT 60)
+        add_test(NAME pe_strategy_analysis_eligibility_examples
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_analysis_eligibility.py)
+        set_tests_properties(pe_strategy_analysis_eligibility_examples PROPERTIES
+            LABELS "analysis;strategy;issue455"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 30)
         if(TARGET pe-strategy-rules AND TARGET pe-population-root-rows AND
            TARGET pe-population-observed-rows)
             add_test(NAME pe_solution_report_to_strategy_knowledge

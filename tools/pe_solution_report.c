@@ -116,6 +116,7 @@ typedef struct {
     uint32_t hand_card_count;
     const char *source_row_encoding;
     uint32_t decoder_version;
+    pe_strategy_analysis_eligibility_v1_t eligibility;
 } analysis_writer_t;
 
 typedef struct {
@@ -1722,6 +1723,44 @@ static int native_analysis_read_batch(void *user_data, uint64_t offset,
     return 0;
 }
 
+static void write_analysis_eligibility_json(
+    FILE *out, const pe_strategy_analysis_eligibility_v1_t *eligibility)
+{
+    if (!eligibility)
+    {
+        fputs("null", out);
+        return;
+    }
+    fprintf(out, "{\"schema\":\"pe-strategy-analysis-eligibility/v1\","
+                 "\"display\":%s,\"weighted_aggregation\":%s,"
+                 "\"economic_grading\":%s,\"full_tree_navigation\":%s,"
+                 "\"refusal_reasons\":[",
+            (eligibility->capabilities & PE_STRATEGY_CAPABILITY_DISPLAY)
+                ? "true" : "false",
+            (eligibility->capabilities &
+             PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION)
+                ? "true" : "false",
+            (eligibility->capabilities &
+             PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING)
+                ? "true" : "false",
+            (eligibility->capabilities &
+             PE_STRATEGY_CAPABILITY_FULL_TREE_NAVIGATION)
+                ? "true" : "false");
+    {
+        int first = 1;
+        for (uint32_t bit = 1u; bit != 0u; bit <<= 1u)
+        {
+            const char *name = pe_strategy_analysis_refusal_reason_name_v1(bit);
+            if (!name || !(eligibility->refusal_reasons & bit))
+                continue;
+            if (!first) fputc(',', out);
+            first = 0;
+            json_string(out, name);
+        }
+    }
+    fputs("]}", out);
+}
+
 static int write_analysis_batch(
     void *user_data, const pe_strategy_context_v1_t *context,
     const pe_strategy_action_vocabulary_t *actions,
@@ -1830,7 +1869,9 @@ static int write_analysis_batch(
             }
             fputc('}', out);
         }
-        fputs("]}\n", out);
+        fputs("],\"eligibility\":", out);
+        write_analysis_eligibility_json(out, &writer->eligibility);
+        fputs("}\n", out);
     }
     return ferror(out) ? -1 : 0;
 }
@@ -1849,6 +1890,7 @@ static int export_native_analysis_rows(
     pe_strategy_analysis_summary_v1_t *out_summary,
     pe_strategy_action_vocabulary_t *out_actions,
     const pe_strategy_context_v1_t **out_context,
+    pe_strategy_analysis_eligibility_v1_t *out_eligibility,
     const char *retained_baseline_action,
     const char *retained_candidate_action,
     double retained_denominator_tolerance,
@@ -1871,7 +1913,8 @@ static int export_native_analysis_rows(
     memset(&retained_options, 0, sizeof(retained_options));
     memset(&retained_policies, 0, sizeof(retained_policies));
     context = find_context(contexts, context_count, context_hash);
-    if (!out_summary || !out_actions || !out_context || !context ||
+    if (!out_summary || !out_actions || !out_context || !out_eligibility ||
+        !context ||
         !pe_strategy_context_v1_is_complete(context) ||
         !valid_source_hash(source_sha256) ||
         !valid_source_hash(weight_provenance_sha256) ||
@@ -2025,6 +2068,42 @@ static int export_native_analysis_rows(
         free(adapter);
         return 1;
     }
+    {
+        pe_strategy_analysis_eligibility_input_v1_t eligibility_input;
+        memset(&eligibility_input, 0, sizeof(eligibility_input));
+        eligibility_input.version =
+            PE_STRATEGY_ANALYSIS_ELIGIBILITY_VERSION_1;
+        eligibility_input.context = context;
+        eligibility_input.hand_mapping = hand_mapping;
+        eligibility_input.weight_kind = weight_kind;
+        eligibility_input.ev_kind = ev_evidence
+            ? PE_STRATEGY_EV_CONDITIONAL_ACTION : PE_STRATEGY_EV_UNKNOWN;
+        eligibility_input.actions_canonical = 1u;
+        eligibility_input.context_artifacts_verified =
+            context_artifact_manifest_sha256 != NULL;
+        eligibility_input.action_mapping_supported = 1u;
+        eligibility_input.monker_source = 0u;
+        eligibility_input.monker_decoder_version = 0u;
+        eligibility_input.ev_units_present = ev_evidence != NULL;
+        eligibility_input.ev_provenance_verified =
+            ev_evidence && ev_evidence->ev_source_digest_verified;
+        eligibility_input.full_tree_transitions_verified = 0u;
+        eligibility_input.rows_expected = out_summary->coverage.rows_expected;
+        eligibility_input.rows_read = out_summary->coverage.rows_read;
+        eligibility_input.rows_positive_reach =
+            out_summary->coverage.rows_positive_reach;
+        eligibility_input.rows_with_conditional_ev =
+            out_summary->coverage.rows_with_conditional_ev;
+        eligibility_input.rows_with_ev_uncertainty =
+            out_summary->coverage.rows_with_ev_uncertainty;
+        if (pe_strategy_analysis_eligibility_v1(
+                &eligibility_input, out_eligibility) !=
+            PE_STRATEGY_ANALYSIS_OK)
+        {
+            free(adapter);
+            return 1;
+        }
+    }
     if (retained_baseline_action && retained_candidate_action)
     {
         char baseline_policy_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
@@ -2147,6 +2226,7 @@ static int export_native_analysis_rows(
     writer.hand_card_count = hand_card_count;
     writer.source_row_encoding = NULL;
     writer.decoder_version = 0u;
+    writer.eligibility = *out_eligibility;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -2291,7 +2371,8 @@ static int export_monker_analysis_rows(
     const pe_trainer_ev_evidence_t *ev_evidence,
     pe_strategy_analysis_summary_v1_t *out_summary,
     pe_strategy_action_vocabulary_t *out_actions,
-    const pe_strategy_context_v1_t **out_context)
+    const pe_strategy_context_v1_t **out_context,
+    pe_strategy_analysis_eligibility_v1_t *out_eligibility)
 {
     mpf_tree_def_t *tree = NULL;
     pe_monker_mkr_t archive;
@@ -2319,7 +2400,8 @@ static int export_monker_analysis_rows(
     memset(&source, 0, sizeof(source));
     memset(&actions, 0, sizeof(actions));
     context = find_context(contexts, context_count, context_hash);
-    if (!path || !context || !pe_strategy_context_v1_is_complete(context) ||
+    if (!path || !context || !out_eligibility ||
+        !pe_strategy_context_v1_is_complete(context) ||
         !valid_source_hash(tree_sha256) || !valid_source_hash(mkr_sha256) ||
         strcmp(context->game_tree_hash, tree_sha256) != 0 ||
         strcmp(context->frozen_policy_hash, mkr_sha256) != 0)
@@ -2504,6 +2586,42 @@ static int export_monker_analysis_rows(
             PE_STRATEGY_ANALYSIS_OK ||
         (ev_evidence && adapter->ev_rows_matched != ev_evidence->row_count))
         goto cleanup;
+    {
+        pe_strategy_analysis_eligibility_input_v1_t eligibility_input;
+        memset(&eligibility_input, 0, sizeof(eligibility_input));
+        eligibility_input.version =
+            PE_STRATEGY_ANALYSIS_ELIGIBILITY_VERSION_1;
+        eligibility_input.context = context;
+        eligibility_input.hand_mapping =
+            PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+        eligibility_input.weight_kind =
+            PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+        eligibility_input.ev_kind = ev_evidence
+            ? PE_STRATEGY_EV_CONDITIONAL_ACTION : PE_STRATEGY_EV_UNKNOWN;
+        eligibility_input.actions_canonical = 1u;
+        eligibility_input.context_artifacts_verified =
+            context_artifact_manifest_sha256 != NULL;
+        eligibility_input.action_mapping_supported = 1u;
+        eligibility_input.monker_source = 1u;
+        eligibility_input.monker_decoder_version =
+            PE_MONKER_STRATEGY_DECODER_VERSION;
+        eligibility_input.ev_units_present = ev_evidence != NULL;
+        eligibility_input.ev_provenance_verified =
+            ev_evidence && ev_evidence->ev_source_digest_verified;
+        eligibility_input.full_tree_transitions_verified = 0u;
+        eligibility_input.rows_expected = out_summary->coverage.rows_expected;
+        eligibility_input.rows_read = out_summary->coverage.rows_read;
+        eligibility_input.rows_positive_reach =
+            out_summary->coverage.rows_positive_reach;
+        eligibility_input.rows_with_conditional_ev =
+            out_summary->coverage.rows_with_conditional_ev;
+        eligibility_input.rows_with_ev_uncertainty =
+            out_summary->coverage.rows_with_ev_uncertainty;
+        if (pe_strategy_analysis_eligibility_v1(
+                &eligibility_input, out_eligibility) !=
+            PE_STRATEGY_ANALYSIS_OK)
+            goto cleanup;
+    }
 
     adapter->emitted = 0u;
     adapter->ev_rows_matched = 0u;
@@ -2523,6 +2641,7 @@ static int export_monker_analysis_rows(
     writer.hand_card_count = 0u;
     writer.source_row_encoding = "byte_quantized";
     writer.decoder_version = PE_MONKER_STRATEGY_DECODER_VERSION;
+    writer.eligibility = *out_eligibility;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) != PE_STRATEGY_ANALYSIS_OK ||
         coverage.rows_read != class_count || ferror(out) ||
@@ -2562,6 +2681,7 @@ static void write_analysis_summary_json(
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *weight_provenance_sha256,
     const pe_trainer_ev_evidence_t *ev_evidence,
+    const pe_strategy_analysis_eligibility_v1_t *eligibility,
     int exact_reach_verified)
 {
     if (!out || !summary || !context || !actions ||
@@ -2685,6 +2805,8 @@ static void write_analysis_summary_json(
         fprintf(out, ",\"ev_source_digest_verified\":%s",
                 ev_evidence->ev_source_digest_verified ? "true" : "false");
     }
+    fputs(",\"eligibility\":", out);
+    write_analysis_eligibility_json(out, eligibility);
     fputc('}', out);
 }
 
@@ -2829,6 +2951,8 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                        const char *ev_evidence_sha256,
                        const pe_trainer_ev_evidence_t *ev_evidence,
                        const pe_strategy_analysis_summary_v1_t *analysis_summary,
+                       const pe_strategy_analysis_eligibility_v1_t
+                           *analysis_eligibility,
                        const pe_strategy_context_v1_t *analysis_context,
                        const pe_strategy_action_vocabulary_t *analysis_actions,
                        const char *analysis_context_hash,
@@ -2895,6 +3019,7 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
                                     analysis_weight_kind,
                                     analysis_weight_provenance_sha256,
                                     ev_evidence,
+                                    analysis_eligibility,
                                     exact_reach_result != NULL);
     if (retained_value && analysis_context && retained_baseline_action &&
         retained_candidate_action)
@@ -3417,6 +3542,7 @@ int main(int argc, char **argv)
     /* This command-line tool is single-shot; keep its bounded analysis
        workspaces out of the stack on platforms with small stack limits. */
     static pe_strategy_analysis_summary_v1_t analysis_summary;
+    static pe_strategy_analysis_eligibility_v1_t analysis_eligibility;
     static pe_strategy_action_vocabulary_t analysis_actions;
     static pe_strategy_retained_value_v1_t retained_value;
     /* Context is borrowed from `contexts` until the report summary is written. */
@@ -3781,7 +3907,7 @@ int main(int argc, char **argv)
                     contexts, context_count,
                     ev_evidence_path ? &ev_evidence : NULL,
                     &analysis_summary, &analysis_actions,
-                    &analysis_context,
+                    &analysis_context, &analysis_eligibility,
                     retained_baseline_action,
                     retained_candidate_action,
                     retained_denominator_tolerance,
@@ -3797,7 +3923,7 @@ int main(int argc, char **argv)
                     metadata, metadata_count, contexts, context_count,
                     ev_evidence_path ? &ev_evidence : NULL,
                     &analysis_summary, &analysis_actions,
-                    &analysis_context) != 0)))
+                    &analysis_context, &analysis_eligibility) != 0)))
     {
         fprintf(stderr,
                 "Unable to export analysis rows: context, action vocabulary, strategy presence, or source contract is incomplete\n");
@@ -4237,6 +4363,7 @@ int main(int argc, char **argv)
                    ev_evidence_path ? computed_ev_evidence_sha256 : NULL,
                    ev_evidence_path ? &ev_evidence : NULL,
                    analysis_jsonl_path ? &analysis_summary : NULL,
+                   analysis_jsonl_path ? &analysis_eligibility : NULL,
                    analysis_context, &analysis_actions,
                    analysis_context_hash, analysis_weight_kind,
                    analysis_weight_provenance_sha256,
@@ -4260,6 +4387,7 @@ int main(int argc, char **argv)
                     ev_evidence_path ? computed_ev_evidence_sha256 : NULL,
                     ev_evidence_path ? &ev_evidence : NULL,
                     analysis_jsonl_path ? &analysis_summary : NULL,
+                    analysis_jsonl_path ? &analysis_eligibility : NULL,
                     analysis_context, &analysis_actions,
                     analysis_context_hash, analysis_weight_kind,
                     analysis_weight_provenance_sha256,

@@ -1,0 +1,294 @@
+{
+  "schema": "pe-strategy-analysis-eligibility-examples/v1",
+  "analysis_row_schema": "pe-strategy-analysis-row/v1",
+  "capabilities": [
+    "display",
+    "weighted_aggregation",
+    "economic_grading",
+    "full_tree_navigation"
+  ],
+  "refusal_reasons": [
+    "incomplete_context",
+    "context_artifacts_unverified",
+    "incomplete_rows",
+    "actions_not_canonical",
+    "unsupported_action_mapping",
+    "abstraction_only",
+    "unverified_weights",
+    "no_positive_reach",
+    "conditional_ev_unavailable",
+    "partial_conditional_ev",
+    "ev_uncertainty_incomplete",
+    "monker_provenance_unverified",
+    "ev_units_or_provenance_unverified",
+    "full_tree_transitions_unverified"
+  ],
+  "examples": [
+    {
+      "id": "concrete_native_plo4_decision",
+      "summary": "Concrete native PLO4 decision with verified context artifacts, declared weights, and complete conditional action EVs with uncertainty.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "conditional_action",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": true,
+        "ev_provenance_verified": true,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 2,
+        "rows_read": 2,
+        "rows_positive_reach": 2,
+        "rows_with_conditional_ev": 2,
+        "rows_with_ev_uncertainty": 2
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": true,
+        "full_tree_navigation": false,
+        "refusal_reasons": ["full_tree_transitions_unverified"]
+      }
+    },
+    {
+      "id": "frequency_only_row",
+      "summary": "Frequency-only row: displayed and aggregated with declared weights, but no conditional EV is available.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "unknown",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": false,
+        "ev_provenance_verified": false,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 1,
+        "rows_read": 1,
+        "rows_positive_reach": 1,
+        "rows_with_conditional_ev": 0,
+        "rows_with_ev_uncertainty": 0
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "conditional_ev_unavailable",
+          "ev_units_or_provenance_unverified",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "abstraction_key",
+      "summary": "Abstraction-key row: display and weighted description only; no concrete hand identity for economic grading or navigation.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "abstraction_key",
+        "weight_kind": "range_prior",
+        "ev_kind": "unknown",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": false,
+        "ev_provenance_verified": false,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 1,
+        "rows_read": 1,
+        "rows_positive_reach": 1,
+        "rows_with_conditional_ev": 0,
+        "rows_with_ev_uncertainty": 0
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "abstraction_only",
+          "conditional_ev_unavailable",
+          "ev_units_or_provenance_unverified",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "unsupported_mapping",
+      "summary": "Unsupported action mapping: even display is refused until the source actions map unambiguously to canonical descriptors.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "unknown",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": false,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": false,
+        "ev_provenance_verified": false,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 1,
+        "rows_read": 1,
+        "rows_positive_reach": 1,
+        "rows_with_conditional_ev": 0,
+        "rows_with_ev_uncertainty": 0
+      },
+      "expected": {
+        "display": false,
+        "weighted_aggregation": false,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "unsupported_action_mapping",
+          "conditional_ev_unavailable",
+          "ev_units_or_provenance_unverified",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "estimated_action_value_vector",
+      "summary": "Estimated action-value vector with partial standard errors: display and weighted aggregation stay available, economic grading is refused.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "conditional_action",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": true,
+        "ev_provenance_verified": true,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 2,
+        "rows_read": 2,
+        "rows_positive_reach": 2,
+        "rows_with_conditional_ev": 2,
+        "rows_with_ev_uncertainty": 1
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "ev_uncertainty_incomplete",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "partial_ev_coverage",
+      "summary": "Partial conditional-EV coverage: missing rows refuse economic grading instead of being treated as zero loss.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "conditional_action",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": true,
+        "ev_provenance_verified": true,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 3,
+        "rows_read": 3,
+        "rows_positive_reach": 3,
+        "rows_with_conditional_ev": 2,
+        "rows_with_ev_uncertainty": 2
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "partial_conditional_ev",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "monker_unverified_decoder",
+      "summary": "Monker class rows with an unverified decoder version and unit fallback weights stay descriptive only.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "abstraction_key",
+        "weight_kind": "unit_fallback_unverified",
+        "ev_kind": "conditional_action",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": true,
+        "monker_decoder_version": 1,
+        "ev_units_present": true,
+        "ev_provenance_verified": true,
+        "full_tree_transitions_verified": false,
+        "rows_expected": 5,
+        "rows_read": 5,
+        "rows_positive_reach": 5,
+        "rows_with_conditional_ev": 1,
+        "rows_with_ev_uncertainty": 1
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": false,
+        "economic_grading": false,
+        "full_tree_navigation": false,
+        "refusal_reasons": [
+          "abstraction_only",
+          "unverified_weights",
+          "partial_conditional_ev",
+          "monker_provenance_unverified",
+          "full_tree_transitions_unverified"
+        ]
+      }
+    },
+    {
+      "id": "concrete_verified_full_tree",
+      "summary": "Concrete decision with verified context artifacts, complete weighted EV evidence and verified state transitions is eligible for all four capabilities.",
+      "input": {
+        "context_complete": true,
+        "hand_mapping": "concrete_mask",
+        "weight_kind": "realization_reach",
+        "ev_kind": "conditional_action",
+        "actions_canonical": true,
+        "context_artifacts_verified": true,
+        "action_mapping_supported": true,
+        "monker_source": false,
+        "monker_decoder_version": 0,
+        "ev_units_present": true,
+        "ev_provenance_verified": true,
+        "full_tree_transitions_verified": true,
+        "rows_expected": 2,
+        "rows_read": 2,
+        "rows_positive_reach": 2,
+        "rows_with_conditional_ev": 2,
+        "rows_with_ev_uncertainty": 2
+      },
+      "expected": {
+        "display": true,
+        "weighted_aggregation": true,
+        "economic_grading": true,
+        "full_tree_navigation": true,
+        "refusal_reasons": []
+      }
+    }
+  ]
+}
