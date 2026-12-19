@@ -1,0 +1,17 @@
+{
+  "example_schema": "pe-strategy-analysis-capability-example/v1",
+  "case": "pe-preflop-action-ev-v1-current-gate",
+  "manifest_excerpt": {
+    "schema": "pe-preflop-action-ev/v1",
+    "trainer_compatible": false,
+    "context_identity_kind": "game_fingerprint",
+    "context_identity_complete": false
+  },
+  "capabilities": {
+    "display_action_probabilities": true,
+    "weighted_aggregation": "only when row reach is independently verified",
+    "economic_grading": false,
+    "full_tree_navigation": false
+  },
+  "reason": "a game fingerprint does not identify a decision's actor, ordered history, commitments, legal actions, payoff and provenance"
+}

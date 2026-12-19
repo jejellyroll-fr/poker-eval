@@ -478,6 +478,40 @@ equivalent weighted-chance port), bind the frozen average policy loaded from
 the source artifact, and preserve the resulting concrete hand and decision
 context identities before it can emit verified source reach.
 
+## Consumer capability examples (v1)
+
+The small fixtures in
+`tests/fixtures/strategy-analysis-consumer/v1/` pin the distinction between
+what a consumer can display and what it can safely score. They are synthetic
+contract examples, not solver outputs, convergence evidence, or proof that a
+real source artifact has the hashes shown. The first is a concrete four-card
+PLO row on a synthetic flop; `0xf0` is disjoint from board mask `0x7`. The
+other rows deliberately retain unverified context and unit-weight provenance.
+
+| Fixture | Capability demonstrated | Expected consumer behavior |
+| --- | --- | --- |
+| `concrete-plo4-frequency-only.jsonl` | Concrete four-card mask, ordered legal actions, no EV vector | Show the action probabilities and exact mask. Do not compute a weighted aggregate from its unit fallback, economic grade, or tree navigation. |
+| `abstraction-key-frequency-only.jsonl` | An abstract infoset key is distinct from a concrete mask | Show the supplied action probabilities as an abstract row. Do not present the key as a hand, claim combo coverage, or open a concrete hand replay. |
+| `estimated-action-ev.jsonl` | A complete conditional-action EV vector with per-action standard errors | Display values as diagnostic estimates with their units and uncertainty. This fixture has unverified context, reach, and EV-source digest, so it cannot produce an economic grade. |
+| `unsupported-mapping.expected.json` | A representative hand is claimed for a many-combo key without a validated lossless map | Refuse row export and return an unsupported reason. The file records an expected refusal; it is not an analysis-row schema. |
+| `preflop-action-ev-gate.expected.json` | Current `pe-preflop-action-ev/v1` manifest gate | A game fingerprint can support descriptive display, but `trainer_compatible=false` and `context_identity_complete=false` prohibit economic grading. |
+
+Capability eligibility is intentionally cumulative and evidence-based:
+
+| Capability | Minimum evidence |
+| --- | --- |
+| Display action probabilities | A valid row with finite normalized probabilities and one unique ordered action descriptor per value. Mapping and reach limitations remain visible. |
+| Reach-weighted aggregation | A declared nonnegative weight definition and compatible contexts; label exact versus estimated reach and report covered mass separately. Unit fallback and caller-declared unverified weights are not observed reach. |
+| Economic grading | `trainer_compatible=true`, `context_identity_complete=true`, exact ordered legal-action identity, a complete conditional-action EV vector with source digest, units and provenance, and explicit coverage/uncertainty handling. Missing or estimated EVs remain diagnostic unless the scoring contract specifically permits and labels them. |
+| Full-tree navigation | A separately verified complete topology with unique node/context/action mappings and supported continuation coverage. A single-context analysis row, even with a concrete mask and exact reach, cannot establish adjacent nodes. |
+
+The fixtures deliberately fail the grading and navigation gates. The current
+preflop EV manifest does not satisfy the grading prerequisites; do not infer
+eligibility from its game fingerprint or from the presence of EV numbers.
+`tests/test_strategy_analysis_examples.py` checks the fixture schemas,
+action-order/probability invariants, uncertainty coverage, and the explicit
+refusal/gate examples without requiring a solver, GUI, or private artifact.
+
 For live solver queries, `pe_solver_strategy_with_presence` exposes a bounded,
 caller-owned presence buffer alongside the existing policy view. A zero flag
 means the average-policy storage had no mass for that combo; it is not evidence
