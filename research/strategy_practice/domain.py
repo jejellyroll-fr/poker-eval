@@ -5,10 +5,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from research.strategy_knowledge.domain import BundleError, verify_bundle
-
 
 PLAN_SCHEMA = "pe-strategy-practice-plan/v1"
 SESSION_SCHEMA = "pe-strategy-practice-session/v1"
@@ -695,6 +695,38 @@ def assess_session(plan: Mapping[str, Any], responses: Mapping[str, Mapping[str,
                 if item.get("economic_decision", {}).get("local_regret") is not None]
     frequency = [item["frequency_memory"]["brier_loss"] for item in numeric
                  if item.get("frequency_memory", {}).get("brier_loss") is not None]
+    answerable = [exercise for exercise in plan["exercises"]
+                  if exercise.get("answer_mode") != "compare"]
+    economic_eligible = [exercise for exercise in answerable
+                         if exercise.get("ev_status") == "available"
+                         and isinstance(exercise.get("conditional_action_ev"), list)
+                         and len(exercise["conditional_action_ev"])
+                         == len(exercise.get("target_action_probabilities", []))
+                         and all(value is not None
+                                 for value in exercise["conditional_action_ev"])]
+    coverage_denominators = {
+        "exercise_response": len(plan["exercises"]),
+        "economic_decision": len(economic_eligible),
+        "frequency_memory": len(answerable),
+        "mixed_policy_fidelity": len(answerable),
+    }
+    coverage_numerators = {
+        "exercise_response": len(scored),
+        "economic_decision": len(economic),
+        "frequency_memory": len(frequency),
+        "mixed_policy_fidelity": sum(
+            item.get("mixed_policy_fidelity", {}).get("status") == "scored"
+            for item in numeric),
+    }
+    metric_coverage = {
+        name: {
+            "scored": coverage_numerators[name],
+            "eligible": coverage_denominators[name],
+            "fraction": (coverage_numerators[name] / coverage_denominators[name]
+                         if coverage_denominators[name] else None),
+        }
+        for name in coverage_denominators
+    }
     session = {
         "schema": SESSION_SCHEMA,
         "plan_sha256": plan["plan_sha256"],
@@ -713,6 +745,7 @@ def assess_session(plan: Mapping[str, Any], responses: Mapping[str, Mapping[str,
             "abstained": sum(item.get("response_status") == "abstained" or
                              item.get("status") == "abstained" for item in scored),
             "not_answered": len(plan["exercises"]) - len(scored),
+            "metric_coverage": metric_coverage,
         },
         "results": scored,
         "human_learning_effectiveness": {"status": "not_evaluated", "claim": "none"},
