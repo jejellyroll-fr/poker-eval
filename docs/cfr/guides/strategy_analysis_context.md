@@ -369,9 +369,16 @@ Artifacts derived with the earlier decoder (unsigned bytes over 256, direct
 class index storage, no action reversal, or missing `decoder_version`) are
 stale: discard and recompute them from the original `.tree`/`.mkr` files.
 Their hand-class keys and per-class probabilities refer to the old numbering
-and decoding. Strict consumers should reject provenance without
-`decoder_version: 2` and should record `pe_monker_strategy_decoder_version()`
-in downstream reports.
+and decoding.
+
+Monker-derived reports carry `decoder_version: 2` in each group's
+`row_encoding_provenance`, and Monker analysis streams carry it in the
+`strategy_analysis` summary and in every JSONL row. The strategy-knowledge
+adapter (`research/strategy_knowledge/adapter.py`) rejects any Monker-derived
+report, summary or analysis row that lacks `decoder_version: 2`, with an
+error naming `decoder_version: 2`; stale or hand-edited outputs must be
+recomputed from the original `.tree`/`.mkr` pair. Native non-Monker reports
+are unchanged and do not require the field.
 
 Each specified class currently carries unit weight. The JSON labels this as
 `monker_hand_class_unit_weight_unverified`; it is not a combo count, range

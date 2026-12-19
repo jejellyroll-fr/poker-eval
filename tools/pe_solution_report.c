@@ -115,6 +115,7 @@ typedef struct {
     pe_strategy_hand_mapping_v1_t hand_mapping;
     uint32_t hand_card_count;
     const char *source_row_encoding;
+    uint32_t decoder_version;
 } analysis_writer_t;
 
 typedef struct {
@@ -1787,6 +1788,8 @@ static int write_analysis_batch(
             fputs(",\"source_row_encoding\":", out);
             json_string(out, writer->source_row_encoding);
         }
+        if (writer->decoder_version != 0u)
+            fprintf(out, ",\"decoder_version\":%u", writer->decoder_version);
         fprintf(out, ",\"reach_weight\":%.17g,"
                      "\"conditional_action_ev_available\":%s,"
                      "\"conditional_action_ev_status\":\"%s\",",
@@ -2143,6 +2146,7 @@ static int export_native_analysis_rows(
     writer.hand_mapping = hand_mapping;
     writer.hand_card_count = hand_card_count;
     writer.source_row_encoding = NULL;
+    writer.decoder_version = 0u;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) == PE_STRATEGY_ANALYSIS_OK &&
         coverage.rows_read == selected_rows && !ferror(out))
@@ -2518,6 +2522,7 @@ static int export_monker_analysis_rows(
     writer.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
     writer.hand_card_count = 0u;
     writer.source_row_encoding = "byte_quantized";
+    writer.decoder_version = PE_MONKER_STRATEGY_DECODER_VERSION;
     if (pe_strategy_analysis_stream_v1(&source, write_analysis_batch, &writer,
                                        &coverage) != PE_STRATEGY_ANALYSIS_OK ||
         coverage.rows_read != class_count || ferror(out) ||
@@ -2553,6 +2558,7 @@ static void write_analysis_summary_json(
     const pe_strategy_context_v1_t *context,
     const pe_strategy_action_vocabulary_t *actions,
     const char *source_sha256,
+    uint32_t decoder_version,
     pe_strategy_weight_kind_v1_t weight_kind,
     const char *weight_provenance_sha256,
     const pe_trainer_ev_evidence_t *ev_evidence,
@@ -2567,6 +2573,8 @@ static void write_analysis_summary_json(
     json_string(out, context->decision_context_hash);
     fputs(",\"source_sha256\":", out);
     json_string(out, source_sha256);
+    if (decoder_version != 0u)
+        fprintf(out, ",\"decoder_version\":%u", decoder_version);
     fputs(",\"weight_kind\":", out);
     json_string(out, analysis_weight_kind_name(weight_kind));
     fputs(",\"weight_provenance_sha256\":", out);
@@ -2881,6 +2889,9 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
         write_analysis_summary_json(out, analysis_summary, analysis_context,
                                     analysis_actions,
                                     analysis_source_sha256,
+                                    mkr_sha256
+                                        ? PE_MONKER_STRATEGY_DECODER_VERSION
+                                        : 0u,
                                     analysis_weight_kind,
                                     analysis_weight_provenance_sha256,
                                     ev_evidence,
