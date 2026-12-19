@@ -2379,11 +2379,21 @@ add_game_theory_test(test_solver_cross_algorithm_oracle
 add_game_theory_test(test_wop_vad_exhaustive_games
                      test_wop_vad_exhaustive_games.c)
 if(TEST test_wop_vad_exhaustive_games)
+    target_compile_definitions(test_wop_vad_exhaustive_games PRIVATE
+        PE_EXHAUSTIVE_TRAINING_ONLY)
     set_tests_properties(test_wop_vad_exhaustive_games PROPERTIES
         # This exhaustive research matrix is useful in the normal suite but
         # exceeds the sanitizer job timeout under ASan/UBSan instrumentation.
         # Keep its correctness coverage unsanitized; the focused solver tests
         # remain in the sanitizer suite.
+        LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
+        TIMEOUT 180)
+endif()
+add_game_theory_test(test_wop_vad_heldout_games
+                     test_wop_vad_heldout_games.c)
+if(TEST test_wop_vad_heldout_games)
+    set_tests_properties(test_wop_vad_heldout_games PROPERTIES
+        # Same research-341 sanitizer-skip rationale as the training matrix.
         LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
         TIMEOUT 180)
 endif()

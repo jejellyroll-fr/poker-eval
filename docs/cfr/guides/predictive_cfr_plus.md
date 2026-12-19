@@ -129,5 +129,9 @@ policy in the generic `PE_VALUES_CURRENT` storage slot. It rejects unsupported
 traversal, pruning, precision, compute adapters and callback-supplied
 strategies during planning/runtime. A two-iteration production API fixture now
 checks signed regret discounting, the persisted policy and quadratic average
-with warm-up explicitly set to zero. Independent Kuhn/Leduc and held-out
-benchmark gates for issue #341 remain follow-up work.
+with warm-up explicitly set to zero. Independent Kuhn/Leduc checks, held-out
+4-player Kuhn curves with CFR, CFR+, LCFR and DCFR baselines, and the measured
+3-player Leduc validation and resource limits for issue #341 are recorded in
+`docs/cfr/research/issue341_five_spot_status.md` and its JSON artifacts.
+PCFR+ and HS-PCFR+ remain two-player-only in this repository and are rejected
+explicitly for multiway games.
