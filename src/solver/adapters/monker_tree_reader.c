@@ -152,7 +152,8 @@ pe_monker_status_t pe_monker_tree_read_header(
         return PE_MONKER_ERR_TRUNCATED;
     }
 
-    if (signature < 33486 || signature > 33490)
+    if (signature < PE_MONKER_TREE_SIGNATURE_MIN ||
+        signature > PE_MONKER_TREE_SIGNATURE_MAX)
     {
         fclose(file);
         return PE_MONKER_ERR_BAD_SIGNATURE;

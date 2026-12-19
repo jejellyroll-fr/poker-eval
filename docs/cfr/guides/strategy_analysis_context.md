@@ -310,21 +310,53 @@ SHA-256 of the evidence TSV alongside the solution digest.
 ## Monker adapter scope
 
 Monker strategies are read through the existing strict `pe_monker_strategy`
-domain adapter. It validates that decision nodes and stored slots align and
-renormalizes the quantized action bytes. The report queries one representative
-hand per canonical Monker class. A class whose stored bytes are all zero is
-reported as a missing strategy row and excluded; the adapter's compatibility
-uniform fallback is never treated as imported policy. The report has a hard
-five-million-class-row budget and fails instead of producing a partial result.
+domain adapter (decoder version 2). It validates that decision nodes and
+stored slots align, decodes stored `storedstrategyN` rows as signed half-point
+bytes (`q = round(200 f) - 100`, steps `q + 100` in 0..200), and reverses the
+solver action order into the tree's child order. A present row's steps land
+within `action_count // 2` half-points of 200 and are renormalised over their
+sum; invalid bytes or malformed sums fail closed. A row whose steps are all
+zero (stored bytes all 156) is absent: the report counts it as a missing
+strategy row and excludes it; the compatibility uniform fallback is never
+treated as imported policy. All-zero stored bytes (0/0) decode to a specified
+50/50 row for two actions and are invalid for three actions because their step
+sum is 300. Hand classes use the solver numbering (suit patterns 1111, 211,
+22, 31, 4; anchors 2s2h2c2d = 0, AsAhAcAd = 1819, AhKs4h3s = 10357,
+JsQsKsAs = 16431). The report has a hard five-million-class-row budget and
+fails instead of producing a partial result.
 
-For `.mkr` inputs, `pe-solution-report/v7` includes per-class source-row
-encoding provenance: whether the row was byte-quantized or unspecified, the
-count of each kind, and min/max/mean raw byte sums before normalization. It
-states that probabilities were normalized from those bytes and leaves the
-quantization error bound unknown. Source action labels are included in source
-order and explicitly marked `source_encoding_only`; they do not establish
-canonical poker semantics such as raise-to amounts or all-in behavior. Native
-reports retain their existing v5/v6 schemas.
+Strict report and analysis lanes require `.mkr` metadata version 20109 and
+tree signatures 33487 or 33488; unknown or stale versions and later tree
+signatures fail closed. `pe-solution-report/v7` includes per-class source-row
+encoding provenance: whether the row was byte-quantized or absent, the count
+of each kind, `decoder_version` (2), the decoding rule
+(`signed_half_points_reversed_child_order`), and min/max/mean decoded
+half-point step sums. Each action's quantization error is at most 0.0025
+probability (half a half-point, 1/400) before renormalisation. Source action
+labels are included in source order and explicitly marked
+`source_encoding_only`; they do not establish canonical poker semantics such
+as raise-to amounts or all-in behavior. Native reports retain their existing
+v5/v6 schemas.
+
+### Verification and migration
+
+The signed half-point layout, reversed action axis and solver class numbering
+were characterized and checked in PreflopAdvisor against an authorized
+same-run MonkerSolver 2.1.9 save/export pair: 460,096 storage-save frequencies
+compared, 0 differing, largest difference 0 at 1/400 tolerance, plus 4,732
+calculation-save frequencies with largest difference 0.00048 (the private
+files stay out of this repository). The C fixtures here are synthetic and
+rediscoverable in CI: 2- and 3-action rows, all-zero bytes, absent rows and
+invalid values. A private same-run differential pair was not rerun in this
+repository.
+
+Artifacts derived with the earlier decoder (unsigned bytes over 256, direct
+class index storage, no action reversal, or missing `decoder_version`) are
+stale: discard and recompute them from the original `.tree`/`.mkr` files.
+Their hand-class keys and per-class probabilities refer to the old numbering
+and decoding. Strict consumers should reject provenance without
+`decoder_version: 2` and should record `pe_monker_strategy_decoder_version()`
+in downstream reports.
 
 Each specified class currently carries unit weight. The JSON labels this as
 `monker_hand_class_unit_weight_unverified`; it is not a combo count, range

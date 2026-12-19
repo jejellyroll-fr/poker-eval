@@ -8,9 +8,15 @@
  * "how often does this player take this action at this node holding these four
  * cards?" — has an answer.
  *
- * The frequencies are bytes over 256. They are renormalised on the way out,
- * because the format rounds each action to a byte independently and a hand's
- * bytes therefore sum to 256 or, once in three thousand times, to 257.
+ * Frequencies are signed bytes in half-points: the stored byte q is a signed
+ * value, and the frequency step is q + 100, from 0 (never) to 200 (always).
+ * The bytes of a hand row are stored in the solver's action order, which is
+ * the reverse of the tree's child order, so they are reversed on the way out.
+ * Each action is rounded independently, so a present row's steps sum to 200
+ * within action_count // 2 half-points and are renormalised over that sum on
+ * the way out. A row whose steps all equal zero is absent (unspecified); the
+ * compatibility API returns a uniform distribution for it and the strict APIs
+ * reject it.
  *
  * The strategy view itself does not measure quality. Turning an imported
  * strategy into an exploitability figure needs the game the tree describes,
@@ -44,11 +50,20 @@ typedef enum
 } pe_monker_strategy_row_encoding_t;
 
 /** Source metadata for one decoded Monker hand/action row. */
+/* Decoder identity for storedstrategyN rows. Version 2 decodes signed
+ * half-points in reverse child order. Strict analysis and certification must
+ * reject artifacts produced by a stale or unknown decoder version. */
+#define PE_MONKER_STRATEGY_DECODER_VERSION 2u
+
 typedef struct
 {
     pe_monker_strategy_row_encoding_t encoding;
     uint16_t action_count;
+    /* Raw unsigned sum of the stored bytes, kept for archive diagnostics. */
     uint64_t stored_byte_sum;
+    /* Decoded half-point sum: 0 for an absent row, near 200 for a present
+       row (within action_count // 2, each step in 0..200). */
+    uint64_t stored_step_sum;
 } pe_monker_strategy_row_provenance_v1_t;
 
 /** Map one vector-lane combo in a game state to a tree node and four cards. */
@@ -101,6 +116,10 @@ pe_monker_status_t pe_monker_strategy_open(
 
 void pe_monker_strategy_close(pe_monker_strategy_t *view);
 
+/** Decoder identity of storedstrategyN rows in this build. Strict analysis and
+ * certification must reject artifacts whose recorded decoder_version differs. */
+uint32_t pe_monker_strategy_decoder_version(void);
+
 /** The hand classes the view is indexed by, and the tree it is bound to. */
 uint32_t pe_monker_strategy_class_count(const pe_monker_strategy_t *view);
 
@@ -108,12 +127,17 @@ uint32_t pe_monker_strategy_class_count(const pe_monker_strategy_t *view);
  * The action probabilities at `node` for the hand `cards` (four distinct card
  * indices, any order).
  *
- * `out_probs` receives one probability per action, summing to 1. When the
- * archive holds no strategy for that hand — 87 classes of the run this was
- * built against are stored as all-zero — the actions come back uniform and
- * `out_specified` is set to 0. Passing NULL for `out_specified` is allowed;
- * the difference between "plays uniformly" and "was never given a strategy"
- * is then silently lost, which is the caller's choice to make.
+ * `out_probs` receives one probability per action, in the tree's child order.
+ * The decoded half-point steps are renormalised over their own sum, because
+ * each action carries its own rounding (the raw tolerance is action_count // 2
+ * half-points). When the archive holds an absent row for that hand (every
+ * step is zero, stored bytes all 156),
+ * stored bytes all 156), the actions come back uniform and `out_specified` is
+ * set to 0. Invalid bytes or a malformed step sum fail with
+ * PE_MONKER_ERR_INVALID_HEADER instead of falling back. Passing NULL for
+ * `out_specified` is allowed; the difference between "plays uniformly" and
+ * "was never given a strategy" is then silently lost, which is the caller's
+ * choice to make.
  */
 pe_monker_status_t pe_monker_strategy_probs(
     const pe_monker_strategy_t *view,
@@ -127,11 +151,11 @@ pe_monker_status_t pe_monker_strategy_probs(
 /**
  * Read a strategy row and preserve its source encoding metadata.
  *
- * The probabilities have the same normalized values and missing-row uniform
+ * The probabilities have the same decoded values and missing-row uniform
  * fallback as pe_monker_strategy_probs(). `out_provenance` distinguishes an
- * all-zero/unspecified row from byte-quantized archive data and records the
- * raw byte sum before normalization. It does not estimate an error bound for
- * the original pre-quantized probabilities.
+ * absent/unspecified row from decoded half-point row data and records both the
+ * raw byte sum and the decoded step sum. Each action's rounding error against
+ * the pre-quantized frequency is at most 0.5 half-point = 1/400.
  */
 pe_monker_status_t pe_monker_strategy_probs_with_provenance_v1(
     const pe_monker_strategy_t *view,

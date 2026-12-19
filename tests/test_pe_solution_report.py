@@ -33,8 +33,68 @@ def write_single_action_solution(path: Path) -> None:
             solution.write(struct.pack("<H", 65535))
 
 
+def _java_utf(text: str) -> bytes:
+    raw = text.encode("utf-8")
+    return struct.pack(">H", len(raw)) + raw
+
+
+def _java_scalar(value, kind: str) -> bytes:
+    if kind == "int":
+        name, field, payload = "java.lang.Integer", b"I", struct.pack(">i", value)
+    elif kind == "long":
+        name, field, payload = "java.lang.Long", b"J", struct.pack(">q", value)
+    else:
+        name, field, payload = "java.lang.Double", b"D", struct.pack(">d", value)
+    return (
+        b"\xac\xed\x00\x05\x73\x72"
+        + _java_utf(name)
+        + b"\x00" * 8
+        + b"\x02\x00\x01"
+        + field
+        + _java_utf("value")
+        + b"\x78\x70"
+        + payload
+    )
+
+
+def _write_mkr_archive(path: Path, entries: list[tuple[str, bytes]]) -> None:
+    local_parts: list[bytes] = []
+    central_parts: list[bytes] = []
+    offset = 0
+    for entry_name, payload in entries:
+        encoded_name = b"\xfe\xff" + entry_name.encode("utf-16-be")
+        deflater = zlib.compressobj(6, zlib.DEFLATED, -15)
+        compressed = deflater.compress(payload) + deflater.flush()
+        local = struct.pack(
+            "<IHHHHHIIIHH", 0x04034B50, 20, 0x0008, 8, 0, 0,
+            0, 0, 0, len(encoded_name), 0,
+        ) + encoded_name + compressed + struct.pack(
+            "<IIII", 0x08074B50, 0, len(compressed), len(payload)
+        )
+        central = struct.pack(
+            "<IHHHHHHIIIHHHHHII",
+            0x02014B50, 20, 20, 0x0008,
+            8, 0, 0,            # method, time, date
+            0,                  # crc
+            len(compressed), len(payload), len(encoded_name),
+            0, 0, 0, 0,         # extra, comment, disk, intattr
+            0,                  # extattr
+            offset,
+        ) + encoded_name
+        local_parts.append(local)
+        central_parts.append(central)
+        offset += len(local)
+    central_bytes = b"".join(central_parts)
+    eocd = struct.pack(
+        "<IHHHHIIH", 0x06054B50, 0, 0, len(entries), len(entries),
+        len(central_bytes), offset, 0,
+    )
+    path.write_bytes(b"".join(local_parts) + central_bytes + eocd)
+
+
 def write_monker_fixture(
-    tree: Path, mkr: Path, raise_code: int = 3, include_missing: bool = True
+    tree: Path, mkr: Path, raise_code: int = 3, include_missing: bool = True,
+    version: int = 20109,
 ) -> None:
     tree_bytes = bytearray(4)
     for value in (33487, 1, 2, 0, 1, 0, 10000, 10000):
@@ -44,8 +104,9 @@ def write_monker_fixture(
     tree.write_bytes(tree_bytes)
 
     # Java serialization of byte[][]: one root strategy slot followed by two
-    # absent terminal slots. Class 0 is unspecified, class 1 sums to 257,
-    # and all other classes sum to 256.
+    # absent terminal slots. Signed half-point rows: class 0 is the absent row
+    # 156/156 (all steps zero), class 1 is 0/1 (steps 100/101, sum 201), and
+    # all other classes are 200/56 (steps 44/156, child order 156/44).
     class_count = 16432
     payload = bytearray(b"\xac\xed\x00\x05\x77\x04\x00\x00\x00\x1e")
     payload.extend(b"\x75\x72\x00\x02[B")
@@ -54,33 +115,25 @@ def write_monker_fixture(
     payload.extend(struct.pack(">I", class_count * 2))
     for class_index in range(class_count):
         if class_index == 0 and include_missing:
-            payload.extend((0, 0))
+            payload.extend((156, 156))
         elif class_index == 1:
-            payload.extend((129, 128))
+            payload.extend((0, 1))
         else:
             payload.extend((200, 56))
     payload.extend(b"\x70\x70")
-    entry_name = "storedstrategy0"
-    encoded_name = b"\xfe\xff" + entry_name.encode("utf-16-be")
-    compressed = zlib.compress(payload)
-    local = struct.pack(
-        "<IHHHHHIIIHH", 0x04034B50, 20, 0x0008, 0, 0, 0,
-        0, 0, 0, len(encoded_name), 0,
-    ) + encoded_name + compressed + struct.pack(
-        "<IIII", 0x08074B50, 0, len(compressed), len(compressed)
-    )
-    central_offset = len(local)
-    central = struct.pack(
-        "<IHHHHHHIIIHHHHHII", 0x02014B50, 20, 20, 0x0008, 0,
-        0, 0, 0, len(compressed), len(compressed), len(encoded_name),
-        0, 0, 0, 0, 0, 0,
-    ) + encoded_name
-    central_size = len(central)
-    eocd = struct.pack(
-        "<IHHHHIIH", 0x06054B50, 0, 0, 1, 1, central_size,
-        central_offset, 0,
-    )
-    mkr.write_bytes(local + central + eocd)
+    entries = [
+        ("game", _java_scalar(1, "int")),
+        ("iterations", _java_scalar(1, "long")),
+        ("flopBuckets", _java_scalar(0, "int")),
+        ("rakepercent", _java_scalar(0.0, "double")),
+        ("rakecap", _java_scalar(0.0, "double")),
+        ("rakeflags", _java_scalar(0, "int")),
+        ("version", _java_scalar(version, "long")),
+        ("iscount", _java_scalar(class_count, "long")),
+        ("isoLevel", _java_scalar(0, "int")),
+        ("storedstrategy0", zlib.compress(bytes(payload))),
+    ]
+    _write_mkr_archive(mkr, entries)
 
 
 def run_report(
@@ -813,15 +866,35 @@ def main() -> int:
             assert monker_group["missing_strategy_rows"] == 1
             provenance = monker_group["row_encoding_provenance"]
             assert provenance["source_encoding"] == "byte_quantized"
+            assert provenance["decoder_version"] == 2
+            assert provenance["decoding"] == (
+                "signed_half_points_reversed_child_order"
+            )
             assert provenance["byte_quantized_rows"] == 16431
             assert provenance["unspecified_rows"] == 1
-            assert provenance["raw_stored_byte_sum"]["unit"] == "byte_count"
-            assert provenance["raw_stored_byte_sum"]["min"] == 256
-            assert provenance["raw_stored_byte_sum"]["max"] == 257
-            assert abs(provenance["raw_stored_byte_sum"]["mean"] -
-                       (256 + 1 / 16431)) < 1e-9
-            assert provenance["probabilities_normalized_from_raw_bytes"] is True
-            assert provenance["quantization_error_bound"] is None
+            assert provenance["decoded_frequency_steps"]["unit"] == "half_point"
+            assert provenance["decoded_frequency_steps"]["min"] == 200
+            assert provenance["decoded_frequency_steps"]["max"] == 201
+            assert abs(provenance["decoded_frequency_steps"]["mean"] -
+                       (200 + 1 / 16431)) < 1e-9
+            assert provenance[
+                "probabilities_normalized_from_decoded_steps"
+            ] is True
+            assert provenance["quantization_error_bound_per_action"] == 0.0025
+
+            # Unknown or stale Monker metadata versions fail closed in the
+            # strict report lane instead of being decoded with this reader.
+            bad_tree = root / "unsupported-version.tree"
+            bad_mkr = root / "unsupported-version.mkr"
+            write_monker_fixture(
+                bad_tree, bad_mkr, version=20108
+            )
+            bad_report = subprocess.run(
+                [str(tool), "--monker-tree", str(bad_tree),
+                 "--monker-mkr", str(bad_mkr)],
+                check=False, capture_output=True, text=True,
+            )
+            assert bad_report.returncode != 0
 
             # The analysis stream only exports a class when the source has a
             # stored byte row and its exact tree/policy/context hashes bind.

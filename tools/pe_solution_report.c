@@ -301,9 +301,9 @@ typedef struct {
     size_t missing_strategy_rows;
     size_t monker_byte_quantized_rows;
     size_t monker_unspecified_rows;
-    uint64_t monker_stored_byte_sum_min;
-    uint64_t monker_stored_byte_sum_max;
-    uint64_t monker_stored_byte_sum_total;
+    uint64_t monker_stored_step_sum_min;
+    uint64_t monker_stored_step_sum_max;
+    uint64_t monker_stored_step_sum_total;
     int monker_row_provenance_available;
     char monker_source_action_labels[PE_REPORT_ACTION_SPEC_BYTES];
     int monker_source_action_labels_available;
@@ -2230,7 +2230,7 @@ static int monker_analysis_read_batch(void *user_data, uint64_t offset,
                 source_probabilities, PE_REPORT_MAX_ACTIONS,
                 &provenance) != PE_MONKER_OK ||
             provenance.encoding != PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED ||
-            provenance.stored_byte_sum == 0u ||
+            provenance.stored_step_sum == 0u ||
             provenance.action_count != (uint16_t)node->action_count ||
             node->action_count != (int)adapter->actions->count)
             return -1;
@@ -2292,6 +2292,7 @@ static int export_monker_analysis_rows(
     mpf_tree_def_t *tree = NULL;
     pe_monker_mkr_t archive;
     pe_monker_mkr_strategy_t stored;
+    pe_monker_mkr_metadata_t mkr_metadata;
     pe_monker_classes_t *classes = NULL;
     pe_monker_strategy_t *strategy = NULL;
     monker_analysis_adapter_t *adapter = NULL;
@@ -2310,6 +2311,7 @@ static int export_monker_analysis_rows(
 
     memset(&archive, 0, sizeof(archive));
     memset(&stored, 0, sizeof(stored));
+    memset(&mkr_metadata, 0, sizeof(mkr_metadata));
     memset(&source, 0, sizeof(source));
     memset(&actions, 0, sizeof(actions));
     context = find_context(contexts, context_count, context_hash);
@@ -2323,6 +2325,10 @@ static int export_monker_analysis_rows(
         pe_monker_mkr_read(mkr_path, &archive) != PE_MONKER_MKR_OK)
         goto cleanup;
     if (!selected_entry) selected_entry = find_strategy_entry(&archive);
+    if (pe_monker_mkr_read_metadata(&archive, &mkr_metadata) !=
+            PE_MONKER_MKR_OK ||
+        mkr_metadata.version != PE_MONKER_MKR_SUPPORTED_VERSION)
+        goto cleanup;
     if (!selected_entry ||
         pe_monker_mkr_read_strategy(&archive, selected_entry, &stored) !=
             PE_MONKER_MKR_OK ||
@@ -2536,6 +2542,7 @@ cleanup:
     pe_monker_strategy_close(strategy);
     pe_monker_classes_destroy(classes);
     pe_monker_mkr_strategy_free(&stored);
+    pe_monker_mkr_metadata_free(&mkr_metadata);
     pe_monker_mkr_free(&archive);
     mpf_tree_free(tree);
     return status;
@@ -2975,30 +2982,33 @@ static void write_json(FILE *out, const report_group_t *groups, size_t count,
             if (g->monker_row_provenance_available)
             {
                 fputs("{\"source_encoding\":\"byte_quantized\","
+                      "\"decoder_version\":", out);
+                write_u32_json(out, PE_MONKER_STRATEGY_DECODER_VERSION);
+                fputs(",\"decoding\":\"signed_half_points_reversed_child_order\","
                       "\"byte_quantized_rows\":", out);
                 write_u32_json(out, (uint32_t)g->monker_byte_quantized_rows);
                 fputs(",\"unspecified_rows\":", out);
                 write_u32_json(out, (uint32_t)g->monker_unspecified_rows);
-                fputs(",\"raw_stored_byte_sum\":{\"unit\":\"byte_count\","
+                fputs(",\"decoded_frequency_steps\":{\"unit\":\"half_point\","
                       "\"min\":", out);
                 if (g->monker_byte_quantized_rows > 0u)
-                    write_u64_json(out, g->monker_stored_byte_sum_min);
+                    write_u64_json(out, g->monker_stored_step_sum_min);
                 else
                     fputs("null", out);
                 fputs(",\"max\":", out);
                 if (g->monker_byte_quantized_rows > 0u)
-                    write_u64_json(out, g->monker_stored_byte_sum_max);
+                    write_u64_json(out, g->monker_stored_step_sum_max);
                 else
                     fputs("null", out);
                 fputs(",\"mean\":", out);
                 if (g->monker_byte_quantized_rows > 0u)
                     fprintf(out, "%.12g",
-                            (double)g->monker_stored_byte_sum_total /
+                            (double)g->monker_stored_step_sum_total /
                                 (double)g->monker_byte_quantized_rows);
                 else
                     fputs("null", out);
-                fputs("},\"probabilities_normalized_from_raw_bytes\":true,"
-                      "\"quantization_error_bound\":null}", out);
+                fputs("},\"probabilities_normalized_from_decoded_steps\":true,"
+                      "\"quantization_error_bound_per_action\":0.0025}", out);
             }
             else
                 fputs("null", out);
@@ -3217,6 +3227,7 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
     mpf_tree_def_t *tree = NULL;
     pe_monker_mkr_t archive;
     pe_monker_mkr_strategy_t strategy;
+    pe_monker_mkr_metadata_t metadata;
     pe_monker_classes_t *classes = NULL;
     pe_monker_strategy_t *view = NULL;
     uint32_t class_count = 0u;
@@ -3227,12 +3238,20 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
     int result = -1;
     memset(&archive, 0, sizeof(archive));
     memset(&strategy, 0, sizeof(strategy));
+    memset(&metadata, 0, sizeof(metadata));
     tree_status = pe_monker_tree_load(tree_path, &tree);
     if (tree_status != PE_MONKER_OK || !tree)
         return -1;
     mkr_status = pe_monker_mkr_read(mkr_path, &archive);
     if (mkr_status != PE_MONKER_MKR_OK)
         goto cleanup;
+    if (pe_monker_mkr_read_metadata(&archive, &metadata) !=
+            PE_MONKER_MKR_OK ||
+        metadata.version != PE_MONKER_MKR_SUPPORTED_VERSION)
+    {
+        errno = EINVAL;
+        goto cleanup;
+    }
     if (!selected_entry) selected_entry = find_strategy_entry(&archive);
     if (!selected_entry || pe_monker_mkr_read_strategy(
             &archive, selected_entry, &strategy) != PE_MONKER_MKR_OK)
@@ -3249,9 +3268,10 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
     }
 
     /* Report the frozen Monker policy through the strict adapter. It validates
-     * node/slot coverage and normalizes quantized bytes. All-zero class rows
-     * are counted as missing; the adapter's compatibility uniform fallback is
-     * never included in the observed-policy aggregate. */
+     * node/slot coverage and decodes signed half-point rows in child order.
+     * Absent rows (all steps zero, bytes all 156) are counted as missing; the
+     * adapter's compatibility uniform fallback is never included in the
+     * observed-policy aggregate. */
     for (int32_t node_index = 0; node_index < tree->node_count; ++node_index)
     {
         mpf_tree_node_t *node;
@@ -3316,18 +3336,18 @@ static int load_monker_groups(const char *tree_path, const char *mkr_path,
                 continue;
             }
             if (provenance.encoding != PE_MONKER_STRATEGY_ROW_BYTE_QUANTIZED ||
-                provenance.stored_byte_sum == 0u)
+                provenance.stored_step_sum == 0u)
             {
                 errno = EINVAL;
                 goto cleanup;
             }
             group->monker_byte_quantized_rows++;
             if (group->monker_byte_quantized_rows == 1u ||
-                provenance.stored_byte_sum < group->monker_stored_byte_sum_min)
-                group->monker_stored_byte_sum_min = provenance.stored_byte_sum;
-            if (provenance.stored_byte_sum > group->monker_stored_byte_sum_max)
-                group->monker_stored_byte_sum_max = provenance.stored_byte_sum;
-            group->monker_stored_byte_sum_total += provenance.stored_byte_sum;
+                provenance.stored_step_sum < group->monker_stored_step_sum_min)
+                group->monker_stored_step_sum_min = provenance.stored_step_sum;
+            if (provenance.stored_step_sum > group->monker_stored_step_sum_max)
+                group->monker_stored_step_sum_max = provenance.stored_step_sum;
+            group->monker_stored_step_sum_total += provenance.stored_step_sum;
             group->infosets++;
             group->strategy_rows_available++;
             group->weight += 1.0;
@@ -3341,6 +3361,7 @@ cleanup:
     pe_monker_strategy_close(view);
     pe_monker_classes_destroy(classes);
     pe_monker_mkr_strategy_free(&strategy);
+    pe_monker_mkr_metadata_free(&metadata);
     pe_monker_mkr_free(&archive);
     mpf_tree_free(tree);
     return result;
