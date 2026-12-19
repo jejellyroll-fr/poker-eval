@@ -350,6 +350,21 @@ rediscoverable in CI: 2- and 3-action rows, all-zero bytes, absent rows and
 invalid values. A private same-run differential pair was not rerun in this
 repository.
 
+An optional real-file differential harness is available for a caller-owned
+pair. Set `POKER_MONKER_TREE` to the `.tree` file, `POKER_MONKER_MKR` to the
+storage `.mkr` save, and `PREFLOP_ADVISOR_ROOT` to a PreflopAdvisor checkout
+containing the `preflop_advisor` package, then run:
+
+```sh
+ctest --test-dir build -R pe_monker_preflop_advisor_differential --output-on-failure
+```
+
+The test compares every present row of the tree's street against
+PreflopAdvisor's frequencies, checks absent rows and exact decoded half-point
+steps, and reports the compared count and maximum difference. It skips with
+CTest's skip status when any variable or named path is absent. No private
+file is stored in this repository.
+
 Artifacts derived with the earlier decoder (unsigned bytes over 256, direct
 class index storage, no action reversal, or missing `decoder_version`) are
 stale: discard and recompute them from the original `.tree`/`.mkr` files.
