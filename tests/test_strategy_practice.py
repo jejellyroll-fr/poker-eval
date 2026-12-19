@@ -2,20 +2,27 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
 from research.strategy_knowledge.domain import (
-    EvidenceArtifact, Observation, build_bundle, canonical_sha256,
-)
-from research.strategy_practice.domain import (
-    PracticeError, assess_session, build_exercise_set, research_protocol,
-    score_response, verify_plan,
+    EvidenceArtifact,
+    Observation,
+    build_bundle,
+    canonical_sha256,
 )
 from research.strategy_practice.cli import main
+from research.strategy_practice.domain import (
+    PracticeError,
+    assess_session,
+    build_exercise_set,
+    research_protocol,
+    score_response,
+    verify_plan,
+)
 from tests.test_strategy_knowledge import _inputs as knowledge_inputs
 
 
@@ -210,6 +217,40 @@ class StrategyPracticeTests(unittest.TestCase):
         self.assertEqual(protocol["status"], "design_only_not_run")
         self.assertTrue(protocol["data_governance"]["consent_required"])
         self.assertFalse(protocol["data_governance"]["collect_by_default"])
+
+    def test_session_metrics_report_metric_specific_eligible_denominators(self) -> None:
+        bundle = _bundle()
+        plan = build_exercise_set(
+            [bundle], seed=27, session_budget=3,
+            quotas={"frequency_memory": 1,
+                    "high_reach_material_ev_loss": 1,
+                    "near_indifference": 1},
+            family_assignments=_assignments(bundle), heldout_families=["heldout"],
+            min_material_loss=0.1, near_indifference_max_gap=2,
+        )
+        self.assertEqual(len(plan["exercises"]), 3)
+        missing_ev = next(exercise for exercise in plan["exercises"]
+                          if exercise["ev_status"] == "unavailable")
+        priced = next(exercise for exercise in plan["exercises"]
+                      if exercise["ev_status"] == "available")
+        session = assess_session(plan, {
+            missing_ev["exercise_id"]: {"selected_action_id": 0},
+            priced["exercise_id"]: {"selected_action_id": 0},
+        }, [bundle])
+        coverage = session["metrics"]["metric_coverage"]
+
+        self.assertEqual(coverage["exercise_response"], {
+            "scored": 2, "eligible": 3, "fraction": 2 / 3,
+        })
+        self.assertEqual(coverage["economic_decision"], {
+            "scored": 1, "eligible": 2, "fraction": 0.5,
+        })
+        self.assertEqual(coverage["frequency_memory"], {
+            "scored": 0, "eligible": 3, "fraction": 0.0,
+        })
+        self.assertEqual(coverage["mixed_policy_fidelity"], {
+            "scored": 0, "eligible": 3, "fraction": 0.0,
+        })
 
     def test_offline_cli_plan_assess_and_protocol(self) -> None:
         bundle = _bundle(equal_ev=True)
