@@ -183,6 +183,8 @@ def run_analysis_export(
     output: Path,
     weight_kind: str | None = None,
     ev_evidence: Path | None = None,
+    ev_source: Path | None = None,
+    context_artifacts: Path | None = None,
     retained_baseline_action: str | None = None,
     retained_candidate_action: str | None = None,
     retained_denominator_tolerance: str | None = None,
@@ -204,6 +206,10 @@ def run_analysis_export(
         command.extend(["--analysis-weight-kind", weight_kind])
     if ev_evidence is not None:
         command.extend(["--ev-evidence", str(ev_evidence)])
+    if ev_source is not None:
+        command.extend(["--ev-source", str(ev_source)])
+    if context_artifacts is not None:
+        command.extend(["--context-artifacts", str(context_artifacts)])
     if retained_baseline_action is not None:
         command.extend([
             "--retained-value-baseline-action", retained_baseline_action,
@@ -506,6 +512,41 @@ def main() -> int:
         assert exported_rows[0]["conditional_action_ev_available"] is True
         assert exported_rows[0]["ev_source_digest_verified"] is False
         assert exported_rows[1]["conditional_action_ev_available"] is False
+        expected_partial_eligibility = {
+            "schema": "pe-strategy-analysis-eligibility/v1",
+            "display": True,
+            "weighted_aggregation": True,
+            "economic_grading": False,
+            "full_tree_navigation": False,
+            "refusal_reasons": [
+                "context_artifacts_unverified",
+                "abstraction_only",
+                "partial_conditional_ev",
+                "ev_units_or_provenance_unverified",
+                "full_tree_transitions_unverified",
+            ],
+        }
+        assert summary["eligibility"] == expected_partial_eligibility
+        assert all(
+            row["eligibility"] == expected_partial_eligibility
+            for row in exported_rows
+        )
+
+        swapped_analysis_evidence = root / "swapped-analysis-ev.tsv"
+        swapped_analysis_evidence.write_text(
+            ev_evidence.read_text(encoding="utf-8").replace(
+                "fold|call\t0|10", "call|fold\t0|10", 1
+            ),
+            encoding="utf-8",
+        )
+        swapped_analysis_rows = root / "swapped-analysis-rows.jsonl"
+        swapped_analysis = run_analysis_export(
+            tool, solution, metadata, contexts, context_hash,
+            swapped_analysis_rows, weight_kind="realization_reach",
+            ev_evidence=swapped_analysis_evidence,
+        )
+        assert swapped_analysis.returncode != 0
+        assert not swapped_analysis_rows.exists()
 
         # Retained-value fields are opt-in. The native report binds the
         # fixed-action policies to the same complete EV/reach support. Since
@@ -693,6 +734,24 @@ def main() -> int:
             == "exact_traversal_for_supplied_game_and_context_artifacts_verified"
             for row in reach_rows
         )
+        expected_abstraction_eligibility = {
+            "schema": "pe-strategy-analysis-eligibility/v1",
+            "display": True,
+            "weighted_aggregation": True,
+            "economic_grading": False,
+            "full_tree_navigation": False,
+            "refusal_reasons": [
+                "abstraction_only",
+                "conditional_ev_unavailable",
+                "ev_units_or_provenance_unverified",
+                "full_tree_transitions_unverified",
+            ],
+        }
+        assert reach_summary["eligibility"] == expected_abstraction_eligibility
+        assert all(
+            row["eligibility"] == expected_abstraction_eligibility
+            for row in reach_rows
+        )
 
         # Version 2 preserves concrete private-card identity while reach is
         # aggregated over histories that share one native infoset key.
@@ -716,12 +775,34 @@ def main() -> int:
             reach_context, reach_v2_analysis,
         )
         assert reach_v2_result.returncode == 0, reach_v2_result.stderr
+        reach_v2_report = json.loads(
+            reach_v2_output.read_text(encoding="utf-8")
+        )
         reach_v2_rows = [
             json.loads(line)
             for line in reach_v2_analysis.read_text(
                 encoding="utf-8"
             ).splitlines()
         ]
+        expected_concrete_frequency_eligibility = {
+            "schema": "pe-strategy-analysis-eligibility/v1",
+            "display": True,
+            "weighted_aggregation": True,
+            "economic_grading": False,
+            "full_tree_navigation": False,
+            "refusal_reasons": [
+                "conditional_ev_unavailable",
+                "ev_units_or_provenance_unverified",
+                "full_tree_transitions_unverified",
+            ],
+        }
+        assert reach_v2_report["strategy_analysis"]["eligibility"] == (
+            expected_concrete_frequency_eligibility
+        )
+        assert all(
+            row["eligibility"] == expected_concrete_frequency_eligibility
+            for row in reach_v2_rows
+        )
         assert [row["hand_mapping"] for row in reach_v2_rows] == [
             "concrete_mask", "concrete_mask"
         ]
@@ -994,6 +1075,22 @@ def main() -> int:
             assert first_monker_row["decision_context"]["hashes"]["game_tree"] == (
                 analysis_tree_hash
             )
+            expected_monker_eligibility = {
+                "schema": "pe-strategy-analysis-eligibility/v1",
+                "display": True,
+                "weighted_aggregation": False,
+                "economic_grading": False,
+                "full_tree_navigation": False,
+                "refusal_reasons": [
+                    "context_artifacts_unverified",
+                    "abstraction_only",
+                    "unverified_weights",
+                    "partial_conditional_ev",
+                    "full_tree_transitions_unverified",
+                ],
+            }
+            assert monker_summary["eligibility"] == expected_monker_eligibility
+            assert first_monker_row["eligibility"] == expected_monker_eligibility
 
             wrong_monker_evidence = root / "wrong-monker-actions.tsv"
             write_monker_ev_evidence(
@@ -1080,6 +1177,46 @@ def main() -> int:
             assert sized_group["source_action_labels"] == [
                 "fold", "raise_pot_fraction:0.5"
             ]
+            sized_tree_hash = "sha256:" + hashlib.sha256(
+                sized_tree.read_bytes()
+            ).hexdigest()
+            sized_mkr_hash = "sha256:" + hashlib.sha256(
+                sized_mkr.read_bytes()
+            ).hexdigest()
+            sized_contexts = root / "sized-contexts.csv"
+            sized_context, _, _, _ = write_contexts(
+                sized_contexts, sized_mkr_hash, sized_tree_hash
+            )
+            sized_metadata = root / "sized-monker-metadata.csv"
+            sized_metadata.write_text(
+                "\n".join([
+                    "key,street,board,weight,flop,runout,actions,context_id,"
+                    "policy_hash,tree_hash",
+                    *(
+                        f"{class_index},flop,AsKd2c,1.0,AsKd2c,,"
+                        f"fold|raise_to:2bb,{sized_context},"
+                        f"{sized_mkr_hash},{sized_tree_hash}"
+                        for class_index in range(16432)
+                    ),
+                ]) + "\n", encoding="utf-8"
+            )
+            sized_output = root / "sized-monker-analysis.jsonl"
+            sized_output.write_text("preserve sized output\n", encoding="utf-8")
+            sized_analysis = subprocess.run(
+                [
+                    str(tool), "--monker-tree", str(sized_tree),
+                    "--monker-mkr", str(sized_mkr),
+                    "--metadata", str(sized_metadata),
+                    "--contexts", str(sized_contexts),
+                    "--analysis-context", sized_context,
+                    "--analysis-jsonl", str(sized_output),
+                ],
+                check=False, capture_output=True, text=True,
+            )
+            assert sized_analysis.returncode != 0, (
+                "unknown Monker action sizing must not produce a gradeable row"
+            )
+            assert sized_output.read_text() == "preserve sized output\n"
         else:
             assert monker_report.returncode != 0, (
                 "compressed Monker archives must be unavailable without zlib"

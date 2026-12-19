@@ -409,6 +409,67 @@ v2 evidence sidecar; missing rows remain unavailable and are reflected in
 coverage. This lane does not infer concrete combos, range reach, or EVs from
 the archive.
 
+## Downstream scoring eligibility
+
+`pe_strategy_analysis_eligibility_v1` classifies one frozen decision context
+for four independent capabilities: display, weighted aggregation, economic
+grading and full-tree navigation. The input carries the complete context,
+hand mapping, weight kind, EV kind, canonical-action flag, context-artifact
+verification status, action-mapping support, Monker source/decoder provenance,
+EV units and provenance status, full-tree transition verification and row
+coverage. The result is a capability bitmask and a refusal-reason bitmask. A
+missing or unverified input is never inferred from a game fingerprint, a
+library fallback or a class key.
+
+| Capability | Requirements beyond the previous row in the list |
+|---|---|
+| `display` | Complete decision context, canonical ordered legal actions, supported action mapping, all expected rows read |
+| `weighted_aggregation` | Declared non-fallback weight kind and positive reach mass |
+| `economic_grading` | Concrete hand identity, verified context artifacts, complete conditional action EV and uncertainty coverage over every row, verified EV units and provenance, verified Monker decoder provenance when applicable |
+| `full_tree_navigation` | Concrete hand identity, verified context artifacts, verified state transitions and verified Monker decoder provenance when applicable |
+
+Refusal reasons are versioned bit values exposed as snake_case strings in JSON:
+`incomplete_context`, `context_artifacts_unverified`, `incomplete_rows`,
+`actions_not_canonical`, `unsupported_action_mapping`, `abstraction_only`,
+`unverified_weights`, `no_positive_reach`, `conditional_ev_unavailable`,
+`partial_conditional_ev`, `ev_uncertainty_incomplete`,
+`monker_provenance_unverified`, `ev_units_or_provenance_unverified` and
+`full_tree_transitions_unverified`. A capability is reported as false when any
+required property is missing or unverified; the reasons explain why without
+turning a missing value into zero.
+
+`pe-solution-report` emits the object under `strategy_analysis.eligibility`
+and in every `pe-strategy-analysis-row/v1` JSONL row with schema
+`pe-strategy-analysis-eligibility/v1`:
+
+```json
+{"schema":"pe-strategy-analysis-eligibility/v1",
+ "display":true,"weighted_aggregation":true,
+ "economic_grading":false,"full_tree_navigation":false,
+ "refusal_reasons":["partial_conditional_ev",
+                    "full_tree_transitions_unverified"]}
+```
+
+This separates presentation of frequencies from economic grading and from
+navigation. For example, native abstraction rows and Monker class rows stay
+displayable with their provenance while economic grading remains refused:
+Monker class-unit weights are never interpreted as reach, ordinary raise
+sizing stays unsupported, and partial EV coverage or swapped action mappings
+cannot silently produce a grade. Monker-derived rows additionally require the
+verified decoder version 2 from #658; missing or stale decoder provenance is
+reported as `monker_provenance_unverified`.
+
+The versioned examples are `tests/fixtures/strategy_analysis_eligibility_v1.json`
+(`pe-strategy-analysis-eligibility-examples/v1`). They cover a concrete native
+PLO4 decision, a frequency-only row, an abstraction key, an unsupported mapping,
+an estimated action-value vector, partial EV coverage, an unverified Monker
+decoder and a fully verified concrete decision. The examples reuse
+`pe-strategy-analysis-row/v1` and need no GUI or external checkout. CTest
+`pe_strategy_analysis_eligibility_examples` checks them against an independent
+reference implementation of the rules above; `test_pe_strategy_analysis.c`
+checks the C API and `pe_solution_report_semantic_actions` checks the emitted
+CLI objects and refusal paths.
+
 ## Remaining work for #455
 
 The context sidecar and domain contract represent game/rules/payoff details,
@@ -505,6 +566,8 @@ Hold'em and native/Monker source coverage, PLO5/PLO6 bounded-memory checks,
 source-backed verification of context-component hashes, and broader verified
 reach/EV adapters remain open acceptance work; #455 must stay open until those
 data paths are audited and supported or explicitly documented as unsupported.
+The versioned eligibility contract above documents which capabilities each
+current data path may use and refuses the others with explicit reasons.
 
 The solver domain exposes `pe_strategy_context_v1_t` for the immutable
 identity fields and `pe_strategy_context_v1_compare` for exact, explicitly
@@ -632,6 +695,33 @@ by the trainer sidecar. The export marks those facts directly
 (`context_identity_complete` stays false) and does not invent the missing
 hashes. A native `.pe_sol` or Monker source adapter that can bind
 conditional EV to those identities remains outstanding.
+
+### Path from `pe-preflop-action-ev/v1` to trainer evidence
+
+The v1 manifest stays diagnostic-only while it reports
+`trainer_compatible=false` and `context_identity_complete=false`. The game
+fingerprint is not a complete decision identity and is not sufficient to flip
+either flag. To become eligible as trainer evidence, a producer must supply and
+bind all of the following:
+
+- a complete decision-context identity (`pe-strategy-context/v1`) with actor,
+  street/board, ordered public history, seat state, commitments/stacks, rules,
+  payoff, rake, antes, legal actions, range provenance and chance provenance,
+  plus verified component artifact hashes when claimed;
+- ordered canonical legal action descriptors and an explicit mapping from the
+  source action indexes;
+- SHA-256-bound source and frozen-policy artifacts and EV provenance bound to
+  the same context, action vocabulary and units;
+- explicit EV units and definition, sample counts and standard errors for
+  estimated action values;
+- explicit missingness and fallback semantics: absent EV or strategy rows stay
+  unavailable, never zero or a uniform substitute.
+
+Until every item is present and validated, consumers must keep using this
+export descriptively. Test `check_pe_preflop_ev_export.cmake` pins both flags
+to false even though `context_identity` carries a game fingerprint. The native
+strict sidecar (`pe-trainer-ev-evidence/v1` or typed
+`pe-strategy-ev-evidence/v2`) remains the supported trainer-evidence path.
 
 For native `.pe_sol` files, `pe-solution-report --trainer-labels FILE` exports
 the indexed action map needed by the trainer. It requires `--metadata`,

@@ -5,6 +5,157 @@
 #include <math.h>
 #include <string.h>
 
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_eligibility_v1(
+    const pe_strategy_analysis_eligibility_input_v1_t *input,
+    pe_strategy_analysis_eligibility_v1_t *out_eligibility)
+{
+    uint32_t capabilities = 0u;
+    uint32_t reasons = PE_STRATEGY_REFUSAL_NONE;
+    int context_complete;
+    int display_ok;
+    int weighted_ok;
+
+    if (!out_eligibility)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+    memset(out_eligibility, 0, sizeof(*out_eligibility));
+    if (!input || input->version != PE_STRATEGY_ANALYSIS_ELIGIBILITY_VERSION_1 ||
+        (input->hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+         input->hand_mapping != PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY) ||
+        input->weight_kind < PE_STRATEGY_WEIGHT_RANGE_PRIOR ||
+        input->weight_kind > PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED ||
+        input->ev_kind < PE_STRATEGY_EV_UNKNOWN ||
+        input->ev_kind > PE_STRATEGY_EV_BEST_RESPONSE ||
+        input->actions_canonical > 1u ||
+        input->context_artifacts_verified > 1u ||
+        input->action_mapping_supported > 1u ||
+        input->monker_source > 1u ||
+        input->ev_units_present > 1u ||
+        input->ev_provenance_verified > 1u ||
+        input->full_tree_transitions_verified > 1u ||
+        input->rows_expected == 0u ||
+        input->rows_read > input->rows_expected ||
+        input->rows_positive_reach > input->rows_read ||
+        input->rows_with_conditional_ev > input->rows_read ||
+        input->rows_with_ev_uncertainty > input->rows_with_conditional_ev)
+        return PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE;
+
+    context_complete = pe_strategy_context_v1_is_complete(input->context);
+    if (!context_complete)
+        reasons |= PE_STRATEGY_REFUSAL_INCOMPLETE_CONTEXT;
+    if (!input->actions_canonical)
+        reasons |= PE_STRATEGY_REFUSAL_ACTIONS_NOT_CANONICAL;
+    if (!input->action_mapping_supported)
+        reasons |= PE_STRATEGY_REFUSAL_UNSUPPORTED_ACTION_MAPPING;
+    if (input->rows_read != input->rows_expected)
+        reasons |= PE_STRATEGY_REFUSAL_INCOMPLETE_ROWS;
+    display_ok = context_complete && input->actions_canonical &&
+                 input->action_mapping_supported &&
+                 input->rows_read == input->rows_expected;
+    if (display_ok)
+        capabilities |= PE_STRATEGY_CAPABILITY_DISPLAY;
+
+    if (input->weight_kind == PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED)
+        reasons |= PE_STRATEGY_REFUSAL_UNVERIFIED_WEIGHTS;
+    if (input->rows_positive_reach == 0u)
+        reasons |= PE_STRATEGY_REFUSAL_NO_POSITIVE_REACH;
+    weighted_ok = display_ok &&
+                  input->weight_kind !=
+                      PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED &&
+                  input->rows_positive_reach > 0u;
+    if (weighted_ok)
+        capabilities |= PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION;
+
+    if (input->hand_mapping != PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK)
+        reasons |= PE_STRATEGY_REFUSAL_ABSTRACTION_ONLY;
+    if (!input->context_artifacts_verified)
+        reasons |= PE_STRATEGY_REFUSAL_CONTEXT_ARTIFACTS_UNVERIFIED;
+    if (input->ev_kind != PE_STRATEGY_EV_CONDITIONAL_ACTION ||
+        input->rows_with_conditional_ev == 0u)
+        reasons |= PE_STRATEGY_REFUSAL_CONDITIONAL_EV_UNAVAILABLE;
+    else if (input->rows_with_conditional_ev != input->rows_read)
+        reasons |= PE_STRATEGY_REFUSAL_PARTIAL_CONDITIONAL_EV;
+    if (input->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
+        input->rows_with_conditional_ev > 0u &&
+        input->rows_with_ev_uncertainty !=
+            input->rows_with_conditional_ev)
+        reasons |= PE_STRATEGY_REFUSAL_EV_UNCERTAINTY_INCOMPLETE;
+    if (!input->ev_units_present || !input->ev_provenance_verified)
+        reasons |= PE_STRATEGY_REFUSAL_EV_UNITS_OR_PROVENANCE_UNVERIFIED;
+    if (input->monker_source && input->monker_decoder_version != 2u)
+        reasons |= PE_STRATEGY_REFUSAL_MONKER_PROVENANCE_UNVERIFIED;
+    if (!input->full_tree_transitions_verified)
+        reasons |= PE_STRATEGY_REFUSAL_FULL_TREE_TRANSITIONS_UNVERIFIED;
+
+    if (weighted_ok &&
+        input->hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+        input->context_artifacts_verified &&
+        input->ev_kind == PE_STRATEGY_EV_CONDITIONAL_ACTION &&
+        input->ev_units_present && input->ev_provenance_verified &&
+        input->rows_with_conditional_ev == input->rows_read &&
+        input->rows_with_ev_uncertainty == input->rows_read &&
+        (!input->monker_source || input->monker_decoder_version == 2u))
+        capabilities |= PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING;
+
+    if (display_ok &&
+        input->hand_mapping == PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK &&
+        input->context_artifacts_verified &&
+        input->full_tree_transitions_verified &&
+        (!input->monker_source || input->monker_decoder_version == 2u))
+        capabilities |= PE_STRATEGY_CAPABILITY_FULL_TREE_NAVIGATION;
+
+    out_eligibility->capabilities = capabilities;
+    out_eligibility->refusal_reasons = reasons;
+    return PE_STRATEGY_ANALYSIS_OK;
+}
+
+const char *pe_strategy_analysis_capability_name_v1(uint32_t capability)
+{
+    switch (capability)
+    {
+    case PE_STRATEGY_CAPABILITY_DISPLAY: return "display";
+    case PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION:
+        return "weighted_aggregation";
+    case PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING: return "economic_grading";
+    case PE_STRATEGY_CAPABILITY_FULL_TREE_NAVIGATION:
+        return "full_tree_navigation";
+    default: return NULL;
+    }
+}
+
+const char *pe_strategy_analysis_refusal_reason_name_v1(uint32_t reason)
+{
+    switch (reason)
+    {
+    case PE_STRATEGY_REFUSAL_INCOMPLETE_CONTEXT:
+        return "incomplete_context";
+    case PE_STRATEGY_REFUSAL_CONTEXT_ARTIFACTS_UNVERIFIED:
+        return "context_artifacts_unverified";
+    case PE_STRATEGY_REFUSAL_INCOMPLETE_ROWS: return "incomplete_rows";
+    case PE_STRATEGY_REFUSAL_ACTIONS_NOT_CANONICAL:
+        return "actions_not_canonical";
+    case PE_STRATEGY_REFUSAL_UNSUPPORTED_ACTION_MAPPING:
+        return "unsupported_action_mapping";
+    case PE_STRATEGY_REFUSAL_ABSTRACTION_ONLY: return "abstraction_only";
+    case PE_STRATEGY_REFUSAL_UNVERIFIED_WEIGHTS:
+        return "unverified_weights";
+    case PE_STRATEGY_REFUSAL_NO_POSITIVE_REACH:
+        return "no_positive_reach";
+    case PE_STRATEGY_REFUSAL_CONDITIONAL_EV_UNAVAILABLE:
+        return "conditional_ev_unavailable";
+    case PE_STRATEGY_REFUSAL_PARTIAL_CONDITIONAL_EV:
+        return "partial_conditional_ev";
+    case PE_STRATEGY_REFUSAL_EV_UNCERTAINTY_INCOMPLETE:
+        return "ev_uncertainty_incomplete";
+    case PE_STRATEGY_REFUSAL_MONKER_PROVENANCE_UNVERIFIED:
+        return "monker_provenance_unverified";
+    case PE_STRATEGY_REFUSAL_EV_UNITS_OR_PROVENANCE_UNVERIFIED:
+        return "ev_units_or_provenance_unverified";
+    case PE_STRATEGY_REFUSAL_FULL_TREE_TRANSITIONS_UNVERIFIED:
+        return "full_tree_transitions_unverified";
+    default: return NULL;
+    }
+}
+
 static int valid_sha256_reference(const char *text)
 {
     static const char prefix[] = "sha256:";
