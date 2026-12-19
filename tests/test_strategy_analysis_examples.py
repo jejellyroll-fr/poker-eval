@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 FIXTURES = Path(__file__).parent / "fixtures" / "strategy-analysis-consumer" / "v1"
@@ -29,6 +30,9 @@ def test_versioned_rows_have_ordered_normalized_action_probabilities() -> None:
         actions = row["action_probabilities"]
         assert row["schema"] == "pe-strategy-analysis-row/v1"
         assert context["schema"] == "pe-strategy-context/v1"
+        assert re.fullmatch(r"sha256:[0-9a-f]{64}", context["decision_context_hash"])
+        assert all(re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+                   for digest in context["hashes"].values())
         assert len(actions) == context["legal_action_count"]
         descriptors = [item["action"] for item in actions]
         probabilities = [item["probability"] for item in actions]
