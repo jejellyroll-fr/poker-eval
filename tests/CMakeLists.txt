@@ -1665,6 +1665,48 @@ if(POKER_EVAL_WITH_ZLIB)
     add_poker_test(test_monker_strategy)
     target_link_libraries(test_monker_strategy PRIVATE ZLIB::ZLIB)
     set_tests_properties(test_monker_strategy PROPERTIES LABELS "solver;monker;strategy" TIMEOUT 300)
+
+    # Optional real-file differential harness: the helper decodes a caller's
+    # pair and the Python test compares it with PreflopAdvisor.  No private
+    # file is in the repository; the test skips (exit 77) when the env vars
+    # naming the pair and the PreflopAdvisor checkout are absent.
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_executable(test_monker_differential_dump monker_differential_dump.c)
+        target_include_directories(test_monker_differential_dump PRIVATE
+            ${CMAKE_SOURCE_DIR}/include
+            ${CMAKE_SOURCE_DIR}/include/inlines
+            ${CMAKE_BINARY_DIR}/include
+        )
+        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(test_monker_differential_dump PRIVATE
+                -Wno-stack-usage -Wno-error)
+        elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
+            target_compile_options(test_monker_differential_dump PRIVATE
+                -Wno-error)
+        endif()
+        if(TARGET poker_eval_modular)
+            target_link_libraries(test_monker_differential_dump PRIVATE poker_eval_modular)
+        elseif(TARGET poker-eval)
+            target_link_libraries(test_monker_differential_dump PRIVATE poker-eval)
+        else()
+            target_link_libraries(test_monker_differential_dump PRIVATE poker_equity poker-eval-range poker_core poker_distributions poker_utils poker_games)
+        endif()
+        target_link_libraries(test_monker_differential_dump PRIVATE ZLIB::ZLIB)
+        if(NOT APPLE)
+            target_link_libraries(test_monker_differential_dump PRIVATE m)
+        endif()
+        set_target_properties(test_monker_differential_dump PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+        add_test(NAME pe_monker_preflop_advisor_differential
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_monker_preflop_advisor_diff.py
+                --dump-tool $<TARGET_FILE:test_monker_differential_dump>)
+        set_tests_properties(pe_monker_preflop_advisor_differential PROPERTIES
+            LABELS "solver;monker;differential;optional"
+            SKIP_RETURN_CODE 77
+            TIMEOUT 300)
+    endif()
 endif()
 add_poker_test(test_pe_monker_key)
 add_poker_test(test_mpf_infoset_privacy)
