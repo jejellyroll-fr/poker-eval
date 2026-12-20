@@ -120,7 +120,7 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
     const pe_strategy_conditional_mass_request_t *request,
     pe_strategy_conditional_mass_result_t *out_result)
 {
-    pe_strategy_conditional_mass_result_t result;
+    pe_strategy_conditional_mass_result_t *result = out_result;
     pe_strategy_action_vocabulary_t response_vocab;
     pe_strategy_action_vocabulary_t continuation_vocab;
     const size_t response_count =
@@ -136,9 +136,9 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
     if (!request || !out_result)
         return fail_status(out_result,
                            PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_ARGUMENT);
-    memset(&result, 0, sizeof(result));
-    result.version = PE_STRATEGY_CONDITIONAL_MASS_VERSION_1;
-    result.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    memset(out_result, 0, sizeof(*out_result));
+    result->version = PE_STRATEGY_CONDITIONAL_MASS_VERSION_1;
+    result->ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
 
     if (request->version != PE_STRATEGY_CONDITIONAL_MASS_VERSION_1)
         return fail_status(out_result,
@@ -147,15 +147,15 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
         !pe_strategy_context_v1_is_complete(request->context))
         return fail_status(out_result,
                            PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_CONTEXT);
-    if (!copy_simple_text(result.ev_units, sizeof(result.ev_units),
+    if (!copy_simple_text(result->ev_units, sizeof(result->ev_units),
                           request->ev_units) ||
-        !copy_simple_text(result.weight_measure,
-                          sizeof(result.weight_measure),
+        !copy_simple_text(result->weight_measure,
+                          sizeof(result->weight_measure),
                           request->weight_measure) ||
         !valid_sha256_reference(request->payoff_provenance_hash))
         return fail_status(out_result,
                            PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_ARGUMENT);
-    strcpy(result.payoff_provenance_hash,
+    strcpy(result->payoff_provenance_hash,
            request->payoff_provenance_hash);
 
     if (request->hand_card_count <
@@ -216,28 +216,28 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
         return fail_status(out_result,
                            PE_STRATEGY_CONDITIONAL_MASS_ERR_BUDGET);
 
-    result.board = request->board;
-    result.dead = request->dead;
-    result.hero_mask = request->hero_mask;
-    result.hero_combo_id = (uint64_t)request->hero_mask;
-    result.context = *request->context;
-    result.response_actions = response_vocab;
-    result.continuation_actions = continuation_vocab;
-    result.continuation_ev_estimated =
+    result->board = request->board;
+    result->dead = request->dead;
+    result->hero_mask = request->hero_mask;
+    result->hero_combo_id = (uint64_t)request->hero_mask;
+    result->context = *request->context;
+    result->response_actions = response_vocab;
+    result->continuation_actions = continuation_vocab;
+    result->continuation_ev_estimated =
         request->continuation_ev_estimated ? 1u : 0u;
-    result.opponent_combo_count = (uint32_t)combo_count;
+    result->opponent_combo_count = (uint32_t)combo_count;
     {
         uint32_t hero_card_index = 0u;
         for (uint32_t card = 0u; card < 52u; ++card)
             if (mask_has_card(request->hero_mask, card))
-                result.hero_cards[hero_card_index++] = (uint8_t)card;
-        result.hero_card_count = (uint8_t)hero_card_index;
+                result->hero_cards[hero_card_index++] = (uint8_t)card;
+        result->hero_card_count = (uint8_t)hero_card_index;
     }
     for (size_t action = 0u; action < response_count; ++action)
-        result.response_action_kinds[action] = classify_action(
+        result->response_action_kinds[action] = classify_action(
             response_vocab.descriptors[action]);
     for (size_t action = 0u; action < continuation_count; ++action)
-        result.continuation_action_kinds[action] = classify_action(
+        result->continuation_action_kinds[action] = classify_action(
             continuation_vocab.descriptors[action]);
 
     /* Validate opponent combos, uniqueness and weights. */
@@ -261,32 +261,32 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
                     PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_CARDS);
         if (!(weight > 0.0))
             continue;
-        result.preconditioning_mass += weight;
-        result.reference_mass += weight;
-        ++result.reference_combo_count;
+        result->preconditioning_mass += weight;
+        result->reference_mass += weight;
+        ++result->reference_combo_count;
         if (mask_intersects(combo, request->hero_mask))
         {
-            ++result.blocked_reference_combo_count;
-            result.structural_blocker_flags |=
+            ++result->blocked_reference_combo_count;
+            result->structural_blocker_flags |=
                 PE_STRATEGY_CONDITIONAL_MASS_STRUCTURAL_INTERSECTS_RANGE;
-            for (uint32_t slot = 0u; slot < result.hero_card_count; ++slot)
-                if (mask_has_card(combo, result.hero_cards[slot]))
-                    ++result.hero_card_blocked_combos[slot];
+            for (uint32_t slot = 0u; slot < result->hero_card_count; ++slot)
+                if (mask_has_card(combo, result->hero_cards[slot]))
+                    ++result->hero_card_blocked_combos[slot];
         }
         else
         {
-            ++result.compatible_combo_count;
-            result.compatible_mass += weight;
+            ++result->compatible_combo_count;
+            result->compatible_mass += weight;
         }
         ++positive_reference_count;
     }
     if (positive_reference_count == 0u ||
-        !isfinite(result.preconditioning_mass) ||
-        !isfinite(result.reference_mass))
+        !isfinite(result->preconditioning_mass) ||
+        !isfinite(result->reference_mass))
         return fail_status(out_result,
                            PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_WEIGHT);
-    if (result.compatible_combo_count == 0u)
-        result.structural_blocker_flags |=
+    if (result->compatible_combo_count == 0u)
+        result->structural_blocker_flags |=
             PE_STRATEGY_CONDITIONAL_MASS_STRUCTURAL_REMOVES_ALL_POSITIVE_REACH;
 
     /* Validate every present policy row, including zero-weight combos. */
@@ -309,13 +309,13 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
     }
     if (policy_missing)
     {
-        result.unknown_reasons |=
+        result->unknown_reasons |=
             PE_STRATEGY_CONDITIONAL_MASS_UNKNOWN_POLICY_ROW;
-        result.response_data_available = 0u;
+        result->response_data_available = 0u;
     }
     else
     {
-        result.response_data_available = 1u;
+        result->response_data_available = 1u;
         for (size_t combo = 0u; combo < combo_count; ++combo)
         {
             double weight = request->opponent_reach_weights[combo];
@@ -335,57 +335,57 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
                 size_t canonical =
                     response_vocab.source_to_canonical[source];
                 double mass = weight * policy_normalized[source];
-                result.reference_response_mass[canonical] += mass;
+                result->reference_response_mass[canonical] += mass;
                 if (compatible)
-                    result.response_mass[canonical] += mass;
+                    result->response_mass[canonical] += mass;
             }
         }
-        if (result.reference_mass > 0.0)
+        if (result->reference_mass > 0.0)
             for (size_t action = 0u; action < response_count; ++action)
-                result.reference_response_probability[action] =
-                    result.reference_response_mass[action] /
-                    result.reference_mass;
-        if (result.compatible_mass > 0.0)
+                result->reference_response_probability[action] =
+                    result->reference_response_mass[action] /
+                    result->reference_mass;
+        if (result->compatible_mass > 0.0)
         {
             for (size_t action = 0u; action < response_count; ++action)
             {
-                result.response_probability[action] =
-                    result.response_mass[action] / result.compatible_mass;
-                result.blocker_removed_response_mass[action] =
-                    result.reference_response_mass[action] -
-                    result.response_mass[action];
-                result.blocker_removed_response_probability[action] =
-                    result.reference_response_probability[action] -
-                    result.response_probability[action];
+                result->response_probability[action] =
+                    result->response_mass[action] / result->compatible_mass;
+                result->blocker_removed_response_mass[action] =
+                    result->reference_response_mass[action] -
+                    result->response_mass[action];
+                result->blocker_removed_response_probability[action] =
+                    result->reference_response_probability[action] -
+                    result->response_probability[action];
             }
         }
         for (size_t action = 0u; action < response_count; ++action)
         {
-            double mass = result.response_mass[action];
-            double ref_mass = result.reference_response_mass[action];
-            double removed = result.blocker_removed_response_mass[action];
-            switch (result.response_action_kinds[action])
+            double mass = result->response_mass[action];
+            double ref_mass = result->reference_response_mass[action];
+            double removed = result->blocker_removed_response_mass[action];
+            switch (result->response_action_kinds[action])
             {
             case PE_STRATEGY_CONDITIONAL_ACTION_FOLD:
-                result.fold_mass += mass;
-                result.reference_fold_mass += ref_mass;
-                result.blocker_removed_fold_mass += removed;
+                result->fold_mass += mass;
+                result->reference_fold_mass += ref_mass;
+                result->blocker_removed_fold_mass += removed;
                 break;
             case PE_STRATEGY_CONDITIONAL_ACTION_CHECK:
-                result.check_mass += mass;
-                result.reference_check_mass += ref_mass;
-                result.blocker_removed_check_mass += removed;
+                result->check_mass += mass;
+                result->reference_check_mass += ref_mass;
+                result->blocker_removed_check_mass += removed;
                 break;
             case PE_STRATEGY_CONDITIONAL_ACTION_CALL:
-                result.call_mass += mass;
-                result.reference_call_mass += ref_mass;
-                result.blocker_removed_call_mass += removed;
+                result->call_mass += mass;
+                result->reference_call_mass += ref_mass;
+                result->blocker_removed_call_mass += removed;
                 break;
             case PE_STRATEGY_CONDITIONAL_ACTION_BET:
             case PE_STRATEGY_CONDITIONAL_ACTION_RAISE:
-                result.raise_mass += mass;
-                result.reference_raise_mass += ref_mass;
-                result.blocker_removed_raise_mass += removed;
+                result->raise_mass += mass;
+                result->reference_raise_mass += ref_mass;
+                result->blocker_removed_raise_mass += removed;
                 break;
             case PE_STRATEGY_CONDITIONAL_ACTION_OTHER:
             default:
@@ -479,53 +479,53 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
                 }
             }
         }
-        if (result.compatible_mass > 0.0 && compatible_ev_complete)
+        if (result->compatible_mass > 0.0 && compatible_ev_complete)
         {
-            result.conditional_action_ev[canonical] =
-                ev_sum / result.compatible_mass;
-            result.unnormalized_counterfactual_value[canonical] = ev_sum;
-            result.conditional_action_ev_available[canonical] = 1u;
+            result->conditional_action_ev[canonical] =
+                ev_sum / result->compatible_mass;
+            result->unnormalized_counterfactual_value[canonical] = ev_sum;
+            result->conditional_action_ev_available[canonical] = 1u;
             if (!request->continuation_ev_estimated)
             {
-                result.conditional_action_se_available[canonical] = 1u;
+                result->conditional_action_se_available[canonical] = 1u;
             }
             else if (compatible_se_complete)
             {
-                result.conditional_action_se[canonical] =
-                    sqrt(se_square_sum) / result.compatible_mass;
-                result.conditional_action_se_available[canonical] = 1u;
+                result->conditional_action_se[canonical] =
+                    sqrt(se_square_sum) / result->compatible_mass;
+                result->conditional_action_se_available[canonical] = 1u;
             }
             else
             {
-                result.unknown_reasons |=
+                result->unknown_reasons |=
                     PE_STRATEGY_CONDITIONAL_MASS_UNKNOWN_UNCERTAINTY_ROW;
             }
         }
-        if (result.reference_mass > 0.0 && reference_ev_complete)
+        if (result->reference_mass > 0.0 && reference_ev_complete)
         {
-            result.reference_conditional_action_ev[canonical] =
-                reference_ev_sum / result.reference_mass;
-            result.reference_action_ev_available[canonical] = 1u;
+            result->reference_conditional_action_ev[canonical] =
+                reference_ev_sum / result->reference_mass;
+            result->reference_action_ev_available[canonical] = 1u;
             if (request->continuation_ev_estimated)
             {
                 if (reference_se_complete)
-                    result.reference_action_se[canonical] =
-                        sqrt(reference_se_square_sum) / result.reference_mass;
+                    result->reference_action_se[canonical] =
+                        sqrt(reference_se_square_sum) / result->reference_mass;
                 else
-                    result.unknown_reasons |=
+                    result->unknown_reasons |=
                         PE_STRATEGY_CONDITIONAL_MASS_UNKNOWN_UNCERTAINTY_ROW;
             }
         }
-        if (result.conditional_action_ev_available[canonical] &&
-            result.reference_action_ev_available[canonical])
+        if (result->conditional_action_ev_available[canonical] &&
+            result->reference_action_ev_available[canonical])
         {
-            result.blocker_removed_action_ev[canonical] =
-                result.reference_conditional_action_ev[canonical] -
-                result.conditional_action_ev[canonical];
-            result.blocker_removed_action_ev_available[canonical] = 1u;
+            result->blocker_removed_action_ev[canonical] =
+                result->reference_conditional_action_ev[canonical] -
+                result->conditional_action_ev[canonical];
+            result->blocker_removed_action_ev_available[canonical] = 1u;
         }
         if (!compatible_ev_complete || !reference_ev_complete)
-            result.unknown_reasons |=
+            result->unknown_reasons |=
                 PE_STRATEGY_CONDITIONAL_MASS_UNKNOWN_CONTINUATION_EV_ROW;
     }
 
@@ -550,21 +550,21 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
         {
             size_t canonical =
                 continuation_vocab.source_to_canonical[source];
-            result.hero_policy_probability[canonical] =
+            result->hero_policy_probability[canonical] =
                 hero_policy_normalized[source] / sum;
         }
         for (size_t action = 0u; action < continuation_count; ++action)
-            if (!result.conditional_action_ev_available[action])
+            if (!result->conditional_action_ev_available[action])
                 evs_complete = 0;
         if (evs_complete)
         {
             double policy_ev = 0.0;
-            double best_ev = result.conditional_action_ev[0];
+            double best_ev = result->conditional_action_ev[0];
             uint32_t best_action = 0u;
             for (size_t action = 0u; action < continuation_count; ++action)
             {
-                double ev = result.conditional_action_ev[action];
-                policy_ev += result.hero_policy_probability[action] * ev;
+                double ev = result->conditional_action_ev[action];
+                policy_ev += result->hero_policy_probability[action] * ev;
                 if (action == 0u || ev > best_ev)
                 {
                     best_ev = ev;
@@ -575,27 +575,26 @@ pe_strategy_conditional_mass_status_t pe_strategy_conditional_mass_evaluate_v1(
                 return fail_status(
                     out_result,
                     PE_STRATEGY_CONDITIONAL_MASS_ERR_INVALID_EV);
-            result.policy_ev = policy_ev;
-            result.best_action_ev = best_ev;
-            result.best_continuation_action = best_action;
-            result.local_regret = best_ev - policy_ev;
-            if (result.local_regret < 0.0)
-                result.local_regret = 0.0;
-            result.local_regret_available = 1u;
+            result->policy_ev = policy_ev;
+            result->best_action_ev = best_ev;
+            result->best_continuation_action = best_action;
+            result->local_regret = best_ev - policy_ev;
+            if (result->local_regret < 0.0)
+                result->local_regret = 0.0;
+            result->local_regret_available = 1u;
         }
     }
 
-    if (!(result.compatible_mass > 0.0))
-        result.classification =
+    if (!(result->compatible_mass > 0.0))
+        result->classification =
             PE_STRATEGY_CONDITIONAL_MASS_CLASSIFICATION_ZERO_COMPATIBLE_MASS;
-    else if (result.unknown_reasons != 0u)
-        result.classification =
+    else if (result->unknown_reasons != 0u)
+        result->classification =
             PE_STRATEGY_CONDITIONAL_MASS_CLASSIFICATION_UNKNOWN;
     else
-        result.classification =
+        result->classification =
             PE_STRATEGY_CONDITIONAL_MASS_CLASSIFICATION_OK;
-    result.status = PE_STRATEGY_CONDITIONAL_MASS_OK;
-    *out_result = result;
+    result->status = PE_STRATEGY_CONDITIONAL_MASS_OK;
     return PE_STRATEGY_CONDITIONAL_MASS_OK;
 }
 
