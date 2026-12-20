@@ -20,6 +20,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int failures;
@@ -1241,8 +1242,22 @@ typedef struct
     size_t rows_by_context[PE_PLO4_CERT_INFOSET_COUNT];
     size_t rows_with_ev;
     const fixture_t *fixture;
+    FILE *fixture_out;
+    const char *fixture_source_sha256;
     int invalid;
 } analysis_rows_capture_t;
+
+static int is_lower_sha256_digest(const char *value)
+{
+    size_t index;
+    if (!value || strlen(value) != 64u)
+        return 0;
+    for (index = 0u; index < 64u; ++index)
+        if (!((value[index] >= '0' && value[index] <= '9') ||
+              (value[index] >= 'a' && value[index] <= 'f')))
+            return 0;
+    return 1;
+}
 
 static int capture_analysis_rows(
     void *user, const pe_strategy_context_v1_t *context,
@@ -1325,6 +1340,43 @@ static int capture_analysis_rows(
     }
     if (rows[0].conditional_action_ev)
         ++capture->rows_with_ev;
+    if (capture->fixture_out && capture->calls == 0u)
+    {
+        fprintf(capture->fixture_out,
+                "{\"schema\":\"pe-strategy-analysis-row/v1\",\"decision_context\":{\"schema\":\"pe-strategy-context/v1\",\"decision_context_hash\":\"%s\",\"game_id\":%u,\"variant_id\":%u,\"deck_card_count\":%u,\"street_id\":%u,\"acting_seat\":%u,\"seat_count\":%u,\"board_card_count\":%u,\"board_mask\":\"0x%016llx\",\"legal_action_count\":%u,\"hashes\":{\"canonical_game\":\"%s\",\"game_tree\":\"%s\",\"frozen_policy\":\"%s\",\"ordered_history\":\"%s\",\"seat_state\":\"%s\",\"pot_commitments_stacks\":\"%s\",\"rules\":\"%s\",\"payoff\":\"%s\",\"rake\":\"%s\",\"antes\":\"%s\",\"legal_actions\":\"%s\",\"range_provenance\":\"%s\",\"chance_provenance\":\"%s\"}},",
+                context->decision_context_hash, context->game_id,
+                context->variant_id, context->deck_card_count,
+                context->street_id, context->acting_seat, context->seat_count,
+                context->board_card_count,
+                (unsigned long long)context->board_mask,
+                context->legal_action_count, context->canonical_game_hash,
+                context->game_tree_hash, context->frozen_policy_hash,
+                context->ordered_history_hash, context->seat_state_hash,
+                context->pot_commitments_stacks_hash, context->rules_hash,
+                context->payoff_hash, context->rake_hash, context->antes_hash,
+                context->legal_actions_hash, context->range_provenance_hash,
+                context->chance_provenance_hash);
+        fprintf(capture->fixture_out,
+                "\"context_identity_status\":\"complete_references_unverified\",\"source_sha256\":\"%s\",\"hand_mapping_sha256\":\"%s\",\"weight_provenance_sha256\":\"%s\",\"ordinal\":%llu,\"hand_mapping\":\"concrete_mask\",\"hand_card_count\":4,\"hand_id\":\"0x%016llx\",\"weight_kind\":\"realization_reach\",\"weight_semantics_status\":\"caller_declared_unverified\",\"reach_weight\":%.17g,\"conditional_action_ev_available\":true,\"conditional_action_ev_status\":\"bound_to_solution_context_and_actions\",\"conditional_action_ev_provenance_sha256\":\"%s\",\"conditional_action_ev_units\":\"chips\",\"ev_source_digest_verified\":false,\"action_probabilities\":[",
+                capture->fixture_source_sha256, hand_mapping_hash,
+                weight_provenance_hash, (unsigned long long)rows[0].ordinal,
+                (unsigned long long)rows[0].hand_id, rows[0].reach_weight,
+                ev_provenance_hash);
+        for (action = 0u; action < actions->count; ++action)
+        {
+            if (action)
+                fputc(',', capture->fixture_out);
+            fprintf(capture->fixture_out,
+                    "{\"action\":\"%s\",\"probability\":%.17g,\"conditional_action_ev\":%.17g}",
+                    actions->descriptors[action],
+                    rows[0].action_probabilities[action],
+                    rows[0].conditional_action_ev[action]);
+        }
+        fputs("]}\n", capture->fixture_out);
+        fflush(capture->fixture_out);
+        if (ferror(capture->fixture_out))
+            capture->invalid = 1;
+    }
     ++capture->calls;
     ++capture->rows_by_context[context_key];
     return 0;
@@ -1350,6 +1402,10 @@ static void test_profile_strategy_row_export(void)
     pe_plo4_strategy_analysis_adapter_v1_t analysis_adapter;
     pe_plo4_strategy_analysis_options_v1_t analysis_options = {0};
     analysis_rows_capture_t analysis_capture = {0};
+    const char *fixture_output_path =
+        getenv("PE_PLO4_FIXTURE_OUTPUT_PATH");
+    const char *fixture_source_sha256 =
+        getenv("PE_PLO4_FIXTURE_SOURCE_SHA256");
     char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char ev_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
@@ -1436,6 +1492,18 @@ static void test_profile_strategy_row_export(void)
     analysis_options.consume = capture_analysis_rows;
     analysis_options.user = &analysis_capture;
     analysis_capture.fixture = &fixture;
+    if (fixture_output_path)
+    {
+        CHECK(is_lower_sha256_digest(fixture_source_sha256),
+              "native PLO4 fixture export needs an output path and source digest");
+        if (is_lower_sha256_digest(fixture_source_sha256))
+        {
+            analysis_capture.fixture_out = fopen(fixture_output_path, "w");
+            analysis_capture.fixture_source_sha256 = fixture_source_sha256;
+            CHECK(analysis_capture.fixture_out != NULL,
+                  "could not open native PLO4 fixture output");
+        }
+    }
     CHECK(pe_plo4_strategy_analysis_init_v1(&analysis_adapter,
                                                &analysis_options) == 0,
           "PLO4 analysis bridge rejected complete context/provenance input");
@@ -1448,6 +1516,12 @@ static void test_profile_strategy_row_export(void)
           "analysis bridge changed row identities, actions, reaches, or EVs");
     CHECK(analysis_capture.rows_with_ev > 0u,
           "analysis bridge discarded every complete conditional EV row");
+    if (analysis_capture.fixture_out)
+    {
+        CHECK(fclose(analysis_capture.fixture_out) == 0,
+              "could not close native PLO4 fixture output");
+        analysis_capture.fixture_out = NULL;
+    }
     for (key = 0u; key < PE_PLO4_CERT_INFOSET_COUNT; ++key)
         CHECK(analysis_capture.rows_by_context[key] == 2u,
               "analysis bridge omitted a concrete combo from a context");
