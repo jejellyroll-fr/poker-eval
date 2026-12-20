@@ -177,6 +177,38 @@ class StrategyPracticeTests(unittest.TestCase):
                                quotas={}, family_assignments=assignments,
                                heldout_families=["heldout"])
 
+    def test_related_suit_isomorphism_family_cannot_cross_the_holdout(self) -> None:
+        bundle = _bundle()
+        assignments = _assignments(bundle)
+        practice_key = f"{bundle['bundle_sha256']}#row-b"
+        assessment_key = f"{bundle['bundle_sha256']}#row-e"
+        assignments[practice_key]["related_family_ids"] = ["board-isomorphism-class-42"]
+        assignments[assessment_key] = {
+            "family_id": "separate-assessment-family",
+            "related_family_ids": ["board-isomorphism-class-42"],
+            "split": "assessment",
+        }
+        with self.assertRaisesRegex(PracticeError, "leak"):
+            build_exercise_set(
+                [bundle], seed=7, session_budget=1, quotas={"frequency_memory": 1},
+                family_assignments=assignments, heldout_families=["heldout-family"],
+            )
+
+    def test_related_family_ids_are_preserved_in_the_plan(self) -> None:
+        bundle = _bundle()
+        assignments = _assignments(bundle)
+        for assignment in assignments.values():
+            assignment["related_family_ids"] = ["board-isomorphism-class-42"]
+        plan = build_exercise_set(
+            [bundle], seed=8, session_budget=1, quotas={"frequency_memory": 1},
+            family_assignments=assignments, heldout_families=["heldout-family"],
+        )
+        verify_plan(plan, [bundle])
+        self.assertEqual(
+            plan["exercises"][0]["family_assignments"][0]["related_family_ids"],
+            ["board-isomorphism-class-42"],
+        )
+
     def test_context_counterexample_requires_two_verified_contexts_and_controls(self) -> None:
         left, right = _bundle(), _bundle(alternate_context=True)
         left_hashes = {a["artifact_id"]: a["sha256"] for a in left["evidence"]["artifacts"]}

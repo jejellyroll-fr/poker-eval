@@ -15,6 +15,12 @@ held-out assessment family disjoint from practice families. The plan fails
 closed on stale bundles, unknown evidence, unsupported actions, or any family
 overlap.
 
+Each assignment may include `related_family_ids` for canonical board-isomorphism,
+tree, range, or trajectory groups shared by otherwise distinct evidence rows.
+Every related family must stay within one split. Use the same canonical board
+isomorphism identifier for suit-equivalent items; the planner validates supplied
+identifiers and will not infer suit equivalence from opaque card masks.
+
 Categories with explicit quotas:
 
 - frequency_memory: recall mixed-action probabilities. EV is not required.

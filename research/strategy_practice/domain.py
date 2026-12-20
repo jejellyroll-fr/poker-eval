@@ -165,8 +165,13 @@ def _validate_families(family_assignments: Mapping[str, Any], rows: Mapping[tupl
         split = assignment.get("split")
         if not isinstance(family, str) or not family.strip() or split not in ("practice", "assessment"):
             raise PracticeError("family assignment requires family_id and practice/assessment split")
+        related = assignment.get("related_family_ids", [])
+        if (not isinstance(related, list) or
+                any(not isinstance(item, str) or not item.strip() for item in related)):
+            raise PracticeError("related family identifiers must be a list of non-empty strings")
         split_by_source[key] = split
-        (training_families if split == "practice" else assessment_families).add(family)
+        target_families = training_families if split == "practice" else assessment_families
+        target_families.update({family, *related})
     overlap = training_families & assessment_families
     if overlap:
         raise PracticeError("board/tree/range families leak across practice and assessment splits")
@@ -355,6 +360,8 @@ def build_exercise_set(
             exercise["family_assignments"] = [
                 {"bundle_sha256": identity[0], "evidence_id": identity[1],
                  "family_id": family_assignments[f"{identity[0]}#{identity[1]}"]["family_id"],
+                 "related_family_ids": list(family_assignments[
+                     f"{identity[0]}#{identity[1]}"].get("related_family_ids", [])),
                  "split": exercise_split}
                 for identity in identities
             ]
@@ -444,6 +451,13 @@ def verify_plan(plan: Mapping[str, Any], bundles: Sequence[Mapping[str, Any]]) -
                     ref.get("family_id") not in leakage.get(
                         "practice_families" if exercise_split == "practice" else "assessment_families", [])):
                 raise PracticeError("practice exercise family assignment is invalid")
+            related = ref.get("related_family_ids", [])
+            valid_families = leakage.get(
+                "practice_families" if exercise_split == "practice" else "assessment_families", []
+            )
+            if (not isinstance(related, list) or
+                    any(not isinstance(item, str) or item not in valid_families for item in related)):
+                raise PracticeError("practice exercise related family assignment is invalid")
         if exercise.get("answer_mode") == "compare":
             context_hashes = [bundle_index[bundle_hash]["context"]["decision_context_hash"]
                               for bundle_hash in bundle_hashes]
