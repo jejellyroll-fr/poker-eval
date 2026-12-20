@@ -1059,6 +1059,11 @@ if(Python3_Interpreter_FOUND)
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_exploitation.py)
     set_tests_properties(pe_population_robust_exploitation PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_strategic_constraints_contract
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints.py)
+    set_tests_properties(pe_strategic_constraints_contract PROPERTIES
+        LABELS "research;solver;strategic-constraints;issue531" TIMEOUT 60)
     add_test(NAME pe_strategy_practice_contracts
         COMMAND Python3::Interpreter -m unittest tests.test_strategy_practice
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})

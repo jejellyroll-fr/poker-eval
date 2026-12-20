@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategic-constraint-campaign-v1.json",
+  "title": "Reach-weighted strategic constraint campaign",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "campaign_id", "variant", "optimizer", "game_id", "utility_unit",
+    "reach_provenance", "game", "opponent_policy", "constraints"
+  ],
+  "properties": {
+    "schema": { "const": "pe-strategic-constraint-campaign/v1" },
+    "campaign_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "variant": { "enum": ["holdem"] },
+    "optimizer": { "$ref": "#/$defs/id" },
+    "game_id": { "$ref": "#/$defs/id" },
+    "utility_unit": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "reach_provenance": { "const": "exact_finite_tree_enumeration" },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_nodes": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "max_infosets": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "max_sequences": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "max_constraints": { "type": "integer", "minimum": 1, "maximum": 64 }
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["players", "root", "nodes"],
+      "properties": {
+        "players": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "root": { "$ref": "#/$defs/id" },
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "opponent_policy": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/distribution" }
+    },
+    "locks": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["infoset", "distribution"],
+        "properties": {
+          "infoset": { "$ref": "#/$defs/id" },
+          "distribution": { "$ref": "#/$defs/distribution" }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/constraint" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,96}$"
+    },
+    "probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "distribution": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/probability" }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "voluntary_investment", "child"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "voluntary_investment": { "type": "boolean" },
+        "child": { "$ref": "#/$defs/id" }
+      }
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "outcomes"],
+          "properties": {
+            "kind": { "const": "chance" },
+            "outcomes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "probability", "child"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "probability": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                  "child": { "$ref": "#/$defs/id" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "player", "action", "amount", "child"],
+          "properties": {
+            "kind": { "const": "forced" },
+            "player": { "$ref": "#/$defs/id" },
+            "action": { "$ref": "#/$defs/id" },
+            "amount": { "type": "number", "minimum": 0 },
+            "child": { "$ref": "#/$defs/id" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "player", "infoset", "actions"],
+          "properties": {
+            "kind": { "const": "decision" },
+            "player": { "$ref": "#/$defs/id" },
+            "infoset": { "$ref": "#/$defs/id" },
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": { "$ref": "#/$defs/action" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "payoffs"],
+          "properties": {
+            "kind": { "const": "terminal" },
+            "payoffs": {
+              "type": "object",
+              "minProperties": 2,
+              "additionalProperties": { "type": "number" }
+            }
+          }
+        }
+      ]
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "id", "actor", "scope", "event", "conditioning", "units", "min", "max"
+      ],
+      "properties": {
+        "schema": { "const": "pe-strategic-constraint/v1" },
+        "id": { "$ref": "#/$defs/id" },
+        "actor": { "$ref": "#/$defs/id" },
+        "scope": { "enum": ["one_hand"] },
+        "event": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind"],
+              "properties": { "kind": { "const": "voluntary_investment" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "actions"],
+              "properties": {
+                "kind": { "const": "action_taken" },
+                "actions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/id" }
+                }
+              }
+            }
+          ]
+        },
+        "conditioning": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind"],
+              "properties": {
+                "kind": { "enum": ["decision_opportunity", "all_hands"] }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "infoset"],
+              "properties": {
+                "kind": { "const": "reached_infoset" },
+                "infoset": { "$ref": "#/$defs/id" }
+              }
+            }
+          ]
+        },
+        "units": { "const": "probability" },
+        "min": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/probability" }] },
+        "max": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/probability" }] }
+      }
+    }
+  }
+}
