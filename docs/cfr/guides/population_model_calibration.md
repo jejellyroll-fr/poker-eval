@@ -119,3 +119,23 @@ action-row limits. The artifact contract is
 This evaluates aggregate frequency prediction only. It does not show that a
 population-calibrated poker policy gains EV, infer a hand-conditional policy,
 correct selection bias or change equilibrium / exploitability guarantees.
+
+## Robust exploitation under model misspecification (#558)
+
+`research/population_calibration/robust_exploitation.py` consumes a bounded
+finite set of zero-sum payoff matrices and compares four policies with an
+exact rational simplex oracle: the reference model equilibrium, the nominal
+best response to weighted opponent profiles, the robust maximin policy over
+all declared models and opponent actions, and a safety-constrained exploit
+under a preregistered worst-case security floor. The campaign contract is
+`robust_exploitation.schema.json`; reports include paired nominal and
+worst-case EV, per-model security regret, coverage, feasibility, bound
+violations, leave-one-model-out sensitivity and source digests.
+
+Stress models for calibration uncertainty, chronological drift, hidden-card
+identification, incorrect range composition, action-size mismatch and adverse
+outside-set models are reported separately. Safety holds only against the
+declared finite model set. An outside-set model can violate the floor, and an
+infeasible floor returns no policy. The matrices remain caller-supplied finite
+fixtures; this tool does not infer population validity, certify a poker-tree
+equilibrium or replace the production solver.

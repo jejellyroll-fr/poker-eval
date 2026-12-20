@@ -274,3 +274,36 @@ source; the report preserves that limitation. Aggregate frequencies still do
 not identify a private-hand policy, selection bias remains uncorrected, and
 population validity stays unsupported. Pre-stack-off fold-conditioned policy
 reconstruction remains open for #558.
+
+## Robust exploitation under model misspecification (#558)
+
+`robust_exploitation.py` evaluates a bounded finite set of zero-sum payoff
+matrices with an exact rational two-phase simplex oracle. Its campaign contract
+is `robust_exploitation.schema.json` (`pe-population-robust-exploitation-campaign/v1`):
+one declared reference model, compatible finite models with weights, coverage,
+model splits, declared opponent profiles and SHA-256 source evidence, plus
+optional stress models outside the declared set.
+
+```bash
+python3 research/population_calibration/robust_exploitation.py campaign.json \
+  --output build/robust-exploitation-report.json
+```
+
+The report (`pe-population-robust-exploitation-report/v1`) compares four
+policies on the same declared model set: the reference model equilibrium, the
+nominal best response to weighted opponent profiles, the robust maximin policy
+across all declared models and opponent actions, and a safety-constrained
+exploit that maximizes nominal EV under a preregistered worst-case security
+floor. It reports paired nominal/worst-case EV, per-model security regret,
+bound violations, feasibility, observation coverage, scenario digests and
+leave-one-model-out sensitivity. An infeasible floor is reported explicitly and
+returns no policy.
+
+Stress models for calibration uncertainty, chronological drift, hidden-card
+identification, incorrect range composition, action-size mismatch and adverse
+outside-set models are evaluated separately. Safety is claimed only against
+the declared model set: an outside-set model can violate the floor, and the
+report exposes that violation instead of claiming universal safety. Payoff
+matrices and opponent profiles remain caller-supplied finite fixtures; they do
+not establish population validity, a poker-tree measurement or a new solver
+engine.

@@ -1054,6 +1054,11 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-observed-rows>)
     set_tests_properties(pe_population_observed_policy_rows PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_robust_exploitation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_exploitation.py)
+    set_tests_properties(pe_population_robust_exploitation PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
     add_test(NAME pe_strategy_practice_contracts
         COMMAND Python3::Interpreter -m unittest tests.test_strategy_practice
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
