@@ -18,6 +18,7 @@ CATEGORIES = (
     "frequency_memory", "high_reach_material_ev_loss", "near_indifference", "high_cost_rare_error",
     "blocker_draw_contrast", "context_counterexample",
 )
+SELECTION_MODES = ("adaptive", "fixed_curriculum", "uniform_random", "ev_only")
 
 
 class PracticeError(ValueError):
@@ -149,6 +150,19 @@ def _source_exercise(bundle: Mapping[str, Any], row: Mapping[str, Any], category
     }
 
 
+def _candidate_order(candidate: Any, category: str, selection_mode: str, seed: int) -> Any:
+    if selection_mode in ("adaptive", "ev_only"):
+        return candidate[0]
+    value = candidate[1]
+    if category in ("blocker_draw_contrast", "context_counterexample"):
+        identity = [list(item) for item in value]
+    else:
+        identity = list(value)
+    if selection_mode == "fixed_curriculum":
+        return identity
+    return _digest({"seed": seed, "category": category, "identity": identity})
+
+
 def _validate_families(family_assignments: Mapping[str, Any], rows: Mapping[tuple[str, str], Mapping[str, Any]],
                        heldout_families: set[str]) -> tuple[dict[tuple[str, str], str], dict[str, Any]]:
     split_by_source: dict[tuple[str, str], str] = {}
@@ -192,6 +206,7 @@ def build_exercise_set(
     near_indifference_max_gap: float = 0.0,
     annotated_pairs: Sequence[Mapping[str, Any]] = (),
     exercise_split: str = "practice",
+    selection_mode: str = "adaptive",
 ) -> dict[str, Any]:
     """Select a reproducible, non-overlapping set from verified bundle rows.
 
@@ -203,6 +218,8 @@ def build_exercise_set(
         raise PracticeError("seed must be nonnegative and session budget positive")
     if exercise_split not in ("practice", "assessment"):
         raise PracticeError("exercise split must be practice or assessment")
+    if selection_mode not in SELECTION_MODES:
+        raise PracticeError("unsupported practice selection mode")
     if set(quotas) - set(CATEGORIES):
         raise PracticeError("exercise quotas contain an unsupported category")
     normalized_quotas = {category: quotas.get(category, 0) for category in CATEGORIES}
@@ -210,6 +227,11 @@ def build_exercise_set(
         raise PracticeError("exercise quotas must be nonnegative integers")
     if sum(normalized_quotas.values()) > session_budget:
         raise PracticeError("category quotas exceed the session budget")
+    if selection_mode == "ev_only" and any(
+        normalized_quotas[category] for category in CATEGORIES
+        if category not in ("high_reach_material_ev_loss", "high_cost_rare_error")
+    ):
+        raise PracticeError("EV-only schedules may select only economic-loss categories")
     min_material_loss = _number(min_material_loss, "minimum material loss")
     rare_reach_fraction = _number(rare_reach_fraction, "rare reach fraction")
     min_rare_cost = _number(min_rare_cost, "minimum rare cost")
@@ -305,7 +327,10 @@ def build_exercise_set(
         available = len(candidates[category])
         quota = normalized_quotas[category]
         picked = 0
-        for candidate in sorted(candidates[category], key=lambda item: item[0]):
+        for candidate in sorted(
+            candidates[category],
+            key=lambda item: _candidate_order(item, category, selection_mode, seed),
+        ):
             if picked >= quota or len(selected) >= session_budget:
                 break
             if category in ("blocker_draw_contrast", "context_counterexample"):
@@ -387,6 +412,7 @@ def build_exercise_set(
             "near_indifference_max_gap": near_indifference_max_gap,
             "heldout_families": sorted(set(heldout_families)),
             "exercise_split": exercise_split,
+            "selection_mode": selection_mode,
         },
         "selection_policy": {
             "material_loss": "positive reach; rank by reach_weight * local_regret",
@@ -419,6 +445,14 @@ def verify_plan(plan: Mapping[str, Any], bundles: Sequence[Mapping[str, Any]]) -
     config = plan.get("selection_config")
     if not isinstance(config, Mapping) or set(config.get("quotas", {})) != set(CATEGORIES):
         raise PracticeError("practice plan selection configuration is incomplete")
+    selection_mode = config.get("selection_mode", "adaptive")
+    if selection_mode not in SELECTION_MODES:
+        raise PracticeError("practice plan selection mode is invalid")
+    if selection_mode == "ev_only" and any(
+        config["quotas"].get(category, 0) for category in CATEGORIES
+        if category not in ("high_reach_material_ev_loss", "high_cost_rare_error")
+    ):
+        raise PracticeError("EV-only practice plan contains a non-economic category")
     exercise_split = plan.get("exercise_split")
     if exercise_split not in ("practice", "assessment") or config.get("exercise_split") != exercise_split:
         raise PracticeError("practice plan split configuration is invalid")
@@ -818,12 +852,15 @@ def research_protocol() -> dict[str, Any]:
     protocol = {
         "schema": PROTOCOL_SCHEMA,
         "status": "design_only_not_run",
-        "arms": ["raw_solver_frequency_practice", "deterministic_concept_explanations",
-                 "optional_evidence_grounded_llm_explanations"],
+        "arms": ["uniform_random_schedule", "fixed_curriculum_schedule",
+                 "ev_only_schedule", "adaptive_spaced_schedule"],
         "design": "randomized_counterbalanced_crossover; control carryover and order",
         "equal_study_time": True,
+        "equal_item_budget": True,
         "baseline_skill_assessment": True,
-        "predeclared_outcomes": ["held_out_local_ev_regret", "transfer", "retention", "time_to_proficiency"],
+        "predeclared_outcomes": ["held_out_local_ev_regret", "frequency_memory_brier",
+                                 "mixed_policy_total_variation", "delayed_blind_retention",
+                                 "transfer", "time_to_proficiency"],
         "analysis": {"report_uncertainty": True, "sample_size_power_plan_required": True,
                      "negative_or_null_effects_are_valid": True},
         "data_governance": {"opt_in_only": True, "consent_required": True,

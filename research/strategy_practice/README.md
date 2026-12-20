@@ -42,6 +42,24 @@ records quota availability/shortfalls, source hashes, evidence IDs, context,
 legal actions, difficulty, and deterministic evidence-based explanation.
 Rows are not reused across exercises. Missing EVs are never imputed.
 
+## Generate equal-budget schedule plans
+
+The `compare` command accepts a `pe-strategy-practice-comparison-request/v1`
+with a shared seed, item budget, declared time budget, and per-policy category
+quotas. It creates `adaptive`, `fixed_curriculum`, `uniform_random`, and
+`ev_only` plans with the same held-out family assignments. Fixed plans use a
+stable evidence order; uniform plans randomize within the declared category
+quotas from the seed; adaptive plans use the evidence-based ranking above;
+EV-only plans accept only economic-loss categories. Every arm must fill the
+exact item budget or comparison generation fails. The output manifest links
+the individual restartable plan files and records the shared budgets.
+
+The time budget is declared in the manifest and must be applied consistently
+by the study operator. The command does not claim that a learner spent that
+time and emits no assessment outcomes. Score each arm with the existing blind
+assessment workflow and its delayed timing gate before comparing held-out
+metrics.
+
 ## Score three outcomes separately
 
 - Frequency memory: multiclass Brier loss, sum((estimate - target)^2).
@@ -70,6 +88,7 @@ From the repository root:
 
     python3 -m research.strategy_practice.cli plan --input REQUEST.json --output PLAN.json
     python3 -m research.strategy_practice.cli plan --input ASSESSMENT-REQUEST.json --output PRIVATE-KEY.json --learner-output LEARNER-VIEW.json
+    python3 -m research.strategy_practice.cli compare --input COMPARISON-REQUEST.json --output COMPARISON.json
     python3 -m research.strategy_practice.cli assess --input ASSESSMENT.json --output SESSION.json
     python3 -m research.strategy_practice.cli protocol --output STUDY-PROTOCOL.json
 

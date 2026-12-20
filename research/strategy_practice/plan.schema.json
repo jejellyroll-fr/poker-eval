@@ -14,7 +14,7 @@
     "coverage": {"type": "object"},
     "leakage": {"type": "object", "required": ["status", "practice_families", "assessment_families"]},
     "source_bundles": {"type": "array", "items": {"type": "string"}},
-    "selection_config": {"type": "object", "required": ["quotas", "exercise_split"], "properties": {"quotas": {"type": "object"}, "exercise_split": {"enum": ["practice", "assessment"]}}},
+    "selection_config": {"type": "object", "required": ["quotas", "exercise_split"], "properties": {"quotas": {"type": "object"}, "exercise_split": {"enum": ["practice", "assessment"]}, "selection_mode": {"enum": ["adaptive", "fixed_curriculum", "uniform_random", "ev_only"]}}},
     "selection_policy": {"type": "object"}
   },
   "additionalProperties": false
