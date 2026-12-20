@@ -1243,21 +1243,8 @@ typedef struct
     size_t rows_with_ev;
     const fixture_t *fixture;
     FILE *fixture_out;
-    const char *fixture_source_sha256;
     int invalid;
 } analysis_rows_capture_t;
-
-static int is_lower_sha256_digest(const char *value)
-{
-    size_t index;
-    if (!value || strlen(value) != 64u)
-        return 0;
-    for (index = 0u; index < 64u; ++index)
-        if (!((value[index] >= '0' && value[index] <= '9') ||
-              (value[index] >= 'a' && value[index] <= 'f')))
-            return 0;
-    return 1;
-}
 
 static int capture_analysis_rows(
     void *user, const pe_strategy_context_v1_t *context,
@@ -1358,7 +1345,7 @@ static int capture_analysis_rows(
                 context->chance_provenance_hash);
         fprintf(capture->fixture_out,
                 "\"context_identity_status\":\"complete_references_unverified\",\"source_sha256\":\"%s\",\"hand_mapping_sha256\":\"%s\",\"weight_provenance_sha256\":\"%s\",\"ordinal\":%llu,\"hand_mapping\":\"concrete_mask\",\"hand_card_count\":4,\"hand_id\":\"0x%016llx\",\"weight_kind\":\"realization_reach\",\"weight_semantics_status\":\"caller_declared_unverified\",\"reach_weight\":%.17g,\"conditional_action_ev_available\":true,\"conditional_action_ev_status\":\"bound_to_solution_context_and_actions\",\"conditional_action_ev_provenance_sha256\":\"%s\",\"conditional_action_ev_units\":\"chips\",\"ev_source_digest_verified\":false,\"action_probabilities\":[",
-                capture->fixture_source_sha256, hand_mapping_hash,
+                context->frozen_policy_hash, hand_mapping_hash,
                 weight_provenance_hash, (unsigned long long)rows[0].ordinal,
                 (unsigned long long)rows[0].hand_id, rows[0].reach_weight,
                 ev_provenance_hash);
@@ -1404,8 +1391,6 @@ static void test_profile_strategy_row_export(void)
     analysis_rows_capture_t analysis_capture = {0};
     const char *fixture_output_path =
         getenv("PE_PLO4_FIXTURE_OUTPUT_PATH");
-    const char *fixture_source_sha256 =
-        getenv("PE_PLO4_FIXTURE_SOURCE_SHA256");
     char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char weight_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
     char ev_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
@@ -1494,15 +1479,9 @@ static void test_profile_strategy_row_export(void)
     analysis_capture.fixture = &fixture;
     if (fixture_output_path)
     {
-        CHECK(is_lower_sha256_digest(fixture_source_sha256),
-              "native PLO4 fixture export needs an output path and source digest");
-        if (is_lower_sha256_digest(fixture_source_sha256))
-        {
-            analysis_capture.fixture_out = fopen(fixture_output_path, "w");
-            analysis_capture.fixture_source_sha256 = fixture_source_sha256;
-            CHECK(analysis_capture.fixture_out != NULL,
-                  "could not open native PLO4 fixture output");
-        }
+        analysis_capture.fixture_out = fopen(fixture_output_path, "w");
+        CHECK(analysis_capture.fixture_out != NULL,
+              "could not open native PLO4 fixture output");
     }
     CHECK(pe_plo4_strategy_analysis_init_v1(&analysis_adapter,
                                                &analysis_options) == 0,

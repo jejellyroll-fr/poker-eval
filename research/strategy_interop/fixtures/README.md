@@ -12,14 +12,13 @@ native API contract fixture, not evidence from a production solve. Its context
 artifact references and reach weights are not verified; its conditional action
 values are in chips and remain diagnostic. A consumer must not use it for
 economic grading or reach-weighted range claims. The `source_sha256` value is
-the digest of this producer test source, not a solver artifact digest.
+the frozen policy identity from the decision context. The producer test source
+digest is documented here separately from that policy identity: `af0d0ef871319f21c86a5a4f9035fe0969ae1d88fca5a85d9c9af3d56b5d5d8f`.
 
 After building `test_plo4_certification`, regenerate the fixture from the
 repository root with:
 
 ```sh
-source_sha=$(shasum -a 256 tests/test_plo4_certification.c | cut -d ' ' -f 1)
 PE_PLO4_FIXTURE_OUTPUT_PATH=research/strategy_interop/fixtures/plo4_profile_native_v1.jsonl \
-PE_PLO4_FIXTURE_SOURCE_SHA256="$source_sha" \
   ./build/ci/tests/test_plo4_certification
 ```
