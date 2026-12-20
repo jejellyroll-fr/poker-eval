@@ -83,6 +83,13 @@ if(Python3_FOUND)
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
+        add_test(NAME test_python_strategic_constraints
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_strategic_constraints.py)
+        set_tests_properties(test_python_strategic_constraints PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
         add_test(NAME test_python_rng_seed
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_python_rng_seed.py)
