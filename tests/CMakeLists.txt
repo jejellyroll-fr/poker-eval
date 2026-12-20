@@ -1065,6 +1065,11 @@ if(Python3_Interpreter_FOUND)
             $<TARGET_FILE:pe-population-root-rows>)
     set_tests_properties(pe_population_prestack_fold_reconstruction PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_plo4_blocker_sensitivity
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_plo4_blocker_sensitivity.py)
+    set_tests_properties(pe_population_plo4_blocker_sensitivity PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
     add_test(NAME pe_strategic_constraints_contract
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints.py)

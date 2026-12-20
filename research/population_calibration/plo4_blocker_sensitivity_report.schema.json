@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-plo4-blocker-sensitivity-report-v1.json",
+  "title": "Bounded PLO4 river blocker-sensitivity benchmark report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaign_id", "campaign_sha256", "variant",
+    "hand_card_count", "board", "dead", "pot", "stack", "rake",
+    "effective_pot", "hero_reach", "actions", "response_actions",
+    "tie_tolerance", "aggregate_tolerance", "context_sha256",
+    "model_set_sha256", "hero_range", "opponent_range",
+    "pairwise_showdown_oracle", "models", "model_comparison", "validation",
+    "scope"],
+  "properties": {
+    "schema": {"const": "pe-population-plo4-blocker-sensitivity-report/v1"},
+    "campaign_id": {"type": "string"},
+    "campaign_sha256": {"$ref": "#/$defs/hash"},
+    "variant": {"const": "plo4"},
+    "hand_card_count": {"const": 4},
+    "board": {"type": "string"},
+    "dead": {"type": "string"},
+    "pot": {"type": "number"},
+    "stack": {"type": "number"},
+    "rake": {"type": "number"},
+    "effective_pot": {"type": "number"},
+    "hero_reach": {"type": "number"},
+    "actions": {"type": "array", "items": {"type": "string"}},
+    "response_actions": {"type": "array", "items": {"type": "string"}},
+    "tie_tolerance": {"type": "number"},
+    "aggregate_tolerance": {"type": "number"},
+    "context_sha256": {"$ref": "#/$defs/hash"},
+    "model_set_sha256": {"$ref": "#/$defs/hash"},
+    "hero_range": {"type": "array", "items": {"type": "object"}},
+    "opponent_range": {"type": "array", "items": {"type": "object"}},
+    "pairwise_showdown_oracle": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["hero_combo_id", "opponent_combo_id", "shared_card_count",
+          "compatible", "hero_rank", "opponent_rank", "outcome",
+          "check_payoff", "call_payoff_by_action", "fold_payoff",
+          "raise_fold_payoff_by_action"],
+        "properties": {
+          "hero_combo_id": {"type": "string"},
+          "opponent_combo_id": {"type": "string"},
+          "shared_card_count": {"type": "integer", "minimum": 0, "maximum": 4},
+          "compatible": {"type": "boolean"},
+          "hero_rank": {"type": "array", "items": {"type": "integer"}},
+          "opponent_rank": {"type": "array", "items": {"type": "integer"}},
+          "outcome": {"enum": ["win", "tie", "lose"]},
+          "check_payoff": {"type": "number"},
+          "call_payoff_by_action": {"type": "object"},
+          "fold_payoff": {"type": "number"},
+          "raise_fold_payoff_by_action": {"type": "object"}
+        }
+      }
+    },
+    "models": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["model_id", "model_split",
+          "aggregate_response_frequencies", "aggregate_fold_frequency",
+          "per_combo_fold_dispersion", "hero_rows", "policy_summary"],
+        "properties": {
+          "model_id": {"type": "string"},
+          "model_split": {"enum": ["nominal", "compatible", "held_out", "misspecified"]},
+          "aggregate_response_frequencies": {"type": "object"},
+          "aggregate_fold_frequency": {"type": "number"},
+          "per_combo_fold_dispersion": {
+            "type": "object",
+            "required": ["fold_probabilities", "fold_min", "fold_max",
+              "fold_range", "fold_weighted_mean", "fold_unweighted_mean",
+              "fold_weighted_mean_absolute_deviation", "fold_q10",
+              "fold_q90", "fold_zero_count", "fold_one_count",
+              "fold_tail_le_0_1_count", "fold_tail_ge_0_9_count",
+              "fold_tail_le_0_1_weighted_mass",
+              "fold_tail_ge_0_9_weighted_mass"]
+          },
+          "hero_rows": {"type": "array", "items": {"type": "object"}},
+          "policy_summary": {"type": "object"}
+        }
+      }
+    },
+    "model_comparison": {
+      "type": "object",
+      "required": ["nominal_model_id", "declared_compatible_model_ids",
+        "aggregate_fold_frequency_by_model", "aggregate_fold_frequency_equal",
+        "nominal", "worst_case", "fixed_models_separately_from_adaptation",
+        "fixed_nominal_candidate_choices",
+        "fixed_nominal_evaluations_by_model", "bounded_adaptation"],
+      "properties": {
+        "nominal_model_id": {"type": "string"},
+        "declared_compatible_model_ids": {"type": "array", "items": {"type": "string"}},
+        "aggregate_fold_frequency_by_model": {"type": "object"},
+        "aggregate_fold_frequency_equal": {"const": true},
+        "nominal": {"type": "object"},
+        "worst_case": {"type": "object"},
+        "fixed_models_separately_from_adaptation": {"const": true},
+        "fixed_nominal_candidate_choices": {"type": "object"},
+        "fixed_nominal_evaluations_by_model": {"type": "object"},
+        "bounded_adaptation": {"type": "object"}
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["aggregate_fold_frequency_equal",
+        "aggregate_fold_frequency_tolerance", "zero_compatible_mass_rows",
+        "unsupported_cases"],
+      "properties": {
+        "aggregate_fold_frequency_equal": {"const": true},
+        "aggregate_fold_frequency_tolerance": {"type": "number"},
+        "zero_compatible_mass_rows": {"type": "integer", "minimum": 0},
+        "unsupported_cases": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "scope": {"type": "object"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}
