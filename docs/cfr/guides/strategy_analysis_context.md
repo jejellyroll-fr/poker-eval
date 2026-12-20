@@ -857,3 +857,67 @@ Single-observation contexts are omitted; missing EV rows are counted as
 unavailable, never as zero. This is descriptive for the current invocation,
 not an estimate of population behavior or a strategy certificate. Session
 schema v3 writes `null` for the mean when no repeated context has usable EV.
+
+## Conditional action masses and blocker ablation (#455)
+
+`pe_strategy_conditional_mass_evaluate_v1()` is the bounded solver-domain
+contract for one frozen heads-up river context. It takes a complete
+`pe-strategy-context/v1`, one concrete hero combo, a declared opponent range
+with pre-conditioning reach weights, the frozen opponent response policy, and
+caller-supplied conditional continuation EVs. It does not parse ranges,
+evaluate poker hands, solve a game, or guess missing values. Supported hands
+have 2 to 6 cards, the board has exactly 5 cards, the context is heads-up on
+the river, and the query is bounded to 4,096 opponent combos and 8 offered
+actions. No per-combo allocation is performed.
+
+Inputs preserve the pre-conditioning range/policy identity, `dead` cards,
+canonical action descriptors and their source order. Response and continuation
+actions use the #455 canonical vocabulary; output arrays are aligned to the
+canonical order. Policy rows are normalized within 1e-6 after checking that
+every present row is finite, nonnegative and sums to one. `payoff_provenance_hash`
+is a caller-supplied SHA-256 reference; `ev_units` and `weight_measure` label
+the units and reach convention. The domain preserves these claims but does not
+verify the underlying artifact bytes.
+
+The result separates three things that must not be conflated:
+
+- **Structural blockers** are card-removal facts independent of policy or
+  payoff: reference and compatible combo counts, the pre-conditioning mass
+  removed by the hero combo, and per-hero-card blocked-combo counts. The
+  structural flags only say that the hero combo intersects the declared range
+  and/or removes all positive-weight combos.
+- **Conditional response masses** are weighted fold/check/call/raise masses
+  per offered action and per sizing, normalized by the legal compatible
+  opponent reach denominator. The pre-conditioning reference masses and their
+  differences (`blocker_removed_*`) are reported separately, so a blocker
+  ablation never changes the structural flags and never treats a negative
+  probability delta as impossible.
+- **Conditional action EVs** are normalized by the same compatible denominator.
+  `unnormalized_counterfactual_value` is the raw weighted sum and is never
+  substituted for conditional EV. Local regret compares the supplied frozen
+  hero policy value with the best conditional action EV at this context only;
+  it is not a global best response, NashConv or exploitability claim.
+
+The result classifies the query as `ok`, `zero_compatible_mass` or `unknown`.
+Zero compatible mass keeps the structural facts and pre-conditioning reference
+visible but leaves conditional probabilities and EVs unavailable. A missing
+policy or continuation-EV row for a positive-weight combo sets an explicit
+unknown reason and availability flag instead of using zero or a uniform
+fallback. Estimated continuation EVs require explicit per-combo standard
+errors; the reported SE is `sqrt(sum(w_i * se_i)^2) / compatible_mass`, and
+missing uncertainty rows are marked unknown while complete point estimates
+stay visible. Exact values remain available where only another action lacks
+rows. Invalid descriptors, weights, cards, contexts or budget overruns fail
+closed with a named status.
+
+`tests/test_pe_strategy_conditional_mass.c` exercises PLO4, Hold'em, PLO6,
+permuted source actions, mixed responses, zero mass, missing policy/EV/SE
+rows, estimated values, local regret and invalid inputs. The versioned fixture
+`tests/fixtures/strategy_conditional_mass_v1.json` has nine examples
+(`pe-strategy-conditional-mass-examples/v1`), including an exact small PLO4
+river showdown where continuation EVs are recomputed by independent standard
+library enumeration in `tests/test_strategy_conditional_mass.py`. The fixture
+names `pe-strategy-analysis-row/v1` and `pe-strategy-retained-value/v1` as its
+consumer schema and metric contract; no second solver or external consumer is
+required. CTest registers `test_pe_strategy_conditional_mass` and
+`pe_strategy_conditional_mass_examples`.

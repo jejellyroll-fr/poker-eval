@@ -66,6 +66,7 @@ add_library(poker_solver
     solver/adapters/plo4_strategy_analysis.c
     solver/domain/hand_features.c
     solver/domain/strategy_analysis.c
+    solver/domain/strategy_conditional_mass.c
     solver/domain/strategy_transferability.c
     solver/domain/strategy_rules.c
     solver/domain/strategy_scorecard.c

@@ -979,6 +979,8 @@ set_tests_properties(test_pe_hand_features PROPERTIES LABELS "solver;analysis;om
 
 add_poker_test(test_pe_strategy_analysis)
 set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysis;strategy;issue455;issue456")
+add_poker_test(test_pe_strategy_conditional_mass)
+set_tests_properties(test_pe_strategy_conditional_mass PROPERTIES LABELS "solver;analysis;strategy;issue455")
 
 add_poker_test(test_pe_strategy_transferability)
 set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;analysis;preflop;issue459")
@@ -2544,6 +2546,13 @@ if(TARGET pe-solution-report)
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_analysis_eligibility.py)
         set_tests_properties(pe_strategy_analysis_eligibility_examples PROPERTIES
+            LABELS "analysis;strategy;issue455"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 30)
+        add_test(NAME pe_strategy_conditional_mass_examples
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_conditional_mass.py)
+        set_tests_properties(pe_strategy_conditional_mass_examples PROPERTIES
             LABELS "analysis;strategy;issue455"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             TIMEOUT 30)
