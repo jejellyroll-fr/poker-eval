@@ -421,6 +421,21 @@ class StrategyPracticeTests(unittest.TestCase):
             with self.assertRaisesRegex(PracticeError, "equal item budget"):
                 create_comparison(request_path, output_path)
 
+    def test_uniform_selection_reserves_the_only_candidate_for_a_rare_quota(self) -> None:
+        bundle = _bundle()
+        assignments = _assignments(bundle)
+        assignments[f"{bundle['bundle_sha256']}#row-e"] = {
+            "family_id": "heldout", "split": "assessment",
+        }
+        plan = build_exercise_set(
+            [bundle], seed=0, session_budget=2,
+            quotas={"high_reach_material_ev_loss": 1, "high_cost_rare_error": 1},
+            family_assignments=assignments, heldout_families=["heldout"],
+            selection_mode="uniform_random",
+        )
+        self.assertEqual(plan["coverage"]["high_cost_rare_error"]["selected"], 1)
+        self.assertEqual(plan["coverage"]["high_reach_material_ev_loss"]["selected"], 1)
+
     def test_assessment_cli_writes_separate_blind_view_without_answer_key(self) -> None:
         bundle = _bundle(equal_ev=True)
         assignments = {

@@ -323,7 +323,17 @@ def build_exercise_set(
         priority = _digest({"seed": seed, "pair": pair})
         candidates[category].append(((priority,), (li, ri), pair, feature_values))
 
-    for category in CATEGORIES:
+    # Fill the most constrained quotas first so an overlapping candidate does
+    # not consume the only evidence available to a later category.
+    category_order = sorted(
+        CATEGORIES,
+        key=lambda category: (
+            len(candidates[category]) / normalized_quotas[category]
+            if normalized_quotas[category] else float("inf"),
+            CATEGORIES.index(category),
+        ),
+    )
+    for category in category_order:
         available = len(candidates[category])
         quota = normalized_quotas[category]
         picked = 0
