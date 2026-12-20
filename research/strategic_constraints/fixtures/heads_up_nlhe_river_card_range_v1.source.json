@@ -1,0 +1,42 @@
+{
+  "schema": "pe-strategic-constraint-nlhe-river-example/v1",
+  "example_id": "heads_up_nlhe_river_card_range_v1",
+  "variant": "holdem",
+  "board": ["9s", "Ts", "Jh", "Qd", "2c"],
+  "players": ["hero", "villain"],
+  "optimizer": "hero",
+  "pot": 20,
+  "bet": 10,
+  "utility_unit": "chips",
+  "ranges": {
+    "hero": [
+      {"cards": ["Kc", "4c"], "weight": 1},
+      {"cards": ["Ah", "Ad"], "weight": 1}
+    ],
+    "villain": [
+      {"cards": ["Kh", "5h"], "weight": 2},
+      {"cards": ["4c", "7d"], "weight": 1}
+    ]
+  },
+  "frozen_opponent_policy_vs_bet": {
+    "Kh5h": {"fold": 0.2, "call": 0.8},
+    "4c7d": {"fold": 1.0, "call": 0.0}
+  },
+  "constraint": {
+    "schema": "pe-strategic-constraint/v1",
+    "id": "min_river_bet_frequency",
+    "actor": "hero",
+    "scope": "one_hand",
+    "event": {
+      "kind": "action_taken",
+      "actions": ["bet:0.5pot"]
+    },
+    "conditioning": {
+      "kind": "decision_opportunity"
+    },
+    "units": "probability",
+    "min": 0.6,
+    "max": null
+  },
+  "provenance": "Real river board, hole cards and weighted ranges adapted from the weighted_nlhe_river_v1 card set; weights are chosen so all normalized deal probabilities have exact finite decimal representations."
+}

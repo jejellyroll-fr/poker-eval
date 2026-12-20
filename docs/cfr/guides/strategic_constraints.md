@@ -57,6 +57,41 @@ three opponent seats, one optimizer seat with four reachable infosets, and a
 40% minimum VPIP constraint. It is a bounded research fixture, not a full NLHE
 tree or population claim.
 
+## Real card and range NLHE river example
+
+`research/strategic_constraints/fixtures/heads_up_nlhe_river_card_range_v1.source.json`
+is a bounded heads-up river source manifest with real cards and weighted
+ranges:
+
+- board: `9s Ts Jh Qd 2c`;
+- hero range: `Kc4c` and `AhAd` at equal weight;
+- opponent range: `Kh5h` at weight 2 and `4c7d` at weight 1;
+- pot 20 chips, bet 10 chips, and `Kh5h` calls a bet at 80% while `4c7d` folds;
+- hero can check for showdown or bet half the pot, with a 60% minimum
+  bet-frequency constraint.
+
+`research/strategic_constraints/nlhe_river_example.py` expands the three legal
+weighted deals into exact finite-decimal chance probabilities (`2/5`, `2/5`,
+`1/5`) and derives every terminal payoff from an independent exact
+seven-card Hold'em evaluator. The generated campaign fixture is
+`fixtures/heads_up_nlhe_river_card_range_v1.json`; rebuild it with:
+
+```bash
+python3 research/strategic_constraints/nlhe_river_example.py \
+  research/strategic_constraints/fixtures/heads_up_nlhe_river_card_range_v1.source.json \
+  --output research/strategic_constraints/fixtures/heads_up_nlhe_river_card_range_v1.json
+python3 research/strategic_constraints/constrained_equilibrium.py \
+  research/strategic_constraints/fixtures/heads_up_nlhe_river_card_range_v1.json \
+  --output build/strategic-constraints-nlhe-river-report.json
+```
+
+The exact oracle gives `-6/5` chips for the unconstrained best response with a
+`2/5` bet frequency. The 60% constraint forces `AhAd` to bet `1/3` of the time
+and raises the bet frequency to `3/5`; constrained utility is `-26/15` and the
+constraint cost is `8/15`. The optional campaign block `board_cards` carries
+the river board into the report and #455 decision contexts (`street_id: 3`,
+`board_card_count: 5`, canonical `board_mask`).
+
 ## Solver v3 port, locks and #455 analysis contracts
 
 `research/strategic_constraints/solver_bridge.py` connects the adapter to the
@@ -109,8 +144,10 @@ descriptor must use the #455 canonical action descriptor format. The
 - Policy-dependent zero conditioning reach is rejected as unsupported;
   aggregate constraints require positive conditioning reach under every
   feasible policy.
-- Payoffs are caller-supplied finite game payoffs. They are not derived from a
-  production solver tree.
+- The synthetic six-seat fixture uses caller-supplied finite game payoffs.
+  The real-card/range river example derives its payoffs from an exact local
+  seven-card Hold'em evaluator; neither fixture is derived from a production
+  solver tree.
 - Aggregate frequencies do not identify a unique hand-level strategy.
 - No empirical population uncertainty, live assistance or mandatory new
   production solver architecture is introduced.
