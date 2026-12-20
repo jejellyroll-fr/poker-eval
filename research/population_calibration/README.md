@@ -353,3 +353,57 @@ future boards. Canonical digests bind the declared bytes but do not
 authenticate an external population source; tied pot shares use exact rational
 splits and odd-chip rounding is not modeled. No population validity, global
 strategy improvement or new CFR engine follows.
+
+## PLO4 river blocker-sensitivity benchmark (#558)
+
+`plo4_blocker_sensitivity.py` evaluates a bounded heads-up PLO4 river family
+with a fixed board, pot, stack, rake convention, hero reach and declared
+weighted opponent range. It builds compatible opponent models with equal
+aggregate fold frequency (within a declared tolerance) but different
+per-combo fold/call/raise policies. For every hero combo it computes the exact
+hero-conditioned compatible fold/call/raise masses, check and bet EVs for each
+bet size, per-combo fold dispersion and tails, decision flips with a tie
+tolerance, and signed/weighted policy loss against a named
+`full_information_feature_policy`. That policy uses all declared per-combo
+model features and compatible showdown EVs, but never the actual hidden
+opponent combo.
+
+The explicit feature-limited arm is blocker-blind and aggregate-only: it uses
+only declared aggregate response frequencies and the full opponent range
+without hero-blocker filtering. Fixed-model evaluations are reported
+separately from this bounded aggregate adaptation. The report includes the
+nominal model, worst-case over declared compatible models, and an exact
+pairwise showdown oracle covering overlapping private-card subsets, blockers
+of folds and continues, zero compatible mass and ties. Equal policies give
+zero policy loss and zero relative loss. The contract is
+`plo4_blocker_sensitivity.schema.json` and the report contract is
+`plo4_blocker_sensitivity_report.schema.json`.
+
+```bash
+python3 research/population_calibration/plo4_blocker_sensitivity.py \
+  research/population_calibration/fixtures/plo4-blocker-sensitivity-v1.json \
+  --output build/plo4-blocker-sensitivity-report.json
+```
+
+The checked-in fixture uses board `2c 7d 9h Ks 3d`, dead `4c`, pot 20, stack
+100, a simple 1-chip initial-pot rake and bet sizes 10/20. All four declared
+models have weighted aggregate fold frequency 1/2; the first three also share
+call 1/3 and raise 1/6, while `compatible-no-raise` has call 1/2 and raise 0.
+The nominal model has 2/3 hero-weighted decision flip rate and 0.95 weighted
+policy loss; `compatible-call-heavy` is the worst case with 1.583333 weighted
+loss and 0.252660 signed relative loss. `compatible-no-raise` matches the
+full-information policy on all three hero combos, with zero loss and zero
+relative loss, while the fixed nominal policy still has 1/3 flip rate and 1/3
+loss on it. Hero combos `H1-AsQsJsTs`, `H2-AcKcQcJc` and `H3-8s8c8h8d` have
+compatible reference masses 4, 5 and 5; blockers remove 2, 1 and 1 range weight
+respectively (including 3-card and 2-card overlaps) and `H2` ties `O1`/`O2`
+for a pair of kings. These are fixed synthetic fixture values, not population
+estimates. The test cross-checks the conditional-mass operator against the
+#455 action-mass fixture and uses an independent rational oracle.
+
+Limits: the board, fixed hero-fold-to-raise branch, simple initial-pot rake
+deduction and stack bet cap are declared fixture rules. The policy comparison
+is local to this bounded river context. Digests bind declared bytes but do not
+authenticate a population source or identify unique per-combo policies from
+aggregate frequencies. No new CFR engine, live assistance, global EV claim or
+population validity follows.

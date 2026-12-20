@@ -173,3 +173,39 @@ preflop equity over future boards. Digests bind fixture bytes but do not
 authenticate an external population source; tied pot shares are exact
 rationals rather than an odd-chip rule. No population validity, global
 strategy improvement or production solver change follows.
+
+## PLO4 river blocker-sensitivity benchmark (#558)
+
+`research/population_calibration/plo4_blocker_sensitivity.py` evaluates a
+bounded heads-up PLO4 river family with a fixed board, legal actions, pot,
+stack, simple initial-pot rake deduction, hero reach and declared weighted
+opponent range. Compatible opponent models declare equal aggregate fold
+frequency within tolerance but different per-combo fold/call/raise policies.
+For each hero combo the report gives exact compatible fold/call/raise masses,
+check and bet EVs for each size, per-combo fold dispersion and tails, decision
+flips with a tie tolerance, and signed weighted policy loss against the named
+full-information-feature policy. That policy uses declared per-combo model
+features and compatible showdown EVs, not clairvoyant hidden opponent cards;
+the feature-limited arm is aggregate-only and blocker-blind, and fixed-model
+evaluations are kept separate from bounded aggregate adaptation. Equal
+policies imply zero policy loss and zero relative loss.
+
+The fixture `fixtures/plo4-blocker-sensitivity-v1.json` has four models with
+weighted aggregate fold frequency 1/2: nominal and three compatible variants.
+Nominal hero-weighted loss is 0.95 with 2/3 decision flip rate;
+`compatible-call-heavy` is the worst case at 1.583333 loss and 0.252660 signed
+relative loss. `compatible-no-raise` matches full information on all hero
+combos (zero loss and relative loss), while the fixed nominal policy has 1/3
+flip rate and 1/3 loss on it. The exact pairwise oracle covers 2-card and
+3-card private-card overlaps, blocked folds/continues, ties between hero
+`H2-AcKcQcJc` and `O1`/`O2`, and zero-compatible-mass fail-closed behavior.
+The test also cross-checks the action-mass operator against the #455
+conditional-mass fixture and validates rejection of malformed contracts.
+
+Contracts: `plo4_blocker_sensitivity.schema.json` and
+`plo4_blocker_sensitivity_report.schema.json`. The fixture is a declared
+synthetic family; the simple rake/stack/hero-fold branches, fixed board and
+local policy metrics do not establish population validity, identify unique
+per-combo policies from aggregate frequencies, certify a game equilibrium or
+change production solver behavior. No new CFR engine or live assistance is
+added.
