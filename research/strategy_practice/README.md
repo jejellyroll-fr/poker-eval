@@ -60,6 +60,26 @@ time and emits no assessment outcomes. Score each arm with the existing blind
 assessment workflow and its delayed timing gate before comparing held-out
 metrics.
 
+## Simulate schedule mechanics
+
+The additive `simulate` command and `simulate_schedules` domain function
+compare `adaptive`, `fixed_curriculum`, `uniform_random` and `ev_only`
+policies under one equal `session_budget` of item attempts and time units.
+The simulation uses the verified practice rows and enforces bounded
+`max_difficulty`, `exploration_quota` and `review_interval` settings from the
+optional top-level `schedule` request object.
+
+Each policy reports its ordered schedule, selection reason, exposure number,
+delayed review status, category exposure, source bundle and context hashes,
+denominators and coverage for economic, frequency-only, rare-costly and
+near-indifference concepts. Missing-EV rows are excluded from economic
+denominators and recorded separately; solver reach remains `reach_weight`,
+while observed opportunities and manually selected favorites are not inferred.
+Repeated calls with the same inputs and seed reproduce the same
+`simulation_sha256`. The simulation reports explicit coverage denominators and
+makes no human learning, transfer or win-rate claim. Score a frozen held-out
+blind assessment separately with the delayed assessment workflow.
+
 ## Score three outcomes separately
 
 - Frequency memory: multiclass Brier loss, sum((estimate - target)^2).
@@ -89,6 +109,7 @@ From the repository root:
     python3 -m research.strategy_practice.cli plan --input REQUEST.json --output PLAN.json
     python3 -m research.strategy_practice.cli plan --input ASSESSMENT-REQUEST.json --output PRIVATE-KEY.json --learner-output LEARNER-VIEW.json
     python3 -m research.strategy_practice.cli compare --input COMPARISON-REQUEST.json --output COMPARISON.json
+    python3 -m research.strategy_practice.cli simulate --input REQUEST.json --output SIMULATION.json
     python3 -m research.strategy_practice.cli assess --input ASSESSMENT.json --output SESSION.json
     python3 -m research.strategy_practice.cli protocol --output STUDY-PROTOCOL.json
 
