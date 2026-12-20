@@ -758,16 +758,24 @@ static int PyList2CardMask(PyObject *object, CardMask *cardsp)
 
     if (PyUnicode_Check(pycard))
     {
+      /* Owned by pycard: neither to be modified nor freed. */
       const char *card_string = PyUnicode_AsUTF8(pycard);
-      if (!strcmp(strdup(card_string), "__"))
+      if (card_string == NULL)
+        return -1;
+      if (!strcmp(card_string, "__"))
       {
         card = 255;
       }
       else
       {
-        if (Deck_stringToCard(strdup(card_string), &card) == 0)
+        /* Deck_stringToCard takes a non-const string and reads only the rank
+           and suit characters. */
+        char card_name[3] = {card_string[0], '\0', '\0'};
+        if (card_string[0] != '\0')
+          card_name[1] = card_string[1];
+        if (Deck_stringToCard(card_name, &card) == 0)
         {
-          PyErr_Format(PyExc_RuntimeError, "card %s is not a valid card name", strdup(card_string));
+          PyErr_Format(PyExc_RuntimeError, "card %s is not a valid card name", card_string);
           return -1;
         }
       }
