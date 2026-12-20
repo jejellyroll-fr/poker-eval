@@ -14,6 +14,7 @@ from research.strategy_knowledge.domain import (
     build_bundle,
     canonical_sha256,
 )
+from research.strategy_practice.adapter import create_comparison
 from research.strategy_practice.cli import main
 from research.strategy_practice.domain import (
     PracticeError,
@@ -360,6 +361,80 @@ class StrategyPracticeTests(unittest.TestCase):
             self.assertEqual(main(["protocol", "--output", str(protocol_path)]), 0)
             self.assertEqual(json.loads(protocol_path.read_text(encoding="utf-8"))["status"],
                              "design_only_not_run")
+
+    def test_equal_budget_comparison_builds_deterministic_policy_plans(self) -> None:
+        bundles = [_bundle(), _bundle(alternate_context=True)]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundle_paths = []
+            assignments = {}
+            for index, bundle in enumerate(bundles):
+                bundle_path = root / f"bundle-{index}.json"
+                bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
+                bundle_paths.append(bundle_path.name)
+                assignments.update(_assignments(bundle))
+            modes = ("adaptive", "fixed_curriculum", "uniform_random", "ev_only")
+            comparison = {
+                "schema": "pe-strategy-practice-comparison-request/v1",
+                "bundle_paths": bundle_paths,
+                "family_assignments": assignments,
+                "heldout_families": ["heldout-board-tree-range"],
+                "comparison": {
+                    "seed": 31,
+                    "session_budget": 1,
+                    "study_time_budget_seconds": 600,
+                    "policies": {
+                        mode: {"quotas": {"high_reach_material_ev_loss": 1}}
+                        for mode in modes
+                    },
+                },
+            }
+            request_path = root / "comparison-request.json"
+            request_path.write_text(json.dumps(comparison), encoding="utf-8")
+            output_path = root / "comparison.json"
+            self.assertEqual(main(["compare", "--input", str(request_path),
+                                   "--output", str(output_path)]), 0)
+            first = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(main(["compare", "--input", str(request_path),
+                                   "--output", str(output_path)]), 0)
+            second = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(first["comparison_sha256"], second["comparison_sha256"])
+            self.assertTrue(first["equal_item_budget"])
+            self.assertEqual(set(first["plans"]), set(modes))
+            self.assertTrue(first["equal_time_budget"])
+            self.assertEqual(first["study_time_budget_seconds"], 600)
+            self.assertNotEqual(
+                first["plans"]["fixed_curriculum"]["selected_exercise_ids"],
+                first["plans"]["uniform_random"]["selected_exercise_ids"],
+            )
+            for mode, artifact in first["plans"].items():
+                plan = json.loads((root / artifact["path"]).read_text(encoding="utf-8"))
+                self.assertEqual(plan["selection_config"]["selection_mode"], mode)
+                self.assertEqual(len(plan["exercises"]), 1)
+                self.assertEqual(plan["session_budget"], 1)
+                self.assertEqual(artifact["plan_sha256"], plan["plan_sha256"])
+            self.assertEqual(first["assessment_outcomes"], "not_run")
+            comparison["comparison"]["policies"]["fixed_curriculum"]["quotas"] = {
+                "context_counterexample": 1
+            }
+            request_path.write_text(json.dumps(comparison), encoding="utf-8")
+            with self.assertRaisesRegex(PracticeError, "equal item budget"):
+                create_comparison(request_path, output_path)
+
+    def test_uniform_selection_reserves_the_only_candidate_for_a_rare_quota(self) -> None:
+        bundle = _bundle()
+        assignments = _assignments(bundle)
+        assignments[f"{bundle['bundle_sha256']}#row-e"] = {
+            "family_id": "heldout", "split": "assessment",
+        }
+        plan = build_exercise_set(
+            [bundle], seed=0, session_budget=2,
+            quotas={"high_reach_material_ev_loss": 1, "high_cost_rare_error": 1},
+            family_assignments=assignments, heldout_families=["heldout"],
+            selection_mode="uniform_random",
+        )
+        self.assertEqual(plan["coverage"]["high_cost_rare_error"]["selected"], 1)
+        self.assertEqual(plan["coverage"]["high_reach_material_ev_loss"]["selected"], 1)
 
     def test_assessment_cli_writes_separate_blind_view_without_answer_key(self) -> None:
         bundle = _bundle(equal_ev=True)

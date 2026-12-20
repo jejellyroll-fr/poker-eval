@@ -10,7 +10,9 @@ from typing import Any
 from research.strategy_knowledge.adapter import read_bundle, write_json
 
 from .domain import (
+    SELECTION_MODES,
     PracticeError,
+    _digest,
     assess_delayed_session,
     assess_session,
     blind_plan_view,
@@ -62,6 +64,7 @@ def create_plan(input_path: str | Path, output_path: str | Path,
             near_indifference_max_gap=settings.get("near_indifference_max_gap", 0.0),
             annotated_pairs=request.get("annotated_pairs", []),
             exercise_split=settings.get("exercise_split", "practice"),
+            selection_mode=settings.get("selection_mode", "adaptive"),
         )
     except KeyError as error:
         raise PracticeError(f"request is missing field {error.args[0]}") from error
@@ -73,6 +76,93 @@ def create_plan(input_path: str | Path, output_path: str | Path,
     if plan["exercise_split"] == "assessment":
         write_json(blind_plan_view(plan, bundles), learner_output_path)
     return plan
+
+
+def _comparison_settings(settings: Any) -> tuple[int, int, int, Mapping[str, Any]]:
+    if not isinstance(settings, Mapping):
+        raise PracticeError("comparison settings are required")
+    seed = settings.get("seed")
+    budget = settings.get("session_budget")
+    time_budget = settings.get("study_time_budget_seconds")
+    policies = settings.get("policies")
+    modes = set(SELECTION_MODES)
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise PracticeError("comparison seed must be a nonnegative integer")
+    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+        raise PracticeError("comparison item budget must be positive")
+    if isinstance(time_budget, bool) or not isinstance(time_budget, int) or time_budget < 1:
+        raise PracticeError("comparison time budget must be positive seconds")
+    if not isinstance(policies, Mapping) or set(policies) != modes:
+        raise PracticeError("comparison requires adaptive, fixed, uniform, and EV-only schedules")
+    return seed, budget, time_budget, policies
+
+
+def _build_comparison_plans(request: Mapping[str, Any], bundles: list[dict[str, Any]],
+                            settings: Mapping[str, Any], seed: int, budget: int,
+                            policies: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    plans: dict[str, dict[str, Any]] = {}
+    for mode in sorted(SELECTION_MODES):
+        profile = policies[mode]
+        quotas = profile.get("quotas") if isinstance(profile, Mapping) else None
+        if (not isinstance(quotas, Mapping) or
+                any(isinstance(value, bool) or not isinstance(value, int) or value < 0
+                    for value in quotas.values()) or sum(quotas.values()) != budget):
+            raise PracticeError(f"{mode} quotas must sum to the shared item budget")
+        plan = build_exercise_set(
+            bundles, seed=seed, session_budget=budget, quotas=quotas,
+            family_assignments=request.get("family_assignments", {}),
+            heldout_families=request.get("heldout_families", []),
+            min_material_loss=settings.get("min_material_loss", 0.0),
+            rare_reach_fraction=settings.get("rare_reach_fraction", 0.1),
+            min_rare_cost=settings.get("min_rare_cost", 0.0),
+            near_indifference_max_gap=settings.get("near_indifference_max_gap", 0.0),
+            annotated_pairs=request.get("annotated_pairs", []),
+            exercise_split="practice", selection_mode=mode,
+        )
+        if len(plan["exercises"]) != budget:
+            raise PracticeError(f"{mode} schedule cannot fill the equal item budget")
+        plans[mode] = plan
+    return plans
+
+
+def create_comparison(input_path: str | Path, output_path: str | Path) -> dict[str, Any]:
+    path = Path(input_path)
+    request = _read_json(path)
+    if (not isinstance(request, Mapping) or
+            request.get("schema") != "pe-strategy-practice-comparison-request/v1"):
+        raise PracticeError("comparison must use pe-strategy-practice-comparison-request/v1")
+    bundles = _read_bundles(path, request)
+    settings = request.get("comparison")
+    seed, budget, time_budget, policies = _comparison_settings(settings)
+    plans = _build_comparison_plans(request, bundles, settings, seed, budget, policies)
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    plan_files: dict[str, dict[str, Any]] = {}
+    for mode, plan in plans.items():
+        plan_name = f"{destination.stem}-{mode}.plan.json"
+        plan_path = destination.parent / plan_name
+        write_json(plan, plan_path)
+        plan_files[mode] = {
+            "path": plan_name,
+            "plan_sha256": plan["plan_sha256"],
+            "selected_exercise_ids": [item["exercise_id"] for item in plan["exercises"]],
+            "coverage": plan["coverage"],
+        }
+    result: dict[str, Any] = {
+        "schema": "pe-strategy-practice-equal-budget-plans/v1",
+        "seed": seed,
+        "session_budget": budget,
+        "study_time_budget_seconds": time_budget,
+        "plans": plan_files,
+        "equal_item_budget": True,
+        "equal_time_budget": True,
+        "time_budget_enforcement": "caller_declared",
+        "assessment_outcomes": "not_run",
+        "human_learning_effectiveness": {"status": "not_evaluated", "claim": "none"},
+    }
+    result["comparison_sha256"] = _digest(result)
+    write_json(result, output_path)
+    return result
 
 
 def create_assessment(input_path: str | Path, output_path: str | Path) -> dict[str, Any]:
