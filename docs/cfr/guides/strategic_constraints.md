@@ -57,6 +57,48 @@ three opponent seats, one optimizer seat with four reachable infosets, and a
 40% minimum VPIP constraint. It is a bounded research fixture, not a full NLHE
 tree or population claim.
 
+## Solver v3 port, locks and #455 analysis contracts
+
+`research/strategic_constraints/solver_bridge.py` connects the adapter to the
+existing solver v3 surface without changing production solver code:
+
+- `CampaignSolverV3Port` implements the `pe_vector_game_t` Python callbacks
+  (`is_terminal`, chance callbacks, `acting_player`, `action_count`,
+  `infoset_key`, `apply_action`, `terminal_values`) for
+  `pypokereval.solver_v3_create` / `solver_v3_run`. Forced posts are exposed
+  as deterministic one-outcome chance nodes. Infoset keys are deterministic
+  SHA-256 prefixes and are shared with the #455 `hand_id` (`0x%016x`).
+- `FrozenPolicySolverV3Port` adds the optional `strategy` callback for a
+  report policy (`constrained_optimal` or `unconstrained_br`).
+- Fixed campaign locks export as freeze-mode complete distributions against
+  the existing lock contract (`PE_INFOSET_LOCKED`, `PE_VALUES_LOCKED`, legacy
+  `cfr_storage_set_locked_strategy`). Aggregate constraints stay separate from
+  fixed locks. Periodic relock (#147/#148) and EV-loss relock claims are
+  explicitly unsupported for aggregate constraints.
+- `analysis_contract.py` mirrors the #455 eligibility classifier and emits
+  `pe-strategy-analysis-row/v1` rows with `pe-strategy-context/v1` identities.
+  There is one row per optimizer decision-node occurrence, with
+  `hand_mapping: "abstraction_key"`, realization-reach weights from exact
+  finite-tree enumeration, and `conditional_action_ev_available: false`.
+  Rows never claim concrete cards, verified context artifacts, conditional
+  action EV, or full-tree navigation; contexts that do not support display or
+  weighted aggregation are refused by the eligibility rules.
+
+Emit the analysis rows from the CLI:
+
+```bash
+python3 research/strategic_constraints/constrained_equilibrium.py \
+  research/strategic_constraints/fixtures/six_seat_nlhe_participation_v1.json \
+  --output build/strategic-constraints-report.json \
+  --analysis-jsonl build/strategic-constraints-rows.jsonl
+```
+
+Non-canonical action IDs such as `limp` or `raise` can be mapped explicitly
+with the optional campaign block `analysis.action_descriptors`; the mapped
+descriptor must use the #455 canonical action descriptor format. The
+`--analysis-policy` option selects `constrained_optimal` (default) or
+`unconstrained_br`.
+
 ## Assumptions and unsupported cases
 
 - Only `one_hand` scope is supported. `session_window` and

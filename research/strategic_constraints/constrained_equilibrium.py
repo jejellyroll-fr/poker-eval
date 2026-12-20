@@ -529,7 +529,7 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     required = {"schema", "campaign_id", "variant", "optimizer", "game_id",
                 "utility_unit", "reach_provenance", "game", "opponent_policy",
                 "constraints"}
-    allowed = required | {"locks", "limits"}
+    allowed = required | {"locks", "limits", "analysis"}
     exact_keys(value, required, allowed, "campaign")
     if value["schema"] != SCHEMA:
         fail(f"schema must be {SCHEMA}")
@@ -555,6 +555,31 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     limits = parse_limits(value.get("limits"))
     game = parse_game(value["game"], optimizer, limits)
     constraints = parse_constraints(value["constraints"], optimizer, limits)
+    analysis = {"action_descriptors": {}}
+    raw_analysis = value.get("analysis")
+    if raw_analysis is not None:
+        exact_keys(raw_analysis, set(), {"action_descriptors"}, "analysis")
+        raw_descriptors = raw_analysis.get("action_descriptors", {})
+        if not isinstance(raw_descriptors, dict):
+            fail("analysis.action_descriptors must be an object")
+        optimizer_actions = {
+            action["id"]
+            for node in game["nodes"].values()
+            if node["kind"] == "decision" and node["player"] == optimizer
+            for action in node["actions"]
+        }
+        for action_id, descriptor in raw_descriptors.items():
+            if not isinstance(action_id, str) or not ID_RE.fullmatch(action_id):
+                fail("analysis.action_descriptors keys must be action IDs")
+            if action_id not in optimizer_actions:
+                fail(f"analysis.action_descriptors references unknown optimizer action "
+                     f"{action_id}")
+            if (not isinstance(descriptor, str) or not descriptor or
+                    len(descriptor.encode()) >= 64 or
+                    any(ord(character) < 0x20 or ord(character) == 0x7f
+                        for character in descriptor)):
+                fail(f"analysis.action_descriptors.{action_id} must be a bounded descriptor")
+            analysis["action_descriptors"][action_id] = descriptor
     raw_opponent = value["opponent_policy"]
     if not isinstance(raw_opponent, dict):
         fail("opponent_policy must be an object")
@@ -594,6 +619,7 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "opponent_policy": opponent_policy,
         "locks": locks,
         "constraints": constraints,
+        "analysis": analysis,
     }, value)
 
 @dataclass(frozen=True)
@@ -1183,25 +1209,58 @@ def run_campaign(path: Path) -> dict[str, Any]:
             "original_utility_reported_separately_from_constraint_residuals": True,
         },
     }
+    _attach_bridge_contracts(report, campaign)
     return report
+
+
+def _load_solver_bridge() -> Any:
+    if __package__:
+        from . import solver_bridge
+        return solver_bridge
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from research.strategic_constraints import solver_bridge
+    return solver_bridge
+
+
+def _attach_bridge_contracts(report: dict[str, Any], campaign: dict[str, Any]) -> None:
+    _load_solver_bridge().attach_contracts(report, campaign)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--analysis-jsonl", type=Path)
+    parser.add_argument("--analysis-policy",
+                        choices=("constrained_optimal", "unconstrained_br"),
+                        default="constrained_optimal")
     args = parser.parse_args(argv)
     try:
-        report = run_campaign(args.campaign.resolve())
+        campaign_path = args.campaign.resolve()
+        report = run_campaign(campaign_path)
         rendered = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
-        if args.output:
-            output = args.output.resolve()
-            if output == args.campaign.resolve():
-                fail("report output must not overwrite the campaign")
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(rendered, encoding="utf-8")
+        output_path = args.output.resolve() if args.output else None
+        analysis_path = args.analysis_jsonl.resolve() if args.analysis_jsonl else None
+        if output_path is not None and output_path == campaign_path:
+            fail("report output must not overwrite the campaign")
+        if analysis_path is not None and analysis_path in (campaign_path, output_path):
+            fail("analysis output must not overwrite the campaign or report")
+        analysis_bytes = None
+        if analysis_path is not None:
+            campaign, _ = parse_campaign(campaign_path)
+            bridge = _load_solver_bridge()
+            rows = bridge.build_analysis_rows(campaign, report, args.analysis_policy)
+            analysis_bytes = bridge.rows_jsonl(rows)
+        if output_path is not None:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(rendered, encoding="utf-8")
         else:
             sys.stdout.write(rendered)
+        if analysis_path is not None and analysis_bytes is not None:
+            analysis_path.parent.mkdir(parents=True, exist_ok=True)
+            analysis_path.write_bytes(analysis_bytes)
     except CampaignError as error:
         print(f"strategic constraints campaign: {error}", file=sys.stderr)
         return 2

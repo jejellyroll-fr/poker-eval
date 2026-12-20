@@ -16,6 +16,20 @@
     "game_id": { "$ref": "#/$defs/id" },
     "utility_unit": { "type": "string", "minLength": 1, "maxLength": 64 },
     "reach_provenance": { "const": "exact_finite_tree_enumeration" },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_descriptors": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "string", "minLength": 1, "maxLength": 63
+          }
+        }
+      }
+    },
     "limits": {
       "type": "object",
       "additionalProperties": false,
