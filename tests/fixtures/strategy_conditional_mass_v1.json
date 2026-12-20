@@ -1,0 +1,1799 @@
+{
+  "schema": "pe-strategy-conditional-mass-examples/v1",
+  "analysis_row_schema": "pe-strategy-analysis-row/v1",
+  "metric_contract": "pe-strategy-retained-value/v1",
+  "examples": [
+    {
+      "id": "plo4_pairwise_mixed_blocker_ablation",
+      "summary": "Frozen PLO4 river range with mixed fold/call/raise responses, permuted source action order, structural blockers and conditional EV/ablation values.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "raise_to:6bb",
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check",
+          "call"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJc",
+            "weight": "1",
+            "policy": {
+              "raise_to:6bb": "1/5",
+              "fold": "3/10",
+              "call": "1/2"
+            },
+            "ev": {
+              "bet:0.5pot": "2",
+              "check": "1",
+              "call": "-1"
+            }
+          },
+          {
+            "cards": "AsTcTdTh",
+            "weight": "2",
+            "policy": {
+              "raise_to:6bb": "1/2",
+              "fold": "1/2",
+              "call": "0"
+            },
+            "ev": {
+              "bet:0.5pot": "10",
+              "check": "10",
+              "call": "10"
+            }
+          },
+          {
+            "cards": "8s8c8h8d",
+            "weight": "1",
+            "policy": {
+              "raise_to:6bb": "0",
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "bet:0.5pot": "1",
+              "check": "1",
+              "call": "0"
+            }
+          },
+          {
+            "cards": "QdJdTd9d",
+            "weight": "1/2",
+            "policy": {
+              "raise_to:6bb": "1/2",
+              "fold": "0",
+              "call": "1/2"
+            },
+            "ev": {
+              "bet:0.5pot": "0",
+              "check": "2",
+              "call": "-2"
+            }
+          },
+          {
+            "cards": "KsKhKdKc",
+            "weight": "1/4",
+            "policy": {
+              "raise_to:6bb": "0",
+              "fold": "1/4",
+              "call": "3/4"
+            },
+            "ev": {
+              "bet:0.5pot": "4",
+              "check": "0",
+              "call": "4"
+            }
+          },
+          {
+            "cards": "6s6c6h6d",
+            "weight": "0",
+            "policy": null,
+            "ev": {
+              "bet:0.5pot": "0",
+              "check": "0",
+              "call": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "bet:0.5pot": "1/4",
+          "check": "1/4",
+          "call": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "ok",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [
+          "intersects_range"
+        ],
+        "opponent_combo_count": 6,
+        "reference_combo_count": 5,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 2,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "preconditioning_mass": "19/4",
+        "reference_mass": "19/4",
+        "compatible_mass": "5/2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold",
+          "raise_to:6bb"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold",
+          "raise"
+        ],
+        "response_mass": [
+          "3/4",
+          "13/10",
+          "9/20"
+        ],
+        "response_probability": [
+          "3/10",
+          "13/25",
+          "9/50"
+        ],
+        "reference_response_mass": [
+          "15/16",
+          "189/80",
+          "29/20"
+        ],
+        "reference_response_probability": [
+          "15/76",
+          "189/380",
+          "29/95"
+        ],
+        "blocker_removed_response_mass": [
+          "3/16",
+          "17/16",
+          "1"
+        ],
+        "blocker_removed_response_probability": [
+          "-39/380",
+          "-43/1900",
+          "119/950"
+        ],
+        "fold_mass": "13/10",
+        "check_mass": "0",
+        "call_mass": "3/4",
+        "raise_mass": "9/20",
+        "reference_fold_mass": "189/80",
+        "reference_check_mass": "0",
+        "reference_call_mass": "15/16",
+        "reference_raise_mass": "29/20",
+        "blocker_removed_fold_mass": "17/16",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "3/16",
+        "blocker_removed_raise_mass": "1",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "call",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "call",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          true,
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "6/5",
+          "-4/5",
+          "6/5"
+        ],
+        "conditional_action_se": [
+          "0",
+          "0",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "3",
+          "-2",
+          "3"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "96/19",
+          "4",
+          "92/19"
+        ],
+        "reference_action_se": [
+          null,
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "366/95",
+          "24/5",
+          "346/95"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "1/4",
+          "1/2",
+          "1/4"
+        ],
+        "policy_ev": "1/5",
+        "best_action_ev": "6/5",
+        "best_continuation_action": "bet:0.5pot",
+        "local_regret": "1"
+      }
+    },
+    {
+      "id": "holdem_pairwise_permuted_actions",
+      "summary": "Pairwise Hold'em river blocker ablation with source actions in a non-canonical order.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AhKh",
+        "hand_card_count": 2,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AdKd",
+            "weight": "3/2",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "2"
+            }
+          },
+          {
+            "cards": "AhQh",
+            "weight": "2",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "4"
+            }
+          },
+          {
+            "cards": "QcJc",
+            "weight": "1",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "-1",
+              "bet:0.5pot": "1"
+            }
+          },
+          {
+            "cards": "KsQs",
+            "weight": "1/2",
+            "policy": {
+              "fold": "1/4",
+              "call": "3/4"
+            },
+            "ev": {
+              "check": "3",
+              "bet:0.5pot": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "check": "1/3",
+          "bet:0.5pot": "2/3"
+        }
+      },
+      "expected": {
+        "classification": "ok",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [
+          "intersects_range"
+        ],
+        "opponent_combo_count": 4,
+        "reference_combo_count": 4,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 1,
+        "hero_cards": [
+          37,
+          38
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          1
+        ],
+        "preconditioning_mass": "5",
+        "reference_mass": "5",
+        "compatible_mass": "3",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "17/8",
+          "7/8"
+        ],
+        "response_probability": [
+          "17/24",
+          "7/24"
+        ],
+        "reference_response_mass": [
+          "17/8",
+          "23/8"
+        ],
+        "reference_response_probability": [
+          "17/40",
+          "23/40"
+        ],
+        "blocker_removed_response_mass": [
+          "0",
+          "2"
+        ],
+        "blocker_removed_response_probability": [
+          "-17/60",
+          "17/60"
+        ],
+        "fold_mass": "7/8",
+        "check_mass": "0",
+        "call_mass": "17/8",
+        "raise_mass": "0",
+        "reference_fold_mass": "23/8",
+        "reference_check_mass": "0",
+        "reference_call_mass": "17/8",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "2",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "0",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "4/3",
+          "2/3"
+        ],
+        "conditional_action_se": [
+          "0",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "4",
+          "2"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "12/5",
+          "2/5"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "16/15",
+          "-4/15"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "2/3",
+          "1/3"
+        ],
+        "policy_ev": "10/9",
+        "best_action_ev": "4/3",
+        "best_continuation_action": "bet:0.5pot",
+        "local_regret": "2/9"
+      }
+    },
+    {
+      "id": "exact_small_plo4_river_showdown",
+      "summary": "Exact small PLO4 river game: continuation EVs are derived by enumerating two-card-plus-three-board showdowns and mixed fold/call responses with incremental chips.",
+      "input": {
+        "board": "2c7d9hKc3s",
+        "dead": "4d",
+        "hero": "AsQsJsTs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:5chips"
+        ],
+        "exact_small_game": {
+          "pot": "10",
+          "bet": "5",
+          "payoff": "incremental_chips"
+        },
+        "opponent_range": [
+          {
+            "cards": "AhKhQhJh",
+            "weight": "1",
+            "policy": {
+              "fold": "1/4",
+              "call": "3/4"
+            }
+          },
+          {
+            "cards": "AcKdQdJd",
+            "weight": "1",
+            "policy": {
+              "fold": "3/4",
+              "call": "1/4"
+            }
+          },
+          {
+            "cards": "AsAdQsQd",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:5chips": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "ok",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [
+          "intersects_range"
+        ],
+        "opponent_combo_count": 3,
+        "reference_combo_count": 3,
+        "compatible_combo_count": 2,
+        "blocked_reference_combo_count": 1,
+        "hero_cards": [
+          47,
+          48,
+          49,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "preconditioning_mass": "3",
+        "reference_mass": "3",
+        "compatible_mass": "2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "1",
+          "1"
+        ],
+        "response_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "reference_response_mass": [
+          "3/2",
+          "3/2"
+        ],
+        "reference_response_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "blocker_removed_response_mass": [
+          "1/2",
+          "1/2"
+        ],
+        "blocker_removed_response_probability": [
+          "0",
+          "0"
+        ],
+        "fold_mass": "1",
+        "check_mass": "0",
+        "call_mass": "1",
+        "raise_mass": "0",
+        "reference_fold_mass": "3/2",
+        "reference_check_mass": "0",
+        "reference_call_mass": "3/2",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "1/2",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "1/2",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:5chips",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "5/2",
+          "0"
+        ],
+        "conditional_action_se": [
+          "0",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "5",
+          "0"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "5/2",
+          "0"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "0",
+          "0"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": "5/4",
+        "best_action_ev": "5/2",
+        "best_continuation_action": "bet:5chips",
+        "local_regret": "5/4"
+      }
+    },
+    {
+      "id": "zero_compatible_mass",
+      "summary": "Every positive-weight opponent combo shares a hero card: zero compatible mass is explicit and no conditional value is fabricated.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AsKcQcJc",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          },
+          {
+            "cards": "KsKhKdKc",
+            "weight": "2",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "2"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:0.5pot": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "zero_compatible_mass",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [
+          "intersects_range",
+          "removes_all_positive_reach"
+        ],
+        "opponent_combo_count": 2,
+        "reference_combo_count": 2,
+        "compatible_combo_count": 0,
+        "blocked_reference_combo_count": 2,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "preconditioning_mass": "3",
+        "reference_mass": "3",
+        "compatible_mass": "0",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "0",
+          "0"
+        ],
+        "response_probability": [
+          null,
+          null
+        ],
+        "reference_response_mass": [
+          "1/2",
+          "5/2"
+        ],
+        "reference_response_probability": [
+          "1/6",
+          "5/6"
+        ],
+        "blocker_removed_response_mass": [
+          null,
+          null
+        ],
+        "blocker_removed_response_probability": [
+          null,
+          null
+        ],
+        "fold_mass": null,
+        "check_mass": null,
+        "call_mass": null,
+        "raise_mass": null,
+        "reference_fold_mass": "5/2",
+        "reference_check_mass": "0",
+        "reference_call_mass": "1/2",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": null,
+        "blocker_removed_check_mass": null,
+        "blocker_removed_call_mass": null,
+        "blocker_removed_raise_mass": null,
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          false,
+          false
+        ],
+        "conditional_action_se_available": [
+          false,
+          false
+        ],
+        "conditional_action_ev": [
+          null,
+          null
+        ],
+        "conditional_action_se": [
+          null,
+          null
+        ],
+        "unnormalized_counterfactual_value": [
+          null,
+          null
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "4/3",
+          "2/3"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          false,
+          false
+        ],
+        "blocker_removed_action_ev": [
+          null,
+          null
+        ],
+        "local_regret_available": false,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": null,
+        "best_action_ev": null,
+        "best_continuation_action": null,
+        "local_regret": null
+      }
+    },
+    {
+      "id": "unknown_missing_policy_row",
+      "summary": "A positive-weight compatible combo has no policy row: response masses stay unknown while structural facts and continuation EVs remain explicit.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJc",
+            "weight": "1",
+            "policy": null,
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "0"
+            }
+          },
+          {
+            "cards": "8s8c8h8d",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "2",
+              "bet:0.5pot": "1"
+            }
+          },
+          {
+            "cards": "QdJdTd9d",
+            "weight": "1",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "3",
+              "bet:0.5pot": "2"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false
+      },
+      "expected": {
+        "classification": "unknown",
+        "unknown_reasons": [
+          "policy_row_missing"
+        ],
+        "structural_blocker_flags": [],
+        "opponent_combo_count": 3,
+        "reference_combo_count": 3,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 0,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "preconditioning_mass": "3",
+        "reference_mass": "3",
+        "compatible_mass": "3",
+        "response_data_available": false,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": null,
+        "response_probability": null,
+        "reference_response_mass": null,
+        "reference_response_probability": null,
+        "blocker_removed_response_mass": null,
+        "blocker_removed_response_probability": null,
+        "fold_mass": null,
+        "check_mass": null,
+        "call_mass": null,
+        "raise_mass": null,
+        "reference_fold_mass": null,
+        "reference_check_mass": null,
+        "reference_call_mass": null,
+        "reference_raise_mass": null,
+        "blocker_removed_fold_mass": null,
+        "blocker_removed_check_mass": null,
+        "blocker_removed_call_mass": null,
+        "blocker_removed_raise_mass": null,
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "conditional_action_se": [
+          "0",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "3",
+          "6"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "0",
+          "0"
+        ],
+        "local_regret_available": false,
+        "hero_policy_probability": [
+          null,
+          null
+        ],
+        "policy_ev": null,
+        "best_action_ev": null,
+        "best_continuation_action": null,
+        "local_regret": null
+      }
+    },
+    {
+      "id": "unknown_missing_continuation_ev_row",
+      "summary": "Missing continuation EV on one positive-weight compatible combo removes only that action EV and local regret, not the response masses.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJc",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "2"
+            }
+          },
+          {
+            "cards": "KsKhKdKc",
+            "weight": "1",
+            "policy": {
+              "fold": "1/4",
+              "call": "3/4"
+            },
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "2"
+            }
+          },
+          {
+            "cards": "8s8c8h8d",
+            "weight": "1",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "3",
+              "bet:0.5pot": null
+            }
+          },
+          {
+            "cards": "QdJdTd9d",
+            "weight": "1/2",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:0.5pot": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "unknown",
+        "unknown_reasons": [
+          "continuation_ev_row_missing"
+        ],
+        "structural_blocker_flags": [
+          "intersects_range"
+        ],
+        "opponent_combo_count": 4,
+        "reference_combo_count": 4,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 1,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "preconditioning_mass": "7/2",
+        "reference_mass": "7/2",
+        "compatible_mass": "5/2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "3/2",
+          "1"
+        ],
+        "response_probability": [
+          "3/5",
+          "2/5"
+        ],
+        "reference_response_mass": [
+          "9/4",
+          "5/4"
+        ],
+        "reference_response_probability": [
+          "9/14",
+          "5/14"
+        ],
+        "blocker_removed_response_mass": [
+          "3/4",
+          "1/4"
+        ],
+        "blocker_removed_response_probability": [
+          "3/70",
+          "-3/70"
+        ],
+        "fold_mass": "1",
+        "check_mass": "0",
+        "call_mass": "3/2",
+        "raise_mass": "0",
+        "reference_fold_mass": "5/4",
+        "reference_check_mass": "0",
+        "reference_call_mass": "9/4",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "1/4",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "3/4",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          false,
+          true
+        ],
+        "conditional_action_se_available": [
+          false,
+          true
+        ],
+        "conditional_action_ev": [
+          null,
+          "9/5"
+        ],
+        "conditional_action_se": [
+          null,
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          null,
+          "9/2"
+        ],
+        "reference_action_ev_available": [
+          false,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          null,
+          "9/7"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          false,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          null,
+          "-18/35"
+        ],
+        "local_regret_available": false,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": null,
+        "best_action_ev": null,
+        "best_continuation_action": null,
+        "local_regret": null
+      }
+    },
+    {
+      "id": "estimated_with_complete_uncertainty",
+      "summary": "Complete estimated continuation EVs with explicit per-combo standard errors produce point EVs, weighted SEs and local regret.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJc",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "2"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": "1/2"
+            }
+          },
+          {
+            "cards": "8s8c8h8d",
+            "weight": "1",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "3",
+              "bet:0.5pot": "1"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          },
+          {
+            "cards": "QdJdTd9d",
+            "weight": "1/2",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "2",
+              "bet:0.5pot": "-1"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": true,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:0.5pot": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "ok",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [],
+        "opponent_combo_count": 3,
+        "reference_combo_count": 3,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 0,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "preconditioning_mass": "5/2",
+        "reference_mass": "5/2",
+        "compatible_mass": "5/2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "1",
+          "3/2"
+        ],
+        "response_probability": [
+          "2/5",
+          "3/5"
+        ],
+        "reference_response_mass": [
+          "1",
+          "3/2"
+        ],
+        "reference_response_probability": [
+          "2/5",
+          "3/5"
+        ],
+        "blocker_removed_response_mass": [
+          "0",
+          "0"
+        ],
+        "blocker_removed_response_probability": [
+          "0",
+          "0"
+        ],
+        "fold_mass": "3/2",
+        "check_mass": "0",
+        "call_mass": "1",
+        "raise_mass": "0",
+        "reference_fold_mass": "3/2",
+        "reference_check_mass": "0",
+        "reference_call_mass": "1",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "0",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "0",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": true,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "conditional_action_se": [
+          "1/5",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "5/2",
+          "5"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "reference_action_se": [
+          "1/5",
+          "0"
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "0",
+          "0"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": "3/2",
+        "best_action_ev": "2",
+        "best_continuation_action": "check",
+        "local_regret": "1/2"
+      }
+    },
+    {
+      "id": "unknown_missing_uncertainty_row",
+      "summary": "Estimated continuation EV without one standard-error row keeps the point estimate but marks SE and uncertainty coverage unknown.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJs",
+        "hand_card_count": 4,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJc",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "1",
+              "bet:0.5pot": "2"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": null
+            }
+          },
+          {
+            "cards": "8s8c8h8d",
+            "weight": "1",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "3",
+              "bet:0.5pot": "1"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          },
+          {
+            "cards": "QdJdTd9d",
+            "weight": "1/2",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "2",
+              "bet:0.5pot": "-1"
+            },
+            "se": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": true,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:0.5pot": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "unknown",
+        "unknown_reasons": [
+          "uncertainty_row_missing"
+        ],
+        "structural_blocker_flags": [],
+        "opponent_combo_count": 3,
+        "reference_combo_count": 3,
+        "compatible_combo_count": 3,
+        "blocked_reference_combo_count": 0,
+        "hero_cards": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "preconditioning_mass": "5/2",
+        "reference_mass": "5/2",
+        "compatible_mass": "5/2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "1",
+          "3/2"
+        ],
+        "response_probability": [
+          "2/5",
+          "3/5"
+        ],
+        "reference_response_mass": [
+          "1",
+          "3/2"
+        ],
+        "reference_response_probability": [
+          "2/5",
+          "3/5"
+        ],
+        "blocker_removed_response_mass": [
+          "0",
+          "0"
+        ],
+        "blocker_removed_response_probability": [
+          "0",
+          "0"
+        ],
+        "fold_mass": "3/2",
+        "check_mass": "0",
+        "call_mass": "1",
+        "raise_mass": "0",
+        "reference_fold_mass": "3/2",
+        "reference_check_mass": "0",
+        "reference_call_mass": "1",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "0",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "0",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": true,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          false,
+          true
+        ],
+        "conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "conditional_action_se": [
+          null,
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "5/2",
+          "5"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "1",
+          "2"
+        ],
+        "reference_action_se": [
+          null,
+          "0"
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "0",
+          "0"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": "3/2",
+        "best_action_ev": "2",
+        "best_continuation_action": "check",
+        "local_regret": "1/2"
+      }
+    },
+    {
+      "id": "plo6_bounded_memory",
+      "summary": "Bounded six-card PLO context exercises card removal and mass normalization without per-combo allocation.",
+      "input": {
+        "board": "2c3d4h5s9c",
+        "dead": "7d",
+        "hero": "AsKsQsJsTs9s",
+        "hand_card_count": 6,
+        "response_actions": [
+          "fold",
+          "call"
+        ],
+        "continuation_actions": [
+          "check",
+          "bet:0.5pot"
+        ],
+        "opponent_range": [
+          {
+            "cards": "AcKcQcJcTc8c",
+            "weight": "1",
+            "policy": {
+              "fold": "1/2",
+              "call": "1/2"
+            },
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "1"
+            }
+          },
+          {
+            "cards": "AsKcQcJc8c7c",
+            "weight": "1",
+            "policy": {
+              "fold": "1",
+              "call": "0"
+            },
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "2"
+            }
+          },
+          {
+            "cards": "KhQhJhTh9h5h",
+            "weight": "1",
+            "policy": {
+              "fold": "0",
+              "call": "1"
+            },
+            "ev": {
+              "check": "2",
+              "bet:0.5pot": "0"
+            }
+          },
+          {
+            "cards": "6s6c6h6d5c4c",
+            "weight": "0",
+            "policy": null,
+            "ev": {
+              "check": "0",
+              "bet:0.5pot": "0"
+            }
+          }
+        ],
+        "continuation_ev_estimated": false,
+        "hero_policy_probabilities": {
+          "check": "1/2",
+          "bet:0.5pot": "1/2"
+        }
+      },
+      "expected": {
+        "classification": "ok",
+        "unknown_reasons": [],
+        "structural_blocker_flags": [
+          "intersects_range"
+        ],
+        "opponent_combo_count": 4,
+        "reference_combo_count": 3,
+        "compatible_combo_count": 2,
+        "blocked_reference_combo_count": 1,
+        "hero_cards": [
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "hero_card_blocked_combos": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "preconditioning_mass": "3",
+        "reference_mass": "3",
+        "compatible_mass": "2",
+        "response_data_available": true,
+        "response_actions": [
+          "call",
+          "fold"
+        ],
+        "response_action_kinds": [
+          "call",
+          "fold"
+        ],
+        "response_mass": [
+          "3/2",
+          "1/2"
+        ],
+        "response_probability": [
+          "3/4",
+          "1/4"
+        ],
+        "reference_response_mass": [
+          "3/2",
+          "3/2"
+        ],
+        "reference_response_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "blocker_removed_response_mass": [
+          "0",
+          "1"
+        ],
+        "blocker_removed_response_probability": [
+          "-1/4",
+          "1/4"
+        ],
+        "fold_mass": "1/2",
+        "check_mass": "0",
+        "call_mass": "3/2",
+        "raise_mass": "0",
+        "reference_fold_mass": "3/2",
+        "reference_check_mass": "0",
+        "reference_call_mass": "3/2",
+        "reference_raise_mass": "0",
+        "blocker_removed_fold_mass": "1",
+        "blocker_removed_check_mass": "0",
+        "blocker_removed_call_mass": "0",
+        "blocker_removed_raise_mass": "0",
+        "continuation_actions": [
+          "bet:0.5pot",
+          "check"
+        ],
+        "continuation_action_kinds": [
+          "bet",
+          "check"
+        ],
+        "continuation_ev_estimated": false,
+        "conditional_action_ev_available": [
+          true,
+          true
+        ],
+        "conditional_action_se_available": [
+          true,
+          true
+        ],
+        "conditional_action_ev": [
+          "1/2",
+          "1"
+        ],
+        "conditional_action_se": [
+          "0",
+          "0"
+        ],
+        "unnormalized_counterfactual_value": [
+          "1",
+          "2"
+        ],
+        "reference_action_ev_available": [
+          true,
+          true
+        ],
+        "reference_conditional_action_ev": [
+          "1",
+          "2/3"
+        ],
+        "reference_action_se": [
+          null,
+          null
+        ],
+        "blocker_removed_action_ev_available": [
+          true,
+          true
+        ],
+        "blocker_removed_action_ev": [
+          "1/2",
+          "-1/3"
+        ],
+        "local_regret_available": true,
+        "hero_policy_probability": [
+          "1/2",
+          "1/2"
+        ],
+        "policy_ev": "3/4",
+        "best_action_ev": "1",
+        "best_continuation_action": "check",
+        "local_regret": "1/4"
+      }
+    }
+  ]
+}
