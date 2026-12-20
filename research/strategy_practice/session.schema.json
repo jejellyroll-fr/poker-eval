@@ -12,7 +12,20 @@
     "responses_recorded": {"type": "integer", "minimum": 0},
     "metrics": {"type": "object"},
     "results": {"type": "array"},
-    "human_learning_effectiveness": {"type": "object", "required": ["status", "claim"], "properties": {"status": {"const": "not_evaluated"}, "claim": {"const": "none"}}}
+    "human_learning_effectiveness": {"type": "object", "required": ["status", "claim"], "properties": {"status": {"const": "not_evaluated"}, "claim": {"const": "none"}}},
+    "assessment_timing": {
+      "type": "object",
+      "required": ["kind", "practice_completed_at_utc", "assessment_at_utc", "elapsed_seconds", "minimum_delay_seconds", "timestamps_caller_declared"],
+      "properties": {
+        "kind": {"const": "delayed_blind_assessment"},
+        "practice_completed_at_utc": {"type": "string", "format": "date-time"},
+        "assessment_at_utc": {"type": "string", "format": "date-time"},
+        "elapsed_seconds": {"type": "number", "minimum": 0},
+        "minimum_delay_seconds": {"type": "integer", "minimum": 1},
+        "timestamps_caller_declared": {"const": true}
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }

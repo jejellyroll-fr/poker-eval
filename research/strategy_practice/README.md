@@ -47,6 +47,17 @@ Rows are not reused across exercises. Missing EVs are never imputed.
 The assessment session reports coverage and scored/unavailable counts. It does
 not interpret exercise scores as human learning effects.
 
+## Record a delayed blind assessment
+
+Assessment requests may include `practice_completed_at_utc`,
+`assessment_at_utc`, `minimum_delay_seconds`, and `learner_view_path` together.
+The assessor verifies that the view exactly matches the private held-out plan,
+requires timezone-aware timestamps, and rejects an assessment before the
+declared minimum delay. The session records the elapsed interval and marks the
+timestamps as caller-declared; this is scheduling metadata, not proof of actual
+study or a claim about retention effectiveness. Sessions without these fields
+keep the existing immediate assessment behavior.
+
 ## CLI
 
 From the repository root:
