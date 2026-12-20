@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from typing import Any
 
 from research.strategy_knowledge.domain import BundleError, verify_bundle
@@ -749,6 +750,51 @@ def assess_session(plan: Mapping[str, Any], responses: Mapping[str, Mapping[str,
         },
         "results": scored,
         "human_learning_effectiveness": {"status": "not_evaluated", "claim": "none"},
+    }
+    session["session_sha256"] = _digest(session)
+    return session
+
+
+def assess_delayed_session(
+    plan: Mapping[str, Any], responses: Mapping[str, Mapping[str, Any]],
+    bundles: Sequence[Mapping[str, Any]], *, practice_completed_at_utc: str,
+    assessment_at_utc: str, minimum_delay_seconds: int,
+) -> dict[str, Any]:
+    """Score a held-out assessment only after its declared delay has elapsed."""
+    if not isinstance(plan, Mapping):
+        raise PracticeError("delayed assessment plan must be an object")
+    if plan.get("exercise_split") != "assessment":
+        raise PracticeError("delayed assessment requires a held-out assessment plan")
+    if (isinstance(minimum_delay_seconds, bool) or
+            not isinstance(minimum_delay_seconds, int) or minimum_delay_seconds <= 0):
+        raise PracticeError("minimum assessment delay must be a positive number of seconds")
+
+    def parse_timestamp(value: str, label: str) -> datetime:
+        if not isinstance(value, str) or not value:
+            raise PracticeError(f"{label} must be a timezone-aware ISO 8601 timestamp")
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError as error:
+            raise PracticeError(f"{label} must be a timezone-aware ISO 8601 timestamp") from error
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise PracticeError(f"{label} must include a timezone")
+        return parsed.astimezone(UTC)
+
+    practice_completed = parse_timestamp(practice_completed_at_utc, "practice completion time")
+    assessed = parse_timestamp(assessment_at_utc, "assessment time")
+    elapsed_seconds = (assessed - practice_completed).total_seconds()
+    if elapsed_seconds < minimum_delay_seconds:
+        raise PracticeError("assessment occurred before the declared minimum delay")
+
+    session = assess_session(plan, responses, bundles)
+    session.pop("session_sha256")
+    session["assessment_timing"] = {
+        "kind": "delayed_blind_assessment",
+        "practice_completed_at_utc": practice_completed.isoformat().replace("+00:00", "Z"),
+        "assessment_at_utc": assessed.isoformat().replace("+00:00", "Z"),
+        "elapsed_seconds": elapsed_seconds,
+        "minimum_delay_seconds": minimum_delay_seconds,
+        "timestamps_caller_declared": True,
     }
     session["session_sha256"] = _digest(session)
     return session

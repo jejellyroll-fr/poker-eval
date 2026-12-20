@@ -17,6 +17,7 @@ from research.strategy_knowledge.domain import (
 from research.strategy_practice.cli import main
 from research.strategy_practice.domain import (
     PracticeError,
+    assess_delayed_session,
     assess_session,
     build_exercise_set,
     research_protocol,
@@ -252,6 +253,43 @@ class StrategyPracticeTests(unittest.TestCase):
             "scored": 0, "eligible": 3, "fraction": 0.0,
         })
 
+    def test_delayed_assessment_requires_and_records_elapsed_time(self) -> None:
+        bundle = _bundle(equal_ev=True)
+        assignments = {
+            key: {"family_id": "assessment-family", "split": "assessment"}
+            for key in _assignments(bundle)
+        }
+        plan = build_exercise_set(
+            [bundle], seed=28, session_budget=1,
+            quotas={"near_indifference": 1}, family_assignments=assignments,
+            exercise_split="assessment", near_indifference_max_gap=0,
+        )
+        exercise = plan["exercises"][0]
+        responses = {exercise["exercise_id"]: {"selected_action_id": 0}}
+        practice_at = "2026-01-01T00:00:00Z"
+
+        with self.assertRaisesRegex(PracticeError, "before the declared minimum delay"):
+            assess_delayed_session(
+                plan, responses, [bundle], practice_completed_at_utc=practice_at,
+                assessment_at_utc="2026-01-01T23:59:59Z", minimum_delay_seconds=86_400,
+            )
+        with self.assertRaisesRegex(PracticeError, "must include a timezone"):
+            assess_delayed_session(
+                plan, responses, [bundle], practice_completed_at_utc="2026-01-01T00:00:00",
+                assessment_at_utc="2026-01-02T00:00:00Z", minimum_delay_seconds=86_400,
+            )
+
+        session = assess_delayed_session(
+            plan, responses, [bundle], practice_completed_at_utc=practice_at,
+            assessment_at_utc="2026-01-02T00:00:00Z", minimum_delay_seconds=86_400,
+        )
+        self.assertEqual(session["assessment_timing"]["kind"], "delayed_blind_assessment")
+        self.assertEqual(session["assessment_timing"]["elapsed_seconds"], 86_400)
+        self.assertEqual(session["metrics"]["metric_coverage"]["economic_decision"], {
+            "scored": 1, "eligible": 1, "fraction": 1.0,
+        })
+        self.assertEqual(session["human_learning_effectiveness"]["status"], "not_evaluated")
+
     def test_offline_cli_plan_assess_and_protocol(self) -> None:
         bundle = _bundle(equal_ev=True)
         with tempfile.TemporaryDirectory() as directory:
@@ -333,6 +371,10 @@ class StrategyPracticeTests(unittest.TestCase):
             assessment_path.write_text(json.dumps({
                 "schema": "pe-strategy-practice-assessment/v1",
                 "bundle_paths": ["bundle.json"], "plan_path": "private-plan.json",
+                "learner_view_path": "learner-view.json",
+                "practice_completed_at_utc": "2026-01-01T00:00:00Z",
+                "assessment_at_utc": "2026-01-02T00:00:00Z",
+                "minimum_delay_seconds": 86_400,
                 "responses": {exercise["exercise_id"]: {"selected_action_id": 0}},
             }), encoding="utf-8")
             session_path = root / "session.json"
@@ -340,6 +382,7 @@ class StrategyPracticeTests(unittest.TestCase):
                                    "--output", str(session_path)]), 0)
             session = json.loads(session_path.read_text(encoding="utf-8"))
             self.assertEqual(session["responses_recorded"], 1)
+            self.assertEqual(session["assessment_timing"]["elapsed_seconds"], 86_400)
             with self.assertRaises(PracticeError):
                 assess_session(learner, {exercise["exercise_id"]: {"selected_action_id": 0}}, [bundle])
 

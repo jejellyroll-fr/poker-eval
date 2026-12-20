@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from research.strategy_knowledge.adapter import read_bundle, write_json
 
 from .domain import (
-    PracticeError, assess_session, blind_plan_view, build_exercise_set, research_protocol,
+    PracticeError,
+    assess_delayed_session,
+    assess_session,
+    blind_plan_view,
+    build_exercise_set,
+    research_protocol,
 )
 
 
@@ -82,7 +88,29 @@ def create_assessment(input_path: str | Path, output_path: str | Path) -> dict[s
     responses = request.get("responses")
     if not isinstance(responses, Mapping):
         raise PracticeError("assessment responses must be an object")
-    session = assess_session(plan, responses, bundles)
+    timing_fields = (
+        "practice_completed_at_utc", "assessment_at_utc", "minimum_delay_seconds",
+    )
+    if any(field in request for field in timing_fields):
+        if not all(field in request for field in timing_fields):
+            raise PracticeError("delayed assessment requires completion, assessment, and minimum-delay fields")
+        learner_view_source = request.get("learner_view_path")
+        if not isinstance(learner_view_source, str) or not learner_view_source:
+            raise PracticeError("delayed assessment requires its blind learner_view_path")
+        learner_view_path = Path(learner_view_source)
+        if not learner_view_path.is_absolute():
+            learner_view_path = path.parent / learner_view_path
+        learner_view = _read_json(learner_view_path)
+        if not isinstance(learner_view, Mapping) or learner_view != blind_plan_view(plan, bundles):
+            raise PracticeError("delayed assessment learner view does not match the held-out plan")
+        session = assess_delayed_session(
+            plan, responses, bundles,
+            practice_completed_at_utc=request["practice_completed_at_utc"],
+            assessment_at_utc=request["assessment_at_utc"],
+            minimum_delay_seconds=request["minimum_delay_seconds"],
+        )
+    else:
+        session = assess_session(plan, responses, bundles)
     write_json(session, output_path)
     return session
 
