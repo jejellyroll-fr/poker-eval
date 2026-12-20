@@ -41,6 +41,7 @@ can jump directly to the topic you need.
 | Counterexample-Guided Abstraction Refinement | original-game witness conflict, impact/cost ranking, and deterministic two-medoid bucket split (issue #359) | experimental domain proposal; no abstraction-error certificate — see `cgar.md` |
 | Subgame Re-solving | CFR-D gadget re-solving from a blueprint (FEAT-05): value constraints, API, 2-player | ✅ |
 
+| Composed Multiple-Street Protocols | Versioned protocol composition over existing typed rule bundles, deterministic resolution, exact two-street oracle, matched ablations, reach diagnostics, held-out Pareto report and explicit unsupported PLO4 status (issue #610) | research adapter; PLO4 two-street root evaluation unsupported — see `multi_street_protocols.md` |
 | Versioned Abstraction Policies | Stable policy IDs, declared capabilities, identity, lossless suit and strength presets, model provenance, versioned artifacts and explicit unsupported lanes (issue #349) | ✅ — see `abstraction_policies.md` |
 | Solver SIMD kernels | selectable scalar/NEON/AVX2/AVX-512 dense kernels, OS-aware runtime resolution, differential tests, independent certification and same-host benchmark (issue #628) | ✅ — see `solver_simd_kernels.md` |
 | PLO4 blocker-aware mass index | cached subset-key compatible-mass aggregation, legacy switch, dense/sparse measurements, memory, break-even and frozen BR gate (issue #633) | ✅ — see `plo4_blocker_mass.md` |
