@@ -10,7 +10,7 @@
     "seed": {"type": "integer", "minimum": 0},
     "exercise_split": {"enum": ["practice", "assessment"]},
     "session_budget": {"type": "integer", "minimum": 1},
-    "exercises": {"type": "array", "items": {"type": "object", "required": ["exercise_id", "category", "answer_mode", "evidence_ids", "family_assignments", "difficulty", "explanation"]}},
+    "exercises": {"type": "array", "items": {"type": "object", "required": ["exercise_id", "category", "answer_mode", "evidence_ids", "family_assignments", "difficulty", "explanation"], "properties": {"family_assignments": {"type": "array", "items": {"type": "object", "required": ["bundle_sha256", "evidence_id", "family_id", "split"], "properties": {"bundle_sha256": {"type": "string", "minLength": 1}, "evidence_id": {"type": "string", "minLength": 1}, "family_id": {"type": "string", "minLength": 1}, "related_family_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}, "split": {"enum": ["practice", "assessment"]}}}}}}},
     "coverage": {"type": "object"},
     "leakage": {"type": "object", "required": ["status", "practice_families", "assessment_families"]},
     "source_bundles": {"type": "array", "items": {"type": "string"}},
