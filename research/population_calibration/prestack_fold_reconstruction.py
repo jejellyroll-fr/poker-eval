@@ -891,9 +891,11 @@ def run_with_domain(root_policy_evaluator: Path, campaign: dict[str, Any],
         sources = []
         for index, (role, obj) in enumerate(evidence_objects.items()):
             filename = f"{role}.json"
-            data = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n"
-            (root / filename).write_text(data, encoding="utf-8")
-            digest = "sha256:" + hashlib.sha256(data.encode("utf-8")).hexdigest()
+            payload = (
+                json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            ).encode("utf-8")
+            (root / filename).write_bytes(payload)
+            digest = "sha256:" + hashlib.sha256(payload).hexdigest()
             sources.append({
                 "id": f"source-{index}", "role": role, "path": filename,
                 "sha256": digest,
@@ -937,9 +939,8 @@ def run_with_domain(root_policy_evaluator: Path, campaign: dict[str, Any],
             ],
         }
         campaign_path = root / "root-policy-campaign.json"
-        campaign_path.write_text(
-            json.dumps(root_campaign, sort_keys=True, allow_nan=False),
-            encoding="utf-8",
+        campaign_path.write_bytes(
+            json.dumps(root_campaign, sort_keys=True, allow_nan=False).encode("utf-8")
         )
         try:
             result = run_root_policy_rows_campaign(campaign_path, evaluator)
