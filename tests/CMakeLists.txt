@@ -2481,7 +2481,9 @@ if(TEST test_wop_vad_heldout_games)
     set_tests_properties(test_wop_vad_heldout_games PROPERTIES
         # Same research-341 sanitizer-skip rationale as the training matrix.
         LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
-        TIMEOUT 180)
+        # Held-out work exceeded 180s on the macOS Intel full-suite runner;
+        # align with the native job's 300s per-test limit.
+        TIMEOUT 300)
 endif()
 add_game_theory_test(test_weighted_poker_br_oracles
                      test_weighted_poker_br_oracles.c)
