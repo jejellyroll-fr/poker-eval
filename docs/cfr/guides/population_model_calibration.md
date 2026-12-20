@@ -139,3 +139,37 @@ declared finite model set. An outside-set model can violate the floor, and an
 infeasible floor returns no policy. The matrices remain caller-supplied finite
 fixtures; this tool does not infer population validity, certify a poker-tree
 equilibrium or replace the production solver.
+
+## Fold-conditioned pre-stack-off reconstruction (#558)
+
+`research/population_calibration/prestack_fold_reconstruction.py` consumes a
+bounded scenario with real Hold'em hole cards, a declared board, folded-player
+ranges with per-combo fold probabilities for baseline and candidate policies,
+continuing-player ranges, commitments and hero decision policies. It enumerates
+compatible joint deals exactly, conditions on the fold event, and reports the
+resulting continuing ranges, blocker-aware pair masses, per-hand root reach,
+main/side-pot settlements, ties and row action EVs. Baseline and candidate
+policies must have equal declared aggregate fold frequency; unequal frequency,
+overlapping cards, invalid probabilities and inconsistent commitments fail
+closed. The contract is `prestack_fold_reconstruction.schema.json`.
+
+The fixture `fixtures/prestack-fold-reconstruction-v1.json` uses board
+`2c 3d 4h 5s 9c`, folder range `AsAh`/`ThTd`, hero combos
+`AsKc`/`6hTh`/`6c7c` and opponent combos `KhKd`/`6s7s`. Baseline fold
+probabilities 25%/100% and candidate 75%/0% both give aggregate fold frequency
+0.5, but hero root reach changes from 1, 1/4, 1/2 to 0, 3/4, 1/2 and the
+conditional hero range changes from 1/3, 1/6, 1/2 to 0, 1/2, 1/2. Fold and
+call EVs are -5 and +5/+5/+35/2; `6c7c` ties `6s7s` for a 7-high straight and
+splits the main and side pots, yielding +5 net. With opportunity mass 300,
+paired root EV changes from -875 to 1250 (delta 2125) and root opportunity
+mass from 175 to 125.
+
+The optional `--root-policy-evaluator build/tools/pe-population-root-rows`
+passes generated row evidence through `root_policy_rows.py` and
+`pe_population_compare_root_policy_rows_v1`, requiring exact agreement with the
+rational reconstruction and rejecting conditional action EVs that differ
+across upstream fold policies. The board is a fixed declared runout, not full
+preflop equity over future boards. Digests bind fixture bytes but do not
+authenticate an external population source; tied pot shares are exact
+rationals rather than an odd-chip rule. No population validity, global
+strategy improvement or production solver change follows.

@@ -151,10 +151,12 @@ source. The report therefore labels the inputs as caller-supplied and does not
 claim a global strategy improvement, exploitability result or validity beyond
 the declared finite model set.
 
-This is the adapter and bounded contract layer. Representative multi-model
-paired campaigns, source-authenticated observation/context provenance,
-fold-conditioned pre-stack-off policies, and broader multiway side-pot
-scenarios remain open acceptance work for #558.
+This is the adapter and bounded contract layer. Source digests bind bytes but
+do not authenticate the source. The earlier adapters do not infer
+fold-conditioned pre-stack-off policies from observations; the bounded
+`prestack_fold_reconstruction.py` adapter below reconstructs those ranges and
+policy-dependent root reaches for a declared scenario. Broader multiway
+side-pot variants remain outside these fixtures.
 
 Each scenario can be labeled `in_domain`, `held_out`, or `misspecified`. The
 report preserves per-scenario paired root EV and summarizes the worst paired
@@ -218,8 +220,9 @@ one global action vector. Source digests bind bytes but do not authenticate
 them; this campaign format still accepts caller-supplied row values. The native
 adapter below can join count-consistent observation denominators through a
 dataset-declared context hash and native per-hand rows. The context binding is
-not authenticated by the observation source. Pre-stack-off fold-conditioned
-policy reconstruction remains outstanding for #558.
+not authenticated by the observation source. Fold-conditioned pre-stack-off
+reconstruction is provided separately by `prestack_fold_reconstruction.py`
+below for a declared bounded scenario.
 
 For native solver evidence, `pe-strategy-rules` can export resolved per-hand
 candidate policies with `--policy-rows-jsonl FILE`. The native adapter then
@@ -243,8 +246,10 @@ reports a single frozen-solver scenario with unchanged upstream reach. Without
 an observation dataset it has no population observation denominator. It keeps
 population validity unsupported and remains a local solver-profile comparison,
 not a population exploit or a global strategy-improvement claim. Multi-model
-held-out evidence and fold-conditioned pre-stack-off policy reconstruction
-remain open for #558.
+held-out evidence remain outside the single-profile native adapter; the
+finite-model root-impact campaign supports `held_out` and `misspecified`
+scenario labels. Fold-conditioned pre-stack-off reconstruction is covered by
+the bounded adapter below.
 
 An optional aggregate observation dataset can now be supplied to the native
 adapter. Each observation must carry the native decision-context hash in
@@ -272,8 +277,8 @@ held-out predictive scores alongside paired root EV. The native context hash
 binding is declared by the dataset and is not authenticated by the observation
 source; the report preserves that limitation. Aggregate frequencies still do
 not identify a private-hand policy, selection bias remains uncorrected, and
-population validity stays unsupported. Pre-stack-off fold-conditioned policy
-reconstruction remains open for #558.
+population validity stays unsupported. Fold-conditioned pre-stack-off
+reconstruction is covered by the bounded adapter below.
 
 ## Robust exploitation under model misspecification (#558)
 
@@ -307,3 +312,44 @@ report exposes that violation instead of claiming universal safety. Payoff
 matrices and opponent profiles remain caller-supplied finite fixtures; they do
 not establish population validity, a poker-tree measurement or a new solver
 engine.
+
+## Fold-conditioned pre-stack-off reconstruction (#558)
+
+`prestack_fold_reconstruction.py` reconstructs continuing ranges and per-hand
+root reach from declared pre-stack-off fold policies with real Hold'em cards.
+Compatible joint deals across folders and continuers are enumerated exactly,
+so cards held by folded players remove blockers from the continuing ranges.
+The campaign rejects unequal baseline/candidate declared aggregate fold
+frequencies, overlapping cards, invalid probabilities, inconsistent
+commitments and zero-probability fold events:
+
+```bash
+python3 research/population_calibration/prestack_fold_reconstruction.py \
+  research/population_calibration/fixtures/prestack-fold-reconstruction-v1.json \
+  --root-policy-evaluator build/tools/pe-population-root-rows \
+  --output build/prestack-fold-report.json
+```
+
+The checked-in fixture uses the fixed board `2c 3d 4h 5s 9c`, a folder range
+`AsAh`/`ThTd` with weights 2/1, hero combos `AsKc`/`6hTh`/`6c7c`, and opponent
+combos `KhKd`/`6s7s`. Baseline folds `AsAh` 25% and `ThTd` 100%; candidate
+folds `AsAh` 75% and `ThTd` 0%. Both have the same declared aggregate fold
+frequency 0.5, but different hand composition. Because `AsKc` blocks `AsAh`
+and `6hTh` blocks `ThTd`, the exact hero root reach is 1, 1/4 and 1/2 under
+baseline, and 0, 3/4 and 1/2 under candidate. The conditional hero range also
+changes from weights 1/3, 1/6, 1/2 to 0, 1/2, 1/2. Fold and call action EVs
+are -5 and +5/+5/+35/2 chips; `6c7c` ties `6s7s` with a 7-high straight and
+splits the 30 main and 20 side pots, for +5 net after the 20-chip effective
+commitment. Pot conservation and the 10-chip uncalled refund are checked.
+
+The paired root comparison feeds the reconstructed policy-dependent reaches
+and exact row action EVs to `pe-population-root-rows` through
+`root_policy_rows.py`. With opportunity mass 300, the fixture baseline root
+EV is -875, candidate root EV is 1250, paired delta is 2125, and root mass
+changes from 175 to 125. The report requires the domain evaluator to agree
+with the exact rational reconstruction and labels all inputs as declared
+fixtures. The board is a fixed declared runout, not full preflop equity over
+future boards. Canonical digests bind the declared bytes but do not
+authenticate an external population source; tied pot shares use exact rational
+splits and odd-chip rounding is not modeled. No population validity, global
+strategy improvement or new CFR engine follows.

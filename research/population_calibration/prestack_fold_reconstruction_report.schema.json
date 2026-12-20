@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-prestack-fold-report-v1.json",
+  "title": "Fold-conditioned pre-stack-off reconstruction report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaign_id", "campaign_sha256", "variant", "board",
+    "context_sha256", "legal_actions_sha256", "hero_id", "actions",
+    "opportunity_mass", "pot_layers", "declared_aggregate_fold_frequency",
+    "legal_deal_mass", "continuer_legal_mass", "policies", "root_comparison",
+    "validation", "scope"],
+  "properties": {
+    "schema": {"const": "pe-population-prestack-fold-report/v1"},
+    "campaign_id": {"type": "string"},
+    "campaign_sha256": {"$ref": "#/$defs/hash"},
+    "variant": {"const": "holdem"},
+    "board": {"type": "array", "minItems": 5, "maxItems": 5,
+      "items": {"type": "string"}},
+    "context_sha256": {"$ref": "#/$defs/hash"},
+    "legal_actions_sha256": {"$ref": "#/$defs/hash"},
+    "hero_id": {"type": "string"},
+    "actions": {"type": "array", "const": ["fold", "call"]},
+    "opportunity_mass": {"type": "number", "minimum": 0},
+    "pot_layers": {"type": "array", "items": {"type": "object"}},
+    "declared_aggregate_fold_frequency": {
+      "type": "object",
+      "required": ["baseline", "candidate", "equal_within_tolerance"],
+      "properties": {
+        "baseline": {"type": "object", "additionalProperties": {"type": "number"}},
+        "candidate": {"type": "object", "additionalProperties": {"type": "number"}},
+        "equal_within_tolerance": {"const": true}
+      }
+    },
+    "legal_deal_mass": {"type": "number", "minimum": 0},
+    "continuer_legal_mass": {"type": "number", "minimum": 0},
+    "policies": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseline", "candidate"],
+      "properties": {
+        "baseline": {"$ref": "#/$defs/policy_report"},
+        "candidate": {"$ref": "#/$defs/policy_report"}
+      }
+    },
+    "root_comparison": {
+      "type": "object",
+      "required": ["actions", "opportunity_mass", "rows",
+        "baseline_nominal_root_ev", "candidate_nominal_root_ev",
+        "nominal_delta_root_ev", "baseline_root_opportunity_mass",
+        "candidate_root_opportunity_mass"],
+      "properties": {
+        "actions": {"type": "array", "const": ["fold", "call"]},
+        "opportunity_mass": {"type": "number"},
+        "rows": {"type": "array", "items": {"type": "object"}},
+        "baseline_nominal_root_ev": {"type": "number"},
+        "candidate_nominal_root_ev": {"type": "number"},
+        "nominal_delta_root_ev": {"type": "number"},
+        "baseline_root_opportunity_mass": {"type": "number"},
+        "candidate_root_opportunity_mass": {"type": "number"}
+      }
+    },
+    "domain_root_policy_comparison": {"type": "object"},
+    "validation": {"type": "object"},
+    "scope": {"type": "object"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "policy_report": {
+      "type": "object",
+      "required": ["policy_sha256", "declared_aggregate_fold_frequency",
+        "event_raw_mass", "event_probability_over_legal_deals",
+        "conditional_continuers", "conditional_pair_masses",
+        "hero_root_reach", "hero_action_ev", "showdown_components"],
+      "properties": {
+        "policy_sha256": {"$ref": "#/$defs/hash"},
+        "declared_aggregate_fold_frequency": {"type": "object"},
+        "event_raw_mass": {"type": "number", "minimum": 0},
+        "event_probability_over_legal_deals": {"type": "number", "minimum": 0},
+        "conditional_continuers": {"type": "object"},
+        "conditional_pair_masses": {"type": "array"},
+        "hero_root_reach": {"type": "array"},
+        "hero_action_ev": {"type": "array"},
+        "showdown_components": {"type": "array"}
+      }
+    }
+  }
+}

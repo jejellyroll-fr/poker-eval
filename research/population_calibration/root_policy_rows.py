@@ -116,8 +116,12 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
                       "conditional_ev"}
     if not required_roles.issubset(set(source_roles.values())):
         fail("sources must bind context, policies, and conditional EV")
-    if not {"population_observations", "solver_reach"}.intersection(source_roles.values()):
-        fail("sources must identify population observation or solver traversal reach")
+    if not {"population_observations", "solver_reach", "range_reach"}.intersection(
+            source_roles.values()):
+        fail(
+            "sources must identify population observation, solver traversal reach, "
+            "or declared range reach"
+        )
 
     scenarios = value["scenarios"]
     if not isinstance(scenarios, list) or not 1 <= len(scenarios) <= MAX_SCENARIOS:
@@ -160,7 +164,9 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
                 fail("row_id must be a stable bounded identifier")
             row_ids.append(row_id)
 
-            def vector(field: str, lower: float, upper: float | None = None) -> list[float]:
+            def vector(field: str, lower: float, upper: float | None = None,
+                       row: dict[str, Any] = row,
+                       row_id: str = row_id) -> list[float]:
                 raw_vector = row[field]
                 if not isinstance(raw_vector, dict) or set(raw_vector) != set(actions):
                     fail(f"row {row_id} {field} must cover the ordered legal actions")
@@ -237,7 +243,7 @@ def normalized_input(campaign: dict[str, Any]) -> str:
                                   f"{scenario['opportunity_mass']:.17g}",
                                   str(len(scenario["rows"])))))
         for row in scenario["rows"]:
-            def encode(field: str) -> str:
+            def encode(field: str, row: dict[str, Any] = row) -> str:
                 values = row[field]
                 return "none" if values is None else "|".join(f"{item:.17g}" for item in values)
             lines.append("\t".join(("row", row["row_id"], f"{row['range_weight']:.17g}",
