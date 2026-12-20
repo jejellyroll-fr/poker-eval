@@ -1,0 +1,16 @@
+{
+  "example_schema": "pe-strategy-analysis-capability-example/v1",
+  "case": "unsupported_hand_mapping",
+  "input_claim": "a representative hand is supplied for a many-combo abstraction key without a validated lossless mapping",
+  "expected_export": {
+    "status": "unsupported",
+    "analysis_row_emitted": false,
+    "reason": "the source does not establish a concrete combo identity for this row"
+  },
+  "capabilities": {
+    "display_action_probabilities": false,
+    "weighted_aggregation": false,
+    "economic_grading": false,
+    "full_tree_navigation": false
+  }
+}
