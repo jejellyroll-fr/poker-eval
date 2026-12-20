@@ -19,6 +19,8 @@ CATEGORIES = (
     "blocker_draw_contrast", "context_counterexample",
 )
 SELECTION_MODES = ("adaptive", "fixed_curriculum", "uniform_random", "ev_only")
+SCHEDULE_SIMULATION_SCHEMA = "pe-strategy-practice-schedule-simulation/v1"
+SCHEDULE_POLICIES = SELECTION_MODES
 
 
 class PracticeError(ValueError):
@@ -856,6 +858,399 @@ def assess_delayed_session(
     }
     session["session_sha256"] = _digest(session)
     return session
+
+
+def _schedule_category(metrics: Mapping[str, Any], reach: float, reach_share: float, *,
+                       min_material_loss: float, rare_reach_fraction: float,
+                       min_rare_cost: float, near_indifference_max_gap: float) -> str:
+    if metrics["ev_status"] == "unavailable":
+        return "frequency_memory"
+    loss = metrics["local_loss"] or 0.0
+    gap = metrics["best_action_gap"]
+    if gap is not None and gap <= near_indifference_max_gap:
+        return "near_indifference"
+    if (loss > 0 and reach > 0 and reach_share <= rare_reach_fraction and
+            reach * loss >= min_rare_cost):
+        return "high_cost_rare_error"
+    if loss > 0 and loss >= min_material_loss:
+        return "high_reach_material_ev_loss"
+    return "frequency_memory"
+
+
+def _schedule_pool(bundles: Sequence[Mapping[str, Any]], *, seed: int,
+                   family_assignments: Mapping[str, Any], heldout_families: set[str],
+                   min_material_loss: float, rare_reach_fraction: float,
+                   min_rare_cost: float, near_indifference_max_gap: float,
+                   max_difficulty: int) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    by_hash, row_index = _bundle_index(bundles)
+    split_by_source, leakage = _validate_families(family_assignments, row_index, heldout_families)
+    total_reach_by_bundle = {
+        bundle_hash: sum(float(row["reach_weight"]) for row in bundle["evidence"]["rows"])
+        for bundle_hash, bundle in by_hash.items()
+    }
+    candidates: list[dict[str, Any]] = []
+    excluded_by_difficulty = 0
+    practice_rows = 0
+    for identity in sorted(row_index, key=lambda item: _digest({"identity": list(item)})):
+        if split_by_source.get(identity) != "practice":
+            continue
+        practice_rows += 1
+        bundle = by_hash[identity[0]]
+        row = row_index[identity]
+        reach = float(row["reach_weight"])
+        total_reach = total_reach_by_bundle[identity[0]]
+        reach_share = reach / total_reach if total_reach > 0 else 0.0
+        metrics = _row_local_metrics(row)
+        category = _schedule_category(
+            metrics, reach, reach_share, min_material_loss=min_material_loss,
+            rare_reach_fraction=rare_reach_fraction, min_rare_cost=min_rare_cost,
+            near_indifference_max_gap=near_indifference_max_gap,
+        )
+        exercise = _source_exercise(
+            bundle, row, category, seed, bundle["source_profile"]["conditional_ev_units"],
+            "practice",
+        )
+        if exercise["difficulty"] > max_difficulty:
+            excluded_by_difficulty += 1
+            continue
+        assignment = family_assignments[f"{identity[0]}#{identity[1]}"]
+        candidates.append({
+            "key": f"{identity[0]}#{identity[1]}",
+            "exercise_id": exercise["exercise_id"],
+            "bundle_sha256": identity[0],
+            "evidence_id": identity[1],
+            "context_hash": exercise["context_hash"],
+            "family_id": assignment["family_id"],
+            "related_family_ids": list(assignment.get("related_family_ids", [])),
+            "category": category,
+            "difficulty": exercise["difficulty"],
+            "reach_weight": reach,
+            "reach_share": reach_share,
+            "ev_status": exercise["ev_status"],
+            "local_loss": exercise["local_loss"],
+            "avoidable_loss": reach * exercise["local_loss"]
+            if exercise["ev_status"] == "available" and exercise["local_loss"] is not None else None,
+            "missing_ev": exercise["ev_status"] == "unavailable",
+            "rare_costly": category == "high_cost_rare_error",
+            "near_indifference": category == "near_indifference",
+            "tie_break": _digest({"seed": seed, "candidate": [identity[0], identity[1]]}),
+        })
+    if not candidates:
+        raise PracticeError("no eligible practice concepts remain within the schedule constraints")
+    eligible_ev = [candidate for candidate in candidates if candidate["avoidable_loss"] is not None]
+    missing_ev = [candidate for candidate in candidates if candidate["missing_ev"]]
+    rare = [candidate for candidate in candidates if candidate["rare_costly"]]
+    near = [candidate for candidate in candidates if candidate["near_indifference"]]
+    pool = {
+        "practice_rows": practice_rows,
+        "eligible_concepts": len(candidates),
+        "excluded_by_difficulty": excluded_by_difficulty,
+        "economic_eligible_concepts": len(eligible_ev),
+        "economic_opportunity_mass": sum(candidate["reach_weight"] for candidate in eligible_ev),
+        "frequency_only_concepts": len(missing_ev),
+        "frequency_only_reach_mass": sum(candidate["reach_weight"] for candidate in missing_ev),
+        "rare_costly_concepts": len(rare),
+        "near_indifference_concepts": len(near),
+        "category_concepts": {
+            category: sum(candidate["category"] == category for candidate in candidates)
+            for category in CATEGORIES
+        },
+        "unavailable_ev_counted_as_zero": False,
+        "solver_reach_semantics": "source profile reach_weight; not an observed opportunity count",
+        "observed_opportunities": "not supplied; no claim emitted",
+        "manually_selected_favorites": "not supplied; no preference ranking emitted",
+    }
+    pool["pool_sha256"] = _digest({"seed": seed, "candidates": [
+        {key: candidate[key] for key in (
+            "bundle_sha256", "evidence_id", "context_hash", "category", "difficulty",
+            "reach_weight", "avoidable_loss", "ev_status", "family_id", "related_family_ids",
+        )} for candidate in candidates
+    ]})
+    return candidates, pool, leakage
+
+
+def _simulate_schedule(candidates: Sequence[Mapping[str, Any]], *, policy: str, seed: int,
+                       session_budget: int, exploration_quota: int,
+                       review_interval: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    pool_size = len(candidates)
+    effective_interval = min(review_interval, pool_size)
+    quota = min(exploration_quota, session_budget)
+    exploration_slots = {
+        (index * session_budget) // (quota + 1) for index in range(1, quota + 1)
+    } if quota else set()
+    exposures = {candidate["key"]: 0 for candidate in candidates}
+    last_slot: dict[str, int] = {}
+    sequence: list[dict[str, Any]] = []
+
+    def explore_key(candidate: Mapping[str, Any]) -> tuple[Any, ...]:
+        if policy == "ev_only" and candidate["missing_ev"]:
+            return (0, exposures[candidate["key"]], candidate["tie_break"], candidate["key"])
+        return (1, exposures[candidate["key"]], _digest({
+            "seed": seed, "policy": "explore", "slot": len(sequence),
+            "candidate": candidate["key"],
+        }))
+
+    def rank_for_policy(candidate: Mapping[str, Any]) -> tuple[Any, ...]:
+        key = candidate["key"]
+        seen = exposures[key]
+        if policy == "uniform_random":
+            return (seen, _digest({"seed": seed, "policy": "uniform_random", "candidate": key}))
+        if policy == "fixed_curriculum":
+            return (seen, candidate["difficulty"], CATEGORIES.index(candidate["category"]),
+                    candidate["tie_break"])
+        if policy == "ev_only":
+            if candidate["avoidable_loss"] is None:
+                return (1, seen, -candidate["reach_weight"], candidate["tie_break"])
+            return (0, seen, -candidate["avoidable_loss"], -candidate["reach_weight"],
+                    candidate["tie_break"])
+        slot = len(sequence)
+        base = candidate["avoidable_loss"] if candidate["avoidable_loss"] is not None \
+            else candidate["reach_weight"]
+        rarity = 1.5 if candidate["rare_costly"] else 1.0
+        retention_need = 1.0
+        if seen:
+            gap = slot - last_slot[key]
+            retention_need = 1.0 + gap / max(1, 2 * effective_interval)
+        score = float(base) * rarity * retention_need / (seen + 1)
+        return (-score, seen, candidate["tie_break"])
+
+    for slot in range(session_budget):
+        eligible = [
+            candidate for candidate in candidates
+            if exposures[candidate["key"]] == 0 or
+            slot - last_slot[candidate["key"]] >= effective_interval
+        ]
+        if not eligible:
+            raise PracticeError("schedule cannot fill its equal budget without violating spacing")
+        if slot in exploration_slots:
+            chosen = min(eligible, key=explore_key)
+            reason = ("missing_ev_exploration"
+                      if policy == "ev_only" and chosen["missing_ev"]
+                      else "seeded_exploration")
+        elif policy == "ev_only":
+            economic = [candidate for candidate in eligible
+                        if candidate["avoidable_loss"] is not None]
+            chosen = min(economic or eligible, key=rank_for_policy)
+            seen = exposures[chosen["key"]]
+            if chosen["avoidable_loss"] is None:
+                reason = "ev_unavailable_not_zero"
+            elif seen:
+                reason = "ev_ranked_review"
+            else:
+                reason = "ev_ranked_opportunity"
+        else:
+            chosen = min(eligible, key=rank_for_policy)
+            seen = exposures[chosen["key"]]
+            if policy == "adaptive":
+                if seen:
+                    reason = "adaptive_delayed_review"
+                elif chosen["missing_ev"]:
+                    reason = "adaptive_unavailable_frequency_only"
+                elif chosen["rare_costly"]:
+                    reason = "adaptive_rare_costly"
+                else:
+                    reason = "adaptive_opportunity_priority"
+            elif policy == "uniform_random":
+                reason = "seeded_uniform_random"
+            else:
+                reason = "fixed_curriculum"
+        key = chosen["key"]
+        seen = exposures[key]
+        gap = slot - last_slot[key] if seen else None
+        sequence.append({
+            "slot": slot,
+            "time_unit": slot,
+            "exercise_id": chosen["exercise_id"],
+            "category": chosen["category"],
+            "bundle_sha256": chosen["bundle_sha256"],
+            "evidence_id": chosen["evidence_id"],
+            "context_hash": chosen["context_hash"],
+            "family_id": chosen["family_id"],
+            "related_family_ids": chosen["related_family_ids"],
+            "difficulty": chosen["difficulty"],
+            "selection_reason": reason,
+            "exposure_number": seen + 1,
+            "is_review": seen > 0,
+            "gap_since_last_attempt": gap,
+            "delayed_review": seen > 0 and gap >= review_interval,
+            "spacing_relaxed": seen > 0 and gap < review_interval,
+            "economic_eligible": chosen["avoidable_loss"] is not None,
+            "avoidable_loss": chosen["avoidable_loss"],
+            "reach_weight": chosen["reach_weight"],
+        })
+        exposures[key] += 1
+        last_slot[key] = slot
+
+    unique_keys = {entry["bundle_sha256"] + "#" + entry["evidence_id"] for entry in sequence}
+    exposed = [candidate for candidate in candidates if candidate["key"] in unique_keys]
+    exposed_ev = [candidate for candidate in exposed if candidate["avoidable_loss"] is not None]
+    exposed_missing = [candidate for candidate in exposed if candidate["missing_ev"]]
+    exposed_rare = [candidate for candidate in exposed if candidate["rare_costly"]]
+    exposed_near = [candidate for candidate in exposed if candidate["near_indifference"]]
+    all_ev = [candidate for candidate in candidates if candidate["avoidable_loss"] is not None]
+    all_missing = [candidate for candidate in candidates if candidate["missing_ev"]]
+    all_rare = [candidate for candidate in candidates if candidate["rare_costly"]]
+    all_near = [candidate for candidate in candidates if candidate["near_indifference"]]
+    economic_mass = sum(candidate["reach_weight"] for candidate in exposed_ev)
+    eligible_economic_mass = sum(candidate["reach_weight"] for candidate in all_ev)
+
+    def fraction(numerator: int, denominator: int) -> float | None:
+        return numerator / denominator if denominator else None
+
+    summary = {
+        "item_attempts": len(sequence),
+        "time_units": len(sequence),
+        "unique_concepts": len(exposed),
+        "reviews": sum(entry["is_review"] for entry in sequence),
+        "delayed_reviews": sum(entry["delayed_review"] for entry in sequence),
+        "spacing_violations": sum(entry["spacing_relaxed"] for entry in sequence),
+        "exploration_items": sum("exploration" in entry["selection_reason"] for entry in sequence),
+        "max_difficulty_observed": max(entry["difficulty"] for entry in sequence),
+        "category_exposure": {
+            category: sum(entry["category"] == category for entry in sequence)
+            for category in CATEGORIES
+        },
+        "selection_reasons": {
+            reason: sum(entry["selection_reason"] == reason for entry in sequence)
+            for reason in sorted({entry["selection_reason"] for entry in sequence})
+        },
+        "coverage": {
+            "eligible_concepts": len(candidates),
+            "exposed_unique_concepts": len(exposed),
+            "exposed_unique_fraction": fraction(len(exposed), len(candidates)),
+            "economic_eligible_concepts": len(all_ev),
+            "economic_exposed_unique_concepts": len(exposed_ev),
+            "economic_exposed_fraction": fraction(len(exposed_ev), len(all_ev)),
+            "economic_opportunity_mass_eligible": eligible_economic_mass,
+            "economic_opportunity_mass_exposed_unique": economic_mass,
+            "economic_opportunity_mass_fraction": fraction(economic_mass, eligible_economic_mass),
+            "frequency_only_eligible_concepts": len(all_missing),
+            "frequency_only_exposed_unique_concepts": len(exposed_missing),
+            "frequency_only_exposed_fraction": fraction(len(exposed_missing), len(all_missing)),
+            "rare_costly_eligible_concepts": len(all_rare),
+            "rare_costly_exposed_unique_concepts": len(exposed_rare),
+            "rare_costly_exposed_fraction": fraction(len(exposed_rare), len(all_rare)),
+            "near_indifference_eligible_concepts": len(all_near),
+            "near_indifference_exposed_unique_concepts": len(exposed_near),
+            "near_indifference_exposed_fraction": fraction(len(exposed_near), len(all_near)),
+            "unavailable_ev_counted_as_zero": False,
+        },
+    }
+    return sequence, summary
+
+
+def simulate_schedules(
+    bundles: Sequence[Mapping[str, Any]], *, seed: int, session_budget: int,
+    family_assignments: Mapping[str, Any], heldout_families: Sequence[str] = (),
+    min_material_loss: float = 0.0, rare_reach_fraction: float = 0.1,
+    min_rare_cost: float = 0.0, near_indifference_max_gap: float = 0.0,
+    max_difficulty: int = 4, exploration_quota: int = 1,
+    review_interval: int = 2,
+) -> dict[str, Any]:
+    """Simulate deterministic schedules under one equal item/time budget.
+
+    This is a synthetic scheduling-mechanics comparison. It makes no claim
+    about human learning, transfer, or win rate. Missing EV is retained as
+    unavailable and is never used as a zero-loss rank.
+    """
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise PracticeError("seed must be a nonnegative integer")
+    if isinstance(session_budget, bool) or not isinstance(session_budget, int) or session_budget <= 0:
+        raise PracticeError("schedule budget must be a positive integer")
+    if isinstance(max_difficulty, bool) or not isinstance(max_difficulty, int) or not 1 <= max_difficulty <= 5:
+        raise PracticeError("maximum difficulty must be an integer from 1 to 5")
+    if isinstance(exploration_quota, bool) or not isinstance(exploration_quota, int) or exploration_quota < 0:
+        raise PracticeError("exploration quota must be a nonnegative integer")
+    if isinstance(review_interval, bool) or not isinstance(review_interval, int) or review_interval < 1:
+        raise PracticeError("review interval must be a positive integer")
+    min_material_loss = _number(min_material_loss, "minimum material loss")
+    rare_reach_fraction = _number(rare_reach_fraction, "rare reach fraction")
+    min_rare_cost = _number(min_rare_cost, "minimum rare cost")
+    near_indifference_max_gap = _number(near_indifference_max_gap, "near-indifference gap")
+    if min_material_loss < 0 or not 0 <= rare_reach_fraction <= 1 or min_rare_cost < 0 or near_indifference_max_gap < 0:
+        raise PracticeError("schedule thresholds are outside their valid range")
+    candidates, pool, leakage = _schedule_pool(
+        bundles, seed=seed, family_assignments=family_assignments,
+        heldout_families=set(heldout_families), min_material_loss=min_material_loss,
+        rare_reach_fraction=rare_reach_fraction, min_rare_cost=min_rare_cost,
+        near_indifference_max_gap=near_indifference_max_gap, max_difficulty=max_difficulty,
+    )
+    policy_descriptions = {
+        "uniform_random": "seeded uniform ordering across eligible concepts, respecting spacing",
+        "fixed_curriculum": "fixed difficulty and category order with seeded tie-breaks",
+        "ev_only": "descending avoidable local loss for EV rows; missing EV stays unavailable",
+        "adaptive": "reach-weighted local loss, attempts, rarity and delayed review",
+    }
+    policies: dict[str, Any] = {}
+    for policy in SCHEDULE_POLICIES:
+        sequence, summary = _simulate_schedule(
+            candidates, policy=policy, seed=seed, session_budget=session_budget,
+            exploration_quota=exploration_quota, review_interval=review_interval,
+        )
+        policies[policy] = {
+            "description": policy_descriptions[policy],
+            "selection_policy": {
+                "policy": policy,
+                "bounded_difficulty": max_difficulty,
+                "exploration_quota": exploration_quota,
+                "review_interval": review_interval,
+                "missing_ev": "unavailable; never treated as zero EV",
+                "rare_high_cost": "separate category and adaptive boost",
+            },
+            "schedule": sequence,
+            "summary": summary,
+        }
+    budgets = {policy: policies[policy]["summary"]["item_attempts"] for policy in SCHEDULE_POLICIES}
+    report: dict[str, Any] = {
+        "schema": SCHEDULE_SIMULATION_SCHEMA,
+        "scoring_version": SESSION_SCHEMA,
+        "seed": seed,
+        "session_budget": session_budget,
+        "budget_unit": "item_attempt",
+        "equal_budget": {
+            "status": "enforced",
+            "item_attempts": budgets,
+            "time_units": {policy: policies[policy]["summary"]["time_units"]
+                           for policy in SCHEDULE_POLICIES},
+            "all_equal": len(set(budgets.values())) == 1 and set(budgets.values()) == {session_budget},
+        },
+        "constraints": {
+            "max_difficulty": max_difficulty,
+            "exploration_quota": exploration_quota,
+            "review_interval": review_interval,
+            "delayed_review": "review only after the configured slot interval",
+            "frozen_assessment": "held-out blind plan must be frozen before practice",
+        },
+        "leakage": leakage,
+        "source_bundles": sorted({candidate["bundle_sha256"] for candidate in candidates}),
+        "candidate_pool": pool,
+        "policies": policies,
+        "assessment_contract": {
+            "heldout_plan_schema": PLAN_SCHEMA,
+            "blind_view_schema": "pe-strategy-practice-blind-assessment/v1",
+            "delayed_session_schema": SESSION_SCHEMA,
+            "metric_denominators": [
+                "exercise_response", "economic_decision", "frequency_memory",
+                "mixed_policy_fidelity",
+            ],
+            "human_learning_effectiveness": {"status": "not_evaluated", "claim": "none"},
+        },
+        "scope": {
+            "status": "synthetic_schedule_mechanics_only",
+            "human_learning_effectiveness": {"status": "not_evaluated", "claim": "none"},
+            "performance_claim": "none",
+            "winrate_claim": "none",
+            "biased_sample_guard": "coverage uses explicit eligible denominators; "
+                                   "schedule order is not a learning effect",
+        },
+        "reproducibility": {
+            "deterministic": True,
+            "restart_replay": "same inputs and seed reproduce this simulation digest",
+            "digest_scope": "canonical report without simulation_sha256",
+        },
+    }
+    report["simulation_sha256"] = _digest(report)
+    return report
 
 
 def research_protocol() -> dict[str, Any]:

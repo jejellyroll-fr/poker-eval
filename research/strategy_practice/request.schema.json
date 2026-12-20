@@ -10,7 +10,16 @@
     "family_assignments": {"type": "object", "additionalProperties": {"type": "object", "required": ["family_id", "split"], "properties": {"family_id": {"type": "string", "minLength": 1}, "related_family_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}, "split": {"enum": ["practice", "assessment"]}}}},
     "heldout_families": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "selection": {"type": "object", "required": ["seed", "session_budget", "quotas"], "properties": {"seed": {"type": "integer", "minimum": 0}, "session_budget": {"type": "integer", "minimum": 1}, "exercise_split": {"enum": ["practice", "assessment"]}, "selection_mode": {"enum": ["adaptive", "fixed_curriculum", "uniform_random", "ev_only"]}, "quotas": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}, "min_material_loss": {"type": "number", "minimum": 0}, "rare_reach_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "min_rare_cost": {"type": "number", "minimum": 0}, "near_indifference_max_gap": {"type": "number", "minimum": 0}}},
-    "annotated_pairs": {"type": "array", "items": {"type": "object"}}
+    "annotated_pairs": {"type": "array", "items": {"type": "object"}},
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "max_difficulty": {"type": "integer", "minimum": 1, "maximum": 5},
+        "exploration_quota": {"type": "integer", "minimum": 0},
+        "review_interval": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }

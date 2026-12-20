@@ -18,6 +18,7 @@ from .domain import (
     blind_plan_view,
     build_exercise_set,
     research_protocol,
+    simulate_schedules,
 )
 
 
@@ -163,6 +164,35 @@ def create_comparison(input_path: str | Path, output_path: str | Path) -> dict[s
     result["comparison_sha256"] = _digest(result)
     write_json(result, output_path)
     return result
+
+
+def create_simulation(input_path: str | Path, output_path: str | Path) -> dict[str, Any]:
+    path = Path(input_path)
+    request = _read_json(path)
+    if not isinstance(request, Mapping) or request.get("schema") != "pe-strategy-practice-request/v1":
+        raise PracticeError("simulation request must use pe-strategy-practice-request/v1")
+    bundles = _read_bundles(path, request)
+    settings = request.get("selection")
+    schedule = request.get("schedule", {})
+    if not isinstance(settings, Mapping) or not isinstance(schedule, Mapping):
+        raise PracticeError("schedule simulation requires selection and schedule settings")
+    try:
+        simulation = simulate_schedules(
+            bundles, seed=settings["seed"], session_budget=settings["session_budget"],
+            family_assignments=request["family_assignments"],
+            heldout_families=request.get("heldout_families", []),
+            min_material_loss=settings.get("min_material_loss", 0.0),
+            rare_reach_fraction=settings.get("rare_reach_fraction", 0.1),
+            min_rare_cost=settings.get("min_rare_cost", 0.0),
+            near_indifference_max_gap=settings.get("near_indifference_max_gap", 0.0),
+            max_difficulty=schedule.get("max_difficulty", 4),
+            exploration_quota=schedule.get("exploration_quota", 1),
+            review_interval=schedule.get("review_interval", 2),
+        )
+    except KeyError as error:
+        raise PracticeError(f"request is missing field {error.args[0]}") from error
+    write_json(simulation, output_path)
+    return simulation
 
 
 def create_assessment(input_path: str | Path, output_path: str | Path) -> dict[str, Any]:
