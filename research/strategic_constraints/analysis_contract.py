@@ -22,6 +22,8 @@ from typing import Any
 
 try:  # package import
     from .constrained_equilibrium import (
+        CARD_RANKS,
+        CARD_SUITS,
         SCHEMA,
         TOLERANCE,
         ZERO,
@@ -31,6 +33,8 @@ try:  # package import
     )
 except ImportError:  # direct script execution
     from constrained_equilibrium import (  # type: ignore
+        CARD_RANKS,
+        CARD_SUITS,
         SCHEMA,
         TOLERANCE,
         ZERO,
@@ -79,6 +83,7 @@ CONTEXT_HASH_ROLES = (
 MAX_DESCRIPTOR_BYTES = 63
 HOLDEM_VARIANT_ID = 2
 HOLDEM_DECK_CARDS = 52
+BOARD_STREET_IDS = {0: 0, 3: 1, 4: 2, 5: 3}
 _NUMBER = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
 _SIZED = re.compile(
     r"^(bet|raise_to|raise_by):(" + _NUMBER + r")(chips|chip|bb|pot|%pot)$"
@@ -414,17 +419,26 @@ def _context_hashes(campaign: dict[str, Any], report: dict[str, Any],
         "optimizer_policy": optimizer_projection,
     }
     public_history = [{"player": player, "action": action} for player, action in history]
+    board_cards = list(campaign.get("board_cards", []))
+    canonical_game = {
+        "schema": SCHEMA,
+        "campaign_id": campaign["campaign_id"],
+        "game_id": campaign["game_id"],
+        "variant": campaign["variant"],
+        "players": game["players"],
+        "optimizer": campaign["optimizer"],
+        "utility_unit": campaign["utility_unit"],
+        "reach_provenance": campaign["reach_provenance"],
+    }
+    chance_payload: Any = chance_and_forced
+    if board_cards:
+        canonical_game["board_cards"] = board_cards
+        chance_payload = {
+            "board_cards": board_cards,
+            "nodes": chance_and_forced,
+        }
     return {
-        "canonical_game": canonical_digest({
-            "schema": SCHEMA,
-            "campaign_id": campaign["campaign_id"],
-            "game_id": campaign["game_id"],
-            "variant": campaign["variant"],
-            "players": game["players"],
-            "optimizer": campaign["optimizer"],
-            "utility_unit": campaign["utility_unit"],
-            "reach_provenance": campaign["reach_provenance"],
-        }),
+        "canonical_game": canonical_digest(canonical_game),
         "game_tree": canonical_digest(_freeze(game)),
         "frozen_policy": canonical_digest(_freeze(policy_projection)),
         "ordered_history": canonical_digest({"history": public_history}),
@@ -467,8 +481,22 @@ def _context_hashes(campaign: dict[str, Any], report: dict[str, Any],
             "reach_provenance": campaign["reach_provenance"],
             "opponent_policy": campaign["opponent_policy"],
         })),
-        "chance_provenance": canonical_digest(_freeze(chance_and_forced)),
+        "chance_provenance": canonical_digest(_freeze(chance_payload)),
     }
+
+
+def _board_context(campaign: dict[str, Any]) -> tuple[int, int, str]:
+    board_cards = list(campaign.get("board_cards", []))
+    if len(board_cards) not in BOARD_STREET_IDS:
+        fail("analysis contract requires 0, 3, 4 or 5 board cards")
+    mask = 0
+    for card in board_cards:
+        if (not isinstance(card, str) or len(card) != 2 or
+                card[0] not in CARD_RANKS or card[1] not in CARD_SUITS):
+            fail("analysis contract received an invalid board card")
+        index = CARD_RANKS.index(card[0]) + 13 * CARD_SUITS.index(card[1])
+        mask |= 1 << index
+    return len(board_cards), BOARD_STREET_IDS[len(board_cards)], f"0x{mask:016x}"
 
 
 def _row_eligibility_profile(reach: Fraction, canonical: bool) -> dict[str, Any]:
@@ -537,6 +565,7 @@ def build_analysis_rows(campaign: dict[str, Any], report: dict[str, Any],
         for (player, infoset), distribution in policy.items()
         if player == optimizer
     }
+    board_card_count, street_id, board_mask = _board_context(campaign)
     if not optimizer_policy:
         fail("analysis policy has no optimizer infosets")
     occurrences: list[dict[str, Any]] = []
@@ -615,11 +644,11 @@ def build_analysis_rows(campaign: dict[str, Any], report: dict[str, Any],
             "game_id": _stable_game_id(campaign),
             "variant_id": HOLDEM_VARIANT_ID,
             "deck_card_count": HOLDEM_DECK_CARDS,
-            "street_id": 0,
+            "street_id": street_id,
             "acting_seat": seat_index,
             "seat_count": len(players),
-            "board_card_count": 0,
-            "board_mask": "0x0000000000000000",
+            "board_card_count": board_card_count,
+            "board_mask": board_mask,
             "legal_action_count": len(actions),
             "hashes": {role: hashes[role] for role in CONTEXT_HASH_ROLES},
         }

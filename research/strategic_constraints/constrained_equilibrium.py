@@ -26,6 +26,8 @@ SCHEMA = "pe-strategic-constraint-campaign/v1"
 CONSTRAINT_SCHEMA = "pe-strategic-constraint/v1"
 REPORT_SCHEMA = "pe-strategic-constraint-report/v1"
 ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,96}$")
+CARD_RANKS = "23456789TJQKA"
+CARD_SUITS = "cdhs"
 ZERO = Fraction(0)
 ONE = Fraction(1)
 TOLERANCE = Fraction(1, 10**9)
@@ -529,7 +531,7 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     required = {"schema", "campaign_id", "variant", "optimizer", "game_id",
                 "utility_unit", "reach_provenance", "game", "opponent_policy",
                 "constraints"}
-    allowed = required | {"locks", "limits", "analysis"}
+    allowed = required | {"locks", "limits", "analysis", "board_cards"}
     exact_keys(value, required, allowed, "campaign")
     if value["schema"] != SCHEMA:
         fail(f"schema must be {SCHEMA}")
@@ -552,6 +554,18 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     utility_unit = value["utility_unit"]
     if not isinstance(utility_unit, str) or not utility_unit or len(utility_unit) > 64:
         fail("utility_unit must be a bounded non-empty string")
+    raw_board_cards = value.get("board_cards", [])
+    if (not isinstance(raw_board_cards, list) or
+            len(raw_board_cards) not in (0, 3, 4, 5)):
+        fail("board_cards must contain 0, 3, 4 or 5 cards")
+    board_cards: list[str] = []
+    for card in raw_board_cards:
+        if (not isinstance(card, str) or len(card) != 2 or
+                card[0] not in CARD_RANKS or card[1] not in CARD_SUITS):
+            fail("board_cards entries must use two-character rank/suit notation")
+        if card in board_cards:
+            fail("board_cards must not contain duplicate cards")
+        board_cards.append(card)
     limits = parse_limits(value.get("limits"))
     game = parse_game(value["game"], optimizer, limits)
     constraints = parse_constraints(value["constraints"], optimizer, limits)
@@ -613,6 +627,7 @@ def parse_campaign(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "optimizer": optimizer,
         "game_id": game_id,
         "utility_unit": utility_unit,
+        "board_cards": board_cards,
         "reach_provenance": value["reach_provenance"],
         "limits": limits,
         "game": game,
@@ -1146,6 +1161,7 @@ def run_campaign(path: Path) -> dict[str, Any]:
         "variant": campaign["variant"],
         "optimizer": campaign["optimizer"],
         "utility_unit": campaign["utility_unit"],
+        "board_cards": list(campaign["board_cards"]),
         "reach_provenance": campaign["reach_provenance"],
         "constraint_contract_sha256": canonical_digest(raw["constraints"]),
         "opponent_policy_sha256": canonical_digest(raw["opponent_policy"]),

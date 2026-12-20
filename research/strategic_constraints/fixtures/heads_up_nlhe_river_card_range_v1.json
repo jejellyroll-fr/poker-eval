@@ -1,0 +1,241 @@
+{
+  "board_cards": [
+    "9s",
+    "Ts",
+    "Jh",
+    "Qd",
+    "2c"
+  ],
+  "campaign_id": "heads_up_nlhe_river_card_range_v1",
+  "constraints": [
+    {
+      "actor": "hero",
+      "conditioning": {
+        "kind": "decision_opportunity"
+      },
+      "event": {
+        "actions": [
+          "bet:0.5pot"
+        ],
+        "kind": "action_taken"
+      },
+      "id": "min_river_bet_frequency",
+      "max": null,
+      "min": 0.6,
+      "schema": "pe-strategic-constraint/v1",
+      "scope": "one_hand",
+      "units": "probability"
+    }
+  ],
+  "game": {
+    "nodes": {
+      "deal": {
+        "kind": "chance",
+        "outcomes": [
+          {
+            "child": "hero_Kc4c_vs_Kh5h_river",
+            "id": "deal_Kc4c_vs_Kh5h",
+            "probability": 0.4
+          },
+          {
+            "child": "hero_AhAd_vs_Kh5h_river",
+            "id": "deal_AhAd_vs_Kh5h",
+            "probability": 0.4
+          },
+          {
+            "child": "hero_AhAd_vs_4c7d_river",
+            "id": "deal_AhAd_vs_4c7d",
+            "probability": 0.2
+          }
+        ]
+      },
+      "hero_AhAd_vs_4c7d_river": {
+        "actions": [
+          {
+            "child": "terminal_AhAd_vs_4c7d_check_showdown",
+            "id": "check",
+            "voluntary_investment": false
+          },
+          {
+            "child": "villain_AhAd_vs_4c7d_vs_bet",
+            "id": "bet:0.5pot",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "hero_AhAd_river",
+        "kind": "decision",
+        "player": "hero"
+      },
+      "hero_AhAd_vs_Kh5h_river": {
+        "actions": [
+          {
+            "child": "terminal_AhAd_vs_Kh5h_check_showdown",
+            "id": "check",
+            "voluntary_investment": false
+          },
+          {
+            "child": "villain_AhAd_vs_Kh5h_vs_bet",
+            "id": "bet:0.5pot",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "hero_AhAd_river",
+        "kind": "decision",
+        "player": "hero"
+      },
+      "hero_Kc4c_vs_Kh5h_river": {
+        "actions": [
+          {
+            "child": "terminal_Kc4c_vs_Kh5h_check_showdown",
+            "id": "check",
+            "voluntary_investment": false
+          },
+          {
+            "child": "villain_Kc4c_vs_Kh5h_vs_bet",
+            "id": "bet:0.5pot",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "hero_Kc4c_river",
+        "kind": "decision",
+        "player": "hero"
+      },
+      "terminal_AhAd_vs_4c7d_bet_call": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 20,
+          "villain": -20
+        }
+      },
+      "terminal_AhAd_vs_4c7d_bet_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 10,
+          "villain": -10
+        }
+      },
+      "terminal_AhAd_vs_4c7d_check_showdown": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 10,
+          "villain": -10
+        }
+      },
+      "terminal_AhAd_vs_Kh5h_bet_call": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": -20,
+          "villain": 20
+        }
+      },
+      "terminal_AhAd_vs_Kh5h_bet_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 10,
+          "villain": -10
+        }
+      },
+      "terminal_AhAd_vs_Kh5h_check_showdown": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": -10,
+          "villain": 10
+        }
+      },
+      "terminal_Kc4c_vs_Kh5h_bet_call": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 0,
+          "villain": 0
+        }
+      },
+      "terminal_Kc4c_vs_Kh5h_bet_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 10,
+          "villain": -10
+        }
+      },
+      "terminal_Kc4c_vs_Kh5h_check_showdown": {
+        "kind": "terminal",
+        "payoffs": {
+          "hero": 0,
+          "villain": 0
+        }
+      },
+      "villain_AhAd_vs_4c7d_vs_bet": {
+        "actions": [
+          {
+            "child": "terminal_AhAd_vs_4c7d_bet_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_AhAd_vs_4c7d_bet_call",
+            "id": "call",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "villain_4c7d_vs_bet",
+        "kind": "decision",
+        "player": "villain"
+      },
+      "villain_AhAd_vs_Kh5h_vs_bet": {
+        "actions": [
+          {
+            "child": "terminal_AhAd_vs_Kh5h_bet_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_AhAd_vs_Kh5h_bet_call",
+            "id": "call",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "villain_Kh5h_vs_bet",
+        "kind": "decision",
+        "player": "villain"
+      },
+      "villain_Kc4c_vs_Kh5h_vs_bet": {
+        "actions": [
+          {
+            "child": "terminal_Kc4c_vs_Kh5h_bet_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_Kc4c_vs_Kh5h_bet_call",
+            "id": "call",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "villain_Kh5h_vs_bet",
+        "kind": "decision",
+        "player": "villain"
+      }
+    },
+    "players": [
+      "hero",
+      "villain"
+    ],
+    "root": "deal"
+  },
+  "game_id": "heads_up_nlhe_river_card_range_v1",
+  "locks": [],
+  "opponent_policy": {
+    "villain_4c7d_vs_bet": {
+      "call": 0,
+      "fold": 1
+    },
+    "villain_Kh5h_vs_bet": {
+      "call": 0.8,
+      "fold": 0.2
+    }
+  },
+  "optimizer": "hero",
+  "reach_provenance": "exact_finite_tree_enumeration",
+  "schema": "pe-strategic-constraint-campaign/v1",
+  "utility_unit": "chips",
+  "variant": "holdem"
+}

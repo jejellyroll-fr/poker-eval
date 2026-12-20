@@ -16,6 +16,12 @@
     "game_id": { "$ref": "#/$defs/id" },
     "utility_unit": { "type": "string", "minLength": 1, "maxLength": 64 },
     "reach_provenance": { "const": "exact_finite_tree_enumeration" },
+    "board_cards": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[2-9TJQKA][cdhs]$" }
+    },
     "analysis": {
       "type": "object",
       "additionalProperties": false,

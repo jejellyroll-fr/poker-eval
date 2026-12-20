@@ -17,23 +17,43 @@ from research.strategic_constraints.constrained_equilibrium import (
     run_campaign,
 )
 
-FIXTURE = ROOT / "research/strategic_constraints/fixtures/six_seat_nlhe_participation_v1.json"
+SIX_SEAT_FIXTURE = ROOT / (
+    "research/strategic_constraints/fixtures/"
+    "six_seat_nlhe_participation_v1.json"
+)
+NLHE_RIVER_FIXTURE = ROOT / (
+    "research/strategic_constraints/fixtures/"
+    "heads_up_nlhe_river_card_range_v1.json"
+)
 
 
-def main() -> int:
-    campaign, _ = parse_campaign(FIXTURE)
+class CountingFrozenPort(solver_bridge.FrozenPolicySolverV3Port):
+    def __init__(self, data, policy):
+        super().__init__(data, policy)
+        self.strategy_calls = 0
+        self.arguments = set()
+
+    def strategy(self, state, key, action, combos):
+        self.strategy_calls += 1
+        self.arguments.add((key, action, combos))
+        return super().strategy(state, key, action, combos)
+
+
+def check_fixture(path: Path, expected_players: int,
+                  expected_infosets: int, expected_actions: int) -> None:
+    campaign, _ = parse_campaign(path)
     exported = solver_bridge.export_solver_v3_port(campaign)
     assert exported["supported"] is True
     player_count = exported["player_count"]
     infoset_count = len(exported["infosets"])
-    assert player_count == 6
-    assert infoset_count == 11
+    assert player_count == expected_players
+    assert infoset_count == expected_infosets
 
     port = solver_bridge.CampaignSolverV3Port(campaign)
     solver = pypokereval.solver_v3_create(
         campaign["game"]["root"], port,
         players=player_count, combos=1, max_iterations=3,
-        expected_infosets=infoset_count, expected_actions=3,
+        expected_infosets=infoset_count, expected_actions=expected_actions,
     )
     pypokereval.solver_v3_run(solver)
     progress = pypokereval.solver_v3_progress(solver)
@@ -45,19 +65,7 @@ def main() -> int:
         assert all(0.0 <= value <= 1.0 for value in values)
         assert abs(sum(values) - 1.0) < 1e-9
 
-    report = run_campaign(FIXTURE)
-
-    class CountingFrozenPort(solver_bridge.FrozenPolicySolverV3Port):
-        def __init__(self, data, policy):
-            super().__init__(data, policy)
-            self.strategy_calls = 0
-            self.arguments = set()
-
-        def strategy(self, state, key, action, combos):
-            self.strategy_calls += 1
-            self.arguments.add((key, action, combos))
-            return super().strategy(state, key, action, combos)
-
+    report = run_campaign(path)
     frozen = CountingFrozenPort(
         campaign,
         solver_bridge.frozen_policy_from_report(
@@ -67,13 +75,18 @@ def main() -> int:
     frozen_solver = pypokereval.solver_v3_create(
         campaign["game"]["root"], frozen,
         players=player_count, combos=1, max_iterations=2,
-        expected_infosets=infoset_count, expected_actions=3,
+        expected_infosets=infoset_count, expected_actions=expected_actions,
     )
     pypokereval.solver_v3_run(frozen_solver)
     frozen_progress = pypokereval.solver_v3_progress(frozen_solver)
     assert frozen_progress["complete"] == 1
     assert frozen.strategy_calls > 0
     assert {entry[2] for entry in frozen.arguments} == {1}
+
+
+def main() -> int:
+    check_fixture(SIX_SEAT_FIXTURE, 6, 11, 3)
+    check_fixture(NLHE_RIVER_FIXTURE, 2, 4, 2)
     print("test_python_strategic_constraints: OK")
     return 0
 
