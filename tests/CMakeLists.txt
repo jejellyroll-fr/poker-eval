@@ -1122,6 +1122,13 @@ if(Python3_Interpreter_FOUND)
         RUN_SERIAL TRUE
         TIMEOUT 60)
     if(TARGET pe-plo4-lane-a AND TARGET pe-plo4-certify)
+        add_test(NAME pe_strategy_generalization_llm_candidate_replay
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_llm_candidate_replay.py)
+        set_tests_properties(pe_strategy_generalization_llm_candidate_replay PROPERTIES
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 60)
         add_test(NAME pe_strategy_generalization_solver_plo4_profiles
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profiles.py)
