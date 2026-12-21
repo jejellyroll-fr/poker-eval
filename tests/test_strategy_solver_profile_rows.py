@@ -280,9 +280,10 @@ class SolverProfileRowUnitTests(unittest.TestCase):
         self.assertNotEqual(second["tree_family"], first["tree_family"])
         first_boards = {profile["board"] for profile in first["profiles"]}
         second_boards = {profile["board"] for profile in second["profiles"]}
-        self.assertEqual(second_boards, {"Qd7h5c3sJd", "Tc6s6h4d2c"})
+        self.assertEqual(second_boards,
+                         {"Qd7h5c3sJd", "Tc6s6h4d2c", "Jh8d4s3cKd"})
         self.assertTrue(first_boards.isdisjoint(second_boards))
-        self.assertEqual(len(second["profiles"]), 2)
+        self.assertEqual(len(second["profiles"]), 3)
         for profile in second["profiles"]:
             self.assertEqual(profile["bet_fractions"], [0.25, 0.75])
             self.assertEqual(profile["raise_fractions"], [0.5])
@@ -475,9 +476,9 @@ class SolverProfileRowSecondFamilyTests(unittest.TestCase):
         self.assertNotEqual(report["tree_family"],
                             "plo4-river-multi-size-raise-v1")
         self.assertTrue(report["distinct_from_legacy_tree_family"])
-        self.assertEqual(len(report["profiles"]), 2)
+        self.assertEqual(len(report["profiles"]), 3)
         self.assertEqual({entry["board"] for entry in report["profiles"]},
-                         {"Qd7h5c3sJd", "Tc6s6h4d2c"})
+                         {"Qd7h5c3sJd", "Tc6s6h4d2c", "Jh8d4s3cKd"})
         for entry in report["profiles"]:
             tree = entry["tree"]
             self.assertEqual(tree["family"], report["tree_family"])
@@ -540,16 +541,16 @@ class SolverProfileRowSecondFamilyTests(unittest.TestCase):
             root = next(node for node in entry["nodes"] if node["node"] == 0)
             self.assertAlmostEqual(root["reach_weight_sum"], 1.0, places=9)
         summary = report["summary"]
-        self.assertEqual(summary["profile_count"], 2)
-        self.assertEqual(summary["exported_decision_nodes"], 32)
-        self.assertEqual(summary["exported_row_count"], 128)
-        self.assertEqual(summary["scorecard_fit_count"], 8)
-        self.assertEqual(summary["scorecard_complete_count"], 8)
-        self.assertEqual(summary["scorecard_model_count"], 8)
-        self.assertEqual(summary["rule_fit_count"], 24)
-        self.assertEqual(summary["rule_complete_count"], 24)
-        self.assertEqual(summary["rule_qualifying_rule_count"], 60)
-        self.assertEqual(summary["distinct_decision_context_hashes"], 32)
+        self.assertEqual(summary["profile_count"], 3)
+        self.assertEqual(summary["exported_decision_nodes"], 48)
+        self.assertEqual(summary["exported_row_count"], 192)
+        self.assertEqual(summary["scorecard_fit_count"], 12)
+        self.assertEqual(summary["scorecard_complete_count"], 12)
+        self.assertEqual(summary["scorecard_model_count"], 12)
+        self.assertEqual(summary["rule_fit_count"], 36)
+        self.assertEqual(summary["rule_complete_count"], 36)
+        self.assertEqual(summary["rule_qualifying_rule_count"], 84)
+        self.assertEqual(summary["distinct_decision_context_hashes"], 48)
         self.assertTrue(summary["all_policy_values_exact"])
         self.assertLessEqual(
             summary["max_policy_value_recompute_abs_diff_chips"], 1e-9

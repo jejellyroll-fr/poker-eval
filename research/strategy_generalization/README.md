@@ -244,26 +244,27 @@ and it does not establish population validity or full-tree equilibrium quality.
 `solver_profile_transfer.py` connects `cross_context_transfer.py` to real
 exported rows from the solver-profile v1/v2 fixtures. Its versioned plan
 [`fixtures/solver-profile-transfer-v1.json`](fixtures/solver-profile-transfer-v1.json)
-declares three profile-to-profile pairs per fixture (six pairs in total), with
-explicit hash-bound mappings. Four pairs use `0 -> 0`, `1 -> 2`
+declares three profile-to-profile pairs in v1 and four in v2 (seven pairs in
+total), with explicit hash-bound mappings. Five pairs use `0 -> 0`, `1 -> 2`
 (`fold -> fold`, `call-all-in -> all-in`); two pairs use the identity mapping on
 three-action nodes (`fold`, `call`, `raise:1` for v1; `fold`, `call`,
 `raise:0.5` and `fold`, `call`, `all-in` for v2). The pairs cover acting seats
-`0` and `1`, bet sizes `0.25`, `0.5`, `0.75` and `1.0`, and raise sizes `0.5`
-and `1.0`. For each pair the adapter runs `solver_profile_rows.py` live,
+`0` and `1` in each fixture, bet sizes `0.25`, `0.5`, `0.75` and `1.0`, and
+raise sizes `0.5` and `1.0`. The v2 fixture has a third profile,
+`plo4-solver-mixed-sizes-2` on board `Jh8d4s3cKd`, whose seat-1 made categories
+`1` and `3` overlap those of `plo4-solver-mixed-sizes-0`, enabling the v2
+seat-1 pair. For each pair the adapter runs `solver_profile_rows.py` live,
 converts the selected decision-node rows to the transfer contract, derives a
 deterministic typed candidate from made-category weighted EVs, and evaluates
 it in-domain and on the target rows. The recorded report is
 [`results/solver-profile-transfer-plo4-v1.json`](results/solver-profile-transfer-plo4-v1.json).
-It has 24 source rows and 24 target rows across the six pairs. Held-out
+It has 28 source rows and 28 target rows across the seven pairs. Held-out
 coverage ranges from `0.37634062971029414` to `1.0`, local regret from
-`1.4445939270150117` to `61.69325458378607`, and signed EV delta from
-`-58.66139388481905` to `82.7185661598124`. All six held-out evaluations flag
-source-context claims as false where target metrics differ, and all six have
-higher local regret than in-domain. The v2 profiles have disjoint made-category
-support at seat 1, so no v2 seat-1 pair is declared. The source and target nodes
-are finite real solver-profile rows; mapping semantic equivalence remains a
-declared assumption.
+`1.4445939270150117` to `124.34421581969269`, and signed EV delta from
+`-61.67654180701045` to `82.7185661598124`. All seven held-out evaluations flag
+source-context claims as false where target metrics differ, and all seven have
+higher local regret than in-domain. The source and target nodes are finite real
+solver-profile rows; mapping semantic equivalence remains a declared assumption.
 
 ## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
 
@@ -335,8 +336,8 @@ reuses the `pe-plo4-lane-a` solve and `pe-plo4-certify` exact certification
 contracts, adds no solver engine or runtime dependency, and computes exact
 per-decision reach weights and conditional action EVs independently in Python.
 
-For each of the two profiles the adapter solves and certifies the declared
-tree, checks that both recomputed exact policy values match the certificate
+For each declared profile the adapter solves and certifies the tree, checks
+that both recomputed exact policy values match the certificate
 within tolerance, then exports one `pe-strategy-context/v1` CSV sidecar and one
 `pe-strategy-rule-rows/v1` CSV row file per decision node. Context rows have the
 23 required columns and canonical SHA-256 hashes; row files have hand masks,
@@ -382,18 +383,20 @@ below.
 The second fixture
 [`fixtures/solver-plo4-profile-rows-v2.json`](fixtures/solver-plo4-profile-rows-v2.json)
 tests a distinct tree family `plo4-river-mixed-sizes-v1` (bet sizes `0.25` and
-`0.75`, raise size `0.5`) with boards `Qd7h5c3sJd` and `Tc6s6h4d2c`, pots `36`
-and `48`, and stacks `120` and `160`. Both trees have 45 nodes, 16 decision
-nodes (12 with three actions and 4 with two actions), 29 terminal nodes and at
-most 3 actions. Its recorded report is
+`0.75`, raise size `0.5`) with boards `Qd7h5c3sJd`, `Tc6s6h4d2c` and
+`Jh8d4s3cKd`, pots `36`, `48` and `40`, and stacks `120`, `160` and `140`.
+All three trees have 45 nodes, 16 decision nodes (12 with three actions and 4
+with two actions), 29 terminal nodes and at most 3 actions. Its recorded
+report is
 [`results/solver-profile-rows-plo4-v2.json`](results/solver-profile-rows-plo4-v2.json):
-32 decision nodes and 128 rows across two profiles, all 16 contexts per
-profile distinct, all 8 scorecard searches complete with validated models and
-`ev_coverage` `1.0`, all 24 mixed rule extractions complete with 60
+48 decision nodes and 192 rows across three profiles, all 16 contexts per
+profile distinct, all 12 scorecard searches complete with validated models and
+`ev_coverage` `1.0`, all 36 mixed rule extractions complete with 84
 qualifying rules, and maximum policy-value recomputation difference
 `7.105427357601002e-15` chips. Certified policy values in chips are
-`29.02524490339683`, `6.974755096603169` for `plo4-solver-mixed-sizes-0` and
-`5.794766181321208`, `42.20523381867879` for `plo4-solver-mixed-sizes-1`.
+`29.02524490339683`, `6.974755096603169` for `plo4-solver-mixed-sizes-0`,
+`5.794766181321208`, `42.20523381867879` for `plo4-solver-mixed-sizes-1`,
+and `17.6104489506256`, `22.3895510493744` for `plo4-solver-mixed-sizes-2`.
 The fits remain descriptive and make no population or held-out claim.
 
 ## Exact certification of fitted PLO4 policies (#555)
@@ -429,16 +432,18 @@ The recorded reports are
 [`results/solver-policy-certification-plo4-v1.json`](results/solver-policy-certification-plo4-v1.json)
 and
 [`results/solver-policy-certification-plo4-v2.json`](results/solver-policy-certification-plo4-v2.json).
-All 4 fitted profiles are certified and converged on the exact source trees.
-All fit nodes are complete and all rows are covered (24 nodes for v1, 32 for
-v2; 8 scorecard and 16 or 24 mixed-rule nodes). Source versus fitted NashConv
+All 5 fitted profiles are certified and converged on the exact source trees.
+All fit nodes are complete and all rows are covered (24 nodes for v1, 48 for
+v2; 8 scorecard and 16 or 36 mixed-rule nodes). Source versus fitted NashConv
 in chips is `5.935536083849741` versus `5.957627057444592` (delta
 `+0.02209097359485046`), `3.6579170150384224` versus `30.99233211881237`
 (delta `+27.33441510377395`), `2.4426515706058787` versus `4.378710564120143`
-(delta `+1.9360589935142647`) and `5.00599120613921` versus `7.731277356639429`
-(delta `+2.725286150500219`). The fitted policy is worse in all 4 profiles,
-better in 0 and tied in 0. Certification is exact on the declared trees only;
-it does not establish population validity or transfer beyond these fixtures.
+(delta `+1.9360589935142647`), `5.00599120613921` versus `7.731277356639429`
+(delta `+2.725286150500219`) and `2.9429182460906986` versus
+`15.577765892772142` (delta `+12.634847646681443`). The fitted policy is worse
+in all 5 profiles, better in 0 and tied in 0. Certification is exact on the
+declared trees only; it does not establish population validity or transfer
+beyond these fixtures.
 
 ## Recorded LLM candidate replay (#555)
 
@@ -494,8 +499,8 @@ results must be recomputed by the deterministic solver evaluator for the exact
 game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
-This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, four
-solver-resolved PLO4 profiles across two declared tree families and four
+This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, five
+solver-resolved PLO4 profiles across two declared tree families and five
 boards with exact source, argmax and complete fitted-policy certification
 extending the C scorecard/rule pipeline, held-out context transfer only
 through an explicit hash-bound action mapping on real solver-profile rows and
@@ -504,9 +509,8 @@ and an offline recorded-proposal LLM replay with a NO-GO decision. It does not
 complete issue #555: fitted policies remain worse than their source on these
 finite fixtures, tree families beyond the bounded fold/call, multi-size raise
 and mixed sizes fixtures are not covered, the blocker-ablation fixture remains
-synthetic, transfer covers three source/target pairs per solver fixture (both
-acting seats in v1, seat 0 only in v2 because seat-1 made-category support is
-disjoint), and the replay covers recorded mock proposals rather than a
-real-model experiment. Run
+synthetic, transfer covers three source/target pairs in v1 and four in v2 with
+both acting seats in each fixture, and the replay covers recorded mock
+proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.

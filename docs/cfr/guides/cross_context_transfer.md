@@ -71,8 +71,8 @@ both contexts.
 evaluator to the real exported rows of the v1 and v2 solver-resolved PLO4
 profiles instead of the synthetic fixture rows. The versioned plan
 `research/strategy_generalization/fixtures/solver-profile-transfer-v1.json`
-declares three source/target pairs per fixture (six pairs in total), each with
-an explicit hash-bound action mapping.
+declares three source/target pairs in v1 and four in v2 (seven pairs in total),
+each with an explicit hash-bound action mapping.
 
 For each pair the adapter runs `solver_profile_rows.py` live, takes the
 selected source and target decision-node rows, converts them to the transfer
@@ -90,17 +90,19 @@ the target context differs.
 | `v2-profile0-node12-to-profile1-node30` | `plo4-river-mixed-sizes-v1` | `plo4-solver-mixed-sizes-0`, node `12`, seat `0`, `r/check/bet:0.25/raise:0.5/raise:0.5/all-in` | `plo4-solver-mixed-sizes-1`, node `30`, seat `0`, `r/bet:0.25/raise:0.5/raise:0.5` | `0 -> 0`, `1 -> 2` (`fold -> fold`, `call-all-in -> all-in`) |
 | `v2-profile0-node24-to-profile1-node36-raise05-identity` | `plo4-river-mixed-sizes-v1` | `plo4-solver-mixed-sizes-0`, node `24`, seat `0`, `r/bet:0.25` | `plo4-solver-mixed-sizes-1`, node `36`, seat `0`, `r/bet:0.75` | identity `0 -> 0`, `1 -> 1`, `2 -> 2` (`fold`, `call`, `raise:0.5`) |
 | `v2-profile0-node18-to-profile1-node30-all-in-identity` | `plo4-river-mixed-sizes-v1` | `plo4-solver-mixed-sizes-0`, node `18`, seat `0`, `r/check/bet:0.75/raise:0.5` | `plo4-solver-mixed-sizes-1`, node `30`, seat `0`, `r/bet:0.25/raise:0.5/raise:0.5` | identity `0 -> 0`, `1 -> 1`, `2 -> 2` (`fold`, `call`, `all-in`) |
+| `v2-profile0-node33-to-profile2-node39-seat1` | `plo4-river-mixed-sizes-v1` | `plo4-solver-mixed-sizes-0`, node `33`, seat `1`, `r/bet:0.25/raise:0.5/raise:0.5/all-in` | `plo4-solver-mixed-sizes-2`, node `39`, seat `1`, `r/bet:0.75/raise:0.5` | `0 -> 0`, `1 -> 2` (`fold -> fold`, `call-all-in -> all-in`) |
 
-All six pairs change the board and range families and use distinct source and
+All seven pairs change the board and range families and use distinct source and
 target profiles in their fixture. Across the plan the pairs cover both acting
-seats (`0` and `1`), bet sizes `0.25`, `0.5`, `0.75` and `1.0`, and raise sizes
-`0.5` and `1.0`. The source action sets are `[fold, call-all-in]` with the
-`0 -> 0`, `1 -> 2` mapping, or three-action `[fold, call, raise:1]`,
-`[fold, call, raise:0.5]` and `[fold, call, all-in]` with the identity mapping.
-The v2 seat-1 cross-profile pairs are not declared because the two profiles
-have disjoint made-category support at seat 1 (profile `0` rows have categories
-`1` and `3`; profile `1` rows have categories `2`, `4` and `6`), so a
-made-category candidate would abstain on every positive-reach target row.
+seats (`0` and `1`) in each fixture, bet sizes `0.25`, `0.5`, `0.75` and `1.0`,
+and raise sizes `0.5` and `1.0`. The source action sets are
+`[fold, call-all-in]` with the `0 -> 0`, `1 -> 2` mapping, or three-action
+`[fold, call, raise:1]`, `[fold, call, raise:0.5]` and `[fold, call, all-in]`
+with the identity mapping. The third v2 profile `plo4-solver-mixed-sizes-2`
+(board `Jh8d4s3cKd`) has made categories `1` and `3` at seat 1, matching the
+seat-1 categories of `plo4-solver-mixed-sizes-0`, so the v2 seat-1 pair has
+covered target rows; without that profile the two original v2 profiles have
+disjoint seat-1 made-category support (`{1, 3}` versus `{2, 4, 6}`).
 
 ```sh
 python3 research/strategy_generalization/solver_profile_transfer.py \
@@ -114,13 +116,14 @@ python3 tests/test_strategy_solver_profile_transfer.py
 
 The recorded result is
 `research/strategy_generalization/results/solver-profile-transfer-plo4-v1.json`.
-It covers 6 pairs, 3 per fixture, 24 source rows, 24 target rows, both acting
-seats, and both declared raise sizes. In-domain evaluation covers all 4 rows in
-all 6 pairs; local regret is `0.0` in four pairs and `0.0573322410797208` (v2
-raise identity) and `0.0422604707576564` (v2 all-in identity) in the other two.
+It covers 7 pairs (3 in v1, 4 in v2), 28 source rows, 28 target rows, both
+acting seats in each fixture, and both declared raise sizes. In-domain
+evaluation covers all 4 rows in all 7 pairs; local regret is `0.0` in four pairs
+and `0.0573322410797208` (v2 raise identity), `0.0422604707576564` (v2 all-in
+identity) and `0.5299794438033688` (v2 seat-1 pair) in the other three.
 Held-out coverage ranges from `0.37634062971029414` to `1.0`, local regret from
-`1.4445939270150117` to `61.69325458378607`, signed EV delta from
-`-58.66139388481905` to `82.7185661598124`, and total variation from
+`1.4445939270150117` to `124.34421581969269`, signed EV delta from
+`-61.67654180701045` to `82.7185661598124`, and total variation from
 `0.2971583504595478` to `0.9549659967759386`. Per pair:
 
 | Pair | In-domain delta | Held-out coverage | Held-out regret | Held-out delta | Held-out TV |
@@ -131,19 +134,21 @@ Held-out coverage ranges from `0.37634062971029414` to `1.0`, local regret from
 | `v2-profile0-node12-to-profile1-node30` | `0.27464756336445856` | `0.791006145343142` | `19.94028982527705` | `-18.824236848586857` | `0.9549659967759386` |
 | `v2-profile0-node24-to-profile1-node36-raise05-identity` | `1.916999719237222` | `0.37634062971029414` | `61.69325458378607` | `-58.66139388481905` | `0.9523155885304543` |
 | `v2-profile0-node18-to-profile1-node30-all-in-identity` | `4.638262275285839` | `0.791006145343142` | `19.94028982527705` | `-18.824236848586857` | `0.9549659967759386` |
+| `v2-profile0-node33-to-profile2-node39-seat1` | `28.726025327301112` | `1.0` | `124.34421581969269` | `-61.67654180701045` | `0.614838058182164` |
 
-All six held-out evaluations flag source-context claims as false where target
-metrics differ, and held-out local regret exceeds in-domain regret in all six
+All seven held-out evaluations flag source-context claims as false where target
+metrics differ, and held-out local regret exceeds in-domain regret in all seven
 pairs. NashConv, exploitability and certificates remain `unsupported`, and
 independent best response remains unsupported.
 
 ## Limits
 
 The legacy fixture is synthetic. The solver-profile adapter uses real exported
-rows from the declared v1/v2 profiles, with three pairs per fixture and four
-rows per node. Acting seats differ across pairs, but each pair requires the
-same acting seat on both sides under the transfer contract, and v2 has no
-seat-1 pair because made-category support is disjoint there. The adapter does
+rows from the declared v1/v2 profiles, with three pairs in v1 and four in v2
+(three profiles in the v2 fixture) and four rows per node. Acting seats differ
+across pairs, and both seats are covered in each fixture; each pair still
+requires the same acting seat on both sides under the transfer contract. The
+adapter does
 not certify population validity, global exploitability, full-tree equilibrium
 quality or transfer to other games. The hash binds the explicit mapping but
 does not prove semantic equivalence, including the identity mappings on

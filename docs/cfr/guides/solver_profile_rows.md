@@ -3,7 +3,7 @@
 `research/strategy_generalization/solver_profile_rows.py` is an offline
 research adapter for issue #555. It drives the existing `pe-plo4-lane-a`,
 `pe-plo4-certify` and `pe-strategy-rules` tools, exports the solver-resolved
-PLO4 river profiles from two declared tree families and four boards as
+PLO4 river profiles from two declared tree families and five boards as
 versioned strategy-analysis CSV files, and runs the C rule/scorecard fitting
 pipeline on those rows. It adds no solver engine, runtime dependency or live
 assistance.
@@ -101,8 +101,9 @@ The versioned fixture
 `research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json`
 declares tree family `plo4-river-mixed-sizes-v1` with bet sizes `0.25` and
 `0.75` and raise size `0.5`, distinct from the first family and from the legacy
-fold/call family. Its two profiles use boards `Qd7h5c3sJd` and `Tc6s6h4d2c`,
-pots `36` and `48`, stacks `120` and `160`, and weighted four-combo ranges.
+fold/call family. Its three profiles use boards `Qd7h5c3sJd`, `Tc6s6h4d2c`
+and `Jh8d4s3cKd`, pots `36`, `48` and `40`, stacks `120`, `160` and `140`,
+and weighted four-combo ranges.
 Both trees have 45 nodes, 16 decision nodes (12 with three actions and 4 with
 two actions), 29 terminal nodes and at most 3 legal actions. The recorded
 report is
@@ -112,21 +113,22 @@ report is
 |---------|-------|----------------------------------------|--------------------------|------------------|------------------------------|
 | `plo4-solver-mixed-sizes-0` | `Qd7h5c3sJd` | `29.02524490339683`, `6.974755096603169` | `2.6645352591003757e-15` | `4/4` complete | `12/12` complete, `30` |
 | `plo4-solver-mixed-sizes-1` | `Tc6s6h4d2c` | `5.794766181321208`, `42.20523381867879` | `7.105427357601002e-15` | `4/4` complete | `12/12` complete, `30` |
+| `plo4-solver-mixed-sizes-2` | `Jh8d4s3cKd` | `17.6104489506256`, `22.3895510493744` | `3.552713678800501e-15` | `4/4` complete | `12/12` complete, `24` |
 
-Across the two new profiles, 128 rows and 32 decision contexts are exported
-with 32 distinct context hashes. All 8 scorecard searches are complete with
-validated models and `ev_coverage` `1.0` over 4 rows with EV each. All 24
-mixed rule extractions are complete, cover all 4 rows each, and produce 60
+Across the three new profiles, 192 rows and 48 decision contexts are exported
+with 48 distinct context hashes. All 12 scorecard searches are complete with
+validated models and `ev_coverage` `1.0` over 4 rows with EV each. All 36
+mixed rule extractions are complete, cover all 4 rows each, and produce 84
 qualifying rules in total. The maximum absolute policy-value recomputation
 difference from `pe-plo4-certify` is `7.105427357601002e-15` chips. Scorecard
 mean local EV loss per two-action node is `0`, `1.5281997067330675`,
-`0.5299794438033688`, `1.172356501208884` for `plo4-solver-mixed-sizes-0` and
-`0`, `0`, `0`, `0` for `plo4-solver-mixed-sizes-1`; the fits remain
-descriptive.
+`0.5299794438033688`, `1.172356501208884` for `plo4-solver-mixed-sizes-0`,
+`0`, `0`, `0`, `0` for `plo4-solver-mixed-sizes-1`, and `0`, `0`, `0`, `0`
+for `plo4-solver-mixed-sizes-2`; the fits remain descriptive.
 
 ## Limits
 
-The export is exact only for the four declared finite trees, boards and
+The export is exact only for the five declared finite trees, boards and
 weighted ranges in the two fixtures. The fits use only the `made` hand-feature
 dimension and are trained and evaluated on the same four rows per node. The
 separate adapter `solver_policy_certification.py` builds complete fitted
