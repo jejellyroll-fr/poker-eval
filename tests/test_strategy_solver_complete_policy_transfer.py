@@ -24,11 +24,20 @@ from solver_complete_policy_transfer import (
     summarize_complete_policy_transfer,
     validate_complete_transfer_plan,
 )
-from solver_profiles import SolverProfileError
+from solver_profile_rows import (
+    _board_cards_from_text,
+    omaha_best_value,
+    parse_weighted_range,
+)
+from solver_profiles import SolverProfileError, validate_fixture
 
 PLAN = ROOT / (
     "research/strategy_generalization/fixtures/"
     "solver-complete-policy-transfer-v1.json"
+)
+V4_FIXTURE = ROOT / (
+    "research/strategy_generalization/fixtures/"
+    "solver-plo4-profile-rows-v4.json"
 )
 LANE_A = os.environ.get("PE_PLO4_LANE_A")
 CERTIFY = os.environ.get("PE_PLO4_CERTIFY")
@@ -72,26 +81,39 @@ class CompletePolicyTransferUnitTests(unittest.TestCase):
 
     def test_plan_is_valid_with_explicit_hash_bound_mappings(self) -> None:
         parsed = validate_complete_transfer_plan(self.plan)
-        self.assertEqual(len(parsed["experiments"]), 2)
+        self.assertEqual(len(parsed["experiments"]), 4)
         expected = {
             "v1-profile0-to-v3-profile0": (
                 "solver-plo4-profiles-v1.json",
                 "plo4-solver-multi-size-0",
+                "plo4-solver-two-raise-0",
             ),
             "v2-profile1-to-v3-profile1": (
                 "solver-plo4-profile-rows-v2.json",
                 "plo4-solver-mixed-sizes-1",
+                "plo4-solver-two-raise-1",
+            ),
+            "v4-profile0-to-v3-profile1": (
+                "solver-plo4-profile-rows-v4.json",
+                "plo4-solver-flush-quads-0",
+                "plo4-solver-two-raise-1",
+            ),
+            "v4-profile1-to-v3-profile1": (
+                "solver-plo4-profile-rows-v4.json",
+                "plo4-solver-flush-quads-1",
+                "plo4-solver-two-raise-1",
             ),
         }
         self.assertEqual(parsed["allowed_features"], ["made_hand_score"])
         for experiment in parsed["experiments"]:
             experiment_id = experiment["experiment_id"]
             self.assertIn(experiment_id, expected)
-            source_fixture, source_profile = expected[experiment_id]
+            source_fixture, source_profile, target_profile = expected[experiment_id]
             self.assertEqual(experiment["source_fixture"], source_fixture)
             self.assertEqual(experiment["source_profile"], source_profile)
             self.assertEqual(experiment["target_fixture"],
                              "solver-plo4-profile-rows-v3.json")
+            self.assertEqual(experiment["target_profile"], target_profile)
             self.assertEqual(len(experiment["node_type_mappings"]), 5)
             self.assertEqual(len({
                 mapping["mapping_id"]
@@ -108,6 +130,30 @@ class CompletePolicyTransferUnitTests(unittest.TestCase):
                 )
                 self.assertEqual(set(mapping["source_node_by_seat"]),
                                  {"0", "1"})
+
+    def test_v4_source_fixture_ranges_cover_categories_5_and_7(self) -> None:
+        raw = json.loads(V4_FIXTURE.read_text(encoding="utf-8"))
+        parsed = validate_fixture(raw)
+        self.assertEqual(parsed["tree_family"],
+                         "plo4-river-two-raise-sizes-v1")
+        self.assertEqual({profile["profile_id"] for profile in parsed["profiles"]},
+                         {"plo4-solver-flush-quads-0",
+                          "plo4-solver-flush-quads-1"})
+        self.assertEqual({profile["board"] for profile in parsed["profiles"]},
+                         {"9h7h4h9s2c", "8h6h3h8s4c"})
+        for profile in parsed["profiles"]:
+            board_cards = _board_cards_from_text(profile["board"])
+            for range_name, required in (("range0", {2, 7}),
+                                         ("range1", {2, 5, 7})):
+                categories = {
+                    omaha_best_value(tuple(combo["cards"]), board_cards)[0]
+                    for combo in parse_weighted_range(
+                        profile[range_name],
+                        f"{profile['profile_id']}.{range_name}",
+                    )
+                }
+                self.assertTrue({5, 7} <= categories)
+                self.assertTrue(required <= categories)
 
     def test_plan_rejects_bad_mapping_and_unknown_fields(self) -> None:
         malformed = copy.deepcopy(self.plan)
@@ -204,7 +250,9 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
         }
         self.assertEqual(set(experiments),
                          {"v1-profile0-to-v3-profile0",
-                          "v2-profile1-to-v3-profile1"})
+                          "v2-profile1-to-v3-profile1",
+                          "v4-profile0-to-v3-profile1",
+                          "v4-profile1-to-v3-profile1"})
         supported = experiments["v1-profile0-to-v3-profile0"]
         self.assertEqual(supported["status"], "supported")
         self.assertIsNone(supported["unsupported_reason"])
@@ -262,7 +310,96 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
             for node in supported["nodes"]
         ))
 
-    def test_v3_profile1_complete_transfer_is_unsupported(self) -> None:
+    def test_v4_source_profiles_make_v3_profile1_supported_and_certified(self) -> None:
+        expected = {
+            "v4-profile0-to-v3-profile1": {
+                "source_profile": "plo4-solver-flush-quads-0",
+                "source_nash": 6.318258853713996,
+                "transferred_nash": 74.14925373134328,
+                "exploitability": 37.07462686567164,
+                "br_gaps": [7.7611940298507465, 66.38805970149254],
+                "delta_nash": 62.17043731320725,
+                "delta_expl": 31.085218656603626,
+                "delta_br": [4.4942755309464015, 57.676161782260856],
+            },
+            "v4-profile1-to-v3-profile1": {
+                "source_profile": "plo4-solver-flush-quads-1",
+                "source_nash": 4.939045172792341,
+                "transferred_nash": 99.31343283582089,
+                "exploitability": 49.656716417910445,
+                "br_gaps": [32.92537313432836, 66.38805970149254],
+                "delta_nash": 87.33461641768486,
+                "delta_expl": 43.66730820884243,
+                "delta_br": [29.658454635424015, 57.676161782260856],
+            },
+        }
+        for experiment_id, values in expected.items():
+            experiment = next(
+                item for item in self.report["experiments"]
+                if item["experiment_id"] == experiment_id
+            )
+            self.assertEqual(experiment["status"], "supported")
+            self.assertIsNone(experiment["unsupported_reason"])
+            self.assertEqual(experiment["uncovered_categories"], [])
+            self.assertEqual(experiment["uncovered_rows"], 0)
+            source = experiment["source_profile"]
+            self.assertEqual(source["profile_id"], values["source_profile"])
+            self.assertEqual(source["fixture"],
+                             "solver-plo4-profile-rows-v4.json")
+            self.assertAlmostEqual(source["certificate_nashconv_chips"],
+                                   values["source_nash"], places=9)
+            target = experiment["target_profile"]
+            self.assertEqual(target["profile_id"],
+                             "plo4-solver-two-raise-1")
+            self.assertEqual(target["fixture"],
+                             "solver-plo4-profile-rows-v3.json")
+            self.assertEqual(target["board"], "KdKsTd8h3d")
+            self.assertEqual(target["tree_family"],
+                             "plo4-river-two-raise-sizes-v1")
+            self.assertAlmostEqual(target["certificate"]["nashconv_chips"],
+                                   11.978816418136029, places=9)
+            transferred = experiment["transferred_profile"]
+            certificate = transferred["certificate"]
+            self.assertEqual(certificate["verdict"], "certified")
+            self.assertTrue(certificate["converged"])
+            self.assertEqual(certificate["tree_hash"], target["tree_hash"])
+            self.assertNotEqual(transferred["strategy_hash"],
+                                target["strategy_hash"])
+            self.assertEqual(transferred["averaging"], "declared")
+            self.assertAlmostEqual(certificate["nashconv_chips"],
+                                   values["transferred_nash"], places=9)
+            self.assertAlmostEqual(certificate["exploitability_chips"],
+                                   values["exploitability"], places=9)
+            for player in range(2):
+                self.assertAlmostEqual(certificate["br_gap_chips"][player],
+                                       values["br_gaps"][player], places=9)
+            self.assertEqual(transferred["changed_combo_columns"], 80)
+            self.assertEqual(transferred["total_combo_columns"], 80)
+            self.assertFalse(transferred["source_policy_equal"])
+            delta = experiment["paired_delta_transferred_minus_source"]
+            self.assertAlmostEqual(delta["nash_conv_chips"],
+                                   values["delta_nash"], places=9)
+            self.assertAlmostEqual(delta["exploitability_chips"],
+                                   values["delta_expl"], places=9)
+            for player in range(2):
+                self.assertAlmostEqual(delta["br_gap_chips"][player],
+                                       values["delta_br"][player], places=9)
+            self.assertEqual(delta["direction"], "worse")
+            self.assertEqual(len(experiment["nodes"]), 20)
+            self.assertTrue(all(node["uncovered_rows"] == 0
+                                for node in experiment["nodes"]))
+            self.assertTrue(all(
+                node["action_mapping"] ==
+                {str(action): action for action in range(len(node["action_mapping"]))}
+                for node in experiment["nodes"]
+            ))
+            self.assertTrue(all(
+                node["action_mapping_hash"] ==
+                independent_mapping_hash(node["action_mapping"])
+                for node in experiment["nodes"]
+            ))
+
+    def test_v3_profile1_v2_source_remains_unsupported(self) -> None:
         unsupported = next(
             item for item in self.report["experiments"]
             if item["experiment_id"] == "v2-profile1-to-v3-profile1"
@@ -292,37 +429,62 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
         self.assertTrue(any(
             node["uncovered_categories"] for node in unsupported["nodes"]
         ))
+
+    def test_summary_counts_and_deltas_after_v4_source_closure(self) -> None:
         summary = self.report["summary"]
-        self.assertEqual(summary["experiment_count"], 2)
-        self.assertEqual(summary["supported_count"], 1)
+        self.assertEqual(summary["experiment_count"], 4)
+        self.assertEqual(summary["supported_count"], 3)
         self.assertEqual(summary["unsupported_count"], 1)
-        self.assertEqual(summary["certified_transferred_profile_count"], 1)
-        self.assertEqual(summary["source_fixture_count"], 2)
+        self.assertEqual(summary["certified_transferred_profile_count"], 3)
+        self.assertEqual(summary["source_fixture_count"], 3)
         self.assertEqual(summary["target_fixture_count"], 1)
+        self.assertEqual(summary["source_profile_ids"],
+                         ["plo4-solver-flush-quads-0",
+                          "plo4-solver-flush-quads-1",
+                          "plo4-solver-mixed-sizes-1",
+                          "plo4-solver-multi-size-0"])
         self.assertEqual(summary["target_profile_ids"],
                          ["plo4-solver-two-raise-0",
                           "plo4-solver-two-raise-1"])
         self.assertFalse(summary["all_experiment_rows_covered"])
         self.assertTrue(summary["all_supported_rows_covered"])
-        self.assertEqual(summary["profiles_where_transferred_is_worse"], 1)
+        self.assertEqual(summary["profiles_where_transferred_is_worse"], 3)
         self.assertEqual(summary["profiles_where_transferred_is_better"], 0)
         self.assertEqual(summary["profiles_where_transferred_is_tied"], 0)
-        self.assertEqual(summary["changed_combo_columns"], 80)
-        self.assertEqual(summary["total_combo_columns"], 80)
-        self.assertAlmostEqual(
-            summary["transferred_nash_conv_chips"]["mean"],
-            33.30909090909091, places=9,
+        self.assertEqual(summary["changed_combo_columns"], 240)
+        self.assertEqual(summary["total_combo_columns"], 240)
+        self.assertEqual(
+            summary["unsupported_experiments"],
+            [{
+                "experiment_id": "v2-profile1-to-v3-profile1",
+                "reason": "uncovered_target_made_categories",
+                "uncovered_categories": [5, 7],
+                "uncovered_rows": 30,
+            }],
         )
-        self.assertAlmostEqual(
-            summary["target_source_nash_conv_chips"]["mean"],
-            1.790377442865366, places=9,
-        )
-        self.assertAlmostEqual(
-            summary[
-                "paired_delta_transferred_minus_source_nash_conv_chips"
-            ]["mean"],
-            31.518713466225545, places=9,
-        )
+        transferred = summary["transferred_nash_conv_chips"]
+        self.assertAlmostEqual(transferred["minimum"],
+                               33.30909090909091, places=9)
+        self.assertAlmostEqual(transferred["maximum"],
+                               99.31343283582089, places=9)
+        self.assertAlmostEqual(transferred["mean"],
+                               68.92392582541835, places=9)
+        target_source = summary["target_source_nash_conv_chips"]
+        self.assertAlmostEqual(target_source["minimum"],
+                               1.790377442865366, places=9)
+        self.assertAlmostEqual(target_source["maximum"],
+                               11.978816418136029, places=9)
+        self.assertAlmostEqual(target_source["mean"],
+                               8.582670093045808, places=9)
+        deltas = summary[
+            "paired_delta_transferred_minus_source_nash_conv_chips"
+        ]
+        self.assertAlmostEqual(deltas["minimum"],
+                               31.518713466225545, places=9)
+        self.assertAlmostEqual(deltas["maximum"],
+                               87.33461641768486, places=9)
+        self.assertAlmostEqual(deltas["mean"],
+                               60.34125573237255, places=9)
 
     def test_complete_policy_transfer_is_deterministic_and_cli(self) -> None:
         second = evaluate_complete_policy_transfer(

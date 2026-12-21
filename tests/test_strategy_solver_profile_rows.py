@@ -37,6 +37,9 @@ FIXTURE_V2 = ROOT / (
 FIXTURE_V3 = ROOT / (
     "research/strategy_generalization/fixtures/solver-plo4-profile-rows-v3.json"
 )
+FIXTURE_V4 = ROOT / (
+    "research/strategy_generalization/fixtures/solver-plo4-profile-rows-v4.json"
+)
 LANE_A = os.environ.get("PE_PLO4_LANE_A")
 CERTIFY = os.environ.get("PE_PLO4_CERTIFY")
 STRATEGY_RULES = os.environ.get("PE_STRATEGY_RULES")
@@ -324,6 +327,31 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                              previous_ranges)
             parse_weighted_range(profile["range0"], "v3.range0")
             parse_weighted_range(profile["range1"], "v3.range1")
+
+    def test_fourth_fixture_covers_categories_5_and_7(self) -> None:
+        from solver_profile_rows import _board_cards_from_text
+        from solver_profiles import validate_fixture
+
+        fourth = validate_fixture(json.loads(FIXTURE_V4.read_text(encoding="utf-8")))
+        self.assertEqual(fourth["tree_family"],
+                         "plo4-river-two-raise-sizes-v1")
+        self.assertEqual(len(fourth["profiles"]), 2)
+        self.assertEqual({profile["profile_id"] for profile in fourth["profiles"]},
+                         {"plo4-solver-flush-quads-0",
+                          "plo4-solver-flush-quads-1"})
+        self.assertEqual({profile["board"] for profile in fourth["profiles"]},
+                         {"9h7h4h9s2c", "8h6h3h8s4c"})
+        for profile in fourth["profiles"]:
+            cards = _board_cards_from_text(profile["board"])
+            for range_name in ("range0", "range1"):
+                categories = {
+                    omaha_best_value(tuple(combo["cards"]), cards)[0]
+                    for combo in parse_weighted_range(
+                        profile[range_name],
+                        f"{profile['profile_id']}.{range_name}",
+                    )
+                }
+                self.assertTrue({2, 5, 7} <= categories)
 
     def test_summary_counts_exports_fits_and_exact_policy_values(self) -> None:
         node = {
@@ -721,6 +749,69 @@ class SolverProfileRowThirdFamilyTests(unittest.TestCase):
             self.assertEqual(json.loads(output.read_text(encoding="utf-8")),
                              self.report)
             self.assertEqual(json.loads(stdout.getvalue()), self.report)
+
+
+@unittest.skipUnless(
+    LANE_A and CERTIFY and STRATEGY_RULES and
+    Path(LANE_A).is_file() and Path(CERTIFY).is_file() and
+    Path(STRATEGY_RULES).is_file(),
+    "pe-plo4-lane-a, pe-plo4-certify and pe-strategy-rules paths are not configured",
+)
+class SolverProfileRowFourthFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.fixture = json.loads(FIXTURE_V4.read_text(encoding="utf-8"))
+        cls.report = evaluate_solver_profile_rows(
+            cls.fixture, Path(LANE_A), Path(CERTIFY), Path(STRATEGY_RULES)
+        )
+
+    def test_v4_source_fixture_exports_and_fits_completely(self) -> None:
+        report = self.report
+        self.assertEqual(report["schema"], REPORT_SCHEMA)
+        self.assertEqual(report["tree_family"],
+                         "plo4-river-two-raise-sizes-v1")
+        self.assertEqual({entry["board"] for entry in report["profiles"]},
+                         {"9h7h4h9s2c", "8h6h3h8s4c"})
+        expected_nash = {
+            "plo4-solver-flush-quads-0": 6.318258853713996,
+            "plo4-solver-flush-quads-1": 4.939045172792341,
+        }
+        for entry in report["profiles"]:
+            tree = entry["tree"]
+            self.assertEqual(tree["nodes"], 57)
+            self.assertEqual(tree["decisions"], 20)
+            self.assertEqual(tree["terminals"], 37)
+            self.assertEqual(tree["max_actions"], 4)
+            self.assertEqual(entry["export_summary"]["decision_nodes"], 20)
+            self.assertEqual(entry["export_summary"]["total_rows"], 80)
+            self.assertEqual(entry["export_summary"]["scorecard_nodes"], 8)
+            self.assertEqual(entry["export_summary"]["rule_nodes"], 12)
+            self.assertEqual(
+                Counter(node["action_count"] for node in entry["nodes"]),
+                Counter({3: 8, 2: 8, 4: 4}),
+            )
+            self.assertAlmostEqual(
+                entry["source_profile"]["certificate"]["nashconv_chips"],
+                expected_nash[entry["profile_id"]], places=9,
+            )
+            for node in entry["nodes"]:
+                categories = {row["made_category"] for row in node["rows"]}
+                self.assertTrue({5, 7} <= categories)
+                self.assertEqual(node["row_count"], 4)
+                self.assertIsNotNone(node["fit"])
+                self.assertTrue(node["fit"]["complete"])
+        summary = report["summary"]
+        self.assertEqual(summary["profile_count"], 2)
+        self.assertEqual(summary["exported_decision_nodes"], 40)
+        self.assertEqual(summary["exported_row_count"], 160)
+        self.assertEqual(summary["scorecard_fit_count"], 16)
+        self.assertEqual(summary["rule_fit_count"], 24)
+        self.assertEqual(summary["rule_qualifying_rule_count"], 84)
+        self.assertEqual(summary["distinct_decision_context_hashes"], 40)
+        self.assertTrue(summary["all_policy_values_exact"])
+        self.assertLessEqual(
+            summary["max_policy_value_recompute_abs_diff_chips"], 1e-9
+        )
 
 
 if __name__ == "__main__":
