@@ -7,6 +7,12 @@ checks its policy probabilities and conditional action values against the
 independent pairwise oracle before the optional fixture writer serializes the
 first row.
 
+`kuhn_equilibrium_v1.jsonl` is a public synthetic, independently derived exact
+behavioral equilibrium of the two-player zero-sum Kuhn poker game. It exercises
+the versioned neutral interchange and exact OpenSpiel best-response path; see
+`research/strategy_interop/README.md` for the reproducible certificate command.
+It does not represent a commercial solver export or a PLO profile.
+
 The profile and its context hashes are deterministic test inputs. This is a
 native API contract fixture, not evidence from a production solve. Its context
 artifact references and reach weights are not verified; its conditional action
