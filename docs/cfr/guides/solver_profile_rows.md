@@ -2,8 +2,8 @@
 
 `research/strategy_generalization/solver_profile_rows.py` is an offline
 research adapter for issue #555. It drives the existing `pe-plo4-lane-a`,
-`pe-plo4-certify` and `pe-strategy-rules` tools, exports the two
-solver-resolved PLO4 river profiles from the multi-size raise tree family as
+`pe-plo4-certify` and `pe-strategy-rules` tools, exports the solver-resolved
+PLO4 river profiles from two declared tree families and four boards as
 versioned strategy-analysis CSV files, and runs the C rule/scorecard fitting
 pipeline on those rows. It adds no solver engine, runtime dependency or live
 assistance.
@@ -48,12 +48,18 @@ For every declared profile the adapter:
 ## Reproduction
 
 ```sh
-python3 research/strategy_generalization/solver_profile_rows.py \
-  research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json \
-  --lane-a build/macos/tools/pe-plo4-lane-a \
-  --certify build/macos/tools/pe-plo4-certify \
-  --strategy-rules build/macos/tools/pe-strategy-rules \
-  --output research/strategy_generalization/results/solver-profile-rows-plo4-v1.json
+for family in v1 v2; do
+  fixture=research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json
+  if [ "$family" = v2 ]; then
+    fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json
+  fi
+  python3 research/strategy_generalization/solver_profile_rows.py \
+    "$fixture" \
+    --lane-a build/macos/tools/pe-plo4-lane-a \
+    --certify build/macos/tools/pe-plo4-certify \
+    --strategy-rules build/macos/tools/pe-strategy-rules \
+    --output "research/strategy_generalization/results/solver-profile-rows-plo4-$family.json"
+done
 python3 tests/test_strategy_solver_profile_rows.py
 ```
 
@@ -61,16 +67,18 @@ The CTest entry `pe_strategy_generalization_solver_plo4_profile_rows` injects
 the tool paths through `PE_PLO4_LANE_A`, `PE_PLO4_CERTIFY` and
 `PE_STRATEGY_RULES`. The Python test also covers range parsing, the Omaha
 evaluator, exact row EV computation on a tiny tree, CSV layout, summary
-validation and malformed input rejection without tools; integration assertions
-run only when all three tool paths are configured.
+validation, second-fixture declarations and malformed input rejection without
+tools; integration assertions run both fixtures only when all three tool paths
+are configured.
 
 ## Recorded result
 
-The checked-in report is
-`research/strategy_generalization/results/solver-profile-rows-plo4-v1.json`.
-Each profile has 12 decision nodes (8 with three actions and 4 with two
-actions), 4 rows per node and 48 exported rows in total. All 24 exported
-decision contexts have distinct context hashes.
+The first checked-in report is
+`research/strategy_generalization/results/solver-profile-rows-plo4-v1.json`
+for tree family `plo4-river-multi-size-raise-v1` (bet sizes `0.5` and `1`,
+raise size `1`). Each profile has 12 decision nodes (8 with three actions and
+4 with two actions), 4 rows per node and 48 exported rows in total. All 24
+exported decision contexts have distinct context hashes.
 
 | Profile | Board | Certified policy value chips (P0, P1) | Max recompute difference | Scorecard models | Rule fits / qualifying rules |
 |---------|-------|----------------------------------------|--------------------------|------------------|------------------------------|
@@ -87,12 +95,42 @@ node is `0`, `0`, `0`, `8.1680166003061` for profile 0 and `0`,
 `4.77802288363074`, `10.335807803803313`, `3.4419787873266743` for profile 1;
 the fits are descriptive and are not certified as a replacement strategy.
 
+## Second tree family and boards
+
+The versioned fixture
+`research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json`
+declares tree family `plo4-river-mixed-sizes-v1` with bet sizes `0.25` and
+`0.75` and raise size `0.5`, distinct from the first family and from the legacy
+fold/call family. Its two profiles use boards `Qd7h5c3sJd` and `Tc6s6h4d2c`,
+pots `36` and `48`, stacks `120` and `160`, and weighted four-combo ranges.
+Both trees have 45 nodes, 16 decision nodes (12 with three actions and 4 with
+two actions), 29 terminal nodes and at most 3 legal actions. The recorded
+report is
+`research/strategy_generalization/results/solver-profile-rows-plo4-v2.json`.
+
+| Profile | Board | Certified policy value chips (P0, P1) | Max recompute difference | Scorecard models | Rule fits / qualifying rules |
+|---------|-------|----------------------------------------|--------------------------|------------------|------------------------------|
+| `plo4-solver-mixed-sizes-0` | `Qd7h5c3sJd` | `29.02524490339683`, `6.974755096603169` | `2.6645352591003757e-15` | `4/4` complete | `12/12` complete, `30` |
+| `plo4-solver-mixed-sizes-1` | `Tc6s6h4d2c` | `5.794766181321208`, `42.20523381867879` | `7.105427357601002e-15` | `4/4` complete | `12/12` complete, `30` |
+
+Across the two new profiles, 128 rows and 32 decision contexts are exported
+with 32 distinct context hashes. All 8 scorecard searches are complete with
+validated models and `ev_coverage` `1.0` over 4 rows with EV each. All 24
+mixed rule extractions are complete, cover all 4 rows each, and produce 60
+qualifying rules in total. The maximum absolute policy-value recomputation
+difference from `pe-plo4-certify` is `7.105427357601002e-15` chips. Scorecard
+mean local EV loss per two-action node is `0`, `1.5281997067330675`,
+`0.5299794438033688`, `1.172356501208884` for `plo4-solver-mixed-sizes-0` and
+`0`, `0`, `0`, `0` for `plo4-solver-mixed-sizes-1`; the fits remain
+descriptive.
+
 ## Limits
 
-The export is exact only for the two declared finite trees, boards and
-weighted ranges. The fits use only the `made` hand-feature dimension, are
-trained and evaluated on the same four rows per node, and are not certified by
-an independent best-response tool. They do not establish population validity,
-global exploitability, held-out scorecard transfer, confidence intervals or
-broad tree-family coverage. Real LLM candidate-generation evidence and
-fitted-policy certification remain open for #555.
+The export is exact only for the four declared finite trees, boards and
+weighted ranges in the two fixtures. The fits use only the `made` hand-feature
+dimension, are trained and evaluated on the same four rows per node, and are
+not certified by an independent best-response tool. They do not establish
+population validity, global exploitability, held-out scorecard transfer,
+confidence intervals or broad tree-family coverage. Real LLM
+candidate-generation evidence and fitted-policy certification remain open for
+#555.
