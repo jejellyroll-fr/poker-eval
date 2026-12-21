@@ -34,6 +34,9 @@ FIXTURE = ROOT / (
 FIXTURE_V2 = ROOT / (
     "research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json"
 )
+FIXTURE_V3 = ROOT / (
+    "research/strategy_generalization/fixtures/solver-plo4-profile-rows-v3.json"
+)
 LANE_A = os.environ.get("PE_PLO4_LANE_A")
 CERTIFY = os.environ.get("PE_PLO4_CERTIFY")
 STRATEGY_RULES = os.environ.get("PE_STRATEGY_RULES")
@@ -275,6 +278,7 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
         cls.fixtures = {
             "v1": json.loads(FIXTURE.read_text(encoding="utf-8")),
             "v2": json.loads(FIXTURE_V2.read_text(encoding="utf-8")),
+            "v3": json.loads(FIXTURE_V3.read_text(encoding="utf-8")),
         }
         cls.reports = {
             name: evaluate_fitted_policy_certification(
@@ -283,7 +287,7 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
             for name, fixture in cls.fixtures.items()
         }
 
-    def test_both_fixtures_certify_complete_fitted_policies(self) -> None:
+    def test_all_fixtures_certify_complete_fitted_policies(self) -> None:
         expected = {
             "v1": {
                 "tree_family": "plo4-river-multi-size-raise-v1",
@@ -324,6 +328,25 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                     "plo4-solver-mixed-sizes-2": (
                         2.9429182460906986, 15.577765892772142,
                         12.634847646681443,
+                    ),
+                },
+            },
+            "v3": {
+                "tree_family": "plo4-river-two-raise-sizes-v1",
+                "profiles": 2,
+                "nodes": 40,
+                "scorecards": 16,
+                "rules": 24,
+                "columns": 160,
+                "changed": 106,
+                "nash": {
+                    "plo4-solver-two-raise-0": (
+                        1.790377442865366, 1.8080883924281237,
+                        0.01771094956275765,
+                    ),
+                    "plo4-solver-two-raise-1": (
+                        11.978816418136029, 22.159473296976564,
+                        10.180656878840535,
                     ),
                 },
             },
@@ -429,6 +452,31 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
             with redirect_stdout(stdout):
                 status = main([
                     str(FIXTURE_V2),
+                    "--lane-a", LANE_A,
+                    "--certify", CERTIFY,
+                    "--strategy-rules", STRATEGY_RULES,
+                    "--output", str(output),
+                ])
+            self.assertEqual(status, 0)
+            self.assertEqual(
+                json.loads(output.read_text(encoding="utf-8")), first
+            )
+            self.assertEqual(json.loads(stdout.getvalue()), first)
+
+
+    def test_v3_fitted_policy_certification_is_deterministic_and_cli(self) -> None:
+        first = self.reports["v3"]
+        second = evaluate_fitted_policy_certification(
+            self.fixtures["v3"], Path(LANE_A), Path(CERTIFY),
+            Path(STRATEGY_RULES),
+        )
+        self.assertEqual(second, first)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "fitted-certification-v3.json"
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                status = main([
+                    str(FIXTURE_V3),
                     "--lane-a", LANE_A,
                     "--certify", CERTIFY,
                     "--strategy-rules", STRATEGY_RULES,

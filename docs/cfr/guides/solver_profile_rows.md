@@ -3,7 +3,7 @@
 `research/strategy_generalization/solver_profile_rows.py` is an offline
 research adapter for issue #555. It drives the existing `pe-plo4-lane-a`,
 `pe-plo4-certify` and `pe-strategy-rules` tools, exports the solver-resolved
-PLO4 river profiles from two declared tree families and five boards as
+PLO4 river profiles from three declared tree families and seven boards as
 versioned strategy-analysis CSV files, and runs the C rule/scorecard fitting
 pipeline on those rows. It adds no solver engine, runtime dependency or live
 assistance.
@@ -48,10 +48,13 @@ For every declared profile the adapter:
 ## Reproduction
 
 ```sh
-for family in v1 v2; do
+for family in v1 v2 v3; do
   fixture=research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json
   if [ "$family" = v2 ]; then
     fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json
+  fi
+  if [ "$family" = v3 ]; then
+    fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v3.json
   fi
   python3 research/strategy_generalization/solver_profile_rows.py \
     "$fixture" \
@@ -67,9 +70,9 @@ The CTest entry `pe_strategy_generalization_solver_plo4_profile_rows` injects
 the tool paths through `PE_PLO4_LANE_A`, `PE_PLO4_CERTIFY` and
 `PE_STRATEGY_RULES`. The Python test also covers range parsing, the Omaha
 evaluator, exact row EV computation on a tiny tree, CSV layout, summary
-validation, second-fixture declarations and malformed input rejection without
-tools; integration assertions run both fixtures only when all three tool paths
-are configured.
+validation, third-fixture declarations and malformed input rejection without
+tools; integration assertions run all three fixtures only when all three tool
+paths are configured.
 
 ## Recorded result
 
@@ -126,10 +129,43 @@ mean local EV loss per two-action node is `0`, `1.5281997067330675`,
 `0`, `0`, `0`, `0` for `plo4-solver-mixed-sizes-1`, and `0`, `0`, `0`, `0`
 for `plo4-solver-mixed-sizes-2`; the fits remain descriptive.
 
+## Third tree family and held-out target profiles
+
+The versioned fixture
+`research/strategy_generalization/fixtures/solver-plo4-profile-rows-v3.json`
+declares tree family `plo4-river-two-raise-sizes-v1` with bet sizes `0.5` and
+`1.0` and raise sizes `0.5` and `1.0`, distinct from the v1/v2 families and the
+legacy fold/call family. Its two independent target profiles use boards
+`Ah9d7s5c2h` and `KdKsTd8h3d`, pots `44` and `52`, stacks `150` and `170`, and
+new weighted four-combo range pairs disjoint from all v1/v2 profiles. Both
+trees have 57 nodes, 20 decision nodes (8 with two, 8 with three and 4 with
+four actions), 37 terminal nodes and at most 4 legal actions. The recorded
+report is
+`research/strategy_generalization/results/solver-profile-rows-plo4-v3.json`.
+
+| Profile | Board | Certified policy value chips (P0, P1) | Max recompute difference | Scorecard models | Rule fits / qualifying rules |
+|---------|-------|----------------------------------------|--------------------------|------------------|------------------------------|
+| `plo4-solver-two-raise-0` | `Ah9d7s5c2h` | `44.80068972427431`, `-0.8006897242742986` | `1.4210854715202004e-14` | `8/8` complete | `12/12` complete, `30` |
+| `plo4-solver-two-raise-1` | `KdKsTd8h3d` | `42.686160611022295`, `9.313839388977707` | `3.552713678800501e-15` | `8/8` complete | `12/12` complete, `30` |
+
+Across the two target profiles, 160 rows and 40 decision contexts are exported
+with 40 distinct context hashes. All 16 scorecard searches are complete with
+validated models and `ev_coverage` `1.0` over 4 rows with EV each. All 24
+mixed rule extractions are complete, cover all 4 rows each, and produce 60
+qualifying rules in total. The maximum absolute policy-value recomputation
+difference from `pe-plo4-certify` is `1.4210854715202004e-14` chips. Scorecard
+mean local EV loss per two-action node is `1.5503958200902697`,
+`3.1410992819065715`, `2.569578217301742`, `5.979227827607461`,
+`9.116500500705165`, `0.3794116729537735`, `2.0598931953889137` and
+`0.691788445321467` for `plo4-solver-two-raise-0`, and `0` for all eight
+nodes of `plo4-solver-two-raise-1`; the fits remain descriptive. These profiles
+stay separate from the v1/v2 transfer plan and serve as independent target
+fixtures.
+
 ## Limits
 
-The export is exact only for the five declared finite trees, boards and
-weighted ranges in the two fixtures. The fits use only the `made` hand-feature
+The export is exact only for the seven declared finite trees, boards and
+weighted ranges in the three fixtures. The fits use only the `made` hand-feature
 dimension and are trained and evaluated on the same four rows per node. The
 separate adapter `solver_policy_certification.py` builds complete fitted
 policies from these artifacts and certifies them exactly with

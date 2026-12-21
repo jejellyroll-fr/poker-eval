@@ -1,0 +1,54 @@
+{
+  "schema": "pe-strategy-generalization-solver-profile-fixture/v1",
+  "tree_family": "plo4-river-two-raise-sizes-v1",
+  "profiles": [
+    {
+      "profile_id": "plo4-solver-two-raise-0",
+      "board": "Ah9d7s5c2h",
+      "pot": 44,
+      "stack": 150,
+      "invested": 0,
+      "big_blind": 2,
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "raise_fractions": [
+        0.5,
+        1.0
+      ],
+      "min_raise": 2,
+      "range0": "AcAdKsQd:2,AsKhJdJh:1,KcKdTs9h:0.5,8c8d6h6s:1",
+      "range1": "AsAdQcQs:1,KhKcJcJd:2,TdTs8s8h:1,6c6d4h4s:0.5",
+      "algorithm": "dcfr",
+      "seed": 71,
+      "iterations": 100,
+      "exploitability_interval": 100,
+      "certify_max_iterations": 64
+    },
+    {
+      "profile_id": "plo4-solver-two-raise-1",
+      "board": "KdKsTd8h3d",
+      "pot": 52,
+      "stack": 170,
+      "invested": 0,
+      "big_blind": 2,
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "raise_fractions": [
+        0.5,
+        1.0
+      ],
+      "min_raise": 2,
+      "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+      "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
+      "algorithm": "dcfr",
+      "seed": 83,
+      "iterations": 100,
+      "exploitability_interval": 100,
+      "certify_max_iterations": 64
+    }
+  ]
+}
