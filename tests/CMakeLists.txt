@@ -1108,6 +1108,12 @@ if(Python3_Interpreter_FOUND)
         LABELS "research;strategy;issue555"
         RUN_SERIAL TRUE
         TIMEOUT 60)
+    add_test(NAME pe_strategy_generalization_river_blocker_ablation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_river_blocker_ablation.py)
+    set_tests_properties(pe_strategy_generalization_river_blocker_ablation PROPERTIES
+        LABELS "research;strategy;issue555"
+        TIMEOUT 120)
     add_test(NAME pe_strategy_scorecard_matched_comparison
         COMMAND Python3::Interpreter
             ${PROJECT_SOURCE_DIR}/research/strategy_generalization/compare_scorecard_fixture.py
