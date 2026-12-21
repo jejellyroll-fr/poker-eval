@@ -1161,6 +1161,14 @@ if(Python3_Interpreter_FOUND)
             LABELS "research;strategy;issue555"
             RUN_SERIAL TRUE
             TIMEOUT 180)
+        add_test(NAME pe_strategy_generalization_solver_complete_policy_transfer
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_complete_policy_transfer.py)
+        set_tests_properties(pe_strategy_generalization_solver_complete_policy_transfer PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 180)
     endif()
     add_test(NAME pe_strategy_scorecard_matched_comparison
         COMMAND Python3::Interpreter

@@ -158,8 +158,11 @@ Held-out coverage ranges from `0.15838859617985618` to `1.0`, local regret from
 All twelve held-out evaluations flag source-context claims as false where
 target metrics differ. Held-out local regret exceeds in-domain regret in ten of
 twelve pairs; in the two v3 profile-1 pairs both regrets are `0.0` on covered
-rows. NashConv, exploitability and certificates remain `unsupported`, and
-independent best response remains unsupported.
+rows. NashConv, exploitability and certificates remain `unsupported` in these
+local row reports, and independent best response remains unsupported here; a
+separate adapter builds and certifies complete transferred policies for
+supported v3 target profiles in
+`solver_complete_policy_transfer.md`.
 
 ## Limits
 

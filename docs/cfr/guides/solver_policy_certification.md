@@ -92,5 +92,8 @@ weighted ranges in the three fixtures. The fitted policies use only the `made`
 hand-feature dimension and are built from same-row fits; certification proves
 exploitability on the declared tree, not strategic quality or transfer to
 other boards, ranges, tree families or opponent models. It does not establish
-population validity, confidence intervals or broad tree-family coverage. Real
-LLM candidate-generation evidence remains open for #555.
+population validity, confidence intervals or broad tree-family coverage. A
+separate adapter transfers source made-category rules to complete target v3
+policies and certifies supported cases; see
+`solver_complete_policy_transfer.md`. Real LLM candidate-generation evidence
+remains open for #555.

@@ -272,6 +272,25 @@ in-domain regret in ten of twelve pairs; in the two v3 profile-1 pairs both
 regrets are `0.0` on covered rows. The source and target nodes are finite real
 solver-profile rows; mapping semantic equivalence remains a declared assumption.
 
+## Complete transferred policy certification (#555)
+
+`solver_complete_policy_transfer.py` builds complete target policies from
+source-profile made-category argmax rules and explicit hash-bound node-type
+action mappings, then certifies them independently with `pe-plo4-certify`.
+The versioned plan
+[`fixtures/solver-complete-policy-transfer-v1.json`](fixtures/solver-complete-policy-transfer-v1.json)
+declares two experiments targeting the independent v3 profiles. The v1
+profile-0 to v3 profile-0 experiment covers all target categories and produces
+a complete certified policy: target source NashConv `1.790377442865366` chips
+becomes `33.30909090909091` (delta `+31.518713466225545`), exploitability
+`16.654545454545456`, BR gaps `9.309090909090909` and `24.0`, and `80/80`
+combo columns change across 20 nodes. The v2 profile-1 to v3 profile-1
+experiment is unsupported: target made categories `5` and `7` have no source
+rule, leaving `30/80` rows uncovered, with no hidden fallback and no
+transferred certificate. The target solver profile itself is still certified
+(`11.978816418136029` NashConv chips). The recorded report is
+[`results/solver-complete-policy-transfer-plo4-v1.json`](results/solver-complete-policy-transfer-plo4-v1.json).
+
 ## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
 
 `solver_profiles.py` drives the existing `pe-plo4-lane-a` solver and
@@ -541,9 +560,11 @@ seven solver-resolved PLO4 profiles across three declared tree families and
 seven boards with exact source, argmax and complete fitted-policy
 certification extending the C scorecard/rule pipeline, held-out context
 transfer only through an explicit hash-bound action mapping on real
-solver-profile rows and the synthetic fixture, unsupported incompatible
-contexts, uncertainty limits, and an offline recorded-proposal LLM replay with
-a NO-GO decision. It does not complete issue #555: fitted policies remain worse
+solver-profile rows and the synthetic fixture, complete transferred target-policy
+certification with exact BR/NashConv on one supported v3 target and explicit
+rejection of one uncovered v3 target, unsupported incompatible contexts,
+uncertainty limits, and an offline recorded-proposal LLM replay with a NO-GO
+decision. It does not complete issue #555: fitted policies remain worse
 than their source on these finite fixtures, tree families beyond the bounded
 fold/call, multi-size raise, mixed sizes and two-raise-size fixtures are not
 covered, the blocker-ablation fixture remains synthetic, transfer covers target pairs in v1 (three), v2 (five) and v3 (four cross-fixture
