@@ -47,6 +47,29 @@
       "iterations": 120,
       "exploitability_interval": 120,
       "certify_max_iterations": 64
+    },
+    {
+      "profile_id": "plo4-solver-mixed-sizes-2",
+      "board": "Jh8d4s3cKd",
+      "pot": 40,
+      "stack": 140,
+      "invested": 0,
+      "big_blind": 2,
+      "bet_fractions": [
+        0.25,
+        0.75
+      ],
+      "raise_fractions": [
+        0.5
+      ],
+      "min_raise": 2,
+      "range0": "AsAhQdQc:1.5,KhKc8c7c:1,JsTs9d9h:0.5,5s5c7d6s:1",
+      "range1": "AcAdKsKh:1,JcJd7h6h:2,QsQhTd9s:1,6c6d5h2c:1",
+      "algorithm": "dcfr",
+      "seed": 67,
+      "iterations": 120,
+      "exploitability_interval": 120,
+      "certify_max_iterations": 64
     }
   ]
 }

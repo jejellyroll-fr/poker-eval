@@ -287,6 +287,7 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
         expected = {
             "v1": {
                 "tree_family": "plo4-river-multi-size-raise-v1",
+                "profiles": 2,
                 "nodes": 24,
                 "scorecards": 8,
                 "rules": 16,
@@ -305,11 +306,12 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
             },
             "v2": {
                 "tree_family": "plo4-river-mixed-sizes-v1",
-                "nodes": 32,
-                "scorecards": 8,
-                "rules": 24,
-                "columns": 128,
-                "changed": 92,
+                "profiles": 3,
+                "nodes": 48,
+                "scorecards": 12,
+                "rules": 36,
+                "columns": 192,
+                "changed": 150,
                 "nash": {
                     "plo4-solver-mixed-sizes-0": (
                         2.4426515706058787, 4.378710564120143,
@@ -318,6 +320,10 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                     "plo4-solver-mixed-sizes-1": (
                         5.00599120613921, 7.731277356639429,
                         2.725286150500219,
+                    ),
+                    "plo4-solver-mixed-sizes-2": (
+                        2.9429182460906986, 15.577765892772142,
+                        12.634847646681443,
                     ),
                 },
             },
@@ -329,8 +335,9 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                 self.assertEqual(report["tree_family"], spec["tree_family"])
                 self.assertTrue(report["distinct_from_legacy_tree_family"])
                 summary = report["summary"]
-                self.assertEqual(summary["profile_count"], 2)
-                self.assertEqual(summary["certified_fitted_profile_count"], 2)
+                self.assertEqual(summary["profile_count"], spec["profiles"])
+                self.assertEqual(summary["certified_fitted_profile_count"],
+                                 spec["profiles"])
                 self.assertTrue(summary["all_fit_nodes_complete"])
                 self.assertTrue(summary["all_rows_covered"])
                 self.assertEqual(
@@ -348,7 +355,8 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                 self.assertEqual(
                     summary["total_combo_columns"], spec["columns"]
                 )
-                self.assertEqual(summary["profiles_where_fitted_is_worse"], 2)
+                self.assertEqual(summary["profiles_where_fitted_is_worse"],
+                                 spec["profiles"])
                 self.assertEqual(summary["profiles_where_fitted_is_better"], 0)
                 self.assertEqual(summary["profiles_where_fitted_is_tied"], 0)
                 for profile in report["profiles"]:

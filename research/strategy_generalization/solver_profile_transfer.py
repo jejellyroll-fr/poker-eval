@@ -543,6 +543,13 @@ def summarize_solver_profile_transfer(
         "acting_seats_covered": sorted({
             int(pair["source"]["player"]) for pair in pairs
         }),
+        "acting_seats_by_fixture": {
+            fixture_id: sorted({
+                int(pair["source"]["player"]) for pair in pairs
+                if pair["fixture_id"] == fixture_id
+            })
+            for fixture_id in sorted({p["fixture_id"] for p in pairs})
+        },
         "bet_fractions_covered": sorted({
             float(fraction)
             for pair in pairs
