@@ -1,0 +1,46 @@
+{
+  "schema": "pe-strategy-generalization-solver-transfer-plan/v1",
+  "allowed_features": [
+    "made_hand_score"
+  ],
+  "fixtures": [
+    {
+      "fixture_id": "v1",
+      "path": "solver-plo4-profiles-v1.json"
+    },
+    {
+      "fixture_id": "v2",
+      "path": "solver-plo4-profile-rows-v2.json"
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "v1-profile0-node24-to-profile1-node27",
+      "fixture": "v1",
+      "source_profile": "plo4-solver-multi-size-0",
+      "source_node": 24,
+      "target_profile": "plo4-solver-multi-size-1",
+      "target_node": 27,
+      "mapping_id": "v1-call-all-in-to-all-in-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 2
+      },
+      "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
+    },
+    {
+      "pair_id": "v2-profile0-node12-to-profile1-node30",
+      "fixture": "v2",
+      "source_profile": "plo4-solver-mixed-sizes-0",
+      "source_node": 12,
+      "target_profile": "plo4-solver-mixed-sizes-1",
+      "target_node": 30,
+      "mapping_id": "v2-call-all-in-to-all-in-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 2
+      },
+      "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
+    }
+  ]
+}
