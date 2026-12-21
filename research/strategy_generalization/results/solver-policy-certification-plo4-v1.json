@@ -1,0 +1,1022 @@
+{
+  "distinct_from_legacy_tree_family": true,
+  "legacy_tree_family": "plo4-river-fold-call-v1",
+  "limitations": [
+    "Finite bounded profiles only; no population or global equilibrium claim.",
+    "The fitted policy is derived from scorecard models on two-action nodes and matching mixed-distribution rules on nodes with three or more actions; no hidden source fallback is used.",
+    "One declared tree family and two weighted-range profiles per fixture; broader tree and range coverage is not claimed.",
+    "Fitted-policy certification measures exact exploitability on the declared tree, not strategic transfer to other boards, contexts or models."
+  ],
+  "profiles": [
+    {
+      "board": "Ks9d4c2hTs",
+      "fitted_profile": {
+        "averaging": "declared",
+        "certificate": {
+          "averaging": "declared",
+          "br_gap_chips": [
+            1.8519936360253317,
+            4.1056334214192605
+          ],
+          "br_gap_mbb_per_game": [
+            925.9968180126658,
+            2052.81671070963
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 17,
+            "live": [
+              3,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 2.978813528722296,
+          "exploitability_pct_of_reference_pot": 14.89406764361148,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 5.957627057444592,
+          "nashconv_mbb_per_game": 2978.813528722296,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+            "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+          ],
+          "strategy_hash": "sha256:02237719cae0a1a7e61369101bcebaead3adce88684baf8ef581199bfcb5047d",
+          "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+          "verdict": "certified"
+        },
+        "changed_combo_columns": 24,
+        "combo_width": 4,
+        "decision_nodes": 12,
+        "policy": "fitted_scorecard_and_mixed_rules_v1",
+        "quantization": "float64",
+        "source_policy_equal": false,
+        "strategy_hash": "sha256:02237719cae0a1a7e61369101bcebaead3adce88684baf8ef581199bfcb5047d",
+        "total_combo_columns": 48,
+        "total_rows": 48
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "nodes": [
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:90d31af1a57c32e409bc9f13c6e64ebe48742c962b17f95f039c4d9e0d01e9d3",
+          "decision_context_hash": "sha256:4eb6dc7ef335af3ace3f664dd00d1151e570e320124802763b434bda55df51c3",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 0,
+          "path": "r",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "changed_combo_columns": 0,
+          "context_csv_sha256": "sha256:09c28198ed412adfa208918bae1f812bccf8322c473027e67a0b2da4dd82be4e",
+          "decision_context_hash": "sha256:03610eb50c5d6987da35f2ff136b266050a672b1806fdd3e9efa2d85034c13bf",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": true,
+          "node": 1,
+          "path": "r/check",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:2c6aa18a50d41bb3fae44a85727ec54efc42b1e146dcf8f85d0965819b758745",
+          "decision_context_hash": "sha256:86c0bba0bbc773a92bffae715e5cddc33476b6c785e2d9f93336c82b2ec392bd",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 3,
+          "path": "r/check/bet:0.5",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 0,
+          "context_csv_sha256": "sha256:5f3e8b6f3a879b5db598f8671dcb2ef5d43fb89e9cb2deb3cdd56c2708a3c888",
+          "decision_context_hash": "sha256:dfa0f5a87a41c417081a0e6dd7b25e6ce9e3a48e9618ee47be0f1e4ad2bd199f",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": true,
+          "node": 6,
+          "path": "r/check/bet:0.5/raise:1",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:c612537897774f8d800b699f844bc4adbbdb73b62238de5106237e9c316218cf",
+          "decision_context_hash": "sha256:71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 0,
+              "predicate_count": 0,
+              "priority": 0
+            },
+            "predicate_count": 0,
+            "threshold": -2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 9,
+          "path": "r/check/bet:0.5/raise:1/all-in",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:7ea70956047b24ee8ae9e371a5761444baab560bd5fb2801a3b6345283884380",
+          "decision_context_hash": "sha256:233af8cafcf38a1484964c0caec24fab04a66ebf6b27c93c2cad30e10d1fb93f",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 12,
+          "path": "r/check/bet:1",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:5041ed79a1d096becce0c4678a9c46ed5ec07c9c4c39a26138af41b6c647ee42",
+          "decision_context_hash": "sha256:73e2ae10122ede11ed04668f8122ae96eed92db2234ec0e40b0f99994b5c6277",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 1,
+              "predicate_count": 1,
+              "priority": 0
+            },
+            "predicate_count": 1,
+            "threshold": 0
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 15,
+          "path": "r/check/bet:1/all-in",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:efe7b0dc67428fdfa94ac5143dfd371ccd64cb1cb55f3a65f7568e6336abc761",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "changed_combo_columns": 0,
+          "context_csv_sha256": "sha256:8bdc49d57b19b6cf66105f28a9cd9d759ba3bdb2e82d81ede9b2698dd6d8be99",
+          "decision_context_hash": "sha256:a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": true,
+          "node": 18,
+          "path": "r/bet:0.5",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:f7a38525afee736cfd526846bb0676ee25f6f75aa03c5d97b5aaa8418944d916",
+          "decision_context_hash": "sha256:880d1f2b6fa135d014410e5aecde3b99ab7700c8890a63d9ac6d05e2fc7d4e0b",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 21,
+          "path": "r/bet:0.5/raise:1",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:0627b7285dcb5daaf86582fd7b782b76a09f261a4289db910a343a8613f084e1",
+          "decision_context_hash": "sha256:eed86681578a1914d689bddaeac57ea63c6c130ada6fa6e7fcedde38ab9df031",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 1,
+              "predicate_count": 1,
+              "priority": 0
+            },
+            "predicate_count": 1,
+            "threshold": 0
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 24,
+          "path": "r/bet:0.5/raise:1/all-in",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 0,
+          "context_csv_sha256": "sha256:5a29d518600acef92cbd9006991c7fa50e7ae9b7f38e2847662af92f6c2725da",
+          "decision_context_hash": "sha256:d50eaefb1c0f6cf0932a5bfc4ce2fc9a23973ac5cd06ee73c222811bfd345507",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": true,
+          "node": 27,
+          "path": "r/bet:1",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:4e35225eba646cd4b4ef52781c09fe4ec40169ab829b2317dbdd558f6c54808f",
+          "decision_context_hash": "sha256:41f9b4c5ae1d833f78d6a8c921963c2b38f9d6b2bb01ef69171fe8df87412849",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 0,
+              "predicate_count": 0,
+              "priority": 0
+            },
+            "predicate_count": 0,
+            "threshold": -2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 30,
+          "path": "r/bet:1/all-in",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:bbb8427b81e4d4827377bc2353853333202e545de76366733863a03867c1f369",
+          "uncovered_rows": 0
+        }
+      ],
+      "paired_delta_fitted_minus_source": {
+        "br_gap_chips": [
+          -0.19601035566239444,
+          0.21810132925724535
+        ],
+        "direction": "worse",
+        "exploitability_chips": 0.01104548679742523,
+        "nash_conv_chips": 0.02209097359485046
+      },
+      "profile_id": "plo4-solver-multi-size-0",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+          "live_combos": 3,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 5.0,
+          "hash": "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 5.0
+        }
+      ],
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.048003991687726,
+            3.887532092162015
+          ],
+          "br_gap_mbb_per_game": [
+            1024.0019958438631,
+            1943.7660460810075
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 17,
+            "live": [
+              3,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 2.9677680419248706,
+          "exploitability_pct_of_reference_pot": 14.838840209624355,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 5.935536083849741,
+          "nashconv_mbb_per_game": 2967.7680419248704,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+            "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+          ],
+          "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139",
+          "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "quantization": "float64",
+        "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139"
+      },
+      "tree": {
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    },
+    {
+      "board": "AhQd8s6c4h",
+      "fitted_profile": {
+        "averaging": "declared",
+        "certificate": {
+          "averaging": "declared",
+          "br_gap_chips": [
+            20.25505631671138,
+            10.73727580210099
+          ],
+          "br_gap_mbb_per_game": [
+            10127.52815835569,
+            5368.637901050495
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 9.75,
+            "live": [
+              4,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 15.496166059406185,
+          "exploitability_pct_of_reference_pot": 51.65388686468728,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 30.99233211881237,
+          "nashconv_mbb_per_game": 15496.166059406185,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+            "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+          ],
+          "strategy_hash": "sha256:5dca16f72642e6710c8c078af3156fce234bc2ff855d51561af2e41c9e24e72c",
+          "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+          "verdict": "certified"
+        },
+        "changed_combo_columns": 36,
+        "combo_width": 4,
+        "decision_nodes": 12,
+        "policy": "fitted_scorecard_and_mixed_rules_v1",
+        "quantization": "float64",
+        "source_policy_equal": false,
+        "strategy_hash": "sha256:5dca16f72642e6710c8c078af3156fce234bc2ff855d51561af2e41c9e24e72c",
+        "total_combo_columns": 48,
+        "total_rows": 48
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "nodes": [
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:4a3125a8d42b1489874716fbec88c799786166dc5d2cc8222f1711b554263e3d",
+          "decision_context_hash": "sha256:2d6fc1c952fa76f370495930ed37dd8f223ec29244c6c94290c2fd135a19058d",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 0,
+          "path": "r",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "changed_combo_columns": 3,
+          "context_csv_sha256": "sha256:94129ef49b87ec5fbbb72cd65bc87287d5d9ba991616c2a5a26a4abe39bbd577",
+          "decision_context_hash": "sha256:69f4296723b4c6a0e5a2967630aad569a4a97534033a549da10ee939a2be7c37",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 2,
+            "qualifying_rules": 2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 1,
+          "path": "r/check",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:d1c18bddee7ebda2c36bf21d1b25801597fd662c3781df0f537969b5bb2edce9",
+          "decision_context_hash": "sha256:2a8b3c9d8dc8acddb5deaf979b5b614bf203bf5c16029da9704c655859fe8883",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 3,
+          "path": "r/check/bet:0.5",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 3,
+          "context_csv_sha256": "sha256:78fff6bf73050154df933fe94e423f79bebd980a2d0d693dd2001b299534c86f",
+          "decision_context_hash": "sha256:b05e1f861d23ee0252e4a21f2fdaa03c09cbf2bc96f69423c7c75cc9273ce213",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 2,
+            "qualifying_rules": 2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 6,
+          "path": "r/check/bet:0.5/raise:1",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:d8e00a13366b5816c4b10f107e7150206a618f1a1f7a37ce677d3ac9de8d0604",
+          "decision_context_hash": "sha256:12d151dd1768a231031ea3903532281e2335d3438a311f8e4d15b1dcd4bf3d46",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 0,
+              "predicate_count": 0,
+              "priority": 0
+            },
+            "predicate_count": 0,
+            "threshold": -2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 9,
+          "path": "r/check/bet:0.5/raise:1/all-in",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:ae7bcf088b0287d9d2bda6e8b5712078d30c81a59a5139f695b3c5f4c30152df",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:5497dfccc0efa3e3c9ebde7b9f5c966af8afc58d0ae5cb79fcd94026f637425d",
+          "decision_context_hash": "sha256:435d442405997bbe4a99e87aed0c2070d16b88e11ca53074af93c0f94a14619b",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 12,
+          "path": "r/check/bet:1",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:264692cdaba0eb0695512e424a3a8c41a54901b4a23db60bbec7fb04395439dc",
+          "decision_context_hash": "sha256:bec04fcf9a2e45a5e650f82ea27d79d78add65e4ae2444e60f218be11d14ba55",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 1,
+              "predicate_count": 1,
+              "priority": 0
+            },
+            "predicate_count": 1,
+            "threshold": -1
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 15,
+          "path": "r/check/bet:1/all-in",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:b587873bae770fdc8cea3567990dfff0a92ee4283a9a42da9a8790b73435283c",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "changed_combo_columns": 3,
+          "context_csv_sha256": "sha256:9c3157adffccbbb9e60ab83b9549f3a3e8b333a7164c13057324802c8387af03",
+          "decision_context_hash": "sha256:10810ef4dd98d9f159874d3c851d391d2f93be0e1543df6f9560b9c360be0f02",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 2,
+            "qualifying_rules": 2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 18,
+          "path": "r/bet:0.5",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 2,
+          "context_csv_sha256": "sha256:72fe65e26bf3bcc3dc2ea680555f463b50e5d13c99239da496b13994c49245b6",
+          "decision_context_hash": "sha256:ad1d24f9b6ee39949f9e40c0cd2a87bf9965f8223dc5696a67ff20927cedf7dd",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 3,
+            "qualifying_rules": 3
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 21,
+          "path": "r/bet:0.5/raise:1",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:adccfdcf5a0d25daa6a78ab60f25d2e1dcfe136344a4e4eb597f953730410cec",
+          "decision_context_hash": "sha256:17da12fc65e76fefd3fb177530245c345a1133d6eb525dcca1b2280cdcb22ac4",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 0,
+              "predicate_count": 0,
+              "priority": 0
+            },
+            "predicate_count": 0,
+            "threshold": 0
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 24,
+          "path": "r/bet:0.5/raise:1/all-in",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:b06bb4c67f83a54c3f0c8b2cf4892663b5b34405a513793677d9189e779bd241",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "changed_combo_columns": 3,
+          "context_csv_sha256": "sha256:1a7920c4ba0bd1e4286c1fd62642ab22248773880ae027404843f84feb93d8a1",
+          "decision_context_hash": "sha256:f995b04e87b43a3836e630d9a1975ade366cba064aa8772ed3ec857404dcc040",
+          "fit_complete": true,
+          "fit_kind": "rules_mixed_distribution",
+          "fit_metadata": {
+            "candidate_count": 2,
+            "qualifying_rules": 2
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 27,
+          "path": "r/bet:1",
+          "player": 0,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b",
+          "uncovered_rows": 0
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "changed_combo_columns": 4,
+          "context_csv_sha256": "sha256:d0f1d867bae2c66dc81d54d616204ed189bdae776af6cdead7f4adfc66d72116",
+          "decision_context_hash": "sha256:6aca5e21b04699cc1ba03f813cb2cf3a199964e55fd6d74c5981a2b1bbb5616a",
+          "fit_complete": true,
+          "fit_kind": "scorecard",
+          "fit_metadata": {
+            "complexity": {
+              "exceptions": 0,
+              "point_magnitude": 1,
+              "predicate_count": 1,
+              "priority": 0
+            },
+            "predicate_count": 1,
+            "threshold": -1
+          },
+          "fit_status": "complete",
+          "fitted_equals_source_policy": false,
+          "node": 30,
+          "path": "r/bet:1/all-in",
+          "player": 1,
+          "row_count": 4,
+          "rows_csv_sha256": "sha256:ec5d3a65a14a0203ba8e8ae74c0b40afd0583f8471b94912d3d3915fb756a501",
+          "uncovered_rows": 0
+        }
+      ],
+      "paired_delta_fitted_minus_source": {
+        "br_gap_chips": [
+          17.807883481867762,
+          9.526531621906184
+        ],
+        "direction": "worse",
+        "exploitability_chips": 13.667207551886975,
+        "nash_conv_chips": 27.33441510377395
+      },
+      "profile_id": "plo4-solver-multi-size-1",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+          "live_combos": 4,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.5,
+          "hash": "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 4.5
+        }
+      ],
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.4471728348436157,
+            1.210744180194807
+          ],
+          "br_gap_mbb_per_game": [
+            1223.586417421808,
+            605.3720900974034
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 9.75,
+            "live": [
+              4,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 1.8289585075192112,
+          "exploitability_pct_of_reference_pot": 6.096528358397371,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 3.6579170150384224,
+          "nashconv_mbb_per_game": 1828.9585075192113,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+            "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+          ],
+          "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4",
+          "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "quantization": "float64",
+        "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4"
+      },
+      "tree": {
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    }
+  ],
+  "protocol": "offline; solver-resolved bounded PLO4 river profiles fitted by pe-strategy-rules, converted into complete frozen policies and independently certified by pe-plo4-certify on the exact same tree and ranges",
+  "runtime_dependencies_added": [],
+  "schema": "pe-strategy-generalization-solver-policy-certification/v1",
+  "summary": {
+    "all_fit_nodes_complete": true,
+    "all_rows_covered": true,
+    "certified_fitted_profile_count": 2,
+    "changed_combo_columns": 60,
+    "decision_node_count": 24,
+    "fitted_nash_conv_chips": {
+      "maximum": 30.99233211881237,
+      "mean": 18.47497958812848,
+      "minimum": 5.957627057444592
+    },
+    "mixed_rule_node_count": 16,
+    "paired_delta_fitted_minus_source_nash_conv_chips": {
+      "maximum": 27.33441510377395,
+      "mean": 13.6782530386844,
+      "minimum": 0.02209097359485046
+    },
+    "profile_count": 2,
+    "profiles_where_fitted_is_better": 0,
+    "profiles_where_fitted_is_tied": 0,
+    "profiles_where_fitted_is_worse": 2,
+    "scorecard_node_count": 8,
+    "source_nash_conv_chips": {
+      "maximum": 5.935536083849741,
+      "mean": 4.796726549444082,
+      "minimum": 3.6579170150384224
+    },
+    "total_combo_columns": 96,
+    "uncertainty": "descriptive min/max/mean across the declared finite solver profiles; not a confidence interval or population estimate"
+  },
+  "tree_family": "plo4-river-multi-size-raise-v1"
+}

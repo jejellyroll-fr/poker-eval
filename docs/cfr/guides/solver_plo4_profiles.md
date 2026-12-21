@@ -85,5 +85,7 @@ intervals, broad tree-family coverage or transfer to other games. The argmax
 conversion is not a compact scorecard rule. The separate adapter
 `research/strategy_generalization/solver_profile_rows.py` exports the solver
 profiles as strategy-analysis CSV rows and runs the rule/scorecard fitting
-pipeline; see `solver_profile_rows.md`. Real LLM candidate-generation evidence
-remains outstanding for #555.
+pipeline; see `solver_profile_rows.md`. The adapter
+`research/strategy_generalization/solver_policy_certification.py` certifies
+complete fitted policies on the same trees; see `solver_policy_certification.md`.
+Real LLM candidate-generation evidence remains outstanding for #555.
