@@ -301,6 +301,51 @@ finite trees, boards and weighted ranges, not a confidence interval,
 population estimate, or proof about other trees or games. The argmax profile
 is not a compact scorecard rule.
 
+## Recorded LLM candidate replay (#555)
+
+`llm_candidate_replay.py` replays versioned recorded candidate proposals
+offline. It has no model client, makes no live calls and adds no runtime
+dependency. The versioned fixture
+[`fixtures/llm-proposals-replay-v1.json`](fixtures/llm-proposals-replay-v1.json)
+declares one frozen PLO4 river context, allowlisted features
+(`made_hand_score`, `blocker_strength`), a shared budget (`max_rules` `2`,
+`max_features` `1`), separate training and held-out rows, and ten recorded mock
+runs with one model ID and prompt version, distinct seeds, license, token,
+latency and cost metadata, and a canonical `candidate_sha256`.
+
+For each run the adapter checks the candidate content hash, validates the typed
+grammar against the allowlist, exact context and legal actions, enforces the
+shared rule/feature budget, preserves abstaining runs, recomputes every metric
+from the held-out rows, and flags false or unsupported claims. Rejection
+reasons are explicit: `fabricated_feature`, `illegal_action`,
+`missing_or_mismatched_context`, `contradictory_predicates`,
+`unbounded_program`, `provenance_mismatch` and `malformed_candidate`.
+
+Deterministic baselines on the same held-out rows are `uniform_legal_action`,
+`lowest_action_id` and a constant action selected by training conditional EV.
+The report includes a GO/NO-GO decision: GO only if at least one evaluated
+proposal covers at least the best baseline coverage, has local regret strictly
+below every deterministic baseline, and has no false or unsupported claims.
+
+```sh
+python3 research/strategy_generalization/llm_candidate_replay.py \
+  research/strategy_generalization/fixtures/llm-proposals-replay-v1.json \
+  --output research/strategy_generalization/results/llm-proposals-replay-v1.json
+python3 tests/test_strategy_llm_candidate_replay.py
+```
+
+The recorded result is
+[`results/llm-proposals-replay-v1.json`](results/llm-proposals-replay-v1.json).
+Of ten runs, 2 are evaluated, 1 abstains and 7 are rejected, with each
+rejection reason occurring once. The accurate proposal has coverage `0.8` and
+local regret `2.5`; the partial proposal has coverage `0.6` and recomputed
+local regret `10/3`, while its claimed `3.0` is a false claim and its
+`certificate` claim is unsupported. Deterministic baselines have local regret
+`2.2` (uniform), `3.2` (lowest action ID) and `1.2` (training-selected constant
+action `1`, coverage `1.0`). No evaluated proposal beats `1.2` at full
+coverage, so the published decision is **NO-GO**. These are recorded mock runs,
+not live model results.
+
 ## Scope and trust boundary
 
 These research tools provide provenance, leakage controls, typed mock
@@ -314,10 +359,11 @@ This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, two
 solver-resolved PLO4 profiles on a multi-size raise tree family with exact
 source and argmax certification, held-out context transfer only through an
 explicit hash-bound action mapping, unsupported incompatible contexts,
-uncertainty limits, and an LLM GO/NO-GO. It does not complete issue #555:
-solver profiles are not yet exported as rows into the rule/scorecard fitting
-pipeline, tree families beyond the bounded fold/call and multi-size raise
-fixtures are not covered, the blocker-ablation and transfer fixtures remain
-synthetic, and real LLM candidate-generation evidence remains outstanding. Run
+uncertainty limits, and an offline recorded-proposal LLM replay with a NO-GO
+decision. It does not complete issue #555: solver profiles are not yet
+exported as rows into the rule/scorecard fitting pipeline, tree families beyond
+the bounded fold/call and multi-size raise fixtures are not covered, the
+blocker-ablation and transfer fixtures remain synthetic, and the replay covers
+recorded mock proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.

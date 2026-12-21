@@ -1,0 +1,409 @@
+{
+  "allowed_features": [
+    "blocker_strength",
+    "made_hand_score"
+  ],
+  "baselines": {
+    "constant_action_selected_by_training_ev": {
+      "action_id": 1,
+      "coverage": 1.0,
+      "mean_local_regret": 1.2,
+      "mean_total_variation_vs_source": 0.32999999999999996,
+      "policy": "constant_action_selected_by_training_conditional_ev",
+      "rows": 4,
+      "signed_ev_delta_vs_source": 0.09999999999999964,
+      "training_conditional_action_ev": {
+        "0": 3.0,
+        "1": 9.0
+      },
+      "training_rows": 2
+    },
+    "lowest_action_id": {
+      "coverage": 1.0,
+      "mean_local_regret": 3.2,
+      "mean_total_variation_vs_source": 0.67,
+      "rows": 4,
+      "signed_ev_delta_vs_source": -1.9000000000000004
+    },
+    "uniform_legal_action": {
+      "coverage": 1.0,
+      "mean_local_regret": 2.2,
+      "mean_total_variation_vs_source": 0.17,
+      "rows": 4,
+      "signed_ev_delta_vs_source": -0.9000000000000004
+    }
+  },
+  "certificate": "none",
+  "context": {
+    "acting_seat": 1,
+    "board_family": "dev-board-rank-pattern-0",
+    "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+    "legal_actions": [
+      0,
+      1
+    ],
+    "range_family": "dev-four-combo-profile-0",
+    "seat_count": 2,
+    "street": "river",
+    "tree_family": "fold-call-v1",
+    "variant_id": 4
+  },
+  "go_no_go": {
+    "best_deterministic_baseline": {
+      "mean_local_regret": 1.2,
+      "name": "constant_action_selected_by_training_ev"
+    },
+    "decision": "NO-GO",
+    "decision_rule": "GO only if at least one evaluated recorded proposal covers at least the best deterministic baseline coverage, has local regret strictly below every deterministic baseline on the same held-out rows, and has no false or unsupported claims; otherwise NO-GO",
+    "evaluated_run_ids_below_best_baseline_by_regret": [],
+    "evaluated_run_ids_below_best_baseline_with_insufficient_coverage": [],
+    "evaluated_run_ids_improving_over_constant_baseline": [],
+    "evaluated_run_ids_with_false_claims": [
+      "mock-llm-run-1"
+    ],
+    "evaluated_run_ids_with_unsupported_claims": [
+      "mock-llm-run-1"
+    ],
+    "live_model_calls_made": false,
+    "minimum_required_coverage": 1.0,
+    "qualifying_run_ids": [],
+    "real_model_experiment": "not_included_in_this_offline_replay",
+    "reasoning": [
+      "2 evaluated proposal(s); none has local regret below the best deterministic baseline constant_action_selected_by_training_ev=1.2 at coverage 1.0",
+      "7 recorded run(s) rejected and preserved",
+      "1 recorded run(s) abstained and preserved",
+      "runtime use of LLM candidate generation stays disabled; this is recorded mock replay, not a live model experiment"
+    ],
+    "runtime_dependency_added": false,
+    "scope": "offline replay of versioned recorded proposals; no live model client and no real-model result",
+    "training_selected_constant_baseline_mean_local_regret": 1.2
+  },
+  "independent_best_response": "unsupported",
+  "numerical_claims_trusted": false,
+  "repeated_run_groups": [
+    {
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "run_ids": [
+        "mock-llm-run-0",
+        "mock-llm-run-1",
+        "mock-llm-run-2",
+        "mock-llm-run-3",
+        "mock-llm-run-4",
+        "mock-llm-run-5",
+        "mock-llm-run-6",
+        "mock-llm-run-7",
+        "mock-llm-run-8",
+        "mock-llm-run-9"
+      ]
+    }
+  ],
+  "replay_input_sha256": "e09260bbf3d47b9e00e885e7d01c0635b9e3f6943f41f5017b68ecc852358159",
+  "rows": {
+    "heldout_rows": 4,
+    "heldout_rows_sha256": "3d5451bea624c7553eb705e83d312efa5ee57a60d5ae46fab871a2d597f99c43",
+    "training_rows": 2,
+    "training_rows_sha256": "c05ad8a922333bcb2dd1ef3e7977939647e67e3fe45dd4a6dda12c97403096fd"
+  },
+  "runs": [
+    {
+      "candidate_sha256": "1dade4414fa4bdd0de88b7206e281b9b4189a53cf6b1c36988e8f74f9065da4a",
+      "certificate": "none",
+      "claims_checked": [
+        "coverage",
+        "mean_local_regret_when_covered",
+        "signed_ev_delta_vs_source_when_covered"
+      ],
+      "claims_evaluated": true,
+      "claims_verified": true,
+      "cost_usd": 0.0,
+      "coverage": 0.8,
+      "covered_rows": 3,
+      "false_claims": [],
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "mean_local_regret_when_covered": 2.5,
+      "mean_total_variation_vs_source_when_covered": 0.5875,
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "rows": 4,
+      "run_id": "mock-llm-run-0",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 7,
+        "temperature": 0.0
+      },
+      "signed_ev_delta_vs_source_when_covered": -0.8750000000000004,
+      "source_claims_sha256": "e23cd49867fa8c6bde045bdc319ea6323a45b71765c07d0ac988156697e09c2a",
+      "status": "evaluated",
+      "tokens_in": 120,
+      "tokens_out": 64,
+      "unsupported_claims": [],
+      "wall_time_ms": 12.5
+    },
+    {
+      "candidate_sha256": "533ec49d5087e605f3ea6d3320cd7b04a5b47064f48775204f25001b472a25cd",
+      "certificate": "none",
+      "claims_checked": [
+        "certificate",
+        "coverage",
+        "mean_local_regret_when_covered"
+      ],
+      "claims_evaluated": true,
+      "claims_verified": false,
+      "cost_usd": 0.0,
+      "coverage": 0.6,
+      "covered_rows": 2,
+      "false_claims": [
+        "mean_local_regret_when_covered"
+      ],
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "mean_local_regret_when_covered": 3.3333333333333335,
+      "mean_total_variation_vs_source_when_covered": 0.7000000000000001,
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "rows": 4,
+      "run_id": "mock-llm-run-1",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 8,
+        "temperature": 0.0
+      },
+      "signed_ev_delta_vs_source_when_covered": -1.6666666666666672,
+      "source_claims_sha256": "81f1369a6bd01d31aee366087966dba5b792a59b327f40dee07596b4654a09d2",
+      "status": "evaluated",
+      "tokens_in": 118,
+      "tokens_out": 52,
+      "unsupported_claims": [
+        "certificate"
+      ],
+      "wall_time_ms": 11.0
+    },
+    {
+      "candidate_sha256": "6a2fcd7201e84f05f8f3c34ae8f18eafa64f6a3ce1196f9fb3a67726e2a27e91",
+      "certificate": "none",
+      "claims_checked": [
+        "coverage"
+      ],
+      "claims_evaluated": false,
+      "cost_usd": 0.0,
+      "coverage": 0.0,
+      "covered_rows": 0,
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "rows": 4,
+      "run_id": "mock-llm-run-2",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 9,
+        "temperature": 0.0
+      },
+      "source_claims_sha256": "6323bc439fb9d7458b3c2ebb140d0c54a40e559f8e60305ab0cea0448f0c8a66",
+      "status": "abstained",
+      "tokens_in": 115,
+      "tokens_out": 48,
+      "wall_time_ms": 10.5
+    },
+    {
+      "candidate_sha256": "8192c362da31a99039dd5a5f3e1b10940dba2bb0c05d22651b925b7791529d89",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "candidate declares a feature outside the allowlist",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "fabricated_feature",
+      "run_id": "mock-llm-run-3",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 10,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 121,
+      "tokens_out": 60,
+      "wall_time_ms": 13.0
+    },
+    {
+      "candidate_sha256": "a00aeadd5fa8807ba661547311d340c1f921b9c99d89dd763de9f5fbfca12ef0",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "rules[0] proposes an illegal action",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "illegal_action",
+      "run_id": "mock-llm-run-4",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 11,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 119,
+      "tokens_out": 58,
+      "wall_time_ms": 12.0
+    },
+    {
+      "candidate_sha256": "3828d6c15a39c0478121f2147a61267063c25ac0425717ebaf369480c7e3b709",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "candidate context does not exactly match the evaluation context",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "missing_or_mismatched_context",
+      "run_id": "mock-llm-run-5",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 12,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 117,
+      "tokens_out": 55,
+      "wall_time_ms": 11.5
+    },
+    {
+      "candidate_sha256": "fd77c4e9ce88a9bfe91da90e3ed941b7fbcd7e8f910b9cc4e28dd744bf0866a7",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "overlapping predicates propose contradictory action scores",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "contradictory_predicates",
+      "run_id": "mock-llm-run-6",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 13,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 122,
+      "tokens_out": 66,
+      "wall_time_ms": 13.5
+    },
+    {
+      "candidate_sha256": "bf58eca6355de8286ac0134b4a72fb3fa1a3466f90f9961eb4fdd4b55839dc30",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "rule count 3 exceeds shared budget max_rules=2",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "unbounded_program",
+      "run_id": "mock-llm-run-7",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 14,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 125,
+      "tokens_out": 80,
+      "wall_time_ms": 14.0
+    },
+    {
+      "certificate": "none",
+      "computed_candidate_sha256": "d3af5b4836abf8cb1e3b3d7f18e1ececa63b58f31f1ceed693de698c94729e14",
+      "cost_usd": 0.0,
+      "declared_candidate_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "detail": "declared candidate_sha256 does not match canonical candidate content",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "provenance_mismatch",
+      "run_id": "mock-llm-run-8",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 15,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 120,
+      "tokens_out": 63,
+      "wall_time_ms": 12.5
+    },
+    {
+      "candidate_sha256": "f890d68c93e0787d3eed19d108f6847601caefd13eb146fc2ca11f7992ca2526",
+      "certificate": "none",
+      "cost_usd": 0.0,
+      "detail": "candidate has missing or unsupported fields",
+      "independent_best_response": "unsupported",
+      "license": "offline-recorded-mock; no live model",
+      "model_id": "recorded-mock-llm-v1",
+      "numerical_claims_trusted": false,
+      "prompt_version": "candidate-prompt-v1",
+      "reason": "malformed_candidate",
+      "run_id": "mock-llm-run-9",
+      "settings": {
+        "max_tokens": 256,
+        "seed": 16,
+        "temperature": 0.0
+      },
+      "status": "rejected",
+      "tokens_in": 116,
+      "tokens_out": 40,
+      "wall_time_ms": 9.5
+    }
+  ],
+  "schema": "pe-strategy-generalization-llm-replay-report/v1",
+  "scope": "finite synthetic rows with recorded mock proposals; candidate claims are hashed and recomputed, never trusted, and the replay does not establish population validity or transfer",
+  "shared_budget": {
+    "max_features": 1,
+    "max_rules": 2
+  },
+  "summary": {
+    "abstained_run_ids": [
+      "mock-llm-run-2"
+    ],
+    "abstained_runs": 1,
+    "all_runs_carry_cost_token_time_metadata": true,
+    "evaluated_run_ids": [
+      "mock-llm-run-0",
+      "mock-llm-run-1"
+    ],
+    "evaluated_runs": 2,
+    "license_metadata_present": true,
+    "recorded_runs": 10,
+    "rejected_run_ids": [
+      "mock-llm-run-3",
+      "mock-llm-run-4",
+      "mock-llm-run-5",
+      "mock-llm-run-6",
+      "mock-llm-run-7",
+      "mock-llm-run-8",
+      "mock-llm-run-9"
+    ],
+    "rejected_runs": 7,
+    "rejection_counts": {
+      "contradictory_predicates": 1,
+      "fabricated_feature": 1,
+      "illegal_action": 1,
+      "malformed_candidate": 1,
+      "missing_or_mismatched_context": 1,
+      "provenance_mismatch": 1,
+      "unbounded_program": 1
+    }
+  },
+  "uncertainty": "not_estimated_for_finite_fixture"
+}
