@@ -125,6 +125,78 @@ NO-GO for production use of LLM-proposed rules because no real-model result is
 available and the current fixtures provide no benefit over the simpler
 baseline.
 
+## River blocker-ablation benchmark (#555)
+
+`river_blocker_ablation.py` implements the river blocker-ablation heuristic
+family requested by #555. It reuses the #558 exact PLO4 river fixture and
+operators, #455 action-EV/reach provenance, #553 retained-value semantics and
+#554 matched-budget scorecard principles in an offline rational adapter.
+
+The versioned fixture
+[`fixtures/river-blocker-ablation-v1.json`](fixtures/river-blocker-ablation-v1.json)
+has a development context (`2c7d9hKs3d`) and a rank-shifted held-out context
+(`5cTdQh3s6d`) with distinct board/range family labels. All contexts share the
+same legal actions (`check`, `bet:10chips`, `bet:20chips`), pot, stack, rake and
+hero reach. Development models are nominal and compatible; both contexts also
+include `held_out` and `misspecified` model families.
+
+The report compares:
+
+- `frozen_equilibrium_reference`: exact mixed equilibrium of the declared
+  reduced one-decision normal-form game with opponent pure fold/call/raise
+  columns and compatible-range average showdown. It is not a full-tree PLO4
+  equilibrium certificate.
+- `blocker_blind_population_heuristic`: aggregate response frequencies and
+  blocker-blind full-range check/call averages. It retains showdown strength
+  and excludes all hero blocker removal, fold-conditioned blockers, unblocker
+  effects and per-combo response policies.
+- `nuts_blocker_only_heuristic`: removes only hero-blocked top-ranked opponent
+  combos from the range average. It excludes non-nuts blockers, fold-conditioned
+  blockers, unblocker fold-removal effects and per-combo response policies.
+- `full_conditional_feature_policy`: exact compatible range, per-combo model
+  responses, compatible action masses and exact check/bet EVs, including fold
+  removal/unblocker effects but never the hidden opponent combo.
+
+All candidate arms share the same safety-margin tuning grid (`0`, `1/10`,
+`1/2`), tuning state budget and feature budget. Tuning uses only development
+contexts and nominal models; the selected margin is frozen before held-out and
+non-nominal model evaluation. Fixed-model evaluation (choices frozen from the
+context nominal model) and bounded model adaptation are reported separately.
+
+Metrics per context/model/mode/arm include weighted candidate, reference,
+baseline and full-conditional EV, local regret, signed EV delta, signed
+relative policy loss, baseline-relative recovery with explicit numerator and
+denominator status, decision flips with tie tolerance,
+near-indifference/far-from-threshold strata, coverage/abstention,
+non-inferiority margin and absolute per-row loss-ceiling status. Zero
+compatible range mass becomes an abstention with unavailable EV.
+
+```sh
+python3 research/strategy_generalization/river_blocker_ablation.py \
+  research/strategy_generalization/fixtures/river-blocker-ablation-v1.json \
+  --output build/river-blocker-ablation.json
+python3 tests/test_strategy_river_blocker_ablation.py
+```
+
+In the synthetic fixture, tuning selects safety margin `1/2` for the
+blocker-blind and nuts-only arms and `0` for the full conditional arm. On the
+development nominal model, adaptation gives weighted EV `5.35` for the blind
+and nuts arms (local regret `0.916667`, two flips, non-inferiority `fail`) and
+`6.266667` for the full conditional policy (zero regret, non-inferiority
+`pass`); the frozen reference gives `3.8`. On development
+`compatible-raised`, fixed full-conditional EV is `6.266667` while adaptation
+gives `7.766667`. Several recovery groups are explicitly `inconclusive`
+because the reference does not beat the uniform baseline; no simplification
+success is assumed. Compatible models with equal aggregate fold/call/raise
+frequencies leave blocker-blind and nuts-only choices unchanged while the full
+conditional arm changes, and equal action policies produce exactly zero
+relative loss even when combo EVs differ.
+
+The adapter does not certify full-tree equilibrium quality (reported
+`unsupported`; reuse the bounded PLO4 BR study above), population validity,
+transfer to other games, or a C scorecard artifact. The Python heuristics only
+reuse the declared tuning/feature budget semantics.
+
 ## Scope and trust boundary
 
 These research tools provide provenance, leakage controls, typed mock
@@ -137,7 +209,9 @@ must not treat candidate-supplied certificates or numerical claims as evidence.
 This study reports synthetic in-domain rows, three exact PLO4 BR fixtures,
 explicitly unsupported OOD transfer, uncertainty limits, and an LLM GO/NO-GO.
 It does not complete issue #555: the strategy rows are not yet produced from
-diverse solver-resolved profiles, the river matrix shares one tree family, and
-cross-context held-out transfer is not measured. Run
+diverse solver-resolved profiles, the bounded BR river matrix shares one tree
+family, the blocker-ablation fixture is synthetic and rank-shifted rather than
+solver-generated, and real LLM candidate-generation evidence remains
+outstanding. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.

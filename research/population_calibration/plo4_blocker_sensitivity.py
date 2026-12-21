@@ -265,12 +265,7 @@ def parse_range(value: Any, label: str, board_mask: int, dead_mask: int,
     return entries
 
 
-def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
-    try:
-        raw = path.read_bytes()
-        value = json.loads(raw.decode("utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        fail(f"cannot read campaign: {error}")
+def parse_campaign(value: Any, raw: bytes) -> dict[str, Any]:
     if not isinstance(value, dict):
         fail("campaign must be an object")
     required = {
@@ -449,7 +444,7 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         ],
     }
 
-    return ({
+    return {
         "campaign_id": campaign_id,
         "variant": "plo4",
         "hand_card_count": 4,
@@ -473,7 +468,16 @@ def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
         "context_sha256": canonical_digest(context_canonical),
         "model_set_sha256": canonical_digest(model_set_canonical),
         "context_canonical": context_canonical,
-    }, raw)
+    }
+
+
+def read_campaign(path: Path) -> tuple[dict[str, Any], bytes]:
+    try:
+        raw = path.read_bytes()
+        value = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        fail(f"cannot read campaign: {error}")
+    return parse_campaign(value, raw), raw
 
 
 def conditional_masses(hero_cards: tuple[int, ...],
@@ -576,7 +580,7 @@ def to_json(value: Any) -> Any:
     return value
 
 
-def evaluate(campaign: dict[str, Any]) -> dict[str, Any]:
+def evaluate_exact(campaign: dict[str, Any]) -> dict[str, Any]:
     board = campaign["board"]
     hero_range = campaign["hero_range"]
     positive_opponents = campaign["positive_opponents"]
@@ -1178,7 +1182,11 @@ def evaluate(campaign: dict[str, Any]) -> dict[str, Any]:
             "hero_folds_to_raise": True,
         },
     }
-    return to_json(report)
+    return report
+
+
+def evaluate(campaign: dict[str, Any]) -> dict[str, Any]:
+    return to_json(evaluate_exact(campaign))
 
 
 def run_campaign(path: Path) -> dict[str, Any]:
