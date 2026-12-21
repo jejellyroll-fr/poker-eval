@@ -31,6 +31,9 @@ from solver_profile_rows import (
 )
 
 FIXTURE = ROOT / "research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json"
+FIXTURE_V2 = ROOT / (
+    "research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json"
+)
 LANE_A = os.environ.get("PE_PLO4_LANE_A")
 CERTIFY = os.environ.get("PE_PLO4_CERTIFY")
 STRATEGY_RULES = os.environ.get("PE_STRATEGY_RULES")
@@ -268,6 +271,24 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                 "conditional_action_ev": [None, 1.0],
             }])
 
+    def test_second_fixture_declares_distinct_family_and_boards(self) -> None:
+        from solver_profiles import validate_fixture
+
+        first = validate_fixture(json.loads(FIXTURE.read_text(encoding="utf-8")))
+        second = validate_fixture(json.loads(FIXTURE_V2.read_text(encoding="utf-8")))
+        self.assertEqual(second["tree_family"], "plo4-river-mixed-sizes-v1")
+        self.assertNotEqual(second["tree_family"], first["tree_family"])
+        first_boards = {profile["board"] for profile in first["profiles"]}
+        second_boards = {profile["board"] for profile in second["profiles"]}
+        self.assertEqual(second_boards, {"Qd7h5c3sJd", "Tc6s6h4d2c"})
+        self.assertTrue(first_boards.isdisjoint(second_boards))
+        self.assertEqual(len(second["profiles"]), 2)
+        for profile in second["profiles"]:
+            self.assertEqual(profile["bet_fractions"], [0.25, 0.75])
+            self.assertEqual(profile["raise_fractions"], [0.5])
+            parse_weighted_range(profile["range0"], "v2.range0")
+            parse_weighted_range(profile["range1"], "v2.range1")
+
     def test_summary_counts_exports_fits_and_exact_policy_values(self) -> None:
         node = {
             "row_count": 4,
@@ -422,6 +443,129 @@ class SolverProfileRowIntegrationTests(unittest.TestCase):
             with redirect_stdout(stdout):
                 status = main([
                     str(FIXTURE),
+                    "--lane-a", LANE_A,
+                    "--certify", CERTIFY,
+                    "--strategy-rules", STRATEGY_RULES,
+                    "--output", str(output),
+                ])
+            self.assertEqual(status, 0)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")),
+                             self.report)
+            self.assertEqual(json.loads(stdout.getvalue()), self.report)
+
+
+@unittest.skipUnless(
+    LANE_A and CERTIFY and STRATEGY_RULES and
+    Path(LANE_A).is_file() and Path(CERTIFY).is_file() and
+    Path(STRATEGY_RULES).is_file(),
+    "pe-plo4-lane-a, pe-plo4-certify and pe-strategy-rules paths are not configured",
+)
+class SolverProfileRowSecondFamilyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.fixture = json.loads(FIXTURE_V2.read_text(encoding="utf-8"))
+        cls.report = evaluate_solver_profile_rows(
+            cls.fixture, Path(LANE_A), Path(CERTIFY), Path(STRATEGY_RULES)
+        )
+
+    def test_second_family_and_boards_export_and_fit_completely(self) -> None:
+        report = self.report
+        self.assertEqual(report["schema"], REPORT_SCHEMA)
+        self.assertEqual(report["tree_family"], "plo4-river-mixed-sizes-v1")
+        self.assertNotEqual(report["tree_family"],
+                            "plo4-river-multi-size-raise-v1")
+        self.assertTrue(report["distinct_from_legacy_tree_family"])
+        self.assertEqual(len(report["profiles"]), 2)
+        self.assertEqual({entry["board"] for entry in report["profiles"]},
+                         {"Qd7h5c3sJd", "Tc6s6h4d2c"})
+        for entry in report["profiles"]:
+            tree = entry["tree"]
+            self.assertEqual(tree["family"], report["tree_family"])
+            self.assertTrue(tree["pot_limit"])
+            self.assertEqual(tree["nodes"], 45)
+            self.assertEqual(tree["decisions"], 16)
+            self.assertEqual(tree["terminals"], 29)
+            self.assertEqual(tree["max_actions"], 3)
+            self.assertEqual(tree["bet_fractions"], [0.25, 0.75])
+            self.assertEqual(tree["raise_fractions"], [0.5])
+            self.assertEqual(entry["export_summary"]["decision_nodes"], 16)
+            self.assertEqual(entry["export_summary"]["total_rows"], 64)
+            self.assertEqual(entry["export_summary"]["scorecard_nodes"], 4)
+            self.assertEqual(entry["export_summary"]["rule_nodes"], 12)
+            self.assertEqual(
+                entry["export_summary"]["distinct_decision_context_hashes"],
+                16,
+            )
+            check = entry["policy_value_recompute"]
+            self.assertEqual(check["certified_chips"],
+                             entry["source_profile"]["policy_value_chips"])
+            for player in range(2):
+                self.assertAlmostEqual(
+                    check["recomputed_chips"][player],
+                    check["certified_chips"][player],
+                    delta=1e-8 * (1.0 + abs(check["certified_chips"][player])),
+                )
+            self.assertEqual(
+                Counter(node["action_count"] for node in entry["nodes"]),
+                Counter({3: 12, 2: 4}),
+            )
+            for node in entry["nodes"]:
+                self.assertEqual(node["row_count"], 4)
+                self.assertEqual(len({row["hand_mask"] for row in node["rows"]}), 4)
+                for row in node["rows"]:
+                    self.assertGreaterEqual(row["reach_weight"], 0.0)
+                    self.assertEqual(len(row["action_probabilities"]),
+                                     node["action_count"])
+                    self.assertAlmostEqual(sum(row["action_probabilities"]), 1.0,
+                                           places=9)
+                    self.assertEqual(len(row["conditional_action_ev"]),
+                                     node["action_count"])
+                fit = node["fit"]
+                self.assertIsNotNone(fit)
+                self.assertTrue(fit["complete"])
+                self.assertEqual(fit["training_rows_sha256"],
+                                 node["rows_csv_sha256"])
+                if node["action_count"] == 2:
+                    self.assertEqual(fit["kind"], "scorecard")
+                    self.assertEqual(fit["status"], "complete")
+                    self.assertIsNotNone(fit["model"])
+                    self.assertEqual(fit["metrics"]["ev_coverage"], 1)
+                    self.assertEqual(fit["metrics"]["rows_with_ev"], 4)
+                else:
+                    self.assertEqual(fit["kind"], "rules_mixed_distribution")
+                    self.assertEqual(fit["status"], "complete")
+                    self.assertEqual(fit["application"]["rows_covered"], 4)
+                    self.assertEqual(fit["application"]["rows_total"], 4)
+                    self.assertGreaterEqual(fit["qualifying_rules"], 2)
+            root = next(node for node in entry["nodes"] if node["node"] == 0)
+            self.assertAlmostEqual(root["reach_weight_sum"], 1.0, places=9)
+        summary = report["summary"]
+        self.assertEqual(summary["profile_count"], 2)
+        self.assertEqual(summary["exported_decision_nodes"], 32)
+        self.assertEqual(summary["exported_row_count"], 128)
+        self.assertEqual(summary["scorecard_fit_count"], 8)
+        self.assertEqual(summary["scorecard_complete_count"], 8)
+        self.assertEqual(summary["scorecard_model_count"], 8)
+        self.assertEqual(summary["rule_fit_count"], 24)
+        self.assertEqual(summary["rule_complete_count"], 24)
+        self.assertEqual(summary["rule_qualifying_rule_count"], 60)
+        self.assertEqual(summary["distinct_decision_context_hashes"], 32)
+        self.assertTrue(summary["all_policy_values_exact"])
+        self.assertLessEqual(
+            summary["max_policy_value_recompute_abs_diff_chips"], 1e-9
+        )
+
+    def test_second_fixture_cli_is_deterministic(self) -> None:
+        second = evaluate_solver_profile_rows(
+            self.fixture, Path(LANE_A), Path(CERTIFY), Path(STRATEGY_RULES)
+        )
+        self.assertEqual(second, self.report)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "solver-profile-rows-v2.json"
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                status = main([
+                    str(FIXTURE_V2),
                     "--lane-a", LANE_A,
                     "--certify", CERTIFY,
                     "--strategy-rules", STRATEGY_RULES,
