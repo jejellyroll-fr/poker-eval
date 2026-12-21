@@ -279,17 +279,34 @@ source-profile made-category argmax rules and explicit hash-bound node-type
 action mappings, then certifies them independently with `pe-plo4-certify`.
 The versioned plan
 [`fixtures/solver-complete-policy-transfer-v1.json`](fixtures/solver-complete-policy-transfer-v1.json)
-declares two experiments targeting the independent v3 profiles. The v1
+declares four experiments targeting the independent v3 profiles. The v1
 profile-0 to v3 profile-0 experiment covers all target categories and produces
 a complete certified policy: target source NashConv `1.790377442865366` chips
 becomes `33.30909090909091` (delta `+31.518713466225545`), exploitability
 `16.654545454545456`, BR gaps `9.309090909090909` and `24.0`, and `80/80`
 combo columns change across 20 nodes. The v2 profile-1 to v3 profile-1
-experiment is unsupported: target made categories `5` and `7` have no source
-rule, leaving `30/80` rows uncovered, with no hidden fallback and no
+experiment remains unsupported: target made categories `5` and `7` have no
+source rule, leaving `30/80` rows uncovered, with no hidden fallback and no
 transferred certificate. The target solver profile itself is still certified
-(`11.978816418136029` NashConv chips). The recorded report is
+(`11.978816418136029` NashConv chips).
+
+The bounded v4 source fixture
+[`fixtures/solver-plo4-profile-rows-v4.json`](fixtures/solver-plo4-profile-rows-v4.json)
+adds two profiles on boards `9h7h4h9s2c` and `8h6h3h8s4c` whose weighted ranges
+cover made categories `2`, `5` and `7` in both seats. Two new experiments from
+v4 profiles to v3 profile-1 close the coverage gap: both complete transferred
+policies are certified on the exact target tree, with NashConv
+`74.14925373134328` (delta `+62.17043731320725`) and `99.31343283582089`
+(delta `+87.33461641768486`), `80/80` changed combo columns each, and both are
+worse than the target source profile. Across the four experiments, 3 are
+supported and certified, 1 remains unsupported, 3 source fixtures and 1 target
+fixture are used, transferred NashConv ranges from `33.30909090909091` to
+`99.31343283582089` (mean `68.92392582541835`), paired delta ranges from
+`31.518713466225545` to `87.33461641768486` (mean `60.34125573237255`), and
+all three supported transfers are worse. The recorded report is
 [`results/solver-complete-policy-transfer-plo4-v1.json`](results/solver-complete-policy-transfer-plo4-v1.json).
+The v4 source rows report is
+[`results/solver-profile-rows-plo4-v4.json`](results/solver-profile-rows-plo4-v4.json).
 
 ## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
 
@@ -355,8 +372,9 @@ is not a compact scorecard rule.
 
 `solver_profile_rows.py` exports the solver-resolved PLO4 river profiles from
 `fixtures/solver-plo4-profiles-v1.json`,
-`fixtures/solver-plo4-profile-rows-v2.json` and
-`fixtures/solver-plo4-profile-rows-v3.json` as versioned strategy-analysis CSV
+`fixtures/solver-plo4-profile-rows-v2.json`,
+`fixtures/solver-plo4-profile-rows-v3.json` and
+`fixtures/solver-plo4-profile-rows-v4.json` as versioned strategy-analysis CSV
 files and runs the existing C `pe-strategy-rules` fitting pipeline on them. It
 reuses the `pe-plo4-lane-a` solve and `pe-plo4-certify` exact certification
 contracts, adds no solver engine or runtime dependency, and computes exact
@@ -375,13 +393,16 @@ nodes with three or more actions use mixed distribution rule extraction on the
 same dimension.
 
 ```sh
-for family in v1 v2 v3; do
+for family in v1 v2 v3 v4; do
   fixture=research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json
   if [ "$family" = v2 ]; then
     fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json
   fi
   if [ "$family" = v3 ]; then
     fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v3.json
+  fi
+  if [ "$family" = v4 ]; then
+    fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v4.json
   fi
   python3 research/strategy_generalization/solver_profile_rows.py \
     "$fixture" \
@@ -447,6 +468,23 @@ Certified policy values in chips are `44.80068972427431`,
 `9.313839388977707` for `plo4-solver-two-raise-1`. These profiles serve as
 independent targets in four cross-fixture transfer pairs in the v1/v2/v3
 transfer plan.
+
+The fourth fixture
+[`fixtures/solver-plo4-profile-rows-v4.json`](fixtures/solver-plo4-profile-rows-v4.json)
+is a bounded source fixture on the same declared tree family with new boards
+`9h7h4h9s2c` and `8h6h3h8s4c`, pots `56` and `60`, stacks `180` and `190`, and
+weighted four-combo ranges whose made categories include `2`, `5` and `7` in
+both seats. The recorded report is
+[`results/solver-profile-rows-plo4-v4.json`](results/solver-profile-rows-plo4-v4.json):
+40 decision nodes and 160 rows, all 20 contexts per profile distinct, all 16
+scorecard searches complete with validated models and `ev_coverage` `1.0`, all
+24 mixed rule extractions complete with 84 qualifying rules, and maximum
+policy-value recomputation difference `7.105427357601002e-15` chips. Certified
+policy values in chips are `28.600824856962394`, `27.3991751430376` for
+`plo4-solver-flush-quads-0` and `25.540974127783418`, `34.459025872216586` for
+`plo4-solver-flush-quads-1`; certified source NashConv is `6.318258853713996`
+and `4.939045172792341`. The two profiles supply the complete-policy transfer
+experiments that cover target categories `5` and `7`.
 
 ## Exact certification of fitted PLO4 policies (#555)
 
@@ -556,13 +594,14 @@ game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
 This study reports synthetic in-domain rows, three exact PLO4 BR fixtures,
-seven solver-resolved PLO4 profiles across three declared tree families and
-seven boards with exact source, argmax and complete fitted-policy
-certification extending the C scorecard/rule pipeline, held-out context
-transfer only through an explicit hash-bound action mapping on real
-solver-profile rows and the synthetic fixture, complete transferred target-policy
-certification with exact BR/NashConv on one supported v3 target and explicit
-rejection of one uncovered v3 target, unsupported incompatible contexts,
+nine solver-resolved PLO4 profiles across three declared tree families and
+nine boards in four fixtures, with exact source, argmax and complete
+fitted-policy certification on seven profiles and a bounded v4 source fixture
+covering made categories `5` and `7`, held-out context transfer only through
+an explicit hash-bound action mapping on real solver-profile rows and the
+synthetic fixture, complete transferred target-policy certification with exact
+BR/NashConv on three supported v3 target transfers and explicit rejection of
+one uncovered v2-source experiment, unsupported incompatible contexts,
 uncertainty limits, and an offline recorded-proposal LLM replay with a NO-GO
 decision. It does not complete issue #555: fitted policies remain worse
 than their source on these finite fixtures, tree families beyond the bounded
