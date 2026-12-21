@@ -86,6 +86,11 @@ def _format_number(value: float) -> str:
     return format(float(value), ".17g")
 
 
+def _write_lf(path: Path, text: str) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
 def _card_id(card: str) -> int:
     return _RANKS.index(card[0]) + 13 * _SUITS.index(card[1])
 
@@ -715,6 +720,7 @@ def evaluate_solver_profile_rows(
             prefix = f"profile-{profile_index}"
             manifest_path = temporary / f"{prefix}-manifest.json"
             profile_path = temporary / f"{prefix}-profile.json"
+
             lane = validate_lane_report(
                 _run_json(
                     _lane_command(lane_a, spec, manifest_path, profile_path),
@@ -797,8 +803,8 @@ def evaluate_solver_profile_rows(
                 context_path = temporary / f"{prefix}-node-{node_id}-context.csv"
                 rows_path = temporary / f"{prefix}-node-{node_id}-rows.csv"
                 fit_path = temporary / f"{prefix}-node-{node_id}-fit.json"
-                context_path.write_text(context_text, encoding="utf-8")
-                rows_path.write_text(rows_text, encoding="utf-8")
+                _write_lf(context_path, context_text)
+                _write_lf(rows_path, rows_text)
                 action_count = len(node["actions"])
                 if action_count == 2:
                     fit = _fit_scorecard(
