@@ -241,6 +241,23 @@ reported as an unsupported claim in both. This is a finite synthetic adapter;
 the hash binds the declared mapping but cannot prove its semantic equivalence,
 and it does not establish population validity or full-tree equilibrium quality.
 
+`solver_profile_transfer.py` connects `cross_context_transfer.py` to real
+exported rows from the solver-profile v1/v2 fixtures. Its versioned plan
+[`fixtures/solver-profile-transfer-v1.json`](fixtures/solver-profile-transfer-v1.json)
+declares two profile-to-profile pairs and the explicit hash-bound mapping
+`0 -> 0`, `1 -> 2` (`fold -> fold`, `call-all-in -> all-in`). For each pair the
+adapter runs `solver_profile_rows.py` live, converts the selected decision-node
+rows to the transfer contract, derives a deterministic typed candidate from
+made-category weighted EVs, and evaluates it in-domain and on the target rows.
+The recorded report is
+[`results/solver-profile-transfer-plo4-v1.json`](results/solver-profile-transfer-plo4-v1.json).
+For v1, held-out coverage is `1.0`, local regret `7.674840637022828` and signed
+EV delta `-4.135452641762393`; for v2, held-out coverage is
+`0.791006145343142`, local regret `19.94028982527705` and signed EV delta
+`-18.824236848586857`. Both held-out evaluations flag source-context claims as
+false where target metrics differ. The source and target nodes are finite real
+solver-profile rows; mapping semantic equivalence remains a declared assumption.
+
 ## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
 
 `solver_profiles.py` drives the existing `pe-plo4-lane-a` solver and
@@ -474,12 +491,13 @@ This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, four
 solver-resolved PLO4 profiles across two declared tree families and four
 boards with exact source, argmax and complete fitted-policy certification
 extending the C scorecard/rule pipeline, held-out context transfer only
-through an explicit hash-bound action mapping, unsupported incompatible
-contexts, uncertainty limits, and an offline recorded-proposal LLM replay with
-a NO-GO decision. It does not complete issue #555: fitted policies remain
-worse than their source on these finite fixtures, tree families beyond the
-bounded fold/call, multi-size raise and mixed sizes fixtures are not covered,
-the blocker-ablation and transfer fixtures remain synthetic, and the replay
-covers recorded mock proposals rather than a real-model experiment. Run
+through an explicit hash-bound action mapping on real solver-profile rows and
+the synthetic fixture, unsupported incompatible contexts, uncertainty limits,
+and an offline recorded-proposal LLM replay with a NO-GO decision. It does not
+complete issue #555: fitted policies remain worse than their source on these
+finite fixtures, tree families beyond the bounded fold/call, multi-size raise
+and mixed sizes fixtures are not covered, the blocker-ablation fixture remains
+synthetic, transfer covers only one source/target pair per solver fixture, and
+the replay covers recorded mock proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
