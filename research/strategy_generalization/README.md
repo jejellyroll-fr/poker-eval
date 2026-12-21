@@ -244,25 +244,26 @@ and it does not establish population validity or full-tree equilibrium quality.
 `solver_profile_transfer.py` connects `cross_context_transfer.py` to real
 exported rows from the solver-profile v1/v2 fixtures. Its versioned plan
 [`fixtures/solver-profile-transfer-v1.json`](fixtures/solver-profile-transfer-v1.json)
-declares three profile-to-profile pairs in v1 and four in v2 (seven pairs in
-total), with explicit hash-bound mappings. Five pairs use `0 -> 0`, `1 -> 2`
-(`fold -> fold`, `call-all-in -> all-in`); two pairs use the identity mapping on
-three-action nodes (`fold`, `call`, `raise:1` for v1; `fold`, `call`,
+declares three profile-to-profile pairs in v1 and five in v2 (eight pairs in
+total), with explicit hash-bound mappings. Four pairs use `0 -> 0`, `1 -> 2`
+(`fold -> fold`, `call-all-in -> all-in`); four pairs use the identity mapping
+on three-action nodes (`fold`, `call`, `raise:1` for v1; `fold`, `call`,
 `raise:0.5` and `fold`, `call`, `all-in` for v2). The pairs cover acting seats
 `0` and `1` in each fixture, bet sizes `0.25`, `0.5`, `0.75` and `1.0`, and
 raise sizes `0.5` and `1.0`. The v2 fixture has a third profile,
 `plo4-solver-mixed-sizes-2` on board `Jh8d4s3cKd`, whose seat-1 made categories
-`1` and `3` overlap those of `plo4-solver-mixed-sizes-0`, enabling the v2
-seat-1 pair. For each pair the adapter runs `solver_profile_rows.py` live,
-converts the selected decision-node rows to the transfer contract, derives a
-deterministic typed candidate from made-category weighted EVs, and evaluates
-it in-domain and on the target rows. The recorded report is
+`1` and `3` overlap those of `plo4-solver-mixed-sizes-0`, enabling two v2
+seat-1 pairs toward that profile. For each pair the adapter runs
+`solver_profile_rows.py` live, converts the selected decision-node rows to the
+transfer contract, derives a deterministic typed candidate from made-category
+weighted EVs, and evaluates it in-domain and on the target rows. The recorded
+report is
 [`results/solver-profile-transfer-plo4-v1.json`](results/solver-profile-transfer-plo4-v1.json).
-It has 28 source rows and 28 target rows across the seven pairs. Held-out
+It has 32 source rows and 32 target rows across the eight pairs. Held-out
 coverage ranges from `0.37634062971029414` to `1.0`, local regret from
 `1.4445939270150117` to `124.34421581969269`, and signed EV delta from
-`-61.67654180701045` to `82.7185661598124`. All seven held-out evaluations flag
-source-context claims as false where target metrics differ, and all seven have
+`-61.67654180701045` to `82.7185661598124`. All eight held-out evaluations flag
+source-context claims as false where target metrics differ, and all eight have
 higher local regret than in-domain. The source and target nodes are finite real
 solver-profile rows; mapping semantic equivalence remains a declared assumption.
 
@@ -509,7 +510,7 @@ and an offline recorded-proposal LLM replay with a NO-GO decision. It does not
 complete issue #555: fitted policies remain worse than their source on these
 finite fixtures, tree families beyond the bounded fold/call, multi-size raise
 and mixed sizes fixtures are not covered, the blocker-ablation fixture remains
-synthetic, transfer covers three source/target pairs in v1 and four in v2 with
+synthetic, transfer covers three source/target pairs in v1 and five in v2 with
 both acting seats in each fixture, and the replay covers recorded mock
 proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture

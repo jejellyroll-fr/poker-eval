@@ -99,12 +99,12 @@ class SolverProfileTransferUnitTests(unittest.TestCase):
         self.assertEqual(len(parsed["fixtures"]), 2)
         self.assertEqual({pair["fixture"] for pair in parsed["pairs"]},
                          {"v1", "v2"})
-        self.assertEqual(len(parsed["pairs"]), 7)
+        self.assertEqual(len(parsed["pairs"]), 8)
         self.assertEqual(
             {fixture: sum(1 for pair in parsed["pairs"]
                           if pair["fixture"] == fixture)
              for fixture in ("v1", "v2")},
-            {"v1": 3, "v2": 4},
+            {"v1": 3, "v2": 5},
         )
         expected_mappings = {
             "v1-profile0-node24-to-profile1-node27": {"0": 0, "1": 2},
@@ -117,6 +117,8 @@ class SolverProfileTransferUnitTests(unittest.TestCase):
             "v2-profile0-node18-to-profile1-node30-all-in-identity":
                 {"0": 0, "1": 1, "2": 2},
             "v2-profile0-node33-to-profile2-node39-seat1": {"0": 0, "1": 2},
+            "v2-profile0-node27-to-profile2-node15-seat1-identity":
+                {"0": 0, "1": 1, "2": 2},
         }
         self.assertEqual({pair["pair_id"] for pair in parsed["pairs"]},
                          set(expected_mappings))
@@ -430,6 +432,24 @@ class SolverProfileTransferIntegrationTests(unittest.TestCase):
                     "signed_ev_delta_vs_source_when_covered",
                 ],
             },
+            "v2-profile0-node27-to-profile2-node15-seat1-identity": {
+                "source": ("plo4-solver-mixed-sizes-0", 27, 1,
+                           ["fold", "call", "raise:0.5"]),
+                "target": ("plo4-solver-mixed-sizes-2", 15, 1,
+                           ["fold", "call", "raise:0.5"]),
+                "mapping": {"0": 0, "1": 1, "2": 2},
+                "domain": (1.0, 13.904183921628801,
+                           25.20356772392908,
+                           0.9155249853776999),
+                "heldout": (1.0, 4, 48.04246483622595,
+                            -22.712470146581527,
+                            0.9567920969926117),
+                "false_claims": [
+                    "mean_local_regret_when_covered",
+                    "mean_total_variation_vs_source_when_covered",
+                    "signed_ev_delta_vs_source_when_covered",
+                ],
+            },
         }
         self.assertEqual(set(pairs), set(expected))
         for pair_id, values in expected.items():
@@ -516,10 +536,10 @@ class SolverProfileTransferIntegrationTests(unittest.TestCase):
                     for rule in pair["candidate"]["rules"]
                 ))
         summary = report["summary"]
-        self.assertEqual(summary["pair_count"], 7)
+        self.assertEqual(summary["pair_count"], 8)
         self.assertEqual(summary["fixture_count"], 2)
         self.assertEqual(summary["pairs_per_fixture"],
-                         {"v1": 3, "v2": 4})
+                         {"v1": 3, "v2": 5})
         self.assertEqual(summary["acting_seats_covered"], [0, 1])
         self.assertEqual(summary["acting_seats_by_fixture"],
                          {"v1": [0, 1], "v2": [0, 1]})
@@ -536,11 +556,11 @@ class SolverProfileTransferIntegrationTests(unittest.TestCase):
                 "v2-fold-call-raise-identity-v1",
             ],
         )
-        self.assertEqual(summary["source_row_count"], 28)
-        self.assertEqual(summary["target_row_count"], 28)
-        self.assertEqual(summary["pairs_with_held_out_false_claims"], 7)
+        self.assertEqual(summary["source_row_count"], 32)
+        self.assertEqual(summary["target_row_count"], 32)
+        self.assertEqual(summary["pairs_with_held_out_false_claims"], 8)
         self.assertEqual(
-            summary["pairs_where_heldout_regret_exceeds_in_domain"], 7)
+            summary["pairs_where_heldout_regret_exceeds_in_domain"], 8)
         self.assertEqual(summary["in_domain_coverage_range"], [1.0, 1.0])
         self.assertAlmostEqual(summary["held_out_coverage_range"][0],
                                0.37634062971029414, places=12)
