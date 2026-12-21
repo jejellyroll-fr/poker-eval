@@ -197,6 +197,50 @@ The adapter does not certify full-tree equilibrium quality (reported
 transfer to other games, or a C scorecard artifact. The Python heuristics only
 reuse the declared tuning/feature budget semantics.
 
+## Cross-context held-out transfer (#555)
+
+`cross_context_transfer.py` lets a typed rule candidate from one source context
+be evaluated on a distinct held-out target context only through a declared
+action mapping. The mapping is total over the source legal actions, maps only
+to legal target actions, allows validated many-to-one translations, and is
+bound by a canonical SHA-256 hash. Source and target must keep the same game
+variant, street, acting seat and seat count, must have distinct context
+hashes, and must change at least one declared board, range or tree family.
+Missing mappings, illegal target actions, hash mismatches, incompatible game
+contexts, wrong target-row contexts and missing features are rejected. A new
+context without this explicit mapping remains unsupported.
+
+The versioned fixture
+[`fixtures/cross-context-transfer-v1.json`](fixtures/cross-context-transfer-v1.json)
+has synthetic source and held-out target rows with different board, range and
+tree family labels. The source policy maps source actions `0 -> 2` and `1 -> 0`
+into a target action set `[0, 1, 2]`.
+
+The report contains an in-domain evaluation and a held-out-context evaluation.
+Both report reach-weighted coverage, local best-action regret, signed EV delta
+against the frozen row baseline, total variation, abstention, a separate
+transfer loss versus the target baseline, and descriptive degradation between
+the two contexts. The held-out report hashes candidate claims, never
+trusts them, recomputes numeric claims on the target rows, and marks NashConv,
+exploitability and certificates `unsupported`.
+
+```sh
+python3 research/strategy_generalization/cross_context_transfer.py \
+  research/strategy_generalization/fixtures/cross-context-transfer-v1.json \
+  --output build/cross-context-transfer.json
+python3 tests/test_strategy_cross_context_transfer.py
+```
+
+In the synthetic fixture, the in-domain evaluation has coverage `0.75`, zero
+local regret, signed EV delta `2.5` and total variation `0.416667`. The
+held-out evaluation has coverage `0.833333`, local regret `1.6`, signed EV
+delta `-0.44` (transfer loss `0.44` versus the target baseline) and total
+variation `0.56`. Candidate claims for coverage and regret match in-domain
+values but are flagged `false_claims` on the held-out context; `nash_conv` is
+reported as an unsupported claim in both. This is a finite synthetic adapter;
+the hash binds the declared mapping but cannot prove its semantic equivalence,
+and it does not establish population validity or full-tree equilibrium quality.
+
 ## Scope and trust boundary
 
 These research tools provide provenance, leakage controls, typed mock
@@ -207,10 +251,11 @@ game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
 This study reports synthetic in-domain rows, three exact PLO4 BR fixtures,
-explicitly unsupported OOD transfer, uncertainty limits, and an LLM GO/NO-GO.
+held-out context transfer only through an explicit hash-bound action mapping,
+unsupported incompatible contexts, uncertainty limits, and an LLM GO/NO-GO.
 It does not complete issue #555: the strategy rows are not yet produced from
 diverse solver-resolved profiles, the bounded BR river matrix shares one tree
-family, the blocker-ablation fixture is synthetic and rank-shifted rather than
+family, the blocker-ablation and transfer fixtures are synthetic rather than
 solver-generated, and real LLM candidate-generation evidence remains
 outstanding. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture

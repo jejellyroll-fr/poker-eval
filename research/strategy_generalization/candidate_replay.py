@@ -172,6 +172,36 @@ def _matches(rule: dict[str, Any], features: dict[str, Any]) -> bool:
             "gt": value > threshold, "ge": value >= threshold}[operator]
 
 
+def select_candidate_action(model: dict[str, Any],
+                            features: dict[str, Any]) -> int | None:
+    """Return the selected action from a validated model, or None on abstention."""
+    matched = [rule for rule in model["rules"] if _matches(rule, features)]
+    if not matched:
+        return None
+    scores = matched[0]["action_scores"]
+    return min(action for action, score in scores.items()
+               if score == max(scores.values()))
+
+
+def verify_candidate_claims(claims: dict[str, Any],
+                            computed: dict[str, float]) -> tuple[list[str], list[str]]:
+    """Compare submitted numeric claims with independently computed metrics."""
+    false_claims: list[str] = []
+    unsupported_claims: list[str] = []
+    for key, claimed in claims.items():
+        if key in {"nash_conv", "exploitability", "global_exploitability", "certificate"}:
+            unsupported_claims.append(key)
+            continue
+        expected = computed.get(key)
+        if expected is None:
+            unsupported_claims.append(key)
+            continue
+        if (not _finite_number(claimed) or
+                abs(float(claimed) - expected) > max(1e-9, abs(expected) * 1e-9)):
+            false_claims.append(key)
+    return sorted(false_claims), sorted(unsupported_claims)
+
+
 def evaluate_candidate(candidate: dict[str, Any], rows: list[dict[str, Any]], *,
                        expected_context_sha256: str, allowed_features: set[str],
                        legal_actions: set[int]) -> dict[str, Any]:
@@ -198,12 +228,9 @@ def evaluate_candidate(candidate: dict[str, Any], rows: list[dict[str, Any]], *,
                  f"rows[{index}] legal action support differs from candidate context")
         features = row.get("features")
         _require(isinstance(features, dict), f"rows[{index}].features must be an object")
-        matched = [rule for rule in model["rules"] if _matches(rule, features)]
-        if not matched:
+        selected = select_candidate_action(model, features)
+        if selected is None:
             continue
-        scores = matched[0]["action_scores"]
-        selected = min(action for action, score in scores.items()
-                       if score == max(scores.values()))
         action_ev = row.get("conditional_action_ev")
         source_probabilities = row.get("source_probabilities")
         _require(isinstance(action_ev, dict) and isinstance(source_probabilities, dict),
@@ -239,27 +266,15 @@ def evaluate_candidate(candidate: dict[str, Any], rows: list[dict[str, Any]], *,
         "mean_total_variation_vs_source_when_covered": tv_weighted / covered_weight,
     }
     claims = candidate["claims"]
-    false_claims: list[str] = []
-    unsupported_claims: list[str] = []
-    for key, claimed in claims.items():
-        if key in {"nash_conv", "exploitability", "global_exploitability", "certificate"}:
-            unsupported_claims.append(key)
-            continue
-        expected = computed.get(key)
-        if expected is None:
-            unsupported_claims.append(key)
-            continue
-        if (not _finite_number(claimed) or
-                abs(float(claimed) - expected) > max(1e-9, abs(expected) * 1e-9)):
-            false_claims.append(key)
+    false_claims, unsupported_claims = verify_candidate_claims(claims, computed)
     return {
         "schema": REPORT_SCHEMA,
         "candidate": model["name"],
         "context_sha256": expected_context_sha256,
         "source_claims_sha256": model["submitted_claims_sha256"],
         "claims_checked": sorted(claims),
-        "false_claims": sorted(false_claims),
-        "unsupported_claims": sorted(unsupported_claims),
+        "false_claims": false_claims,
+        "unsupported_claims": unsupported_claims,
         "claims_verified": bool(claims) and not false_claims and not unsupported_claims,
         "certificate": "none",
         "numerical_claims_trusted": False,
