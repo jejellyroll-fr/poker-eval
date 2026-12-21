@@ -114,6 +114,21 @@
         "1": 2
       },
       "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
+    },
+    {
+      "pair_id": "v2-profile0-node27-to-profile2-node15-seat1-identity",
+      "fixture": "v2",
+      "source_profile": "plo4-solver-mixed-sizes-0",
+      "source_node": 27,
+      "target_profile": "plo4-solver-mixed-sizes-2",
+      "target_node": 15,
+      "mapping_id": "v2-fold-call-raise-identity-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c"
     }
   ]
 }
