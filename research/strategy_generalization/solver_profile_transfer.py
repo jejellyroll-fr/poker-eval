@@ -3,10 +3,11 @@
 
 This offline research adapter for issue #555 connects
 `cross_context_transfer.py` to real rows exported by
-`solver_profile_rows.py` for the declared v1 and v2 PLO4 profile fixtures. A
-versioned plan names several source profile/node and target profile/node pairs
-per fixture, covering both acting seats and distinct bet/raise size branches,
-plus an explicit, hash-bound integer action mapping per pair.
+`solver_profile_rows.py` for the declared v1, v2 and v3 PLO4 profile fixtures.
+A versioned plan names source profile/node and target profile/node pairs in the
+same fixture or across fixtures, covering both acting seats and distinct
+bet/raise size branches, plus an explicit, hash-bound integer action mapping
+per pair.
 
 For every pair the adapter runs the solver-profile export, converts the
 selected real decision-node rows to the transfer row contract, derives a
@@ -62,6 +63,11 @@ _PAIR_FIELDS = {
     "pair_id", "fixture", "source_profile", "source_node",
     "target_profile", "target_node", "mapping_id", "action_mapping",
     "action_mapping_hash",
+}
+_CROSS_PAIR_FIELDS = {
+    "pair_id", "source_fixture", "source_profile", "source_node",
+    "target_fixture", "target_profile", "target_node", "mapping_id",
+    "action_mapping", "action_mapping_hash",
 }
 
 
@@ -138,7 +144,8 @@ def validate_transfer_plan(plan: Any) -> dict[str, Any]:
     seen_ids: set[str] = set()
     for index, pair in enumerate(raw_pairs):
         label = f"pairs[{index}]"
-        _require(isinstance(pair, dict) and set(pair) == _PAIR_FIELDS,
+        _require(isinstance(pair, dict) and
+                 set(pair) in (_PAIR_FIELDS, _CROSS_PAIR_FIELDS),
                  f"{label} has missing or unsupported fields")
         pair_id = pair.get("pair_id")
         _require(isinstance(pair_id, str) and pair_id.strip(),
@@ -146,15 +153,21 @@ def validate_transfer_plan(plan: Any) -> dict[str, Any]:
         _require(pair_id not in seen_ids,
                  "pairs must have unique pair_id values")
         seen_ids.add(pair_id)
-        fixture_id = pair.get("fixture")
-        _require(fixture_id in fixtures,
-                 f"{label}.fixture must reference a declared fixture")
+        if set(pair) == _PAIR_FIELDS:
+            source_fixture = pair.get("fixture")
+            target_fixture = source_fixture
+        else:
+            source_fixture = pair.get("source_fixture")
+            target_fixture = pair.get("target_fixture")
+        _require(source_fixture in fixtures and target_fixture in fixtures,
+                 f"{label} must reference declared source and target fixtures")
         source_profile = pair.get("source_profile")
         target_profile = pair.get("target_profile")
         _require(isinstance(source_profile, str) and source_profile.strip() and
                  isinstance(target_profile, str) and target_profile.strip(),
                  f"{label} profile identifiers must be non-empty strings")
-        _require(source_profile != target_profile,
+        _require((source_fixture, source_profile) !=
+                 (target_fixture, target_profile),
                  f"{label} must use distinct source and target profiles")
         for field in ("source_node", "target_node"):
             value = pair.get(field)
@@ -182,7 +195,8 @@ def validate_transfer_plan(plan: Any) -> dict[str, Any]:
                  "action_mapping")
         pairs.append({
             "pair_id": pair_id,
-            "fixture": fixture_id,
+            "source_fixture": source_fixture,
+            "target_fixture": target_fixture,
             "source_profile": source_profile,
             "source_node": int(pair["source_node"]),
             "target_profile": target_profile,
@@ -327,19 +341,26 @@ def _context_side(
 def build_pair_fixture(
     parsed_plan: dict[str, Any],
     pair: dict[str, Any],
-    fixture_report: dict[str, Any],
+    source_fixture_report: dict[str, Any],
+    target_fixture_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build one cross-context fixture from live exported solver-profile rows."""
-    profiles = {
+    if target_fixture_report is None:
+        target_fixture_report = source_fixture_report
+    source_profiles = {
         profile["profile_id"]: profile
-        for profile in fixture_report["profiles"]
+        for profile in source_fixture_report["profiles"]
     }
-    _require(pair["source_profile"] in profiles,
+    target_profiles = {
+        profile["profile_id"]: profile
+        for profile in target_fixture_report["profiles"]
+    }
+    _require(pair["source_profile"] in source_profiles,
              f"source profile {pair['source_profile']} not found in fixture")
-    _require(pair["target_profile"] in profiles,
+    _require(pair["target_profile"] in target_profiles,
              f"target profile {pair['target_profile']} not found in fixture")
-    source_profile = profiles[pair["source_profile"]]
-    target_profile = profiles[pair["target_profile"]]
+    source_profile = source_profiles[pair["source_profile"]]
+    target_profile = target_profiles[pair["target_profile"]]
     source_nodes = {node["node"]: node for node in source_profile["nodes"]}
     target_nodes = {node["node"]: node for node in target_profile["nodes"]}
     _require(pair["source_node"] in source_nodes,
@@ -460,15 +481,22 @@ def evaluate_solver_profile_transfer(
         })
     pair_reports: list[dict[str, Any]] = []
     for pair in parsed["pairs"]:
-        fixture_report = fixture_reports[pair["fixture"]]
-        transfer_fixture = build_pair_fixture(parsed, pair, fixture_report)
+        source_fixture_report = fixture_reports[pair["source_fixture"]]
+        target_fixture_report = fixture_reports[pair["target_fixture"]]
+        transfer_fixture = build_pair_fixture(
+            parsed, pair, source_fixture_report, target_fixture_report
+        )
         transfer_report = evaluate_cross_context_fixture(transfer_fixture)
-        profiles = {
+        source_profiles = {
             profile["profile_id"]: profile
-            for profile in fixture_report["profiles"]
+            for profile in source_fixture_report["profiles"]
         }
-        source_profile = profiles[pair["source_profile"]]
-        target_profile = profiles[pair["target_profile"]]
+        target_profiles = {
+            profile["profile_id"]: profile
+            for profile in target_fixture_report["profiles"]
+        }
+        source_profile = source_profiles[pair["source_profile"]]
+        target_profile = target_profiles[pair["target_profile"]]
         source_node = next(
             node for node in source_profile["nodes"]
             if node["node"] == pair["source_node"]
@@ -479,14 +507,16 @@ def evaluate_solver_profile_transfer(
         )
         pair_reports.append({
             "pair_id": pair["pair_id"],
-            "fixture_id": pair["fixture"],
+            "fixture_id": pair["target_fixture"],
+            "source_fixture_id": pair["source_fixture"],
+            "target_fixture_id": pair["target_fixture"],
             "mapping_id": pair["mapping_id"],
             "source": _pair_provenance(
-                fixture_id=pair["fixture"],
+                fixture_id=pair["source_fixture"],
                 profile=source_profile, node=source_node,
             ),
             "target": _pair_provenance(
-                fixture_id=pair["fixture"],
+                fixture_id=pair["target_fixture"],
                 profile=target_profile, node=target_node,
             ),
             "action_mapping": dict(pair["action_mapping"]),
@@ -500,11 +530,12 @@ def evaluate_solver_profile_transfer(
         })
     return {
         "schema": REPORT_SCHEMA,
-        "protocol": "offline; solver-profile v1/v2 fixtures solved, certified "
-                    "and exported to real decision-node rows by "
+        "protocol": "offline; solver-profile v1/v2/v3 fixtures solved, "
+                    "certified and exported to real decision-node rows by "
                     "solver_profile_rows.py, then evaluated by "
                     "cross_context_transfer.py through explicit hash-bound "
-                    "integer action mappings",
+                    "integer action mappings, including cross-fixture target "
+                    "pairs",
         "plan_schema": PLAN_SCHEMA,
         "solver_profile_exports": fixture_summaries,
         "pairs": pair_reports,
@@ -531,24 +562,37 @@ def summarize_solver_profile_transfer(
              "at least one transfer pair is required for a summary")
     domain = [pair["transfer_report"]["in_domain"] for pair in pairs]
     heldout = [pair["transfer_report"]["held_out_context"] for pair in pairs]
+    source_fixture_ids = sorted({
+        pair["source_fixture_id"] for pair in pairs
+    })
+    target_fixture_ids = sorted({
+        pair["target_fixture_id"] for pair in pairs
+    })
     return {
         "pair_count": len(pairs),
-        "fixture_count": len({pair["fixture_id"] for pair in pairs}),
+        "fixture_count": len(set(source_fixture_ids) | set(target_fixture_ids)),
+        "source_fixture_ids": source_fixture_ids,
+        "target_fixture_ids": target_fixture_ids,
+        "cross_fixture_pair_count": sum(
+            1 for pair in pairs
+            if pair["source_fixture_id"] != pair["target_fixture_id"]
+        ),
         "pairs_per_fixture": {
             fixture_id: sum(
-                1 for pair in pairs if pair["fixture_id"] == fixture_id
+                1 for pair in pairs
+                if pair["target_fixture_id"] == fixture_id
             )
-            for fixture_id in sorted({p["fixture_id"] for p in pairs})
+            for fixture_id in target_fixture_ids
         },
         "acting_seats_covered": sorted({
             int(pair["source"]["player"]) for pair in pairs
         }),
         "acting_seats_by_fixture": {
             fixture_id: sorted({
-                int(pair["source"]["player"]) for pair in pairs
-                if pair["fixture_id"] == fixture_id
+                int(pair["target"]["player"]) for pair in pairs
+                if pair["target_fixture_id"] == fixture_id
             })
-            for fixture_id in sorted({p["fixture_id"] for p in pairs})
+            for fixture_id in target_fixture_ids
         },
         "bet_fractions_covered": sorted({
             float(fraction)

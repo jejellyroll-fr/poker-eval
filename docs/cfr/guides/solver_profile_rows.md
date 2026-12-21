@@ -159,8 +159,8 @@ mean local EV loss per two-action node is `1.5503958200902697`,
 `9.116500500705165`, `0.3794116729537735`, `2.0598931953889137` and
 `0.691788445321467` for `plo4-solver-two-raise-0`, and `0` for all eight
 nodes of `plo4-solver-two-raise-1`; the fits remain descriptive. These profiles
-stay separate from the v1/v2 transfer plan and serve as independent target
-fixtures.
+serve as independent targets in four cross-fixture transfer pairs in the
+v1/v2/v3 transfer plan.
 
 ## Limits
 

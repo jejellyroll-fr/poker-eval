@@ -242,15 +242,19 @@ the hash binds the declared mapping but cannot prove its semantic equivalence,
 and it does not establish population validity or full-tree equilibrium quality.
 
 `solver_profile_transfer.py` connects `cross_context_transfer.py` to real
-exported rows from the solver-profile v1/v2 fixtures. Its versioned plan
+exported rows from the solver-profile v1/v2/v3 fixtures. Its versioned plan
 [`fixtures/solver-profile-transfer-v1.json`](fixtures/solver-profile-transfer-v1.json)
-declares three profile-to-profile pairs in v1 and five in v2 (eight pairs in
-total), with explicit hash-bound mappings. Four pairs use `0 -> 0`, `1 -> 2`
-(`fold -> fold`, `call-all-in -> all-in`); four pairs use the identity mapping
-on three-action nodes (`fold`, `call`, `raise:1` for v1; `fold`, `call`,
-`raise:0.5` and `fold`, `call`, `all-in` for v2). The pairs cover acting seats
-`0` and `1` in each fixture, bet sizes `0.25`, `0.5`, `0.75` and `1.0`, and
-raise sizes `0.5` and `1.0`. The v2 fixture has a third profile,
+declares target pairs in v1 (three), v2 (five) and v3 (four cross-fixture pairs
+from v1/v2 sources), twelve pairs in total, with explicit hash-bound mappings.
+The original eight pairs cover seats `0` and `1` in each fixture. The four new
+cross-fixture pairs target the independent v3 profiles: two v1-to-v3 pairs cover
+seats `0` and `1` of `plo4-solver-two-raise-0`, including a `2 -> 3` mapping
+from source `all-in` to target `all-in` while skipping target `raise:0.5`; two
+v2-to-v3 pairs cover seats `0` and `1` of `plo4-solver-two-raise-1` with the
+identity mapping on `fold`, `call` and `all-in`. The v3 pair mappings include
+`0 -> 0`, `1 -> 1`, `2 -> 2`, and `0 -> 0`, `1 -> 1`, `2 -> 3`. Across the plan,
+both acting seats and bet sizes `0.25`, `0.5`, `0.75` and `1.0` and raise sizes
+`0.5` and `1.0` are covered. The v2 fixture has a third profile,
 `plo4-solver-mixed-sizes-2` on board `Jh8d4s3cKd`, whose seat-1 made categories
 `1` and `3` overlap those of `plo4-solver-mixed-sizes-0`, enabling two v2
 seat-1 pairs toward that profile. For each pair the adapter runs
@@ -259,12 +263,13 @@ transfer contract, derives a deterministic typed candidate from made-category
 weighted EVs, and evaluates it in-domain and on the target rows. The recorded
 report is
 [`results/solver-profile-transfer-plo4-v1.json`](results/solver-profile-transfer-plo4-v1.json).
-It has 32 source rows and 32 target rows across the eight pairs. Held-out
-coverage ranges from `0.37634062971029414` to `1.0`, local regret from
-`1.4445939270150117` to `124.34421581969269`, and signed EV delta from
-`-61.67654180701045` to `82.7185661598124`. All eight held-out evaluations flag
-source-context claims as false where target metrics differ, and all eight have
-higher local regret than in-domain. The source and target nodes are finite real
+It has 48 source rows and 48 target rows across the twelve pairs. Held-out
+coverage ranges from `0.15838859617985618` to `1.0`, local regret from `0.0` to
+`176.7465101976036`, and signed EV delta from `-176.53929985557238` to
+`186.5958810428851`. All twelve held-out evaluations flag source-context claims
+as false where target metrics differ, and held-out local regret exceeds
+in-domain regret in ten of twelve pairs; in the two v3 profile-1 pairs both
+regrets are `0.0` on covered rows. The source and target nodes are finite real
 solver-profile rows; mapping semantic equivalence remains a declared assumption.
 
 ## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
@@ -420,8 +425,9 @@ scorecard searches complete with validated models and `ev_coverage` `1.0`, all
 policy-value recomputation difference `1.4210854715202004e-14` chips.
 Certified policy values in chips are `44.80068972427431`,
 `-0.8006897242742986` for `plo4-solver-two-raise-0` and `42.686160611022295`,
-`9.313839388977707` for `plo4-solver-two-raise-1`. These profiles stay separate
-from the v1/v2 transfer plan and are descriptive target fixtures only.
+`9.313839388977707` for `plo4-solver-two-raise-1`. These profiles serve as
+independent targets in four cross-fixture transfer pairs in the v1/v2/v3
+transfer plan.
 
 ## Exact certification of fitted PLO4 policies (#555)
 
@@ -540,9 +546,8 @@ contexts, uncertainty limits, and an offline recorded-proposal LLM replay with
 a NO-GO decision. It does not complete issue #555: fitted policies remain worse
 than their source on these finite fixtures, tree families beyond the bounded
 fold/call, multi-size raise, mixed sizes and two-raise-size fixtures are not
-covered, the blocker-ablation fixture remains synthetic, transfer covers three
-source/target pairs in v1 and five in v2 with both acting seats in each fixture
-(no v3 pair yet), and the replay covers recorded mock proposals rather than a
-real-model experiment. Run
+covered, the blocker-ablation fixture remains synthetic, transfer covers target pairs in v1 (three), v2 (five) and v3 (four cross-fixture
+pairs) with both acting seats in each target fixture, and the replay covers
+recorded mock proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
