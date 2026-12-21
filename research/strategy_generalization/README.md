@@ -351,8 +351,9 @@ the certificate is `8.881784197001252e-16` chips. All 8 scorecard searches are
 complete with validated models and `ev_coverage` `1.0`; all 16 mixed rule
 extractions are complete, cover all 4 rows each and produce 44 qualifying
 rules in total. These are descriptive same-row fits using only the `made`
-feature dimension; the fitted policies are not certified against the exact
-solver game and give no population or held-out claim.
+feature dimension; they give no population or held-out claim. Complete
+fitted policies are certified separately by `solver_policy_certification.py`
+below.
 
 The second fixture
 [`fixtures/solver-plo4-profile-rows-v2.json`](fixtures/solver-plo4-profile-rows-v2.json)
@@ -369,8 +370,51 @@ qualifying rules, and maximum policy-value recomputation difference
 `7.105427357601002e-15` chips. Certified policy values in chips are
 `29.02524490339683`, `6.974755096603169` for `plo4-solver-mixed-sizes-0` and
 `5.794766181321208`, `42.20523381867879` for `plo4-solver-mixed-sizes-1`.
-The fits remain descriptive and make no population, held-out or certification
-claim.
+The fits remain descriptive and make no population or held-out claim.
+
+## Exact certification of fitted PLO4 policies (#555)
+
+`solver_policy_certification.py` converts the scorecard and mixed-rule
+artifacts fitted on solver-profile rows into one complete
+`pe-plo4-frozen-strategy/v1` policy per profile, then certifies it with the
+existing exact `pe-plo4-certify` tool on the same tree and ranges. Two-action
+nodes apply the validated integer scorecard points, threshold and action
+mapping; nodes with three or more actions apply the first matching qualifying
+rule with the most predicate dimensions and its measured action distribution.
+Any uncovered row makes the conversion fail, with no hidden source-policy
+fallback. The reconstructed profile uses `averaging` `declared`, validates all
+probability vectors and recomputes its canonical `strategy_hash`.
+
+```sh
+for family in v1 v2; do
+  fixture=research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json
+  if [ "$family" = v2 ]; then
+    fixture=research/strategy_generalization/fixtures/solver-plo4-profile-rows-v2.json
+  fi
+  python3 research/strategy_generalization/solver_policy_certification.py \
+    "$fixture" \
+    --lane-a build/macos/tools/pe-plo4-lane-a \
+    --certify build/macos/tools/pe-plo4-certify \
+    --strategy-rules build/macos/tools/pe-strategy-rules \
+    --output "research/strategy_generalization/results/solver-policy-certification-plo4-$family.json"
+done
+python3 tests/test_strategy_solver_policy_certification.py
+```
+
+The recorded reports are
+[`results/solver-policy-certification-plo4-v1.json`](results/solver-policy-certification-plo4-v1.json)
+and
+[`results/solver-policy-certification-plo4-v2.json`](results/solver-policy-certification-plo4-v2.json).
+All 4 fitted profiles are certified and converged on the exact source trees.
+All fit nodes are complete and all rows are covered (24 nodes for v1, 32 for
+v2; 8 scorecard and 16 or 24 mixed-rule nodes). Source versus fitted NashConv
+in chips is `5.935536083849741` versus `5.957627057444592` (delta
+`+0.02209097359485046`), `3.6579170150384224` versus `30.99233211881237`
+(delta `+27.33441510377395`), `2.4426515706058787` versus `4.378710564120143`
+(delta `+1.9360589935142647`) and `5.00599120613921` versus `7.731277356639429`
+(delta `+2.725286150500219`). The fitted policy is worse in all 4 profiles,
+better in 0 and tied in 0. Certification is exact on the declared trees only;
+it does not establish population validity or transfer beyond these fixtures.
 
 ## Recorded LLM candidate replay (#555)
 
@@ -428,15 +472,14 @@ must not treat candidate-supplied certificates or numerical claims as evidence.
 
 This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, four
 solver-resolved PLO4 profiles across two declared tree families and four
-boards with exact source and argmax certification and exported
-strategy-analysis rows fitted by the C scorecard/rule pipeline, held-out
-context transfer only through an explicit hash-bound action mapping,
-unsupported incompatible contexts, uncertainty limits, and an offline
-recorded-proposal LLM replay with a NO-GO decision. It does not complete
-issue #555: fitted policies are not certified by an independent best-response
-tool, tree families beyond the bounded fold/call, multi-size raise and mixed
-sizes fixtures are not covered, the blocker-ablation and transfer fixtures
-remain synthetic, and the replay covers recorded mock proposals rather than a
-real-model experiment. Run
+boards with exact source, argmax and complete fitted-policy certification
+extending the C scorecard/rule pipeline, held-out context transfer only
+through an explicit hash-bound action mapping, unsupported incompatible
+contexts, uncertainty limits, and an offline recorded-proposal LLM replay with
+a NO-GO decision. It does not complete issue #555: fitted policies remain
+worse than their source on these finite fixtures, tree families beyond the
+bounded fold/call, multi-size raise and mixed sizes fixtures are not covered,
+the blocker-ablation and transfer fixtures remain synthetic, and the replay
+covers recorded mock proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.

@@ -128,9 +128,10 @@ descriptive.
 
 The export is exact only for the four declared finite trees, boards and
 weighted ranges in the two fixtures. The fits use only the `made` hand-feature
-dimension, are trained and evaluated on the same four rows per node, and are
-not certified by an independent best-response tool. They do not establish
-population validity, global exploitability, held-out scorecard transfer,
-confidence intervals or broad tree-family coverage. Real LLM
-candidate-generation evidence and fitted-policy certification remain open for
-#555.
+dimension and are trained and evaluated on the same four rows per node. The
+separate adapter `solver_policy_certification.py` builds complete fitted
+policies from these artifacts and certifies them exactly with
+`pe-plo4-certify`; see `solver_policy_certification.md`. The fits and their
+certification do not establish population validity, held-out scorecard
+transfer, confidence intervals or broad tree-family coverage. Real LLM
+candidate-generation evidence remains open for #555.
