@@ -1121,6 +1121,16 @@ if(Python3_Interpreter_FOUND)
         LABELS "research;strategy;issue555"
         RUN_SERIAL TRUE
         TIMEOUT 60)
+    if(TARGET pe-plo4-lane-a AND TARGET pe-plo4-certify)
+        add_test(NAME pe_strategy_generalization_solver_plo4_profiles
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profiles.py)
+        set_tests_properties(pe_strategy_generalization_solver_plo4_profiles PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 120)
+    endif()
     add_test(NAME pe_strategy_scorecard_matched_comparison
         COMMAND Python3::Interpreter
             ${PROJECT_SOURCE_DIR}/research/strategy_generalization/compare_scorecard_fixture.py

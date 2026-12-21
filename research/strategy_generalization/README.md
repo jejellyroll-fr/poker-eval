@@ -241,6 +241,66 @@ reported as an unsupported claim in both. This is a finite synthetic adapter;
 the hash binds the declared mapping but cannot prove its semantic equivalence,
 and it does not establish population validity or full-tree equilibrium quality.
 
+## Solver-resolved PLO4 profiles on a multi-size raise tree (#555)
+
+`solver_profiles.py` drives the existing `pe-plo4-lane-a` solver and
+`pe-plo4-certify` exact best-response certifier without adding a solver engine
+or runtime dependency. The versioned fixture
+[`fixtures/solver-plo4-profiles-v1.json`](fixtures/solver-plo4-profiles-v1.json)
+declares two weighted PLO4 river profiles on the tree family
+`plo4-river-multi-size-raise-v1`, distinct from the legacy
+`plo4-river-fold-call-v1` family. Each profile uses a distinct board and
+weighted range pair, pot `20` or `30`, stack `80` or `100`, big blind `2`, bet
+sizes `0.5` and `1`, and raise size `1`.
+
+For each declared profile the adapter:
+
+1. runs `pe-plo4-lane-a --tree-manifest ... --frozen-strategy ...` with DCFR
+   to solve the game and write the tree manifest and frozen average profile;
+2. validates the manifest structure, range hashes, tree/rank/action identity,
+   profile rows and normalization, and independently recomputes the canonical
+   `pe-plo4-frozen-strategy/v1` strategy hash from the profile content;
+3. certifies the solver profile with `pe-plo4-certify` on the exact same tree
+   and ranges;
+4. derives a deterministic per-combo argmax policy (highest probability, ties
+   to the lowest action index), writes its canonical hash, and certifies it on
+   the identical tree and ranges;
+5. reports exact NashConv, exploitability and per-player BR gaps for both
+   policies, the paired simplified-minus-source delta, and descriptive
+   min/max/mean across the declared profiles.
+
+```sh
+python3 research/strategy_generalization/solver_profiles.py \
+  research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json \
+  --lane-a build/macos/tools/pe-plo4-lane-a \
+  --certify build/macos/tools/pe-plo4-certify \
+  --output research/strategy_generalization/results/solver-profiles-plo4-v1.json
+python3 tests/test_strategy_solver_profiles.py
+```
+
+The recorded report is
+[`results/solver-profiles-plo4-v1.json`](results/solver-profiles-plo4-v1.json).
+Both trees have 33 nodes, 12 decision nodes, 21 terminal nodes and at most 3
+legal actions, with multiple bet actions and raise actions. Both source
+profiles and both argmax profiles are certified and converged. Their boards and
+measured NashConv values in chips are:
+
+| Profile | Board | Source | Argmax | Paired delta |
+|---------|-------|--------|--------|--------------|
+| `plo4-solver-multi-size-0` | `Ks9d4c2hTs` | `5.935536083849741` | `7.0588235294117645` | `+1.1232874455620232` |
+| `plo4-solver-multi-size-1` | `AhQd8s6c4h` | `3.6579170150384224` | `11.538461538461538` | `+7.880544523423116` |
+
+Across the two profiles, source NashConv ranges from `3.6579170150384224` to
+`5.935536083849741` (mean `4.796726549444082`); argmax NashConv ranges from
+`7.0588235294117645` to `11.538461538461538` (mean `9.29864253393665`); and
+the paired delta ranges from `1.1232874455620232` to `7.880544523423116`
+(mean `4.50191598449257`). The argmax simplification is worse in 2 profiles,
+better in 0 and tied in 0; the maximum solve-versus-certificate NashConv
+difference is `8.88e-16` chips. These are exact results for the declared
+finite trees, boards and weighted ranges, not a confidence interval,
+population estimate, or proof about other trees or games. The argmax profile
+is not a compact scorecard rule.
+
 ## Scope and trust boundary
 
 These research tools provide provenance, leakage controls, typed mock
@@ -250,13 +310,14 @@ results must be recomputed by the deterministic solver evaluator for the exact
 game and action mapping. Incompatible contexts remain unsupported. Reports
 must not treat candidate-supplied certificates or numerical claims as evidence.
 
-This study reports synthetic in-domain rows, three exact PLO4 BR fixtures,
-held-out context transfer only through an explicit hash-bound action mapping,
-unsupported incompatible contexts, uncertainty limits, and an LLM GO/NO-GO.
-It does not complete issue #555: the strategy rows are not yet produced from
-diverse solver-resolved profiles, the bounded BR river matrix shares one tree
-family, the blocker-ablation and transfer fixtures are synthetic rather than
-solver-generated, and real LLM candidate-generation evidence remains
-outstanding. Run
+This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, two
+solver-resolved PLO4 profiles on a multi-size raise tree family with exact
+source and argmax certification, held-out context transfer only through an
+explicit hash-bound action mapping, unsupported incompatible contexts,
+uncertainty limits, and an LLM GO/NO-GO. It does not complete issue #555:
+solver profiles are not yet exported as rows into the rule/scorecard fitting
+pipeline, tree families beyond the bounded fold/call and multi-size raise
+fixtures are not covered, the blocker-ablation and transfer fixtures remain
+synthetic, and real LLM candidate-generation evidence remains outstanding. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
