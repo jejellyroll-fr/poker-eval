@@ -4,8 +4,9 @@
 This offline research adapter for issue #555 connects
 `cross_context_transfer.py` to real rows exported by
 `solver_profile_rows.py` for the declared v1 and v2 PLO4 profile fixtures. A
-versioned plan names one source profile/node and one target profile/node per
-pair plus an explicit, hash-bound integer action mapping.
+versioned plan names several source profile/node and target profile/node pairs
+per fixture, covering both acting seats and distinct bet/raise size branches,
+plus an explicit, hash-bound integer action mapping per pair.
 
 For every pair the adapter runs the solver-profile export, converts the
 selected real decision-node rows to the transfer row contract, derives a
@@ -410,6 +411,8 @@ def _pair_provenance(
         "fixture_id": fixture_id,
         "profile_id": profile["profile_id"],
         "board": profile["board"],
+        "tree_bet_fractions": list(profile["tree"]["bet_fractions"]),
+        "tree_raise_fractions": list(profile["tree"]["raise_fractions"]),
         "node": node["node"],
         "path": node["path"],
         "player": node["player"],
@@ -531,6 +534,28 @@ def summarize_solver_profile_transfer(
     return {
         "pair_count": len(pairs),
         "fixture_count": len({pair["fixture_id"] for pair in pairs}),
+        "pairs_per_fixture": {
+            fixture_id: sum(
+                1 for pair in pairs if pair["fixture_id"] == fixture_id
+            )
+            for fixture_id in sorted({p["fixture_id"] for p in pairs})
+        },
+        "acting_seats_covered": sorted({
+            int(pair["source"]["player"]) for pair in pairs
+        }),
+        "bet_fractions_covered": sorted({
+            float(fraction)
+            for pair in pairs
+            for fraction in pair["source"]["tree_bet_fractions"]
+        }),
+        "raise_fractions_covered": sorted({
+            float(fraction)
+            for pair in pairs
+            for fraction in pair["source"]["tree_raise_fractions"]
+        }),
+        "mapping_ids_covered": sorted({
+            pair["mapping_id"] for pair in pairs
+        }),
         "source_row_count": sum(
             pair["source"]["row_count"] for pair in pairs
         ),
