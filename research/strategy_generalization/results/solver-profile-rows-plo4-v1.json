@@ -1,0 +1,4466 @@
+{
+  "distinct_from_legacy_tree_family": true,
+  "legacy_tree_family": "plo4-river-fold-call-v1",
+  "limitations": [
+    "Finite bounded profiles only; no population or global equilibrium claim.",
+    "Each exported CSV pair describes one declared decision node, tree, board and weighted range.",
+    "Fits are descriptive fits on the exported rows; they do not certify the fitted policy against the exact solver game.",
+    "Conditional action EV provenance is the SHA-256 of the exported rows CSV bytes.",
+    "The multi-size raise tree family is one declared family, not broad tree coverage."
+  ],
+  "profiles": [
+    {
+      "board": "Ks9d4c2hTs",
+      "export_summary": {
+        "decision_nodes": 12,
+        "distinct_decision_context_hashes": 12,
+        "rule_nodes": 8,
+        "scorecard_nodes": 4,
+        "total_rows": 48
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "nodes": [
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "conditional_ev_provenance": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565",
+          "context_csv_sha256": "sha256:90d31af1a57c32e409bc9f13c6e64ebe48742c962b17f95f039c4d9e0d01e9d3",
+          "decision_context_hash": "sha256:4eb6dc7ef335af3ace3f664dd00d1151e570e320124802763b434bda55df51c3",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9221462681003961,
+                0.862769495403872,
+                0.9655225550692355
+              ],
+              "action_recall": [
+                0.9221462681003961,
+                0.862769495403872,
+                0.9655225550692355
+              ],
+              "conditional_ev_rule_loss_weighted": 2.915189375840049,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 1,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0.1766326933656843,
+              "covered_total_variation": 0.09544131223243174,
+              "matched_action_mass": [
+                0.5364218810918677,
+                0.300020221589209,
+                0.06811658508649139
+              ],
+              "omitted_source_mass": [
+                0.045288309198102894,
+                0.0477206561162159,
+                0.002432346918113004
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.5817101902899706,
+                0.3477408777054249,
+                0.0705489320046044
+              ],
+              "reach_weight_covered": 1,
+              "reach_weight_total": 1,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.5817101902899706,
+                0.3477408777054249,
+                0.0705489320046044
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 1,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.09544131223243174
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 1,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.5817101902899706,
+              0.3477408777054249,
+              0.0705489320046044
+            ],
+            "source_rows_sha256": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565",
+            "status": "complete",
+            "training_rows_sha256": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565"
+          },
+          "node": 0,
+          "path": "r",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 1.0,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.6844276247783393,
+                0.2741402413708277,
+                0.041432133850833074
+              ],
+              "conditional_action_ev": [
+                1.7037664239700643,
+                -1.2111377288338208,
+                -5.670865551351856
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.23529411764705882
+            },
+            {
+              "action_probabilities": [
+                0.5372132467381868,
+                0.3509874542142612,
+                0.11179929904755184
+              ],
+              "conditional_action_ev": [
+                9.448683784295309,
+                13.667994814550925,
+                18.56515784013039
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.4117647058823529
+            },
+            {
+              "action_probabilities": [
+                0.042276724787491254,
+                0.8725060531986205,
+                0.08521722201388832
+              ],
+              "conditional_action_ev": [
+                9.972633080602524,
+                10.021482061348715,
+                9.88627024750826
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.11764705882352941
+            },
+            {
+              "action_probabilities": [
+                0.8265791397684634,
+                0.15327741740296077,
+                0.02014344282857575
+              ],
+              "conditional_action_ev": [
+                25.129182310872217,
+                22.660575471189365,
+                21.562482969836807
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.23529411764705882
+            }
+          ],
+          "rows_csv_sha256": "sha256:0fa2717464c4cae1b1274789593167ebd47fa7d0ba70a14506b3f51775a6e565"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "conditional_ev_provenance": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea",
+          "context_csv_sha256": "sha256:09c28198ed412adfa208918bae1f812bccf8322c473027e67a0b2da4dd82be4e",
+          "decision_context_hash": "sha256:03610eb50c5d6987da35f2ff136b266050a672b1806fdd3e9efa2d85034c13bf",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                1,
+                1,
+                1
+              ],
+              "action_recall": [
+                1,
+                1,
+                1
+              ],
+              "conditional_ev_rule_loss_weighted": 1.0359635525517892,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.5817101902899706,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0,
+              "covered_total_variation": 1.6697076982394178e-17,
+              "matched_action_mass": [
+                0.23257523606507025,
+                0.19634305442697697,
+                0.1527918997979234
+              ],
+              "omitted_source_mass": [
+                0,
+                0,
+                0
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.23257523606507025,
+                0.19634305442697697,
+                0.1527918997979234
+              ],
+              "reach_weight_covered": 0.5817101902899706,
+              "reach_weight_total": 0.5817101902899706,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 3,
+              "rows_positive_reach_covered": 3,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.23257523606507025,
+                0.19634305442697697,
+                0.1527918997979234
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.5817101902899706,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 1.6697076982394178e-17
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.5817101902899706,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.23257523606507025,
+              0.19634305442697697,
+              0.1527918997979234
+            ],
+            "source_rows_sha256": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea",
+            "status": "complete",
+            "training_rows_sha256": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea"
+          },
+          "node": 1,
+          "path": "r/check",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.5817101902899706,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0009034351594458764,
+                0.5267772969633403,
+                0.4723192678772138
+              ],
+              "conditional_action_ev": [
+                15.844307757153706,
+                18.456412511570626,
+                18.39393417703801
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.8354206321993493,
+                0.10608025197561359,
+                0.05849911582503705
+              ],
+              "conditional_action_ev": [
+                11.500559608413026,
+                5.762261298170988,
+                2.4655024675980766
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.23185676318917658
+            },
+            {
+              "action_probabilities": [
+                0.0009034351594458764,
+                0.5267772969633403,
+                0.4723192678772138
+              ],
+              "conditional_action_ev": [
+                19.727823510146173,
+                24.07716352417415,
+                23.98873810280854
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.04568480850983218
+            },
+            {
+              "action_probabilities": [
+                0.12767930925786564,
+                0.48552645342128664,
+                0.3867942373208478
+              ],
+              "conditional_action_ev": [
+                2.647245380070855,
+                0.25258271538311944,
+                -0.8932830809712339
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.3041686185909619
+            }
+          ],
+          "rows_csv_sha256": "sha256:c866e78998dfc7c1f96489232ad25cc65dbbb13f6475430295d6b8564ea960ea"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "conditional_ev_provenance": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d",
+          "context_csv_sha256": "sha256:2c6aa18a50d41bb3fae44a85727ec54efc42b1e146dcf8f85d0965819b758745",
+          "decision_context_hash": "sha256:86c0bba0bbc773a92bffae715e5cddc33476b6c785e2d9f93336c82b2ec392bd",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9999113380938334,
+                0.9998500345106643,
+                0.9998172840387859
+              ],
+              "action_recall": [
+                0.9999113380938334,
+                0.9998500345106643,
+                0.9998172840387859
+              ],
+              "conditional_ev_rule_loss_weighted": 0.780235091855427,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.196343054426977,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -0.0002715265353040678,
+              "covered_total_variation": 0.00013844206184337158,
+              "matched_action_mass": [
+                0.07663868407122548,
+                0.04530719204357864,
+                0.07436999617488937
+              ],
+              "omitted_source_mass": [
+                6.79553432088309e-06,
+                6.795534320869212e-06,
+                1.3591068641752302e-05
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.07664547960554637,
+                0.045313987577899506,
+                0.07438358724353113
+              ],
+              "reach_weight_covered": 0.196343054426977,
+              "reach_weight_total": 0.196343054426977,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.07664547960554637,
+                0.045313987577899506,
+                0.07438358724353113
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.196343054426977,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.00013844206184337158
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.196343054426977,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.07664547960554637,
+              0.045313987577899506,
+              0.07438358724353113
+            ],
+            "source_rows_sha256": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d",
+            "status": "complete",
+            "training_rows_sha256": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d"
+          },
+          "node": 3,
+          "path": "r/check/bet:0.5",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.196343054426977,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9357166185161169,
+                0.03891289860986449,
+                0.02537048287401866
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -3.9362719897447884,
+                -32.12389359358438
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.05610542846950508
+            },
+            {
+              "action_probabilities": [
+                0.0005605689267289974,
+                0.0005605689267290592,
+                0.998878862146542
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -4.368283869292306,
+                22.704631989917754
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.07142871290675168
+            },
+            {
+              "action_probabilities": [
+                0.007123187869031134,
+                0.007123187869031155,
+                0.9857536242619377
+              ],
+              "conditional_action_ev": [
+                0.0,
+                10.0,
+                9.910467401245635
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0010507234018382328
+            },
+            {
+              "action_probabilities": [
+                0.3556643515038093,
+                0.6358380844372524,
+                0.00849756405893833
+              ],
+              "conditional_action_ev": [
+                0.0,
+                30.0,
+                29.117608891033363
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.067758189648882
+            }
+          ],
+          "rows_csv_sha256": "sha256:7330fe273908ab4789c6862778f98f04137e7c75d2089aec7623899998db652d"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5",
+          "context_csv_sha256": "sha256:5f3e8b6f3a879b5db598f8671dcb2ef5d43fb89e9cb2deb3cdd56c2708a3c888",
+          "decision_context_hash": "sha256:dfa0f5a87a41c417081a0e6dd7b25e6ce9e3a48e9618ee47be0f1e4ad2bd199f",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                1,
+                1,
+                1
+              ],
+              "action_recall": [
+                1,
+                1,
+                1
+              ],
+              "conditional_ev_rule_loss_weighted": 0.2003808861537296,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.07438358724353114,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0,
+              "covered_total_variation": 0,
+              "matched_action_mass": [
+                0.0702671894025584,
+                0.0004997297979626547,
+                0.0036166680430100855
+              ],
+              "omitted_source_mass": [
+                0,
+                0,
+                0
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.0702671894025584,
+                0.0004997297979626547,
+                0.0036166680430100855
+              ],
+              "reach_weight_covered": 0.07438358724353114,
+              "reach_weight_total": 0.07438358724353114,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 3,
+              "rows_positive_reach_covered": 3,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.0702671894025584,
+                0.0004997297979626547,
+                0.0036166680430100855
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.07438358724353114,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.07438358724353114,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.0702671894025584,
+              0.0004997297979626547,
+              0.0036166680430100855
+            ],
+            "source_rows_sha256": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5",
+            "status": "complete",
+            "training_rows_sha256": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5"
+          },
+          "node": 6,
+          "path": "r/check/bet:0.5/raise:1",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.07438358724353114,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0005716743202195801,
+                0.28579595347431364,
+                0.7136323722054667
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                11.333160232085866,
+                11.357853021659425
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.8782374237344786,
+                0.015784333291983952,
+                0.10597824297353763
+              ],
+              "conditional_action_ev": [
+                -10.000000000000002,
+                -47.43121215074325,
+                -76.7216114912464
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.010663728404014234
+            },
+            {
+              "action_probabilities": [
+                0.0005716743202195804,
+                0.2857959534743179,
+                0.7136323722054626
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                32.15005222930195,
+                32.42356102720829
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0010235376337123226
+            },
+            {
+              "action_probabilities": [
+                0.9713698944395701,
+                0.0006202443780901984,
+                0.02800986118233958
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                -49.05079629162962,
+                -76.65475302499854
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.06269632120580458
+            }
+          ],
+          "rows_csv_sha256": "sha256:296e8f71d5c6f59b074ba8fe3193052fb3b039545547fb58543504dc92f3b5e5"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1",
+          "context_csv_sha256": "sha256:c612537897774f8d800b699f844bc4adbbdb73b62238de5106237e9c316218cf",
+          "decision_context_hash": "sha256:71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.0036166680430100855,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.0036166680430100855,
+              "mean_local_ev_loss": 0,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 7.141560628962112,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 0,
+                "predicate_count": 0,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [],
+              "priority": 0,
+              "threshold": -2,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1"
+          },
+          "node": 9,
+          "path": "r/check/bet:0.5/raise:1/all-in",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.0036166680430100855,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9913285949209109,
+                0.008671405079089145
+              ],
+              "conditional_action_ev": [
+                -50.00000000000001,
+                -0.5502205235283226
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.00023699662590121422
+            },
+            {
+              "action_probabilities": [
+                0.0002805990535851175,
+                0.999719400946415
+              ],
+              "conditional_action_ev": [
+                -50.0,
+                -11.111406998354955
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0027816873617535973
+            },
+            {
+              "action_probabilities": [
+                0.0036130670452084166,
+                0.9963869329547916
+              ],
+              "conditional_action_ev": [
+                -50.00000000000001,
+                10.0
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0005021180154200183
+            },
+            {
+              "action_probabilities": [
+                0.9785628597263983,
+                0.021437140273601742
+              ],
+              "conditional_action_ev": [
+                -50.00000000000001,
+                100.00000000000001
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 9.586603993525551e-05
+            }
+          ],
+          "rows_csv_sha256": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076",
+          "context_csv_sha256": "sha256:7ea70956047b24ee8ae9e371a5761444baab560bd5fb2801a3b6345283884380",
+          "decision_context_hash": "sha256:233af8cafcf38a1484964c0caec24fab04a66ebf6b27c93c2cad30e10d1fb93f",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.99993460490027,
+                0.9995994956313115,
+                0.9997864950044364
+              ],
+              "action_recall": [
+                0.99993460490027,
+                0.9995994956313115,
+                0.9997864950044365
+              ],
+              "conditional_ev_rule_loss_weighted": 1.5408997225965464,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.15279189979792346,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -0.0004096839361648237,
+              "covered_total_variation": 0.00015702887184517066,
+              "matched_action_mass": [
+                0.07965240759780952,
+                0.016939724698721167,
+                0.05617577476174041
+              ],
+              "omitted_source_mass": [
+                5.209217795912324e-06,
+                6.787152030257593e-06,
+                1.1996369826169917e-05
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.07965761681560543,
+                0.016946511850751425,
+                0.05618777113156659
+              ],
+              "reach_weight_covered": 0.15279189979792346,
+              "reach_weight_total": 0.15279189979792346,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.07965761681560543,
+                0.016946511850751425,
+                0.05618777113156658
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.15279189979792346,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.00015702887184517066
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.15279189979792346,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.07965761681560543,
+              0.016946511850751425,
+              0.05618777113156658
+            ],
+            "source_rows_sha256": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076",
+            "status": "complete",
+            "training_rows_sha256": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076"
+          },
+          "node": 12,
+          "path": "r/check/bet:1",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.15279189979792343,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9704208420639228,
+                0.005691385047436489,
+                0.023887772888640777
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -11.145988410314487,
+                -53.3486028560015
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.04418571270139304
+            },
+            {
+              "action_probabilities": [
+                0.0005605689267289974,
+                0.0028640455521907957,
+                0.9965753855210802
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -13.887503361302649,
+                30.664585715084897
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.05443785011965046
+            },
+            {
+              "action_probabilities": [
+                0.007123187869031134,
+                0.011414560086826148,
+                0.9814622520441427
+              ],
+              "conditional_action_ev": [
+                0.0,
+                10.0,
+                10.02869145578709
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0008055166105886565
+            },
+            {
+              "action_probabilities": [
+                0.6885435594137205,
+                0.30976486498370415,
+                0.0016915756025754
+              ],
+              "conditional_action_ev": [
+                0.0,
+                40.0,
+                40.070070989089984
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.05336282036629128
+            }
+          ],
+          "rows_csv_sha256": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:efe7b0dc67428fdfa94ac5143dfd371ccd64cb1cb55f3a65f7568e6336abc761",
+          "context_csv_sha256": "sha256:5041ed79a1d096becce0c4678a9c46ed5ec07c9c4c39a26138af41b6c647ee42",
+          "decision_context_hash": "sha256:73e2ae10122ede11ed04668f8122ae96eed92db2234ec0e40b0f99994b5c6277",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:efe7b0dc67428fdfa94ac5143dfd371ccd64cb1cb55f3a65f7568e6336abc761",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.05618777113156659,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.05618777113156659,
+              "mean_local_ev_loss": 0,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 0.6061646281845223,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 1,
+                "predicate_count": 1,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [
+                {
+                  "key": "0x0001000000000004",
+                  "points": 1,
+                  "predicate": "made=straight"
+                }
+              ],
+              "priority": 0,
+              "threshold": 0,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:efe7b0dc67428fdfa94ac5143dfd371ccd64cb1cb55f3a65f7568e6336abc761"
+          },
+          "node": 15,
+          "path": "r/check/bet:1/all-in",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.05618777113156659,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0009563818595695503,
+                0.9990436181404305
+              ],
+              "conditional_action_ev": [
+                -20.0,
+                11.467430749424604
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.9081724986210743,
+                0.09182750137892566
+              ],
+              "conditional_action_ev": [
+                -19.999999999999996,
+                -77.17290625680549
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.005832642364274064
+            },
+            {
+              "action_probabilities": [
+                0.0009563818595695502,
+                0.9990436181404305
+              ],
+              "conditional_action_ev": [
+                -20.000000000000004,
+                36.9627304636106
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0008229563436857892
+            },
+            {
+              "action_probabilities": [
+                0.9988321501818337,
+                0.0011678498181663353
+              ],
+              "conditional_action_ev": [
+                -20.0,
+                -78.64817836018318
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.04953217242360673
+            }
+          ],
+          "rows_csv_sha256": "sha256:efe7b0dc67428fdfa94ac5143dfd371ccd64cb1cb55f3a65f7568e6336abc761"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "conditional_ev_provenance": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb",
+          "context_csv_sha256": "sha256:8bdc49d57b19b6cf66105f28a9cd9d759ba3bdb2e82d81ede9b2698dd6d8be99",
+          "decision_context_hash": "sha256:a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                1,
+                1,
+                1
+              ],
+              "action_recall": [
+                1,
+                1,
+                1
+              ],
+              "conditional_ev_rule_loss_weighted": 0.8161222082427019,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.3477408777054249,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0,
+              "covered_total_variation": 0,
+              "matched_action_mass": [
+                0.18444214973206585,
+                0.09867421375419448,
+                0.06462451421916456
+              ],
+              "omitted_source_mass": [
+                0,
+                0,
+                0
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.18444214973206585,
+                0.09867421375419448,
+                0.06462451421916456
+              ],
+              "reach_weight_covered": 0.3477408777054249,
+              "reach_weight_total": 0.3477408777054249,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 3,
+              "rows_positive_reach_covered": 3,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.18444214973206585,
+                0.09867421375419448,
+                0.06462451421916456
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.3477408777054249,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.3477408777054249,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.18444214973206585,
+              0.09867421375419448,
+              0.06462451421916456
+            ],
+            "source_rows_sha256": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb",
+            "status": "complete",
+            "training_rows_sha256": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb"
+          },
+          "node": 18,
+          "path": "r/bet:0.5",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.3477408777054249,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0009034351594458766,
+                0.002409160425189098,
+                0.9966874044153651
+              ],
+              "conditional_action_ev": [
+                0.0,
+                17.568983030100362,
+                18.171801980434264
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.4721328475033372,
+                0.5117461716693307,
+                0.01612098082733209
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -1.4597541670079743,
+                -55.42075550207526
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.17663811356478806
+            },
+            {
+              "action_probabilities": [
+                0.0009034351594458766,
+                0.0024091604251892523,
+                0.9966874044153647
+              ],
+              "conditional_action_ev": [
+                0.0,
+                16.57604219135685,
+                17.09154573004534
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.03823305035212968
+            },
+            {
+              "action_probabilities": [
+                0.7602255640886372,
+                0.061625976162728455,
+                0.17814845974863433
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -5.145350707417569,
+                -20.42983897878545
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.13286971378850715
+            }
+          ],
+          "rows_csv_sha256": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680",
+          "context_csv_sha256": "sha256:f7a38525afee736cfd526846bb0676ee25f6f75aa03c5d97b5aaa8418944d916",
+          "decision_context_hash": "sha256:880d1f2b6fa135d014410e5aecde3b99ab7700c8890a63d9ac6d05e2fc7d4e0b",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9997647003488457,
+                0.8432512741545618,
+                0.9993625543431872
+              ],
+              "action_recall": [
+                0.9997647003488457,
+                0.8432512741545618,
+                0.9993625543431871
+              ],
+              "conditional_ev_rule_loss_weighted": 1.4729335583151995,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.06462451421916457,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -0.0008766333226206585,
+              "covered_total_variation": 0.0008461144838070307,
+              "matched_action_mass": [
+                0.021587703779865994,
+                0.0001197458501580538,
+                0.04286238485165069
+              ],
+              "omitted_source_mass": [
+                5.0807746731322545e-06,
+                2.2259094071778773e-05,
+                2.7339868744917506e-05
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.021592784554539127,
+                0.00014200494422983258,
+                0.0428897247203956
+              ],
+              "reach_weight_covered": 0.06462451421916457,
+              "reach_weight_total": 0.06462451421916457,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.021592784554539127,
+                0.00014200494422983258,
+                0.04288972472039561
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.06462451421916457,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.0008461144838070307
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.06462451421916457,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.021592784554539127,
+              0.00014200494422983258,
+              0.04288972472039561
+            ],
+            "source_rows_sha256": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680",
+            "status": "complete",
+            "training_rows_sha256": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680"
+          },
+          "node": 21,
+          "path": "r/bet:0.5/raise:1",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.06462451421916457,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9834032546470315,
+                0.001266455024931643,
+                0.015330290328036796
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                -14.325532256675912,
+                -26.444568063525917
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.014171794157777558
+            },
+            {
+              "action_probabilities": [
+                0.0008579937816375363,
+                0.0038181879608723485,
+                0.9953238182574902
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                -42.3733472923672,
+                -64.67750299655283
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.01571095785279567
+            },
+            {
+              "action_probabilities": [
+                0.00034514952881372355,
+                0.0015713950597551548,
+                0.9980834554114312
+              ],
+              "conditional_action_ev": [
+                -9.999999999999998,
+                9.999999999999998,
+                10.02719313464112
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.02681802216368429
+            },
+            {
+              "action_probabilities": [
+                0.9633657692549474,
+                0.0027673682521648746,
+                0.033866862492887666
+              ],
+              "conditional_action_ev": [
+                -10.0,
+                70.0,
+                70.07606873172415
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.007923740044907049
+            }
+          ],
+          "rows_csv_sha256": "sha256:fc2bd9f9165ba5745d714c5876c267d07e6507ea48a2b6ded8b8a9a51435e680"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93",
+          "context_csv_sha256": "sha256:0627b7285dcb5daaf86582fd7b782b76a09f261a4289db910a343a8613f084e1",
+          "decision_context_hash": "sha256:eed86681578a1914d689bddaeac57ea63c6c130ada6fa6e7fcedde38ab9df031",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.0428897247203956,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.0428897247203956,
+              "mean_local_ev_loss": 0,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 1.5148975074549325,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 1,
+                "predicate_count": 1,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [
+                {
+                  "key": "0x0001000000000004",
+                  "points": 1,
+                  "predicate": "made=straight"
+                }
+              ],
+              "priority": 0,
+              "threshold": 0,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93"
+          },
+          "node": 24,
+          "path": "r/bet:0.5/raise:1/all-in",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.0428897247203956,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0004532189106853476,
+                0.9995467810893146
+              ],
+              "conditional_action_ev": [
+                -50.0,
+                11.193966126847629
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.028020477448684765,
+                0.9719795225513151
+              ],
+              "conditional_action_ev": [
+                -49.99999999999999,
+                -78.9291024377212
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.002245917976795517
+            },
+            {
+              "action_probabilities": [
+                0.00045321891068534774,
+                0.9995467810893146
+              ],
+              "conditional_action_ev": [
+                -49.99999999999999,
+                10.960468394718582
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.025803285097645904
+            },
+            {
+              "action_probabilities": [
+                0.9974643756091952,
+                0.0025356243908047646
+              ],
+              "conditional_action_ev": [
+                -50.0,
+                -79.46582979607591
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.014840521645954181
+            }
+          ],
+          "rows_csv_sha256": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b",
+          "context_csv_sha256": "sha256:5a29d518600acef92cbd9006991c7fa50e7ae9b7f38e2847662af92f6c2725da",
+          "decision_context_hash": "sha256:d50eaefb1c0f6cf0932a5bfc4ce2fc9a23973ac5cd06ee73c222811bfd345507",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                1,
+                1,
+                1
+              ],
+              "action_recall": [
+                1,
+                1,
+                1
+              ],
+              "conditional_ev_rule_loss_weighted": 0.19500395283776475,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.07054893200460441,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0,
+              "covered_total_variation": 2.1563985151880406e-19,
+              "matched_action_mass": [
+                0.0593808605829172,
+                0.004366730592595239,
+                0.006801340829091953
+              ],
+              "omitted_source_mass": [
+                0,
+                0,
+                0
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.0593808605829172,
+                0.004366730592595239,
+                0.006801340829091953
+              ],
+              "reach_weight_covered": 0.07054893200460441,
+              "reach_weight_total": 0.07054893200460441,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 3,
+              "rows_positive_reach_covered": 3,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.0593808605829172,
+                0.004366730592595239,
+                0.006801340829091953
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.07054893200460441,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 2.1563985151880406e-19
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.07054893200460441,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.0593808605829172,
+              0.004366730592595239,
+              0.006801340829091953
+            ],
+            "source_rows_sha256": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b",
+            "status": "complete",
+            "training_rows_sha256": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b"
+          },
+          "node": 27,
+          "path": "r/bet:1",
+          "player": 0,
+          "positive_reach_row_count": 3,
+          "reach_weight_sum": 0.07054893200460441,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.0009034351594458763,
+                0.059567534837190204,
+                0.939529030003364
+              ],
+              "conditional_action_ev": [
+                0.0,
+                16.477680883421158,
+                16.762801948168416
+              ],
+              "hand": "QcQdJcJd",
+              "hand_mask": 12584448,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0
+            },
+            {
+              "action_probabilities": [
+                0.8669312896614749,
+                0.11422537924295449,
+                0.01884333109557057
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -10.025322853610547,
+                -59.46525295742437
+              ],
+              "hand": "KcKd7h6h",
+              "hand_mask": 3238004736,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.03268159383427066
+            },
+            {
+              "action_probabilities": [
+                0.0009034351594458764,
+                0.05956753483719141,
+                0.9395290300033627
+              ],
+              "conditional_action_ev": [
+                0.0,
+                22.58418203635363,
+                23.04576896406124
+              ],
+              "hand": "AsKhQcJc",
+              "hand_mask": 2251937252640256,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0043174352556852105
+            },
+            {
+              "action_probabilities": [
+                0.9253160537647128,
+                0.011221617200172049,
+                0.06346232903511496
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -15.641386473695222,
+                -53.94671593394172
+              ],
+              "hand": "AsAhKdQd",
+              "hand_mask": 2252074716758016,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.03354990291464853
+            }
+          ],
+          "rows_csv_sha256": "sha256:6070ba1552383c1f9db3572f1c8012d5d9bf41e761027a89bb8a31f382fae71b"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:bbb8427b81e4d4827377bc2353853333202e545de76366733863a03867c1f369",
+          "context_csv_sha256": "sha256:4e35225eba646cd4b4ef52781c09fe4ec40169ab829b2317dbdd558f6c54808f",
+          "decision_context_hash": "sha256:41f9b4c5ae1d833f78d6a8c921963c2b38f9d6b2bb01ef69171fe8df87412849",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:bbb8427b81e4d4827377bc2353853333202e545de76366733863a03867c1f369",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.006801340829091953,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.006801340829091953,
+              "mean_local_ev_loss": 8.1680166003061,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 15.394045193962034,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 0,
+                "predicate_count": 0,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [],
+              "priority": 0,
+              "threshold": -2,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:bbb8427b81e4d4827377bc2353853333202e545de76366733863a03867c1f369"
+          },
+          "node": 30,
+          "path": "r/bet:1/all-in",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.006801340829091953,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9890974097219023,
+                0.01090259027809777
+              ],
+              "conditional_action_ev": [
+                -20.0,
+                -8.27849109563535
+              ],
+              "hand": "AcAd7c6c",
+              "hand_mask": 33558576,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.0015231285182517175
+            },
+            {
+              "action_probabilities": [
+                0.004040433022131992,
+                0.995959566977868
+              ],
+              "conditional_action_ev": [
+                -19.999999999999996,
+                -47.21624643605408
+              ],
+              "hand": "KhQhJhTh",
+              "hand_mask": 257698037760,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0020411876019306462
+            },
+            {
+              "action_probabilities": [
+                0.005300778047532686,
+                0.9946992219524673
+              ],
+              "conditional_action_ev": [
+                -20.0,
+                10.0
+              ],
+              "hand": "AhAcQdJd",
+              "hand_mask": 274890493952,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.002496511262548442
+            },
+            {
+              "action_probabilities": [
+                0.9775749565966882,
+                0.02242504340331166
+              ],
+              "conditional_action_ev": [
+                -20.0,
+                100.0
+              ],
+              "hand": "9s9h8s7s",
+              "hand_mask": 123153892245504,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0007405134463611477
+            }
+          ],
+          "rows_csv_sha256": "sha256:bbb8427b81e4d4827377bc2353853333202e545de76366733863a03867c1f369"
+        }
+      ],
+      "policy_value_recompute": {
+        "abs_difference_chips": [
+          8.881784197001252e-16,
+          0.0
+        ],
+        "certified_chips": [
+          3.277522931340207,
+          16.722477068659792
+        ],
+        "max_abs_difference_chips": 8.881784197001252e-16,
+        "recomputed_chips": [
+          3.277522931340206,
+          16.722477068659792
+        ]
+      },
+      "profile_id": "plo4-solver-multi-size-0",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+          "live_combos": 3,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 5.0,
+          "hash": "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 5.0
+        }
+      ],
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.048003991687726,
+            3.887532092162015
+          ],
+          "br_gap_mbb_per_game": [
+            1024.0019958438631,
+            1943.7660460810075
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 17,
+            "live": [
+              3,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 2.9677680419248706,
+          "exploitability_pct_of_reference_pot": 14.838840209624355,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 5.935536083849741,
+          "nashconv_mbb_per_game": 2967.7680419248704,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+            "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+          ],
+          "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139",
+          "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "policy_value_chips": [
+          3.277522931340207,
+          16.722477068659792
+        ],
+        "quantization": "float64",
+        "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139"
+      },
+      "tree": {
+        "action_kinds": [
+          "all-in",
+          "bet",
+          "call",
+          "check",
+          "fold",
+          "raise"
+        ],
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "pot_limit": true,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    },
+    {
+      "board": "AhQd8s6c4h",
+      "export_summary": {
+        "decision_nodes": 12,
+        "distinct_decision_context_hashes": 12,
+        "rule_nodes": 8,
+        "scorecard_nodes": 4,
+        "total_rows": 48
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "nodes": [
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "conditional_ev_provenance": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282",
+          "context_csv_sha256": "sha256:4a3125a8d42b1489874716fbec88c799786166dc5d2cc8222f1711b554263e3d",
+          "decision_context_hash": "sha256:2d6fc1c952fa76f370495930ed37dd8f223ec29244c6c94290c2fd135a19058d",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.7077268372336905,
+                0.7609398861934015,
+                0.9059228290199387
+              ],
+              "action_recall": [
+                0.7077268372336906,
+                0.7609398861934015,
+                0.9059228290199387
+              ],
+              "conditional_ev_rule_loss_weighted": 2.6508199191432493,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 1,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 1.5879644910523651,
+              "covered_total_variation": 0.20499518798747673,
+              "matched_action_mass": [
+                0.24819349588813194,
+                0.21735235427692473,
+                0.3294589618474667
+              ],
+              "omitted_source_mass": [
+                0.10249759399373831,
+                0.06828434084261875,
+                0.034213253151119616
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.3506910898818703,
+                0.2856366951195435,
+                0.3636722149985863
+              ],
+              "reach_weight_covered": 1,
+              "reach_weight_total": 1,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.35069108988187025,
+                0.2856366951195435,
+                0.3636722149985863
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 1,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.20499518798747673
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 1,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.35069108988187025,
+              0.2856366951195435,
+              0.3636722149985863
+            ],
+            "source_rows_sha256": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282",
+            "status": "complete",
+            "training_rows_sha256": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282"
+          },
+          "node": 0,
+          "path": "r",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 1.0,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.3039123873854578,
+                0.25350983301346663,
+                0.4425777796010756
+              ],
+              "conditional_action_ev": [
+                28.8165201967653,
+                30.2289307011699,
+                30.237302277689917
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.3076923076923077
+            },
+            {
+              "action_probabilities": [
+                0.1303812704848535,
+                0.12568452455539364,
+                0.7439342049597529
+              ],
+              "conditional_action_ev": [
+                23.74527714713289,
+                30.0344968309281,
+                30.038463416490583
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.1794871794871795
+            },
+            {
+              "action_probabilities": [
+                0.9555425188881482,
+                0.02800991047287553,
+                0.01644757063897621
+              ],
+              "conditional_action_ev": [
+                33.1204029314897,
+                38.83905104077342,
+                36.72547671533563
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.20512820512820512
+            },
+            {
+              "action_probabilities": [
+                0.12274956768902394,
+                0.5828201798191529,
+                0.2944302524918231
+              ],
+              "conditional_action_ev": [
+                17.40881967930323,
+                7.738989181719661,
+                5.3131832606143234
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.3076923076923077
+            }
+          ],
+          "rows_csv_sha256": "sha256:8a81d50b5e31301c9e09892258fd75b1d2a1759bfd57e5ba5d4bb7d19be16282"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "conditional_ev_provenance": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452",
+          "context_csv_sha256": "sha256:94129ef49b87ec5fbbb72cd65bc87287d5d9ba991616c2a5a26a4abe39bbd577",
+          "decision_context_hash": "sha256:69f4296723b4c6a0e5a2967630aad569a4a97534033a549da10ee939a2be7c37",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9158135098967337,
+                0.7733269839659548,
+                0.7695993712293953
+              ],
+              "action_recall": [
+                0.9158135098967337,
+                0.7733269839659548,
+                0.7695993712293953
+              ],
+              "conditional_ev_rule_loss_weighted": 1.003929513182954,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.35069108988187025,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -0.6134473112309542,
+              "covered_total_variation": 0.12297989007696698,
+              "matched_action_mass": [
+                0.23458134885135368,
+                0.045522303866431045,
+                0.02745948547944139
+              ],
+              "omitted_source_mass": [
+                0.02156397584232206,
+                0.013343227545615392,
+                0.008220748296706683
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.25614532469367574,
+                0.05886553141204644,
+                0.035680233776148075
+              ],
+              "reach_weight_covered": 0.35069108988187025,
+              "reach_weight_total": 0.35069108988187025,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.25614532469367574,
+                0.05886553141204644,
+                0.035680233776148075
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.35069108988187025,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.12297989007696698
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 2,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.35069108988187025,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 2,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.25614532469367574,
+              0.05886553141204644,
+              0.035680233776148075
+            ],
+            "source_rows_sha256": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452",
+            "status": "complete",
+            "training_rows_sha256": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452"
+          },
+          "node": 1,
+          "path": "r/check",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.3506910898818703,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.8148641593691681,
+                0.11830136186976055,
+                0.06683447876107132
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -5.030756223444747,
+                -9.462940722422834
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.021880100260229834
+            },
+            {
+              "action_probabilities": [
+                0.9947375443590072,
+                0.004359020481547012,
+                0.0009034351594458767
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -71.04099965259293,
+                -64.35137242171082
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.019275918249379558
+            },
+            {
+              "action_probabilities": [
+                0.9409883776403757,
+                0.03730680435367081,
+                0.021704818005953495
+              ],
+              "conditional_action_ev": [
+                18.53679700190105,
+                7.950330734003477,
+                1.1387874494307113
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.07566962927952438
+            },
+            {
+              "action_probabilities": [
+                0.6325744094012257,
+                0.2282084479790537,
+                0.13921714261972054
+              ],
+              "conditional_action_ev": [
+                29.14229922907054,
+                31.027005898098853,
+                31.122651394858362
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.23386544209273652
+            }
+          ],
+          "rows_csv_sha256": "sha256:be6ac155ef2bfdeb06ff484d3687f267c7c4cc0f81f955fc1b3b34bce582e452"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "conditional_ev_provenance": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1",
+          "context_csv_sha256": "sha256:d1c18bddee7ebda2c36bf21d1b25801597fd662c3781df0f537969b5bb2edce9",
+          "decision_context_hash": "sha256:2a8b3c9d8dc8acddb5deaf979b5b614bf203bf5c16029da9704c655859fe8883",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9700964038112284,
+                0.9991536312636676,
+                0.8028379389316267
+              ],
+              "action_recall": [
+                0.9700964038112285,
+                0.9991536312636677,
+                0.8028379389316266
+              ],
+              "conditional_ev_rule_loss_weighted": 3.0769713988090848,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.05886553141204644,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0.15020375660633678,
+              "covered_total_variation": 0.046534108846615976,
+              "matched_action_mass": [
+                0.044258947509681394,
+                0.006290247080408151,
+                0.005577081775914836
+              ],
+              "omitted_source_mass": [
+                0.0013642991447756006,
+                5.328378245425189e-06,
+                0.001369627523021031
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.045623246654457,
+                0.006295575458653577,
+                0.006946709298935866
+              ],
+              "reach_weight_covered": 0.05886553141204644,
+              "reach_weight_total": 0.05886553141204644,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.045623246654456995,
+                0.006295575458653576,
+                0.006946709298935867
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.05886553141204644,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.046534108846615976
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.05886553141204644,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.045623246654456995,
+              0.006295575458653576,
+              0.006946709298935867
+            ],
+            "source_rows_sha256": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1",
+            "status": "complete",
+            "training_rows_sha256": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1"
+          },
+          "node": 3,
+          "path": "r/check/bet:0.5",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.05886553141204644,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.3333691202595952,
+                0.5619711900476685,
+                0.1046596896927362
+              ],
+              "conditional_action_ev": [
+                0.0,
+                44.99999999999999,
+                46.176980651944625
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.01070143578159063
+            },
+            {
+              "action_probabilities": [
+                0.002309726328242903,
+                0.002309726328242903,
+                0.9953805473435142
+              ],
+              "conditional_action_ev": [
+                0.0,
+                39.181472553830645,
+                75.74922954301569
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.001929159222327252
+            },
+            {
+              "action_probabilities": [
+                0.9400129024819764,
+                0.006115041918142406,
+                0.05387205559988126
+              ],
+              "conditional_action_ev": [
+                0.0,
+                45.0,
+                71.10070531534777
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.044730846197632804
+            },
+            {
+              "action_probabilities": [
+                0.0024533288289173617,
+                0.0024533288289173617,
+                0.9950933423421653
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -12.810819198010993,
+                -38.791796104098786
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0015040902104957508
+            }
+          ],
+          "rows_csv_sha256": "sha256:1da0240ef775388e1e21b6909c8c83b2a8a2763bfad063c435fb770cde48f5c1"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00",
+          "context_csv_sha256": "sha256:78fff6bf73050154df933fe94e423f79bebd980a2d0d693dd2001b299534c86f",
+          "decision_context_hash": "sha256:b05e1f861d23ee0252e4a21f2fdaa03c09cbf2bc96f69423c7c75cc9273ce213",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.8694870071102577,
+                0.8099637460780733,
+                0.9826654678355503
+              ],
+              "action_recall": [
+                0.8694870071102577,
+                0.8099637460780733,
+                0.9826654678355503
+              ],
+              "conditional_ev_rule_loss_weighted": 0.15025699211415883,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.006946709298935866,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -0.0371036273661895,
+              "covered_total_variation": 0.12246481717260406,
+              "matched_action_mass": [
+                0.002660423285020423,
+                0.0018009923745123382,
+                0.0016345661551576964
+              ],
+              "omitted_source_mass": [
+                0.00039933869332396503,
+                0.0004225545227814309,
+                2.8834268140013383e-05
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.003059761978344388,
+                0.002223546897293769,
+                0.0016634004232977098
+              ],
+              "reach_weight_covered": 0.006946709298935866,
+              "reach_weight_total": 0.006946709298935866,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.003059761978344388,
+                0.002223546897293769,
+                0.0016634004232977098
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.006946709298935866,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.12246481717260406
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 2,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.006946709298935866,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 2,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.003059761978344388,
+              0.002223546897293769,
+              0.0016634004232977098
+            ],
+            "source_rows_sha256": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00",
+            "status": "complete",
+            "training_rows_sha256": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00"
+          },
+          "node": 6,
+          "path": "r/check/bet:0.5/raise:1",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.006946709298935866,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9673752728302282,
+                0.002545575540205192,
+                0.030079151629566522
+              ],
+              "conditional_action_ev": [
+                -15.0,
+                -74.99999999999999,
+                -78.85806114095087
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.0009340023181364641
+            },
+            {
+              "action_probabilities": [
+                0.3141153081510934,
+                0.06908548707753479,
+                0.6167992047713717
+              ],
+              "conditional_action_ev": [
+                -15.000000000000002,
+                -75.0,
+                -99.7524494650269
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 8.362021554056627e-05
+            },
+            {
+              "action_probabilities": [
+                0.6765425818660931,
+                0.05299308909608573,
+                0.27046432903782125
+              ],
+              "conditional_action_ev": [
+                -15.0,
+                -48.83833258887418,
+                -68.1562286892102
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0012560577940809426
+            },
+            {
+              "action_probabilities": [
+                0.27395256185147027,
+                0.4598366522399014,
+                0.26621078590862846
+              ],
+              "conditional_action_ev": [
+                -15.0,
+                46.497355849105595,
+                40.500563637061745
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.004673028971177893
+            }
+          ],
+          "rows_csv_sha256": "sha256:22715ae6cc519a160fc4fa7a2c49dd13e12ccb6ac395c0bf5ceb3f0990f57b00"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:ae7bcf088b0287d9d2bda6e8b5712078d30c81a59a5139f695b3c5f4c30152df",
+          "context_csv_sha256": "sha256:d8e00a13366b5816c4b10f107e7150206a618f1a1f7a37ce677d3ac9de8d0604",
+          "decision_context_hash": "sha256:12d151dd1768a231031ea3903532281e2335d3438a311f8e4d15b1dcd4bf3d46",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:ae7bcf088b0287d9d2bda6e8b5712078d30c81a59a5139f695b3c5f4c30152df",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.00166340042329771,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.00166340042329771,
+              "mean_local_ev_loss": 0,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 94.33535197184729,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 0,
+                "predicate_count": 0,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [],
+              "priority": 0,
+              "threshold": -2,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:ae7bcf088b0287d9d2bda6e8b5712078d30c81a59a5139f695b3c5f4c30152df"
+          },
+          "node": 9,
+          "path": "r/check/bet:0.5/raise:1/all-in",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.0016634004232977098,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.4944446774994051,
+                0.5055553225005949
+              ],
+              "conditional_action_ev": [
+                -75.00000000000001,
+                130.0
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.00025336937761517777
+            },
+            {
+              "action_probabilities": [
+                0.001160222758224045,
+                0.998839777241776
+              ],
+              "conditional_action_ev": [
+                -75.00000000000001,
+                107.8486409965682
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0005229456018322864
+            },
+            {
+              "action_probabilities": [
+                0.9970749575454325,
+                0.0029250424545674346
+              ],
+              "conditional_action_ev": [
+                -75.00000000000001,
+                130.0
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0006414994802719102
+            },
+            {
+              "action_probabilities": [
+                0.0012327129147216113,
+                0.9987672870852784
+              ],
+              "conditional_action_ev": [
+                -75.0,
+                -68.45458931683119
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.00024558596357833554
+            }
+          ],
+          "rows_csv_sha256": "sha256:ae7bcf088b0287d9d2bda6e8b5712078d30c81a59a5139f695b3c5f4c30152df"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+          "context_csv_sha256": "sha256:5497dfccc0efa3e3c9ebde7b9f5c966af8afc58d0ae5cb79fcd94026f637425d",
+          "decision_context_hash": "sha256:435d442405997bbe4a99e87aed0c2070d16b88e11ca53074af93c0f94a14619b",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.9732812829425426,
+                0.9974314278962283,
+                0.7911297388659292
+              ],
+              "action_recall": [
+                0.9732812829425425,
+                0.9974314278962283,
+                0.7911297388659292
+              ],
+              "conditional_ev_rule_loss_weighted": 2.8728980019122674,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.035680233776148075,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0.1300632253251094,
+              "covered_total_variation": 0.044187159115835005,
+              "matched_action_mass": [
+                0.02871551085945234,
+                0.002425948671743822,
+                0.002962166077795067
+              ],
+              "omitted_source_mass": [
+                0.0007883040835784255,
+                6.247270648535724e-06,
+                0.0007820568129298863
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.02950381494303076,
+                0.0024321959423923576,
+                0.003744222890724953
+              ],
+              "reach_weight_covered": 0.035680233776148075,
+              "reach_weight_total": 0.035680233776148075,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.029503814943030764,
+                0.0024321959423923576,
+                0.003744222890724953
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.035680233776148075,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.044187159115835005
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.035680233776148075,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.029503814943030764,
+              0.0024321959423923576,
+              0.003744222890724953
+            ],
+            "source_rows_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+            "status": "complete",
+            "training_rows_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84"
+          },
+          "node": 12,
+          "path": "r/check/bet:1",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.035680233776148075,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.48396774265337844,
+                0.35215990176247136,
+                0.16387235558415014
+              ],
+              "conditional_action_ev": [
+                0.0,
+                60.0,
+                60.47311254859406
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.006395925309276436
+            },
+            {
+              "action_probabilities": [
+                0.002309726328242903,
+                0.009333874562855799,
+                0.9883563991089014
+              ],
+              "conditional_action_ev": [
+                0.0,
+                51.51555570676994,
+                84.15876562531714
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0011545616191183366
+            },
+            {
+              "action_probabilities": [
+                0.967600394111307,
+                0.005780035961334823,
+                0.02661956992735811
+              ],
+              "conditional_action_ev": [
+                0.0,
+                60.00000000000001,
+                104.38246150364874
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.02728777418077094
+            },
+            {
+              "action_probabilities": [
+                0.0024533288289173617,
+                0.013428778442901775,
+                0.9841178927281808
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -28.784214778469643,
+                -61.21748490034913
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0008419726669823616
+            }
+          ],
+          "rows_csv_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:b587873bae770fdc8cea3567990dfff0a92ee4283a9a42da9a8790b73435283c",
+          "context_csv_sha256": "sha256:264692cdaba0eb0695512e424a3a8c41a54901b4a23db60bbec7fb04395439dc",
+          "decision_context_hash": "sha256:bec04fcf9a2e45a5e650f82ea27d79d78add65e4ae2444e60f218be11d14ba55",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:b587873bae770fdc8cea3567990dfff0a92ee4283a9a42da9a8790b73435283c",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.003744222890724953,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.003744222890724953,
+              "mean_local_ev_loss": 4.77802288363074,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 8.339296269566159,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 1,
+                "predicate_count": 1,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [
+                {
+                  "key": "0x0001000000000001",
+                  "points": -1,
+                  "predicate": "made=pair"
+                }
+              ],
+              "priority": 0,
+              "threshold": -1,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:b587873bae770fdc8cea3567990dfff0a92ee4283a9a42da9a8790b73435283c"
+          },
+          "node": 15,
+          "path": "r/check/bet:1/all-in",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.003744222890724953,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9932412493057992,
+                0.006758750694200785
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                -100.0
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.000584725890975619
+            },
+            {
+              "action_probabilities": [
+                0.5,
+                0.5
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                -100.0
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 1.716356562324389e-05
+            },
+            {
+              "action_probabilities": [
+                0.3659648356621609,
+                0.6340351643378391
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                -51.26394391508034
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0007848277406260146
+            },
+            {
+              "action_probabilities": [
+                0.22738751850451347,
+                0.7726124814954864
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                40.244312610802396
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0023575056935000757
+            }
+          ],
+          "rows_csv_sha256": "sha256:b587873bae770fdc8cea3567990dfff0a92ee4283a9a42da9a8790b73435283c"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:1"
+          ],
+          "conditional_ev_provenance": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8",
+          "context_csv_sha256": "sha256:9c3157adffccbbb9e60ab83b9549f3a3e8b333a7164c13057324802c8387af03",
+          "decision_context_hash": "sha256:10810ef4dd98d9f159874d3c851d391d2f93be0e1543df6f9560b9c360be0f02",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.8473220488258812,
+                0.7288692040902295,
+                0.6735172975562804
+              ],
+              "action_recall": [
+                0.8473220488258812,
+                0.7288692040902296,
+                0.6735172975562804
+              ],
+              "conditional_ev_rule_loss_weighted": 1.7164867099020331,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.2856366951195435,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -1.3022783996936576,
+              "covered_total_variation": 0.19704734560659914,
+              "matched_action_mass": [
+                0.15421872526664324,
+                0.07028728938765542,
+                0.004846727884097353
+              ],
+              "omitted_source_mass": [
+                0.027788488496224506,
+                0.026146047338908046,
+                0.002349416746014913
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.18200721376286774,
+                0.09643333672656348,
+                0.007196144630112266
+              ],
+              "reach_weight_covered": 0.2856366951195435,
+              "reach_weight_total": 0.2856366951195435,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.18200721376286774,
+                0.09643333672656347,
+                0.007196144630112266
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.2856366951195435,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.19704734560659914
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 2,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.2856366951195435,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 2,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.18200721376286774,
+              0.09643333672656347,
+              0.007196144630112266
+            ],
+            "source_rows_sha256": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8",
+            "status": "complete",
+            "training_rows_sha256": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8"
+          },
+          "node": 18,
+          "path": "r/bet:0.5",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.2856366951195434,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9730037721532628,
+                0.004701981504183013,
+                0.022294246342554173
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -14.999999999999998,
+                -46.8666123794551
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.042888718606801005
+            },
+            {
+              "action_probabilities": [
+                0.9974957411369747,
+                0.0016008237035795357,
+                0.0009034351594458767
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -14.999999999999998,
+                -87.33427373775916
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.06622178893301023
+            },
+            {
+              "action_probabilities": [
+                0.5264072909966019,
+                0.4529977828089901,
+                0.020594926194408177
+              ],
+              "conditional_action_ev": [
+                0.0,
+                1.9162132795318494,
+                -54.37258747802598
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.1383341961708179
+            },
+            {
+              "action_probabilities": [
+                0.03666336408113042,
+                0.8761151217599097,
+                0.08722151415895993
+              ],
+              "conditional_action_ev": [
+                0.0,
+                34.87427469083657,
+                31.62662479965718
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.03819199140891431
+            }
+          ],
+          "rows_csv_sha256": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181",
+          "context_csv_sha256": "sha256:72fe65e26bf3bcc3dc2ea680555f463b50e5d13c99239da496b13994c49245b6",
+          "decision_context_hash": "sha256:ad1d24f9b6ee39949f9e40c0cd2a87bf9965f8223dc5696a67ff20927cedf7dd",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.8807267669308506,
+                0.9950034458755794,
+                0.8991187075167308
+              ],
+              "action_recall": [
+                0.8807267669308506,
+                0.9950034458755794,
+                0.8991187075167308
+              ],
+              "conditional_ev_rule_loss_weighted": 0.4677394161775712,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.007196144630112265,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": 0.07627315244920906,
+              "covered_total_variation": 0.10243130195456503,
+              "matched_action_mass": [
+                0.002704016836159224,
+                0.00047021699263801326,
+                0.0032848003377992764
+              ],
+              "omitted_source_mass": [
+                0.0003661939689263982,
+                2.361262831477543e-06,
+                0.0003685552317578755
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.003070210805085622,
+                0.0004725782554694908,
+                0.003653355569557152
+              ],
+              "reach_weight_covered": 0.007196144630112265,
+              "reach_weight_total": 0.007196144630112265,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.003070210805085622,
+                0.0004725782554694908,
+                0.003653355569557152
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.007196144630112265,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.10243130195456503
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 3,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.007196144630112265,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 3,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.003070210805085622,
+              0.0004725782554694908,
+              0.003653355569557152
+            ],
+            "source_rows_sha256": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181",
+            "status": "complete",
+            "training_rows_sha256": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181"
+          },
+          "node": 21,
+          "path": "r/bet:0.5/raise:1",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.007196144630112265,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.7822575426327085,
+                0.1322338611229123,
+                0.08550859624437915
+              ],
+              "conditional_action_ev": [
+                -15.000000000000002,
+                105.00000000000001,
+                105.50654053604488
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.0033609170537491563
+            },
+            {
+              "action_probabilities": [
+                0.002396039243605526,
+                0.01254185807978798,
+                0.9850621026766064
+              ],
+              "conditional_action_ev": [
+                -15.000000000000002,
+                81.63941179734064,
+                102.57517975941208
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0007671096213870982
+            },
+            {
+              "action_probabilities": [
+                0.8738915921521915,
+                0.010751375069200982,
+                0.11535703277860751
+              ],
+              "conditional_action_ev": [
+                -15.000000000000002,
+                105.0,
+                129.45166399789576
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0005011419082874078
+            },
+            {
+              "action_probabilities": [
+                0.0005167032020786751,
+                0.005119748559158135,
+                0.9943635482387632
+              ],
+              "conditional_action_ev": [
+                -15.0,
+                -71.21315401703636,
+                -78.62905610049195
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.002566976046688603
+            }
+          ],
+          "rows_csv_sha256": "sha256:68a4362b05f290738d4a0af6658edee13e63efd5b0031cfdcd31dae26ddf2181"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:b06bb4c67f83a54c3f0c8b2cf4892663b5b34405a513793677d9189e779bd241",
+          "context_csv_sha256": "sha256:adccfdcf5a0d25daa6a78ab60f25d2e1dcfe136344a4e4eb597f953730410cec",
+          "decision_context_hash": "sha256:17da12fc65e76fefd3fb177530245c345a1133d6eb525dcca1b2280cdcb22ac4",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:b06bb4c67f83a54c3f0c8b2cf4892663b5b34405a513793677d9189e779bd241",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.0036533555695571524,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.0036533555695571524,
+              "mean_local_ev_loss": 10.335807803803313,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 0.6495449242115159,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 0,
+                "predicate_count": 0,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [],
+              "priority": 0,
+              "threshold": 0,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:b06bb4c67f83a54c3f0c8b2cf4892663b5b34405a513793677d9189e779bd241"
+          },
+          "node": 24,
+          "path": "r/bet:0.5/raise:1/all-in",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.0036533555695571524,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9797383785582059,
+                0.020261621441794234
+              ],
+              "conditional_action_ev": [
+                -75.0,
+                -99.99999999999999
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.0006873629546722402
+            },
+            {
+              "action_probabilities": [
+                0.5,
+                0.5
+              ],
+              "conditional_action_ev": [
+                -75.0,
+                -99.99999999999999
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 5.943571793048647e-05
+            },
+            {
+              "action_probabilities": [
+                0.021933440084169184,
+                0.9780665599158308
+              ],
+              "conditional_action_ev": [
+                -75.0,
+                -92.48129660793091
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0021010498313272347
+            },
+            {
+              "action_probabilities": [
+                0.08259438857467104,
+                0.917405611425329
+              ],
+              "conditional_action_ev": [
+                -75.0,
+                -28.12222248914008
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0008055070656271912
+            }
+          ],
+          "rows_csv_sha256": "sha256:b06bb4c67f83a54c3f0c8b2cf4892663b5b34405a513793677d9189e779bd241"
+        },
+        {
+          "action_count": 3,
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "conditional_ev_provenance": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b",
+          "context_csv_sha256": "sha256:1a7920c4ba0bd1e4286c1fd62642ab22248773880ae027404843f84feb93d8a1",
+          "decision_context_hash": "sha256:f995b04e87b43a3836e630d9a1975ade366cba064aa8772ed3ec857404dcc040",
+          "fit": {
+            "action_absence_reasons": [
+              {
+                "action": 0,
+                "reasons": []
+              },
+              {
+                "action": 1,
+                "reasons": []
+              },
+              {
+                "action": 2,
+                "reasons": []
+              }
+            ],
+            "application": {
+              "action_precision": [
+                0.8212290545269849,
+                0.5692490468970383,
+                0.6791825803298635
+              ],
+              "action_recall": [
+                0.8212290545269849,
+                0.5692490468970383,
+                0.6791825803298635
+              ],
+              "conditional_ev_rule_loss_weighted": 2.8395063010858683,
+              "conditional_ev_rule_metrics_defined": true,
+              "conditional_ev_rule_reach_weight": 0.36367221499858626,
+              "conditional_ev_rule_rows": 4,
+              "conditional_ev_source_delta_weighted": -1.552329229110101,
+              "covered_total_variation": 0.25129533241232027,
+              "matched_action_mass": [
+                0.20990941440303906,
+                0.057085629751809884,
+                0.005288040686542769
+              ],
+              "omitted_source_mass": [
+                0.04569456507859726,
+                0.04319671602106786,
+                0.0024978490575294186
+              ],
+              "overlap_matches": 0,
+              "predicted_action_mass_covered": [
+                0.2556039794816363,
+                0.10028234577287773,
+                0.007785889744072187
+              ],
+              "reach_weight_covered": 0.36367221499858626,
+              "reach_weight_total": 0.36367221499858626,
+              "rows_conflicting": 0,
+              "rows_covered": 4,
+              "rows_overlapping": 0,
+              "rows_positive_reach": 4,
+              "rows_positive_reach_covered": 4,
+              "rows_total": 4,
+              "rows_uncovered": 0,
+              "source_action_mass_covered": [
+                0.2556039794816363,
+                0.10028234577287774,
+                0.007785889744072187
+              ],
+              "source_action_mass_omitted": [
+                0,
+                0,
+                0
+              ],
+              "source_policy_fallback_profile": {
+                "complete": true,
+                "reach_weight_fallback": 0,
+                "reach_weight_resolved": 0.36367221499858626,
+                "rows_fallback": 0,
+                "rows_resolved": 4,
+                "scope": "frozen_source_rows",
+                "total_variation": 0.25129533241232027
+              },
+              "status": "complete"
+            },
+            "budget_exhausted": false,
+            "candidate_count": 2,
+            "complete": true,
+            "conditional_ev": {
+              "conditional_ev_reach_weight": 0.36367221499858626,
+              "kind": "conditional_action",
+              "provenance_hash": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b",
+              "rows_with_conditional_ev": 4
+            },
+            "kind": "rules_mixed_distribution",
+            "qualifying_rules": 2,
+            "rules_limited": false,
+            "settings": {
+              "max_candidates": 4096,
+              "max_criteria": 2,
+              "max_rules": 64,
+              "minimum_dominant_combo_fraction": 0.7,
+              "minimum_probability_margin": 0.1,
+              "minimum_support_combos": 1,
+              "minimum_support_weight": 0,
+              "minimum_weighted_probability": 0.5
+            },
+            "source_action_mass": [
+              0.2556039794816363,
+              0.10028234577287774,
+              0.007785889744072187
+            ],
+            "source_rows_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b",
+            "status": "complete",
+            "training_rows_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b"
+          },
+          "node": 27,
+          "path": "r/bet:1",
+          "player": 0,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.36367221499858626,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.9695948358003226,
+                0.00465788178231897,
+                0.025747282417358575
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -30.0,
+                -33.87291234252077
+              ],
+              "hand": "KcKd7s7d",
+              "hand_mask": 17592203085824,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.037795283697071726
+            },
+            {
+              "action_probabilities": [
+                0.9981931296811084,
+                0.0009034351594458767,
+                0.0009034351594458767
+              ],
+              "conditional_action_ev": [
+                0.0,
+                -30.0,
+                -99.83731595222476
+              ],
+              "hand": "QsQcThTd",
+              "hand_mask": 562967135388672,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.06834844666376405
+            },
+            {
+              "action_probabilities": [
+                0.8090172349669607,
+                0.17670421117072083,
+                0.014278553862318574
+              ],
+              "conditional_action_ev": [
+                0.0,
+                5.917847859989937,
+                -27.310510357669873
+              ],
+              "hand": "KsKdQcQs",
+              "hand_mask": 1688849877042176,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.17061155916504234
+            },
+            {
+              "action_probabilities": [
+                0.1461766599428025,
+                0.8041790486797648,
+                0.04964429137743274
+              ],
+              "conditional_action_ev": [
+                0.0,
+                20.496273127979446,
+                1.322833999123152
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.08691692547270814
+            }
+          ],
+          "rows_csv_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b"
+        },
+        {
+          "action_count": 2,
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "conditional_ev_provenance": "sha256:ec5d3a65a14a0203ba8e8ae74c0b40afd0583f8471b94912d3d3915fb756a501",
+          "context_csv_sha256": "sha256:d0f1d867bae2c66dc81d54d616204ed189bdae776af6cdead7f4adfc66d72116",
+          "decision_context_hash": "sha256:6aca5e21b04699cc1ba03f813cb2cf3a199964e55fd6d74c5981a2b1bbb5616a",
+          "fit": {
+            "complete": true,
+            "conditional_ev_provenance": "sha256:ec5d3a65a14a0203ba8e8ae74c0b40afd0583f8471b94912d3d3915fb756a501",
+            "feature_dimensions": 1,
+            "game_certificate": {
+              "global_exploitability": null,
+              "status": "not_evaluated"
+            },
+            "kind": "scorecard",
+            "metrics": {
+              "covered_ev_reach": 0.007785889744072187,
+              "ev_coverage": 1,
+              "known_ev_reach": 0.007785889744072187,
+              "mean_local_ev_loss": 3.4419787873266743,
+              "rows_with_ev": 4,
+              "rows_without_ev": 0,
+              "signed_scorecard_minus_source": 62.47572822381713,
+              "uncertainty": "not_provided_by_source"
+            },
+            "model": {
+              "complexity": {
+                "exceptions": 0,
+                "point_magnitude": 1,
+                "predicate_count": 1,
+                "priority": 0
+              },
+              "exception_count": 0,
+              "feature_revision": 1,
+              "predicates": [
+                {
+                  "key": "0x0001000000000003",
+                  "points": -1,
+                  "predicate": "made=trips"
+                }
+              ],
+              "priority": 0,
+              "threshold": -1,
+              "threshold_max": 2,
+              "threshold_min": -2,
+              "validation_status": "validated",
+              "version": 1
+            },
+            "optimality": "exhaustive_over_declared_integer_space",
+            "predicate_candidates": [
+              "0x0001000000000001",
+              "0x0001000000000003",
+              "0x0001000000000004"
+            ],
+            "status": "complete",
+            "training_rows_sha256": "sha256:ec5d3a65a14a0203ba8e8ae74c0b40afd0583f8471b94912d3d3915fb756a501"
+          },
+          "node": 30,
+          "path": "r/bet:1/all-in",
+          "player": 1,
+          "positive_reach_row_count": 4,
+          "reach_weight_sum": 0.007785889744072187,
+          "row_count": 4,
+          "rows": [
+            {
+              "action_probabilities": [
+                0.6872227065599307,
+                0.3127772934400692
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                129.99999999999997
+              ],
+              "hand": "AcTcTd9d",
+              "hand_mask": 3150080,
+              "made_category": 1,
+              "made_predicate_key": "0x0001000000000001",
+              "reach_weight": 0.003810061926734376
+            },
+            {
+              "action_probabilities": [
+                0.0006072009819031998,
+                0.9993927990180967
+              ],
+              "conditional_action_ev": [
+                -29.999999999999996,
+                95.77459228248078
+              ],
+              "hand": "7h7d5s5c",
+              "hand_mask": 4400194256904,
+              "made_category": 4,
+              "made_predicate_key": "0x0001000000000004",
+              "reach_weight": 0.0027455199834381674
+            },
+            {
+              "action_probabilities": [
+                0.97253590881972,
+                0.027464091180279964
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                130.0
+              ],
+              "hand": "KcKdQhQs",
+              "hand_mask": 563018689677312,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.00016749292087225488
+            },
+            {
+              "action_probabilities": [
+                0.0015342091238925368,
+                0.9984657908761074
+              ],
+              "conditional_action_ev": [
+                -30.0,
+                -94.09601833246924
+              ],
+              "hand": "AsAdJcJd",
+              "hand_mask": 2251799851434496,
+              "made_category": 3,
+              "made_predicate_key": "0x0001000000000003",
+              "reach_weight": 0.0010628149130273896
+            }
+          ],
+          "rows_csv_sha256": "sha256:ec5d3a65a14a0203ba8e8ae74c0b40afd0583f8471b94912d3d3915fb756a501"
+        }
+      ],
+      "policy_value_recompute": {
+        "abs_difference_chips": [
+          0.0,
+          0.0
+        ],
+        "certified_chips": [
+          10.977439717911867,
+          19.022560282088133
+        ],
+        "max_abs_difference_chips": 0.0,
+        "recomputed_chips": [
+          10.977439717911867,
+          19.022560282088133
+        ]
+      },
+      "profile_id": "plo4-solver-multi-size-1",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+          "live_combos": 4,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.5,
+          "hash": "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 4.5
+        }
+      ],
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.4471728348436157,
+            1.210744180194807
+          ],
+          "br_gap_mbb_per_game": [
+            1223.586417421808,
+            605.3720900974034
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 9.75,
+            "live": [
+              4,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 1.8289585075192112,
+          "exploitability_pct_of_reference_pot": 6.096528358397371,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 3.6579170150384224,
+          "nashconv_mbb_per_game": 1828.9585075192113,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+            "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+          ],
+          "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4",
+          "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "policy_value_chips": [
+          10.977439717911867,
+          19.022560282088133
+        ],
+        "quantization": "float64",
+        "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4"
+      },
+      "tree": {
+        "action_kinds": [
+          "all-in",
+          "bet",
+          "call",
+          "check",
+          "fold",
+          "raise"
+        ],
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "pot_limit": true,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    }
+  ],
+  "protocol": "offline; solver-resolved bounded PLO4 river profile rows exported to the existing C strategy context/rows CSV contract and fitted with pe-strategy-rules",
+  "runtime_dependencies_added": [],
+  "schema": "pe-strategy-generalization-solver-rows/v1",
+  "summary": {
+    "all_policy_values_exact": true,
+    "distinct_decision_context_hashes": 24,
+    "exported_decision_nodes": 24,
+    "exported_row_count": 96,
+    "max_policy_value_recompute_abs_diff_chips": 8.881784197001252e-16,
+    "profile_count": 2,
+    "rule_complete_count": 16,
+    "rule_fit_count": 16,
+    "rule_qualifying_rule_count": 44,
+    "scorecard_complete_count": 8,
+    "scorecard_fit_count": 8,
+    "scorecard_model_count": 8,
+    "uncertainty": "descriptive counts across the declared finite solver profiles; not a confidence interval or population estimate"
+  },
+  "tree_family": "plo4-river-multi-size-raise-v1"
+}

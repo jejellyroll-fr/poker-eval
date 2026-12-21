@@ -82,6 +82,8 @@ The result is exact only for the two declared finite trees, boards and
 weighted ranges. The profiles use one declared multi-size raise tree family;
 they do not establish population validity, global exploitability, confidence
 intervals, broad tree-family coverage or transfer to other games. The argmax
-conversion is not a compact scorecard rule and is not exported to the rule
-fitting pipeline. Real LLM candidate-generation evidence remains outstanding
-for #555.
+conversion is not a compact scorecard rule. The separate adapter
+`research/strategy_generalization/solver_profile_rows.py` exports the solver
+profiles as strategy-analysis CSV rows and runs the rule/scorecard fitting
+pipeline; see `solver_profile_rows.md`. Real LLM candidate-generation evidence
+remains outstanding for #555.
