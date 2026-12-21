@@ -301,6 +301,52 @@ finite trees, boards and weighted ranges, not a confidence interval,
 population estimate, or proof about other trees or games. The argmax profile
 is not a compact scorecard rule.
 
+## Solver-profile rows for rule/scorecard fitting (#555)
+
+`solver_profile_rows.py` exports the two solver-resolved PLO4 river profiles
+from `fixtures/solver-plo4-profiles-v1.json` as versioned strategy-analysis CSV
+files and runs the existing C `pe-strategy-rules` fitting pipeline on them. It
+reuses the `pe-plo4-lane-a` solve and `pe-plo4-certify` exact certification
+contracts, adds no solver engine or runtime dependency, and computes exact
+per-decision reach weights and conditional action EVs independently in Python.
+
+For each of the two profiles the adapter solves and certifies the declared
+tree, checks that both recomputed exact policy values match the certificate
+within tolerance, then exports one `pe-strategy-context/v1` CSV sidecar and one
+`pe-strategy-rule-rows/v1` CSV row file per decision node. Context rows have the
+23 required columns and canonical SHA-256 hashes; row files have hand masks,
+normalized reach weights, frozen action probabilities and conditional action
+EVs. The EV provenance equals the SHA-256 of the exported rows CSV bytes. Each
+node is passed to `pe-strategy-rules`: two-action nodes use scorecard learning
+with the `made` hand-feature dimension and its distinct combo keys, and
+nodes with three or more actions use mixed distribution rule extraction on the
+same dimension.
+
+```sh
+python3 research/strategy_generalization/solver_profile_rows.py \
+  research/strategy_generalization/fixtures/solver-plo4-profiles-v1.json \
+  --lane-a build/macos/tools/pe-plo4-lane-a \
+  --certify build/macos/tools/pe-plo4-certify \
+  --strategy-rules build/macos/tools/pe-strategy-rules \
+  --output research/strategy_generalization/results/solver-profile-rows-plo4-v1.json
+python3 tests/test_strategy_solver_profile_rows.py
+```
+
+The recorded report is
+[`results/solver-profile-rows-plo4-v1.json`](results/solver-profile-rows-plo4-v1.json).
+Each profile has 12 decision nodes (8 with three actions and 4 with two
+actions), 4 rows per node and 48 exported rows; all 24 decision contexts have
+distinct hashes. Certified and recomputed policy values in chips are
+`3.277522931340207`, `16.722477068659792` for
+`plo4-solver-multi-size-0` and `10.977439717911867`, `19.022560282088133` for
+`plo4-solver-multi-size-1`; the maximum absolute recomputation difference from
+the certificate is `8.881784197001252e-16` chips. All 8 scorecard searches are
+complete with validated models and `ev_coverage` `1.0`; all 16 mixed rule
+extractions are complete, cover all 4 rows each and produce 44 qualifying
+rules in total. These are descriptive same-row fits using only the `made`
+feature dimension; the fitted policies are not certified against the exact
+solver game and give no population or held-out claim.
+
 ## Recorded LLM candidate replay (#555)
 
 `llm_candidate_replay.py` replays versioned recorded candidate proposals
@@ -357,13 +403,14 @@ must not treat candidate-supplied certificates or numerical claims as evidence.
 
 This study reports synthetic in-domain rows, three exact PLO4 BR fixtures, two
 solver-resolved PLO4 profiles on a multi-size raise tree family with exact
-source and argmax certification, held-out context transfer only through an
+source and argmax certification and exported strategy-analysis rows fitted by
+the C scorecard/rule pipeline, held-out context transfer only through an
 explicit hash-bound action mapping, unsupported incompatible contexts,
 uncertainty limits, and an offline recorded-proposal LLM replay with a NO-GO
-decision. It does not complete issue #555: solver profiles are not yet
-exported as rows into the rule/scorecard fitting pipeline, tree families beyond
-the bounded fold/call and multi-size raise fixtures are not covered, the
-blocker-ablation and transfer fixtures remain synthetic, and the replay covers
-recorded mock proposals rather than a real-model experiment. Run
+decision. It does not complete issue #555: fitted policies are not certified
+by an independent best-response tool, tree families beyond the bounded
+fold/call and multi-size raise fixtures are not covered, the blocker-ablation
+and transfer fixtures remain synthetic, and the replay covers recorded mock
+proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
