@@ -66,7 +66,14 @@
         "player": 0,
         "profile_id": "plo4-solver-multi-size-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93"
+        "rows_csv_sha256": "sha256:668af75ff197daa6bd9c23c5c0379c720f222376d856bf78ac72337c108c1b93",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
       },
       "target": {
         "action_ids": [
@@ -82,7 +89,14 @@
         "player": 0,
         "profile_id": "plo4-solver-multi-size-1",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b"
+        "rows_csv_sha256": "sha256:6f7f3ecf12bc77fd5a208d7c49eaf4ec57e90c001e3d447f28c004aea383467b",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
       },
       "transfer_report": {
         "action_mapping": {
@@ -229,6 +243,469 @@
         "claims": {
           "coverage": 1.0,
           "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.09161670335797781,
+          "signed_ev_delta_vs_source_when_covered": 7.141560628962112
+        },
+        "name": "solver-row-made-category-argmax-v1",
+        "rules": [
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 1
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 3
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 4
+          }
+        ]
+      },
+      "fixture_id": "v1",
+      "mapping_id": "v1-call-all-in-to-all-in-v1",
+      "pair_id": "v1-profile0-node9-to-profile1-node12-seat1",
+      "source": {
+        "action_ids": [
+          "fold",
+          "call-all-in"
+        ],
+        "board": "Ks9d4c2hTs",
+        "decision_context_hash": "sha256:71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+        "fixture_id": "v1",
+        "node": 9,
+        "path": "r/check/bet:0.5/raise:1/all-in",
+        "player": 1,
+        "profile_id": "plo4-solver-multi-size-0",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
+      },
+      "target": {
+        "action_ids": [
+          "fold",
+          "call",
+          "all-in"
+        ],
+        "board": "AhQd8s6c4h",
+        "decision_context_hash": "sha256:435d442405997bbe4a99e87aed0c2070d16b88e11ca53074af93c0f94a14619b",
+        "fixture_id": "v1",
+        "node": 12,
+        "path": "r/check/bet:1",
+        "player": 1,
+        "profile_id": "plo4-solver-multi-size-1",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
+      },
+      "transfer_report": {
+        "action_mapping": {
+          "0": 0,
+          "1": 2
+        },
+        "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5",
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "contexts": {
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "source": {
+            "acting_seat": 1,
+            "board_family": "Ks9d4c2hTs",
+            "context_sha256": "71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+            "legal_actions": [
+              0,
+              1
+            ],
+            "range_family": "plo4-solver-multi-size-0",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-multi-size-raise-v1",
+            "variant_id": 4
+          },
+          "target": {
+            "acting_seat": 1,
+            "board_family": "AhQd8s6c4h",
+            "context_sha256": "435d442405997bbe4a99e87aed0c2070d16b88e11ca53074af93c0f94a14619b",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-multi-size-1",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-multi-size-raise-v1",
+            "variant_id": 4
+          }
+        },
+        "degradation": {
+          "coverage_heldout_minus_in_domain": 0.0,
+          "local_regret_heldout_minus_in_domain": 1.4445939270150117,
+          "mean_total_variation_heldout_minus_in_domain": 0.80344500183668,
+          "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
+          "signed_ev_delta_heldout_minus_in_domain": 75.57700553085029
+        },
+        "held_out_context": {
+          "action_mapping": {
+            "0": 0,
+            "1": 2
+          },
+          "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5",
+          "baseline_definition": "row source_probabilities on the held-out target context",
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": false,
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "independent_best_response": "unsupported",
+          "mapping_id": "v1-call-all-in-to-all-in-v1",
+          "mean_local_regret_when_covered": 1.4445939270150117,
+          "mean_total_variation_vs_source_when_covered": 0.8950617051946578,
+          "mean_transfer_loss_vs_target_baseline_when_covered": -82.7185661598124,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-heldout-transfer/v1",
+          "signed_ev_delta_vs_source_when_covered": 82.7185661598124,
+          "source_claims_sha256": "5274a021936f15e8d442a31895a2ca4e040a3671f77b3c456e12bbb7bb0ec56e",
+          "source_context_sha256": "71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+          "source_legal_actions": [
+            0,
+            1
+          ],
+          "target_context_sha256": "435d442405997bbe4a99e87aed0c2070d16b88e11ca53074af93c0f94a14619b",
+          "target_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "transfer_kind": "held_out_context",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "in_domain": {
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": true,
+          "context_sha256": "71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [],
+          "independent_best_response": "unsupported",
+          "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.09161670335797781,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-candidate-report/v1",
+          "signed_ev_delta_vs_source_when_covered": 7.141560628962112,
+          "source_claims_sha256": "5274a021936f15e8d442a31895a2ca4e040a3671f77b3c456e12bbb7bb0ec56e",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "independent_best_response": "unsupported",
+        "mapping_id": "v1-call-all-in-to-all-in-v1",
+        "numerical_claims_trusted": false,
+        "schema": "pe-strategy-generalization-cross-context-report/v1",
+        "scope": "finite synthetic context-transfer fixture; explicit action mapping is hash-bound but its semantic equivalence is not proven",
+        "uncertainty": "not_estimated_for_finite_fixture"
+      }
+    },
+    {
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "candidate": {
+        "claims": {
+          "coverage": 1.0,
+          "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.3601154692058809,
+          "signed_ev_delta_vs_source_when_covered": 2.3469262907136503
+        },
+        "name": "solver-row-made-category-argmax-v1",
+        "rules": [
+          {
+            "action_scores": {
+              "0": 1,
+              "1": 0,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 1
+          },
+          {
+            "action_scores": {
+              "0": 1,
+              "1": 0,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 3
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 0,
+              "2": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 4
+          }
+        ]
+      },
+      "fixture_id": "v1",
+      "mapping_id": "v1-fold-call-raise-identity-v1",
+      "pair_id": "v1-profile0-node18-to-profile1-node18-raise1-identity",
+      "source": {
+        "action_ids": [
+          "fold",
+          "call",
+          "raise:1"
+        ],
+        "board": "Ks9d4c2hTs",
+        "decision_context_hash": "sha256:a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+        "fixture_id": "v1",
+        "node": 18,
+        "path": "r/bet:0.5",
+        "player": 0,
+        "profile_id": "plo4-solver-multi-size-0",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:2429990aa94d8131074be94d7ec243a815074876373273e0c6d6213edf68a1fb",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
+      },
+      "target": {
+        "action_ids": [
+          "fold",
+          "call",
+          "raise:1"
+        ],
+        "board": "AhQd8s6c4h",
+        "decision_context_hash": "sha256:10810ef4dd98d9f159874d3c851d391d2f93be0e1543df6f9560b9c360be0f02",
+        "fixture_id": "v1",
+        "node": 18,
+        "path": "r/bet:0.5",
+        "player": 0,
+        "profile_id": "plo4-solver-multi-size-1",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:e7048bc0da259ac48f689e760649ffaf6f3299654abb8d24f539a016b82cacd8",
+        "tree_bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "tree_raise_fractions": [
+          1.0
+        ]
+      },
+      "transfer_report": {
+        "action_mapping": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "contexts": {
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "source": {
+            "acting_seat": 0,
+            "board_family": "Ks9d4c2hTs",
+            "context_sha256": "a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-multi-size-0",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-multi-size-raise-v1",
+            "variant_id": 4
+          },
+          "target": {
+            "acting_seat": 0,
+            "board_family": "AhQd8s6c4h",
+            "context_sha256": "10810ef4dd98d9f159874d3c851d391d2f93be0e1543df6f9560b9c360be0f02",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-multi-size-1",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-multi-size-raise-v1",
+            "variant_id": 4
+          }
+        },
+        "degradation": {
+          "coverage_heldout_minus_in_domain": 0.0,
+          "local_regret_heldout_minus_in_domain": 5.591003713413171,
+          "mean_total_variation_heldout_minus_in_domain": 0.0026862405439995185,
+          "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
+          "signed_ev_delta_heldout_minus_in_domain": -6.487807112755939
+        },
+        "held_out_context": {
+          "action_mapping": {
+            "0": 0,
+            "1": 1,
+            "2": 2
+          },
+          "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+          "baseline_definition": "row source_probabilities on the held-out target context",
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": false,
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "independent_best_response": "unsupported",
+          "mapping_id": "v1-fold-call-raise-identity-v1",
+          "mean_local_regret_when_covered": 5.591003713413171,
+          "mean_total_variation_vs_source_when_covered": 0.3628017097498804,
+          "mean_transfer_loss_vs_target_baseline_when_covered": 4.140880822042289,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-heldout-transfer/v1",
+          "signed_ev_delta_vs_source_when_covered": -4.140880822042289,
+          "source_claims_sha256": "48ed6b03b0ecd9e333aba5b8f1bb93619ff2637542a1059d7aadd842ba9b8dc5",
+          "source_context_sha256": "a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+          "source_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "target_context_sha256": "10810ef4dd98d9f159874d3c851d391d2f93be0e1543df6f9560b9c360be0f02",
+          "target_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "transfer_kind": "held_out_context",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "in_domain": {
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": true,
+          "context_sha256": "a2aac2118d8c6b2c9d3f457711c5ae22ab827f768d0d7bc71996d15ee7721e02",
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [],
+          "independent_best_response": "unsupported",
+          "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.3601154692058809,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-candidate-report/v1",
+          "signed_ev_delta_vs_source_when_covered": 2.3469262907136503,
+          "source_claims_sha256": "48ed6b03b0ecd9e333aba5b8f1bb93619ff2637542a1059d7aadd842ba9b8dc5",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "independent_best_response": "unsupported",
+        "mapping_id": "v1-fold-call-raise-identity-v1",
+        "numerical_claims_trusted": false,
+        "schema": "pe-strategy-generalization-cross-context-report/v1",
+        "scope": "finite synthetic context-transfer fixture; explicit action mapping is hash-bound but its semantic equivalence is not proven",
+        "uncertainty": "not_estimated_for_finite_fixture"
+      }
+    },
+    {
+      "action_mapping": {
+        "0": 0,
+        "1": 2
+      },
+      "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5",
+      "candidate": {
+        "claims": {
+          "coverage": 1.0,
+          "mean_local_regret_when_covered": 0.0,
           "mean_total_variation_vs_source_when_covered": 0.003493297194156743,
           "signed_ev_delta_vs_source_when_covered": 0.27464756336445856
         },
@@ -279,7 +756,14 @@
         "player": 0,
         "profile_id": "plo4-solver-mixed-sizes-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:764ca55bf148303bfc510e4a24d21ae7404db45eccd643265ddb3c1e4b308499"
+        "rows_csv_sha256": "sha256:764ca55bf148303bfc510e4a24d21ae7404db45eccd643265ddb3c1e4b308499",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
       },
       "target": {
         "action_ids": [
@@ -295,7 +779,14 @@
         "player": 0,
         "profile_id": "plo4-solver-mixed-sizes-1",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:7ab7fada5c7f7d2117fdc81562e666afc20a35fb9924ea6bab67a242e70a58de"
+        "rows_csv_sha256": "sha256:7ab7fada5c7f7d2117fdc81562e666afc20a35fb9924ea6bab67a242e70a58de",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
       },
       "transfer_report": {
         "action_mapping": {
@@ -432,6 +923,480 @@
         "scope": "finite synthetic context-transfer fixture; explicit action mapping is hash-bound but its semantic equivalence is not proven",
         "uncertainty": "not_estimated_for_finite_fixture"
       }
+    },
+    {
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "candidate": {
+        "claims": {
+          "coverage": 1.0,
+          "mean_local_regret_when_covered": 0.0573322410797208,
+          "mean_total_variation_vs_source_when_covered": 0.4112085541875214,
+          "signed_ev_delta_vs_source_when_covered": 1.916999719237222
+        },
+        "name": "solver-row-made-category-argmax-v1",
+        "rules": [
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 1
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 3
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 0,
+              "2": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 4
+          }
+        ]
+      },
+      "fixture_id": "v2",
+      "mapping_id": "v2-fold-call-raise-identity-v1",
+      "pair_id": "v2-profile0-node24-to-profile1-node36-raise05-identity",
+      "source": {
+        "action_ids": [
+          "fold",
+          "call",
+          "raise:0.5"
+        ],
+        "board": "Qd7h5c3sJd",
+        "decision_context_hash": "sha256:ce5400f565cd95d2a23920b41394966ed8c1fe5568b228f9d68cfb069918b614",
+        "fixture_id": "v2",
+        "node": 24,
+        "path": "r/bet:0.25",
+        "player": 0,
+        "profile_id": "plo4-solver-mixed-sizes-0",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:cc2e1501cbe7e823cc426df965c1e04ed2200010730ec40bf53c77edc9857d6c",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
+      },
+      "target": {
+        "action_ids": [
+          "fold",
+          "call",
+          "raise:0.5"
+        ],
+        "board": "Tc6s6h4d2c",
+        "decision_context_hash": "sha256:afbac7143025eebc4a90808e3a655758860ce5db322a24ce5c8ca96e9b5e2f63",
+        "fixture_id": "v2",
+        "node": 36,
+        "path": "r/bet:0.75",
+        "player": 0,
+        "profile_id": "plo4-solver-mixed-sizes-1",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:5b6b19918b8a753ce41b157c6a42205603ccff7a236fa2de3dd49a0584133676",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
+      },
+      "transfer_report": {
+        "action_mapping": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "contexts": {
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "source": {
+            "acting_seat": 0,
+            "board_family": "Qd7h5c3sJd",
+            "context_sha256": "ce5400f565cd95d2a23920b41394966ed8c1fe5568b228f9d68cfb069918b614",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-mixed-sizes-0",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-mixed-sizes-v1",
+            "variant_id": 4
+          },
+          "target": {
+            "acting_seat": 0,
+            "board_family": "Tc6s6h4d2c",
+            "context_sha256": "afbac7143025eebc4a90808e3a655758860ce5db322a24ce5c8ca96e9b5e2f63",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-mixed-sizes-1",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-mixed-sizes-v1",
+            "variant_id": 4
+          }
+        },
+        "degradation": {
+          "coverage_heldout_minus_in_domain": -0.6236593702897059,
+          "local_regret_heldout_minus_in_domain": 61.63592234270635,
+          "mean_total_variation_heldout_minus_in_domain": 0.541107034342933,
+          "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
+          "signed_ev_delta_heldout_minus_in_domain": -60.578393604056274
+        },
+        "held_out_context": {
+          "action_mapping": {
+            "0": 0,
+            "1": 1,
+            "2": 2
+          },
+          "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+          "baseline_definition": "row source_probabilities on the held-out target context",
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": false,
+          "coverage": 0.37634062971029414,
+          "covered_rows": 1,
+          "false_claims": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "independent_best_response": "unsupported",
+          "mapping_id": "v2-fold-call-raise-identity-v1",
+          "mean_local_regret_when_covered": 61.69325458378607,
+          "mean_total_variation_vs_source_when_covered": 0.9523155885304543,
+          "mean_transfer_loss_vs_target_baseline_when_covered": 58.66139388481905,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-heldout-transfer/v1",
+          "signed_ev_delta_vs_source_when_covered": -58.66139388481905,
+          "source_claims_sha256": "8e9e3a1d2727af436dad01c6850e6a87aa558f12dbbc7d89443687ef53f69b18",
+          "source_context_sha256": "ce5400f565cd95d2a23920b41394966ed8c1fe5568b228f9d68cfb069918b614",
+          "source_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "target_context_sha256": "afbac7143025eebc4a90808e3a655758860ce5db322a24ce5c8ca96e9b5e2f63",
+          "target_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "transfer_kind": "held_out_context",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "in_domain": {
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": true,
+          "context_sha256": "ce5400f565cd95d2a23920b41394966ed8c1fe5568b228f9d68cfb069918b614",
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [],
+          "independent_best_response": "unsupported",
+          "mean_local_regret_when_covered": 0.0573322410797208,
+          "mean_total_variation_vs_source_when_covered": 0.4112085541875214,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-candidate-report/v1",
+          "signed_ev_delta_vs_source_when_covered": 1.916999719237222,
+          "source_claims_sha256": "8e9e3a1d2727af436dad01c6850e6a87aa558f12dbbc7d89443687ef53f69b18",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "independent_best_response": "unsupported",
+        "mapping_id": "v2-fold-call-raise-identity-v1",
+        "numerical_claims_trusted": false,
+        "schema": "pe-strategy-generalization-cross-context-report/v1",
+        "scope": "finite synthetic context-transfer fixture; explicit action mapping is hash-bound but its semantic equivalence is not proven",
+        "uncertainty": "not_estimated_for_finite_fixture"
+      }
+    },
+    {
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "candidate": {
+        "claims": {
+          "coverage": 1.0,
+          "mean_local_regret_when_covered": 0.0422604707576564,
+          "mean_total_variation_vs_source_when_covered": 0.32200402419175334,
+          "signed_ev_delta_vs_source_when_covered": 4.638262275285839
+        },
+        "name": "solver-row-made-category-argmax-v1",
+        "rules": [
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 1
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 1,
+              "2": 0
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 3
+          },
+          {
+            "action_scores": {
+              "0": 0,
+              "1": 0,
+              "2": 1
+            },
+            "feature": "made_hand_score",
+            "operator": "eq",
+            "threshold": 4
+          }
+        ]
+      },
+      "fixture_id": "v2",
+      "mapping_id": "v2-fold-call-all-in-identity-v1",
+      "pair_id": "v2-profile0-node18-to-profile1-node30-all-in-identity",
+      "source": {
+        "action_ids": [
+          "fold",
+          "call",
+          "all-in"
+        ],
+        "board": "Qd7h5c3sJd",
+        "decision_context_hash": "sha256:b6d2419ab98c5a246751fc44a95dac7f5c2eba8ca329ed640d6d6fbdccea8891",
+        "fixture_id": "v2",
+        "node": 18,
+        "path": "r/check/bet:0.75/raise:0.5",
+        "player": 0,
+        "profile_id": "plo4-solver-mixed-sizes-0",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:11684d7ac2b806c45ff8d80f7f4ef66a76ee843b8c3065b251d97d92f74786ae",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
+      },
+      "target": {
+        "action_ids": [
+          "fold",
+          "call",
+          "all-in"
+        ],
+        "board": "Tc6s6h4d2c",
+        "decision_context_hash": "sha256:b170f2eca3eb53bcfd92914deda24fe850b3db8fc0a73c823e38f63b96271a90",
+        "fixture_id": "v2",
+        "node": 30,
+        "path": "r/bet:0.25/raise:0.5/raise:0.5",
+        "player": 0,
+        "profile_id": "plo4-solver-mixed-sizes-1",
+        "row_count": 4,
+        "rows_csv_sha256": "sha256:7ab7fada5c7f7d2117fdc81562e666afc20a35fb9924ea6bab67a242e70a58de",
+        "tree_bet_fractions": [
+          0.25,
+          0.75
+        ],
+        "tree_raise_fractions": [
+          0.5
+        ]
+      },
+      "transfer_report": {
+        "action_mapping": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "contexts": {
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "source": {
+            "acting_seat": 0,
+            "board_family": "Qd7h5c3sJd",
+            "context_sha256": "b6d2419ab98c5a246751fc44a95dac7f5c2eba8ca329ed640d6d6fbdccea8891",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-mixed-sizes-0",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-mixed-sizes-v1",
+            "variant_id": 4
+          },
+          "target": {
+            "acting_seat": 0,
+            "board_family": "Tc6s6h4d2c",
+            "context_sha256": "b170f2eca3eb53bcfd92914deda24fe850b3db8fc0a73c823e38f63b96271a90",
+            "legal_actions": [
+              0,
+              1,
+              2
+            ],
+            "range_family": "plo4-solver-mixed-sizes-1",
+            "seat_count": 2,
+            "street": "river",
+            "tree_family": "plo4-river-mixed-sizes-v1",
+            "variant_id": 4
+          }
+        },
+        "degradation": {
+          "coverage_heldout_minus_in_domain": -0.20899385465685805,
+          "local_regret_heldout_minus_in_domain": 19.89802935451939,
+          "mean_total_variation_heldout_minus_in_domain": 0.6329619725841853,
+          "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
+          "signed_ev_delta_heldout_minus_in_domain": -23.462499123872696
+        },
+        "held_out_context": {
+          "action_mapping": {
+            "0": 0,
+            "1": 1,
+            "2": 2
+          },
+          "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+          "baseline_definition": "row source_probabilities on the held-out target context",
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "changed_families": [
+            "board_family",
+            "range_family"
+          ],
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": false,
+          "coverage": 0.791006145343142,
+          "covered_rows": 1,
+          "false_claims": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "independent_best_response": "unsupported",
+          "mapping_id": "v2-fold-call-all-in-identity-v1",
+          "mean_local_regret_when_covered": 19.94028982527705,
+          "mean_total_variation_vs_source_when_covered": 0.9549659967759386,
+          "mean_transfer_loss_vs_target_baseline_when_covered": 18.824236848586857,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-heldout-transfer/v1",
+          "signed_ev_delta_vs_source_when_covered": -18.824236848586857,
+          "source_claims_sha256": "ad0271b90f47157a78cd0c1eb421f1116a142e34e9dc40deb93c5e425450cf8b",
+          "source_context_sha256": "b6d2419ab98c5a246751fc44a95dac7f5c2eba8ca329ed640d6d6fbdccea8891",
+          "source_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "target_context_sha256": "b170f2eca3eb53bcfd92914deda24fe850b3db8fc0a73c823e38f63b96271a90",
+          "target_legal_actions": [
+            0,
+            1,
+            2
+          ],
+          "transfer_kind": "held_out_context",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "in_domain": {
+          "candidate": "solver-row-made-category-argmax-v1",
+          "certificate": "none",
+          "claims_checked": [
+            "coverage",
+            "mean_local_regret_when_covered",
+            "mean_total_variation_vs_source_when_covered",
+            "signed_ev_delta_vs_source_when_covered"
+          ],
+          "claims_verified": true,
+          "context_sha256": "b6d2419ab98c5a246751fc44a95dac7f5c2eba8ca329ed640d6d6fbdccea8891",
+          "coverage": 1.0,
+          "covered_rows": 4,
+          "false_claims": [],
+          "independent_best_response": "unsupported",
+          "mean_local_regret_when_covered": 0.0422604707576564,
+          "mean_total_variation_vs_source_when_covered": 0.32200402419175334,
+          "numerical_claims_trusted": false,
+          "rows": 4,
+          "schema": "pe-strategy-generalization-candidate-report/v1",
+          "signed_ev_delta_vs_source_when_covered": 4.638262275285839,
+          "source_claims_sha256": "ad0271b90f47157a78cd0c1eb421f1116a142e34e9dc40deb93c5e425450cf8b",
+          "uncertainty": "not_estimated_for_finite_fixture",
+          "unsupported_claims": []
+        },
+        "independent_best_response": "unsupported",
+        "mapping_id": "v2-fold-call-all-in-identity-v1",
+        "numerical_claims_trusted": false,
+        "schema": "pe-strategy-generalization-cross-context-report/v1",
+        "scope": "finite synthetic context-transfer fixture; explicit action mapping is hash-bound but its semantic equivalence is not proven",
+        "uncertainty": "not_estimated_for_finite_fixture"
+      }
     }
   ],
   "plan_schema": "pe-strategy-generalization-solver-transfer-plan/v1",
@@ -457,28 +1422,53 @@
     }
   ],
   "summary": {
+    "acting_seats_covered": [
+      0,
+      1
+    ],
+    "bet_fractions_covered": [
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
     "fixture_count": 2,
     "held_out_coverage_range": [
-      0.791006145343142,
+      0.37634062971029414,
       1.0
     ],
     "held_out_local_regret_range": [
-      7.674840637022828,
-      19.94028982527705
+      1.4445939270150117,
+      61.69325458378607
     ],
     "held_out_signed_ev_delta_range": [
-      -18.824236848586857,
-      -4.135452641762393
+      -58.66139388481905,
+      82.7185661598124
     ],
     "in_domain_coverage_range": [
       1.0,
       1.0
     ],
-    "pair_count": 2,
-    "pairs_where_heldout_regret_exceeds_in_domain": 2,
-    "pairs_with_held_out_false_claims": 2,
-    "source_row_count": 8,
-    "target_row_count": 8,
+    "mapping_ids_covered": [
+      "v1-call-all-in-to-all-in-v1",
+      "v1-fold-call-raise-identity-v1",
+      "v2-call-all-in-to-all-in-v1",
+      "v2-fold-call-all-in-identity-v1",
+      "v2-fold-call-raise-identity-v1"
+    ],
+    "pair_count": 6,
+    "pairs_per_fixture": {
+      "v1": 3,
+      "v2": 3
+    },
+    "pairs_where_heldout_regret_exceeds_in_domain": 6,
+    "pairs_with_held_out_false_claims": 6,
+    "raise_fractions_covered": [
+      0.5,
+      1.0
+    ],
+    "source_row_count": 24,
+    "target_row_count": 24,
     "uncertainty": "descriptive min/max across the declared finite transfer pairs; not a confidence interval or population estimate"
   }
 }

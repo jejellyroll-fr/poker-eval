@@ -29,6 +29,35 @@
       "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
     },
     {
+      "pair_id": "v1-profile0-node9-to-profile1-node12-seat1",
+      "fixture": "v1",
+      "source_profile": "plo4-solver-multi-size-0",
+      "source_node": 9,
+      "target_profile": "plo4-solver-multi-size-1",
+      "target_node": 12,
+      "mapping_id": "v1-call-all-in-to-all-in-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 2
+      },
+      "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
+    },
+    {
+      "pair_id": "v1-profile0-node18-to-profile1-node18-raise1-identity",
+      "fixture": "v1",
+      "source_profile": "plo4-solver-multi-size-0",
+      "source_node": 18,
+      "target_profile": "plo4-solver-multi-size-1",
+      "target_node": 18,
+      "mapping_id": "v1-fold-call-raise-identity-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c"
+    },
+    {
       "pair_id": "v2-profile0-node12-to-profile1-node30",
       "fixture": "v2",
       "source_profile": "plo4-solver-mixed-sizes-0",
@@ -41,6 +70,36 @@
         "1": 2
       },
       "action_mapping_hash": "sha256:2136b30e42d33b5d5ad4fc966e4d138701db1dec6ada612b8b7f6ccf770b01e5"
+    },
+    {
+      "pair_id": "v2-profile0-node24-to-profile1-node36-raise05-identity",
+      "fixture": "v2",
+      "source_profile": "plo4-solver-mixed-sizes-0",
+      "source_node": 24,
+      "target_profile": "plo4-solver-mixed-sizes-1",
+      "target_node": 36,
+      "mapping_id": "v2-fold-call-raise-identity-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c"
+    },
+    {
+      "pair_id": "v2-profile0-node18-to-profile1-node30-all-in-identity",
+      "fixture": "v2",
+      "source_profile": "plo4-solver-mixed-sizes-0",
+      "source_node": 18,
+      "target_profile": "plo4-solver-mixed-sizes-1",
+      "target_node": 30,
+      "mapping_id": "v2-fold-call-all-in-identity-v1",
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_hash": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c"
     }
   ]
 }
