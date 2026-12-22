@@ -19,6 +19,10 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
+from native_certificate_contract import (
+    CertificateContractError,
+    validate_native_plo4_certificate,
+)
 from opponent_model_registry import reference_for_policy_hash, resolve_registry_ref
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
@@ -292,7 +296,19 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
     for profile_id, record in expected.items():
         certificate_path = certificates_dir / f"{profile_id}.json"
         certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
-        native_value = float(certificate["policy_value"]["chips"][1])
+        try:
+            checked = validate_native_plo4_certificate(
+                certificate,
+                expected_tree_hash=artifact["target_context"]["tree_hash"],
+                expected_strategy_hash=record["combined_policy_hash"],
+                expected_range_hashes=artifact["target_context"]["range_hashes"],
+                expected_board=artifact["target_context"]["board"],
+                expected_root_ev_chips=[None, record["python_hero_root_ev_chips"]],
+                comparison_tolerance_chips=artifact["native_certification"]["comparison_tolerance_chips"],
+            )
+        except (CertificateContractError, KeyError, TypeError) as error:
+            raise SolverProfileError(f"native certificate mismatch for {profile_id}: {error}") from error
+        native_value = checked["policy_value_chips"][1]
         delta = abs(native_value - float(record["python_hero_root_ev_chips"]))
         maximum_delta = max(maximum_delta, delta)
         if (certificate.get("verdict") != "certified" or not certificate.get("converged")
@@ -337,16 +353,19 @@ def _persisted_native_ledger(
             hero = compose_one_seat_policy(target, candidate, 1)
             joint = compose_one_seat_policy(hero, model, 0)
             certificate = json.loads((certificate_dir / f"{combined_id}.json").read_text(encoding="utf-8"))
-            if (certificate.get("strategy_hash") != joint["strategy_hash"]
-                    or certificate.get("tree_hash") != target["tree_hash"]
-                    or certificate.get("range_hashes") != target["range_hashes"]
-                    or certificate.get("verdict") != "certified"
-                    or not certificate.get("converged")):
-                raise SolverProfileError(f"persisted certificate does not match {combined_id}")
-            native_root = certificate["policy_value"]["chips"]
-            delta = abs(float(native_root[1]) - float(python_values[candidate_id][model_id]))
-            if delta > tolerance:
-                raise SolverProfileError(f"persisted root EV differs for {combined_id}")
+            try:
+                checked = validate_native_plo4_certificate(
+                    certificate,
+                    expected_tree_hash=target["tree_hash"],
+                    expected_strategy_hash=joint["strategy_hash"],
+                    expected_range_hashes=target["range_hashes"],
+                    expected_board=target["board"],
+                    expected_root_ev_chips=[None, python_values[candidate_id][model_id]],
+                    comparison_tolerance_chips=tolerance,
+                )
+            except CertificateContractError as error:
+                raise SolverProfileError(f"persisted certificate does not match {combined_id}: {error}") from error
+            native_root = checked["policy_value_chips"]
             ledger["profiles"][combined_id] = {
                 "candidate_policy_hash": candidate["strategy_hash"],
                 "opponent_policy_hash": model["strategy_hash"],
