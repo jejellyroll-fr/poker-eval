@@ -79,6 +79,93 @@ def validate_no_leakage(contexts: list[dict[str, Any]]) -> None:
             range_owner[value] = row["split"]
 
 
+def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
+    """Validate a genuinely prospective frozen plan before any candidate fit.
+
+    The historical v1 manifest cannot pass this validator: its split and
+    candidate exploration predate the manifest and checkpoint hashes are
+    absent. A future campaign must supply a new, immutable protocol document.
+    """
+    required = {
+        "schema", "protocol_id", "frozen_at_utc", "freeze_commit",
+        "split_seed", "candidate_generation", "features", "budgets",
+        "acceptance", "contexts", "checkpoint_lineage",
+    }
+    missing = required - set(protocol)
+    if missing:
+        raise ValueError(f"prospective protocol missing fields: {sorted(missing)}")
+    if protocol["schema"] != "pe-plo4-prospective-heldout/v1":
+        raise ValueError("unsupported prospective held-out protocol schema")
+    if protocol.get("split_frozen_before_candidate_fit") is not True:
+        raise ValueError("split must be frozen before candidate fitting")
+    for key in ("freeze_commit", "split_seed"):
+        if not isinstance(protocol[key], str) or not protocol[key].strip():
+            raise ValueError(f"{key} must be a non-empty immutable identifier")
+    if not isinstance(protocol["contexts"], list) or not protocol["contexts"]:
+        raise ValueError("at least one prospectively assigned context is required")
+    splits = {"training", "development", "validation", "held_out", "out_of_distribution"}
+    seen: dict[tuple[str, str], str] = {}
+    for context in protocol["contexts"]:
+        for field in ("context_id", "split", "board_key", "tree_hash", "range_hashes", "family_key"):
+            if field not in context:
+                raise ValueError(f"context missing {field}")
+        if context["split"] not in splits:
+            raise ValueError(f"invalid split for {context['context_id']}")
+        if not context["tree_hash"] or not context["range_hashes"]:
+            raise ValueError("tree and ordered range identities are required")
+        keys = [("board", context["board_key"]), ("tree", context["tree_hash"]),
+                ("family", context["family_key"])]
+        keys.extend(("range", value) for value in context["range_hashes"])
+        for key, value in keys:
+            if not isinstance(value, str) or not value:
+                raise ValueError(f"invalid {key} identity")
+            prior = seen.get((key, value))
+            if prior is not None and prior != context["split"]:
+                raise ValueError(f"prospective leakage: {key} crosses {prior}/{context['split']}")
+            seen[(key, value)] = context["split"]
+    lineage = protocol["checkpoint_lineage"]
+    if not isinstance(lineage, list) or not lineage:
+        raise ValueError("checkpoint lineage must be explicitly persisted")
+    by_id: dict[str, dict[str, Any]] = {}
+    for item in lineage:
+        for field in ("checkpoint_id", "sha256", "parent_checkpoint_ids", "split"):
+            if field not in item:
+                raise ValueError(f"checkpoint entry missing {field}")
+        if item["split"] not in splits:
+            raise ValueError("checkpoint has invalid split")
+        if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64:
+            raise ValueError("checkpoint SHA-256 must contain 64 hex characters")
+        try:
+            int(item["sha256"], 16)
+        except ValueError as exc:
+            raise ValueError("checkpoint SHA-256 must be hexadecimal") from exc
+        if item["checkpoint_id"] in by_id:
+            raise ValueError("duplicate checkpoint identity")
+        by_id[item["checkpoint_id"]] = item
+    for item in lineage:
+        for parent_id in item["parent_checkpoint_ids"]:
+            parent = by_id.get(parent_id)
+            if parent is None:
+                raise ValueError(f"unknown checkpoint parent {parent_id}")
+            if parent["split"] != item["split"]:
+                raise ValueError("checkpoint ancestry crosses frozen split partitions")
+    # Reject cycles and malformed ancestry instead of treating them as a DAG.
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    def visit(checkpoint_id: str) -> None:
+        if checkpoint_id in visiting:
+            raise ValueError("checkpoint lineage contains a cycle")
+        if checkpoint_id in visited:
+            return
+        visiting.add(checkpoint_id)
+        for parent_id in by_id[checkpoint_id]["parent_checkpoint_ids"]:
+            visit(parent_id)
+        visiting.remove(checkpoint_id)
+        visited.add(checkpoint_id)
+    for checkpoint_id in by_id:
+        visit(checkpoint_id)
+
+
 def build_manifest() -> dict[str, Any]:
     contexts = _contexts()
     validate_no_leakage(contexts)

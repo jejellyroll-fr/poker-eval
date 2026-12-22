@@ -8,7 +8,38 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
-from heldout_generalization_manifest import build_manifest, validate_no_leakage
+from heldout_generalization_manifest import (
+    build_manifest,
+    validate_no_leakage,
+    validate_prospective_protocol,
+)
+
+
+def _prospective_protocol():
+    return {
+        "schema": "pe-plo4-prospective-heldout/v1",
+        "protocol_id": "campaign-test-v1",
+        "frozen_at_utc": "2026-03-01T00:00:00Z",
+        "freeze_commit": "a" * 40,
+        "split_seed": "seed-1",
+        "split_frozen_before_candidate_fit": True,
+        "candidate_generation": {"algorithm_sha256": "b" * 64},
+        "features": {"vocabulary_sha256": "c" * 64},
+        "budgets": {"complexity": 3, "tuning_trials": 2},
+        "acceptance": {"max_transfer_loss_chips": 5.0},
+        "contexts": [
+            {"context_id": "train-1", "split": "training", "board_key": "board-a",
+             "tree_hash": "tree-a", "range_hashes": ["range-a"], "family_key": "family-a"},
+            {"context_id": "held-1", "split": "held_out", "board_key": "board-b",
+             "tree_hash": "tree-b", "range_hashes": ["range-b"], "family_key": "family-b"},
+        ],
+        "checkpoint_lineage": [
+            {"checkpoint_id": "train-cp", "sha256": "d" * 64,
+             "parent_checkpoint_ids": [], "split": "training"},
+            {"checkpoint_id": "held-cp", "sha256": "e" * 64,
+             "parent_checkpoint_ids": [], "split": "held_out"},
+        ],
+    }
 
 
 def test_existing_context_split_is_frozen_and_has_no_exact_leakage():
@@ -35,3 +66,32 @@ def test_split_validator_rejects_reused_board_range_tree_and_strategy():
     ):
         with pytest.raises(ValueError, match="leakage"):
             validate_no_leakage([base, changed])
+
+
+def test_prospective_protocol_accepts_frozen_disjoint_contexts_and_lineage():
+    validate_prospective_protocol(_prospective_protocol())
+
+
+@pytest.mark.parametrize("mutation", ["unfrozen", "board", "family", "range", "ancestry", "cycle"])
+def test_prospective_protocol_rejects_freeze_or_lineage_leakage(mutation):
+    protocol = _prospective_protocol()
+    if mutation == "unfrozen":
+        protocol["split_frozen_before_candidate_fit"] = False
+    elif mutation in ("board", "family", "range"):
+        key = {"board": "board_key", "family": "family_key", "range": "range_hashes"}[mutation]
+        if mutation == "range":
+            protocol["contexts"][1][key] = ["range-a"]
+        else:
+            protocol["contexts"][1][key] = protocol["contexts"][0][key]
+    elif mutation == "ancestry":
+        protocol["checkpoint_lineage"][1]["parent_checkpoint_ids"] = ["train-cp"]
+    elif mutation == "cycle":
+        protocol["checkpoint_lineage"][0]["parent_checkpoint_ids"] = ["train-cp"]
+    with pytest.raises(ValueError):
+        validate_prospective_protocol(protocol)
+
+
+def test_historical_manifest_is_not_relabelled_as_prospective():
+    manifest = build_manifest()
+    assert manifest["split_frozen_before_candidate_fit"] is False
+    assert manifest["summary"]["verified_held_out_scores"] == 0
