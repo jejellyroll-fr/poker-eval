@@ -471,11 +471,8 @@ def export_decision_rows(
                 for other, other_entry in enumerate(ranges[opponent]):
                     if mask & other_entry["mask"] != 0:
                         continue
-                    hero_combo, opponent_combo = (
-                        (combo, other) if player == 0 else (other, combo)
-                    )
                     numerator += opponent_weights[other] * node_value(
-                        child, player, hero_combo, opponent_combo
+                        child, player, combo, other
                     )
                 evs.append(numerator / denominator)
         row_probabilities = [

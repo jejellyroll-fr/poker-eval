@@ -68,22 +68,18 @@ their source profiles. All fit nodes are complete and all rows are covered.
 
 | Profile | Board | Source NashConv chips | Fitted NashConv chips | Paired delta | Changed combos |
 |---------|-------|-----------------------|-----------------------|--------------|----------------|
-| `plo4-solver-multi-size-0` | `Ks9d4c2hTs` | `5.935536083849741` | `5.957627057444592` | `+0.02209097359485046` | `24/48` |
-| `plo4-solver-multi-size-1` | `AhQd8s6c4h` | `3.6579170150384224` | `30.99233211881237` | `+27.33441510377395` | `36/48` |
-| `plo4-solver-mixed-sizes-0` | `Qd7h5c3sJd` | `2.4426515706058787` | `4.378710564120143` | `+1.9360589935142647` | `46/64` |
-| `plo4-solver-mixed-sizes-1` | `Tc6s6h4d2c` | `5.00599120613921` | `7.731277356639429` | `+2.725286150500219` | `46/64` |
-| `plo4-solver-mixed-sizes-2` | `Jh8d4s3cKd` | `2.9429182460906986` | `15.577765892772142` | `+12.634847646681443` | `58/64` |
+| `plo4-solver-multi-size-0` | `Ks9d4c2hTs` | `5.935536083849741` | `5.827445302843068` | `-0.10809078100667335` | `24/48` |
+| `plo4-solver-multi-size-1` | `AhQd8s6c4h` | `3.6579170150384224` | `27.627236038474976` | `+23.969319023436555` | `36/48` |
+| `plo4-solver-mixed-sizes-0` | `Qd7h5c3sJd` | `2.4426515706058787` | `4.450748664345103` | `+2.0080970937392246` | `46/64` |
+| `plo4-solver-mixed-sizes-1` | `Tc6s6h4d2c` | `5.00599120613921` | `7.731277356639423` | `+2.7252861505002137` | `46/64` |
+| `plo4-solver-mixed-sizes-2` | `Jh8d4s3cKd` | `2.9429182460906986` | `16.104767790953275` | `+13.161849544862577` | `58/64` |
 | `plo4-solver-two-raise-0` | `Ah9d7s5c2h` | `1.790377442865366` | `1.8080883924281237` | `+0.01771094956275765` | `44/80` |
-| `plo4-solver-two-raise-1` | `KdKsTd8h3d` | `11.978816418136029` | `22.159473296976564` | `+10.180656878840535` | `62/80` |
+| `plo4-solver-two-raise-1` | `KdKsTd8h3d` | `11.978816418136029` | `14.220117177994425` | `+2.2413007598583956` | `62/80` |
 
-The fitted policy is worse than its source in all 7 profiles, better in 0 and
-tied in 0. Paired NashConv increase ranges from `0.01771094956275765` to
-`27.33441510377395` chips (mean over the seven profiles `7.835866670924003`;
-within the v2 fixture mean `5.765397596898642`; within the v3 fixture mean
-`5.099183914201647`). The exploitability change is half the NashConv change in
-each profile, and the per-player BR-gap deltas sum to the NashConv delta. The v1
-fitted profiles change 60 of 96 exported combo columns; the v2 fitted profiles
-change 150 of 192; the v3 fitted profiles change 106 of 160.
+The fitted policy is worse than its source in 6 of 7 profiles, better in 1,
+and tied in 0. Mean paired NashConv delta is `6.287924677279007` chips. The
+exploitability change is half the NashConv change in each profile, and the
+per-player BR-gap deltas sum to the NashConv delta.
 
 ## Limits
 

@@ -27,7 +27,7 @@
             "bet:0.5",
             "bet:1"
           ],
-          "conditional_ev_provenance": "sha256:c6749a459c51b16f370e50b7ca451a2e090dc1e5d4d8293718cd2b1b67d2333a",
+          "conditional_ev_provenance": "sha256:10f9a98a6d44e2a7f6dcc0cc5658881328aeb7da713861910ce009d9968b2c52",
           "context_csv_sha256": "sha256:326fcaeb6694b75708778465b439cbcc2fe9acd039d1b5f59980e58ba0be3f76",
           "decision_context_hash": "sha256:7c985188110abec69b3b0f64fce8911c3a8cd624aceaa40af259957612da32f0",
           "fit": {
@@ -56,7 +56,7 @@
                 1,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 5.817676041305416,
+              "conditional_ev_rule_loss_weighted": 0.7341122018307035,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 1,
               "conditional_ev_rule_rows": 4,
@@ -114,7 +114,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 1,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:c6749a459c51b16f370e50b7ca451a2e090dc1e5d4d8293718cd2b1b67d2333a",
+              "provenance_hash": "sha256:10f9a98a6d44e2a7f6dcc0cc5658881328aeb7da713861910ce009d9968b2c52",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -135,9 +135,9 @@
               0.009482415614022398,
               0.0028570320036400325
             ],
-            "source_rows_sha256": "sha256:c6749a459c51b16f370e50b7ca451a2e090dc1e5d4d8293718cd2b1b67d2333a",
+            "source_rows_sha256": "sha256:10f9a98a6d44e2a7f6dcc0cc5658881328aeb7da713861910ce009d9968b2c52",
             "status": "complete",
-            "training_rows_sha256": "sha256:c6749a459c51b16f370e50b7ca451a2e090dc1e5d4d8293718cd2b1b67d2333a"
+            "training_rows_sha256": "sha256:10f9a98a6d44e2a7f6dcc0cc5658881328aeb7da713861910ce009d9968b2c52"
           },
           "node": 0,
           "path": "r",
@@ -153,9 +153,9 @@
                 0.0009034351594458766
               ],
               "conditional_action_ev": [
-                -0.07300589603327869,
-                -96.83498478273134,
-                -98.56903884694792
+                -0.06899922597809029,
+                -100.30061160507275,
+                -94.8193743301773
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -170,9 +170,9 @@
                 0.0009034351594458766
               ],
               "conditional_action_ev": [
-                12.514504950350748,
-                41.43870709186152,
-                6.233236045913417
+                -0.0605516673201897,
+                -85.67409787346092,
+                -86.32612309255457
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -187,9 +187,9 @@
                 0.0009034351594458766
               ],
               "conditional_action_ev": [
-                3.419873443749385,
-                -76.20321763290629,
-                -71.03096233445848
+                -0.06849839222119176,
+                -100.73381495786545,
+                -94.35066626558095
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -204,9 +204,9 @@
                 0.018811406231225642
               ],
               "conditional_action_ev": [
-                -0.06699589095049618,
-                -102.03342501624347,
-                -92.94454207179194
+                -0.060807171583798926,
+                -33.27286782077645,
+                -45.27105473420096
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -215,7 +215,7 @@
               "reach_weight": 0.10909090909090909
             }
           ],
-          "rows_csv_sha256": "sha256:c6749a459c51b16f370e50b7ca451a2e090dc1e5d4d8293718cd2b1b67d2333a"
+          "rows_csv_sha256": "sha256:10f9a98a6d44e2a7f6dcc0cc5658881328aeb7da713861910ce009d9968b2c52"
         },
         {
           "action_count": 3,
@@ -422,7 +422,7 @@
             "raise:0.5",
             "raise:1"
           ],
-          "conditional_ev_provenance": "sha256:c2c8ea08df245cc2ecc4f784edc6762167bc14231f27a44e382656920173049a",
+          "conditional_ev_provenance": "sha256:8f373d34e2b75da959ae815c18ee7b46e65b30b7a6a0c8b980fd9f7822ad1cce",
           "context_csv_sha256": "sha256:3ad0da8bdd40f81183ee270a3a45e5ae96f4f95fbde2c61b71b9fbfd198784b8",
           "decision_context_hash": "sha256:c4feb860fdd70e69afa20be11dde428c9bca173e9442ffa2bbcc33d98dedd45d",
           "fit": {
@@ -457,11 +457,11 @@
                 1,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 3.26641543482726,
+              "conditional_ev_rule_loss_weighted": 0.15506657370000335,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.4012478229528846,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 2.5544733094271135e-18,
+              "conditional_ev_source_delta_weighted": 4.617419256535376e-19,
               "covered_total_variation": 5.553676166591214e-17,
               "matched_action_mass": [
                 0.3838791544411619,
@@ -520,7 +520,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.4012478229528846,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:c2c8ea08df245cc2ecc4f784edc6762167bc14231f27a44e382656920173049a",
+              "provenance_hash": "sha256:8f373d34e2b75da959ae815c18ee7b46e65b30b7a6a0c8b980fd9f7822ad1cce",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -542,9 +542,9 @@
               0.00034888832029926817,
               0.0003611869370071235
             ],
-            "source_rows_sha256": "sha256:c2c8ea08df245cc2ecc4f784edc6762167bc14231f27a44e382656920173049a",
+            "source_rows_sha256": "sha256:8f373d34e2b75da959ae815c18ee7b46e65b30b7a6a0c8b980fd9f7822ad1cce",
             "status": "complete",
-            "training_rows_sha256": "sha256:c2c8ea08df245cc2ecc4f784edc6762167bc14231f27a44e382656920173049a"
+            "training_rows_sha256": "sha256:8f373d34e2b75da959ae815c18ee7b46e65b30b7a6a0c8b980fd9f7822ad1cce"
           },
           "node": 3,
           "path": "r/check/bet:0.5",
@@ -563,8 +563,8 @@
               "conditional_action_ev": [
                 0.0,
                 -22.0,
-                -107.50287195730242,
-                -129.379742355244
+                -98.02093377452435,
+                -123.13319767786903
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -581,9 +581,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                8.427393358235085,
-                39.65364646125031,
-                42.529999288614896
+                -22.0,
+                -93.32883549723246,
+                -117.65666841253717
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -600,9 +600,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -9.511562145539422,
-                -66.61875689052864,
-                -83.9763074181251
+                -22.0,
+                -97.31682590138966,
+                -122.66934300992618
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -619,9 +619,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -22.0,
-                -95.54017943367134,
-                -121.49891758396633
+                -4.97252248264891,
+                -87.28793375805208,
+                -99.16629780568375
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -630,7 +630,7 @@
               "reach_weight": 0.02212550017191832
             }
           ],
-          "rows_csv_sha256": "sha256:c2c8ea08df245cc2ecc4f784edc6762167bc14231f27a44e382656920173049a"
+          "rows_csv_sha256": "sha256:8f373d34e2b75da959ae815c18ee7b46e65b30b7a6a0c8b980fd9f7822ad1cce"
         },
         {
           "action_count": 3,
@@ -835,12 +835,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:fc83a53376de354ef9b182ad8693acd590c6e14bb9825a7f6910d3201002eef6",
+          "conditional_ev_provenance": "sha256:112afc9b6e188988bfd6b1d3caaa6f581c8de6e08c1b7dd8e16f795d5ecb7a51",
           "context_csv_sha256": "sha256:fad4765080b06817d5cbf96e472a546d6be8cad369575c21ac5b7294edd13521",
           "decision_context_hash": "sha256:a0bbb71312820bb009cc619bf4401e8a953e51c86845b0c0c1e9fdb4411af4b1",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:fc83a53376de354ef9b182ad8693acd590c6e14bb9825a7f6910d3201002eef6",
+            "conditional_ev_provenance": "sha256:112afc9b6e188988bfd6b1d3caaa6f581c8de6e08c1b7dd8e16f795d5ecb7a51",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -851,10 +851,10 @@
               "covered_ev_reach": 0.0002880452025497783,
               "ev_coverage": 1,
               "known_ev_reach": 0.0002880452025497783,
-              "mean_local_ev_loss": 1.5503958200902697,
+              "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 53.98361577176634,
+              "signed_scorecard_minus_source": 46.489393279097435,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -880,7 +880,7 @@
               "0x0001000000000003"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:fc83a53376de354ef9b182ad8693acd590c6e14bb9825a7f6910d3201002eef6"
+            "training_rows_sha256": "sha256:112afc9b6e188988bfd6b1d3caaa6f581c8de6e08c1b7dd8e16f795d5ecb7a51"
           },
           "node": 9,
           "path": "r/check/bet:0.5/raise:0.5/all-in",
@@ -911,7 +911,7 @@
               ],
               "conditional_action_ev": [
                 -66.00000000000001,
-                -25.558445694443723
+                -150.00000000000003
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -926,7 +926,7 @@
               ],
               "conditional_action_ev": [
                 -66.0,
-                -103.95978766948893
+                -150.0
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -941,7 +941,7 @@
               ],
               "conditional_action_ev": [
                 -66.0,
-                -150.0
+                -129.93565149123552
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -950,7 +950,7 @@
               "reach_weight": 0.0002232258272226316
             }
           ],
-          "rows_csv_sha256": "sha256:fc83a53376de354ef9b182ad8693acd590c6e14bb9825a7f6910d3201002eef6"
+          "rows_csv_sha256": "sha256:112afc9b6e188988bfd6b1d3caaa6f581c8de6e08c1b7dd8e16f795d5ecb7a51"
         },
         {
           "action_count": 3,
@@ -1155,12 +1155,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:8ba85f1b4e5041679fd43190f8ec316dee37f0f568ebb79b86a268c1b7bda08c",
+          "conditional_ev_provenance": "sha256:86cc7c3aac0fbc69a01279c22a8efe1f124295ff8cb231f91a5e95af3c9ad4f5",
           "context_csv_sha256": "sha256:7e02b37ce9a154c81777a1b384364f8900ce8fc783910c3c398f0cafa847a2ba",
           "decision_context_hash": "sha256:90281af9035aa561bb91fa7e0692abcb344a5d9d16aaf4d9e365e9d76e52cd36",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:8ba85f1b4e5041679fd43190f8ec316dee37f0f568ebb79b86a268c1b7bda08c",
+            "conditional_ev_provenance": "sha256:86cc7c3aac0fbc69a01279c22a8efe1f124295ff8cb231f91a5e95af3c9ad4f5",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -1171,10 +1171,10 @@
               "covered_ev_reach": 0.0002845642991344569,
               "ev_coverage": 1,
               "known_ev_reach": 0.0002845642991344569,
-              "mean_local_ev_loss": 3.1410992819065715,
+              "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 27.77812535809585,
+              "signed_scorecard_minus_source": 19.4382190095387,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -1200,7 +1200,7 @@
               "0x0001000000000003"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:8ba85f1b4e5041679fd43190f8ec316dee37f0f568ebb79b86a268c1b7bda08c"
+            "training_rows_sha256": "sha256:86cc7c3aac0fbc69a01279c22a8efe1f124295ff8cb231f91a5e95af3c9ad4f5"
           },
           "node": 15,
           "path": "r/check/bet:0.5/raise:1/all-in",
@@ -1231,7 +1231,7 @@
               ],
               "conditional_action_ev": [
                 -109.99999999999999,
-                -23.820242811688555
+                -149.99999999999997
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -1246,7 +1246,7 @@
               ],
               "conditional_action_ev": [
                 -110.0,
-                -105.70374090015711
+                -150.0
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -1261,7 +1261,7 @@
               ],
               "conditional_action_ev": [
                 -110.00000000000001,
-                -150.00000000000003
+                -132.64996680064445
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -1270,7 +1270,7 @@
               "reach_weight": 0.00022875860933683353
             }
           ],
-          "rows_csv_sha256": "sha256:8ba85f1b4e5041679fd43190f8ec316dee37f0f568ebb79b86a268c1b7bda08c"
+          "rows_csv_sha256": "sha256:86cc7c3aac0fbc69a01279c22a8efe1f124295ff8cb231f91a5e95af3c9ad4f5"
         },
         {
           "action_count": 4,
@@ -1280,7 +1280,7 @@
             "raise:0.5",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c",
+          "conditional_ev_provenance": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d",
           "context_csv_sha256": "sha256:9e108137e9e51f8d7d3c1a4308ee6746de0d54027a0d17caf7b9f62781a84c42",
           "decision_context_hash": "sha256:1740f6e83d1d8f30b036a158cbc69b6ad9ddbeef0a2cffde4115ae2e6cbffcdc",
           "fit": {
@@ -1315,7 +1315,7 @@
                 1,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 8.93972465856844,
+              "conditional_ev_rule_loss_weighted": 0.6541276160166835,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.5596366145098199,
               "conditional_ev_rule_rows": 4,
@@ -1378,7 +1378,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.5596366145098199,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c",
+              "provenance_hash": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -1400,9 +1400,9 @@
               0.0005889860817856663,
               0.0005231622499846689
             ],
-            "source_rows_sha256": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c",
+            "source_rows_sha256": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d",
             "status": "complete",
-            "training_rows_sha256": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c"
+            "training_rows_sha256": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d"
           },
           "node": 18,
           "path": "r/check/bet:1",
@@ -1421,8 +1421,8 @@
               "conditional_action_ev": [
                 0.0,
                 -43.99999999999999,
-                -129.75678933124078,
-                -149.8537844454725
+                -124.91200595979227,
+                -149.81303840546968
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -1439,9 +1439,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                3.303745216431679,
-                28.03044554107189,
-                85.40317353655759
+                -44.00000000000001,
+                -115.05164772169371,
+                -131.75729609182738
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -1458,9 +1458,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -29.286508038502593,
-                -92.66598562609907,
-                -111.47351674936465
+                -44.0,
+                -124.10969793749992,
+                -149.80629076119658
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -1477,9 +1477,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -44.0,
-                -121.31310981672426,
-                -149.78277064012946
+                -17.24555664799374,
+                -91.06686162921355,
+                -101.15803256052409
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -1488,7 +1488,7 @@
               "reach_weight": 0.06237528023965178
             }
           ],
-          "rows_csv_sha256": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c"
+          "rows_csv_sha256": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d"
         },
         {
           "action_count": 3,
@@ -1693,12 +1693,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:0bcadf47d46a067f8a2c04a700a840961bdaa79bb1aabed33effdfbd7f7ad804",
+          "conditional_ev_provenance": "sha256:cb0bc7dc19b4a85136f19c4dbe533b2ccac722ab248bead39e818a1a2c93ca52",
           "context_csv_sha256": "sha256:b9c9cde15b758ccd33a9e02614251ee243b1cdd350a71961ef1e4c349bd34c01",
           "decision_context_hash": "sha256:58df174ccef625d8d43d07fb29c0110f7e09f6307720e2c91fa809830025205a",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:0bcadf47d46a067f8a2c04a700a840961bdaa79bb1aabed33effdfbd7f7ad804",
+            "conditional_ev_provenance": "sha256:cb0bc7dc19b4a85136f19c4dbe533b2ccac722ab248bead39e818a1a2c93ca52",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -1709,10 +1709,10 @@
               "covered_ev_reach": 0.0005000137424724645,
               "ev_coverage": 1,
               "known_ev_reach": 0.0005000137424724645,
-              "mean_local_ev_loss": 2.569578217301742,
+              "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 27.507672277875493,
+              "signed_scorecard_minus_source": 7.251697670495469,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -1738,7 +1738,7 @@
               "0x0001000000000003"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:0bcadf47d46a067f8a2c04a700a840961bdaa79bb1aabed33effdfbd7f7ad804"
+            "training_rows_sha256": "sha256:cb0bc7dc19b4a85136f19c4dbe533b2ccac722ab248bead39e818a1a2c93ca52"
           },
           "node": 24,
           "path": "r/check/bet:1/raise:0.5/all-in",
@@ -1769,7 +1769,7 @@
               ],
               "conditional_action_ev": [
                 -110.0,
-                -15.665728765589636
+                -150.0
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -1784,7 +1784,7 @@
               ],
               "conditional_action_ev": [
                 -110.00000000000001,
-                -119.16309056741076
+                -150.0
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -1799,7 +1799,7 @@
               ],
               "conditional_action_ev": [
                 -110.0,
-                -150.0
+                -115.91089687527155
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -1808,7 +1808,7 @@
               "reach_weight": 0.00041792242236347795
             }
           ],
-          "rows_csv_sha256": "sha256:0bcadf47d46a067f8a2c04a700a840961bdaa79bb1aabed33effdfbd7f7ad804"
+          "rows_csv_sha256": "sha256:cb0bc7dc19b4a85136f19c4dbe533b2ccac722ab248bead39e818a1a2c93ca52"
         },
         {
           "action_count": 2,
@@ -2165,7 +2165,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:bb95903e43a231472aa531a6035ea14bec7b532ee9998042708cd13e4d532ddb",
+          "conditional_ev_provenance": "sha256:550069203a801352ffb25c8c2073643b2103e84d3f8f8da962746dbb469a43f2",
           "context_csv_sha256": "sha256:6f2fa0a432a881c122208eeab15b6b1ea6ffca5642679468c6ee998066d70adf",
           "decision_context_hash": "sha256:5bd085722d55232a6c3a81621c328fc8329f7596d3df78c0a49c2cb757254496",
           "fit": {
@@ -2194,7 +2194,7 @@
                 1,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 0.19058794949723162,
+              "conditional_ev_rule_loss_weighted": 0.12424265639188814,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.0034885835821507867,
               "conditional_ev_rule_rows": 4,
@@ -2252,7 +2252,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.0034885835821507867,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:bb95903e43a231472aa531a6035ea14bec7b532ee9998042708cd13e4d532ddb",
+              "provenance_hash": "sha256:550069203a801352ffb25c8c2073643b2103e84d3f8f8da962746dbb469a43f2",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -2273,9 +2273,9 @@
               0.0005962390059137157,
               0.001340884472690677
             ],
-            "source_rows_sha256": "sha256:bb95903e43a231472aa531a6035ea14bec7b532ee9998042708cd13e4d532ddb",
+            "source_rows_sha256": "sha256:550069203a801352ffb25c8c2073643b2103e84d3f8f8da962746dbb469a43f2",
             "status": "complete",
-            "training_rows_sha256": "sha256:bb95903e43a231472aa531a6035ea14bec7b532ee9998042708cd13e4d532ddb"
+            "training_rows_sha256": "sha256:550069203a801352ffb25c8c2073643b2103e84d3f8f8da962746dbb469a43f2"
           },
           "node": 33,
           "path": "r/bet:0.5/raise:0.5",
@@ -2293,7 +2293,7 @@
               "conditional_action_ev": [
                 -22.0,
                 -66.00000000000001,
-                -149.82024400127167
+                -149.70311330304133
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -2309,8 +2309,8 @@
               ],
               "conditional_action_ev": [
                 -21.999999999999996,
-                -2.780485184904739,
-                100.21120417872164
+                -66.0,
+                -120.718336790705
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -2326,8 +2326,8 @@
               ],
               "conditional_action_ev": [
                 -22.0,
-                -49.85246792693493,
-                -118.05201188762834
+                -66.0,
+                -149.6767872443764
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -2343,8 +2343,8 @@
               ],
               "conditional_action_ev": [
                 -22.0,
-                -66.0,
-                -149.55964288588845
+                -24.99181471502625,
+                -87.8776115969144
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -2353,7 +2353,7 @@
               "reach_weight": 0.002377283032750885
             }
           ],
-          "rows_csv_sha256": "sha256:bb95903e43a231472aa531a6035ea14bec7b532ee9998042708cd13e4d532ddb"
+          "rows_csv_sha256": "sha256:550069203a801352ffb25c8c2073643b2103e84d3f8f8da962746dbb469a43f2"
         },
         {
           "action_count": 2,
@@ -2492,7 +2492,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:99e64856d25e4b92dcbb6d24495bea1fbf7826c80aac97fc54221cabd32c8828",
+          "conditional_ev_provenance": "sha256:743a58ed0cba49cc9a610dd94b5b0f1069353ef8a3d06065de381caf5da5cc49",
           "context_csv_sha256": "sha256:5e6ed99c271d746a56c016d27b9a0cdc907788764e397ad5fddbf9b281c7dff2",
           "decision_context_hash": "sha256:9dc96990004a4bd39af4c6d6c9403525b80b4d0b5ca1ebb4ae4a7186c8108404",
           "fit": {
@@ -2521,7 +2521,7 @@
                 0.9999999999999999,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 0.3119285846490527,
+              "conditional_ev_rule_loss_weighted": 0.3084221966660256,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.004912620446881717,
               "conditional_ev_rule_rows": 4,
@@ -2579,7 +2579,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.004912620446881717,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:99e64856d25e4b92dcbb6d24495bea1fbf7826c80aac97fc54221cabd32c8828",
+              "provenance_hash": "sha256:743a58ed0cba49cc9a610dd94b5b0f1069353ef8a3d06065de381caf5da5cc49",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -2600,9 +2600,9 @@
               0.000727158461144336,
               0.0022605223519030523
             ],
-            "source_rows_sha256": "sha256:99e64856d25e4b92dcbb6d24495bea1fbf7826c80aac97fc54221cabd32c8828",
+            "source_rows_sha256": "sha256:743a58ed0cba49cc9a610dd94b5b0f1069353ef8a3d06065de381caf5da5cc49",
             "status": "complete",
-            "training_rows_sha256": "sha256:99e64856d25e4b92dcbb6d24495bea1fbf7826c80aac97fc54221cabd32c8828"
+            "training_rows_sha256": "sha256:743a58ed0cba49cc9a610dd94b5b0f1069353ef8a3d06065de381caf5da5cc49"
           },
           "node": 39,
           "path": "r/bet:0.5/raise:1",
@@ -2620,7 +2620,7 @@
               "conditional_action_ev": [
                 -21.999999999999996,
                 -110.0,
-                -149.79725527035794
+                -149.8531452487525
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -2636,8 +2636,8 @@
               ],
               "conditional_action_ev": [
                 -22.0,
-                -16.751306732601023,
-                127.5780813970995
+                -109.99999999999999,
+                -143.19628393463765
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -2653,8 +2653,8 @@
               ],
               "conditional_action_ev": [
                 -21.999999999999996,
-                -73.70225880449854,
-                -102.5939583228696
+                -109.99999999999999,
+                -149.858037056459
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -2670,8 +2670,8 @@
               ],
               "conditional_action_ev": [
                 -22.0,
-                -110.00000000000001,
-                -149.87093474738222
+                -75.50324060071198,
+                -109.34346124894115
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -2680,7 +2680,7 @@
               "reach_weight": 0.002174326794305408
             }
           ],
-          "rows_csv_sha256": "sha256:99e64856d25e4b92dcbb6d24495bea1fbf7826c80aac97fc54221cabd32c8828"
+          "rows_csv_sha256": "sha256:743a58ed0cba49cc9a610dd94b5b0f1069353ef8a3d06065de381caf5da5cc49"
         },
         {
           "action_count": 2,
@@ -3031,7 +3031,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:2fc928133d26fc0d8041280e38f3ba460ff489316d899c8ecd62c981ae355db4",
+          "conditional_ev_provenance": "sha256:fb065cf25e3b7ce4ba9e3352d10328a74295fec910f29defdda28eb6a142e719",
           "context_csv_sha256": "sha256:f733d19dc91cd0313fbafcc0048ea106337040f1c4cbb998b3a35189434eec6f",
           "decision_context_hash": "sha256:69439ef21f1c36e61b8c12b25a6fb491cd67cf9d9463c891c8a2628e91d2c520",
           "fit": {
@@ -3060,7 +3060,7 @@
                 1,
                 1
               ],
-              "conditional_ev_rule_loss_weighted": 0.045730857136878245,
+              "conditional_ev_rule_loss_weighted": 0.03638225824887818,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.0008024672733920003,
               "conditional_ev_rule_rows": 4,
@@ -3118,7 +3118,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.0008024672733920003,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:2fc928133d26fc0d8041280e38f3ba460ff489316d899c8ecd62c981ae355db4",
+              "provenance_hash": "sha256:fb065cf25e3b7ce4ba9e3352d10328a74295fec910f29defdda28eb6a142e719",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -3139,9 +3139,9 @@
               0.00020935376003821402,
               0.00029509879868646715
             ],
-            "source_rows_sha256": "sha256:2fc928133d26fc0d8041280e38f3ba460ff489316d899c8ecd62c981ae355db4",
+            "source_rows_sha256": "sha256:fb065cf25e3b7ce4ba9e3352d10328a74295fec910f29defdda28eb6a142e719",
             "status": "complete",
-            "training_rows_sha256": "sha256:2fc928133d26fc0d8041280e38f3ba460ff489316d899c8ecd62c981ae355db4"
+            "training_rows_sha256": "sha256:fb065cf25e3b7ce4ba9e3352d10328a74295fec910f29defdda28eb6a142e719"
           },
           "node": 48,
           "path": "r/bet:1/raise:0.5",
@@ -3159,7 +3159,7 @@
               "conditional_action_ev": [
                 -43.99999999999999,
                 -109.99999999999999,
-                -149.75003906189326
+                -149.5893043526711
               ],
               "hand": "KhKcJcJd",
               "hand_mask": 137443150336,
@@ -3175,8 +3175,8 @@
               ],
               "conditional_action_ev": [
                 -44.0,
-                -6.278769100666611,
-                152.66964517349663
+                -110.0,
+                -138.55391558253658
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -3192,8 +3192,8 @@
               ],
               "conditional_action_ev": [
                 -44.0,
-                -85.65315099484866,
-                -117.73317038814135
+                -110.0,
+                -149.553407267325
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -3209,8 +3209,8 @@
               ],
               "conditional_action_ev": [
                 -43.99999999999999,
-                -109.99999999999999,
-                -149.39468305836388
+                -89.34698427841501,
+                -125.96267792536712
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -3219,7 +3219,7 @@
               "reach_weight": 0.0006115418967173825
             }
           ],
-          "rows_csv_sha256": "sha256:2fc928133d26fc0d8041280e38f3ba460ff489316d899c8ecd62c981ae355db4"
+          "rows_csv_sha256": "sha256:fb065cf25e3b7ce4ba9e3352d10328a74295fec910f29defdda28eb6a142e719"
         },
         {
           "action_count": 2,
@@ -3351,12 +3351,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:6413471748b5e8d19f0352fe04ddd7e337ac968e8b874de6fa20044bcf566d84",
+          "conditional_ev_provenance": "sha256:6d97b4de1b4576f32e4da2d760652924c86f9d3eaf609ef449228636a49a2a52",
           "context_csv_sha256": "sha256:71203c9c1a420e1e098ac53eb9e54fa75541a7a468949f64e32a89835c6331ae",
           "decision_context_hash": "sha256:34f0d3a47e8ffc06bd646910efa5d24536c7e747df34058bba264065ce0e1943",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:6413471748b5e8d19f0352fe04ddd7e337ac968e8b874de6fa20044bcf566d84",
+            "conditional_ev_provenance": "sha256:6d97b4de1b4576f32e4da2d760652924c86f9d3eaf609ef449228636a49a2a52",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -3367,10 +3367,10 @@
               "covered_ev_reach": 0.0016548701654134715,
               "ev_coverage": 1,
               "known_ev_reach": 0.0016548701654134715,
-              "mean_local_ev_loss": 0.691788445321467,
+              "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 49.0125450046952,
+              "signed_scorecard_minus_source": 22.29316952241968,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -3396,7 +3396,7 @@
               "0x0001000000000003"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:6413471748b5e8d19f0352fe04ddd7e337ac968e8b874de6fa20044bcf566d84"
+            "training_rows_sha256": "sha256:6d97b4de1b4576f32e4da2d760652924c86f9d3eaf609ef449228636a49a2a52"
           },
           "node": 54,
           "path": "r/bet:1/all-in",
@@ -3427,7 +3427,7 @@
               ],
               "conditional_action_ev": [
                 -43.99999999999999,
-                -32.48759651345493
+                -150.0
               ],
               "hand": "6c6d4h4s",
               "hand_mask": 2199291822096,
@@ -3442,7 +3442,7 @@
               ],
               "conditional_action_ev": [
                 -44.0,
-                -104.61921648994159
+                -150.0
               ],
               "hand": "TdTs8s8h",
               "hand_mask": 175926157508608,
@@ -3457,7 +3457,7 @@
               ],
               "conditional_action_ev": [
                 -44.0,
-                -150.0
+                -56.777944003968415
               ],
               "hand": "AsAdQcQs",
               "hand_mask": 2814749800662016,
@@ -3466,7 +3466,7 @@
               "reach_weight": 0.0010990869726640005
             }
           ],
-          "rows_csv_sha256": "sha256:6413471748b5e8d19f0352fe04ddd7e337ac968e8b874de6fa20044bcf566d84"
+          "rows_csv_sha256": "sha256:6d97b4de1b4576f32e4da2d760652924c86f9d3eaf609ef449228636a49a2a52"
         }
       ],
       "policy_value_recompute": {
@@ -3610,7 +3610,7 @@
             "bet:0.5",
             "bet:1"
           ],
-          "conditional_ev_provenance": "sha256:441982de9ef960379402bfa18545a623cef8a295f04f8eccc0e8c8b0e23c1f9b",
+          "conditional_ev_provenance": "sha256:71770b42442cdabdd9a09b8a6666e11e503bd6a918fabf2159664e97726777be",
           "context_csv_sha256": "sha256:02ce908f7d7bc81bc3ca1103ece40945c48e68a80546b0fe4e63e8a58cafdb05",
           "decision_context_hash": "sha256:69c832242968c3a42875859569e90ffff3eaeab277af4448cf00140cdb838f6a",
           "fit": {
@@ -3639,11 +3639,11 @@
                 0.9744911628745858,
                 0.9851181771704454
               ],
-              "conditional_ev_rule_loss_weighted": 12.902067654373283,
+              "conditional_ev_rule_loss_weighted": 3.914871147723502,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.9999999999999999,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 0.014984636106098608,
+              "conditional_ev_source_delta_weighted": -0.04005235449302301,
               "covered_total_variation": 0.010008548142323966,
               "matched_action_mass": [
                 0.7825630140391605,
@@ -3697,7 +3697,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.9999999999999999,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:441982de9ef960379402bfa18545a623cef8a295f04f8eccc0e8c8b0e23c1f9b",
+              "provenance_hash": "sha256:71770b42442cdabdd9a09b8a6666e11e503bd6a918fabf2159664e97726777be",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -3718,9 +3718,9 @@
               0.17341541455684337,
               0.03901729733283411
             ],
-            "source_rows_sha256": "sha256:441982de9ef960379402bfa18545a623cef8a295f04f8eccc0e8c8b0e23c1f9b",
+            "source_rows_sha256": "sha256:71770b42442cdabdd9a09b8a6666e11e503bd6a918fabf2159664e97726777be",
             "status": "complete",
-            "training_rows_sha256": "sha256:441982de9ef960379402bfa18545a623cef8a295f04f8eccc0e8c8b0e23c1f9b"
+            "training_rows_sha256": "sha256:71770b42442cdabdd9a09b8a6666e11e503bd6a918fabf2159664e97726777be"
           },
           "node": 0,
           "path": "r",
@@ -3736,9 +3736,9 @@
                 0.01776762072930702
               ],
               "conditional_action_ev": [
-                46.566097449454794,
-                55.18696472321915,
-                54.09690520591285
+                -1.426542462862633,
+                -12.520681200245305,
+                -19.93752745586639
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -3753,9 +3753,9 @@
                 0.05190919867618285
               ],
               "conditional_action_ev": [
-                38.85656277191626,
-                49.682945777955425,
-                55.39154478025168
+                14.416284562747665,
+                -3.082892560809038,
+                -15.342127777955605
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -3770,9 +3770,9 @@
                 0.09560308975281655
               ],
               "conditional_action_ev": [
-                -3.262118547281368,
-                -39.52788836450762,
-                -60.70301784730236
+                70.72864445586107,
+                64.1687843916759,
+                59.806591878574174
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -3787,9 +3787,9 @@
                 0.01128371241012628
               ],
               "conditional_action_ev": [
-                38.85656277191626,
-                49.682945777955425,
-                55.39154478025168
+                5.254342127297315,
+                -13.979054853661053,
+                -20.226993436993936
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -3798,7 +3798,7 @@
               "reach_weight": 0.26865671641791045
             }
           ],
-          "rows_csv_sha256": "sha256:441982de9ef960379402bfa18545a623cef8a295f04f8eccc0e8c8b0e23c1f9b"
+          "rows_csv_sha256": "sha256:71770b42442cdabdd9a09b8a6666e11e503bd6a918fabf2159664e97726777be"
         },
         {
           "action_count": 3,
@@ -4005,7 +4005,7 @@
             "raise:0.5",
             "raise:1"
           ],
-          "conditional_ev_provenance": "sha256:b889ddabfc6d53a72868af849e9da7af70ad662af4bbf5fff51b447fe0041d6d",
+          "conditional_ev_provenance": "sha256:974ae4302b18a43cc65b353b72ff9b6b3452b98fd08620231b2312d47f17c4a3",
           "context_csv_sha256": "sha256:e32c2cec31344e2960f7003aab01f46ad2cfd14fdf5792a492feef2d85aab5c4",
           "decision_context_hash": "sha256:736d4174b94a4294dd464d8d2a67b9f232443e2126e6276ae875122f181b90b3",
           "fit": {
@@ -4040,11 +4040,11 @@
                 0.9735698360901305,
                 0.9897579647219232
               ],
-              "conditional_ev_rule_loss_weighted": 15.736228002556382,
+              "conditional_ev_rule_loss_weighted": 1.1503318911313347,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.2054886779234476,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 0.03932568467263887,
+              "conditional_ev_source_delta_weighted": -0.08301199114456717,
               "covered_total_variation": 0.052423880661482916,
               "matched_action_mass": [
                 0.08510708078448374,
@@ -4103,7 +4103,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.2054886779234476,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:b889ddabfc6d53a72868af849e9da7af70ad662af4bbf5fff51b447fe0041d6d",
+              "provenance_hash": "sha256:974ae4302b18a43cc65b353b72ff9b6b3452b98fd08620231b2312d47f17c4a3",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -4125,9 +4125,9 @@
               0.009101145154475009,
               0.008112399714237635
             ],
-            "source_rows_sha256": "sha256:b889ddabfc6d53a72868af849e9da7af70ad662af4bbf5fff51b447fe0041d6d",
+            "source_rows_sha256": "sha256:974ae4302b18a43cc65b353b72ff9b6b3452b98fd08620231b2312d47f17c4a3",
             "status": "complete",
-            "training_rows_sha256": "sha256:b889ddabfc6d53a72868af849e9da7af70ad662af4bbf5fff51b447fe0041d6d"
+            "training_rows_sha256": "sha256:974ae4302b18a43cc65b353b72ff9b6b3452b98fd08620231b2312d47f17c4a3"
           },
           "node": 3,
           "path": "r/check/bet:0.5",
@@ -4145,9 +4145,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                62.546535458331334,
-                89.2104019729973,
-                84.36447632658447
+                -26.0,
+                -54.4923570925681,
+                -94.87826052776755
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -4164,9 +4164,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                55.033233248000435,
-                96.52396864983331,
-                111.77980198092621
+                0.7234178571650312,
+                -91.36958238209063,
+                -93.300245959793
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -4183,9 +4183,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -26.0,
-                -78.47436330339598,
-                -130.8314782278734
+                78.0,
+                98.6509160081344,
+                88.71218844359822
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -4202,9 +4202,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                55.033233248000435,
-                96.52396864983331,
-                111.77980198092621
+                -10.546535458331338,
+                -66.74695713202199,
+                -117.6028646299898
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -4213,7 +4213,7 @@
               "reach_weight": 0.06715701295682694
             }
           ],
-          "rows_csv_sha256": "sha256:b889ddabfc6d53a72868af849e9da7af70ad662af4bbf5fff51b447fe0041d6d"
+          "rows_csv_sha256": "sha256:974ae4302b18a43cc65b353b72ff9b6b3452b98fd08620231b2312d47f17c4a3"
         },
         {
           "action_count": 3,
@@ -4418,12 +4418,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:30ccc5178ac3957d57a2c01e13db5813c1f3f9bad2ae27fb3d99c0b2111e6afa",
+          "conditional_ev_provenance": "sha256:065a4ae2337834ee46a72daadf0a1a26767e24557077b4afd2886eb616e60a67",
           "context_csv_sha256": "sha256:3bef6392591c7f2ddb6890debe804dba940dff084279c66ff426503a9de01ae0",
           "decision_context_hash": "sha256:e19f358e7bbc36cd74b1243fb18221ac2a2e887a4393ba897de8c25f45abecc0",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:30ccc5178ac3957d57a2c01e13db5813c1f3f9bad2ae27fb3d99c0b2111e6afa",
+            "conditional_ev_provenance": "sha256:065a4ae2337834ee46a72daadf0a1a26767e24557077b4afd2886eb616e60a67",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -4437,7 +4437,7 @@
               "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 93.55498062551113,
+              "signed_scorecard_minus_source": 41.209243639130875,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -4452,12 +4452,12 @@
               "predicates": [
                 {
                   "key": "0x0001000000000007",
-                  "points": -1,
+                  "points": 1,
                   "predicate": "made=quads"
                 }
               ],
               "priority": 0,
-              "threshold": -1,
+              "threshold": 0,
               "threshold_max": 2,
               "threshold_min": -2,
               "validation_status": "validated",
@@ -4470,7 +4470,7 @@
               "0x0001000000000007"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:30ccc5178ac3957d57a2c01e13db5813c1f3f9bad2ae27fb3d99c0b2111e6afa"
+            "training_rows_sha256": "sha256:065a4ae2337834ee46a72daadf0a1a26767e24557077b4afd2886eb616e60a67"
           },
           "node": 9,
           "path": "r/check/bet:0.5/raise:0.5/all-in",
@@ -4486,7 +4486,7 @@
               ],
               "conditional_action_ev": [
                 -78.00000000000001,
-                212.8167914620571
+                -170.0
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -4501,7 +4501,7 @@
               ],
               "conditional_action_ev": [
                 -78.00000000000001,
-                205.35349094009354
+                -149.62184067911173
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -4516,7 +4516,7 @@
               ],
               "conditional_action_ev": [
                 -78.0,
-                -170.0
+                222.00000000000003
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -4531,7 +4531,7 @@
               ],
               "conditional_action_ev": [
                 -78.00000000000001,
-                205.35349094009354
+                -160.81679146205707
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -4540,7 +4540,7 @@
               "reach_weight": 0.00047097141632670595
             }
           ],
-          "rows_csv_sha256": "sha256:30ccc5178ac3957d57a2c01e13db5813c1f3f9bad2ae27fb3d99c0b2111e6afa"
+          "rows_csv_sha256": "sha256:065a4ae2337834ee46a72daadf0a1a26767e24557077b4afd2886eb616e60a67"
         },
         {
           "action_count": 3,
@@ -4745,12 +4745,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:35e6455efa9e9975e77dc3500f8a2cf0e1dfc71fc6b9e1e92028ecf7f482af6b",
+          "conditional_ev_provenance": "sha256:8050b8baf9a31234c950219614e23d9efb96f690c51824f3ffdd900fb5eee0d1",
           "context_csv_sha256": "sha256:4e771ea0c3f7c59fe7597bd0b76b0dce8e31559bc08f2d12059877db9404a502",
           "decision_context_hash": "sha256:1e64c8d79225c9f464be9d935da159fbd50a4b18888b66d2afbe8d9dea573e50",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:35e6455efa9e9975e77dc3500f8a2cf0e1dfc71fc6b9e1e92028ecf7f482af6b",
+            "conditional_ev_provenance": "sha256:8050b8baf9a31234c950219614e23d9efb96f690c51824f3ffdd900fb5eee0d1",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -4764,7 +4764,7 @@
               "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 60.26420682465806,
+              "signed_scorecard_minus_source": 13.403730945147334,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -4779,12 +4779,12 @@
               "predicates": [
                 {
                   "key": "0x0001000000000007",
-                  "points": -1,
+                  "points": 1,
                   "predicate": "made=quads"
                 }
               ],
               "priority": 0,
-              "threshold": -1,
+              "threshold": 0,
               "threshold_max": 2,
               "threshold_min": -2,
               "validation_status": "validated",
@@ -4797,7 +4797,7 @@
               "0x0001000000000007"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:35e6455efa9e9975e77dc3500f8a2cf0e1dfc71fc6b9e1e92028ecf7f482af6b"
+            "training_rows_sha256": "sha256:8050b8baf9a31234c950219614e23d9efb96f690c51824f3ffdd900fb5eee0d1"
           },
           "node": 15,
           "path": "r/check/bet:0.5/raise:1/all-in",
@@ -4813,7 +4813,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                216.95402012299184
+                -170.00000000000003
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -4828,7 +4828,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                203.40706670726658
+                -144.63358999940397
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -4843,7 +4843,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                -170.0
+                222.0
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -4858,7 +4858,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                203.40706670726658
+                -164.95402012299186
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -4867,7 +4867,7 @@
               "reach_weight": 0.00048259579609773434
             }
           ],
-          "rows_csv_sha256": "sha256:35e6455efa9e9975e77dc3500f8a2cf0e1dfc71fc6b9e1e92028ecf7f482af6b"
+          "rows_csv_sha256": "sha256:8050b8baf9a31234c950219614e23d9efb96f690c51824f3ffdd900fb5eee0d1"
         },
         {
           "action_count": 4,
@@ -4877,7 +4877,7 @@
             "raise:0.5",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:c57098508f72a26e39b7ba2d8f624e2ccd3caef1ef9fc96803943ff2a5815830",
+          "conditional_ev_provenance": "sha256:be5397cc0b6b8f2e53ccd928e03a1669f63a6ce8bc1ce37c2513c3ae55875a84",
           "context_csv_sha256": "sha256:32db44d3761668bff3c60bf7931404fbb4eab963c1f17edab231c369835a0e47",
           "decision_context_hash": "sha256:ef4bddd59888d13fb1c86b2159c703e984292ec159dc6d0b8e0332f55ea22ed6",
           "fit": {
@@ -4912,11 +4912,11 @@
                 0.9868379225303323,
                 0.994391272765138
               ],
-              "conditional_ev_rule_loss_weighted": 25.86304072986681,
+              "conditional_ev_rule_loss_weighted": 2.4889137895492945,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.24350101919578843,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 0.014594327430742127,
+              "conditional_ev_source_delta_weighted": -0.017054899561082203,
               "covered_total_variation": 0.007259595718596895,
               "matched_action_mass": [
                 0.15263624877970697,
@@ -4975,7 +4975,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.24350101919578843,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:c57098508f72a26e39b7ba2d8f624e2ccd3caef1ef9fc96803943ff2a5815830",
+              "provenance_hash": "sha256:be5397cc0b6b8f2e53ccd928e03a1669f63a6ce8bc1ce37c2513c3ae55875a84",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -4997,9 +4997,9 @@
               0.010687215819193643,
               0.008510549133483614
             ],
-            "source_rows_sha256": "sha256:c57098508f72a26e39b7ba2d8f624e2ccd3caef1ef9fc96803943ff2a5815830",
+            "source_rows_sha256": "sha256:be5397cc0b6b8f2e53ccd928e03a1669f63a6ce8bc1ce37c2513c3ae55875a84",
             "status": "complete",
-            "training_rows_sha256": "sha256:c57098508f72a26e39b7ba2d8f624e2ccd3caef1ef9fc96803943ff2a5815830"
+            "training_rows_sha256": "sha256:be5397cc0b6b8f2e53ccd928e03a1669f63a6ce8bc1ce37c2513c3ae55875a84"
           },
           "node": 18,
           "path": "r/check/bet:1",
@@ -5017,9 +5017,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                84.99529202929179,
-                109.60737016067226,
-                106.81843602827666
+                -52.0,
+                -103.5744077566777,
+                -127.63447747751714
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -5036,9 +5036,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                74.51141623705765,
-                139.01903076784748,
-                131.76608638497933
+                -17.269478340940584,
+                -96.47344471237082,
+                -100.72528663890525
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -5055,9 +5055,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                -52.0,
-                -130.18836323559046,
-                -169.77687118783828
+                104.0,
+                116.4060847397111,
+                108.73453541146884
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -5074,9 +5074,9 @@
               ],
               "conditional_action_ev": [
                 0.0,
-                74.51141623705765,
-                139.01903076784748,
-                131.76608638497933
+                -32.99529202929179,
+                -106.05453958235786,
+                -125.71837809432496
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -5085,7 +5085,7 @@
               "reach_weight": 0.08012626487724864
             }
           ],
-          "rows_csv_sha256": "sha256:c57098508f72a26e39b7ba2d8f624e2ccd3caef1ef9fc96803943ff2a5815830"
+          "rows_csv_sha256": "sha256:be5397cc0b6b8f2e53ccd928e03a1669f63a6ce8bc1ce37c2513c3ae55875a84"
         },
         {
           "action_count": 3,
@@ -5290,12 +5290,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:af5bf870bd1e9a97b9890026b2a315446870c6abb28f169e61bdafffed49d348",
+          "conditional_ev_provenance": "sha256:fc746ede5854f514e71e0d08dfbbc379788a97c7a26cfac27479fe5e789c1670",
           "context_csv_sha256": "sha256:b134e70a60e7875030dca8a8e810310aeec5818ab7b4f864ba933d37cc1dc0a4",
           "decision_context_hash": "sha256:4eb1fe322464a4d9c5404369cba24ff9169e975d1d3fb0127aef120e09c494b1",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:af5bf870bd1e9a97b9890026b2a315446870c6abb28f169e61bdafffed49d348",
+            "conditional_ev_provenance": "sha256:fc746ede5854f514e71e0d08dfbbc379788a97c7a26cfac27479fe5e789c1670",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -5309,7 +5309,7 @@
               "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 127.64489760297671,
+              "signed_scorecard_minus_source": 4.323258750554082,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -5324,12 +5324,12 @@
               "predicates": [
                 {
                   "key": "0x0001000000000007",
-                  "points": -1,
+                  "points": 1,
                   "predicate": "made=quads"
                 }
               ],
               "priority": 0,
-              "threshold": -1,
+              "threshold": 0,
               "threshold_max": 2,
               "threshold_min": -2,
               "validation_status": "validated",
@@ -5342,7 +5342,7 @@
               "0x0001000000000007"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:af5bf870bd1e9a97b9890026b2a315446870c6abb28f169e61bdafffed49d348"
+            "training_rows_sha256": "sha256:fc746ede5854f514e71e0d08dfbbc379788a97c7a26cfac27479fe5e789c1670"
           },
           "node": 24,
           "path": "r/check/bet:1/raise:0.5/all-in",
@@ -5358,7 +5358,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                216.4028427399688
+                -169.99999999999997
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -5373,7 +5373,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                198.97031466883766
+                -138.25405063327207
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -5388,7 +5388,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                -170.0
+                222.0
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -5403,7 +5403,7 @@
               ],
               "conditional_action_ev": [
                 -130.0,
-                198.97031466883766
+                -164.4028427399688
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -5412,7 +5412,7 @@
               "reach_weight": 0.0006965525388498554
             }
           ],
-          "rows_csv_sha256": "sha256:af5bf870bd1e9a97b9890026b2a315446870c6abb28f169e61bdafffed49d348"
+          "rows_csv_sha256": "sha256:fc746ede5854f514e71e0d08dfbbc379788a97c7a26cfac27479fe5e789c1670"
         },
         {
           "action_count": 2,
@@ -5768,7 +5768,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:f47c40a7295b3e7fbe33b4edc9a788ae5ac6c9ff7e61c3e93b9d588c0efef182",
+          "conditional_ev_provenance": "sha256:295054f3630c06ab983e316c694646170935c08d9fcb2509a6c88f71d38f96ea",
           "context_csv_sha256": "sha256:0f51ca2b4acec951064390267071cd17fcced83d7fc6f7864f7297401cdbc4ba",
           "decision_context_hash": "sha256:1cd0017499608bfe63c37deffc3acf00583daad5de2196b4d89c6093828980c8",
           "fit": {
@@ -5797,11 +5797,11 @@
                 0.9995975184481822,
                 0.9673811505437395
               ],
-              "conditional_ev_rule_loss_weighted": 1.7008963862156488,
+              "conditional_ev_rule_loss_weighted": 0.3573639919152402,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.022102590861378335,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": -0.0012734688222580195,
+              "conditional_ev_source_delta_weighted": -0.00026252041633533516,
               "covered_total_variation": 0.010680181163141261,
               "matched_action_mass": [
                 0.005026195734210681,
@@ -5855,7 +5855,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.022102590861378335,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:f47c40a7295b3e7fbe33b4edc9a788ae5ac6c9ff7e61c3e93b9d588c0efef182",
+              "provenance_hash": "sha256:295054f3630c06ab983e316c694646170935c08d9fcb2509a6c88f71d38f96ea",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -5876,9 +5876,9 @@
               0.013506566861242094,
               0.003451798428638403
             ],
-            "source_rows_sha256": "sha256:f47c40a7295b3e7fbe33b4edc9a788ae5ac6c9ff7e61c3e93b9d588c0efef182",
+            "source_rows_sha256": "sha256:295054f3630c06ab983e316c694646170935c08d9fcb2509a6c88f71d38f96ea",
             "status": "complete",
-            "training_rows_sha256": "sha256:f47c40a7295b3e7fbe33b4edc9a788ae5ac6c9ff7e61c3e93b9d588c0efef182"
+            "training_rows_sha256": "sha256:295054f3630c06ab983e316c694646170935c08d9fcb2509a6c88f71d38f96ea"
           },
           "node": 33,
           "path": "r/bet:0.5/raise:0.5",
@@ -5895,8 +5895,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                123.04538342760695,
-                142.01323766407188
+                -78.0,
+                -148.97349363289288
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -5912,8 +5912,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                97.97412663595034,
-                154.53400808119216
+                -33.438498240122016,
+                -92.0269689443845
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -5929,8 +5929,8 @@
               ],
               "conditional_action_ev": [
                 -25.999999999999996,
-                -78.0,
-                -169.5715832659943
+                130.0,
+                144.0090343439026
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -5946,8 +5946,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                97.97412663595034,
-                154.53400808119216
+                -71.04538342760694,
+                -146.97769695306215
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -5956,7 +5956,7 @@
               "reach_weight": 0.0017408653062219424
             }
           ],
-          "rows_csv_sha256": "sha256:f47c40a7295b3e7fbe33b4edc9a788ae5ac6c9ff7e61c3e93b9d588c0efef182"
+          "rows_csv_sha256": "sha256:295054f3630c06ab983e316c694646170935c08d9fcb2509a6c88f71d38f96ea"
         },
         {
           "action_count": 2,
@@ -6094,7 +6094,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba",
+          "conditional_ev_provenance": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e",
           "context_csv_sha256": "sha256:4c708e989bc03187799b8b0fb60a713ebf50b3db0ebe857b0a704c5acbf31c31",
           "decision_context_hash": "sha256:6890b1f0d8bf16ca32c25e621ec134fda0655e2bc4b223327cce4698cd7a4b14",
           "fit": {
@@ -6123,11 +6123,11 @@
                 0.999358203491597,
                 0.9959432418670936
               ],
-              "conditional_ev_rule_loss_weighted": 7.102676825207163,
+              "conditional_ev_rule_loss_weighted": 2.240461093763732,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.0683399247106207,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 0.0007519054608906125,
+              "conditional_ev_source_delta_weighted": -0.00017731250519748974,
               "covered_total_variation": 0.0023471009176849206,
               "matched_action_mass": [
                 0.03013109400944902,
@@ -6181,7 +6181,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.0683399247106207,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba",
+              "provenance_hash": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -6202,9 +6202,9 @@
               0.021809405042177432,
               0.01631922530899284
             ],
-            "source_rows_sha256": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba",
+            "source_rows_sha256": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e",
             "status": "complete",
-            "training_rows_sha256": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba"
+            "training_rows_sha256": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e"
           },
           "node": 39,
           "path": "r/bet:0.5/raise:1",
@@ -6221,8 +6221,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                171.2854263831566,
-                182.8140650184566
+                -130.0,
+                -121.39398753164564
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -6238,8 +6238,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                139.9708327653602,
-                178.07729900465807
+                -72.31353595646199,
+                -102.90324669885891
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -6255,8 +6255,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                -130.0,
-                -169.84323730038977
+                182.0,
+                183.22701327395657
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -6272,8 +6272,8 @@
               ],
               "conditional_action_ev": [
                 -26.0,
-                139.9708327653602,
-                178.07729900465807
+                -119.28542638315656,
+                -120.98103927614568
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -6282,7 +6282,7 @@
               "reach_weight": 0.00538129024961005
             }
           ],
-          "rows_csv_sha256": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba"
+          "rows_csv_sha256": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e"
         },
         {
           "action_count": 2,
@@ -6638,7 +6638,7 @@
             "call",
             "all-in"
           ],
-          "conditional_ev_provenance": "sha256:2a991c54db06435e30f712180e94282cc2b0d6d4926dbe9fc065a5d5d5b87cfa",
+          "conditional_ev_provenance": "sha256:153af1748ff92dae945a77b6d1149848df81b89f6e5c60269350a2630e44832d",
           "context_csv_sha256": "sha256:c5a007fa2eff0374cc0d71e44e86e146b91f21a0a1472b59588885973684fdac",
           "decision_context_hash": "sha256:b43258b23bd39e04094007b77fdf4107d284970821370a4b5fd873cf00eee58b",
           "fit": {
@@ -6667,11 +6667,11 @@
                 0.9978375198145487,
                 0.9982833358399958
               ],
-              "conditional_ev_rule_loss_weighted": 0.6363066027282089,
+              "conditional_ev_rule_loss_weighted": 0.12687182117936205,
               "conditional_ev_rule_metrics_defined": true,
               "conditional_ev_rule_reach_weight": 0.007667351260323478,
               "conditional_ev_rule_rows": 4,
-              "conditional_ev_source_delta_weighted": 0.000338454926582706,
+              "conditional_ev_source_delta_weighted": -5.046513082724468e-05,
               "covered_total_variation": 0.0027611923518019417,
               "matched_action_mass": [
                 0.0022406039260545983,
@@ -6725,7 +6725,7 @@
             "conditional_ev": {
               "conditional_ev_reach_weight": 0.007667351260323478,
               "kind": "conditional_action",
-              "provenance_hash": "sha256:2a991c54db06435e30f712180e94282cc2b0d6d4926dbe9fc065a5d5d5b87cfa",
+              "provenance_hash": "sha256:153af1748ff92dae945a77b6d1149848df81b89f6e5c60269350a2630e44832d",
               "rows_with_conditional_ev": 4
             },
             "kind": "rules_mixed_distribution",
@@ -6746,9 +6746,9 @@
               0.002888601748899477,
               0.00252756006954011
             ],
-            "source_rows_sha256": "sha256:2a991c54db06435e30f712180e94282cc2b0d6d4926dbe9fc065a5d5d5b87cfa",
+            "source_rows_sha256": "sha256:153af1748ff92dae945a77b6d1149848df81b89f6e5c60269350a2630e44832d",
             "status": "complete",
-            "training_rows_sha256": "sha256:2a991c54db06435e30f712180e94282cc2b0d6d4926dbe9fc065a5d5d5b87cfa"
+            "training_rows_sha256": "sha256:153af1748ff92dae945a77b6d1149848df81b89f6e5c60269350a2630e44832d"
           },
           "node": 48,
           "path": "r/bet:1/raise:0.5",
@@ -6765,8 +6765,8 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                175.55609834107543,
-                191.27533083764223
+                -130.0,
+                -128.38197709012132
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -6782,8 +6782,8 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                134.4109991864849,
-                172.50584891617973
+                -61.83844960918964,
+                -88.8299433854025
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -6799,8 +6799,8 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                -130.0,
-                -169.70068575056268
+                182.0,
+                193.62911781720004
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -6816,8 +6816,8 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                134.4109991864849,
-                172.50584891617973
+                -123.55609834107541,
+                -126.02819011056357
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -6826,7 +6826,7 @@
               "reach_weight": 0.0006868519338363331
             }
           ],
-          "rows_csv_sha256": "sha256:2a991c54db06435e30f712180e94282cc2b0d6d4926dbe9fc065a5d5d5b87cfa"
+          "rows_csv_sha256": "sha256:153af1748ff92dae945a77b6d1149848df81b89f6e5c60269350a2630e44832d"
         },
         {
           "action_count": 2,
@@ -6963,12 +6963,12 @@
             "fold",
             "call-all-in"
           ],
-          "conditional_ev_provenance": "sha256:478dc79e7e9e95c3479cc25856351f1203ba26509cf7da266c22fdc58747bc1d",
+          "conditional_ev_provenance": "sha256:4cdf80d3ac80e4d1c68441b7f641995c7888941b13f245be08f18c18c72c837b",
           "context_csv_sha256": "sha256:f102e250377c2471b4ff73496c0796b53cbe5f90a124d017d2b6740caa4e7775",
           "decision_context_hash": "sha256:48e5cbc14f05c9ea69d595818983fec21fd7c3b483c21aea7f1983a92b008267",
           "fit": {
             "complete": true,
-            "conditional_ev_provenance": "sha256:478dc79e7e9e95c3479cc25856351f1203ba26509cf7da266c22fdc58747bc1d",
+            "conditional_ev_provenance": "sha256:4cdf80d3ac80e4d1c68441b7f641995c7888941b13f245be08f18c18c72c837b",
             "feature_dimensions": 1,
             "game_certificate": {
               "global_exploitability": null,
@@ -6982,7 +6982,7 @@
               "mean_local_ev_loss": 0,
               "rows_with_ev": 4,
               "rows_without_ev": 0,
-              "signed_scorecard_minus_source": 94.79089343500632,
+              "signed_scorecard_minus_source": 34.655342424164154,
               "uncertainty": "not_provided_by_source"
             },
             "model": {
@@ -6997,12 +6997,12 @@
               "predicates": [
                 {
                   "key": "0x0001000000000007",
-                  "points": -1,
+                  "points": 1,
                   "predicate": "made=quads"
                 }
               ],
               "priority": 0,
-              "threshold": -1,
+              "threshold": 0,
               "threshold_max": 2,
               "threshold_min": -2,
               "validation_status": "validated",
@@ -7015,7 +7015,7 @@
               "0x0001000000000007"
             ],
             "status": "complete",
-            "training_rows_sha256": "sha256:478dc79e7e9e95c3479cc25856351f1203ba26509cf7da266c22fdc58747bc1d"
+            "training_rows_sha256": "sha256:4cdf80d3ac80e4d1c68441b7f641995c7888941b13f245be08f18c18c72c837b"
           },
           "node": 54,
           "path": "r/bet:1/all-in",
@@ -7031,7 +7031,7 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                215.61372200513136
+                -170.00000000000003
               ],
               "hand": "5c5d4h2c",
               "hand_mask": 268501001,
@@ -7046,7 +7046,7 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                179.65158034150713
+                -109.67050950969502
               ],
               "hand": "QcQdJdJh",
               "hand_mask": 34372322304,
@@ -7061,7 +7061,7 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                -170.0
+                222.00000000000003
               ],
               "hand": "AcAhKcKh",
               "hand_mask": 412316866560,
@@ -7076,7 +7076,7 @@
               ],
               "conditional_action_ev": [
                 -52.0,
-                179.65158034150713
+                -163.61372200513136
               ],
               "hand": "9h9d7s7h",
               "hand_mask": 17602924511232,
@@ -7085,7 +7085,7 @@
               "reach_weight": 0.0009550030841724438
             }
           ],
-          "rows_csv_sha256": "sha256:478dc79e7e9e95c3479cc25856351f1203ba26509cf7da266c22fdc58747bc1d"
+          "rows_csv_sha256": "sha256:4cdf80d3ac80e4d1c68441b7f641995c7888941b13f245be08f18c18c72c837b"
         }
       ],
       "policy_value_recompute": {

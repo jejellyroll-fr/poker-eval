@@ -266,7 +266,7 @@ report is
 It has 48 source rows and 48 target rows across the twelve pairs. Held-out
 coverage ranges from `0.15838859617985618` to `1.0`, local regret from `0.0` to
 `176.7465101976036`, and signed EV delta from `-176.53929985557238` to
-`186.5958810428851`. All twelve held-out evaluations flag source-context claims
+`12.71307757288703`. All twelve held-out evaluations flag source-context claims
 as false where target metrics differ, and held-out local regret exceeds
 in-domain regret in ten of twelve pairs; in the two v3 profile-1 pairs both
 regrets are `0.0` on covered rows. The source and target nodes are finite real
@@ -282,8 +282,8 @@ The versioned plan
 declares four experiments targeting the independent v3 profiles. The v1
 profile-0 to v3 profile-0 experiment covers all target categories and produces
 a complete certified policy: target source NashConv `1.790377442865366` chips
-becomes `33.30909090909091` (delta `+31.518713466225545`), exploitability
-`16.654545454545456`, BR gaps `9.309090909090909` and `24.0`, and `80/80`
+becomes `165.3090909090909` (delta `+163.51871346622553`), exploitability
+`82.65454545454546`, and `80/80`
 combo columns change across 20 nodes. The v2 profile-1 to v3 profile-1
 experiment remains unsupported: target made categories `5` and `7` have no
 source rule, leaving `30/80` rows uncovered, with no hidden fallback and no
@@ -296,14 +296,12 @@ adds two profiles on boards `9h7h4h9s2c` and `8h6h3h8s4c` whose weighted ranges
 cover made categories `2`, `5` and `7` in both seats. Two new experiments from
 v4 profiles to v3 profile-1 close the coverage gap: both complete transferred
 policies are certified on the exact target tree, with NashConv
-`74.14925373134328` (delta `+62.17043731320725`) and `99.31343283582089`
-(delta `+87.33461641768486`), `80/80` changed combo columns each, and both are
-worse than the target source profile. Across the four experiments, 3 are
-supported and certified, 1 remains unsupported, 3 source fixtures and 1 target
-fixture are used, transferred NashConv ranges from `33.30909090909091` to
-`99.31343283582089` (mean `68.92392582541835`), paired delta ranges from
-`31.518713466225545` to `87.33461641768486` (mean `60.34125573237255`), and
-all three supported transfers are worse. The recorded report is
+`33.373134328358205` (delta `+21.394317910222178`) and
+`28.716417910447763` (delta `+16.737601492311732`), `80/80` changed combo
+columns each. All three supported transfers are worse than their target
+reference; the v1-to-v3 transfer now has NashConv `165.3090909090909` (delta
+`+163.51871346622553`). These are equilibrium metrics, not fixed-opponent EV
+loss. The recorded report is
 [`results/solver-complete-policy-transfer-plo4-v1.json`](results/solver-complete-policy-transfer-plo4-v1.json).
 The v4 source rows report is
 [`results/solver-profile-rows-plo4-v4.json`](results/solver-profile-rows-plo4-v4.json).
@@ -524,20 +522,14 @@ The recorded reports are
 and
 [`results/solver-policy-certification-plo4-v3.json`](results/solver-policy-certification-plo4-v3.json).
 All 7 fitted profiles are certified and converged on the exact source trees.
-All fit nodes are complete and all rows are covered (24 nodes for v1, 48 for
-v2 and 40 for v3; 8, 12 or 16 scorecard nodes and 16, 36 or 24 mixed-rule
-nodes). Source versus fitted NashConv in chips is `5.935536083849741` versus
-`5.957627057444592` (delta `+0.02209097359485046`), `3.6579170150384224`
-versus `30.99233211881237` (delta `+27.33441510377395`),
-`2.4426515706058787` versus `4.378710564120143` (delta
-`+1.9360589935142647`), `5.00599120613921` versus `7.731277356639429` (delta
-`+2.725286150500219`), `2.9429182460906986` versus `15.577765892772142`
-(delta `+12.634847646681443`), `1.790377442865366` versus
-`1.8080883924281237` (delta `+0.01771094956275765`) and
-`11.978816418136029` versus `22.159473296976564` (delta
-`+10.180656878840535`). The fitted policy is worse in all 7 profiles, better
-in 0 and tied in 0. Certification is exact on the declared trees only; it does
-not establish population validity or transfer beyond these fixtures.
+All fit nodes are complete and all rows are covered. After correcting the
+seat-relative conditional-EV exporter and regenerating reports, six fitted
+profiles have higher NashConv and one is lower. The v1, v2 and v3 reports
+jointly cover seven profiles; the v3 certification JSON alone contains its
+two v3 profiles. Corrected per-profile values and before/after differences
+are in [`numerical-correction-report.md`](numerical-correction-report.md).
+Certification is exact on declared trees only and does not establish
+population validity or transfer beyond these fixtures.
 
 ## Recorded LLM candidate replay (#555)
 

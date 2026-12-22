@@ -131,29 +131,28 @@ The recorded result is
 It covers 12 pairs (targets in v1: 3, v2: 5, v3: 4; 4 cross-fixture pairs),
 48 source rows, 48 target rows, both acting seats in each target fixture, and
 both declared raise sizes. In-domain evaluation covers all 4 rows in all 12
-pairs; local regret is `0.0` in eight pairs and `0.0573322410797208` (v2 raise
-identity), `0.0422604707576564` (v2 all-in identity),
-`0.5299794438033688` (v2 seat-1 all-in pair) and `13.904183921628801`
-(v2 seat-1 identity pair) in the other four.
+pairs; corrected local regret is `0.0` in ten pairs and `0.0573322410797208`
+(v2 raise identity) and `0.0422604707576564` (v2 all-in identity) in the
+other two.
 Held-out coverage ranges from `0.15838859617985618` to `1.0`, local regret from
 `0.0` to `176.7465101976036`, signed EV delta from `-176.53929985557238` to
-`186.5958810428851`, and total variation from `0.11136034036063339` to
-`0.9567920969926117`. Per pair:
+`12.71307757288703`, and total variation from `0.09722339145895904` to
+`0.9549659967759386`. Per pair:
 
 | Pair | In-domain delta | Held-out coverage | Held-out regret | Held-out delta | Held-out TV |
 |------|-----------------|-------------------|-----------------|----------------|-------------|
 | `v1-profile0-node24-to-profile1-node27` | `1.51489750745493` | `1.0` | `7.674840637022828` | `-4.135452641762393` | `0.2971583504595478` |
-| `v1-profile0-node9-to-profile1-node12-seat1` | `7.141560628962112` | `1.0` | `1.4445939270150117` | `82.7185661598124` | `0.8950617051946578` |
+| `v1-profile0-node9-to-profile1-node12-seat1` | `0.08229538614403083` | `1.0` | `1.9424544801950616` | `1.6616238169981568` | `0.14119770687806601` |
 | `v1-profile0-node18-to-profile1-node18-raise1-identity` | `2.3469262907136503` | `1.0` | `5.591003713413171` | `-4.140880822042289` | `0.3628017097498804` |
 | `v2-profile0-node12-to-profile1-node30` | `0.27464756336445856` | `0.791006145343142` | `19.94028982527705` | `-18.824236848586857` | `0.9549659967759386` |
 | `v2-profile0-node24-to-profile1-node36-raise05-identity` | `1.916999719237222` | `0.37634062971029414` | `61.69325458378607` | `-58.66139388481905` | `0.9523155885304543` |
 | `v2-profile0-node18-to-profile1-node30-all-in-identity` | `4.638262275285839` | `0.791006145343142` | `19.94028982527705` | `-18.824236848586857` | `0.9549659967759386` |
-| `v2-profile0-node33-to-profile2-node39-seat1` | `28.726025327301112` | `1.0` | `124.34421581969269` | `-61.67654180701045` | `0.614838058182164` |
-| `v2-profile0-node27-to-profile2-node15-seat1-identity` | `25.20356772392908` | `1.0` | `48.04246483622595` | `-22.712470146581527` | `0.9567920969926117` |
+| `v2-profile0-node33-to-profile2-node39-seat1` | `23.16409529343101` | `1.0` | `14.85204821378795` | `-12.803440884068932` | `0.13725426464496265` |
+| `v2-profile0-node27-to-profile2-node15-seat1-identity` | `3.041446440324264` | `1.0` | `0.1260447817075531` | `2.194051446993518` | `0.30749953806980707` |
 | `v1-profile0-node24-to-v3-profile0-node42-seat0` | `1.51489750745493` | `1.0` | `176.7465101976036` | `-176.53929985557238` | `0.5868581956364876` |
-| `v1-profile0-node12-to-v3-profile0-node18-seat1` | `10.082275570221803` | `1.0` | `29.980365998226` | `-14.006206290325801` | `0.11136034036063339` |
+| `v1-profile0-node12-to-v3-profile0-node18-seat1` | `9.127208393195595` | `1.0` | `132.22665165396512` | `-131.0578081597101` | `0.9445081001710949` |
 | `v2-profile1-node30-to-v3-profile1-node12-seat0` | `3.3659462814729966` | `0.526028623777641` | `0.0` | `12.71307757288703` | `0.15578514076729072` |
-| `v2-profile1-node39-to-v3-profile1-node39-seat1` | `22.958257631221404` | `0.15838859617985618` | `0.0` | `186.5958810428851` | `0.908430964445681` |
+| `v2-profile1-node39-to-v3-profile1-node39-seat1` | `5.702362082858544` | `0.15838859617985618` | `0.0` | `9.257889154563177` | `0.09722339145895904` |
 
 All twelve held-out evaluations flag source-context claims as false where
 target metrics differ. Held-out local regret exceeds in-domain regret in ten of
