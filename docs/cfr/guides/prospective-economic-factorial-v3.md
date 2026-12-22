@@ -76,7 +76,7 @@ or economic outcomes.
 The protocol was then extended with the native tree/profile hashes and exact
 evaluation source/certifier identities before candidate evaluation. Its
 current frozen SHA-256 is
-`e4a007872e0fc0951f25dada129cc5eeb76358720c017b9ab76bc29f19fd1aee`.
+`9f01fe5ac890507aa61c3d3f46dd5a28e971684cec334aa4c49759079b9a55bc`.
 `execution_status` remains `NOT EXECUTED` because no candidate root-action EV
 has been computed. The exact action evaluator is
 `research/strategy_generalization/development_action_profile_eval.py`; its
