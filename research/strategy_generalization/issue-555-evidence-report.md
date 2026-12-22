@@ -27,7 +27,7 @@ The offline typed-candidate replay is deterministic, rejects fabricated features
 
 Corrected fitted-policy certification reports six of seven fitted policies with higher target-tree NashConv and one with lower NashConv. The three supported complete transfers remain higher than their target references by `+163.5187135`, `+21.3943179`, and `+16.7376015` chips; one transfer remains unsupported. These are exact declared-tree equilibrium-quality results. They are not fixed-opponent economic EV loss. Full values and reproduction commands are in PR #699's `numerical-correction-report.md`.
 
-The experiments do not include an identically budgeted simplified policy fitted directly on each target. They therefore cannot separate simplification loss from the additional loss caused by transfer, or quantify coverage, action abstraction, distribution, position, and sizing contributions under matched assumptions.
+Draft PR #700 adds an identically budgeted node-local target-fit versus source-transfer diagnostic on 20 v4→v3 nodes: full coverage, target-fit regret `0`–`1.62994`, transfer regret `0`–`11.85709` chips; transfer regret is higher at 3 nodes and equal at 17. This is diagnostic only and does not participate in held-out selection. It does not compose policies to root EV or identify position/sizing/range effects across contexts.
 
 ### Blocker ablation
 
@@ -43,13 +43,13 @@ The split builder groups declared board/suit-equivalence, tree/range family, and
 
 ## Acceptance status
 
-See `acceptance-matrix.md` for the requirement-by-requirement classification. The unresolved mandatory items are solver-derived blocker contexts, matched target-fit/source-transfer attribution, and bounded independent two-street/root evaluation with policy-dependent reach. Thus #555 must remain open. No issue closure is proposed by this report.
+See `acceptance-matrix.md` for the requirement-by-requirement classification. The unresolved mandatory items are solver-derived blocker contexts and bounded independent two-street/root evaluation with policy-dependent reach. Matched target-fit attribution is partial at the node level. Thus #555 must remain open. No issue closure is proposed by this report.
 
 ## Remaining limitations
 
 - No real-model LLM evidence; mock candidate conclusions that depend on corrected exports require review.
 - No broad opponent/population claim from the bounded fixture families.
 - No fixed-opponent economic EV attribution.
-- No matched target-fit simplification control.
+- No composed root-level target-fit simplification control.
 - No solver-derived blocker ablation or independent two-street PLO4 composition.
-- Matched target-fit simplification control, solver-derived blocker ablation, and independent two-street PLO4 composition remain outstanding research work.
+- Solver-derived blocker ablation and independent two-street PLO4 composition remain outstanding research work.
