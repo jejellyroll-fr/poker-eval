@@ -499,7 +499,7 @@ def evaluate_development_context(
         "hero_seat": hero_seat,
         "opponent_seat": 1 - hero_seat,
         "candidate_or_mixture_selection_performed": False,
-        "heldout_contexts_read_or_evaluated": False,
+        "heldout_outcome_artifacts_read_or_evaluated": False,
         "identities": identity,
         "actions": actions,
         "bet_minus_check_ev_chips": hero_values["bet_50"] - hero_values["check"],
