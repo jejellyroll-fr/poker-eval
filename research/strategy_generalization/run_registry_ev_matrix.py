@@ -172,14 +172,14 @@ def _run_certifier(
         raise SolverProfileError("certifier must be the built pe-plo4-certify under the repository build directory")
     completed = subprocess.run(
         [
-        "pe-plo4-certify",
+        str(executable),
         "--tree-manifest", str(TREE_PATH),
         "--frozen-strategy", str(profile_path),
         "--range0", ranges[0],
         "--range1", ranges[1],
         "--max-iterations", "64",
         ],
-        executable=str(executable), capture_output=True, text=True,
+        capture_output=True, text=True,
         check=False, shell=False,
     )
     if completed.returncode != 0:
