@@ -149,3 +149,15 @@ def test_downstream_registry_overlays_resolve_all_model_revisions():
             )
             assert resolved["behavioral_policy_hash"] == reference["behavioral_policy_hash"]
 
+
+def test_seat_one_aggregate_policy_has_distinct_registered_identity():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
+    record = resolve_registry_ref(registry, {
+        "model_id": "same_aggregate_different_combo_seat1", "revision": "v2",
+    })
+    assert record["opponent_seat"] == 1
+    assert record["effective_perturbation"] == pytest.approx(0.011631814323368846)
+    assert record["full_policy_artifact_hash"].endswith("b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652")
+    assert record["behavioral_policy_hash"].endswith("0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde")
+

@@ -18,6 +18,15 @@
         "model_id": "same_aggregate_different_combo_seat0",
         "revision": "v2"
       },
+      "additional_model_revisions": [
+        {
+          "model_id": "same_aggregate_different_combo_seat1",
+          "revision": "v2",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "status": "IDENTITY_VERIFIED_NATIVE_LEDGER_PENDING"
+        }
+      ],
       "status": "PENDING_BRANCH_SYNC"
     },
     {
