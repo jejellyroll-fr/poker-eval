@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 from pathlib import Path
@@ -7,6 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
+from certify_hybrid_policy_discovery import _write_summary_files
 from hybrid_policy_discovery import (
     INTERVENTIONS,
     build_hybrid_candidates,
@@ -68,12 +70,39 @@ def test_historical_eight_model_matrix_and_original_controls_recompute():
         "target_solver", "target_category_argmax", "certified_transfer",
     }
     assert all(len(matrix[candidate]) == 8 for candidate in matrix)
-    assert report["absolute_delta_vs_argmax_chips"]["none"] == {
-        model: pytest.approx(0.0, abs=1e-12) for model in report["model_set"]
-    }
+    deltas = report["delta_vs_argmax_chips"]
+    assert deltas == report["absolute_delta_vs_argmax_chips"]
+    for candidate, models in matrix.items():
+        for model, ev in models.items():
+            assert deltas[candidate][model] == pytest.approx(
+                ev - matrix["target_category_argmax"][model], abs=1e-12
+            )
+    assert deltas["target_solver"]["target_solver_seat0"] == pytest.approx(
+        -8.711897919231683, abs=1e-12
+    )
+    assert deltas["certified_transfer"]["target_solver_seat0"] == pytest.approx(
+        -2.114685186667371, abs=1e-12
+    )
     assert report["weak_dominance"]
     assert all(row["result_policy_hash"] == row["full_policy_document"]["strategy_hash"]
                for row in report["intervention_provenance"].values())
+
+
+def test_summary_outputs_use_recomputed_signed_deltas(tmp_path):
+    report = build_report(ROOT)
+    report["native_certificates"] = {"certificates": [],
+                                     "native_certificate_count": 0,
+                                     "max_abs_python_vs_native_root_delta_chips": 0.0}
+    _write_summary_files(report, tmp_path)
+    with (tmp_path / "hybrid-policy-ev-matrix.csv").open(encoding="utf-8") as handle:
+        rows = {(row["candidate"], row["opponent_model"]): row
+                for row in csv.DictReader(handle)}
+    assert float(rows[("target_solver", "target_solver_seat0")]
+                 ["delta_vs_argmax_chips"]) == pytest.approx(-8.711897919231683)
+    assert "target_solver" in (tmp_path / "hybrid-policy-ev-matrix.md").read_text()
+    svg = (tmp_path / "hybrid-policy-ev-delta.svg").read_text()
+    assert "target_solver" in svg
+    assert "-8.7119" in svg
 
 
 def test_intervention_coordinates_are_unique_and_retain_ordered_hand_ids():

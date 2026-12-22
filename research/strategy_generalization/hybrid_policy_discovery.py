@@ -188,11 +188,6 @@ def evaluate_hybrid_matrix(
                 dominance.append({"dominant": left, "dominated": right,
                                   "strict_models": [m for m, d in deltas.items()
                                                     if d > 1e-10]})
-    differences = {
-        subset: {model: matrix[subset][model] - matrix["none"][model]
-                 for model in opponent_models}
-        for subset in SUBSETS
-    }
     if reference_candidates:
         for candidate_id, profile in reference_candidates.items():
             matrix[candidate_id] = {}
@@ -204,6 +199,17 @@ def evaluate_hybrid_matrix(
                     manifest, joint, ranges
                 )[1]
                 combined_hashes[candidate_id][model_id] = joint["strategy_hash"]
+    # Compute report deltas only after all reference controls have been added.
+    # The target category argmax is the declared reference for every candidate,
+    # including the target solver and transferred-policy controls.
+    deltas = {
+        candidate_id: {
+            model_id: matrix[candidate_id][model_id]
+            - matrix["target_category_argmax"][model_id]
+            for model_id in opponent_models
+        }
+        for candidate_id in matrix
+    }
     return {
         "schema": "pe-hybrid-policy-ev-matrix/v1",
         "evaluation_kind": "retrospective_in_sample_fixed_policy_root_ev",
@@ -212,7 +218,13 @@ def evaluate_hybrid_matrix(
         "intervention_count": {subset: (0 if subset == "none" else len(subset))
                                for subset in candidates},
         "combined_policy_hashes": combined_hashes,
-        "absolute_delta_vs_argmax_chips": differences,
+        "delta_vs_argmax_chips": deltas,
+        # Retained as a compatibility alias. Values are signed differences,
+        # despite the legacy field name.
+        "absolute_delta_vs_argmax_chips": deltas,
+        "delta_semantics": (
+            "signed candidate root EV minus target_category_argmax root EV, in chips"
+        ),
         "pair_and_three_way_interactions_chips": interaction,
         "weak_dominance": dominance,
         "candidate_coverage": {key: len(_rows(profile)) for key, profile in candidates.items()},

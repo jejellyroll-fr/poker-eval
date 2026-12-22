@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import json
 import math
 import os
@@ -40,6 +41,12 @@ def certify(
     ) if path.exists()), None)
     _require(matrix_path is not None, "no hybrid EV matrix report found")
     matrix = _read(matrix_path)
+    deltas = _signed_delta_matrix(matrix)
+    matrix["delta_vs_argmax_chips"] = deltas
+    matrix["absolute_delta_vs_argmax_chips"] = deltas
+    matrix["delta_semantics"] = (
+        "signed candidate root EV minus target_category_argmax root EV, in chips"
+    )
     executable = native_executable.resolve(strict=True)
     allowed_roots = ((root / "build").resolve(), (root / "build-economic").resolve())
     _require(
@@ -126,7 +133,60 @@ def certify(
     return ledger
 
 
+def _signed_delta_matrix(matrix: dict[str, Any]) -> dict[str, dict[str, float]]:
+    candidate_ev = matrix.get("candidate_ev_by_model_chips")
+    _require(isinstance(candidate_ev, dict), "candidate EV matrix is required")
+    reference = candidate_ev.get("target_category_argmax")
+    _require(isinstance(reference, dict), "target_category_argmax reference is required")
+    model_set = matrix.get("model_set")
+    _require(isinstance(model_set, list) and model_set, "nonempty model_set is required")
+    _require(set(reference) == set(model_set), "argmax reference models do not match model_set")
+    deltas: dict[str, dict[str, float]] = {}
+    for candidate_id, model_values in candidate_ev.items():
+        _require(isinstance(model_values, dict), f"candidate {candidate_id} EV map is invalid")
+        _require(set(model_values) == set(model_set),
+                 f"candidate {candidate_id} models do not match model_set")
+        deltas[candidate_id] = {}
+        for model_id in model_set:
+            ev = float(model_values[model_id])
+            baseline = float(reference[model_id])
+            delta = ev - baseline
+            _require(math.isfinite(ev) and math.isfinite(baseline) and math.isfinite(delta),
+                     f"non-finite EV delta for {candidate_id}/{model_id}")
+            deltas[candidate_id][model_id] = delta
+    return deltas
+
+
+def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
+    """Repair derived signed-delta outputs without rerunning native certificates."""
+    matrix_path = next((path for path in (
+        artifact_dir / "hybrid-policy-ev-matrix-v1.json",
+        artifact_dir / "hybrid-policy-ev-matrix-v2.json",
+    ) if path.exists()), None)
+    _require(matrix_path is not None, "no hybrid EV matrix report found")
+    matrix = _read(matrix_path)
+    deltas = _signed_delta_matrix(matrix)
+    matrix["delta_vs_argmax_chips"] = deltas
+    matrix["absolute_delta_vs_argmax_chips"] = deltas
+    matrix["delta_semantics"] = (
+        "signed candidate root EV minus target_category_argmax root EV, in chips"
+    )
+    matrix["report_correction"] = {
+        "correction": "recomputed signed EV deltas for every candidate and opponent model",
+        "native_certificates_changed": False,
+        "root_evs_changed": False,
+        "legacy_artifact_history": "prior serialized report remains available in git history",
+    }
+    matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True,
+                                      allow_nan=False) + "\n", encoding="utf-8")
+    _write_summary_files(matrix, artifact_dir)
+    return {"artifact": matrix_path.name, "candidate_count": len(deltas),
+            "model_count": len(matrix["model_set"]),
+            "delta_count": sum(map(len, deltas.values()))}
+
+
 def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
+    deltas = _signed_delta_matrix(matrix)
     rows_by_pair = {
         (row["candidate"], row["model"]): row
         for row in matrix["native_certificates"]["certificates"]
@@ -146,11 +206,7 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
                     "candidate": candidate,
                     "opponent_model": model,
                     "root_ev_chips": format(float(ev), ".17g"),
-                    "delta_vs_argmax_chips": format(float(
-                        matrix.get("absolute_delta_vs_argmax_chips", {}).get(
-                            candidate, {}
-                        ).get(model, 0.0)
-                    ), ".17g"),
+                    "delta_vs_argmax_chips": format(deltas[candidate][model], ".17g"),
                     "intervention_count": matrix.get("intervention_count", {}).get(candidate, 0),
                     "candidate_policy_sha256": matrix.get("candidate_policy_hashes", {}).get(candidate, ""),
                     "combined_policy_sha256": matrix.get("combined_policy_hashes", {}).get(
@@ -184,6 +240,15 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
                          f"strict on {', '.join(row['strict_models']) or 'none'}.")
     else:
         lines.append("No weak-dominance relation was detected.")
+    lines.extend(["", "## Signed EV delta vs target category argmax", "",
+                  "Delta is candidate root EV minus target category argmax root EV, in chips.",
+                  "Negative values indicate lower EV than the reference.", "",
+                  "| Candidate | " + " | ".join(matrix["model_set"]) + " |",
+                  "|---|" + "---:|" * len(matrix["model_set"])])
+    for candidate in matrix["candidate_ev_by_model_chips"]:
+        cells = " | ".join(format(deltas[candidate][model], ".12g")
+                           for model in matrix["model_set"])
+        lines.append(f"| {candidate} | {cells} |")
     lines.extend([
         "", "## Native verification", "",
         (f"Certified pairs: {matrix['native_certificates']['native_certificate_count']}; "
@@ -194,17 +259,68 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
     (artifact_dir / "hybrid-policy-ev-matrix.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
+    _write_delta_svg(matrix, deltas, artifact_dir / "hybrid-policy-ev-delta.svg")
+
+
+def _write_delta_svg(matrix: dict[str, Any], deltas: dict[str, dict[str, float]],
+                     path: Path) -> None:
+    candidates = list(matrix["candidate_ev_by_model_chips"])
+    models = list(matrix["model_set"])
+    cell_w, cell_h, left, top = 118, 30, 210, 74
+    width = left + cell_w * len(models) + 24
+    height = top + cell_h * len(candidates) + 48
+    limit = max((abs(value) for values in deltas.values() for value in values.values()),
+                default=1.0) or 1.0
+    parts = [(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+              f'viewBox="0 0 {width} {height}" role="img" '
+              'aria-labelledby="title desc">'),
+             '<title id="title">Signed hybrid EV deltas</title>',
+             '<desc id="desc">Candidate root EV minus target category argmax root EV, in chips.</desc>',
+             '<rect width="100%" height="100%" fill="#ffffff"/>',
+             ('<text x="12" y="26" font-size="16" font-family="sans-serif">'
+              'Signed EV delta vs target category argmax (chips)</text>')]
+    for j, model in enumerate(models):
+        x = left + j * cell_w + 4
+        parts.append(f'<text x="{x}" y="{top - 10}" font-size="9" '
+                     f'font-family="sans-serif" transform="rotate(-35 {x} {top - 10})">'
+                     f'{html.escape(model)}</text>')
+    for i, candidate in enumerate(candidates):
+        y = top + i * cell_h
+        parts.append(f'<text x="{left - 8}" y="{y + 20}" font-size="11" '
+                     f'font-family="sans-serif" text-anchor="end">{html.escape(candidate)}</text>')
+        for j, model in enumerate(models):
+            value = deltas[candidate][model]
+            intensity = min(1.0, abs(value) / limit)
+            channel = round(245 - 150 * intensity)
+            if value >= 0:
+                fill = f"rgb({channel},{channel},245)"
+            else:
+                fill = f"rgb(245,{channel},{channel})"
+            x = left + j * cell_w
+            parts.append(f'<rect x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" '
+                         f'fill="{fill}" stroke="#ffffff"/>')
+            parts.append(f'<text x="{x + cell_w / 2:g}" y="{y + 20}" font-size="9" '
+                         f'font-family="sans-serif" text-anchor="middle">{value:.6g}</text>')
+    parts.append("</svg>")
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--artifact-dir", type=Path, required=True)
-    parser.add_argument("--native-executable", type=Path, required=True)
+    parser.add_argument("--native-executable", type=Path)
+    parser.add_argument("--report-only", action="store_true",
+                        help="recompute derived delta reports from existing EVs and certificates")
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
-    result = certify(args.root, args.artifact_dir, args.native_executable,
-                     workers=args.workers)
+    if args.report_only:
+        result = regenerate_delta_reports(args.artifact_dir)
+    else:
+        if args.native_executable is None:
+            parser.error("--native-executable is required unless --report-only is set")
+        result = certify(args.root, args.artifact_dir, args.native_executable,
+                         workers=args.workers)
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 

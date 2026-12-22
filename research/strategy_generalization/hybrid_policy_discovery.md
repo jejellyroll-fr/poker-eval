@@ -6,7 +6,33 @@ the complete policies against the historical eight-model set and the
 canonical registry-v2 nine-model set. The stored JSON records policy hashes,
 source hashes, ordered range hashes, exact fixed-policy EVs, discrete
 interaction terms, weak dominance, and native certificate digests. CSV and
-Markdown files expose the matrices for review.
+Markdown files expose the matrices for review; a signed-delta SVG heatmap is
+also generated.
+
+## Signed delta correction
+
+The first serialized reports defaulted control-candidate deltas to zero when
+those candidates did not have intervention-delta rows. An independent audit
+found 14 incorrect values in the historical eight-model matrix and 16 in the
+registry-v2 nine-model matrix. The affected root EVs and native certificates
+were valid; only the derived delta report fields were wrong.
+
+The corrected definition is, for every candidate `c` and opponent model `m`:
+
+```text
+delta_vs_argmax_chips[c, m] = root_ev_chips[c, m]
+                              - root_ev_chips[target_category_argmax, m]
+```
+
+The corrected outputs compute all 88 historical and 99 registry-v2 deltas,
+including `target_solver` and `certified_transfer` controls. They record the
+semantics explicitly. The legacy JSON field
+`absolute_delta_vs_argmax_chips` remains as an alias for compatibility, but
+its values are signed differences. The earlier serialized JSON digests were
+`ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b` (v1) and
+`8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc` (v2);
+Git history retains those superseded files. The correction does not change
+root EVs, policy hashes, or native certificate bytes.
 
 The experiment is retrospective and in-sample. It does not estimate
 population opponent frequencies, profitability, or transfer to another tree.
@@ -34,6 +60,18 @@ the Python value. It writes 64 certificates for historical v1 and 72 for
 registry v2. The exact registry-v2 report digest is included as a source
 dependency. Existing target solver, argmax, and transfer candidates are
 included as controls and retain their prior native certificate lineage.
+
+To regenerate only the derived JSON/CSV/Markdown/SVG delta reports from
+existing EV matrices and certificates, without rerunning native certificates:
+
+```sh
+python3 research/strategy_generalization/certify_hybrid_policy_discovery.py \
+  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v1 \
+  --report-only
+python3 research/strategy_generalization/certify_hybrid_policy_discovery.py \
+  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v2 \
+  --report-only
+```
 
 ## Decision map
 
