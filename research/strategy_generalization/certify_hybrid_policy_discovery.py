@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -39,6 +40,15 @@ def certify(
     ) if path.exists()), None)
     _require(matrix_path is not None, "no hybrid EV matrix report found")
     matrix = _read(matrix_path)
+    executable = native_executable.resolve(strict=True)
+    allowed_roots = ((root / "build").resolve(), (root / "build-economic").resolve())
+    _require(
+        executable.name == "pe-plo4-certify"
+        and any(executable.is_relative_to(path) for path in allowed_roots)
+        and executable.is_file()
+        and os.access(executable, os.X_OK),
+        "native certifier must be the built pe-plo4-certify under the repository build directory",
+    )
     manifest_path = (root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                      "plo4-solver-two-raise-1-tree-manifest.json")
     cert_dir = artifact_dir / "native-certificates"
@@ -56,10 +66,10 @@ def certify(
     def run(job: tuple[Path, Path, str, str, float]) -> dict[str, Any]:
         profile_path, certificate_path, candidate_id, model_id, expected = job
         completed = subprocess.run(
-            [str(native_executable), "--tree-manifest", str(manifest_path),
+            ["./pe-plo4-certify", "--tree-manifest", str(manifest_path),
              "--frozen-strategy", str(profile_path), "--range0", range0,
              "--range1", range1, "--max-iterations", "64"],
-            cwd=root, check=True, capture_output=True, text=True,
+            cwd=executable.parent, check=True, capture_output=True, text=True,
         )
         certificate = json.loads(completed.stdout)
         _require(certificate.get("schema") == "pe-plo4-tree-certification/v1",
