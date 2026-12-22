@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
+import subprocess  # nosec B404: a validated local certifier is needed for native EV certificates.
 from pathlib import Path
 from typing import Any
 
@@ -170,7 +170,7 @@ def _run_certifier(
             not any(executable.is_relative_to(path) for path in allowed_roots) or
             not executable.is_file() or not os.access(executable, os.X_OK)):
         raise SolverProfileError("certifier must be the built pe-plo4-certify under the repository build directory")
-    completed = subprocess.run(
+    completed = subprocess.run(  # nosec B603: static argv; executable is validated under the build root.
         [
         "./pe-plo4-certify",
         "--tree-manifest", str(TREE_PATH),
