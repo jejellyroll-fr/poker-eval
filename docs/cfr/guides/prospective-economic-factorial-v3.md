@@ -14,8 +14,9 @@ hero holding whose two side cards include two remaining tens, and a
 low-removal holding whose side cards are 4c5c. Both holdings make quads using
 the same two private cards of the board's paired rank. The opponent range
 includes every legal two-ten pair with a fixed side-card support plus three
-neutral controls. A separate non-quads negative control is included in each
-split.
+neutral controls. Neutral controls are checked against both hero holdings for
+card compatibility. The three splits use disjoint rank-pattern opponent range
+families. A separate non-quads negative control is included in each split.
 
 Each positive pair holds the following fields fixed: board, opponent weighted
 range, pot (100 chips), effective stack (150 chips), position, unopened river
@@ -29,20 +30,24 @@ independent observations.
 The generator is
 `research/strategy_generalization/generate_prospective_economic_v3_factorial.py`.
 It enumerates the exact Omaha constraint of two hole cards and three board
-cards using the repository's exact five-card ranker, checks card uniqueness and
-board/range disjointness, and rejects suit-isomorphic board overlap. Every
+cards with an independent category evaluator and cross-checks every hero and
+opponent hand against the repository's exact ranker. It checks card uniqueness,
+board/range disjointness, matched-pair seed identity, range-family separation,
+and rejects suit-isomorphic board overlap. Every
 positive hand must rank as quads or better and retain at least one compatible
 positive-weight opponent hand. Every negative control must have zero eligible
 hero hands. Preflight reports structural, positive-weight, compatible-pair,
 joint-mass, and normalized-mass fields separately. Realized intervention
 coverage remains `NOT EXECUTED`.
 
-The preregistration is
-`research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json`;
-its SHA-256 is
-`1cbec8a727b67a6feacff66468ecd99d57a753248288415511b8e34643d04f7b`. The
-fixture SHA-256 is
-`d3ad3828039a94f3427409e7023a334adeee9954c03fa642ec609972dd45de30`.
+The frozen fixture SHA-256 is
+`1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44` and the
+protocol SHA-256 is
+`e4a007872e0fc0951f25dada129cc5eeb76358720c017b9ab76bc29f19fd1aee`. The
+protocol declares all root-action metrics and matched contrasts, prohibits
+mixture fitting and winner selection, defines the minimum eligible mass, and
+records the small synthetic sample rationale and inference limits. It binds
+per-context native profile hashes; no donor or fallback policy is used.
 Across all six matched pairs, preflight eligible joint mass is lower in the
 high-removal holding than in its low-removal mate. These are exact fixture
 counts under the declared unit-weight ranges, not economic outcomes.
@@ -51,21 +56,55 @@ Each context also exposes seat-ordered `range0` and `range1`, explicit hero
 and opponent seats, and frozen `action_mapping` names so the independent
 evaluator can consume the same weighted ranges and action identities.
 
+## Development-only native references
+
+Before any candidate EV inspection, the v3 solver reference plan was frozen at
+100 DCFR iterations on the native lane-a binary with the five development
+contexts, then executed only on those development contexts. The run record is
+`research/strategy_generalization/results/prospective-economic-factorial-v3-native-manifest-v4.json`.
+It binds each native tree manifest and target profile by byte hash, the runner
+source hash, the lane binary hash, the fixture hash, and the protocol hash that
+preceded reference generation. No validation or final-test solver was run.
+
+All five profiles reached iteration 100. The four positive development
+references have NashConv about 0.7174729125 chips and exploitability about
+0.3587364563 chips. The negative control has NashConv about 2.6307990612 chips
+and exploitability about 1.3153995306 chips. These nonzero gaps make the
+profiles bounded synthetic opponent references, not equilibrium certificates
+or economic outcomes.
+
+The protocol was then extended with the native tree/profile hashes and exact
+evaluation source/certifier identities before candidate evaluation. Its
+current frozen SHA-256 is
+`e4a007872e0fc0951f25dada129cc5eeb76358720c017b9ab76bc29f19fd1aee`.
+`execution_status` remains `NOT EXECUTED` because no candidate root-action EV
+has been computed. The exact action evaluator is
+`research/strategy_generalization/development_action_profile_eval.py`; its
+guard requires the current protocol and fixture bytes, all development
+contexts, native binary, source map, and tree/profile hashes to match the
+frozen identities before the first certifier call.
+
+The protocol's 100%-pot action ID is the canonical native-tree ID `bet:1`; all
+five development trees expose exact root actions `check`, `bet:0.5`, and
+`bet:1`. The fixture and native reference generation were regenerated after
+the compatibility, seed, and split-range corrections.
+
 Regenerate both files with:
 
 ```sh
 python3 research/strategy_generalization/generate_prospective_economic_v3_factorial.py
+python3 research/strategy_generalization/freeze_prospective_economic_v3_references.py --prepare
+python3 research/strategy_generalization/run_prospective_economic_v3_references.py
+python3 research/strategy_generalization/freeze_prospective_economic_v3_references.py
 ```
 
 ## Execution gate and limitations
 
-No native solver, candidate policy, fixed-opponent EV, validation, or final-test
-outcome has been executed; protocol `execution_status` is `NOT EXECUTED`. The
-protocol declares strength-only and blocker-aware candidate procedures and two
-bet sizes, but it does not yet bind tree-bound opponent response profiles or an
-independent fixed-opponent root-EV oracle. Those are required before any
-economic execution. The final-test split must remain unopened until these exact
-components and their hashes are frozen and independently reviewed.
+No candidate policy, fixed-opponent EV, validation, or final-test outcome has
+been executed; protocol `execution_status` is `NOT EXECUTED`. Development
+native profiles and the fixed-opponent root-EV evaluator source are hash-bound.
+Independent review of the evaluator and the final frozen identity is still
+required before candidate execution. The final-test split remains unopened.
 
 This design can support a narrow descriptive test of T-pair removal for quads
 under the declared ranges after the execution gate is met. It cannot answer

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import itertools
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,11 @@ NEGATIVE_BOARDS = {
     "validation": ("validation-negative", "4c8dJcQhAs"),
     "final_test": ("final-negative", "2c5d8sJhQd"),
 }
+RANGE_FAMILIES = {
+    "development": {"side_support_rank": "2", "neutral_pair_ranks": ("A", "K", "Q", "J")},
+    "validation": {"side_support_rank": "3", "neutral_pair_ranks": ("9", "8", "7", "6")},
+    "final_test": {"side_support_rank": "6", "neutral_pair_ranks": ("5", "4", "3", "2")},
+}
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -72,31 +79,28 @@ def _available_rank_cards(rank: str, used: set[str]) -> list[str]:
     return [card for card in DECK if card[0] == rank and card not in used]
 
 
-def _target_pair_hands(board_cards: set[str], target_rank: str) -> list[tuple[str, ...]]:
+def _target_pair_hands(
+    board_cards: set[str], target_rank: str, side_support_rank: str,
+) -> list[tuple[str, ...]]:
     remaining = _available_rank_cards(target_rank, board_cards)
     if len(remaining) < 2:
         raise ValueError("board leaves fewer than two target-rank cards")
-    side_support: tuple[str, str] | None = None
-    for rank in RANKS:
-        if rank == target_rank:
-            continue
-        available = _available_rank_cards(rank, board_cards | {"4c", "5c"})
-        if len(available) >= 2:
-            side_support = (available[0], available[1])
-            break
-    if side_support is None:
+    available = _available_rank_cards(side_support_rank, board_cards | {"4c", "5c"})
+    if len(available) < 2:
         raise ValueError("could not find disjoint target-call side cards")
-    return [tuple((*pair, *side_support))
+    side_support = (available[0], available[1])
+    return [(*pair, *side_support)
             for pair in itertools.combinations(remaining, 2)]
 
 
 def _neutral_opponent_hands(
-    board_cards: set[str], target_rank: str,
+    board_cards: set[str], target_rank: str, *, reserved_cards: set[str] | None = None,
+    pair_ranks: tuple[str, ...],
 ) -> list[tuple[str, ...]]:
-    excluded = board_cards | {"4c", "5c"}
+    excluded = board_cards | {"4c", "5c"} | (reserved_cards or set())
     result: list[tuple[str, ...]] = []
     used_pair_ranks: set[str] = {target_rank}
-    for pair_rank in reversed(RANKS):
+    for pair_rank in pair_ranks:
         if pair_rank in used_pair_ranks:
             continue
         pair = _available_rank_cards(pair_rank, excluded)
@@ -115,7 +119,7 @@ def _neutral_opponent_hands(
                 break
         if len(side) != 2:
             continue
-        result.append(tuple((*pair_cards, *side)))
+        result.append((*pair_cards, *side))
         used_pair_ranks.add(pair_rank)
         if len(result) == 3:
             return result
@@ -128,6 +132,55 @@ def _eligible_hand(board_cards: list[str], hole: tuple[str, ...]) -> bool:
     return omaha_best_value(hole, board_cards)[0] >= 7
 
 
+def _independent_five_card_category(hand: tuple[str, ...]) -> int:
+    """Independent category-only evaluator used to cross-check fixture hands."""
+    if len(hand) != 5 or len(set(hand)) != 5 or any(card not in DECK for card in hand):
+        raise ValueError("independent evaluator requires five distinct deck cards")
+    rank_values = {rank: value for value, rank in enumerate(RANKS, start=2)}
+    values = sorted((rank_values[card[0]] for card in hand), reverse=True)
+    counts = sorted(Counter(values).values(), reverse=True)
+    flush = len({card[1] for card in hand}) == 1
+    distinct = sorted(set(values))
+    straight = len(distinct) == 5 and distinct[-1] - distinct[0] == 4
+    wheel = distinct == [2, 3, 4, 5, 14]
+    if flush and (straight or wheel):
+        return 8
+    if counts == [4, 1]:
+        return 7
+    if counts == [3, 2]:
+        return 6
+    if flush:
+        return 5
+    if straight or wheel:
+        return 4
+    if counts == [3, 1, 1]:
+        return 3
+    if counts == [2, 2, 1]:
+        return 2
+    if counts == [2, 1, 1, 1]:
+        return 1
+    return 0
+
+
+def independent_omaha_category(hole: tuple[str, ...], board_cards: list[str]) -> int:
+    """Enumerate exactly two private and three board cards independently."""
+    if len(hole) != 4 or len(board_cards) != 5 or len(set(hole + tuple(board_cards))) != 9:
+        raise ValueError("independent Omaha category input is invalid")
+    return max(
+        _independent_five_card_category(tuple(hole_pair + board_triple))
+        for hole_pair in itertools.combinations(hole, 2)
+        for board_triple in itertools.combinations(board_cards, 3)
+    )
+
+
+def _cross_check_omaha_hand(hole: tuple[str, ...], board_cards: list[str], context: str) -> int:
+    independent = independent_omaha_category(hole, board_cards)
+    project_category = omaha_best_value(hole, board_cards)[0]
+    if independent != project_category:
+        raise ValueError(f"independent Omaha category mismatch for {context}")
+    return independent
+
+
 def _negative_hand(board_cards: list[str], opponent_hands: list[tuple[str, ...]]) -> tuple[str, ...]:
     forbidden = set(board_cards).union(*(set(hand) for hand in opponent_hands))
     for first_rank, second_rank in itertools.combinations(reversed(RANKS), 2):
@@ -135,7 +188,7 @@ def _negative_hand(board_cards: list[str], opponent_hands: list[tuple[str, ...]]
         second = [card for card in _available_rank_cards(second_rank, forbidden)]
         for first_pair in itertools.combinations(first, 2):
             for second_pair in itertools.combinations(second, 2):
-                hole = tuple((*first_pair, *second_pair))
+                hole = (*first_pair, *second_pair)
                 if omaha_best_value(hole, board_cards)[0] < 7:
                     return hole
     raise ValueError("could not construct a legal non-quads negative control")
@@ -181,7 +234,13 @@ def _make_context(
         raise ValueError(f"private hand collides with board in {context_id}")
     if any(len(hand) != 4 or len(set(hand)) != 4 for hand in [hero, *opponent]):
         raise ValueError(f"private hand is not four distinct cards in {context_id}")
-    if _eligible_hand(board_cards, hero) != (expectation == "positive"):
+    hero_category = _cross_check_omaha_hand(tuple(hero), board_cards, context_id + ":hero")
+    opponent_categories = [
+        _cross_check_omaha_hand(tuple(hand), board_cards,
+                                context_id + f":opponent-{index}")
+        for index, hand in enumerate(opponent)
+    ]
+    if (hero_category >= 7) != (expectation == "positive"):
         raise ValueError(f"Omaha category disagrees with selector expectation in {context_id}")
     coverage = _range_preflight(board_cards, [hero], opponent)
     if expectation == "positive" and coverage["compatible_positive_weight_eligible_pairs"] < 1:
@@ -207,12 +266,12 @@ def _make_context(
         "action_mapping": {
             "check": "check",
             "bet_50": "bet:0.5",
-            "bet_100": "bet:1.0",
+            "bet_100": "bet:1",
         },
         "eligible_action_mapping": {
             "check": "check",
             "bet_50_percent": "bet:0.5",
-            "bet_100_percent": "bet:1.0",
+            "bet_100_percent": "bet:1",
         },
         "pot": 100,
         "stack": 150,
@@ -221,10 +280,10 @@ def _make_context(
         "min_raise": 2,
         "bet_fractions": [0.5, 1.0],
         "raise_fractions": [],
-        "seed": 6200 + sum(board.encode("ascii")) + len(context_id),
-        "checkpoint_ancestry_id": f"plo4-econ-v3-{context_id}",
+        "seed": 6200 + sum(board.encode("ascii")),
         "selector": "exact Omaha made-hand category quads or better",
-        "exact_omaha_category": omaha_best_value(tuple(hero), board_cards)[0],
+        "exact_omaha_category": hero_category,
+        "opponent_omaha_categories": opponent_categories,
         "coverage_preflight": coverage,
     }
 
@@ -249,9 +308,15 @@ def build_fixture() -> dict[str, Any]:
             low_side = ("4c", "5c")
             if set(low_side) & used or set(low_side) & set(high_side):
                 raise ValueError(f"fixed low-removal controls collide on {board}")
-            opponent = _target_pair_hands(used, "T") + _neutral_opponent_hands(used, "T")
-            high_hero = tuple((*quads_cards, *high_side))
-            low_hero = tuple((*quads_cards, *low_side))
+            high_hero = (*quads_cards, *high_side)
+            low_hero = (*quads_cards, *low_side)
+            range_family = RANGE_FAMILIES[split]
+            opponent = _target_pair_hands(
+                used, "T", range_family["side_support_rank"]
+            ) + _neutral_opponent_hands(
+                used, "T", reserved_cards=set(high_hero) | set(low_hero),
+                pair_ranks=range_family["neutral_pair_ranks"],
+            )
             high_id = f"{family_id}-high-removal"
             low_id = f"{family_id}-low-removal"
             for context_id, hero, rank in (
@@ -287,7 +352,12 @@ def build_fixture() -> dict[str, Any]:
             raise ValueError(f"suit-isomorphic negative-control leakage: {negative_board}")
         all_boards.add(key)
         negative_cards = cards(negative_board)
-        opponent = _target_pair_hands(set(negative_cards), "T") + _neutral_opponent_hands(set(negative_cards), "T")
+        range_family = RANGE_FAMILIES[split]
+        opponent = _target_pair_hands(
+            set(negative_cards), "T", range_family["side_support_rank"]
+        ) + _neutral_opponent_hands(
+            set(negative_cards), "T", pair_ranks=range_family["neutral_pair_ranks"]
+        )
         negative_hero = _negative_hand(negative_cards, opponent)
         contexts.append(_make_context(
             context_id=negative_id, family_id=negative_id, split=split,
@@ -310,6 +380,12 @@ def build_protocol(fixture: dict[str, Any]) -> dict[str, Any]:
     fixture_bytes = (json.dumps(fixture, indent=2, sort_keys=True) + "\n").encode()
     source_path = Path(__file__)
     evaluator_path = ROOT / "research/strategy_generalization/solver_profile_rows.py"
+    independent_source = {
+        "five_card_category": inspect.getsource(_independent_five_card_category),
+        "omaha_category": inspect.getsource(independent_omaha_category),
+        "rank_order": RANKS,
+        "deck": DECK,
+    }
     split_summary: dict[str, dict[str, Any]] = {}
     for split in ("development", "validation", "final_test"):
         rows = [row for row in fixture["contexts"] if row["split"] == split]
@@ -336,6 +412,7 @@ def build_protocol(fixture: dict[str, Any]) -> dict[str, Any]:
         "source_hashes": {
             "generator_sha256": sha256_bytes(source_path.read_bytes()),
             "exact_omaha_evaluator_sha256": sha256_bytes(evaluator_path.read_bytes()),
+            "independent_omaha_evaluator_sha256": canonical_sha256(independent_source),
         },
         "hypotheses": {
             "H2": "Removing opponent two-T call-combinations reduces their compatible joint mass.",
@@ -351,7 +428,7 @@ def build_protocol(fixture: dict[str, Any]) -> dict[str, Any]:
         "action_mapping": {
             "check": "check",
             "bet_50": "bet:0.5",
-            "bet_100": "bet:1.0",
+            "bet_100": "bet:1",
         },
         "candidate_policy_procedure": {
             "selector": "exact Omaha quads-or-better made-hand category",
@@ -362,6 +439,30 @@ def build_protocol(fixture: dict[str, Any]) -> dict[str, Any]:
             "size_sensitivity": "evaluate check, 0.5-pot bet, and 1.0-pot bet as separate frozen pure actions",
             "tuning_budget": 0,
         },
+        "decision_rules": {
+            "report_all_preregistered_root_actions": ["check", "bet:0.5", "bet:1"],
+            "primary_metric": "exact fixed-opponent hero policy_value.chips",
+            "paired_contrast": "high-removal EV minus low-removal EV within each board family and action",
+            "opponent_response_metric": "compatible-mass-weighted call/fold probabilities per hero combo",
+            "minimum_eligible_joint_mass": 1,
+            "minimum_positive_contexts_per_split": 4,
+            "winner_selection_threshold": "none; report estimates without selecting a winner",
+            "mixture_weights": {"check": 1.0, "bet:0.5": 0.0, "bet:1": 0.0},
+            "mixture_policy": "no mixtures are fit; each root action is evaluated as a separate pure policy",
+            "multiple_testing": "no confirmatory significance testing; all contrasts are descriptive",
+        },
+        "opponent_policy_identity": {
+            "response_policy": "native target profile frozen per context before candidate execution",
+            "revision_hashes": "native target profile byte hashes in native_artifacts; no later revisions accepted",
+            "donor_policy": "not applicable; no donor policy is used",
+            "fallback_policy": "not applicable; no hybrid candidate is selected in this bounded action comparison",
+            "policy_revisions_after_freeze": 0,
+        },
+        "solver_lineage": {
+            "checkpoint": "not applicable; native profiles are generated from source, seed and frozen game inputs",
+            "identity_rule": "runner source hash, lane binary hash, context seed and native profile byte hash",
+            "context_seeds": {row["context_id"]: row["seed"] for row in fixture["contexts"]},
+        },
         "opponent_model_status": "constructed policy profiles and tree-bound hashes are not yet generated; candidate economic execution is gated",
         "split_design": split_summary,
         "sample_design": {
@@ -370,6 +471,7 @@ def build_protocol(fixture: dict[str, Any]) -> dict[str, Any]:
             "negative_controls_per_split": 1,
             "independent_positive_board_families_total": 6,
             "negative_control_board_families_total": 3,
+            "rationale": "two matched positive board families per split permit within-board blocker contrasts; one negative board per split checks selector specificity; this is a bounded deterministic synthetic design, not population sampling",
             "inference_limit": "small descriptive synthetic finite set; no population inference or profitability claim",
         },
         "final_test_gate": "do not execute final_test until candidate profiles, opponent response profiles, EV oracle, and policy hashes are frozen and independently reviewed",
