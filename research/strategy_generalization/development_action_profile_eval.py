@@ -108,6 +108,12 @@ def _board_cards(value: Any) -> list[str]:
     return cards
 
 
+def _canonical_json_sha256(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         allow_nan=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
 def _preflight_context_output_dirs(output_dir: Path, context_ids: list[str]) -> dict[str, Path]:
     _require(not output_dir.exists() or not any(output_dir.iterdir()),
              f"refusing to reuse nonempty evaluation output directory: {output_dir}")
@@ -164,6 +170,28 @@ def _validate_frozen_contexts(
     _require(protocol.get("action_mapping") == action_mapping,
              "action mapping differs from the frozen protocol")
     fixture_contexts = fixture.get("contexts", [])
+    split_design = protocol.get("split_design")
+    _require(isinstance(split_design, dict),
+             "protocol does not bind development/validation/final split manifests")
+    for split in ("development", "validation", "final_test"):
+        split_rows = [context for context in fixture_contexts
+                      if context.get("split") == split]
+        summary = split_design.get(split)
+        _require(isinstance(summary, dict) and
+                 summary.get("context_count") == len(split_rows) and
+                 summary.get("positive_context_count") == sum(
+                     context.get("coverage_expectation") == "positive"
+                     for context in split_rows
+                 ) and
+                 summary.get("negative_control_count") == sum(
+                     context.get("coverage_expectation") == "negative_control"
+                     for context in split_rows
+                 ) and
+                 summary.get("independent_board_family_count") ==
+                 len({context.get("family_id") for context in split_rows}) and
+                 summary.get("context_manifest_sha256") ==
+                 _canonical_json_sha256(split_rows),
+                 f"{split} manifest differs from the frozen fixture")
     development_contexts = [context for context in fixture_contexts
                             if context.get("split") == "development"]
     if require_complete_development_split:

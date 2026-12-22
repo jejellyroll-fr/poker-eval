@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from development_action_profile_eval import (
+    _canonical_json_sha256,
     _preflight_context_output_dirs,
     _validate_action_mapping,
     _validate_frozen_contexts,
@@ -180,9 +181,15 @@ def test_batch_preflights_every_split_before_any_evaluation(tmp_path: Path):
 def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_path: Path):
     context = {"context_id": "development-1", "split": "development",
                "hero_seat": 0, "opponent_seat": 1,
+               "family_id": "development-board", "coverage_expectation": "positive",
                "action_mapping": {"check": "check", "bet_50": "bet:0.5"}}
+    validation = dict(context, context_id="validation-1", split="validation",
+                      family_id="validation-board")
+    final = dict(context, context_id="final-1", split="final_test",
+                 family_id="final-board")
+    fixture_contexts = [context, validation, final]
     fixture_path = tmp_path / "fixture.json"
-    fixture_path.write_text(json.dumps({"contexts": [context]}, sort_keys=True) + "\n")
+    fixture_path.write_text(json.dumps({"contexts": fixture_contexts}, sort_keys=True) + "\n")
     fixture_sha = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
     source_sha = {"certifier_binary": "e" * 64}
     native_lane_sha = "f" * 64
@@ -199,6 +206,17 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
         "evaluation_source_sha256": source_sha,
         "native_artifacts": native_artifacts,
         "action_mapping": {"check": "check", "bet_50": "bet:0.5"},
+        "split_design": {
+            split: {
+                "context_count": 1,
+                "positive_context_count": 1,
+                "negative_control_count": 0,
+                "independent_board_family_count": 1,
+                "context_manifest_sha256": _canonical_json_sha256([row]),
+            }
+            for split, row in (("development", context), ("validation", validation),
+                               ("final_test", final))
+        },
     }
     protocol_path.write_text(json.dumps(protocol, sort_keys=True) + "\n")
     protocol_sha = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
