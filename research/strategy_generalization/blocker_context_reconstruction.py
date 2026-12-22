@@ -19,6 +19,21 @@ from solver_profiles import canonical_profile_hash
 SCHEMA = "pe-plo4-blocker-context-reconstruction/v1"
 
 
+def _opponent_path_reach(
+    decisions_by_path: dict[str, dict[str, Any]], node_path: str, actor_seat: int, hand: str
+) -> float:
+    """Probability of the opponent's own actions on a public history for one combo."""
+    reach = 1.0
+    parent_path = "r"
+    for action_id in node_path.split("/")[1:]:
+        parent = decisions_by_path[parent_path]
+        if parent["player"] == actor_seat:
+            parent_combo = next(row for row in parent["combos"] if row["hand"] == hand)
+            reach *= float(parent_combo["action_probabilities"][action_id])
+        parent_path += "/" + action_id
+    return reach
+
+
 def evaluate_profile_root(
     manifest: dict[str, Any], profile: dict[str, Any], ranges_text: tuple[str, str] | list[str]
 ) -> list[float]:
@@ -173,20 +188,20 @@ def conditional_opponent_actions(
              if isinstance(board_text, str) else list(board_text))
     hand_ranks = [[omaha_best_value(combo["cards"], board) for combo in seat_range]
                   for seat_range in ranges]
-    def terminal(node: dict[str, Any], c0: int, c1: int) -> tuple[float, float, float, float, float]:
+    def terminal(node: dict[str, Any], c0: int, c1: int) -> tuple[float, float, float, float, float, float]:
         if node["terminal_kind"] == "fold":
-            return (float(node["payoff"][0]), float(node["payoff"][1]), 0.0, 0.0, 0.0)
+            return (float(node["payoff"][0]), float(node["payoff"][1]), 0.0, 0.0, 0.0, 0.0)
         r0, r1 = hand_ranks[0][c0], hand_ranks[1][c1]
         pot = float(node["pot"]) - float(node.get("rake", 0.0))
         i0, i1 = map(float, node["invested"])
         if r0 > r1:
-            return (pot - i0, -i1, 1.0, 1.0, 0.0)
+            return (pot - i0, -i1, 1.0, 1.0, 0.0, 0.0)
         if r0 < r1:
-            return (-i0, pot - i1, 1.0, 0.0, 0.0)
-        return (pot * 0.5 - i0, pot * 0.5 - i1, 1.0, 0.0, 1.0)
+            return (-i0, pot - i1, 1.0, 0.0, 1.0, 0.0)
+        return (pot * 0.5 - i0, pot * 0.5 - i1, 1.0, 0.0, 0.0, 1.0)
 
     def pair_value(current_id: int, c0: int, c1: int,
-                   force: tuple[int, int] | None = None) -> tuple[float, float, float, float, float]:
+                   force: tuple[int, int] | None = None) -> tuple[float, float, float, float, float, float]:
         current = tree_nodes[current_id]
         if current.get("terminal"):
             return terminal(current, c0, c1)
@@ -194,7 +209,7 @@ def conditional_opponent_actions(
         acting = int(current["player"])
         combo = c0 if acting == 0 else c1
         actions = current["actions"]
-        values = [0.0] * 5
+        values = [0.0] * 6
         for action_index, action in enumerate(actions):
             if force is not None and current_id == force[0]:
                 probability = 1.0 if action_index == force[1] else 0.0
@@ -209,7 +224,7 @@ def conditional_opponent_actions(
     action_values: list[dict[str, Any]] = []
     for action_index, action_id in enumerate(node["action_ids"]):
         total_mass = 0.0
-        totals = [0.0] * 5
+        totals = [0.0] * 6
         pair_values = []
         for combo_index, hand in enumerate(ranges[opponent_seat]):
             if opponent_hand["mask"] & hand["mask"]:
@@ -232,13 +247,17 @@ def conditional_opponent_actions(
                                 "opponent_hand": hand["label"], "weight": weight,
                                 "utility_chips": continuation[opponent_seat],
                                 "showdown_probability": continuation[2],
-                                "win_probability": continuation[3],
-                                "tie_probability": continuation[4]})
+                                "win_probability": continuation[3 + opponent_seat],
+                                "tie_probability": continuation[5]})
         action_values.append({"action_id": action_id,
                               "continuation_ev_chips": totals[opponent_seat] / total_mass,
                               "showdown_probability": totals[2] / total_mass,
-                              "showdown_win_probability": totals[3] / totals[2] if totals[2] else None,
-                              "showdown_tie_probability": totals[4] / totals[2] if totals[2] else None,
+                              "showdown_win_probability": (
+                                  (totals[3] if opponent_seat == 0 else
+                                   totals[3 + opponent_seat]) / totals[2]
+                                  if totals[2] else None
+                              ),
+                              "showdown_tie_probability": totals[5] / totals[2] if totals[2] else None,
                               "compatible_pairs": pair_values})
     actor_combo_values = []
     for actor_combo, actor_hand in enumerate(ranges[opponent_seat]):
@@ -366,12 +385,19 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
         opponent_seat = 1 - hero_seat
         opponent_node = next(item for item in decisions if item["player"] == opponent_seat)
         node_combos_by_hand = {combo["hand"]: combo for combo in node["combos"]}
+        path_actions = node["path"].split("/")[1:]
+        by_path = {item["path"]: item for item in decisions}
         for hero in opponent_node["combos"]:
             compatible = [node_combos_by_hand[actor["hand"]] for actor in node["combos"]
                           if not (int(hero["hand_mask"]) & int(actor["hand_mask"]))]
-            mass = sum(range_weights[hero_seat][actor["hand"]] for actor in compatible)
+            mass_by_hand = {
+                actor["hand"]: range_weights[hero_seat][actor["hand"]] *
+                _opponent_path_reach(by_path, node["path"], hero_seat, actor["hand"])
+                for actor in compatible
+            }
+            mass = sum(mass_by_hand.values())
             action_mass = {
-                action: sum(range_weights[hero_seat][actor["hand"]] *
+                action: sum(mass_by_hand[actor["hand"]] *
                             float(actor["action_probabilities"][action]) for actor in compatible) / mass
                 for index, action in enumerate(node["action_ids"])
             } if mass > 0 else None
@@ -380,6 +406,7 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                 "compatible_opponent_count": len(compatible),
                 "compatible_opponent_hands": [actor["hand"] for actor in compatible],
                 "compatible_mass": mass,
+                "opponent_path_reach_by_hand": mass_by_hand,
                 "compatible_mass_status": "SUPPORTED" if mass > 0 else "UNSUPPORTED_ZERO_MASS",
                 "opponent_action_mass": action_mass,
             })
@@ -438,14 +465,21 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
             weights = range_weights.get(acting_seat, {})
             if any(row["hand"] not in weights for row in compatible):
                 raise ValueError(f"node {node['node']} lacks an explicit actor range weight")
-            mass = sum(weights[row["hand"]] for row in compatible)
+            path_actions = node["path"].split("/")[1:]
+            reach_by_hand = {
+                row["hand"]: _opponent_path_reach(by_path, node["path"], acting_seat, row["hand"])
+                for row in compatible
+            }
+            mass_by_hand = {row["hand"]: weights[row["hand"]] * reach_by_hand[row["hand"]]
+                            for row in compatible}
+            mass = sum(mass_by_hand.values())
             if mass <= 0.0:
                 conditioned.append({"node": node["node"], "hero_hand": hero["hand"],
                                     "compatible_count": len(compatible), "compatible_mass": mass,
                                     "action_mass": None})
                 continue
             action_mass = {
-                action: sum(weights[row["hand"]] * float(row["action_probabilities"][i])
+                action: sum(mass_by_hand[row["hand"]] * float(row["action_probabilities"][i])
                             for row in compatible) / mass
                 for i, action in enumerate(node["action_ids"])
             }
@@ -453,8 +487,9 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                 action: [
                     {"hand": row["hand"],
                      "range_weight": weights[row["hand"]],
+                     "opponent_path_reach": reach_by_hand[row["hand"]],
                      "action_probability": float(row["action_probabilities"][i]),
-                     "unnormalized_action_mass": weights[row["hand"]] *
+                     "unnormalized_action_mass": mass_by_hand[row["hand"]] *
                          float(row["action_probabilities"][i])}
                     for row in compatible
                 ]
@@ -462,7 +497,8 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
             }
             conditioned.append({"node": node["node"], "acting_seat": acting_seat,
                                 "hero_hand": hero["hand"], "compatible_count": len(compatible),
-                                "compatible_mass": mass, "action_mass": action_mass,
+                                "compatible_mass": mass, "opponent_path_reach_by_hand": reach_by_hand,
+                                "action_mass": action_mass,
                                 "action_conditioned_opponent_ranges": action_conditioned_ranges})
     pairwise_audit = []
     for node in decisions:

@@ -125,23 +125,48 @@ def build_finite_model_set(
     category_argmax: dict[str, Any],
     transfer: dict[str, Any],
     ranges_text: tuple[str, str],
+    *, seat: int = 0,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build target-solver, fitted, transfer and explicit stress policies."""
     for label, profile in (("target_solver", reference), ("target_mixed", mixed),
                            ("target_category_argmax", category_argmax),
                            ("certified_transfer", transfer)):
         _validate_profile(profile, reference, label)
-    overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
-    underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
-    same_aggregate, metadata = _aggregate_preserving_policy(reference, 0, ranges_text)
+    if seat not in (0, 1):
+        raise ValueError("seat must be 0 or 1")
+    ranges = [parse_weighted_range(text, f"range{index}")
+              for index, text in enumerate(ranges_text)]
+    weights = [float(hand["weight"]) for hand in ranges[seat]]
+    eligible = []
+    for row in reference["decisions"]:
+        if int(row["player"]) != seat or "fold" not in row["action_ids"] or "call" not in row["action_ids"]:
+            continue
+        maximum_delta = min(
+            float(row["probabilities"][row["action_ids"].index("call")][0]),
+            float(row["probabilities"][row["action_ids"].index("fold")][1]) /
+            (weights[0] / weights[1]),
+        )
+        if maximum_delta > 1e-12:
+            eligible.append((maximum_delta, row))
+    if not eligible:
+        raise SolverProfileError(f"seat {seat} has no fold/call combo mass for aggregate stress")
+    maximum_delta, stress_row = max(eligible, key=lambda item: item[0])
+    stress_node = int(stress_row["node"])
+    overfold = _fold_scaled_policy(reference, seat, multiplier=1.5, model_id="overfold_stress")
+    underfold = _fold_scaled_policy(reference, seat, multiplier=0.5, model_id="underfold_stress")
+    same_aggregate, metadata = _aggregate_preserving_policy(
+        reference, seat, ranges_text, node_id=stress_node,
+        delta=min(0.05, maximum_delta / 2.0),
+    )
+    suffix = f"seat{seat}"
     models = {
-        "target_solver_seat0": reference,
-        "target_mixed_fit_seat0": mixed,
-        "target_category_argmax_seat0": category_argmax,
-        "certified_transfer_seat0": transfer,
-        "overfold_stress_seat0": overfold,
-        "underfold_stress_seat0": underfold,
-        "same_aggregate_different_combo_seat0": same_aggregate,
+        f"target_solver_{suffix}": reference,
+        f"target_mixed_fit_{suffix}": mixed,
+        f"target_category_argmax_{suffix}": category_argmax,
+        f"certified_transfer_{suffix}": transfer,
+        f"overfold_stress_{suffix}": overfold,
+        f"underfold_stress_{suffix}": underfold,
+        f"same_aggregate_different_combo_{suffix}": same_aggregate,
     }
     return models, metadata
 

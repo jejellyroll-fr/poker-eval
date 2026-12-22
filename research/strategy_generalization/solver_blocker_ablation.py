@@ -126,10 +126,13 @@ def build_four_arms(
         target, target_rows, manifest, expected_profile_id=profile_id
     )
     blocker_blind = build_target_fit_argmax_policy(target, target_rows)
-    range0 = rows_export.parse_weighted_range(ranges_text[0], "range0")
+    opponent_seat = 1 - seat
+    opponent_range = rows_export.parse_weighted_range(
+        ranges_text[opponent_seat], f"range{opponent_seat}"
+    )
     board_cards = rows_export._board_cards_from_text(manifest["board"])
     board_mask = rows_export._board_mask(board_cards)
-    opponent = [hand for hand in range0 if not (hand["mask"] & board_mask)]
+    opponent = [hand for hand in opponent_range if not (hand["mask"] & board_mask)]
     ranks = {hand["label"]: rows_export.omaha_best_value(hand["cards"], board_cards)
              for hand in opponent}
     best_rank = max(ranks.values())
@@ -189,7 +192,11 @@ def evaluate_four_arms(
     )
     hero_range = rows_export.parse_weighted_range(ranges_text[seat], f"range{seat}")
     conditioned_contexts = []
-    for node_id in (30, 45):
+    opponent_node_ids = sorted(
+        int(node["id"]) for node in manifest["nodes"]
+        if not node.get("terminal") and int(node["player"]) == 1 - seat
+    )
+    for node_id in opponent_node_ids:
         for hero_combo_index, hero_hand in enumerate(hero_range):
             context = conditional_opponent_actions(
                 manifest, target, ranges_text, seat, node_id, hero_combo_index
@@ -255,10 +262,11 @@ def evaluate_four_arms(
         json.loads((Path(__file__).resolve().parents[2] /
                     "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                     "v4-profile0-to-v3-profile1-certified_transfer-profile.json").read_text()),
-        ranges_text,
+        ranges_text, seat=1 - seat,
     )
     finite_set_evaluation = evaluate_finite_opponent_set(
-        manifest, target, candidate_profiles, finite_models, ranges_text, hero_seat=seat
+        manifest, target, candidate_profiles, finite_models, ranges_text, hero_seat=seat,
+        nominal_model=f"target_solver_seat{1 - seat}",
     )
     model_weights = {model_id: 1.0 / len(finite_models) for model_id in finite_models}
     finite_set_summary = {
@@ -269,6 +277,7 @@ def evaluate_four_arms(
         "model_policy_hashes": {
             model_id: profile["strategy_hash"] for model_id, profile in finite_models.items()
         },
+        "opponent_seat": 1 - seat,
         "model_provenance": finite_set_evaluation["model_provenance"],
         "root_target_seat_ev_by_model_chips": finite_set_evaluation[
             "candidate_ev_by_model_chips"
