@@ -116,3 +116,17 @@ def from_payload(payload: dict[str, Any]) -> OpponentModelRecord:
     except (KeyError, TypeError) as exc:
         raise ValueError("malformed opponent model registry record") from exc
 
+
+def resolve_registry_ref(registry: dict[str, Any], reference: dict[str, str]) -> dict[str, Any]:
+    """Resolve an explicit downstream (model ID, immutable revision) reference."""
+    if registry.get("schema") != SCHEMA:
+        raise ValueError("unsupported opponent model registry schema")
+    if set(reference) != {"model_id", "revision"} or not all(reference.values()):
+        raise ValueError("registry reference requires model_id and revision")
+    matches = [record for record in registry.get("records", [])
+               if record.get("model_id") == reference["model_id"]
+               and record.get("revision") == reference["revision"]]
+    if len(matches) != 1:
+        raise ValueError("opponent model registry reference must resolve exactly once")
+    return matches[0]
+

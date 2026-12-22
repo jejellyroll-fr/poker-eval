@@ -4,7 +4,12 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "strategy_generalization"))
-from opponent_model_registry import OpponentModelRecord, from_payload, validate_registry
+from opponent_model_registry import (
+    OpponentModelRecord,
+    from_payload,
+    resolve_registry_ref,
+    validate_registry,
+)
 
 
 def record(**changes):
@@ -64,4 +69,29 @@ def test_round_trip_payload_and_hash_stability():
 def test_changed_perturbation_requires_reason():
     with pytest.raises(ValueError, match="adjustment reason"):
         record(effective_perturbation=0.04)
+
+
+def test_downstream_reference_resolves_exact_immutable_revision():
+    older = record(revision="v1")
+    newer = record(revision="v2", requested_perturbation=0.05,
+                   effective_perturbation=0.03781450566,
+                   adjustment_reason="clipped")
+    registry = validate_registry([older, newer])
+    assert resolve_registry_ref(registry, {
+        "model_id": "same_aggregate_different_combo_seat0", "revision": "v2",
+    })["record_hash"] == newer.record_hash
+    with pytest.raises(ValueError, match="resolve exactly once"):
+        resolve_registry_ref(registry, {
+            "model_id": "same_aggregate_different_combo_seat0", "revision": "v3",
+        })
+
+
+def test_checked_in_historical_registry_keeps_both_behavior_revisions():
+    artifact = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results" / "opponent-model-registry-v1.json"
+    registry = __import__("json").loads(artifact.read_text())
+    records = registry["records"]
+    assert [entry["revision"] for entry in records] == ["v1", "v2"]
+    assert records[0]["full_policy_artifact_hash"].endswith("732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549")
+    assert records[1]["full_policy_artifact_hash"].endswith("fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a")
+    assert records[0]["behavioral_policy_hash"] != records[1]["behavioral_policy_hash"]
 
