@@ -14,11 +14,14 @@ def test_checked_in_solver_rows_are_not_mislabeled_as_blocker_ablation():
     rows = json.loads((ROOT / "research/strategy_generalization/results/solver-profile-rows-plo4-v4.json").read_text())
     transfer = json.loads((ROOT / "research/strategy_generalization/results/solver-complete-policy-transfer-plo4-v1.json").read_text())
     report = readiness.assess(rows, transfer)
+    checked_in = json.loads((ROOT / "research/strategy_generalization/results/solver-blocker-readiness-plo4-v1.json").read_text())
+    assert report == checked_in
     assert report["status"] == "PARTIAL"
     assert report["emitted_numerical_evidence"] is False
     assert "per-combo conditional action EV rows for source profiles" in report["available_artifact_capabilities"]
     assert "per-combo source policy probabilities" in report["available_artifact_capabilities"]
     assert report["complete_transferred_policy_persisted"] is False
+    assert report["emitted_numerical_evidence"] is False
     coverage = report["source_profile_row_coverage"]
     assert coverage["profile_count"] == 2
     assert coverage["acting_seats"] == [0, 1]
