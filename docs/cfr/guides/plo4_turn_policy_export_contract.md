@@ -22,6 +22,22 @@ evidence. This gap also means #610 composition semantics cannot be faithfully
 applied across turns yet: action history, seat, contributions, stacks, and
 reach must be carried into the river continuation.
 
+## Independently testable chance foundation
+
+`research/strategy_generalization/turn_river_chance.py` now enumerates
+compatible weighted private-hand pairs and the legal river cards for each
+pair. For a four-card turn board and two disjoint four-card hands, it verifies
+40 legal rivers and assigns `1/40` conditional chance to each. The marginal
+river distribution is weighted by the compatible joint range mass. The
+regression fixture has nine compatible pairs and 40 runouts per pair.
+
+This foundation does not export a native solver policy, traverse betting
+actions, propagate action reach, resolve river continuation policies, or
+compute payoff/EV. Its output is explicitly scoped to range compatibility and
+chance; it is not turn–river strategy evidence. The remaining producer must
+bind the native solver's strategy rows, history and per-combo reaches to these
+transitions before an economic composition can be evaluated.
+
 ## Research export contract
 
 `research/strategy_generalization/turn_policy_export_contract.py` implements a
