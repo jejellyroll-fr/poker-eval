@@ -1,6 +1,6 @@
 # PLO4 turn policy export boundary
 
-## Current native boundary
+## Native producer milestone
 
 `pe-plo4-lane-a` accepts a four-card turn board for a solve, but its versioned
 tree-manifest and frozen-profile path is a river-tree path. In
@@ -8,19 +8,33 @@ tree-manifest and frozen-profile path is a river-tree path. In
 rejects boards with four cards. `cert_validate_weighted_ranges()` in
 `src/solver/domain/plo4_certification.c` likewise requires a five-card board.
 
-The turn-board solver path does not currently expose its decision policy. The
-turn branch of `build_ranges()` precomputes showdown strengths for every
-unseen river and the solver consumes those values at terminal evaluation.
-`pe_omaha_turn_range_values_frozen()` is a value/chance operator: it does not
-export actions, histories, or policy rows. Existing turn chance documentation
-states that the operator is not a turn betting tree or turn certificate.
+`pe-plo4-lane-a --turn-policy-export PATH` now exports the completed native
+average policy for the supported fixed-bet turn state. It writes four actor /
+facing-state rows: each seat's root check/bet policy and its fold/call policy
+when facing the opponent's bet. Rows contain per-combo action probabilities
+bound to ordered range hashes and combo masks. The output also records board,
+pot, contributions, stacks, first actor, river chance semantics, solver seed,
+iteration budget, and final progress.
 
-Therefore a four-card turn solve cannot currently provide the frozen per-combo
-policy that a real turn-to-river composition needs. The closest output from
-existing APIs is the turn terminal value and chance mass; it is not strategy
-evidence. This gap also means #610 composition semantics cannot be faithfully
-applied across turns yet: action history, seat, contributions, stacks, and
-reach must be carried into the river continuation.
+This is a real solver export, not a heuristic or range-profile adapter. Its
+scope is deliberately bounded: one turn betting round, one configured bet
+size, fixed check/bet/fold/call actions, with showdown values averaged over
+legal rivers. Infoset keys encode actor and whether a bet is faced; they do not
+preserve a multi-street action history. It is not a multi-size tree, a full
+turn-to-river strategy composition, or a native certificate export. The
+solver's convergence state is recorded separately from policy rows.
+
+Reproduce the checked-in sample with:
+
+```sh
+rtk cmake --preset release -B build-native-turn
+rtk cmake --build build-native-turn --target pe-plo4-lane-a -j 8
+rtk ./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export /tmp/turn-policy.json --output /tmp/turn-report.json
+```
+
+The saved output is `research/strategy_generalization/results/native-turn-average-policy-demo-v1.json`.
+Its SHA-256, native binary hash, command, and nonconverged five-iteration
+status are recorded in the adjacent manifest.
 
 ## Independently testable chance foundation
 
@@ -31,19 +45,19 @@ pair. For a four-card turn board and two disjoint four-card hands, it verifies
 river distribution is weighted by the compatible joint range mass. The
 regression fixture has nine compatible pairs and 40 runouts per pair.
 
-This foundation does not export a native solver policy, traverse betting
-actions, propagate action reach, resolve river continuation policies, or
-compute payoff/EV. Its output is explicitly scoped to range compatibility and
-chance; it is not turn–river strategy evidence. The remaining producer must
-bind the native solver's strategy rows, history and per-combo reaches to these
-transitions before an economic composition can be evaluated.
+The independent chance foundation remains a separate range-compatibility
+check. The native producer binds policy rows to the same legal-river chance
+semantics within its one-round turn game, but does not produce a multi-street
+composition report or economic comparison.
 
 ## Research export contract
 
-`research/strategy_generalization/turn_policy_export_contract.py` implements a
-validator prototype for `pe-plo4-turn-policy-export/v1`. It does not construct
-policy probabilities or modify a production ABI. A future native producer
-must provide:
+`research/strategy_generalization/turn_policy_export_contract.py` remains a
+validator prototype for the broader `pe-plo4-turn-policy-export/v1` format.
+The native bounded milestone emits the separate
+`pe-plo4-turn-average-policy-rows/v1` format and does construct probabilities
+by reading `pe_solver_strategy_key_at()` and `pe_solver_strategy()` from the
+completed solver. The broader contract still requires:
 
 - one four-card board and explicit pot, contributions, stacks, first actor,
   and tree identity;
@@ -56,7 +70,6 @@ must provide:
 
 The validator rejects heuristic producers, incomplete combo coverage, swapped
 range order, invalid probabilities, unsupported chance semantics, and stale
-export hashes. Tests exercise those boundaries. A producer would still need to
-bind the export to solver iterations/averaging mode and implement a full
-turn-to-river tree that preserves history and exact reaches before this
-contract could support a solver-derived composition result.
+export hashes. Tests exercise those boundaries. The bounded producer does not
+claim conformance to the broader contract because its action histories,
+multi-size nodes, and turn-to-river continuation are unsupported.

@@ -378,6 +378,25 @@ typedef struct
 typedef int (*pe_plo4_cert_reach_trace_fn)(
     const pe_plo4_cert_reach_trace_t *trace, void *user);
 
+/* A completed average-policy row from the native fixed-bet turn game. The
+ * probability buffer is borrowed for the synchronous callback and is laid
+ * out action-major, then combo index. `combo_count` is the declared range
+ * width for `actor` (padded internal slots are omitted). Infoset keys encode
+ * actor and facing-bet state in this bounded game; they do not carry a
+ * multi-street action history. */
+typedef struct
+{
+    uint64_t infoset_key;
+    uint8_t actor;
+    uint8_t facing_bet;
+    uint16_t action_count;
+    size_t combo_count;
+    const double *action_probabilities;
+} pe_plo4_cert_average_strategy_row_t;
+
+typedef int (*pe_plo4_cert_average_strategy_fn)(
+    const pe_plo4_cert_average_strategy_row_t *row, void *user);
+
 typedef struct
 {
     void (*on_checkpoint)(const pe_plo4_cert_checkpoint_t *checkpoint,
@@ -388,6 +407,11 @@ typedef struct
     pe_plo4_cert_reach_trace_fn on_showdown_reach;
     /* If NULL, the trace callback receives `user`. */
     void *showdown_reach_user;
+    /* Optional completed native average-policy export. Supported only for
+       the fixed-bet turn game without a versioned river tree. */
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row;
+    /* If NULL, the strategy callback receives `user`. */
+    void *average_strategy_user;
 } pe_plo4_cert_observer_t;
 
 pe_solver_status_t pe_plo4_cert_solve(

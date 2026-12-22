@@ -1,8 +1,8 @@
-"""Research contract for a future solver-derived PLO4 turn policy export.
+"""Validator prototype for the broader solver-derived PLO4 turn export.
 
-No native producer currently emits this document. The validator is a boundary
-prototype only: it rejects partial, mismatched, or unsupported payloads and
-never creates policy probabilities from hand features.
+The native lane emits a smaller fixed-bet row format; this validator describes
+the additional history, node, and chance fields needed for multi-street
+composition. It never creates policy probabilities from hand features.
 """
 
 from __future__ import annotations

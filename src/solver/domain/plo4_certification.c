@@ -1042,6 +1042,78 @@ static pe_solver_status_t cert_capture_average_profile(
     return captured > 0u ? PE_SOLVER_OK : PE_SOLVER_ERR_EXECUTION;
 }
 
+static pe_solver_status_t cert_emit_turn_average_strategy(
+    const pe_plo4_cert_spec_t *spec, pe_solver_t *solver,
+    const pe_plo4_cert_observer_t *observer)
+{
+    size_t index;
+    size_t emitted = 0u;
+
+    if (!spec || !solver || !observer || !observer->on_average_strategy_row ||
+        spec->tree || mask_popcount(spec->board) !=
+                          (int)PE_PLO4_CERT_TURN_BOARD_CARDS)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (pe_solver_strategy_count(solver) != PE_PLO4_CERT_INFOSET_COUNT)
+        return PE_SOLVER_ERR_EXECUTION;
+    for (index = 0u; index < pe_solver_strategy_count(solver); ++index)
+    {
+        pe_strategy_query_t query;
+        pe_strategy_view_t view;
+        pe_plo4_cert_average_strategy_row_t row;
+        uint64_t key;
+        double *probabilities;
+        size_t combo;
+        uint16_t action;
+        int actor;
+        int facing;
+
+        if (pe_solver_strategy_key_at(solver, (uint32_t)index, &key) !=
+                PE_SOLVER_OK || key > 3u)
+            return PE_SOLVER_ERR_EXECUTION;
+        actor = (int)(key >> 1);
+        facing = (int)(key & 1u);
+        query.infoset = (uint32_t)index;
+        if (pe_solver_strategy(solver, &query, &view) != PE_SOLVER_OK ||
+            !view.values || view.action_count != 2u ||
+            view.combo_count == 0u ||
+            view.combo_count < spec->ranges[actor].count)
+            return PE_SOLVER_ERR_EXECUTION;
+        if (spec->ranges[actor].count > SIZE_MAX / view.action_count ||
+            spec->ranges[actor].count * view.action_count >
+                SIZE_MAX / sizeof(*probabilities))
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        probabilities = (double *)malloc(
+            spec->ranges[actor].count * view.action_count *
+            sizeof(*probabilities));
+        if (!probabilities)
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        for (action = 0u; action < view.action_count; ++action)
+            for (combo = 0u; combo < spec->ranges[actor].count; ++combo)
+                probabilities[(size_t)action * spec->ranges[actor].count +
+                              combo] =
+                    view.values[pe_storage_slot_at(view.combo_count, action,
+                                                   (pe_combo_id_t)combo)];
+        row.infoset_key = key;
+        row.actor = (uint8_t)actor;
+        row.facing_bet = (uint8_t)facing;
+        row.action_count = view.action_count;
+        row.combo_count = spec->ranges[actor].count;
+        row.action_probabilities = probabilities;
+        if (observer->on_average_strategy_row(
+                &row, observer->average_strategy_user
+                          ? observer->average_strategy_user : observer->user) !=
+            0)
+        {
+            free(probabilities);
+            return PE_SOLVER_ERR_EXECUTION;
+        }
+        free(probabilities);
+        ++emitted;
+    }
+    return emitted == PE_PLO4_CERT_INFOSET_COUNT
+               ? PE_SOLVER_OK : PE_SOLVER_ERR_EXECUTION;
+}
+
 static pe_solver_status_t cert_validate_weighted_ranges(
     const pe_plo4_cert_spec_t *spec,
     const pe_plo4_weighted_range_t ranges[2], mask_t board)
@@ -2371,6 +2443,18 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             out_result->exploitability / spec->big_blind * 1000.0;
         out_result->exploitability_pct_of_pot =
             out_result->exploitability / spec->pot * 100.0;
+    }
+
+    if (observer && observer->on_average_strategy_row)
+    {
+        status = cert_emit_turn_average_strategy(spec, solver, observer);
+        if (status != PE_SOLVER_OK)
+        {
+            pe_solver_destroy(solver);
+            pe_betting_vector_game_destroy(&game);
+            free_ctx(&ctx);
+            return status;
+        }
     }
 
     pe_solver_destroy(solver);
