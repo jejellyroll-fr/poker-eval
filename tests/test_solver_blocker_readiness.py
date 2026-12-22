@@ -14,7 +14,7 @@ def test_checked_in_solver_rows_are_not_mislabeled_as_blocker_ablation():
     rows = json.loads((ROOT / "research/strategy_generalization/results/solver-profile-rows-plo4-v4.json").read_text())
     transfer = json.loads((ROOT / "research/strategy_generalization/results/solver-complete-policy-transfer-plo4-v1.json").read_text())
     report = readiness.assess(rows, transfer)
-    assert report["status"] == "UNSUPPORTED"
+    assert report["status"] == "PARTIAL"
     assert report["emitted_numerical_evidence"] is False
     assert "per-combo conditional action EV rows for source profiles" in report["available_artifact_capabilities"]
     assert "per-combo source policy probabilities" in report["available_artifact_capabilities"]
@@ -30,5 +30,34 @@ def test_checked_in_solver_rows_are_not_mislabeled_as_blocker_ablation():
 
 def test_incomplete_solver_rows_fail_closed():
     report = readiness.assess({"profiles": [{"nodes": [{"rows": []}]}]}, {})
-    assert report["status"] == "UNSUPPORTED"
-    assert "profile-row artifact is missing complete decision rows" in report["blockers"]
+    assert report["status"] == "INVALID"
+    assert any("no combo rows" in item for item in report["invalid_evidence"])
+
+
+def test_empty_profiles_and_empty_nodes_are_invalid_instead_of_vacuously_supported():
+    assert readiness.assess({"profiles": []}, {})["status"] == "INVALID"
+    empty_node = readiness.assess({"profiles": [{"profile_id": "empty", "nodes": []}]}, {})
+    assert empty_node["status"] == "INVALID"
+    assert empty_node["available_artifact_capabilities"] == []
+
+
+def test_malformed_probability_and_conditional_ev_vectors_are_invalid():
+    rows = {"profiles": [{"profile_id": "bad", "nodes": [{
+        "node": 0, "player": 0, "action_ids": ["check", "bet"], "rows": [{
+            "hand": "AsAhKsKh", "reach_weight": 1.0,
+            "conditional_action_ev": [0.0],
+            "action_probabilities": [0.5, 0.6],
+        }],
+    }]}]}
+    report = readiness.assess(rows, {})
+    assert report["status"] == "INVALID"
+    assert any("conditional EVs" in item for item in report["invalid_evidence"])
+    assert any("action probabilities" in item for item in report["invalid_evidence"])
+
+
+def test_partial_or_empty_persisted_policy_does_not_count_as_complete():
+    rows = json.loads((ROOT / "research/strategy_generalization/results/solver-profile-rows-plo4-v4.json").read_text())
+    report = readiness.assess(rows, {"experiments": [{"transferred_policy_by_node": {}}]})
+    assert report["status"] == "INVALID"
+    assert report["complete_transferred_policy_persisted"] is False
+    assert any("incomplete persisted policy" in item for item in report["invalid_evidence"])
