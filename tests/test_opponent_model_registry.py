@@ -106,3 +106,14 @@ def test_policy_hash_resolves_to_unique_revision():
     with pytest.raises(ValueError, match="exactly one"):
         reference_for_policy_hash(registry, "sha256:unknown")
 
+
+def test_consumer_manifest_marks_only_verified_adoptions_as_migrated():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    manifest = __import__("json").loads((root / "opponent-model-consumer-manifest-v1.json").read_text())
+    consumers = {item["pull_request"]: item for item in manifest["consumers"]}
+    assert consumers[707]["status"] == "MIGRATED"
+    assert consumers[707]["revision"] == "v1"
+    assert consumers[708]["status"] == "PENDING_BRANCH_SYNC"
+    assert consumers[708]["revision"] == "v2"
+    assert consumers[709]["status"] == "PENDING_BRANCH_SYNC"
+
