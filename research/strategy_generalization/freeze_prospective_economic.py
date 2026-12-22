@@ -30,6 +30,49 @@ def board_key(board: str) -> str:
                for mapping in [dict(zip(suits, permutation))])
 
 
+def _cards(text: str) -> list[str]:
+    if len(text) % 2:
+        raise ValueError(f"invalid card string: {text}")
+    cards = [text[index:index + 2] for index in range(0, len(text), 2)]
+    if len(set(cards)) != len(cards):
+        raise ValueError(f"duplicate card in: {text}")
+    return cards
+
+
+def selector_coverage(board: str, range_text: str) -> int:
+    """Count four-card combos able to make quads or a straight flush in PLO4."""
+    board_cards = _cards(board)
+    if len(board_cards) != 5:
+        raise ValueError("river selector coverage requires five board cards")
+    rank_index = {rank: index for index, rank in enumerate("23456789TJQKA")}
+    selected = 0
+    for weighted_hand in range_text.split(","):
+        hand_text = weighted_hand.split(":", 1)[0]
+        hand = _cards(hand_text)
+        if len(hand) != 4 or set(hand) & set(board_cards):
+            raise ValueError(f"invalid or board-colliding four-card hand: {hand_text}")
+        eligible = False
+        for private in itertools.combinations(hand, 2):
+            for public in itertools.combinations(board_cards, 3):
+                cards = (*private, *public)
+                ranks = [card[0] for card in cards]
+                if max(ranks.count(rank) for rank in set(ranks)) >= 4:
+                    eligible = True
+                    break
+                for suit in "cdhs":
+                    suited = {rank_index[card[0]] for card in cards if card[1] == suit}
+                    if len(suited) >= 5 and (
+                        any(set(range(start, start + 5)) <= suited for start in range(9))
+                        or {12, 0, 1, 2, 3} <= suited
+                    ):
+                        eligible = True
+                        break
+            if eligible:
+                break
+        selected += int(eligible)
+    return selected
+
+
 def _known_fixture_keys() -> tuple[set[str], set[str]]:
     old_boards: set[str] = set()
     old_ranges: set[str] = set()
@@ -49,6 +92,14 @@ def _known_fixture_keys() -> tuple[set[str], set[str]]:
 def build_protocol() -> dict[str, Any]:
     raw = FIXTURE.read_bytes()
     fixture = json.loads(raw)
+    coverage = sum(selector_coverage(context["board"], context["range0"])
+                   for context in fixture["contexts"])
+    if coverage == 0:
+        raise ValueError(
+            "frozen selector is ineligible: no hero combo can make quads or better "
+            "on any declared board; preserve this v1 protocol as superseded and "
+            "freeze an eligible v2 fixture before running outcomes"
+        )
     old_boards, old_ranges = _known_fixture_keys()
     contexts = []
     seen_boards: set[str] = set()
