@@ -9838,7 +9838,7 @@
       "pr": 698,
       "kind": "merge_conflict_reconciliation",
       "observed_at": "2026-12-22T20:38:09Z",
-      "base_sha": "95ab199a31e62c42a5ac571a44644fb6e6d419e34",
+      "base_sha": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "pr_head_before": "87913781d0e98ed74b29628869427aac48ac3c8d",
       "pr_head_after": "dbbf1b260a47f449f79b0def25c1d0f68069ad7e",
       "conflict_files": [
