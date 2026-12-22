@@ -1,0 +1,1367 @@
+{
+  "budget": {
+    "features": 1,
+    "legal_actions": "same per matched node: identity mapped actions",
+    "rules": "same per matched node: common category support"
+  },
+  "candidate_family": "weighted-made-category-argmax-v1",
+  "limitations": [
+    "Node-local river rows only; no policy composition or root economic EV.",
+    "NashConv and fixed-opponent economic EV are not measured here.",
+    "Source/target feature semantics and identity action mapping are explicit fixture assumptions."
+  ],
+  "node_count": 20,
+  "nodes": [
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.39163343666777156,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 0,
+      "source_context_sha256": "725bfc03bf52cf610b9e400848987a3bf0b2ef6e2b43118e183e53eda623ff31",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "69c832242968c3a42875859569e90ffff3eaeab277af4448cf00140cdb838f6a",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.39163343666777156,
+        "mean_total_variation_vs_source_when_covered": 0.24594434049783612,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 3.4831853565627067,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "69c832242968c3a42875859569e90ffff3eaeab277af4448cf00140cdb838f6a",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "69c832242968c3a42875859569e90ffff3eaeab277af4448cf00140cdb838f6a",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.21243271188967744,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 3.8748187932304785,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 1,
+      "source_context_sha256": "dba9970e28090c21623df629b797eb739b5f2496248c40e2686d83e444d2498f",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "48df86c42f8d7e765842383828ce4c2bbd05d9d88f4ff73b93436d147824caa0",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.3376368018283255,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 1.9207123794565342,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "48df86c42f8d7e765842383828ce4c2bbd05d9d88f4ff73b93436d147824caa0",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "48df86c42f8d7e765842383828ce4c2bbd05d9d88f4ff73b93436d147824caa0",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.3376368018283255,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 1.9207123794565342,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "action_mapping_sha256": "sha256:f64bd08071c98dbc8546e49153c14df81b960af0cef8b2f47d1268656265ca2f",
+      "additional_transfer_regret_chips": 7.442930811889029,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 4,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 3,
+      "source_context_sha256": "baf4f9cb10fb6bae8225b1f6f8cc311ba12d2d1235b553327ae5b9bcc46374cb",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "736d4174b94a4294dd464d8d2a67b9f232443e2126e6276ae875122f181b90b3",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 7.442930811889029,
+        "mean_total_variation_vs_source_when_covered": 0.499466914731621,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": -2.2488738410987206,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "736d4174b94a4294dd464d8d2a67b9f232443e2126e6276ae875122f181b90b3",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "736d4174b94a4294dd464d8d2a67b9f232443e2126e6276ae875122f181b90b3",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.1906402929590601,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 5.194056970790309,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 6,
+      "source_context_sha256": "41880a1963d387e709ddba246c3a91ea73c56cc401333186b98dd312946fb00d",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f1fd7a9d95c925e0df7c64f702b7d157c84b6a701da1d9c375782b61d3b0259d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.4296092377049493,
+        "mean_total_variation_vs_source_when_covered": 0.14523185771380429,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 11.681458646308176,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "f1fd7a9d95c925e0df7c64f702b7d157c84b6a701da1d9c375782b61d3b0259d",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f1fd7a9d95c925e0df7c64f702b7d157c84b6a701da1d9c375782b61d3b0259d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.4296092377049493,
+        "mean_total_variation_vs_source_when_covered": 0.14523185771380429,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 11.681458646308176,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 9,
+      "source_context_sha256": "9141821d696afd51aae9cedae0f38ec8e5dfa051212b3650976f8be69bda7bfb",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e19f358e7bbc36cd74b1243fb18221ac2a2e887a4393ba897de8c25f45abecc0",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5708380516272371,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 41.209243639130875,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "e19f358e7bbc36cd74b1243fb18221ac2a2e887a4393ba897de8c25f45abecc0",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e19f358e7bbc36cd74b1243fb18221ac2a2e887a4393ba897de8c25f45abecc0",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5708380516272371,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 41.209243639130875,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 12,
+      "source_context_sha256": "a27d17bdcf4c2994f5ca752fe320fb021293db7e541da996e601ee9c01015276",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f018b91e78498ec22fa01474769f68ed8fc7c540756cb21af1ff7078d571e372",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.08439929835358755,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 6.834427795363989,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "f018b91e78498ec22fa01474769f68ed8fc7c540756cb21af1ff7078d571e372",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f018b91e78498ec22fa01474769f68ed8fc7c540756cb21af1ff7078d571e372",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.08439929835358755,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 6.834427795363989,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 11.857092640145366,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 15,
+      "source_context_sha256": "cd4c5208f6dcc572e35f65da9eddd02b3345bf3ce402d05e522e7f2c1a35e582",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "1e64c8d79225c9f464be9d935da159fbd50a4b18888b66d2afbe8d9dea573e50",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 11.857092640145366,
+        "mean_total_variation_vs_source_when_covered": 0.2270234132782687,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 1.5466383050019663,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "1e64c8d79225c9f464be9d935da159fbd50a4b18888b66d2afbe8d9dea573e50",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "1e64c8d79225c9f464be9d935da159fbd50a4b18888b66d2afbe8d9dea573e50",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.779218275242385,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 13.403730945147334,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "action_mapping_sha256": "sha256:f64bd08071c98dbc8546e49153c14df81b960af0cef8b2f47d1268656265ca2f",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 4,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 18,
+      "source_context_sha256": "1e6ae5fe4f42569fe65fda977a6892f81161ff43c960da1e447073f2032d7919",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "ef4bddd59888d13fb1c86b2159c703e984292ec159dc6d0b8e0332f55ea22ed6",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.3409347607755504,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 10.151328721957832,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "ef4bddd59888d13fb1c86b2159c703e984292ec159dc6d0b8e0332f55ea22ed6",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "ef4bddd59888d13fb1c86b2159c703e984292ec159dc6d0b8e0332f55ea22ed6",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.3409347607755504,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 10.151328721957832,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 21,
+      "source_context_sha256": "dd9863141acf8fce24b08de0b5dd7ecb750d8320e6b12310dff5b3b4ef1b57f2",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "fd37b7f6b8529e7266ca1ee4df332e9d39e7e59be0883ea87fa6e08522668abe",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 1.6299399929907923,
+        "mean_total_variation_vs_source_when_covered": 0.11316725597009246,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 6.749145130143491,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "fd37b7f6b8529e7266ca1ee4df332e9d39e7e59be0883ea87fa6e08522668abe",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "fd37b7f6b8529e7266ca1ee4df332e9d39e7e59be0883ea87fa6e08522668abe",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 1.6299399929907923,
+        "mean_total_variation_vs_source_when_covered": 0.11316725597009246,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 6.749145130143491,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 24,
+      "source_context_sha256": "4b570d11cfd94b954b69e2ab4f6124d8bdb8f0371ab9edae42bc041a6f10f8df",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "4eb1fe322464a4d9c5404369cba24ff9169e975d1d3fb0127aef120e09c494b1",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.4507737568485464,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 4.323258750554083,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "4eb1fe322464a4d9c5404369cba24ff9169e975d1d3fb0127aef120e09c494b1",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "4eb1fe322464a4d9c5404369cba24ff9169e975d1d3fb0127aef120e09c494b1",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.4507737568485464,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 4.323258750554083,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 27,
+      "source_context_sha256": "59833951b050d42f24e3a94161ec4f9e471102bb16aaf18b3c38c24a3a7b395c",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e315933a5c44a85270a8a29bcb0a68bdc8c77478c59170c21f48ac8eaf476e2e",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.06777968469551363,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 4.492161436836065,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "e315933a5c44a85270a8a29bcb0a68bdc8c77478c59170c21f48ac8eaf476e2e",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e315933a5c44a85270a8a29bcb0a68bdc8c77478c59170c21f48ac8eaf476e2e",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.06777968469551363,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 4.492161436836065,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "action_mapping_sha256": "sha256:f64bd08071c98dbc8546e49153c14df81b960af0cef8b2f47d1268656265ca2f",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 4,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 30,
+      "source_context_sha256": "6adc36de4ea54b3cc2661b371044b49dd6bb9e328cbbd87a40340a74766429b1",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f7df8d3d3b9caed6e868a4b2887bf576b56a1dda960f841c4348cb0f5644b0f9",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.4029800946667424,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 7.94744065114795,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "f7df8d3d3b9caed6e868a4b2887bf576b56a1dda960f841c4348cb0f5644b0f9",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "f7df8d3d3b9caed6e868a4b2887bf576b56a1dda960f841c4348cb0f5644b0f9",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.4029800946667424,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 7.94744065114795,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 33,
+      "source_context_sha256": "8c62a1345299261007421c9cb752473117835717f5c1e9ab3cc2140a2c5f8b16",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "1cd0017499608bfe63c37deffc3acf00583daad5de2196b4d89c6093828980c8",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.7586470230368804,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 16.15654353548649,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "1cd0017499608bfe63c37deffc3acf00583daad5de2196b4d89c6093828980c8",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "1cd0017499608bfe63c37deffc3acf00583daad5de2196b4d89c6093828980c8",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.7586470230368804,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 16.15654353548649,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 36,
+      "source_context_sha256": "9d964ada98e5b459ef8a2d2c7b2b9428ef89a022be7a243e32b034a5c61fc747",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "859edfa9af82ecdef2373fafd6a02e802f861e3fd1aeadb3311ccba2aa01de0d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.14671854983163063,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 2.8865938588205617,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "859edfa9af82ecdef2373fafd6a02e802f861e3fd1aeadb3311ccba2aa01de0d",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "859edfa9af82ecdef2373fafd6a02e802f861e3fd1aeadb3311ccba2aa01de0d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.14671854983163063,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 2.8865938588205617,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 39,
+      "source_context_sha256": "76ee3671c0f348433033aaf2bd56a7ebccfc2b3b8398ff39d7c23d07af073100",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "6890b1f0d8bf16ca32c25e621ec134fda0655e2bc4b223327cce4698cd7a4b14",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5502924567275086,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 32.781478626802944,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "6890b1f0d8bf16ca32c25e621ec134fda0655e2bc4b223327cce4698cd7a4b14",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "6890b1f0d8bf16ca32c25e621ec134fda0655e2bc4b223327cce4698cd7a4b14",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5502924567275086,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 32.781478626802944,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 42,
+      "source_context_sha256": "934c9273e8959923a823bd625da41bf5828d86c98607096d9d6d838fd4230645",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e91c95f81366afbbd9468e1668c642b292215c99c8bb9dce33d3f0f60465802d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.04699316726588001,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 0.8804434474506112,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "e91c95f81366afbbd9468e1668c642b292215c99c8bb9dce33d3f0f60465802d",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "e91c95f81366afbbd9468e1668c642b292215c99c8bb9dce33d3f0f60465802d",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.04699316726588001,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 0.8804434474506112,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "action_mapping_sha256": "sha256:f64bd08071c98dbc8546e49153c14df81b960af0cef8b2f47d1268656265ca2f",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 4,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 45,
+      "source_context_sha256": "fba8232225d4dcbbb05c71f9e59b7df4d5408ef4ad6ff1b0853a98af54a384cb",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "5cd51217cf0cb3b48f49ec5ec8a2816b9a2da72aaaaabfb6b3d7d13ae8b07bd1",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.34267503771659086,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 9.443172447671115,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "5cd51217cf0cb3b48f49ec5ec8a2816b9a2da72aaaaabfb6b3d7d13ae8b07bd1",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "5cd51217cf0cb3b48f49ec5ec8a2816b9a2da72aaaaabfb6b3d7d13ae8b07bd1",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.34267503771659086,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 9.443172447671115,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "action_mapping_sha256": "sha256:4b3e62756f2f1468abd7cf62656b1c034011838404b4390c3fb13493c2a5c75c",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 3,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 48,
+      "source_context_sha256": "c76cdebe26f8562577588dc4e3dec2172179508d2edb72b957affe7f89f18691",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "b43258b23bd39e04094007b77fdf4107d284970821370a4b5fd873cf00eee58b",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.6928198486640272,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 16.540439030725224,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "b43258b23bd39e04094007b77fdf4107d284970821370a4b5fd873cf00eee58b",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "b43258b23bd39e04094007b77fdf4107d284970821370a4b5fd873cf00eee58b",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.6928198486640272,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 16.540439030725224,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 2
+      },
+      "node": 51,
+      "source_context_sha256": "56c47fd114f418b276ed2744ccd76b7e466074cbd4e9026a0b9c60b52a5cc26f",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "8a454c27e695f02c69c4b6ece6c3e02bac1f700d270d5eab2e01d32d09c5b860",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.1093795502017354,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 1.875716586427169,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "8a454c27e695f02c69c4b6ece6c3e02bac1f700d270d5eab2e01d32d09c5b860",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "8a454c27e695f02c69c4b6ece6c3e02bac1f700d270d5eab2e01d32d09c5b860",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.1093795502017354,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 1.875716586427169,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    },
+    {
+      "acting_seat": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "action_mapping": {
+        "0": 0,
+        "1": 1
+      },
+      "action_mapping_sha256": "sha256:c4741ba0be7093f7e72ba7280298549ade101adacc6cda0cd80e64cf828abeee",
+      "additional_transfer_regret_chips": 0.0,
+      "common_categories": [
+        2,
+        5,
+        7
+      ],
+      "complexity": {
+        "actions": 2,
+        "features": 1,
+        "rules": 3
+      },
+      "node": 54,
+      "source_context_sha256": "b4b0306b0aa502245a7bb1910e81725f14b4e6ab0dcffe6d9da5fe11f4ba3365",
+      "source_transfer": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "48e5cbc14f05c9ea69d595818983fec21fd7c3b483c21aea7f1983a92b008267",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5954522189135224,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 34.655342424164154,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      },
+      "target_context_sha256": "48e5cbc14f05c9ea69d595818983fec21fd7c3b483c21aea7f1983a92b008267",
+      "target_fit": {
+        "candidate": "solver-row-made-category-argmax-v1",
+        "certificate": "none",
+        "claims_checked": [],
+        "claims_verified": false,
+        "context_sha256": "48e5cbc14f05c9ea69d595818983fec21fd7c3b483c21aea7f1983a92b008267",
+        "coverage": 1.0,
+        "covered_rows": 4,
+        "false_claims": [],
+        "independent_best_response": "unsupported",
+        "mean_local_regret_when_covered": 0.0,
+        "mean_total_variation_vs_source_when_covered": 0.5954522189135224,
+        "numerical_claims_trusted": false,
+        "rows": 4,
+        "schema": "pe-strategy-generalization-candidate-report/v1",
+        "signed_ev_delta_vs_source_when_covered": 34.655342424164154,
+        "source_claims_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "uncertainty": "not_estimated_for_finite_fixture",
+        "unsupported_claims": []
+      }
+    }
+  ],
+  "schema": "pe-strategy-generalization-matched-fit-transfer/v1",
+  "selection": "diagnostic target-fit only; not held-out candidate selection",
+  "source_fixture": "solver-profile-rows-plo4-v4.json",
+  "source_profile": "plo4-solver-flush-quads-0",
+  "target_fixture": "solver-profile-rows-plo4-v3.json",
+  "target_profile": "plo4-solver-two-raise-1",
+  "target_tree_family": "plo4-river-two-raise-sizes-v1",
+  "target_tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+  "tuning_attempts": 0
+}
