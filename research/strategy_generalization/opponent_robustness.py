@@ -19,6 +19,7 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
+from opponent_model_registry import reference_for_policy_hash
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
@@ -442,7 +443,23 @@ def build_report(root: Any) -> dict[str, Any]:
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
+    registry = json.loads((root / "research/strategy_generalization/results/opponent-model-registry-v1.json").read_text())
+    registry_refs = {}
+    for model_id, model in models.items():
+        try:
+            registry_refs[model_id] = reference_for_policy_hash(registry, model["strategy_hash"])
+        except ValueError as exc:
+            if model_id == "same_aggregate_different_combo_seat0":
+                raise SolverProfileError("constructed aggregate model lacks an immutable registry revision") from exc
     report["opponent_model_policy_documents"] = models
+    report["opponent_model_registry"] = {
+        "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+        "schema": registry["schema"],
+        "model_revisions": registry_refs,
+    }
+    report["model_provenance"]["same_aggregate_different_combo_seat0"]["registry_ref"] = registry_refs[
+        "same_aggregate_different_combo_seat0"
+    ]
     report["native_certification"] = _persisted_native_ledger(
         root, target, candidates, models, report["candidate_ev_by_model_chips"]
     )

@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "strat
 from opponent_model_registry import (
     OpponentModelRecord,
     from_payload,
+    reference_for_policy_hash,
     resolve_registry_ref,
     validate_registry,
 )
@@ -94,4 +95,14 @@ def test_checked_in_historical_registry_keeps_both_behavior_revisions():
     assert records[0]["full_policy_artifact_hash"].endswith("732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549")
     assert records[1]["full_policy_artifact_hash"].endswith("fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a")
     assert records[0]["behavioral_policy_hash"] != records[1]["behavioral_policy_hash"]
+
+
+def test_policy_hash_resolves_to_unique_revision():
+    artifact = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results" / "opponent-model-registry-v1.json"
+    registry = __import__("json").loads(artifact.read_text())
+    assert reference_for_policy_hash(registry, registry["records"][0]["full_policy_artifact_hash"]) == {
+        "model_id": "same_aggregate_different_combo_seat0", "revision": "v1",
+    }
+    with pytest.raises(ValueError, match="exactly one"):
+        reference_for_policy_hash(registry, "sha256:unknown")
 

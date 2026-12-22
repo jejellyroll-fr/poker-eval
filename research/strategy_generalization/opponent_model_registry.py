@@ -130,3 +130,14 @@ def resolve_registry_ref(registry: dict[str, Any], reference: dict[str, str]) ->
         raise ValueError("opponent model registry reference must resolve exactly once")
     return matches[0]
 
+
+def reference_for_policy_hash(registry: dict[str, Any], policy_hash: str) -> dict[str, str]:
+    """Return the immutable registry revision for an exact policy artifact."""
+    if registry.get("schema") != SCHEMA:
+        raise ValueError("unsupported opponent model registry schema")
+    matches = [record for record in registry.get("records", [])
+               if record.get("full_policy_artifact_hash") == policy_hash]
+    if len(matches) != 1:
+        raise ValueError("policy hash must resolve to exactly one registry revision")
+    return {"model_id": matches[0]["model_id"], "revision": matches[0]["revision"]}
+
