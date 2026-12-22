@@ -9,12 +9,12 @@ seat-1 special case reversed the pair, indexing a hero range with an opponent
 index. Seat 0 used the right order.
 
 The exporter now passes `(combo, other)` for both seats. The regression uses
-unequal range sizes and weights. Running the internal-node oracle against the
-historical exporter at `1faf06b5` fails the seat-1 subtests; the first observed
-action-EV mismatch is `20.0` versus direct pair enumeration at
-`16.91178660422537` chips. Independent row-oracle coverage checks both seat
-orientations, per-combo action EVs, variable action probabilities, and the
-weighted root identity with a `1e-10` chip tolerance.
+unequal range sizes and weights; its original-code mutation rejects the
+swapped index as out of bounds. A separate historical reproduction against
+exporter commit `1faf06b5` observed a seat-1 action-EV mismatch of `20.0`
+versus `16.91178660422537` chips. Independent row-oracle coverage checks both
+seat orientations, per-combo action EVs, variable action probabilities, and
+the weighted root identity with a `1e-10` chip tolerance.
 
 The existing policy-value recomputation did not expose the defect because it
 traverses the frozen strategy directly. It does not aggregate the exported
@@ -65,37 +65,31 @@ The three supported complete transfers remain worse than their target solver
 profiles by target-tree NashConv, with corrected deltas `+163.5187135`,
 `+21.3943179`, and `+16.7376015` chips. One transfer remains unsupported for
 uncovered target categories. Transfer conclusions are bounded to the exact
-declared tree and mapping; no population or economic-EV claim follows. PR
-#700 now verifies identity and certified decision-signature mappings on the
-same 20 decisions. At target node 15, they select source nodes 15 and 9,
-respectively, with local regret `11.85709` versus `0.0` chips and a different
-action distribution on one of four combos. The saved complete-policy artifact
-matches the diagnostic rule mapping on 20/20 nodes, but is still provisional
-until a full certificate rerun uses the shared canonical resolver.
+declared tree and mapping; no population or economic-EV claim follows.
 
 ## Bounded fixed-opponent root EV follow-up
 
-PR #704 measures the target solver, target-fitted policy and source-row
+Open PR #704 measures the target solver, target-fitted policy and source-row
 made-category argmax transfer on the v4-to-v3 PLO4 target tree. Each arm
 replaces one target seat while the opponent remains the target solver policy.
 Across both seats, policy hashes and full tree/range provenance are persisted;
 an independent compatible-pair traversal matches the native certifier within
-`7.11e-15` chips.
+`7.11e-15` chips. These results are scoped to this PR's single context and
+remain subject to its own merge and hosted-check gates.
 
 | Target seat | Target solver EV | Target-fit EV (delta vs reference) | Transferred EV (delta vs reference) | Simplification loss | Additional transfer loss |
 |---|---:|---:|---:|---:|---:|
 | 0 | 42.68616061 | 42.40534229 (`-0.28081832`) | 45.95307911 (`+3.26691850`) | `+0.28081832` | `-3.54773614` |
 | 1 | 9.31383939 | 9.78541861 (`+0.47157922`) | 15.91105212 (`+6.59721273`) | `-0.47157922` | `-6.12563351` |
 
-Loss is defined as reference EV minus candidate EV, so negative values are
-allowed. The loss decomposition identity holds by construction for each seat.
-Identity and certified node mappings produce identical root EV in this exact
-experiment, despite differing action distributions on one combo at node 15;
-that node has zero compatible joint reach here. This source-fitted rule family
-and single context do not establish universal transfer behavior. The full
-certified-policy NashConv artifact has not yet been regenerated with the
-shared resolver, and deterministic baselines and other source-fit families
-remain outstanding. See the report in PR #704 for commands and hashes.
+Loss is reference EV minus candidate EV, so negative values are allowed. The
+loss decomposition identity holds by construction for each seat. Identity and
+certified node mappings produce identical root EV in this experiment, despite
+differing action distributions on one combo at node 15; that node has zero
+compatible joint reach here. This source-fitted rule family and single context
+do not establish universal transfer behavior. The full certified-policy
+NashConv artifact has not been regenerated with the shared resolver, and
+deterministic baselines and other source-fit families remain outstanding.
 
 ## Before/after scientific interpretation
 
@@ -110,7 +104,7 @@ remain outstanding. See the report in PR #704 for commands and hashes.
 - **Complete transfer:** direction is unchanged for the three supported cases
   (all have higher target-tree NashConv), but magnitudes change substantially.
   The fourth remains unsupported.
-- **Inconclusive:** the bounded #704 experiment isolates simplification and
+- **Inconclusive:** the bounded #704 evidence isolates simplification and
   additional transfer loss for one source-fit family against a fixed opponent,
   but does not cover deterministic baselines, other contexts or population
   transfer. No general economic-loss conclusion follows.
@@ -120,9 +114,9 @@ remain outstanding. See the report in PR #704 for commands and hashes.
 Regenerated row/fit reports v1–v4, fitted-policy certifications v1–v3,
 local/cross-context transfer report, and complete transferred-policy report.
 The refreshed hashes are embedded by the generators; no numerical JSON was
-manually edited. Current focused verification passes:
+manually edited. Tests pass:
 
-- `test_strategy_solver_profile_rows.py`: 11 passed.
+- `test_strategy_solver_profile_rows.py`: 17 passed.
 - `test_strategy_solver_policy_certification.py`: 10 passed.
 - `test_strategy_solver_profile_transfer.py`: 13 passed.
 - `test_strategy_solver_complete_policy_transfer.py`: 11 passed.
@@ -131,13 +125,10 @@ manually edited. Current focused verification passes:
 
 The independent internal-node continuation-EV oracle passes for both seats,
 deterministic asymmetric fixtures, ties/folds/showdown/continuation, blocker
-compatibility, and a zero-reach case. Fixture-sensitivity checks show that
-wrong opponent conditioning, action reordering, payoff sign reversal, ignored
-blockers, and dropped action-probability weighting produce different values.
-The weighted root mutant yields `7.5` rather than `6.25` chips. Only the
-historical seat-index defect has been executed as a source-level mutant; the
-other mutations are fixture-sensitivity assertions, not source mutation runs.
-Full local CTest passed all 543 registered tests; GPU/optional differential
-cases were skipped or disabled without required hardware/configuration. On
-the latest PR #699 head, GitHub jobs are queued after test-only commits; no
-failure is reported yet.
+compatibility, and a zero-reach case. The refreshed cumulative integration
+candidate `12b5de8b52949eb9b527ff5202f15407702a7f7f` passed all 522 CTest tests
+that ran; two tests were disabled and three were skipped for unavailable
+optional hardware/configuration. Its tree was unchanged after master advanced
+through PR #703. PR #699 and PR #703 have since merged after their required
+checks passed; other campaign PRs remain subject to their own current hosted
+checks and review gates.

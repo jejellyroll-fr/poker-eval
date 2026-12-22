@@ -281,25 +281,25 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
                             target["strategy_hash"])
         self.assertEqual(transferred["averaging"], "declared")
         self.assertAlmostEqual(certificate["nashconv_chips"],
-                               33.30909090909091, places=9)
+                               165.3090909090909, places=9)
         self.assertAlmostEqual(certificate["exploitability_chips"],
-                               16.654545454545456, places=9)
+                               82.65454545454546, places=9)
         self.assertAlmostEqual(certificate["br_gap_chips"][0],
-                               9.309090909090909, places=9)
+                               156.5090909090909, places=9)
         self.assertAlmostEqual(certificate["br_gap_chips"][1],
-                               24.0, places=9)
+                               8.8, places=9)
         self.assertEqual(transferred["changed_combo_columns"], 80)
         self.assertEqual(transferred["total_combo_columns"], 80)
         self.assertFalse(transferred["source_policy_equal"])
         delta = supported["paired_delta_transferred_minus_source"]
         self.assertAlmostEqual(delta["nash_conv_chips"],
-                               31.518713466225545, places=9)
+                               163.51871346622553, places=9)
         self.assertAlmostEqual(delta["exploitability_chips"],
-                               15.759356733112773, places=9)
+                               81.75935673311276, places=9)
         self.assertAlmostEqual(delta["br_gap_chips"][0],
-                               9.118733734284763, places=9)
+                               156.31873373428476, places=9)
         self.assertAlmostEqual(delta["br_gap_chips"][1],
-                               22.39997973194078, places=9)
+                               7.199979731940778, places=9)
         self.assertEqual(delta["direction"], "worse")
         self.assertEqual(len(supported["nodes"]), 20)
         self.assertTrue(all(node["uncovered_rows"] == 0
@@ -315,22 +315,22 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
             "v4-profile0-to-v3-profile1": {
                 "source_profile": "plo4-solver-flush-quads-0",
                 "source_nash": 6.318258853713996,
-                "transferred_nash": 74.14925373134328,
-                "exploitability": 37.07462686567164,
-                "br_gaps": [7.7611940298507465, 66.38805970149254],
-                "delta_nash": 62.17043731320725,
-                "delta_expl": 31.085218656603626,
-                "delta_br": [4.4942755309464015, 57.676161782260856],
+                "transferred_nash": 33.373134328358205,
+                "exploitability": 16.686567164179102,
+                "br_gaps": [29.492537313432834, 3.8805970149253732],
+                "delta_nash": 21.394317910222178,
+                "delta_expl": 10.697158955111089,
+                "delta_br": [26.225618814528488, -4.83130090430631],
             },
             "v4-profile1-to-v3-profile1": {
                 "source_profile": "plo4-solver-flush-quads-1",
                 "source_nash": 4.939045172792341,
-                "transferred_nash": 99.31343283582089,
-                "exploitability": 49.656716417910445,
-                "br_gaps": [32.92537313432836, 66.38805970149254],
-                "delta_nash": 87.33461641768486,
-                "delta_expl": 43.66730820884243,
-                "delta_br": [29.658454635424015, 57.676161782260856],
+                "transferred_nash": 28.716417910447763,
+                "exploitability": 14.358208955223882,
+                "br_gaps": [24.83582089552239, 3.8805970149253732],
+                "delta_nash": 16.737601492311732,
+                "delta_expl": 8.368800746155866,
+                "delta_br": [21.568902396618043, -4.83130090430631],
             },
         }
         for experiment_id, values in expected.items():
@@ -464,11 +464,11 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
         )
         transferred = summary["transferred_nash_conv_chips"]
         self.assertAlmostEqual(transferred["minimum"],
-                               33.30909090909091, places=9)
+                               28.716417910447763, places=9)
         self.assertAlmostEqual(transferred["maximum"],
-                               99.31343283582089, places=9)
+                               165.3090909090909, places=9)
         self.assertAlmostEqual(transferred["mean"],
-                               68.92392582541835, places=9)
+                               75.79954771596563, places=9)
         target_source = summary["target_source_nash_conv_chips"]
         self.assertAlmostEqual(target_source["minimum"],
                                1.790377442865366, places=9)
@@ -480,11 +480,11 @@ class CompletePolicyTransferIntegrationTests(unittest.TestCase):
             "paired_delta_transferred_minus_source_nash_conv_chips"
         ]
         self.assertAlmostEqual(deltas["minimum"],
-                               31.518713466225545, places=9)
+                               16.737601492311732, places=9)
         self.assertAlmostEqual(deltas["maximum"],
-                               87.33461641768486, places=9)
+                               163.51871346622553, places=9)
         self.assertAlmostEqual(deltas["mean"],
-                               60.34125573237255, places=9)
+                               67.21687762291981, places=9)
 
     def test_complete_policy_transfer_is_deterministic_and_cli(self) -> None:
         second = evaluate_complete_policy_transfer(

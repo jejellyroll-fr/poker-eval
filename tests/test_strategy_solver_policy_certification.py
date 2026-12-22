@@ -297,14 +297,16 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                 "rules": 16,
                 "columns": 96,
                 "changed": 60,
+                "worse": 1,
+                "better": 1,
                 "nash": {
                     "plo4-solver-multi-size-0": (
-                        5.935536083849741, 5.957627057444592,
-                        0.02209097359485046,
+                        5.935536083849741, 5.827445302843068,
+                        -0.10809078100667335,
                     ),
                     "plo4-solver-multi-size-1": (
-                        3.6579170150384224, 30.99233211881237,
-                        27.33441510377395,
+                        3.6579170150384224, 27.627236038474976,
+                        23.969319023436555,
                     ),
                 },
             },
@@ -316,18 +318,20 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                 "rules": 36,
                 "columns": 192,
                 "changed": 150,
+                "worse": 3,
+                "better": 0,
                 "nash": {
                     "plo4-solver-mixed-sizes-0": (
-                        2.4426515706058787, 4.378710564120143,
-                        1.9360589935142647,
+                        2.4426515706058787, 4.450748664345103,
+                        2.0080970937392246,
                     ),
                     "plo4-solver-mixed-sizes-1": (
                         5.00599120613921, 7.731277356639429,
                         2.725286150500219,
                     ),
                     "plo4-solver-mixed-sizes-2": (
-                        2.9429182460906986, 15.577765892772142,
-                        12.634847646681443,
+                        2.9429182460906986, 16.104767790953275,
+                        13.161849544862577,
                     ),
                 },
             },
@@ -339,14 +343,16 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                 "rules": 24,
                 "columns": 160,
                 "changed": 106,
+                "worse": 2,
+                "better": 0,
                 "nash": {
                     "plo4-solver-two-raise-0": (
                         1.790377442865366, 1.8080883924281237,
                         0.01771094956275765,
                     ),
                     "plo4-solver-two-raise-1": (
-                        11.978816418136029, 22.159473296976564,
-                        10.180656878840535,
+                        11.978816418136029, 14.220117177994425,
+                        2.2413007598583956,
                     ),
                 },
             },
@@ -379,8 +385,9 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                     summary["total_combo_columns"], spec["columns"]
                 )
                 self.assertEqual(summary["profiles_where_fitted_is_worse"],
-                                 spec["profiles"])
-                self.assertEqual(summary["profiles_where_fitted_is_better"], 0)
+                                 spec["worse"])
+                self.assertEqual(summary["profiles_where_fitted_is_better"],
+                                 spec["better"])
                 self.assertEqual(summary["profiles_where_fitted_is_tied"], 0)
                 for profile in report["profiles"]:
                     profile_id = profile["profile_id"]
@@ -417,7 +424,11 @@ class FittedPolicyCertificationIntegrationTests(unittest.TestCase):
                     self.assertAlmostEqual(
                         delta["nash_conv_chips"], expected_delta, places=9
                     )
-                    self.assertEqual(delta["direction"], "worse")
+                    expected_direction = (
+                        "better" if expected_delta < 0 else
+                        "worse" if expected_delta > 0 else "tied"
+                    )
+                    self.assertEqual(delta["direction"], expected_direction)
                     self.assertAlmostEqual(
                         delta["exploitability_chips"] * 2.0,
                         delta["nash_conv_chips"], places=7,
