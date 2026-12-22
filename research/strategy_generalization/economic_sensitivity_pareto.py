@@ -36,20 +36,54 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
     scenario = json.loads(scenario_bytes)
     if scenario.get("schema") != "pe-economic-sensitivity-scenarios/v1":
         raise ValueError("unsupported scenario schema")
-    model_ids = sorted(next(iter(matrix_doc["candidate_ev_by_model_chips"].values())))
-    candidate_ids = sorted(matrix_doc["candidate_ev_by_model_chips"])
-    matrix = {candidate: {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
-              for candidate, row in matrix_doc["candidate_ev_by_model_chips"].items()}
+    raw_matrix = matrix_doc.get("candidate_ev_by_model_chips")
+    if not isinstance(raw_matrix, dict) or not raw_matrix:
+        raise ValueError("historical opponent matrix must contain candidates")
+    first_row = next(iter(raw_matrix.values()))
+    if not isinstance(first_row, dict) or not first_row:
+        raise ValueError("historical opponent matrix rows must contain model IDs")
+    model_ids = sorted(first_row)
+    candidate_ids = sorted(raw_matrix)
+    matrix = {}
+    for candidate, row in raw_matrix.items():
+        if not isinstance(row, dict) or set(row) != set(model_ids):
+            raise ValueError(f"candidate {candidate!r} must define the exact supported model IDs")
+        matrix[candidate] = {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
 
     mini_bytes = minimax_report.read_bytes()
     mini = json.loads(mini_bytes)
-    if mini.get("schema") != "pe-mixed-minimax-regret/v1" or mini.get("source_artifact", {}).get("sha256") != hashlib.sha256(matrix_bytes).hexdigest():
+    if (mini.get("schema") != "pe-mixed-minimax-regret/v1"
+            or mini.get("source_artifact", {}).get("sha256") != hashlib.sha256(matrix_bytes).hexdigest()):
         raise ValueError("minimax report is not bound to this exact historical matrix")
+    if (set(mini.get("candidate_ids", [])) != set(candidate_ids)
+            or set(mini.get("opponent_model_ids", [])) != set(model_ids)):
+        raise ValueError("minimax report candidate/model sets do not match the historical matrix")
+    reported_matrix = mini.get("candidate_ev_by_model_chips")
+    if not isinstance(reported_matrix, dict) or set(reported_matrix) != set(candidate_ids):
+        raise ValueError("minimax report is missing its exact candidate matrix")
+    for candidate in candidate_ids:
+        if not isinstance(reported_matrix[candidate], dict) or set(reported_matrix[candidate]) != set(model_ids):
+            raise ValueError("minimax report model IDs do not match the historical matrix")
+        for model in model_ids:
+            if not math.isclose(_finite(reported_matrix[candidate][model], "minimax matrix EV"),
+                                matrix[candidate][model], rel_tol=0.0, abs_tol=1e-12):
+                raise ValueError("minimax report EV matrix differs from the historical matrix")
+    minimax_mix = _prior(mini.get("candidate_weights", {}), candidate_ids, "minimax candidate weights")
+    best_by_model = {model: max(matrix[candidate][model] for candidate in candidate_ids) for model in model_ids}
+    actual_regrets = {model: best_by_model[model] - sum(minimax_mix[c] * matrix[c][model] for c in candidate_ids)
+                      for model in model_ids}
+    declared_regrets = mini.get("expected_regret_by_model_chips")
+    declared_worst = _finite(mini.get("worst_case_expected_regret_chips"), "minimax worst-case regret")
+    if (not isinstance(declared_regrets, dict) or set(declared_regrets) != set(model_ids)
+            or any(not math.isclose(_finite(declared_regrets[m], "minimax model regret"), actual_regrets[m],
+                                    rel_tol=1e-10, abs_tol=1e-9) for m in model_ids)
+            or not math.isclose(declared_worst, max(actual_regrets.values()), rel_tol=1e-10, abs_tol=1e-9)):
+        raise ValueError("minimax candidate weights do not match the report's regret certificate")
     candidate_mixtures: dict[str, dict[str, float]] = {
         candidate: {name: float(name == candidate) for name in candidate_ids}
         for candidate in candidate_ids
     }
-    candidate_mixtures["historical_mixed_minimax_regret"] = mini["candidate_weights"]
+    candidate_mixtures["historical_mixed_minimax_regret"] = minimax_mix
     for mix_id, mix in candidate_mixtures.items():
         if set(mix) != set(candidate_ids) or any(not math.isfinite(float(w)) or float(w) < 0 for w in mix.values()) or not math.isclose(sum(mix.values()), 1.0, abs_tol=1e-12, rel_tol=0.0):
             raise ValueError(f"hero policy mixture {mix_id!r} is invalid")
@@ -116,7 +150,7 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
                 "opponent_matrix": {"path": str(matrix_artifact), "sha256": hashlib.sha256(matrix_bytes).hexdigest()},
                 "mixed_minimax_report": {"path": str(minimax_report), "sha256": hashlib.sha256(mini_bytes).hexdigest()},
                 "scenario_file": {"path": str(scenario_path), "sha256": hashlib.sha256(scenario_bytes).hexdigest()},
-                "break_even_report_sha256": scenario["break_even_reference"]["report_sha256"],
+            "break_even_report_sha256_declared_unverified": scenario["break_even_reference"]["report_sha256"],
             },
             "candidate_policy_mixtures": candidate_mixtures,
             "opponent_model_priors": priors,
@@ -151,7 +185,7 @@ def write_report(result: dict[str, Any], out_dir: Path) -> None:
     lines = ["# Historical economic sensitivity and Pareto report", "",
              f"Historical matrix SHA-256: `{result['source_artifacts']['opponent_matrix']['sha256']}`.",
              f"#712 mixed-minimax report SHA-256: `{result['source_artifacts']['mixed_minimax_report']['sha256']}`.",
-             f"#713 break-even report SHA-256: `{result['source_artifacts']['break_even_report_sha256']}`.", "",
+             f"#713 break-even report SHA-256 (scenario declaration; not verified against a report artifact): `{result['source_artifacts']['break_even_report_sha256_declared_unverified']}`.", "",
              "Hero mixture weights select a complete policy before the hand. Opponent prior weights select a fixed opponent model before the hand. They are separate quantities.", "",
              f"Pareto frontier: {', '.join(result['pareto_frontier_mixtures'])}.",
              f"The historical solver/passive crossing recomputes to p={result['two_model_crossing']['passive_weight']:.12f}.", "",

@@ -49,6 +49,32 @@ def test_rejects_modified_minimax_source_binding(tmp_path):
         analyze_sensitivity(MATRIX, path, SCENARIOS)
 
 
+def test_rejects_minimax_weights_mutated_under_valid_matrix_binding(tmp_path):
+    changed = json.loads(MINIMAX.read_text(encoding="utf-8"))
+    changed["candidate_weights"] = {candidate: float(candidate == "certified_transfer")
+                                    for candidate in changed["candidate_ids"]}
+    path = tmp_path / "mutated-weights.json"
+    path.write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(ValueError, match="regret certificate"):
+        analyze_sensitivity(MATRIX, path, SCENARIOS)
+
+
+def test_rejects_matrix_rows_with_extra_model_ids(tmp_path):
+    changed = json.loads(MATRIX.read_text(encoding="utf-8"))
+    first = next(iter(changed["candidate_ev_by_model_chips"]))
+    changed["candidate_ev_by_model_chips"][first]["unregistered_model"] = 1.0
+    path = tmp_path / "extra-model.json"
+    path.write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(ValueError, match="exact supported model IDs"):
+        analyze_sensitivity(path, MINIMAX, SCENARIOS)
+
+
+def test_labels_break_even_hash_as_unverified_scenario_declaration():
+    report = analyze_sensitivity(MATRIX, MINIMAX, SCENARIOS)
+    assert "break_even_report_sha256_declared_unverified" in report["source_artifacts"]
+    assert "break_even_report_sha256" not in report["source_artifacts"]
+
+
 def test_rejects_nonfinite_or_bad_prior_scenario(tmp_path):
     changed = json.loads(SCENARIOS.read_text(encoding="utf-8"))
     changed["opponent_priors"]["uniform_declared_model_ids"]["target_solver_seat0"] = float("nan")
