@@ -256,14 +256,12 @@ def certify_finite_opponent_set(
                 policy_path.write_text(
                     json.dumps(joint, indent=2, sort_keys=True) + "\n", encoding="utf-8"
                 )
-                command = [
-                    "pe-plo4-certify", "--tree-manifest", str(manifest_path),
-                    "--frozen-strategy", str(policy_path),
-                    "--range0", ranges_text[0], "--range1", ranges_text[1],
-                    "--max-iterations", str(max_iterations),
-                ]
                 completed = subprocess.run(  # nosec B603, B607
-                    command, executable=str(certifier), capture_output=True, text=True,
+                    ["pe-plo4-certify", "--tree-manifest", str(manifest_path),
+                     "--frozen-strategy", str(policy_path),
+                     "--range0", ranges_text[0], "--range1", ranges_text[1],
+                     "--max-iterations", str(max_iterations)],
+                    executable=str(certifier), capture_output=True, text=True,
                     timeout=120, check=False
                 )
                 if completed.returncode != 0:
