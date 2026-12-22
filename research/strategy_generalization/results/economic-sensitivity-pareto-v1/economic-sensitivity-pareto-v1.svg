@@ -1,19 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
 <rect width="100%" height="100%" fill="white"/>
 <text x="450" y="28" text-anchor="middle" font-family="sans-serif" font-size="17">Policy EV under explicit solver/passive opponent priors</text>
-<path d="M 65 50 V 455 H 835" fill="none" stroke="#333"/>
-<polyline points="65.00,269.02 219.00,226.14 373.00,183.26 527.00,170.11 681.00,140.38 835.00,97.50" fill="none" stroke="#1769aa" stroke-width="2.5"/>
-<text x="660" y="65" font-family="sans-serif" font-size="11" fill="#1769aa">— certified_transfer</text>
-<polyline points="65.00,219.82 219.00,198.27 373.00,176.72 527.00,170.11 681.00,155.16 835.00,133.61" fill="none" stroke="#e17c05" stroke-width="2.5"/>
-<text x="660" y="85" font-family="sans-serif" font-size="11" fill="#e17c05">— target_category_argmax</text>
-<polyline points="65.00,422.50 219.00,348.07 373.00,273.64 527.00,250.80 681.00,199.20 835.00,124.77" fill="none" stroke="#2d8a57" stroke-width="2.5"/>
-<text x="660" y="105" font-family="sans-serif" font-size="11" fill="#2d8a57">— target_solver</text>
-<polyline points="65.00,238.68 219.00,208.95 373.00,179.22 527.00,170.11 681.00,149.50 835.00,119.77" fill="none" stroke="#8e5bb7" stroke-width="2.5"/>
-<text x="660" y="125" font-family="sans-serif" font-size="11" fill="#8e5bb7">— historical_mixed_minimax_regret</text>
-<text x="65.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.000</text>
-<text x="219.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.250</text>
-<text x="373.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.500</text>
-<text x="527.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.577</text>
-<text x="681.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.750</text>
-<text x="835.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=1.000</text>
+<path d="M 65 50 V 455 H 590" fill="none" stroke="#333"/>
+<path d="M 65.00 455 v 4" stroke="#333"/>
+<text x="65.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.00</text>
+<path d="M 196.25 455 v 4" stroke="#333"/>
+<text x="196.25" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.25</text>
+<path d="M 327.50 455 v 4" stroke="#333"/>
+<text x="327.50" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.50</text>
+<path d="M 458.75 455 v 4" stroke="#333"/>
+<text x="458.75" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=0.75</text>
+<path d="M 590.00 455 v 4" stroke="#333"/>
+<text x="590.00" y="472" text-anchor="middle" font-family="sans-serif" font-size="9">p=1.00</text>
+<polyline points="65.00,269.02 196.25,226.14 327.50,183.26 367.76,170.11 458.75,140.38 590.00,97.50" fill="none" stroke="#1769aa" stroke-width="2.5"/>
+<text x="608" y="65" font-family="sans-serif" font-size="11" fill="#1769aa">— certified_transfer</text>
+<polyline points="65.00,219.82 196.25,198.27 327.50,176.72 367.76,170.11 458.75,155.16 590.00,133.61" fill="none" stroke="#e17c05" stroke-width="2.5"/>
+<text x="608" y="85" font-family="sans-serif" font-size="11" fill="#e17c05">— target_category_argmax</text>
+<polyline points="65.00,422.50 196.25,348.07 327.50,273.64 367.76,250.80 458.75,199.20 590.00,124.77" fill="none" stroke="#2d8a57" stroke-width="2.5"/>
+<text x="608" y="105" font-family="sans-serif" font-size="11" fill="#2d8a57">— target_solver</text>
+<polyline points="65.00,238.68 196.25,208.95 327.50,179.22 367.76,170.11 458.75,149.50 590.00,119.77" fill="none" stroke="#8e5bb7" stroke-width="2.5"/>
+<text x="608" y="125" font-family="sans-serif" font-size="11" fill="#8e5bb7">— historical_mixed_minimax_regret</text>
+<circle cx="65.00" cy="269.02" r="2.5" fill="#333"/>
+<circle cx="196.25" cy="226.14" r="2.5" fill="#333"/>
+<circle cx="327.50" cy="183.26" r="2.5" fill="#333"/>
+<circle cx="367.76" cy="170.11" r="2.5" fill="#333"/>
+<circle cx="458.75" cy="140.38" r="2.5" fill="#333"/>
+<circle cx="590.00" cy="97.50" r="2.5" fill="#333"/>
 </svg>

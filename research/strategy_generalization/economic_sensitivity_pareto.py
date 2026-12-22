@@ -97,9 +97,12 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
     passive_id = scenario["passive_model_id"]
     if solver_id not in model_ids or passive_id not in model_ids or solver_id == passive_id:
         raise ValueError("two-model sensitivity IDs must be distinct supported models")
+    two_model_prior_ids = []
     for p in points:
-        priors[f"solver_passive_p_{p:.12g}"] = {model: (1 - p if model == solver_id else p if model == passive_id else 0.0)
-                                                for model in model_ids}
+        prior_name = f"solver_passive_p_{p:.12g}"
+        two_model_prior_ids.append(prior_name)
+        priors[prior_name] = {model: (1 - p if model == solver_id else p if model == passive_id else 0.0)
+                              for model in model_ids}
 
     def candidate_ev(mixture: Mapping[str, float], prior: Mapping[str, float]) -> float:
         return sum(float(mixture[candidate]) * prior[model] * matrix[candidate][model]
@@ -154,6 +157,7 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
             },
             "candidate_policy_mixtures": candidate_mixtures,
             "opponent_model_priors": priors,
+            "two_model_sensitivity_prior_ids": two_model_prior_ids,
             "expected_ev_chips_by_prior_and_policy_mixture": scores,
             "best_mixtures_and_regret_by_prior": ranking,
             "per_model_ev_vectors_chips": vectors,
@@ -198,34 +202,38 @@ def write_report(result: dict[str, Any], out_dir: Path) -> None:
 
 
 def _write_svg(result: dict[str, Any], path: Path) -> None:
-    solver = result["two_model_crossing"]["solver_model_id"]
     passive = result["two_model_crossing"]["passive_model_id"]
-    p_names = [name for name, prior in result["opponent_model_priors"].items()
-               if {model for model, weight in prior.items() if weight > 0} <= {solver, passive}]
+    p_names = result["two_model_sensitivity_prior_ids"]
+    p_names = sorted(p_names, key=lambda name: result["opponent_model_priors"][name][passive])
     values = result["expected_ev_chips_by_prior_and_policy_mixture"]
     policies = list(result["candidate_policy_mixtures"])
-    width, height, margin = 900, 520, 65
+    width, height, margin, legend_width = 900, 520, 65, 245
+    plot_right = width - margin - legend_width
     observed = [values[p][s] for p in p_names for s in policies]
     low, high = min(observed), max(observed)
     pad = max(1.0, (high - low) * 0.1)
     low, high = low - pad, high + pad
     colors = ["#1769aa", "#e17c05", "#2d8a57", "#8e5bb7"]
-    def point_x(index: int) -> float:
-        return margin + index * (width - 2 * margin) / max(1, len(p_names) - 1)
+    def point_x(probability: float) -> float:
+        return margin + probability * (plot_right - margin)
     def point_y(value: float) -> float:
         return height - margin - (value - low) / (high - low) * (height - 2 * margin)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="white"/>',
              '<text x="450" y="28" text-anchor="middle" font-family="sans-serif" font-size="17">Policy EV under explicit solver/passive opponent priors</text>',
-             f'<path d="M {margin} 50 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>']
+             f'<path d="M {margin} 50 V {height-margin} H {plot_right}" fill="none" stroke="#333"/>']
+    for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
+        x = point_x(tick)
+        parts.append(f'<path d="M {x:.2f} {height-margin} v 4" stroke="#333"/>')
+        parts.append(f'<text x="{x:.2f}" y="{height-margin+17}" text-anchor="middle" font-family="sans-serif" font-size="9">p={tick:.2f}</text>')
     for policy_index, policy in enumerate(policies):
         color = colors[policy_index % len(colors)]
-        coords = " ".join(f"{point_x(i):.2f},{point_y(values[name][policy]):.2f}" for i, name in enumerate(p_names))
+        coords = " ".join(f"{point_x(result['opponent_model_priors'][name][passive]):.2f},{point_y(values[name][policy]):.2f}" for name in p_names)
         parts.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2.5"/>')
-        parts.append(f'<text x="{width-240}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {policy}</text>')
-    for index, name in enumerate(p_names):
+        parts.append(f'<text x="{plot_right+18}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {policy}</text>')
+    for name in p_names:
         p = result["opponent_model_priors"][name][passive]
-        parts.append(f'<text x="{point_x(index):.2f}" y="{height-margin+17}" text-anchor="middle" font-family="sans-serif" font-size="9">p={p:.3f}</text>')
+        parts.append(f'<circle cx="{point_x(p):.2f}" cy="{point_y(values[name][policies[0]]):.2f}" r="2.5" fill="#333"/>')
     parts.append('</svg>')
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
