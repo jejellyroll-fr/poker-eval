@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+from artifact_generation_contract import (
+    ArtifactContractError,
+    build_contract,
+    dependency_reference,
+    document_sha256,
+    ev_matrix_sha256,
+    validate_dependency,
+    validate_dependency_closure,
+)
+from economic_sensitivity_pareto import analyze_sensitivity
+from mixed_minimax_regret import load_historical_matrix, write_outputs
+
+MATRIX = {
+    "candidate-a": {"passive": 2.0, "stress": -1.0},
+    "candidate-b": {"passive": 4.0, "stress": 1.0},
+}
+
+
+def _contract(artifact_id, schema, payload, projections, dependencies=(), revision="v1"):
+    return build_contract(
+        artifact_id=artifact_id,
+        artifact_schema=schema,
+        artifact_path=f"results/{artifact_id}.json",
+        payload=payload,
+        producer="fixture-generator",
+        producer_revision=revision,
+        semantic_projections=projections,
+        dependencies=dependencies,
+    )
+
+
+class ArtifactGenerationContractTests(unittest.TestCase):
+    def test_historical_document_and_numeric_matrix_have_distinct_fixed_fingerprints(self):
+        path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+        payload = path.read_bytes()
+        source = json.loads(payload)
+        self.assertEqual(
+            document_sha256(payload),
+            "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+        )
+        self.assertEqual(
+            ev_matrix_sha256(source["candidate_ev_by_model_chips"]),
+            "9cdc3f1fa61a4edbbd6620b9b85dd5359924ea8b9206c0e5b2deb6dce2c45047",
+        )
+
+    def test_registry_generation_changes_document_hash_not_numeric_matrix_hash(self):
+        historical_doc = {"schema": "pe-finite-opponent-robustness/v1",
+                          "candidate_ev_by_model_chips": MATRIX}
+        registry_doc = {
+            **historical_doc,
+            "opponent_model_registry": {"schema": "pe-555-opponent-model-registry/v1",
+                                        "revision": "v1"},
+            "model_provenance": {"candidate-a": {"registry_ref": {"revision": "v1"}}},
+        }
+        historical_bytes = json.dumps(historical_doc, sort_keys=True).encode()
+        registry_bytes = json.dumps(registry_doc, sort_keys=True).encode()
+        historical = _contract(
+            "opponent-robustness", historical_doc["schema"], historical_bytes,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+        )
+        registry = _contract(
+            "opponent-robustness", registry_doc["schema"], registry_bytes,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+            revision="registry-v1",
+        )
+        self.assertNotEqual(
+            historical["artifact"]["document_sha256"], registry["artifact"]["document_sha256"]
+        )
+        self.assertEqual(
+            historical["semantic_projections"]["ev_matrix"],
+            registry["semantic_projections"]["ev_matrix"],
+        )
+        reordered = {
+            "candidate-b": {"stress": 1, "passive": 4},
+            "candidate-a": {"stress": -1, "passive": 2},
+        }
+        self.assertEqual(ev_matrix_sha256(MATRIX), ev_matrix_sha256(reordered))
+
+        semantic_binding = dependency_reference(
+            historical, role="historical EV matrix", projection="ev_matrix"
+        )
+        validate_dependency(semantic_binding, registry)
+        exact_binding = dependency_reference(
+            historical, role="historical source document", projection="ev_matrix",
+            compatibility="document_exact",
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "document SHA-256 differs"):
+            validate_dependency(exact_binding, registry)
+        same_bytes_new_producer = _contract(
+            "opponent-robustness", historical_doc["schema"], historical_bytes,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+            revision="new-generator",
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "producer revision differs"):
+            validate_dependency(exact_binding, same_bytes_new_producer)
+
+    def test_legacy_sensitivity_gate_rejects_matrix_equivalent_registry_generation(self):
+        matrix_path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+        minimax_path = ROOT / "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json"
+        scenarios_path = ROOT / "research/strategy_generalization/fixtures/economic-sensitivity-scenarios-v1.json"
+        old_bytes = matrix_path.read_bytes()
+        old_doc = json.loads(old_bytes)
+        registry_doc = {
+            **old_doc,
+            "opponent_model_registry": {"schema": "pe-555-opponent-model-registry/v1",
+                                        "revision": "v1"},
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            new_path = Path(temp_dir) / "registry-opponent-robustness.json"
+            new_path.write_text(json.dumps(registry_doc, indent=2) + "\n", encoding="utf-8")
+            self.assertEqual(
+                ev_matrix_sha256(old_doc["candidate_ev_by_model_chips"]),
+                ev_matrix_sha256(registry_doc["candidate_ev_by_model_chips"]),
+            )
+            with self.assertRaisesRegex(ValueError, "not bound to this exact historical matrix"):
+                analyze_sensitivity(new_path, minimax_path, scenarios_path)
+
+            old_mixed_sha = document_sha256(minimax_path.read_bytes())
+            new_result, new_source_sha = load_historical_matrix(new_path)
+            old_result, old_source_sha = load_historical_matrix(matrix_path)
+            self.assertNotEqual(new_source_sha, old_source_sha)
+            self.assertEqual(new_result["candidate_weights"], old_result["candidate_weights"])
+            self.assertEqual(
+                new_result["worst_case_expected_regret_chips"],
+                old_result["worst_case_expected_regret_chips"],
+            )
+            mixed_out = Path(temp_dir) / "mixed"
+            write_outputs(new_result, mixed_out)
+            new_mixed_sha = document_sha256(
+                (mixed_out / "mixed-minimax-regret-v1.json").read_bytes()
+            )
+            self.assertNotEqual(new_mixed_sha, old_mixed_sha)
+            sensitivity_path = ROOT / "research/strategy_generalization/results/"
+            sensitivity_path /= "economic-sensitivity-pareto-v1/economic-sensitivity-pareto-v1.json"
+            sensitivity = json.loads(sensitivity_path.read_bytes())
+            stored_mixed_sha = sensitivity["source_artifacts"]["mixed_minimax_report"]["sha256"]
+            self.assertEqual(stored_mixed_sha, old_mixed_sha)
+            self.assertNotEqual(stored_mixed_sha, new_mixed_sha)
+
+            old_contract = _contract(
+                "opponent-robustness", old_doc["schema"], old_bytes,
+                {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1",
+                               old_doc["candidate_ev_by_model_chips"])},
+            )
+            new_contract = _contract(
+                "opponent-robustness", registry_doc["schema"], new_path.read_bytes(),
+                {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1",
+                               registry_doc["candidate_ev_by_model_chips"])},
+                revision="registry-v1",
+            )
+            validate_dependency(
+                dependency_reference(old_contract, role="historical EV matrix", projection="ev_matrix"),
+                new_contract,
+            )
+
+    def test_transitive_contract_accepts_metadata_only_update_and_rejects_stale_matrix(self):
+        source_old = _contract(
+            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"old-document",
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+        )
+        source_new = _contract(
+            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"registry-added",
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+            revision="registry-v1",
+        )
+        mixed_semantics = {"candidate_weights": {"candidate-a": 0.75, "candidate-b": 0.25},
+                           "worst_case_regret": 0.5}
+        mixed = _contract(
+            "mixed-minimax", "pe-mixed-minimax-regret/v1", b"mixed-report-v1",
+            {"solution": ("pe-mixed-minimax-solution/v1", mixed_semantics)},
+            dependencies=[dependency_reference(source_old, role="source EV matrix", projection="ev_matrix")],
+        )
+        sensitivity = _contract(
+            "economic-sensitivity", "pe-economic-sensitivity-pareto/v1", b"sensitivity-report-v1",
+            {"report": ("pe-economic-sensitivity-report/v1", {"frontier": ["candidate-a"]})},
+            dependencies=[dependency_reference(mixed, role="mixed minimax solution", projection="solution")],
+        )
+        validate_dependency_closure(sensitivity, {
+            "opponent-robustness": source_new,
+            "mixed-minimax": mixed,
+        })
+
+        changed_matrix = {"candidate-a": {"passive": 2.0, "stress": -1.0},
+                          "candidate-b": {"passive": 4.0, "stress": 1.25}}
+        changed_source = _contract(
+            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"matrix-changed",
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", changed_matrix)},
+            revision="registry-v1",
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "semantic projection differs"):
+            validate_dependency_closure(sensitivity, {
+                "opponent-robustness": changed_source,
+                "mixed-minimax": mixed,
+            })
+
+    def test_contract_rejects_missing_dependencies_nonfinite_ev_and_incomplete_matrix(self):
+        source = _contract("matrix", "matrix/v1", b"matrix", {"ev": ("matrix-data/v1", MATRIX)})
+        ref = dependency_reference(source, role="numeric input", projection="ev")
+        final = _contract("final", "final/v1", b"final", {"result": ("result/v1", {})}, [ref])
+        with self.assertRaisesRegex(ArtifactContractError, "missing current dependency"):
+            validate_dependency_closure(final, {})
+        with self.assertRaisesRegex(ArtifactContractError, "finite"):
+            ev_matrix_sha256({"a": {"m": float("nan")}})
+        with self.assertRaisesRegex(ArtifactContractError, "exactly the same"):
+            ev_matrix_sha256({"a": {"m0": 1.0}, "b": {"m1": 2.0}})
+        self.assertNotEqual(document_sha256(b"artifact"), document_sha256(b"artifact\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

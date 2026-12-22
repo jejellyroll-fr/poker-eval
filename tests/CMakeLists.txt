@@ -1101,6 +1101,13 @@ if(Python3_Interpreter_FOUND)
         LABELS "research;strategy;issue610"
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         TIMEOUT 60)
+    add_test(NAME pe_research_artifact_generation_contract
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_artifact_generation_contract.py)
+    set_tests_properties(pe_research_artifact_generation_contract PROPERTIES
+        LABELS "research;strategy;issue555;artifact-provenance"
+        RUN_SERIAL TRUE
+        TIMEOUT 60)
     add_test(NAME pe_strategy_generalization_grouped_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_generalization_splits.py)

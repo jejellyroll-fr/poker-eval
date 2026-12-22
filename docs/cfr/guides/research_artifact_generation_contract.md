@@ -1,0 +1,39 @@
+# Research artifact generation contract
+
+This proposal adds a provenance sidecar for generated research artifacts. It
+does not rewrite or re-hash existing v1 JSON, CSV, or Markdown outputs.
+
+The contract stores two identities for each artifact:
+
+- `artifact.document_sha256` is the SHA-256 of the exact persisted bytes. It
+  preserves a strict audit trail for historical output.
+- `semantic_projections[name]` stores a versioned digest of the data a
+  consumer uses. For the finite opponent EV table, the projection contains
+  sorted candidate IDs, sorted opponent-model IDs, and finite EV values in
+  chips under `pe-candidate-opponent-ev-matrix/v1`.
+
+Each dependency records both identities and declares its compatibility rule.
+Use `document_exact` when a consumer relies on all source metadata. Use
+`semantic_projection` when it consumes only the named projection. Both rules
+retain the original document digest in the record. A registry annotation can
+therefore change the document identity while preserving a numeric matrix
+projection; a changed EV, model ID, matrix schema, or projection revision
+invalidates the numeric dependency.
+
+Every generated artifact has its own sidecar contract and lists direct inputs.
+Consumers validate those records recursively, so a final report detects stale
+transitive inputs through its intermediate report dependencies. Producers
+also record their revision. A `document_exact` dependency binds both the
+document hash and producer revision. A `semantic_projection` dependency allows
+the producer revision to differ only when the consumer's versioned semantic
+projection remains identical; semantic changes require a projection schema
+revision bump.
+
+For migration, keep legacy `source_artifact.sha256` values as written. When a
+legacy artifact carries the consumed numeric matrix, compute a separate
+semantic projection and write an additive v1 contract sidecar. When it lacks
+the consumed values, do not infer semantic equivalence from matching document
+fields; regenerate it or keep the dependency document-exact.
+
+The JSON Schema is
+[`artifact-generation-contract-v1.schema.json`](../../../research/strategy_generalization/schemas/artifact-generation-contract-v1.schema.json).
