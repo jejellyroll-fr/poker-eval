@@ -11,6 +11,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+from native_certificate_contract import (
+    CertificateContractError,
+    validate_native_plo4_certificate,
+)
 from opponent_robustness import SolverProfileError, verify_native_certificate_documents
 
 ARTIFACT = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
@@ -52,3 +56,110 @@ def test_altered_nashconv_is_rejected_even_when_policy_hashes_match(tmp_path):
     cert_dir = _mutated_copy(tmp_path, mutate)
     with pytest.raises(SolverProfileError, match="half NashConv"):
         verify_native_certificate_documents(ARTIFACT, cert_dir)
+
+
+def _contract_fixture() -> tuple[dict, dict]:
+    artifact = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    certificate = json.loads(
+        (CERT_DIR / "certified_transfer__vs__target_solver_seat0.json")
+        .read_text(encoding="utf-8")
+    )
+    expected = {
+        "expected_tree_hash": artifact["target_context"]["tree_hash"],
+        "expected_strategy_hash": certificate["strategy_hash"],
+        "expected_range_hashes": artifact["target_context"]["range_hashes"],
+        "expected_board": artifact["target_context"]["board"],
+        "expected_root_ev_chips": [None, None],
+        "comparison_tolerance_chips": artifact["native_certification"][
+            "comparison_tolerance_chips"
+        ],
+    }
+    return certificate, expected
+
+
+def test_missing_native_br_gap_is_rejected_even_if_legacy_alias_is_present():
+    certificate, expected = _contract_fixture()
+    certificate.pop("br_gap")
+    certificate["best_response_gap"] = {"chips": [0.0, 0.0]}
+
+    with pytest.raises(CertificateContractError, match="missing br_gap"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_zero_nashconv_with_positive_br_gaps_is_rejected():
+    certificate, expected = _contract_fixture()
+    certificate["nashconv"]["chips"] = 0.0
+    certificate["exploitability"]["chips"] = 0.0
+
+    with pytest.raises(CertificateContractError, match="sum of best-response gaps"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_br_gap_sum_must_match_nashconv():
+    certificate, expected = _contract_fixture()
+    certificate["br_gap"]["chips"] = [0.0, 0.0]
+
+    with pytest.raises(CertificateContractError, match="sum of best-response gaps"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+@pytest.mark.parametrize("value", [-1.0, float("nan"), float("inf"), True, 10**400])
+def test_invalid_br_gap_numbers_are_rejected(value):
+    certificate, expected = _contract_fixture()
+    certificate["br_gap"]["chips"][0] = value
+
+    with pytest.raises(CertificateContractError):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+@pytest.mark.parametrize("values", [[1.0], [1.0, 2.0, 3.0]])
+def test_br_gap_requires_exactly_two_seat_values(values):
+    certificate, expected = _contract_fixture()
+    certificate["br_gap"]["chips"] = values
+
+    with pytest.raises(CertificateContractError, match="two seat values"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_br_value_must_match_policy_value_and_each_gap():
+    certificate, expected = _contract_fixture()
+    certificate["br_gap"]["chips"].reverse()
+
+    with pytest.raises(CertificateContractError, match="best-response value"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "message"),
+    [
+        ("tree_hash", "sha256:wrong", "tree hash differs"),
+        ("strategy_hash", "sha256:wrong", "strategy hash differs"),
+        ("range_hashes", ["sha256:wrong", "sha256:wrong"], "ordered range hashes differ"),
+        ("verdict", "rejected", "not certified and converged"),
+        ("mode", "approximate", "exact Nash guarantee"),
+        ("guarantee", "heuristic", "exact Nash guarantee"),
+    ],
+)
+def test_identity_and_verdict_mutations_are_rejected(field, replacement, message):
+    certificate, expected = _contract_fixture()
+    certificate[field] = replacement
+
+    with pytest.raises(CertificateContractError, match=message):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+@pytest.mark.parametrize("expected_roots", [[], [None], [None, None, None]])
+def test_expected_root_vector_requires_two_seat_values(expected_roots):
+    certificate, expected = _contract_fixture()
+    expected["expected_root_ev_chips"] = expected_roots
+
+    with pytest.raises(CertificateContractError, match="two seat values"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_expected_ordered_ranges_require_two_seat_hashes():
+    certificate, expected = _contract_fixture()
+    expected["expected_range_hashes"] = [certificate["range_hashes"][0]]
+
+    with pytest.raises(CertificateContractError, match="ordered range hashes"):
+        validate_native_plo4_certificate(certificate, **expected)
