@@ -1,0 +1,145 @@
+"""Run frozen native solver references on development contexts only."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-heldout-v2.json"
+PROTOCOL = ROOT / "research/strategy_generalization/results/prospective-economic-protocol-v2.json"
+OUTPUT_DIR = ROOT / "research/strategy_generalization/results/prospective-economic-v2-development"
+REPORT = ROOT / "research/strategy_generalization/results/prospective-economic-development-run-v2.json"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _board_text(value: str) -> str:
+    return value
+
+
+def run_development(binary: Path | None = None) -> dict[str, Any]:
+    lane = binary or Path(os.environ.get(
+        "PE_PLO4_LANE_A", ROOT / "build-economic/tools/pe-plo4-lane-a"))
+    fixture_bytes = FIXTURE.read_bytes()
+    fixture = json.loads(fixture_bytes)
+    protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    if protocol["schema"] != "pe-555-prospective-economic-protocol/v2":
+        raise ValueError("only the frozen prospective-economic-v2 protocol is supported")
+    if hashlib.sha256(fixture_bytes).hexdigest() != protocol["fixture_sha256"]:
+        raise ValueError("fixture hash does not match the frozen protocol")
+    if protocol.get("execution_status") != "NOT EXECUTED":
+        raise ValueError("protocol must be unexecuted before development run")
+    if not lane.is_file():
+        raise FileNotFoundError(f"native solver binary not found: {lane}")
+    development = [context for context in fixture["contexts"]
+                   if context["split"] == "development"]
+    if len(development) != 4:
+        raise ValueError("v2 protocol requires exactly four development contexts")
+    if OUTPUT_DIR.exists() and any(OUTPUT_DIR.iterdir()):
+        raise FileExistsError(
+            f"development output directory is not empty: {OUTPUT_DIR}; "
+            "use a clean checkout or move the previous generation"
+        )
+    if REPORT.exists():
+        raise FileExistsError(f"development report already exists: {REPORT}")
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    binary_hash = sha256(lane)
+    records: list[dict[str, Any]] = []
+    for context in development:
+        prefix = OUTPUT_DIR / context["context_id"]
+        manifest_path = prefix.with_suffix(".tree.json")
+        profile_path = prefix.with_suffix(".profile.json")
+        report_path = prefix.with_suffix(".solver.json")
+        invested = context["invested"]
+        if len(invested) != 2 or invested[0] != invested[1]:
+            raise ValueError(
+                f"native CLI accepts one invested amount; context {context['context_id']} "
+                "must have equal investments for both seats"
+            )
+        command = [
+            str(lane),
+            "--board", _board_text(context["board"]),
+            "--range0", context["range0"],
+            "--range1", context["range1"],
+            "--pot", str(context["pot"]),
+            "--stack", str(context["stack"]),
+            "--invested", str(invested[0]),
+            "--big-blind", str(context["big_blind"]),
+            "--min-raise", str(context["min_raise"]),
+            "--first-to-act", str(context["first_to_act"]),
+            "--bet-fractions", ",".join(map(str, context["bet_fractions"])),
+            "--raise-fractions", "none",
+            "--iterations", str(context["solver"]["iterations"]),
+            "--exploitability-interval", str(context["solver"]["exploitability_interval"]),
+            "--seed", str(context["seed"]),
+            "--algorithm", context["solver"]["algorithm"],
+            "--tree-manifest", str(manifest_path),
+            "--frozen-strategy", str(profile_path),
+            "--output", str(report_path),
+        ]
+        completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"native development solve failed for {context['context_id']}: "
+                f"{completed.stderr.strip()}"
+            )
+        if not all(path.is_file() for path in (manifest_path, profile_path, report_path)):
+            raise RuntimeError(f"native outputs incomplete for {context['context_id']}")
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        recorded_command = list(command)
+        try:
+            recorded_command[0] = "<repo>/" + lane.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            recorded_command[0] = "<native-lane-a>"
+        for option, path in (
+            ("--tree-manifest", manifest_path),
+            ("--frozen-strategy", profile_path),
+            ("--output", report_path),
+        ):
+            index = recorded_command.index(option) + 1
+            recorded_command[index] = "<output>/" + path.name
+        records.append({
+            "context_id": context["context_id"],
+            "split": context["split"],
+            "coverage_expectation": context["coverage_expectation"],
+            "board": context["board"],
+            "range_spec_sha256": protocol["context_manifest"][
+                next(i for i, row in enumerate(protocol["context_manifest"])
+                     if row["context_id"] == context["context_id"])
+            ]["range_spec_sha256"],
+            "tree_manifest_sha256": sha256(manifest_path),
+            "frozen_profile_sha256": sha256(profile_path),
+            "solver_report_sha256": sha256(report_path),
+            "solver_progress": report.get("progress"),
+            "nash_conv_chips": report.get("metrics", {}).get("nash_conv"),
+            "exploitability_chips": report.get("metrics", {}).get("exploitability_chips"),
+            "br_gap_chips_by_seat": report.get("metrics", {}).get("br_gap"),
+            "br_mode": report.get("metrics", {}).get("br_mode"),
+            "solver_guarantee": report.get("metrics", {}).get("guarantee"),
+            "command": recorded_command,
+        })
+    result = {
+        "schema": "pe-555-prospective-economic-development-run/v2",
+        "protocol_sha256": sha256(PROTOCOL),
+        "fixture_sha256": sha256(FIXTURE),
+        "native_lane_binary_sha256": binary_hash,
+        "development_context_count": len(records),
+        "validation_or_final_test_executed": False,
+        "candidate_or_mixture_selection_performed": False,
+        "execution_scope": "native solver reference generation only; no candidate economic outcomes",
+        "contexts": records,
+    }
+    REPORT.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
+                      encoding="utf-8")
+    return result
+
+
+if __name__ == "__main__":
+    run_development()

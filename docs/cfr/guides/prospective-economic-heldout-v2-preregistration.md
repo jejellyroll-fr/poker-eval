@@ -74,15 +74,43 @@ registered mixture or candidate selection may occur. Validation and final-test
 tuning budgets are zero; selected parameters must be frozen before those
 outcomes are inspected.
 
+## Development-only native reference run
+
+On 2026-12-22, the frozen native lane-a solver was run for 100 iterations on
+the four development contexts only. No validation or final-test solver run,
+candidate comparison, EV selection, or mixture selection was performed. The
+deterministic run record is
+`research/strategy_generalization/results/prospective-economic-development-run-v2.json`;
+its protocol SHA-256 is
+`ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5` and its
+fixture SHA-256 is
+`aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f`.
+
+All four native reports completed at iteration 100 with exact best-response
+measurement. NashConv / exploitability in chips were: development-positive-1,
+4.5107088060 / 2.2553544030; development-positive-2, 7.3530701087 /
+3.6765350543; development-negative-1, 1.3549111207 / 0.6774555604; and
+development-negative-2, 6.7968989939 / 3.3984494970. These nonzero gaps show
+that the 100-iteration profiles are bounded solver references rather than
+converged equilibrium certificates. They are not candidate economic outcomes
+and do not answer the factorial hypotheses.
+
+The runner is
+`research/strategy_generalization/run_prospective_economic_v2_development.py`.
+It accepts only the v2 protocol with the frozen fixture hash, refuses to
+overwrite a prior generation, and filters solver invocations to development
+contexts. Reproduce in a clean checkout after building `pe-plo4-lane-a` with:
+
+```sh
+python3 research/strategy_generalization/run_prospective_economic_v2_development.py
+```
+
 ## Limits and gate
 
 The 12-context rationale supports a bounded synthetic development/validation/
 final-test workflow and positive/negative eligibility checks. It does not
-support population inference or real-world profitability claims. Native tree
-certificates, candidate policies, independent EV results, blocker-conditioned
-responses, and realized intervention coverage are all still absent. This
-preregistration is therefore **structurally prepared but not scientifically
-validated for execution**. An independent reviewer must validate the frozen
-protocol and its coverage report before any development run; the final split
-must remain unopened until all candidate generation and mixture-selection
-parameters are frozen.
+support population inference or real-world profitability claims. Candidate
+policies, independent EV results, blocker-conditioned responses, and realized
+intervention coverage are still absent. The native reference pilot does not
+validate the factorial design. The final split remains unopened until all
+candidate generation and mixture-selection parameters are frozen.
