@@ -10,7 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from economic_sensitivity_pareto import analyze_sensitivity
 
-MATRIX = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+RESULTS = ROOT / "research/strategy_generalization/results"
+CURRENT_MATRIX = RESULTS / "opponent-robustness-v1.json"
+HISTORICAL_MATRIX = RESULTS / (
+    "opponent-robustness-v1-historical-"
+    "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json"
+)
+MATRIX = HISTORICAL_MATRIX if HISTORICAL_MATRIX.exists() else CURRENT_MATRIX
 MINIMAX = ROOT / "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json"
 SCENARIOS = ROOT / "research/strategy_generalization/fixtures/economic-sensitivity-scenarios-v1.json"
 
