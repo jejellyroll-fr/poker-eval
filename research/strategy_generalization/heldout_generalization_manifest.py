@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -87,7 +89,7 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
     absent. A future campaign must supply a new, immutable protocol document.
     """
     required = {
-        "schema", "protocol_id", "frozen_at_utc", "freeze_commit",
+        "schema", "protocol_id", "frozen_at_utc", "candidate_fit_started_at_utc", "freeze_commit",
         "split_seed", "candidate_generation", "features", "budgets",
         "acceptance", "contexts", "checkpoint_lineage",
     }
@@ -96,26 +98,83 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
         raise ValueError(f"prospective protocol missing fields: {sorted(missing)}")
     if protocol["schema"] != "pe-plo4-prospective-heldout/v1":
         raise ValueError("unsupported prospective held-out protocol schema")
-    if protocol.get("split_frozen_before_candidate_fit") is not True:
-        raise ValueError("split must be frozen before candidate fitting")
-    for key in ("freeze_commit", "split_seed"):
+    for key in ("protocol_id", "freeze_commit", "split_seed"):
         if not isinstance(protocol[key], str) or not protocol[key].strip():
             raise ValueError(f"{key} must be a non-empty immutable identifier")
+    for key in ("candidate_generation", "features", "budgets", "acceptance"):
+        if not isinstance(protocol[key], dict) or not protocol[key]:
+            raise ValueError(f"{key} must be a non-empty frozen declaration")
+    for key in ("candidate_generation", "features"):
+        if any(not isinstance(value, str) or not value.strip()
+               for value in protocol[key].values()):
+            raise ValueError(f"{key} values must be non-empty declarations")
+    for key, value in protocol["budgets"].items():
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value <= 0):
+            raise ValueError(f"budgets.{key} must be a positive finite number")
+    for key, value in protocol["acceptance"].items():
+        if value is None or value == "" or value == {} or value == []:
+            raise ValueError(f"acceptance.{key} must be a usable criterion")
+    def timestamp(key: str) -> datetime:
+        value = protocol[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{key} must be a non-empty UTC timestamp")
+        try:
+            normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+            parsed = datetime.fromisoformat(normalized)
+        except ValueError as exc:
+            raise ValueError(f"{key} must be an ISO-8601 timestamp") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError(f"{key} must include a timezone")
+        return parsed
+    frozen_at = timestamp("frozen_at_utc")
+    fit_started_at = timestamp("candidate_fit_started_at_utc")
+    frozen_before_fit = frozen_at < fit_started_at
+    if protocol.get("split_frozen_before_candidate_fit", frozen_before_fit) is not frozen_before_fit:
+        raise ValueError("split must be frozen before candidate fitting")
     if not isinstance(protocol["contexts"], list) or not protocol["contexts"]:
         raise ValueError("at least one prospectively assigned context is required")
     splits = {"training", "development", "validation", "held_out", "out_of_distribution"}
     seen: dict[tuple[str, str], str] = {}
+    context_splits: dict[str, str] = {}
     for context in protocol["contexts"]:
-        for field in ("context_id", "split", "board_key", "tree_hash", "range_hashes", "family_key"):
+        if not isinstance(context, dict):
+            raise TypeError("context entries must be objects")
+        for field in (
+            "context_id", "split", "board_key", "tree_hash", "range_hashes",
+            "family_key", "checkpoint_ids", "candidate_policy_hashes",
+        ):
             if field not in context:
                 raise ValueError(f"context missing {field}")
+        context_id = context["context_id"]
+        if not isinstance(context_id, str) or not context_id.strip():
+            raise ValueError("context_id must be a non-empty string")
         if context["split"] not in splits:
-            raise ValueError(f"invalid split for {context['context_id']}")
+            raise ValueError(f"invalid split for {context_id}")
+        previous_split = context_splits.get(context_id)
+        if previous_split is not None:
+            if previous_split != context["split"]:
+                raise ValueError(f"context {context_id} has conflicting split assignments")
+            raise ValueError(f"duplicate context identity: {context_id}")
+        context_splits[context_id] = context["split"]
+        if not isinstance(context["range_hashes"], list) or not context["range_hashes"]:
+            raise ValueError(f"context {context_id} range_hashes must be a non-empty list")
+        checkpoint_ids = context.get("checkpoint_ids")
+        if not isinstance(checkpoint_ids, list) or not checkpoint_ids or any(
+            not isinstance(item, str) or not item for item in checkpoint_ids
+        ):
+            raise ValueError(f"context {context_id} needs explicit checkpoint_ids")
         if not context["tree_hash"] or not context["range_hashes"]:
             raise ValueError("tree and ordered range identities are required")
         keys = [("board", context["board_key"]), ("tree", context["tree_hash"]),
                 ("family", context["family_key"])]
         keys.extend(("range", value) for value in context["range_hashes"])
+        candidate_hashes = context["candidate_policy_hashes"]
+        if not isinstance(candidate_hashes, list) or any(
+            not isinstance(value, str) or not value for value in candidate_hashes
+        ):
+            raise ValueError(f"context {context_id} candidate_policy_hashes must be a list of hashes")
+        keys.extend(("policy", value) for value in candidate_hashes)
         for key, value in keys:
             if not isinstance(value, str) or not value:
                 raise ValueError(f"invalid {key} identity")
@@ -127,21 +186,44 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
     if not isinstance(lineage, list) or not lineage:
         raise ValueError("checkpoint lineage must be explicitly persisted")
     by_id: dict[str, dict[str, Any]] = {}
+    hash_splits: dict[str, str] = {}
     for item in lineage:
+        if not isinstance(item, dict):
+            raise TypeError("checkpoint lineage entries must be objects")
         for field in ("checkpoint_id", "sha256", "parent_checkpoint_ids", "split"):
             if field not in item:
                 raise ValueError(f"checkpoint entry missing {field}")
         if item["split"] not in splits:
             raise ValueError("checkpoint has invalid split")
+        checkpoint_id = item["checkpoint_id"]
+        if not isinstance(checkpoint_id, str) or not checkpoint_id:
+            raise ValueError("checkpoint ID must be a non-empty string")
         if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64:
             raise ValueError("checkpoint SHA-256 must contain 64 hex characters")
         try:
             int(item["sha256"], 16)
         except ValueError as exc:
             raise ValueError("checkpoint SHA-256 must be hexadecimal") from exc
-        if item["checkpoint_id"] in by_id:
+        if not isinstance(item["parent_checkpoint_ids"], list) or any(
+            not isinstance(parent_id, str) or not parent_id
+            for parent_id in item["parent_checkpoint_ids"]
+        ):
+            raise ValueError("parent_checkpoint_ids must be a list of checkpoint IDs")
+        if checkpoint_id in by_id:
             raise ValueError("duplicate checkpoint identity")
-        by_id[item["checkpoint_id"]] = item
+        digest = item["sha256"].lower()
+        prior_split = hash_splits.get(digest)
+        if prior_split is not None and prior_split != item["split"]:
+            raise ValueError("checkpoint SHA-256 crosses frozen split partitions")
+        hash_splits[digest] = item["split"]
+        by_id[checkpoint_id] = item
+    for context in protocol["contexts"]:
+        for checkpoint_id in context["checkpoint_ids"]:
+            checkpoint = by_id.get(checkpoint_id)
+            if checkpoint is None:
+                raise ValueError(f"unknown context checkpoint {checkpoint_id}")
+            if checkpoint["split"] != context["split"]:
+                raise ValueError("context checkpoint assignment crosses frozen split partitions")
     for item in lineage:
         for parent_id in item["parent_checkpoint_ids"]:
             parent = by_id.get(parent_id)
