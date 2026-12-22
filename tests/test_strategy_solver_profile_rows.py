@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import random
 import sys
 import tempfile
 import unittest
@@ -276,6 +277,140 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                 self.assertAlmostEqual(
                     oracle_value, certified_value, delta=1e-10
                 )
+
+    def test_internal_rows_match_pair_enumeration_with_continuation_and_fold(self) -> None:
+        board = ["2s", "3d", "4h", "5c", "9c"]
+        cards = [
+            ["AsAhKdQd", "7c7d7h7s"],
+            ["AcAdJcTd", "KhKsQcQd"],
+        ]
+        def direct_terminal_value(node: dict, hero: int,
+                                  hero_hand: dict,
+                                  opponent_hand: dict) -> float:
+            if node["terminal_kind"] == "fold":
+                return float(node["payoff"][hero])
+            hero_rank = omaha_best_value(hero_hand["cards"], board)
+            opponent_rank = omaha_best_value(opponent_hand["cards"], board)
+            pot = float(node["pot"] - node.get("rake", 0.0))
+            invested = float(node["invested"][hero])
+            if hero_rank > opponent_rank:
+                return pot - invested
+            if hero_rank < opponent_rank:
+                return -invested
+            return pot * 0.5 - invested
+
+        for seed in range(6):
+            rng = random.Random(seed)
+            for acting_seat in (0, 1):
+                with self.subTest(seed=seed, acting_seat=acting_seat):
+                    manifest = tiny_manifest()
+                    root_actor = 1 - acting_seat
+                    manifest["nodes"][0]["player"] = root_actor
+                    manifest["nodes"][1] = {
+                        "id": 1, "path": "r/check/inner", "terminal": False,
+                        "player": acting_seat, "pot": 20, "to_call": 0,
+                        "stacks": [80, 80], "round_contrib": [0, 0],
+                        "invested": [0, 0], "min_raise": 2,
+                        "actions": [
+                            {"id": "fold", "kind": "fold", "child": 3},
+                            {"id": "continue", "kind": "call", "child": 4},
+                        ],
+                    }
+                    manifest["nodes"].extend([
+                        {
+                            "id": 3, "path": "r/check/inner/fold", "terminal": True,
+                            "terminal_kind": "fold", "winner": root_actor,
+                            "pot": 20, "invested": [0, 0], "rake": 0,
+                            "payoff": [5.0, -5.0],
+                        },
+                        {
+                            "id": 4, "path": "r/check/inner/continue", "terminal": True,
+                            "terminal_kind": "showdown", "winner": None,
+                            "pot": 20, "invested": [0, 0], "rake": 0,
+                            "payoff": None,
+                        },
+                    ])
+                    # Root check leads to the internal decision; root bet folds.
+                    spec = tiny_spec()
+                    spec["range0"] = ",".join(
+                        f"{hand}:{rng.uniform(0.25, 2.5):.8f}"
+                        for hand in cards[0]
+                    )
+                    spec["range1"] = ",".join(
+                        f"{hand}:{rng.uniform(0.25, 2.5):.8f}"
+                        for hand in cards[1]
+                    )
+                    ranges = [
+                        parse_weighted_range(spec[f"range{seat}"], f"r{seat}")
+                        for seat in (0, 1)
+                    ]
+                    root_count = len(ranges[root_actor])
+                    inner_count = len(ranges[acting_seat])
+                    root_probs = [
+                        [rng.random() for _ in range(root_count)],
+                        [rng.random() for _ in range(root_count)],
+                    ]
+                    for combo in range(root_count):
+                        total = root_probs[0][combo] + root_probs[1][combo]
+                        root_probs[0][combo] /= total
+                        root_probs[1][combo] /= total
+                    inner_probs = [
+                        [rng.random() for _ in range(inner_count)],
+                        [rng.random() for _ in range(inner_count)],
+                    ]
+                    for combo in range(inner_count):
+                        total = inner_probs[0][combo] + inner_probs[1][combo]
+                        inner_probs[0][combo] /= total
+                        inner_probs[1][combo] /= total
+                    # Preserve one exactly zero hero reach at the internal
+                    # node while its opponent-compatible mass remains positive.
+                    inner_probs[0][0] = 0.0
+                    inner_probs[1][0] = 1.0
+                    profile = tiny_profile_document()
+                    profile["decisions"] = [
+                        {"node": 0, "path": "r", "player": root_actor,
+                         "action_ids": ["check", "bet"],
+                         "probabilities": root_probs},
+                        {"node": 1, "path": "r/check/inner", "player": acting_seat,
+                         "action_ids": ["fold", "continue"],
+                         "probabilities": inner_probs},
+                    ]
+                    reach = _forward_reach(manifest, profile, ranges)
+                    rows = export_decision_rows(
+                        manifest=manifest, spec=spec,
+                        profile_document=profile, board_cards=board,
+                        ranges=ranges, node_id=1, reach=reach,
+                    )["rows"]
+
+                    for row_index, row in enumerate(rows):
+                        hero_hand = ranges[acting_seat][row_index]
+                        compatible = [
+                            (opponent_index, opponent_hand)
+                            for opponent_index, opponent_hand in enumerate(
+                                ranges[1 - acting_seat]
+                            )
+                            if hero_hand["mask"] & opponent_hand["mask"] == 0
+                        ]
+                        opponent_mass = sum(
+                            opponent_hand["weight"] *
+                            reach[1][1 - acting_seat][opponent_index]
+                            for opponent_index, opponent_hand in compatible
+                        )
+                        oracle_actions = []
+                        for child_id in (3, 4):
+                            numerator = sum(
+                                opponent_hand["weight"] *
+                                reach[1][1 - acting_seat][opponent_index] *
+                                direct_terminal_value(
+                                    manifest["nodes"][child_id], acting_seat,
+                                    hero_hand, opponent_hand,
+                                )
+                                for opponent_index, opponent_hand in compatible
+                            )
+                            oracle_actions.append(numerator / opponent_mass)
+                        for got, expected in zip(
+                                row["conditional_action_ev"], oracle_actions):
+                            self.assertAlmostEqual(got, expected, delta=1e-10)
 
     def test_context_and_rows_csv_have_exact_versioned_layout(self) -> None:
         context = build_context_record(
