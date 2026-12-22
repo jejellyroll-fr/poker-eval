@@ -1,0 +1,2265 @@
+{
+  "arms": {
+    "blocker_blind_category_heuristic": {
+      "best_response_gaps_chips": [
+        18.025737308209372,
+        0.0
+      ],
+      "best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "candidate_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "delta_vs_frozen_target_chips": 8.711897919231683,
+      "exploitability_chips": 9.012868654104686,
+      "nashconv_chips": 18.025737308209372,
+      "policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "relative_ev_delta_vs_blocker_blind_chips": 0.0,
+      "root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "status": "SUPPORTED",
+      "target_seat_ev_chips": 18.025737308209386
+    },
+    "frozen_solver_reference": {
+      "best_response_gaps_chips": [
+        3.266918498904346,
+        8.711897919231683
+      ],
+      "best_response_values_chips": [
+        45.95307910992665,
+        18.025737308209386
+      ],
+      "candidate_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "delta_vs_frozen_target_chips": 0.0,
+      "exploitability_chips": 5.9894082090680145,
+      "nashconv_chips": 11.978816418136029,
+      "policy_hash": "sha256:3106c2650e570c5dfb2db5ac098aa67f9daadc45e47a860910b827f655b7ce38",
+      "relative_ev_delta_vs_blocker_blind_chips": -8.711897919231683,
+      "root_values_chips": [
+        42.6861606110223,
+        9.313839388977703
+      ],
+      "status": "SUPPORTED",
+      "target_seat_ev_chips": 9.313839388977703
+    },
+    "full_conditional_combo_heuristic": {
+      "best_response_gaps_chips": [
+        18.025737308209372,
+        0.0
+      ],
+      "best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "candidate_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "delta_vs_frozen_target_chips": 8.711897919231683,
+      "exploitability_chips": 9.012868654104686,
+      "nashconv_chips": 18.025737308209372,
+      "policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "relative_ev_delta_vs_blocker_blind_chips": 0.0,
+      "root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "status": "SUPPORTED",
+      "target_seat_ev_chips": 18.025737308209386
+    },
+    "nuts_blocker_only_heuristic": {
+      "best_response_gaps_chips": [
+        18.025737308209372,
+        0.0
+      ],
+      "best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "candidate_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "delta_vs_frozen_target_chips": 8.711897919231683,
+      "exploitability_chips": 9.012868654104686,
+      "nashconv_chips": 18.025737308209372,
+      "policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "relative_ev_delta_vs_blocker_blind_chips": 0.0,
+      "root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "status": "SUPPORTED",
+      "target_seat_ev_chips": 18.025737308209386
+    }
+  },
+  "hero_conditioned_blocker_contexts": [
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 78.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.04275931687359384,
+              "tie_probability": 0.0,
+              "utility_chips": 65.0854383940445,
+              "weight": 1.0,
+              "win_probability": 0.04275931687359384
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.12252986421534218,
+              "tie_probability": 0.0,
+              "utility_chips": 89.016602596569,
+              "weight": 0.5,
+              "win_probability": 0.12252986421534218
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.15111269427962992,
+              "tie_probability": 0.0,
+              "utility_chips": 97.59145161585532,
+              "weight": 2.0,
+              "win_probability": 0.15111269427962992
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.12252986421534218,
+              "tie_probability": 0.0,
+              "utility_chips": 89.016602596569,
+              "weight": 1.0,
+              "win_probability": 0.12252986421534218
+            }
+          ],
+          "continuation_ev_chips": 87.5096101156908,
+          "showdown_probability": 0.11750655594574821,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.005518552379365012,
+              "tie_probability": 0.0,
+              "utility_chips": 62.66156331382847,
+              "weight": 1.0,
+              "win_probability": 0.005518552379365012
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.02740641985726344,
+              "tie_probability": 0.0,
+              "utility_chips": 70.36609266604871,
+              "weight": 0.5,
+              "win_probability": 0.02740641985726344
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.08245337334561145,
+              "tie_probability": 0.0,
+              "utility_chips": 89.74262029394721,
+              "weight": 2.0,
+              "win_probability": 0.08245337334561145
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.02740641985726344,
+              "tie_probability": 0.0,
+              "utility_chips": 70.36609266604871,
+              "weight": 1.0,
+              "win_probability": 0.02740641985726344
+            }
+          ],
+          "continuation_ev_chips": 77.26576508906577,
+          "showdown_probability": 0.04700776196810735,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "hero_combo_index": 0,
+      "hero_hand": "5c5d4h2c",
+      "hero_seat": 1,
+      "node": 30,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 20.22222222222222,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.7498459878860678,
+              "tie_probability": 0.0,
+              "utility_chips": -59.560678302623785,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.8375378949113802,
+              "tie_probability": 0.0,
+              "utility_chips": -67.62833374895251,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.8689590517172836,
+              "tie_probability": 0.0,
+              "utility_chips": 136.08462907001345,
+              "weight": 2.0,
+              "win_probability": 0.8689590517172836
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.8375378949113802,
+              "tie_probability": 0.0,
+              "utility_chips": -67.62833374895251,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 24.703573158660966,
+          "showdown_probability": 0.8320157630417122,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.46417873331337045
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.3881497440889666,
+              "tie_probability": 0.0,
+              "utility_chips": -55.55312371347928,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.45992327939246114,
+              "tie_probability": 0.0,
+              "utility_chips": -58.42406512561905,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.6404303326051718,
+              "tie_probability": 0.0,
+              "utility_chips": 154.99135263528882,
+              "weight": 2.0,
+              "win_probability": 0.6404303326051718
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.45992327939246114,
+              "tie_probability": 0.0,
+              "utility_chips": -58.42406512561905,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 37.065218637482175,
+          "showdown_probability": 0.5241989618640004,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.5429917342223257
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "hero_combo_index": 1,
+      "hero_hand": "QcQdJdJh",
+      "hero_seat": 1,
+      "node": 30,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -26.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.21653527801464226,
+              "tie_probability": 0.0,
+              "utility_chips": -90.64418296396406,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -90.64418296396406,
+          "showdown_probability": 0.21653527801464226,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.22622962542099273,
+              "tie_probability": 0.0,
+              "utility_chips": -130.61209486273574,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -130.61209486273574,
+          "showdown_probability": 0.22622962542099273,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 1.0,
+      "conditional_opponent_action_probabilities": [
+        0.8400803718330884,
+        0.07562901132419783,
+        0.020189794950911565,
+        0.06410082189180233
+      ],
+      "hero_combo_index": 2,
+      "hero_hand": "AcAhKcKh",
+      "hero_seat": 1,
+      "node": 30,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 54.888888888888886,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0685546154771906,
+              "tie_probability": 0.0,
+              "utility_chips": 29.768854439607992,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.228462586301235,
+              "tie_probability": 0.0,
+              "utility_chips": 99.19151704921563,
+              "weight": 0.5,
+              "win_probability": 0.228462586301235
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.2857597029476527,
+              "tie_probability": 0.0,
+              "utility_chips": 116.38065204314094,
+              "weight": 2.0,
+              "win_probability": 0.2857597029476527
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.228462586301235,
+              "tie_probability": 0.0,
+              "utility_chips": 99.19151704921563,
+              "weight": 1.0,
+              "win_probability": 0.228462586301235
+            }
+          ],
+          "continuation_ev_chips": 91.40387424438075,
+          "showdown_probability": 0.2183928668498552,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.9302433306789052
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.011441734976705442,
+              "tie_probability": 0.0,
+              "utility_chips": 54.550143624311474,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.04007340013995223,
+              "tie_probability": 0.0,
+              "utility_chips": 68.45321450129897,
+              "weight": 0.5,
+              "win_probability": 0.04007340013995223
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.11208068646543254,
+              "tie_probability": 0.0,
+              "utility_chips": 93.79977928786803,
+              "weight": 2.0,
+              "win_probability": 0.11208068646543254
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.04007340013995223,
+              "tie_probability": 0.0,
+              "utility_chips": 68.45321450129897,
+              "weight": 1.0,
+              "win_probability": 0.04007340013995223
+            }
+          ],
+          "continuation_ev_chips": 76.62878310044356,
+          "showdown_probability": 0.06571404624833309,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.9613080015953863
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "hero_combo_index": 3,
+      "hero_hand": "9h9d7s7h",
+      "hero_seat": 1,
+      "node": 30,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 104.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.05692147461349245,
+              "tie_probability": 0.0,
+              "utility_chips": 87.21948941815432,
+              "weight": 1.0,
+              "win_probability": 0.05692147461349245
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.08290517842726398,
+              "tie_probability": 0.0,
+              "utility_chips": 96.3657531606019,
+              "weight": 0.5,
+              "win_probability": 0.08290517842726398
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.15432285724198122,
+              "tie_probability": 0.0,
+              "utility_chips": 121.50477610338237,
+              "weight": 2.0,
+              "win_probability": 0.15432285724198122
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.08290517842726398,
+              "tie_probability": 0.0,
+              "utility_chips": 96.3657531606019,
+              "weight": 1.0,
+              "win_probability": 0.08290517842726398
+            }
+          ],
+          "continuation_ev_chips": 105.50614919240486,
+          "showdown_probability": 0.10887221260852241,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 1.0,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 0.5,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 2.0,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 1.0,
+              "win_probability": 0.02542363924832362
+            }
+          ],
+          "continuation_ev_chips": 106.99998943130218,
+          "showdown_probability": 0.025423639248323623,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "hero_combo_index": 0,
+      "hero_hand": "5c5d4h2c",
+      "hero_seat": 1,
+      "node": 45,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 17.333333333333332,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.5523787863831253,
+              "tie_probability": 0.0,
+              "utility_chips": -88.33342864154471,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.6194996347006667,
+              "tie_probability": 0.0,
+              "utility_chips": -91.01826257424636,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.8039850807044374,
+              "tie_probability": 0.0,
+              "utility_chips": 180.83466941181655,
+              "weight": 2.0,
+              "win_probability": 0.8039850807044374
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.6194996347006667,
+              "tie_probability": 0.0,
+              "utility_chips": -91.01826257424636,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 30.401892515715296,
+          "showdown_probability": 0.6865774221873333,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.5204463342195493
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": 188.18817859761896,
+              "weight": 2.0,
+              "win_probability": 0.7134591406577876
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 32.812632409922976,
+          "showdown_probability": 0.7134591406577876,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "hero_combo_index": 1,
+      "hero_hand": "QcQdJdJh",
+      "hero_seat": 1,
+      "node": 45,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -52.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.3804926342306354,
+              "tie_probability": 0.0,
+              "utility_chips": -139.36861482541764,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -139.36861482541764,
+          "showdown_probability": 0.3804926342306354,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.9952750734218857,
+              "tie_probability": 0.0,
+              "utility_chips": -168.7053701175967,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -168.7053701175967,
+          "showdown_probability": 0.9952750734218857,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 1.0,
+      "conditional_opponent_action_probabilities": [
+        0.937088666504232,
+        0.01875757812092882,
+        0.021058151119831434,
+        0.023095604255007854
+      ],
+      "hero_combo_index": 2,
+      "hero_hand": "AcAhKcKh",
+      "hero_seat": 1,
+      "node": 45,
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 69.33333333333333,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.08173649690053128,
+              "tie_probability": 0.0,
+              "utility_chips": 57.908553916070375,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.11043042221730065,
+              "tie_probability": 0.0,
+              "utility_chips": 97.04193767200854,
+              "weight": 0.5,
+              "win_probability": 0.11043042221730065
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.18929729804431034,
+              "tie_probability": 0.0,
+              "utility_chips": 124.80307796311595,
+              "weight": 2.0,
+              "win_probability": 0.18929729804431034
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.11043042221730065,
+              "tie_probability": 0.0,
+              "utility_chips": 97.04193767200854,
+              "weight": 1.0,
+              "win_probability": 0.11043042221730065
+            }
+          ],
+          "continuation_ev_chips": 100.68391474451447,
+          "showdown_probability": 0.139105939181134,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.869425661586998
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 93.03103762791663,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 0.5,
+              "win_probability": 0.040032709387165515
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 2.0,
+              "win_probability": 0.040032709387165515
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 1.0,
+              "win_probability": 0.040032709387165515
+            }
+          ],
+          "continuation_ev_chips": 105.23656591218132,
+          "showdown_probability": 0.040032709387165515,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "compatible_opponent_mass": 4.5,
+      "conditional_opponent_action_probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "hero_combo_index": 3,
+      "hero_hand": "9h9d7s7h",
+      "hero_seat": 1,
+      "node": 45,
+      "status": "SUPPORTED"
+    }
+  ],
+  "independent_blocker_adapter_audit": {
+    "artifact": "blocker-context-reconstruction-plo4-v1.json",
+    "combo_reach_row_count": 80,
+    "decision_count": 20,
+    "independent_profile_root_value_chips": [
+      42.686160611022295,
+      9.3138393889777
+    ],
+    "pairwise_ev_audit_max_abs_delta": 0.0,
+    "pairwise_ev_audit_row_count": 80,
+    "reach_audit_max_abs_delta": 1.3877787807814457e-17
+  },
+  "metadata": {
+    "blocker_blind": {
+      "excluded": [
+        "hero-conditioned opponent range",
+        "blocker identity"
+      ],
+      "features": [
+        "made_category"
+      ],
+      "limitation": "target-fitted aggregate category EV rule, not a population model",
+      "population_aware": false
+    },
+    "full_conditional": {
+      "feature": "per_combo_conditional_action_ev",
+      "features": [
+        "per-combo conditional action EV"
+      ],
+      "hidden_opponent_combo_observed": false,
+      "limitation": "conditional EVs use the declared frozen opponent continuation policy",
+      "nuts_combo_ids": []
+    },
+    "nuts_only": {
+      "excluded": [
+        "non-top-rank blockers",
+        "fold removal",
+        "unblocker effects"
+      ],
+      "feature": "made_category_and_top_opponent_combo_blocker",
+      "features": [
+        "made_category",
+        "blocks_top_ranked_opponent_combo"
+      ],
+      "nuts_combo_ids": [
+        "KhKc9s9c"
+      ],
+      "top_rank_combo_ids": [
+        "KhKc9s9c"
+      ]
+    },
+    "policy_scope": "single frozen target solver opponent; no population model",
+    "same_context": true,
+    "same_legal_actions": true,
+    "same_weighted_ranges": true,
+    "seat": 1,
+    "target_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+    "target_rows_profile_id": "plo4-solver-two-raise-1",
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+  },
+  "policy_equivalence_groups": [
+    [
+      "blocker_blind_category_heuristic",
+      "full_conditional_combo_heuristic",
+      "nuts_blocker_only_heuristic"
+    ]
+  ],
+  "schema": "pe-plo4-solver-blocker-ablation/v1",
+  "scope": {
+    "actual_population_models": false,
+    "candidate_proxy": "blocker-blind aggregate category EV rule against one frozen solver opponent",
+    "full_tree_equilibrium_claim": false,
+    "numerical_scope": "exact fixed-policy PLO4 river evaluation",
+    "population_aware_arm_status": "UNSUPPORTED_NO_POPULATION_MODEL"
+  }
+}

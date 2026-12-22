@@ -29,6 +29,11 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
         18.0257373082094, abs=1e-10
     )
     assert report["scope"]["population_aware_arm_status"] == "UNSUPPORTED_NO_POPULATION_MODEL"
+    audit = report["independent_blocker_adapter_audit"]
+    assert audit["combo_reach_row_count"] == 80
+    assert audit["pairwise_ev_audit_row_count"] == 80
+    assert audit["reach_audit_max_abs_delta"] <= 2.78e-17
+    assert audit["pairwise_ev_audit_max_abs_delta"] == 0.0
     assert arms["blocker_blind_category_heuristic"]["policy_hash"] == \
         arms["nuts_blocker_only_heuristic"]["policy_hash"] == \
         arms["full_conditional_combo_heuristic"]["policy_hash"]
@@ -40,6 +45,30 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
     ]]
     assert all(arms[name]["relative_ev_delta_vs_blocker_blind_chips"] == 0.0
                for name in report["policy_equivalence_groups"][0])
+    expected_fold = {
+        "5c5d4h2c": (0.2439657584, 0.3431400112),
+        "QcQdJdJh": (0.2439657584, 0.3431400112),
+        "AcAhKcKh": (0.8400803718, 0.9370886665),
+        "9h9d7s7h": (0.2439657584, 0.3431400112),
+    }
+    contexts = report["hero_conditioned_blocker_contexts"]
+    assert len(contexts) == 8
+    for context in contexts:
+        node_offset = 0 if context["node"] == 30 else 1
+        assert context["status"] == "SUPPORTED"
+        assert sum(context["conditional_opponent_action_probabilities"]) == pytest.approx(
+            1.0, abs=1e-12
+        )
+        assert context["conditional_opponent_action_probabilities"][0] == pytest.approx(
+            expected_fold[context["hero_hand"]][node_offset], abs=1e-10
+        )
+        expected_count = 1 if context["hero_hand"] == "AcAhKcKh" else 4
+        assert len(context["compatible_opponent_combos"]) == expected_count
+        assert context["compatible_opponent_mass"] == pytest.approx(
+            1.0 if expected_count == 1 else 4.5, abs=1e-12
+        )
+        assert context["action_conditioned_continuation"]
+        assert context["actor_combo_continuation_ev"]
 
 
 def test_report_publication_is_idempotent_and_refuses_overwrite(tmp_path: Path):

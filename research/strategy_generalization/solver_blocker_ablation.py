@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import solver_profile_rows as rows_export
+from blocker_context_reconstruction import conditional_opponent_actions
 from fixed_opponent_profile_eval import (
     build_target_fit_argmax_policy,
     compose_one_seat_policy,
@@ -185,6 +186,30 @@ def evaluate_four_arms(
     arms, metadata = build_four_arms(
         target, target_rows, manifest, ranges_text, profile_id=profile_id, seat=seat
     )
+    hero_range = rows_export.parse_weighted_range(ranges_text[seat], f"range{seat}")
+    conditioned_contexts = []
+    for node_id in (30, 45):
+        for hero_combo_index, hero_hand in enumerate(hero_range):
+            context = conditional_opponent_actions(
+                manifest, target, ranges_text, seat, node_id, hero_combo_index
+            )
+            conditioned_contexts.append({
+                "node": node_id,
+                "hero_seat": seat,
+                "hero_combo_index": hero_combo_index,
+                "hero_hand": hero_hand["label"],
+                "status": context["status"],
+                "action_ids": context["action_ids"],
+                "conditional_opponent_action_probabilities": context["probabilities"],
+                "compatible_opponent_mass": context["compatible_mass"],
+                "compatible_opponent_combos": context["compatible_opponent_combos"],
+                "action_conditioned_continuation": context[
+                    "action_conditioned_continuation"
+                ],
+                "actor_combo_continuation_ev": context[
+                    "actor_combo_continuation_ev"
+                ],
+            })
     baseline_values = exhaustive_pair_policy_values(manifest, target, ranges_text)
     results: dict[str, Any] = {}
     reference = arms["frozen_solver_reference"]
@@ -213,8 +238,27 @@ def evaluate_four_arms(
     groups: dict[str, list[str]] = defaultdict(list)
     for arm_id, result in results.items():
         groups[result["policy_hash"]].append(arm_id)
+    artifact_path = (Path(__file__).resolve().parents[2] /
+                     "research/strategy_generalization/results/"
+                     "blocker-context-reconstruction-plo4-v1.json")
+    adapter_report = json.loads(artifact_path.read_text())
+    if (adapter_report.get("tree_hash") != manifest.get("tree_hash") or
+            adapter_report.get("strategy_hash") != target.get("strategy_hash")):
+        raise SolverProfileError("blocker adapter artifact provenance differs from target")
     return {"schema": "pe-plo4-solver-blocker-ablation/v1",
             "metadata": metadata, "arms": results,
+            "hero_conditioned_blocker_contexts": conditioned_contexts,
+            "independent_blocker_adapter_audit": {
+                "artifact": artifact_path.name,
+                "decision_count": adapter_report["decision_count"],
+                "combo_reach_row_count": adapter_report["combo_reach_row_count"],
+                "reach_audit_max_abs_delta": adapter_report["reach_audit_max_abs_delta"],
+                "pairwise_ev_audit_row_count": len(adapter_report["pairwise_ev_audit"]),
+                "pairwise_ev_audit_max_abs_delta":
+                    adapter_report["pairwise_ev_audit_max_abs_delta"],
+                "independent_profile_root_value_chips":
+                    adapter_report["independent_profile_root_value_chips"],
+            },
             "policy_equivalence_groups": [sorted(group) for group in groups.values()
                                            if len(group) > 1],
             "scope": {
