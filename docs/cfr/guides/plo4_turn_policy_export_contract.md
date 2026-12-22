@@ -32,9 +32,23 @@ rtk cmake --build build-native-turn --target pe-plo4-lane-a -j 8
 rtk ./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export /tmp/turn-policy.json --output /tmp/turn-report.json
 ```
 
-The saved output is `research/strategy_generalization/results/native-turn-average-policy-demo-v1.json`.
-Its SHA-256, native binary hash, command, and nonconverged five-iteration
-status are recorded in the adjacent manifest.
+The original v1 sample remains preserved at
+`research/strategy_generalization/results/native-turn-average-policy-demo-v1.json`
+as historical evidence. Its manifest and range arrays sorted combo masks, but
+the policy rows still followed the solver's sampled range order. For seed
+9201, source combo index 0 is mask `0x0001000008000600`, which is canonical
+manifest index 19. The old row index therefore cannot be joined to the old
+manifest combo index.
+
+The corrected v2 sample is
+`research/strategy_generalization/results/native-turn-average-policy-demo-v2.json`.
+The exporter now records an explicit canonical-index-to-solver-index
+permutation and applies it to every action probability. `combo_policy_rows[i]`
+therefore aligns with `ranges[actor].combos[i]` in ascending numeric mask
+order. The adjacent v2 manifest records the native binary and export hashes,
+the exact command, and the seed-9201 index regression. The five-iteration
+sample is still explicitly nonconverged; this ordering correction does not
+claim turn-to-river composition or convergence.
 
 ## Independently testable chance foundation
 

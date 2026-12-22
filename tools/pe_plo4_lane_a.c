@@ -183,6 +183,9 @@ typedef struct
     FILE *file;
     int first_row;
     int failed;
+    /* Maps canonical manifest combo indices back to the solver's declared
+       range indices. The strategy callback itself remains in solver order. */
+    const size_t *combo_source_index[2];
 } turn_policy_writer_t;
 
 static int lane_turn_policy_row(
@@ -217,6 +220,19 @@ static int lane_turn_policy_row(
             row->facing_bet ? "true" : "false", actions[0], actions[1]);
     for (combo = 0u; combo < row->combo_count; ++combo)
     {
+        size_t source_combo;
+
+        if (!writer->combo_source_index[row->actor])
+        {
+            writer->failed = 1;
+            return -1;
+        }
+        source_combo = writer->combo_source_index[row->actor][combo];
+        if (source_combo >= row->combo_count)
+        {
+            writer->failed = 1;
+            return -1;
+        }
         if (combo != 0u)
             fputc(',', writer->file);
         fprintf(writer->file, "{\"combo_index\":%zu,\"action_probabilities\":[",
@@ -224,7 +240,8 @@ static int lane_turn_policy_row(
         for (action = 0u; action < row->action_count; ++action)
             fprintf(writer->file, "%s%.17g", action ? "," : "",
                     row->action_probabilities[(size_t)action *
-                                               row->combo_count + combo]);
+                                               row->combo_count +
+                                               source_combo]);
         fputs("]}", writer->file);
     }
     fputs("]}", writer->file);
@@ -552,25 +569,73 @@ static int lane_combo_order(const void *left, const void *right)
     return ka > kb ? 1 : 0;
 }
 
+typedef struct
+{
+    pe_omaha_combo_t combo;
+    size_t source_index;
+} lane_ordered_combo_t;
+
+static int lane_ordered_combo_compare(const void *left, const void *right)
+{
+    const lane_ordered_combo_t *a = (const lane_ordered_combo_t *)left;
+    const lane_ordered_combo_t *b = (const lane_ordered_combo_t *)right;
+    int comparison = lane_combo_order(&a->combo, &b->combo);
+
+    if (comparison != 0)
+        return comparison;
+    return a->source_index < b->source_index ? -1 :
+           a->source_index > b->source_index ? 1 : 0;
+}
+
 static int lane_range_view(const pe_omaha_range_t *source,
-                           pe_plo4_weighted_range_t *out)
+                           pe_plo4_weighted_range_t *out,
+                           size_t **out_source_index)
 {
     size_t i;
     double declared = 0.0;
     double positive = 0.0;
     size_t live = 0u;
+    lane_ordered_combo_t *ordered;
 
+    if (!source || !out || !source->combos || source->count == 0u ||
+        source->count > SIZE_MAX / sizeof(*ordered) ||
+        (out_source_index &&
+         source->count > SIZE_MAX / sizeof(**out_source_index)))
+        return -1;
+    if (out_source_index)
+        *out_source_index = NULL;
     memset(out, 0, sizeof(*out));
+    ordered = (lane_ordered_combo_t *)calloc(source->count,
+                                              sizeof(*ordered));
     out->combos = (pe_omaha_combo_t *)calloc(source->count,
                                              sizeof(*out->combos));
-    if (!out->combos)
+    if (out_source_index)
+        *out_source_index = (size_t *)malloc(
+            source->count * sizeof(**out_source_index));
+    if (!ordered || !out->combos ||
+        (out_source_index && !*out_source_index))
+    {
+        free(ordered);
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
+        pe_plo4_weighted_range_free(out);
         return -1;
-    for (i = 0u; i < source->count; ++i)
-        out->combos[i] = source->combos[i];
-    qsort(out->combos, source->count, sizeof(*out->combos),
-          lane_combo_order);
+    }
     for (i = 0u; i < source->count; ++i)
     {
+        ordered[i].combo = source->combos[i];
+        ordered[i].source_index = i;
+    }
+    qsort(ordered, source->count, sizeof(*ordered),
+          lane_ordered_combo_compare);
+    for (i = 0u; i < source->count; ++i)
+    {
+        out->combos[i] = ordered[i].combo;
+        if (out_source_index)
+            (*out_source_index)[i] = ordered[i].source_index;
         declared += out->combos[i].weight;
         if (out->combos[i].weight > 0.0)
         {
@@ -582,8 +647,14 @@ static int lane_range_view(const pe_omaha_range_t *source,
     out->live_count = live;
     out->declared_weight_sum = declared;
     out->positive_weight_sum = positive;
+    free(ordered);
     if (pe_plo4_weighted_range_hash(out, out->hash) != 0)
     {
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
         pe_plo4_weighted_range_free(out);
         return -1;
     }
@@ -957,6 +1028,7 @@ int main(int argc, char **argv)
     pe_omaha_range_t ranges[2];
     pe_plo4_weighted_range_t weighted[2];
     pe_plo4_weighted_range_t manifest_ranges[2];
+    size_t *manifest_source_indices[2] = {NULL, NULL};
     pe_plo4_river_tree_t tree;
     pe_plo4_tree_profile_t profile;
     pe_omaha_combo_t *combos = NULL;
@@ -1372,7 +1444,10 @@ int main(int argc, char **argv)
         size_t i;
         for (i = 0u; i < 2u; ++i)
         {
-            if (lane_range_view(&ranges[i], &manifest_ranges[i]) != 0)
+            if (lane_range_view(
+                    &ranges[i], &manifest_ranges[i],
+                    options.turn_policy_export ? &manifest_source_indices[i]
+                                               : NULL) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: range summary failed\n");
                 exit_code = 1;
@@ -1430,6 +1505,8 @@ int main(int argc, char **argv)
         fputs("],\"rows\":[", turn_policy_file);
         turn_policy_writer.file = turn_policy_file;
         turn_policy_writer.first_row = 1;
+        turn_policy_writer.combo_source_index[0] = manifest_source_indices[0];
+        turn_policy_writer.combo_source_index[1] = manifest_source_indices[1];
     }
 
     memset(&spec, 0, sizeof(spec));
@@ -1646,6 +1723,8 @@ cleanup:
     pe_plo4_weighted_range_free(&weighted[1]);
     pe_plo4_weighted_range_free(&manifest_ranges[0]);
     pe_plo4_weighted_range_free(&manifest_ranges[1]);
+    free(manifest_source_indices[0]);
+    free(manifest_source_indices[1]);
     if (profile_built)
         pe_plo4_tree_profile_free(&profile);
     if (tree_built)

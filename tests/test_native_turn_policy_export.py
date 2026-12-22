@@ -10,6 +10,56 @@ LANE = os.environ.get("PE_PLO4_LANE_A")
 pytestmark = pytest.mark.skipif(not LANE, reason="native lane binary not configured")
 
 
+def _sampled_masks_seed_9201() -> list[int]:
+    """Independent mirror of the fixture's deterministic 32-combo sampler."""
+    mask64 = (1 << 64) - 1
+    ranks = "23456789TJQKA"
+    suits = "cdhs"
+    board_text = "Ac8s6d4h"
+    board = {
+        ranks.index(board_text[index]) + 13 * suits.index(board_text[index + 1])
+        for index in range(0, len(board_text), 2)
+    }
+    live = [card for card in range(52) if card not in board]
+    state = 0x5EED2026 ^ ((9201 * 0x9E3779B97F4A7C15) & mask64)
+    seen = [0] * 64
+    hands: list[int] = []
+
+    def next_random() -> int:
+        nonlocal state
+        state = (state * 6364136223846793005 + 1442695040888963407) & mask64
+        return state >> 33
+
+    while len(hands) < 32:
+        hand = 0
+        while hand.bit_count() < 4:
+            hand |= 1 << live[next_random() % len(live)]
+        slot = ((hand ^ (hand >> 32)) & 63)
+        slot = (slot * 2654435761) & 63
+        while seen[slot] not in (0, hand):
+            slot = (slot + 1) & 63
+        if seen[slot] == hand:
+            continue
+        seen[slot] = hand
+        hands.append(hand)
+    return hands
+
+
+def _range_text_from_masks(mask_rows: list[dict[str, object]]) -> str:
+    ranks = "23456789TJQKA"
+    suits = "cdhs"
+    parts = []
+    for row in mask_rows:
+        hand = int(str(row["cards_mask"]), 16)
+        cards = "".join(
+            ranks[card % 13] + suits[card // 13]
+            for card in range(52)
+            if hand & (1 << card)
+        )
+        parts.append(f"{cards}:{row['weight']}")
+    return ",".join(parts)
+
+
 def test_native_turn_average_policy_rows_are_exported(tmp_path: Path):
     output = tmp_path / "turn-policy.json"
     completed = subprocess.run(
@@ -55,6 +105,67 @@ def test_native_turn_average_policy_rows_are_exported(tmp_path: Path):
             assert sum(probabilities) == pytest.approx(1.0, abs=1e-10)
 
 
+def test_generated_turn_policy_rows_follow_canonical_combo_masks(tmp_path: Path):
+    generated_path = tmp_path / "generated-order.json"
+    generated = subprocess.run(
+        [
+            LANE,
+            "--board", "Ac8s6d4h",
+            "--combos", "32",
+            "--iterations", "5",
+            "--exploitability-interval", "1",
+            "--seed", "9201",
+            "--turn-policy-export", str(generated_path),
+            "--output", str(tmp_path / "generated-report.json"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert generated.returncode == 0, generated.stderr
+    generated_export = json.loads(generated_path.read_text())
+    source_masks = _sampled_masks_seed_9201()
+    canonical_masks = sorted(source_masks)
+    assert source_masks[0] == canonical_masks[19]
+    assert [int(row["cards_mask"], 16) for row in generated_export["ranges"][0]["combos"]] == canonical_masks
+
+    canonical_range = _range_text_from_masks(generated_export["ranges"][0]["combos"])
+    reversed_range = ",".join(reversed(canonical_range.split(",")))
+    canonical_path = tmp_path / "canonical-input.json"
+    canonical = subprocess.run(
+        [
+            LANE,
+            "--board", "Ac8s6d4h",
+            "--range0", reversed_range,
+            "--range1", reversed_range,
+            "--iterations", "5",
+            "--exploitability-interval", "1",
+            "--seed", "9201",
+            "--turn-policy-export", str(canonical_path),
+            "--output", str(tmp_path / "canonical-report.json"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert canonical.returncode == 0, canonical.stderr
+    canonical_export = json.loads(canonical_path.read_text())
+
+    generated_rows = {row["infoset_key"]: row for row in generated_export["rows"]}
+    canonical_rows = {row["infoset_key"]: row for row in canonical_export["rows"]}
+    assert generated_rows.keys() == canonical_rows.keys()
+    for infoset_key, generated_row in generated_rows.items():
+        canonical_combo_rows = canonical_rows[infoset_key]["combo_policy_rows"]
+        assert len(generated_row["combo_policy_rows"]) == len(canonical_combo_rows)
+        for generated_combo, canonical_combo in zip(
+            generated_row["combo_policy_rows"], canonical_combo_rows
+        ):
+            assert generated_combo["combo_index"] == canonical_combo["combo_index"]
+            assert generated_combo["action_probabilities"] == pytest.approx(
+                canonical_combo["action_probabilities"], abs=1e-12
+            )
+
+
 def test_turn_policy_export_rejects_river_board(tmp_path: Path):
     completed = subprocess.run(
         [LANE, "--board", "Ks9d4c2hTs", "--turn-policy-export", str(tmp_path / "x.json")],
@@ -66,9 +177,13 @@ def test_turn_policy_export_rejects_river_board(tmp_path: Path):
     assert "requires a four-card turn board" in completed.stderr
 
 
-def test_checked_in_native_turn_export_matches_provenance_manifest():
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_checked_in_native_turn_export_matches_provenance_manifest(version: str):
     root = Path(__file__).resolve().parents[1]
-    manifest_path = root / "research/strategy_generalization/results/native-turn-average-policy-demo-v1.manifest.json"
+    manifest_path = root / (
+        "research/strategy_generalization/results/"
+        f"native-turn-average-policy-demo-{version}.manifest.json"
+    )
     manifest = json.loads(manifest_path.read_text())
     artifact_path = root / manifest["export"]
     assert hashlib.sha256(artifact_path.read_bytes()).hexdigest() == manifest["export_sha256"]
@@ -76,3 +191,18 @@ def test_checked_in_native_turn_export_matches_provenance_manifest():
     assert export["schema"] == "pe-plo4-turn-average-policy-rows/v1"
     assert export["solver_progress"] == manifest["solver_progress"]
     assert len(export["rows"]) == manifest["policy_rows"]
+    if version == "v2":
+        assert manifest["combo_order_contract"].startswith("combo_policy_rows[combo_index]")
+        assert manifest["seed_9201_regression"]["canonical_combo_index"] == 19
+        historical_path = root / (
+            "research/strategy_generalization/results/"
+            "native-turn-average-policy-demo-v1.json"
+        )
+        historical = json.loads(historical_path.read_text())
+        old_rows = {row["infoset_key"]: row for row in historical["rows"]}
+        new_rows = {row["infoset_key"]: row for row in export["rows"]}
+        for infoset_key, new_row in new_rows.items():
+            assert new_row["combo_policy_rows"][19]["action_probabilities"] == pytest.approx(
+                old_rows[infoset_key]["combo_policy_rows"][0]["action_probabilities"],
+                abs=1e-12,
+            )
