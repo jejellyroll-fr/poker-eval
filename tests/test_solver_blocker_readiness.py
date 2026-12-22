@@ -19,7 +19,13 @@ def test_checked_in_solver_rows_are_not_mislabeled_as_blocker_ablation():
     assert "per-combo conditional action EV rows for source profiles" in report["available_artifact_capabilities"]
     assert "per-combo source policy probabilities" in report["available_artifact_capabilities"]
     assert report["complete_transferred_policy_persisted"] is False
-    assert any("opponent population-model" in item for item in report["blockers"])
+    coverage = report["source_profile_row_coverage"]
+    assert coverage["profile_count"] == 2
+    assert coverage["acting_seats"] == [0, 1]
+    assert coverage["combo_row_count"] > 0
+    assert coverage["includes_per_combo_reference_policy"] is True
+    assert any("held-out" in item for item in report["blockers"])
+    assert any("compatible opponent ranges" in item for item in report["required_unblockers"])
 
 
 def test_incomplete_solver_rows_fail_closed():

@@ -42,11 +42,28 @@ def assess(profile_rows: dict[str, Any], complete_transfer: dict[str, Any]) -> d
         for experiment in (complete_transfer.get("experiments") or [])
     )
     blockers = [
-        "no solver-derived opponent population-model variants or held-out model family",
-        "no paired complete candidate-policy artifact for target-fit and transferred blocker arms",
-        "no solver-derived blocker-ablation campaign with matched feature/tuning budgets",
+        "no held-out nominal/worst-case opponent response-model family beyond the frozen solver policy",
+        "no paired complete blocker-blind, nuts-only, and full blocker candidate policies",
+        "no matched solver-derived blocker campaign with shared feature, tuning, and coverage budgets",
     ]
     supported_inputs = []
+    seats = sorted({
+        node.get("player")
+        for profile in (profiles if isinstance(profiles, list) else [])
+        for node in (profile.get("nodes", []) if isinstance(profile, dict) else [])
+        if isinstance(node, dict) and isinstance(node.get("player"), int)
+    })
+    row_count = sum(
+        len(node.get("rows", []))
+        for profile in (profiles if isinstance(profiles, list) else [])
+        for node in (profile.get("nodes", []) if isinstance(profile, dict) else [])
+        if isinstance(node, dict) and isinstance(node.get("rows"), list)
+    )
+    node_count = sum(
+        len(profile.get("nodes", []))
+        for profile in (profiles if isinstance(profiles, list) else [])
+        if isinstance(profile, dict) and isinstance(profile.get("nodes"), list)
+    )
     if has_conditional_ev:
         supported_inputs.append("per-combo conditional action EV rows for source profiles")
     if has_policy_rows:
@@ -59,15 +76,23 @@ def assess(profile_rows: dict[str, Any], complete_transfer: dict[str, Any]) -> d
         "claim": "No solver-derived blocker-ablation result is available.",
         "emitted_numerical_evidence": False,
         "available_artifact_capabilities": supported_inputs,
+        "source_profile_row_coverage": {
+            "profile_count": len(profiles) if isinstance(profiles, list) else 0,
+            "decision_node_count": node_count,
+            "combo_row_count": row_count,
+            "acting_seats": seats,
+            "includes_per_combo_reference_policy": has_policy_rows,
+            "includes_conditional_action_ev": has_conditional_ev,
+        },
         "complete_transfer_experiments_present": has_complete_transfers,
         "complete_transferred_policy_persisted": has_persisted_transfer_policy,
         "blockers": blockers,
         "required_unblockers": [
-            "persist hash-bound complete profiles for source, target-fit, and both blocker transfer arms",
-            "declare nominal, held-out, and misspecified opponent response models with per-combo action distributions",
-            "materialize matched check/bet EVs and reach from the same weighted ranges and tree",
-            "run the four arms under identical tuning, complexity, coverage, and held-out budgets",
-            "validate with an independent exhaustive blocker-conditioned oracle",
+            "persist hash-bound complete profiles for frozen reference, target-fit, and all blocker candidate arms",
+            "declare a nominal frozen-solver opponent plus held-out and misspecified response models with compatible per-combo policies",
+            "materialize blocker-conditioned compatible opponent ranges, fold/call/raise mass, showdown equity, and continuation values",
+            "run four arms on identical weighted ranges, tree, tuning, complexity, coverage, and held-out contexts",
+            "validate each blocker-conditioned value and root aggregation with an independent exhaustive oracle",
         ],
     }
 
