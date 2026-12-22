@@ -127,6 +127,7 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         })
     result = {
         "schema": "pe-555-prospective-economic-development-run/v2",
+        "runner_source_sha256": sha256(Path(__file__).resolve()),
         "protocol_sha256": sha256(PROTOCOL),
         "fixture_sha256": sha256(FIXTURE),
         "native_lane_binary_sha256": binary_hash,
