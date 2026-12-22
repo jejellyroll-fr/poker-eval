@@ -253,7 +253,8 @@ def evaluate_finite_opponent_set(
             for candidate, profile in candidate_profiles.items()
         },
         "ranking_by_model": rankings,
-        "ranking_reversals": _ranking_reversals(rankings),
+        "ranking_reversals": _ranking_reversals(result_rows),
+        "ranking_tie_transitions": _ranking_tie_transitions(result_rows),
         "model_provenance": {
             model_id: {"policy_hash": policy["strategy_hash"],
                        "model_kind": "persisted_policy" if "stress" not in model_id and
@@ -376,23 +377,74 @@ def _persisted_native_ledger(
     return ledger
 
 
-def _ranking_reversals(rankings: Mapping[str, list[str]]) -> list[dict[str, Any]]:
-    """Return every strict pairwise order reversal, independent of labels/order."""
-    rows = sorted(rankings.items())
+_RANKING_ABS_TOL = 1e-10
+_RANKING_REL_TOL = 1e-12
+
+
+def _compare_evs(left: float, right: float) -> str:
+    """Compare finite chip EVs with an absolute and scale-aware tolerance."""
+    if not math.isfinite(left) or not math.isfinite(right):
+        return "INCONCLUSIVE"
+    delta = left - right
+    tolerance = max(_RANKING_ABS_TOL,
+                    _RANKING_REL_TOL * max(abs(left), abs(right)))
+    if abs(delta) <= tolerance:
+        return "TIED"
+    return "A_BETTER" if delta > 0 else "B_BETTER"
+
+
+def _pairwise_model_comparisons(
+    candidate_ev_by_model: Mapping[str, Mapping[str, float]],
+) -> dict[tuple[str, str], dict[str, str]]:
+    candidates = sorted(candidate_ev_by_model)
+    models = sorted({model for values in candidate_ev_by_model.values() for model in values})
+    comparisons: dict[tuple[str, str], dict[str, str]] = {}
+    for i, first in enumerate(candidates):
+        for second in candidates[i + 1:]:
+            by_model = {}
+            for model in models:
+                if model not in candidate_ev_by_model[first] or model not in candidate_ev_by_model[second]:
+                    by_model[model] = "UNSUPPORTED"
+                else:
+                    by_model[model] = _compare_evs(
+                        float(candidate_ev_by_model[first][model]),
+                        float(candidate_ev_by_model[second][model]),
+                    )
+            comparisons[(first, second)] = by_model
+    return comparisons
+
+
+def _ranking_reversals(
+    candidate_ev_by_model: Mapping[str, Mapping[str, float]],
+) -> list[dict[str, Any]]:
+    """Return strict pairwise reversals from numerical EV comparisons."""
+    comparisons = _pairwise_model_comparisons(candidate_ev_by_model)
     reversals = []
-    for left_index, (left_model, left_rank) in enumerate(rows):
-        for right_model, right_rank in rows[left_index + 1:]:
-            left_pos = {candidate: index for index, candidate in enumerate(left_rank)}
-            right_pos = {candidate: index for index, candidate in enumerate(right_rank)}
-            common = sorted(left_pos.keys() & right_pos.keys())
-            for i, first in enumerate(common):
-                for second in common[i + 1:]:
-                    left_delta = left_pos[first] - left_pos[second]
-                    right_delta = right_pos[first] - right_pos[second]
-                    if left_delta * right_delta < 0:
-                        reversals.append({"models": [left_model, right_model],
-                                          "candidates": [first, second]})
+    for (first, second), by_model in comparisons.items():
+        strict_models = [(model, relation) for model, relation in sorted(by_model.items())
+                         if relation in ("A_BETTER", "B_BETTER")]
+        for i, (left_model, left_relation) in enumerate(strict_models):
+            for right_model, right_relation in strict_models[i + 1:]:
+                if left_relation != right_relation:
+                    reversals.append({"models": [left_model, right_model],
+                                      "candidates": [first, second],
+                                      "comparison": "STRICT_REVERSAL"})
     return reversals
+
+
+def _ranking_tie_transitions(
+    candidate_ev_by_model: Mapping[str, Mapping[str, float]],
+) -> list[dict[str, Any]]:
+    """Report model pairs with a tie in at least one model and strict ordering elsewhere."""
+    rows = []
+    for (first, second), by_model in _pairwise_model_comparisons(candidate_ev_by_model).items():
+        tied = sorted(model for model, relation in by_model.items() if relation == "TIED")
+        strict = sorted(model for model, relation in by_model.items()
+                        if relation in ("A_BETTER", "B_BETTER"))
+        if tied and strict:
+            rows.append({"candidates": [first, second], "tied_models": tied,
+                         "strictly_ordered_models": strict})
+    return rows
 
 
 def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], tuple[str, str]]:

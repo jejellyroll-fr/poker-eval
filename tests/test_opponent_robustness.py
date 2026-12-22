@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from opponent_robustness import (
+    _compare_evs,
     _ranking_reversals,
+    _ranking_tie_transitions,
     build_finite_model_set,
     evaluate_finite_opponent_set,
     load_fixture,
@@ -52,25 +54,49 @@ def test_check_call_passive_is_deterministic_for_opponent_seat_only():
                        for value in vector)
 
 
-def test_ranking_reversals_are_symmetric_and_ignore_names_and_insertion_order():
-    assert _ranking_reversals({"m1": ["b", "a"], "m2": ["a", "b"]}) == [
-        {"models": ["m1", "m2"], "candidates": ["a", "b"]}
+def test_ranking_reversals_compare_values_and_ignore_insertion_order_and_names():
+    ev = {"a": {"m1": 1.0, "m2": 2.0}, "b": {"m1": 2.0, "m2": 1.0}}
+    expected = [{"models": ["m1", "m2"], "candidates": ["a", "b"],
+                 "comparison": "STRICT_REVERSAL"}]
+    assert _ranking_reversals(ev) == expected
+    assert _ranking_reversals({"b": ev["b"], "a": ev["a"]}) == expected
+    assert _ranking_reversals({"renamed-z": ev["a"], "renamed-a": ev["b"]}) == [
+        {"models": ["m1", "m2"], "candidates": ["renamed-a", "renamed-z"],
+         "comparison": "STRICT_REVERSAL"}
     ]
-    assert _ranking_reversals({"m2": ["a", "b"], "m1": ["b", "a"]}) == [
-        {"models": ["m1", "m2"], "candidates": ["a", "b"]}
-    ]
-    assert _ranking_reversals({"x": ["z", "a"], "y": ["a", "z"]})
 
 
-def test_ranking_reversals_preserve_ties_and_support_multiple_pairs():
-    assert _ranking_reversals({"m1": ["a", "b", "c"], "m2": ["a", "b", "c"]}) == []
+def test_ranking_ties_do_not_create_reversals_and_are_reported_separately():
+    ev = {"a": {"m1": 1.0, "m2": 1.0, "m3": 2.0},
+          "b": {"m1": 1.0, "m2": 2.0, "m3": 3.0}}
+    assert _ranking_reversals(ev) == []
+    assert _ranking_tie_transitions(ev) == [{
+        "candidates": ["a", "b"], "tied_models": ["m1"],
+        "strictly_ordered_models": ["m2", "m3"],
+    }]
     assert _ranking_reversals({
-        "m1": ["a", "b", "c"], "m2": ["c", "b", "a"]
+        "a": {"m1": 3.0, "m2": 1.0}, "b": {"m1": 2.0, "m2": 2.0},
+        "c": {"m1": 1.0, "m2": 3.0},
     }) == [
-        {"models": ["m1", "m2"], "candidates": ["a", "b"]},
-        {"models": ["m1", "m2"], "candidates": ["a", "c"]},
-        {"models": ["m1", "m2"], "candidates": ["b", "c"]},
+        {"models": ["m1", "m2"], "candidates": ["a", "b"], "comparison": "STRICT_REVERSAL"},
+        {"models": ["m1", "m2"], "candidates": ["a", "c"], "comparison": "STRICT_REVERSAL"},
+        {"models": ["m1", "m2"], "candidates": ["b", "c"], "comparison": "STRICT_REVERSAL"},
     ]
+
+
+def test_economic_comparison_tolerance_and_invalid_values():
+    assert _compare_evs(1.0, 1.0) == "TIED"
+    assert _compare_evs(1.0, 1.0 + 1e-11) == "TIED"
+    assert _compare_evs(1e12, 1e12 + 0.1) == "TIED"
+    assert _compare_evs(1e-12, 2e-12) == "TIED"
+    assert _compare_evs(-2.0, -1.0) == "B_BETTER"
+    assert _compare_evs(float("nan"), 1.0) == "INCONCLUSIVE"
+    assert _compare_evs(float("inf"), 1.0) == "INCONCLUSIVE"
+
+
+def test_missing_observations_are_unsupported_not_ties():
+    ev = {"a": {"m1": 1.0}, "b": {"m2": 2.0}}
+    assert _ranking_reversals(ev) == []
 
 
 def test_root_ev_robustness_is_exact_and_finite_set_scoped():

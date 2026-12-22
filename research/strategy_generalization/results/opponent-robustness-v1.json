@@ -5300,36 +5300,7 @@
         "certified_transfer",
         "target_category_argmax"
       ],
-      "models": [
-        "certified_transfer_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
-      "models": [
-        "certified_transfer_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "certified_transfer",
-        "target_category_argmax"
-      ],
-      "models": [
-        "check_call_passive_seat0",
-        "overfold_stress_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "overfold_stress_seat0"
@@ -5340,16 +5311,7 @@
         "certified_transfer",
         "target_category_argmax"
       ],
-      "models": [
-        "check_call_passive_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "same_aggregate_different_combo_seat0"
@@ -5360,36 +5322,7 @@
         "certified_transfer",
         "target_category_argmax"
       ],
-      "models": [
-        "check_call_passive_seat0",
-        "target_category_argmax_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
-      "models": [
-        "check_call_passive_seat0",
-        "target_category_argmax_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "certified_transfer",
-        "target_category_argmax"
-      ],
-      "models": [
-        "check_call_passive_seat0",
-        "target_mixed_fit_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "target_mixed_fit_seat0"
@@ -5400,16 +5333,7 @@
         "certified_transfer",
         "target_category_argmax"
       ],
-      "models": [
-        "check_call_passive_seat0",
-        "target_solver_seat0"
-      ]
-    },
-    {
-      "candidates": [
-        "target_category_argmax",
-        "target_solver"
-      ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "target_solver_seat0"
@@ -5420,6 +5344,7 @@
         "certified_transfer",
         "target_category_argmax"
       ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "underfold_stress_seat0"
@@ -5430,9 +5355,96 @@
         "target_category_argmax",
         "target_solver"
       ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "check_call_passive_seat0",
+        "target_category_argmax_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "check_call_passive_seat0",
+        "target_mixed_fit_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
+      "models": [
+        "check_call_passive_seat0",
+        "target_solver_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "comparison": "STRICT_REVERSAL",
       "models": [
         "check_call_passive_seat0",
         "underfold_stress_seat0"
+      ]
+    }
+  ],
+  "ranking_tie_transitions": [
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "strictly_ordered_models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "tied_models": [
+        "certified_transfer_seat0",
+        "target_category_argmax_seat0"
       ]
     }
   ],
