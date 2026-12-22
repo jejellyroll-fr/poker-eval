@@ -76,7 +76,7 @@ or economic outcomes.
 The protocol was then extended with the native tree/profile hashes and exact
 evaluation source/certifier identities before candidate evaluation. Its
 current frozen SHA-256 is
-`9f01fe5ac890507aa61c3d3f46dd5a28e971684cec334aa4c49759079b9a55bc`.
+`2e625f8e2dbc52dd21b936c99760e644b1157c78a4ae34e806fe53a64fab5e2d`.
 `execution_status` remains `NOT EXECUTED` because no candidate root-action EV
 has been computed. The exact action evaluator is
 `research/strategy_generalization/development_action_profile_eval.py`; its
@@ -96,15 +96,18 @@ python3 research/strategy_generalization/generate_prospective_economic_v3_factor
 python3 research/strategy_generalization/freeze_prospective_economic_v3_references.py --prepare
 python3 research/strategy_generalization/run_prospective_economic_v3_references.py
 python3 research/strategy_generalization/freeze_prospective_economic_v3_references.py
+python3 research/strategy_generalization/run_prospective_economic_v3_development_evaluation.py
 ```
 
 ## Execution gate and limitations
 
 No candidate policy, fixed-opponent EV, validation, or final-test outcome has
 been executed; protocol `execution_status` is `NOT EXECUTED`. Development
-native profiles and the fixed-opponent root-EV evaluator source are hash-bound.
-Independent review of the evaluator and the final frozen identity is still
-required before candidate execution. The final-test split remains unopened.
+native profiles, the fixed-opponent root-EV evaluator source, and the
+development execution runner are hash-bound. The runner is restricted to the
+five development contexts, the three frozen root actions, and a 64-iteration
+certificate budget. Validation and final-test outcome artifacts remain
+unopened.
 
 This design can support a narrow descriptive test of T-pair removal for quads
 under the declared ranges after the execution gate is met. It cannot answer

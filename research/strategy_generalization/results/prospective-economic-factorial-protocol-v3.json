@@ -33,6 +33,21 @@
     ],
     "winner_selection_threshold": "none; report estimates without selecting a winner"
   },
+  "economic_execution_plan": {
+    "candidate_selection": "none",
+    "certification_max_iterations": 64,
+    "development_context_count": 5,
+    "mixture_fitting": "none",
+    "output_artifact": "research/strategy_generalization/results/prospective-economic-factorial-v3-development-evaluation-v1.json",
+    "protocol_before_native_references_sha256": "9d3fe6b417f23e7f69a97d650669ee1247cd097db21da8723dbaa606533addc5",
+    "root_action_ids": [
+      "check",
+      "bet:0.5",
+      "bet:1"
+    ],
+    "runner_source_sha256": "6af6979548d8e43a9bf61056a4722509cd177de369625a25b208e36d4338e630",
+    "scope": "development contexts only; no validation or final-test outcome artifacts"
+  },
   "estimands": [
     "exact compatible opponent joint mass by matched hero holding",
     "per-combo opponent call/fold distribution under each frozen response model",
@@ -98,7 +113,7 @@
     "runner_source_sha256": "30dd5a7585aabb855afc5ceff7cf8a9398302d80403349fd9fb08304682b4f46",
     "scope": "native solver reference generation on development contexts only; no candidate EV or held-out evaluation"
   },
-  "opponent_model_status": "development native response profiles are generated and byte-hash bound; candidate EV execution remains gated on independent review",
+  "opponent_model_status": "development native response profiles are generated and byte-hash bound; no candidate EV outcome has been executed",
   "opponent_policy_identity": {
     "donor_policy": "not applicable; no donor policy is used",
     "fallback_policy": "not applicable; no hybrid candidate is selected in this bounded action comparison",
@@ -142,7 +157,7 @@
     "exact_omaha_evaluator_sha256": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd",
     "generator_sha256": "ddf485e49c4c3d07692146ce6611f6600285cd7b2a5af04f9d3d85cb14341257",
     "independent_omaha_evaluator_sha256": "a361f0d45ebeed59afb5ce7787c125b4334f2e3e83ab8cc96adf8c6b71d0d9da",
-    "native_reference_finalizer_sha256": "7b95383bb680234c8d0d6b9a2f1df282c470444a1e2f9032a5fd80782e412700"
+    "native_reference_finalizer_sha256": "b9768ae14de991316caafdd4f4f232006b202af3d87b5b7995f41b03fb5566c0"
   },
   "split_design": {
     "development": {

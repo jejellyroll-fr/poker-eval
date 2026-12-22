@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -59,3 +61,26 @@ def test_weighted_opponent_range_rank_families_are_disjoint_across_splits():
     for index, left in enumerate(splits):
         for right in splits[index + 1:]:
             assert signatures[left].isdisjoint(signatures[right])
+
+
+def test_frozen_execution_runner_and_native_artifact_hashes_match_protocol():
+    result_dir = ROOT / "research" / "strategy_generalization" / "results"
+    protocol_path = result_dir / "prospective-economic-factorial-protocol-v3.json"
+    run_path = result_dir / "prospective-economic-factorial-v3-native-manifest-v4.json"
+    runner_path = ROOT / "research" / "strategy_generalization" / \
+        "run_prospective_economic_v3_development_evaluation.py"
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    native_run = json.loads(run_path.read_text(encoding="utf-8"))
+    plan = protocol["economic_execution_plan"]
+    assert protocol["execution_status"] == "NOT EXECUTED"
+    assert plan["runner_source_sha256"] == hashlib.sha256(runner_path.read_bytes()).hexdigest()
+    assert plan["development_context_count"] == 5
+    assert plan["root_action_ids"] == ["check", "bet:0.5", "bet:1"]
+    assert plan["protocol_before_native_references_sha256"] == \
+        native_run["protocol_before_native_references_sha256"]
+    assert set(protocol["native_artifacts"]) == set(native_run["contexts"])
+    for context_id, record in native_run["contexts"].items():
+        assert protocol["native_artifacts"][context_id] == {
+            "manifest_sha256": record["manifest_sha256"],
+            "target_profile_sha256": record["target_profile_sha256"],
+        }

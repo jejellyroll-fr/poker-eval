@@ -87,8 +87,22 @@ def freeze_native_references() -> dict[str, Any]:
     }
     protocol["opponent_model_status"] = (
         "development native response profiles are generated and byte-hash bound; "
-        "candidate EV execution remains gated on independent review"
+        "no candidate EV outcome has been executed"
     )
+    execution_runner = ROOT / "research/strategy_generalization/run_prospective_economic_v3_development_evaluation.py"
+    protocol["economic_execution_plan"] = {
+        "runner_source_sha256": sha256(execution_runner),
+        "protocol_before_native_references_sha256": run[
+            "protocol_before_native_references_sha256"
+        ],
+        "scope": "development contexts only; no validation or final-test outcome artifacts",
+        "development_context_count": len(contexts),
+        "root_action_ids": ["check", "bet:0.5", "bet:1"],
+        "certification_max_iterations": 64,
+        "candidate_selection": "none",
+        "mixture_fitting": "none",
+        "output_artifact": "research/strategy_generalization/results/prospective-economic-factorial-v3-development-evaluation-v1.json",
+    }
     protocol["native_reference_run_manifest"] = {
         "path": str(RUN_MANIFEST_PATH.relative_to(ROOT)),
         "sha256": sha256(RUN_MANIFEST_PATH),
