@@ -144,6 +144,8 @@ def test_downstream_registry_overlays_resolve_all_model_revisions():
         binding = __import__("json").loads(path.read_text())
         assert binding["status"] == "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
         for reference in binding["models"]:
-            resolved = resolve_registry_ref(registry, reference)
+            resolved = resolve_registry_ref(
+                registry, {"model_id": reference["model_id"], "revision": reference["revision"]}
+            )
             assert resolved["behavioral_policy_hash"] == reference["behavioral_policy_hash"]
 
