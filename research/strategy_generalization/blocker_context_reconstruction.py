@@ -7,8 +7,10 @@ against the persisted aggregate conditional-EV rows.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import struct
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,34 @@ from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
 
 SCHEMA = "pe-plo4-blocker-context-reconstruction/v1"
+
+
+def _weighted_range_hash(range_text: str, label: str) -> str:
+    """Match pe_plo4_weighted_range_hash over canonical combo masks/weights."""
+    combos = parse_weighted_range(range_text, label)
+    payload = [f"pe-plo4-weighted-range/v1|{len(combos)}|"]
+    for combo in combos:
+        card_ids = [card_id for card_id in range(52)
+                    if (int(combo["mask"]) >> card_id) & 1]
+        weight_bits = struct.pack(">d", float(combo["weight"])).hex()
+        payload.append(f"[{','.join(map(str, card_ids))}]:{weight_bits};")
+    digest = hashlib.sha256("".join(payload).encode("ascii")).hexdigest()
+    return f"sha256:{digest}"
+
+
+def _validate_supplied_ranges(
+    manifest: dict[str, Any], ranges_text: tuple[str, str] | list[str]
+) -> list[list[dict[str, Any]]]:
+    if not isinstance(ranges_text, (tuple, list)) or len(ranges_text) != 2:
+        raise ValueError("two explicit weighted ranges are required")
+    ranges = [parse_weighted_range(value, f"range{seat}")
+              for seat, value in enumerate(ranges_text)]
+    declared = [manifest["ranges"][seat]["hash"] for seat in (0, 1)]
+    supplied = [_weighted_range_hash(value, f"range{seat}")
+                for seat, value in enumerate(ranges_text)]
+    if supplied != declared:
+        raise ValueError("supplied weighted ranges differ from manifest range hashes")
+    return ranges
 
 
 def _opponent_path_reach(
@@ -42,7 +72,7 @@ def evaluate_profile_root(
         raise ValueError("profile and manifest tree hashes differ")
     if profile.get("strategy_hash") != canonical_profile_hash(profile):
         raise ValueError("profile strategy hash is not canonical")
-    ranges = [parse_weighted_range(value, f"range{seat}") for seat, value in enumerate(ranges_text)]
+    ranges = _validate_supplied_ranges(manifest, ranges_text)
     if profile.get("range_hashes") != [
         manifest["ranges"][seat]["hash"] for seat in (0, 1)
     ]:
@@ -119,7 +149,7 @@ def conditional_opponent_actions(
         raise ValueError("profile and manifest tree hashes differ")
     if profile.get("strategy_hash") != canonical_profile_hash(profile):
         raise ValueError("profile strategy hash is not canonical")
-    ranges = [parse_weighted_range(value, f"range{seat}") for seat, value in enumerate(ranges_text)]
+    ranges = _validate_supplied_ranges(manifest, ranges_text)
     if profile.get("range_hashes") != [
         manifest["ranges"][seat]["hash"] for seat in (0, 1)
     ]:
@@ -312,6 +342,11 @@ def _validate(bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         raise ValueError("two explicit weighted ranges are required")
     parsed_ranges = [parse_weighted_range(value, f"range{seat}")
                      for seat, value in enumerate(ranges_text)]
+    if [_weighted_range_hash(value, f"range{seat}")
+            for seat, value in enumerate(ranges_text)] != [
+                item.get("hash") for item in rows.get("ranges", [])
+            ]:
+        raise ValueError("supplied weighted ranges differ from row range hashes")
     for node in rows.get("nodes", []):
         if [row["hand"] for row in node["rows"]] != [combo["label"] for combo in parsed_ranges[node["player"]]]:
             raise ValueError(f"node {node['node']} combo ordering differs from canonical range ordering")

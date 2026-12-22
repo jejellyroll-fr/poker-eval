@@ -166,6 +166,25 @@ def test_stale_tree_and_range_hashes_are_rejected():
         )
 
 
+def test_same_count_and_total_weight_swap_is_rejected_by_range_provenance():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    ranges = list(fixture["weighted_ranges"])
+    entries = ranges[0].split(",")
+    first_hand, first_weight = entries[0].split(":", 1)
+    second_hand, second_weight = entries[1].split(":", 1)
+    entries[0] = f"{first_hand}:{second_weight}"
+    entries[1] = f"{second_hand}:{first_weight}"
+    ranges[0] = ",".join(entries)
+    assert len(entries) == len(fixture["weighted_ranges"][0].split(","))
+    assert sum(float(item.split(":", 1)[1]) for item in entries) == pytest.approx(
+        sum(float(item.split(":", 1)[1]) for item in fixture["weighted_ranges"][0].split(","))
+    )
+    with pytest.raises(ValueError, match="supplied weighted ranges differ"):
+        conditional_opponent_actions(
+            fixture["manifest"], fixture["profile"], ranges, 1, 30, 0
+        )
+
+
 def test_seat_one_opponent_showdown_win_probability_is_not_seat_zero_win():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     result = conditional_opponent_actions(
