@@ -27,6 +27,6 @@ The focused test module copies a real certificate set and mutates one document w
 
 Commands: `rtk pytest -q tests/test_native_certificate_contract_audit.py`, `rtk env PYTHONOPTIMIZE=1 pytest -q tests/test_native_certificate_contract_audit.py`, and `rtk env PYTHONOPTIMIZE=2 pytest -q tests/test_native_certificate_contract_audit.py`.
 
-All three runs pass 25 tests. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
+All three runs pass 27 tests. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
 
 Scope remains bounded to the declared certificate schema and current research consumers. It does not validate an external signature or authenticate artifact origin.

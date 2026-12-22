@@ -163,3 +163,19 @@ def test_expected_ordered_ranges_require_two_seat_hashes():
 
     with pytest.raises(CertificateContractError, match="ordered range hashes"):
         validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_swapped_ordered_range_hashes_are_rejected():
+    certificate, expected = _contract_fixture()
+    certificate["range_hashes"].reverse()
+
+    with pytest.raises(CertificateContractError, match="ordered range hashes"):
+        validate_native_plo4_certificate(certificate, **expected)
+
+
+def test_changed_board_identity_is_rejected():
+    certificate, expected = _contract_fixture()
+    certificate["board"] = "2c3c4c5c6c"
+
+    with pytest.raises(CertificateContractError, match="board differs"):
+        validate_native_plo4_certificate(certificate, **expected)
