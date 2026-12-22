@@ -19,6 +19,7 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
+from opponent_model_registry import reference_for_policy_hash, resolve_registry_ref
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
@@ -79,8 +80,7 @@ def _fold_scaled_policy(
 
 def _aggregate_preserving_policy(
     profile: dict[str, Any], seat: int, ranges_text: tuple[str, str], *,
-    node_id: int = 30, first_combo: int = 0, second_combo: int = 1,
-    delta: float = 0.05,
+    node_id: int, first_combo: int, second_combo: int, delta: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Shift fold/call mass between combos while preserving weighted totals."""
     result = copy.deepcopy(profile)
@@ -156,30 +156,25 @@ def build_finite_model_set(
         _validate_profile(profile, reference, label)
     if seat not in (0, 1):
         raise ValueError("seat must be 0 or 1")
-    ranges = [parse_weighted_range(text, f"range{index}")
-              for index, text in enumerate(ranges_text)]
-    weights = [float(hand["weight"]) for hand in ranges[seat]]
-    eligible = []
-    for row in reference["decisions"]:
-        if int(row["player"]) != seat or "fold" not in row["action_ids"] or "call" not in row["action_ids"]:
-            continue
-        maximum_delta = min(
-            float(row["probabilities"][row["action_ids"].index("call")][0]),
-            float(row["probabilities"][row["action_ids"].index("fold")][1]) /
-            (weights[0] / weights[1]),
-        )
-        if maximum_delta > 1e-12:
-            eligible.append((maximum_delta, row))
-    if not eligible:
-        raise SolverProfileError(f"seat {seat} has no fold/call combo mass for aggregate stress")
-    maximum_delta, stress_row = max(eligible, key=lambda item: item[0])
-    stress_node = int(stress_row["node"])
     overfold = _fold_scaled_policy(reference, seat, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, seat, multiplier=0.5, model_id="underfold_stress")
-    same_aggregate, metadata = _aggregate_preserving_policy(
-        reference, seat, ranges_text, node_id=stress_node,
-        delta=min(0.05, maximum_delta / 2.0),
-    )
+    registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
+    registry = json.loads(registry_path.read_text())
+    registry_ref = None
+    same_aggregate = None
+    metadata = {"registry_status": "UNSUPPORTED_PENDING_REGISTRY_REVISION"}
+    if seat == 0:
+        registry_ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
+        entry = resolve_registry_ref(registry, registry_ref)
+        parameters = entry["parameters"]
+        same_aggregate, metadata = _aggregate_preserving_policy(
+            reference, seat, ranges_text, node_id=int(parameters["node_id"]),
+            first_combo=int(parameters["combo_indices"][0]),
+            second_combo=int(parameters["combo_indices"][1]),
+            delta=float(entry["effective_perturbation"] or entry["requested_perturbation"]),
+        )
+        if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
+            raise SolverProfileError("registry policy does not match regenerated aggregate model")
     passive = _check_call_passive_policy(reference, seat)
     suffix = f"seat{seat}"
     models = {
@@ -189,9 +184,11 @@ def build_finite_model_set(
         f"certified_transfer_{suffix}": transfer,
         f"overfold_stress_{suffix}": overfold,
         f"underfold_stress_{suffix}": underfold,
-        f"same_aggregate_different_combo_{suffix}": same_aggregate,
         f"check_call_passive_{suffix}": passive,
     }
+    if same_aggregate is not None:
+        models[f"same_aggregate_different_combo_{suffix}"] = same_aggregate
+        metadata["registry_ref"] = registry_ref
     return models, metadata
 
 
@@ -467,7 +464,23 @@ def build_report(root: Any) -> dict[str, Any]:
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
+    registry = json.loads((root / "research/strategy_generalization/results/opponent-model-registry-v1.json").read_text())
+    registry_refs = {}
+    for model_id, model in models.items():
+        try:
+            registry_refs[model_id] = reference_for_policy_hash(registry, model["strategy_hash"])
+        except ValueError as exc:
+            if model_id == "same_aggregate_different_combo_seat0":
+                raise SolverProfileError("constructed aggregate model lacks an immutable registry revision") from exc
     report["opponent_model_policy_documents"] = models
+    report["opponent_model_registry"] = {
+        "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+        "schema": registry["schema"],
+        "model_revisions": registry_refs,
+    }
+    report["model_provenance"]["same_aggregate_different_combo_seat0"]["registry_ref"] = registry_refs[
+        "same_aggregate_different_combo_seat0"
+    ]
     report["native_certification"] = _persisted_native_ledger(
         root, target, candidates, models, report["candidate_ev_by_model_chips"]
     )
