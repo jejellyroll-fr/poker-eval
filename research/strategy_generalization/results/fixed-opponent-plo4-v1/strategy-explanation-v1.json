@@ -30,7 +30,11 @@
   "evidence": {
     "blocker_ablation": {
       "path": "solver-blocker-ablation-v4.json",
-      "sha256": "sha256:cf55cea7d99c137290fe5e725e7a4ca84e8712171640ba7cdb757de70946e0f2"
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "sha256": "sha256:c85f97252d8469b12ba7fb3d0ca1720daacc35ce4faebd9fbc275b8c95536f17"
     },
     "blocker_certificates": {
       "path": "native-blocker-ablation-certification-v1.json",
