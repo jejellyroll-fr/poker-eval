@@ -95,6 +95,8 @@ def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
                 label=f"{profile_id}/{family}",
             )
             candidates[family] = {
+                "assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
+                "equilibrium_claim": False,
                 "policy_hash": candidate["strategy_hash"],
                 "policy_path": str(candidate_path.relative_to(ROOT)),
                 "certificate": certificate,
@@ -119,6 +121,8 @@ def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
             },
             "source_certificate": source_certificate,
             "source_certificate_sha256": _object_sha256(source_certificate),
+            "source_policy_assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
+            "source_policy_equilibrium_claim": False,
             "candidate_results": candidates,
             "solver_seed": spec["seed"],
             "source_lineage": {
@@ -128,6 +132,9 @@ def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
                 "lineage_status": "fresh frozen-fixture solve; no prior checkpoint parent",
             },
             "target_reached": lane["progress"]["target_reached"],
+            "solver_convergence_status": (
+                "CONVERGED" if lane["progress"]["target_reached"] else "INCONCLUSIVE"
+            ),
         })
     result = {
         "schema": "pe-555-frozen-heldout-baselines/v1",
@@ -141,7 +148,12 @@ def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
             "pe_plo4_certify": hashlib.sha256(certifier_path.read_bytes()).hexdigest(),
         },
         "profiles": profiles,
-        "status": "FRESH_CONTEXTS_CERTIFIED_CANDIDATE_GENERALIZATION_UNSUPPORTED",
+        "status": "FIXED_POLICY_NUMERIC_EVIDENCE_SOLVER_CONVERGENCE_INCONCLUSIVE_CANDIDATE_GENERALIZATION_UNSUPPORTED",
+        "certificate_semantics": (
+            "Exact certificates measure best response and NashConv for each fixed policy "
+            "on its declared tree and ranges. They do not certify that the DCFR solver "
+            "converged or that its output is an equilibrium."
+        ),
         "limitations": [
             "The two constant legal-action baselines were frozen before solving; they are not transferred or trained rules.",
             "No training lineage is available for existing learned/rule candidates, so candidate generalization is not claimed.",

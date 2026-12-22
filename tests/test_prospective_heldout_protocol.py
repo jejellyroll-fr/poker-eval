@@ -44,14 +44,22 @@ def test_baseline_policies_do_not_depend_on_action_ev_or_solver_frequencies():
 def test_checked_in_report_has_fresh_certified_outputs_and_no_generalization_claim():
     report_path = ROOT / "research/strategy_generalization/results/prospective-heldout-v1/heldout-baseline-report-v1.json"
     report = json.loads(report_path.read_text())
-    assert report["status"] == "FRESH_CONTEXTS_CERTIFIED_CANDIDATE_GENERALIZATION_UNSUPPORTED"
+    assert report["status"] == (
+        "FIXED_POLICY_NUMERIC_EVIDENCE_SOLVER_CONVERGENCE_INCONCLUSIVE_CANDIDATE_GENERALIZATION_UNSUPPORTED"
+    )
+    assert "do not certify" in report["certificate_semantics"]
     assert len(report["profiles"]) == 2
     assert report["tool_sha256"]["pe_plo4_lane_a"]
     for profile in report["profiles"]:
         assert profile["split"] == "held_out"
         assert profile["source_certificate"]["converged"] is True
+        assert profile["target_reached"] is False
+        assert profile["solver_convergence_status"] == "INCONCLUSIVE"
+        assert profile["source_policy_equilibrium_claim"] is False
         assert len(profile["source_certificate_sha256"]) == 64
         for result in profile["candidate_results"].values():
             assert result["certificate"]["converged"] is True
+            assert result["equilibrium_claim"] is False
+            assert result["assessment_scope"] == "exact_fixed_policy_best_response_and_nashconv"
             assert result["artifact_sha256"]
             assert len(result["certificate_sha256"]) == 64

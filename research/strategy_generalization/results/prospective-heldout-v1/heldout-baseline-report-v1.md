@@ -14,22 +14,31 @@ outcomes.
 The bounded `pe-plo4-lane-a` DCFR runs used seeds 3201 and 3202 at 100
 iterations. Each solver-average policy and each fixed baseline was evaluated
 with `pe-plo4-certify` against its exact declared tree and ordered ranges.
-All six certificates are exact for those finite contexts. Solver target
-convergence was not reached by 100 iterations; exact certification still
-returns best-response/NashConv values for each frozen policy.
+All six exact certificates measure best response and NashConv for fixed
+policies on those finite contexts. They do not certify solver convergence or
+an equilibrium. The DCFR target was not reached in either context, so solver
+convergence is **INCONCLUSIVE**. The native certificate field `verdict:
+certified` means the fixed-policy certificate passed its exactness checks; it
+does not mean the DCFR run converged.
 
 ## Results
 
-| Context | Board | Seed | Target solver NashConv | Always-check NashConv | Check delta | Bet-half NashConv | Bet-half delta |
+| Context | Board | Seed | Source policy NashConv | Always-check NashConv | Check minus source NashConv | Bet-half NashConv | Bet-half minus source NashConv |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `plo4-prospective-heldout-a` | `Ac8s6d4h2c` | 3201 | 1.2876253361 | 13.3333333333 | +12.0457079973 | 31.3333333333 | +30.0457079973 |
 | `plo4-prospective-heldout-b` | `Kd9s7h5d3c` | 3202 | 2.4388748033 | 25.0000000000 | +22.5611251967 | 62.5000000000 | +60.0611251967 |
 
-All values are chips. Positive deltas mean the fixed baseline has higher
-NashConv (worse equilibrium quality) than that context's fresh target solver.
-The source solver reached its 100-iteration budget but not its internal target
-on both contexts. The per-profile tree hashes, ordered range hashes, strategy
-hashes, exact certificates, policy files and SHA-256 values are in
+The reported `13.3333`, `25`, `31.3333`, and `62.5` values are **NashConv in
+chips**, not expected-value (EV) results. Deltas are differences in NashConv,
+also in chips; they are not EV deltas. Exact per-seat best-response gaps and
+exploitability values (chips and percent of reference pot) are in each
+certificate. The verifier output does not include per-seat policy root EV, so
+this report makes no root-EV claim. Larger NashConv means greater exploitability
+for that fixed policy on its declared context; it is not a comparison of
+equilibrium quality between converged solvers. Both source solver runs used
+their 100-iteration budget without reaching the internal target, so their
+convergence status is INCONCLUSIVE. The per-profile tree hashes, ordered range
+hashes, strategy hashes, exact certificates, policy files and SHA-256 values are in
 `heldout-baseline-report-v1.json`.
 
 ## Classification and limitations
@@ -37,7 +46,9 @@ hashes, exact certificates, policy files and SHA-256 values are in
 **VERIFIED:** two fresh solver contexts were generated from the frozen fixture;
 their suit-canonical board keys, tree hashes and ordered range hashes are
 distinct. The solver outputs and both predeclared constant baselines have exact
-per-context certificates.
+fixed-policy best-response/NashConv certificates. **Solver convergence is
+INCONCLUSIVE** for both DCFR runs. No equilibrium verdict is made for those
+outputs.
 
 **UNSUPPORTED:** this is not a held-out score for a trained or transferred
 candidate. Historical solver checkpoint ancestry is not persisted, and no

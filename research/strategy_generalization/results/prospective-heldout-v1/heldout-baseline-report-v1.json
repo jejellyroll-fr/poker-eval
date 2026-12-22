@@ -1,4 +1,5 @@
 {
+  "certificate_semantics": "Exact certificates measure best response and NashConv for each fixed policy on its declared tree and ranges. They do not certify that the DCFR solver converged or that its output is an equilibrium.",
   "fixture_path": "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json",
   "fixture_sha256": "bb29b4b08e341d8a3cd7c0f2ee84efb4e08d8d042c67fcc0478fa60668117e4e",
   "freeze_commit": "0c2bc3fc4f4569bfd8aa3c19979cdfce604256b0",
@@ -18,6 +19,7 @@
       "candidate_results": {
         "always_check": {
           "artifact_sha256": "d3868602da7355ef9ca39eb6353bac2ce39ee49b3e7eb69c4f10f7b2ade27669",
+          "assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
           "certificate": {
             "averaging": "average_policy",
             "br_gap_chips": [
@@ -68,11 +70,13 @@
           },
           "certificate_sha256": "98cde5dc20bebb6accad7512bad79c29b82fad2f37d1b7b59e61549540f4c6d5",
           "delta_nashconv_vs_target_solver_chips": 12.04570799727514,
+          "equilibrium_claim": false,
           "policy_hash": "sha256:e275874c986cc270fa955267c98e39ff919ebe2381ff74cbbf2a2360054dbbee",
           "policy_path": "research/strategy_generalization/results/prospective-heldout-v1/plo4-prospective-heldout-a-always_check.json"
         },
         "bet_half_when_legal": {
           "artifact_sha256": "f2a7b3722ffcb82cbd5fe41aff839ed648da6a6262b981a355c7fa3513dae6a0",
+          "assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
           "certificate": {
             "averaging": "average_policy",
             "br_gap_chips": [
@@ -123,6 +127,7 @@
           },
           "certificate_sha256": "e4483213193b1e6d7df19266c9a5600bd0919474fcf7c4b8f2d87f8049b27ac0",
           "delta_nashconv_vs_target_solver_chips": 30.04570799727514,
+          "equilibrium_claim": false,
           "policy_hash": "sha256:3bffc7b3031d0344509f1d4d6bf0f8abae200603727d3e34b73795e2d7dfd17e",
           "policy_path": "research/strategy_generalization/results/prospective-heldout-v1/plo4-prospective-heldout-a-bet_half_when_legal.json"
         }
@@ -132,6 +137,7 @@
         "sha256:08019386ef6915f63decb19e1a8903d06802843052e89fe4e11bc080e8631a35",
         "sha256:5e5cd6879cf0e3658250c56d1ab9cb87ab15f64436ef429ad9dcac5500774c1c"
       ],
+      "solver_convergence_status": "INCONCLUSIVE",
       "solver_seed": 3201,
       "source_certificate": {
         "averaging": "average_policy",
@@ -188,6 +194,8 @@
         "solver_binary_sha256": "1b0dce6fe919f2f1bcfb69b1866cf478cf8e11a504c1d4dd68d946d391bb36dd",
         "solver_output_sha256": "60468c60d857e1726eb2803851cd56a6ba1eb0e383aff7cc14966c15ef50e44a"
       },
+      "source_policy_assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
+      "source_policy_equilibrium_claim": false,
       "source_policy_hash": "sha256:57c925cf03a0b9f382e007ea6f9f234eac800bce9b1ba86ae455bc166f390ef2",
       "split": "held_out",
       "target_reached": false,
@@ -204,6 +212,7 @@
       "candidate_results": {
         "always_check": {
           "artifact_sha256": "be6e8aca98f6d6c1a85d54550fc1280b6190b4672be7a3e0430b2ea84c64a0ae",
+          "assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
           "certificate": {
             "averaging": "average_policy",
             "br_gap_chips": [
@@ -254,11 +263,13 @@
           },
           "certificate_sha256": "c4a8cd3071b43d8970bb9d6bfcfa2744eebb8e87357e4dfde0a1ebb4fc21d0ad",
           "delta_nashconv_vs_target_solver_chips": 22.561125196654828,
+          "equilibrium_claim": false,
           "policy_hash": "sha256:ebebb5ef7a24cb6c5e08ecb4fc11eec5999c0e1f27920664f5d1a0e581cd11bd",
           "policy_path": "research/strategy_generalization/results/prospective-heldout-v1/plo4-prospective-heldout-b-always_check.json"
         },
         "bet_half_when_legal": {
           "artifact_sha256": "9418370c165bb2ca035e1689ca77cbb1c94f98120460f5511935a3b24924872a",
+          "assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
           "certificate": {
             "averaging": "average_policy",
             "br_gap_chips": [
@@ -309,6 +320,7 @@
           },
           "certificate_sha256": "2d02803c06c978ea60c334a60e5e3aa1df01dce14ea89c4c3800f336ce2962a1",
           "delta_nashconv_vs_target_solver_chips": 60.06112519665483,
+          "equilibrium_claim": false,
           "policy_hash": "sha256:149caa10df1f1a9fc973bad120f3a74555a2191371c98c041a05968dbca4a02f",
           "policy_path": "research/strategy_generalization/results/prospective-heldout-v1/plo4-prospective-heldout-b-bet_half_when_legal.json"
         }
@@ -318,6 +330,7 @@
         "sha256:8de7584d2035dd982893e27601193209bbdfa6adf4648fd8c0669ba22d8a009e",
         "sha256:f30b0b607959db5ac067afefbcefce18c93a10aa49ca5fe137d6d76c6275a32a"
       ],
+      "solver_convergence_status": "INCONCLUSIVE",
       "solver_seed": 3202,
       "source_certificate": {
         "averaging": "average_policy",
@@ -374,6 +387,8 @@
         "solver_binary_sha256": "1b0dce6fe919f2f1bcfb69b1866cf478cf8e11a504c1d4dd68d946d391bb36dd",
         "solver_output_sha256": "8a62b3e8a79584826f15024e3186ed231fa9076f26b9d29592dc8d70c5d93ede"
       },
+      "source_policy_assessment_scope": "exact_fixed_policy_best_response_and_nashconv",
+      "source_policy_equilibrium_claim": false,
       "source_policy_hash": "sha256:9e52c95f4306a6a9036b65b954e1a5745fcaefc51ce443c712888e3abaf8f5aa",
       "split": "held_out",
       "target_reached": false,
@@ -384,7 +399,7 @@
   "protocol_path": "research/strategy_generalization/results/heldout-prospective-protocol-v1.json",
   "protocol_sha256": "b7fb4e768a1d9b4b4ada61cbf6692e3305850ceefc486e2ed5bb67b97fe6a2ac",
   "schema": "pe-555-frozen-heldout-baselines/v1",
-  "status": "FRESH_CONTEXTS_CERTIFIED_CANDIDATE_GENERALIZATION_UNSUPPORTED",
+  "status": "FIXED_POLICY_NUMERIC_EVIDENCE_SOLVER_CONVERGENCE_INCONCLUSIVE_CANDIDATE_GENERALIZATION_UNSUPPORTED",
   "tool_sha256": {
     "pe_plo4_certify": "b7bf87e86e275b1eb5dcda8487b7c0b01f7beafcc324b753c53a5e539cc70b17",
     "pe_plo4_lane_a": "1b0dce6fe919f2f1bcfb69b1866cf478cf8e11a504c1d4dd68d946d391bb36dd"
