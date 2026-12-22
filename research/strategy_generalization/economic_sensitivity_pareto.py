@@ -1,0 +1,212 @@
+"""Sensitivity and Pareto summaries from an explicit finite-model scenario."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+
+def _finite(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+        raise ValueError(f"{label} must be finite numeric")
+    return float(value)
+
+
+def _prior(values: Mapping[str, float], models: list[str], label: str) -> dict[str, float]:
+    if set(values) != set(models):
+        raise ValueError(f"{label} must define every supported model ID exactly once")
+    result = {model: _finite(values[model], f"{label}/{model}") for model in models}
+    if any(weight < 0 for weight in result.values()) or not math.isclose(sum(result.values()), 1.0, abs_tol=1e-12, rel_tol=0.0):
+        raise ValueError(f"{label} weights must be nonnegative and sum to one")
+    return result
+
+
+def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_path: Path) -> dict[str, Any]:
+    matrix_bytes = matrix_artifact.read_bytes()
+    matrix_doc = json.loads(matrix_bytes)
+    if matrix_doc.get("schema") != "pe-finite-opponent-robustness/v1":
+        raise ValueError("unsupported historical opponent model artifact")
+    scenario_bytes = scenario_path.read_bytes()
+    scenario = json.loads(scenario_bytes)
+    if scenario.get("schema") != "pe-economic-sensitivity-scenarios/v1":
+        raise ValueError("unsupported scenario schema")
+    model_ids = sorted(next(iter(matrix_doc["candidate_ev_by_model_chips"].values())))
+    candidate_ids = sorted(matrix_doc["candidate_ev_by_model_chips"])
+    matrix = {candidate: {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
+              for candidate, row in matrix_doc["candidate_ev_by_model_chips"].items()}
+
+    mini_bytes = minimax_report.read_bytes()
+    mini = json.loads(mini_bytes)
+    if mini.get("schema") != "pe-mixed-minimax-regret/v1" or mini.get("source_artifact", {}).get("sha256") != hashlib.sha256(matrix_bytes).hexdigest():
+        raise ValueError("minimax report is not bound to this exact historical matrix")
+    candidate_mixtures: dict[str, dict[str, float]] = {
+        candidate: {name: float(name == candidate) for name in candidate_ids}
+        for candidate in candidate_ids
+    }
+    candidate_mixtures["historical_mixed_minimax_regret"] = mini["candidate_weights"]
+    for mix_id, mix in candidate_mixtures.items():
+        if set(mix) != set(candidate_ids) or any(not math.isfinite(float(w)) or float(w) < 0 for w in mix.values()) or not math.isclose(sum(mix.values()), 1.0, abs_tol=1e-12, rel_tol=0.0):
+            raise ValueError(f"hero policy mixture {mix_id!r} is invalid")
+
+    priors = {name: _prior(weights, model_ids, name)
+              for name, weights in scenario["opponent_priors"].items()}
+    points = [_finite(point, "passive-model weight") for point in scenario["two_model_passive_weights"]]
+    if not points or any(point < 0 or point > 1 for point in points) or points != sorted(points):
+        raise ValueError("two-model weights must be a nonempty sorted sequence in [0,1]")
+    solver_id = scenario["solver_model_id"]
+    passive_id = scenario["passive_model_id"]
+    if solver_id not in model_ids or passive_id not in model_ids or solver_id == passive_id:
+        raise ValueError("two-model sensitivity IDs must be distinct supported models")
+    for p in points:
+        priors[f"solver_passive_p_{p:.12g}"] = {model: (1 - p if model == solver_id else p if model == passive_id else 0.0)
+                                                for model in model_ids}
+
+    def candidate_ev(mixture: Mapping[str, float], prior: Mapping[str, float]) -> float:
+        return sum(float(mixture[candidate]) * prior[model] * matrix[candidate][model]
+                   for candidate in candidate_ids for model in model_ids)
+
+    scores = {prior_name: {mix_name: candidate_ev(mix, prior)
+                           for mix_name, mix in candidate_mixtures.items()}
+              for prior_name, prior in priors.items()}
+    ranking = {}
+    for prior_name, values in scores.items():
+        best = max(values.values())
+        ranking[prior_name] = {"best_mixtures": sorted(name for name, value in values.items()
+                                                        if math.isclose(value, best, rel_tol=1e-12, abs_tol=1e-10)),
+                               "best_ev_chips": best,
+                               "regret_from_best_by_mixture_chips": {name: best - value for name, value in values.items()}}
+
+    vectors = {name: {model: sum(float(weight) * matrix[candidate][model]
+                                 for candidate, weight in mixture.items())
+                      for model in model_ids}
+               for name, mixture in candidate_mixtures.items()}
+    pareto = []
+    dominated_by = {}
+    for candidate in vectors:
+        dominators = [other for other in vectors if other != candidate
+                      and all(vectors[other][model] >= vectors[candidate][model] - 1e-10 for model in model_ids)
+                      and any(vectors[other][model] > vectors[candidate][model] + 1e-10 for model in model_ids)]
+        if not dominators:
+            pareto.append(candidate)
+        else:
+            dominated_by[candidate] = dominators
+
+    transfer = "certified_transfer"
+    argmax = "target_category_argmax"
+    p_star_from_matrix = None
+    if transfer in matrix and argmax in matrix:
+        d0 = matrix[transfer][solver_id] - matrix[argmax][solver_id]
+        d1 = matrix[transfer][passive_id] - matrix[argmax][passive_id]
+        slope = d1 - d0
+        if slope != 0:
+            p_star_from_matrix = -d0 / slope
+    reported_p_star = _finite(scenario["break_even_reference"]["passive_weight"], "break-even reference")
+    if p_star_from_matrix is None or not math.isclose(p_star_from_matrix, reported_p_star, rel_tol=1e-12, abs_tol=1e-12):
+        raise ValueError("historical matrix crossing differs from the declared #713 reference")
+
+    return {"schema": "pe-economic-sensitivity-pareto/v1",
+            "matrix_revision": "historical-opponent-robustness-v1",
+            "source_artifacts": {
+                "opponent_matrix": {"path": str(matrix_artifact), "sha256": hashlib.sha256(matrix_bytes).hexdigest()},
+                "mixed_minimax_report": {"path": str(minimax_report), "sha256": hashlib.sha256(mini_bytes).hexdigest()},
+                "scenario_file": {"path": str(scenario_path), "sha256": hashlib.sha256(scenario_bytes).hexdigest()},
+                "break_even_report_sha256": scenario["break_even_reference"]["report_sha256"],
+            },
+            "candidate_policy_mixtures": candidate_mixtures,
+            "opponent_model_priors": priors,
+            "expected_ev_chips_by_prior_and_policy_mixture": scores,
+            "best_mixtures_and_regret_by_prior": ranking,
+            "per_model_ev_vectors_chips": vectors,
+            "pareto_frontier_mixtures": sorted(pareto),
+            "dominated_by": dominated_by,
+            "two_model_crossing": {"solver_model_id": solver_id, "passive_model_id": passive_id,
+                                   "passive_weight": p_star_from_matrix,
+                                   "semantics": "opponent type sampled once before hand"},
+            "weight_semantics": {"hero_policy_mixture": "probability of selecting a complete candidate policy before the hand",
+                                 "opponent_model_prior": "probability mass over fixed opponent model IDs before the hand",
+                                 "these_weights_are_not_interchangeable": True},
+            "limitations": ["Historical eight-model matrix only; registry-v2 is a separate revision.",
+                            "Finite model family only; no population inference or adaptive opponent model."]}
+
+
+def write_report(result: dict[str, Any], out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = "economic-sensitivity-pareto-v1"
+    (out_dir / f"{stem}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with (out_dir / f"{stem}.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["opponent_prior", "hero_policy_mixture", "hero_policy_weights_json", "expected_ev_chips", "regret_from_best_chips"])
+        for prior, values in result["expected_ev_chips_by_prior_and_policy_mixture"].items():
+            best = result["best_mixtures_and_regret_by_prior"][prior]["best_ev_chips"]
+            for mixture, ev in values.items():
+                writer.writerow([prior, mixture,
+                                 json.dumps(result["candidate_policy_mixtures"][mixture], sort_keys=True),
+                                 ev, best - ev])
+    lines = ["# Historical economic sensitivity and Pareto report", "",
+             f"Historical matrix SHA-256: `{result['source_artifacts']['opponent_matrix']['sha256']}`.",
+             f"#712 mixed-minimax report SHA-256: `{result['source_artifacts']['mixed_minimax_report']['sha256']}`.",
+             f"#713 break-even report SHA-256: `{result['source_artifacts']['break_even_report_sha256']}`.", "",
+             "Hero mixture weights select a complete policy before the hand. Opponent prior weights select a fixed opponent model before the hand. They are separate quantities.", "",
+             f"Pareto frontier: {', '.join(result['pareto_frontier_mixtures'])}.",
+             f"The historical solver/passive crossing recomputes to p={result['two_model_crossing']['passive_weight']:.12f}.", "",
+             "## Prior sensitivity", "", "| Opponent prior | Best policy mixture | Best EV (chips) |", "|---|---|---:|"]
+    for prior, info in result["best_mixtures_and_regret_by_prior"].items():
+        lines.append(f"| {prior} | {', '.join(info['best_mixtures'])} | {info['best_ev_chips']:.12f} |")
+    lines += ["", "See the SVG for EV across the explicit solver/passive model-weight scenarios.", ""]
+    (out_dir / f"{stem}.md").write_text("\n".join(lines), encoding="utf-8")
+    _write_svg(result, out_dir / f"{stem}.svg")
+
+
+def _write_svg(result: dict[str, Any], path: Path) -> None:
+    solver = result["two_model_crossing"]["solver_model_id"]
+    passive = result["two_model_crossing"]["passive_model_id"]
+    p_names = [name for name, prior in result["opponent_model_priors"].items()
+               if {model for model, weight in prior.items() if weight > 0} <= {solver, passive}]
+    values = result["expected_ev_chips_by_prior_and_policy_mixture"]
+    policies = list(result["candidate_policy_mixtures"])
+    width, height, margin = 900, 520, 65
+    observed = [values[p][s] for p in p_names for s in policies]
+    low, high = min(observed), max(observed)
+    pad = max(1.0, (high - low) * 0.1)
+    low, high = low - pad, high + pad
+    colors = ["#1769aa", "#e17c05", "#2d8a57", "#8e5bb7"]
+    def point_x(index: int) -> float:
+        return margin + index * (width - 2 * margin) / max(1, len(p_names) - 1)
+    def point_y(value: float) -> float:
+        return height - margin - (value - low) / (high - low) * (height - 2 * margin)
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+             '<rect width="100%" height="100%" fill="white"/>',
+             '<text x="450" y="28" text-anchor="middle" font-family="sans-serif" font-size="17">Policy EV under explicit solver/passive opponent priors</text>',
+             f'<path d="M {margin} 50 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>']
+    for policy_index, policy in enumerate(policies):
+        color = colors[policy_index % len(colors)]
+        coords = " ".join(f"{point_x(i):.2f},{point_y(values[name][policy]):.2f}" for i, name in enumerate(p_names))
+        parts.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2.5"/>')
+        parts.append(f'<text x="{width-240}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {policy}</text>')
+    for index, name in enumerate(p_names):
+        p = result["opponent_model_priors"][name][passive]
+        parts.append(f'<text x="{point_x(index):.2f}" y="{height-margin+17}" text-anchor="middle" font-family="sans-serif" font-size="9">p={p:.3f}</text>')
+    parts.append('</svg>')
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matrix", type=Path, required=True)
+    parser.add_argument("--minimax", type=Path, required=True)
+    parser.add_argument("--scenarios", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    result = analyze_sensitivity(args.matrix, args.minimax, args.scenarios)
+    write_report(result, args.output_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
