@@ -1,0 +1,69 @@
+{
+  "action_mapping": {
+    "bet_100": "bet:1.0",
+    "bet_50": "bet:0.5",
+    "check": "check"
+  },
+  "candidate_policy_procedure": {
+    "blocker_aware_policy": "bet 0.5 pot for eligible combos holding at least one target-rank T side card; check otherwise",
+    "blocker_blind_policy": "bet 0.5 pot for every eligible combo; check otherwise",
+    "blocker_feature": "count of target-rank T cards in the two hero side-card slots",
+    "selector": "exact Omaha quads-or-better made-hand category",
+    "size_sensitivity": "evaluate check, 0.5-pot bet, and 1.0-pot bet as separate frozen pure actions",
+    "strength_only_baseline": "bet 0.5 pot for every eligible combo; check otherwise",
+    "tuning_budget": 0
+  },
+  "estimands": [
+    "exact compatible opponent joint mass by matched hero holding",
+    "per-combo opponent call/fold distribution under each frozen response model",
+    "fixed-opponent root EV by policy and legal bet size",
+    "within-board high-removal minus low-removal EV contrast"
+  ],
+  "execution_status": "NOT EXECUTED",
+  "final_test_gate": "do not execute final_test until candidate profiles, opponent response profiles, EV oracle, and policy hashes are frozen and independently reviewed",
+  "fixture_path": "research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json",
+  "fixture_sha256": "d3ad3828039a94f3427409e7023a334adeee9954c03fa642ec609972dd45de30",
+  "hypotheses": {
+    "H2": "Removing opponent two-T call-combinations reduces their compatible joint mass.",
+    "H3": "Within these matched quads pairs, unblocking two-T opponent calls changes conditional call mass and may change betting EV.",
+    "H6_bounded": "At fixed quads strength, a side-card blocker-aware selector can be compared with a strength-only selector on independent board families."
+  },
+  "opponent_model_status": "constructed policy profiles and tree-bound hashes are not yet generated; candidate economic execution is gated",
+  "protocol_id": "plo4-matched-quads-sidecard-blocker-v3",
+  "sample_design": {
+    "independent_positive_board_families_total": 6,
+    "independent_unit": "board family",
+    "inference_limit": "small descriptive synthetic finite set; no population inference or profitability claim",
+    "matched_positive_pairs_per_split": 2,
+    "negative_control_board_families_total": 3,
+    "negative_controls_per_split": 1
+  },
+  "schema": "pe-555-prospective-economic-factorial-protocol/v3",
+  "source_hashes": {
+    "exact_omaha_evaluator_sha256": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd",
+    "generator_sha256": "fb3b17c3eb4c72de74f64e9ae59b8256b6e71b70f7dc1dcc007a7f4f0208f30e"
+  },
+  "split_design": {
+    "development": {
+      "context_count": 5,
+      "context_manifest_sha256": "84c916cbb99d7ac4e028e5d11fb8104945c8199ee17976a353e88b0510b8736e",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    },
+    "final_test": {
+      "context_count": 5,
+      "context_manifest_sha256": "f49323a649fb49ee54a8f1638b5670e6cad4a11d9f409b105cfa3ad1dea1b4b8",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    },
+    "validation": {
+      "context_count": 5,
+      "context_manifest_sha256": "d053a956e0ac5b728937f9e294a29801ceb8eced9dbf82a45a6de803c9eae3ad",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    }
+  }
+}
