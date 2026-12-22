@@ -74,6 +74,21 @@ def test_combo_and_category_interventions_are_selective_and_hashed():
     assert category_record["selected_nodes"] == [{"node": 0, "combos": [3]}]
 
 
+def test_combo_only_selector_does_not_replace_other_nodes_and_marks_declared():
+    _, target, transfer, _ = load_fixture()
+    changed, record = intervene_policy(
+        target, transfer, seat=1, combos_by_node={0: {0}},
+        intervention_id="combo-only-node-zero"
+    )
+    assert record["selected_nodes"] == [{"node": 0, "combos": [0]}]
+    assert changed["averaging"] == "declared"
+    before = {int(row["node"]): row for row in target["decisions"]}
+    after = {int(row["node"]): row for row in changed["decisions"]}
+    for node in before:
+        if node != 0:
+            assert after[node]["probabilities"] == before[node]["probabilities"]
+
+
 def test_intervention_rejects_bad_hash_coverage_and_nonacting_seat():
     _, target, transfer, _ = load_fixture()
     stale = dict(transfer, strategy_hash="sha256:" + "0" * 64)
@@ -83,3 +98,29 @@ def test_intervention_rejects_bad_hash_coverage_and_nonacting_seat():
         intervene_policy(target, transfer, seat=0, nodes={0})
     with pytest.raises(SolverProfileError, match="unknown node"):
         intervene_policy(target, transfer, seat=1, nodes={999})
+
+
+def test_evaluation_rejects_same_mass_weight_swap_and_unrelated_manifest():
+    manifest, target, transfer, ranges = load_fixture()
+    swapped = ("AsAhQsQh:0.5,AcAdJcTh:1,KhKc9s9c:2,7c7d5h4c:1", ranges[1])
+    with pytest.raises(SolverProfileError, match="ordered weighted ranges"):
+        evaluate_intervention(manifest, target, transfer, swapped,
+                              seat=1, nodes={0})
+    unrelated = dict(manifest, board="3d,Td,Kd,8h,Qs")
+    with pytest.raises(SolverProfileError, match="board differs"):
+        evaluate_intervention(unrelated, target, transfer, ranges,
+                              seat=1, nodes={0})
+
+
+def test_reverse_direction_labels_actual_reference_and_baseline_values():
+    manifest, target, transfer, ranges = load_fixture()
+    record = evaluate_intervention(
+        manifest, target, transfer, ranges, seat=1, nodes={0, 3},
+        direction="donor_to_reference", intervention_id="reverse-all"
+    )
+    assert record["baseline_policy_hash"] == transfer["strategy_hash"]
+    expected_baseline = exhaustive_pair_policy_values(manifest, transfer, ranges)
+    expected_reference = exhaustive_pair_policy_values(manifest, target, ranges)
+    assert record["baseline_root_ev_chips"] == pytest.approx(expected_baseline[1], abs=1e-12)
+    assert record["reference_root_ev_chips"] == pytest.approx(expected_reference[1], abs=1e-12)
+    assert record["intervention_root_ev_chips"] == pytest.approx(expected_reference[1], abs=1e-12)

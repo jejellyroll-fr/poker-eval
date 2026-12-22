@@ -8,9 +8,12 @@ by traversing the complete manifest with the declared weighted ranges.
 from __future__ import annotations
 
 import copy
+import hashlib
+import struct
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+import solver_profile_rows as rows_export
 from fixed_opponent_profile_eval import exhaustive_pair_policy_values
 from solver_profiles import _require, canonical_profile_hash
 
@@ -21,6 +24,22 @@ def _decision_map(profile: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
     result = {int(row["node"]): row for row in decisions}
     _require(len(result) == len(decisions), "policy contains duplicate decision nodes")
     return result
+
+
+def _weighted_range_hash(range_text: str, label: str) -> str:
+    """Mirror the native PLO4 canonical weighted-range identity."""
+    combos = rows_export.parse_weighted_range(range_text, label)
+    ranks = "23456789TJQKA"
+    suits = "cdhs"
+    canonical = [f"pe-plo4-weighted-range/v1|{len(combos)}|"]
+    for combo in combos:
+        card_ids = []
+        for card in combo["cards"]:
+            card_ids.append(ranks.index(card[0]) + 13 * suits.index(card[1]))
+        bits = struct.unpack("<Q", struct.pack("<d", combo["weight"]))[0]
+        canonical.append("[" + ",".join(map(str, sorted(card_ids))) + "]:" +
+                         f"{bits:016x};")
+    return "sha256:" + hashlib.sha256("".join(canonical).encode()).hexdigest()
 
 
 def intervene_policy(
@@ -55,11 +74,17 @@ def intervene_policy(
     base, source = (reference, donor) if direction == "reference_to_donor" else (donor, reference)
     base_nodes, source_nodes = _decision_map(base), _decision_map(source)
     _require(set(base_nodes) == set(source_nodes), "intervention node coverage differs")
-    selected_nodes = set(base_nodes) if nodes is None else {int(node) for node in nodes}
-    if combos_by_node is not None:
-        selected_nodes |= {int(node) for node in combos_by_node}
-    if made_categories_by_node is not None:
-        selected_nodes |= {int(node) for node in made_categories_by_node}
+    selector_maps = [mapping for mapping in (combos_by_node, made_categories_by_node)
+                     if mapping is not None]
+    selector_nodes = set().union(*(set(map(int, mapping)) for mapping in selector_maps))
+    selected_nodes = (selector_nodes if nodes is None and selector_maps else
+                      set(base_nodes) if nodes is None else {int(node) for node in nodes})
+    if nodes is not None and selector_maps:
+        _require(selector_nodes <= selected_nodes,
+                 "per-node selectors contain nodes outside explicit node selection")
+    if (made_categories_by_node is not None and categories_by_node is not None):
+        _require(set(map(int, made_categories_by_node)) <= set(map(int, categories_by_node)),
+                 "category map contains no mapping for selected nodes")
     _require(bool(selected_nodes) and selected_nodes <= set(base_nodes),
              "intervention selects no nodes or an unknown node")
     width = int(base["combo_width"])
@@ -94,6 +119,9 @@ def intervene_policy(
                     float(src["probabilities"][action_index][combo])
         applied.append({"node": node_id, "combos": sorted(combo_set)})
     _require(bool(applied), "intervention does not target the selected seat")
+    # Any edited strategy is an explicit declared policy, not the solver's
+    # original average. Set provenance before hashing the resulting profile.
+    result["averaging"] = "declared"
     result["strategy_hash"] = canonical_profile_hash(result)
     manifest = {
         "schema": "pe-policy-intervention/v1",
@@ -123,15 +151,40 @@ def evaluate_intervention(
     modified, record = intervene_policy(reference, donor, **selection)
     baseline = reference if selection.get("direction", "reference_to_donor") == \
         "reference_to_donor" else donor
+    _require(manifest.get("tree_hash") == baseline.get("tree_hash"),
+             "evaluation manifest tree differs from policy context")
+    board = manifest.get("board")
+    _require(isinstance(board, str) and
+             sorted(board.split(",")) == sorted(baseline.get("board", [])),
+             "evaluation manifest board differs from policy context")
+    _require(manifest.get("ranges") is not None and
+             [entry.get("hash") for entry in manifest["ranges"]] == baseline.get("range_hashes"),
+             "evaluation manifest ordered ranges differ from policy context")
+    _require(isinstance(ranges, tuple) and len(ranges) == 2 and
+             all(isinstance(value, str) and value.strip() for value in ranges),
+             "evaluation weighted ranges are invalid")
+    supplied_range_hashes = [_weighted_range_hash(value, f"range{seat}")
+                             for seat, value in enumerate(ranges)]
+    _require(supplied_range_hashes == baseline.get("range_hashes"),
+             "supplied ordered weighted ranges differ from policy context")
     baseline_values = exhaustive_pair_policy_values(manifest, baseline, ranges)
+    reference_values = (baseline_values if baseline is reference else
+                        exhaustive_pair_policy_values(manifest, reference, ranges))
+    donor_values = (baseline_values if baseline is donor else
+                    exhaustive_pair_policy_values(manifest, donor, ranges))
     intervention_values = exhaustive_pair_policy_values(manifest, modified, ranges)
     seat = int(selection["seat"])
     return {
         **record,
-        "reference_root_ev_chips": baseline_values[seat],
+        "baseline_policy_hash": baseline["strategy_hash"],
+        "baseline_root_ev_chips": baseline_values[seat],
+        "reference_root_ev_chips": reference_values[seat],
+        "donor_root_ev_chips": donor_values[seat],
         "intervention_root_ev_chips": intervention_values[seat],
         "signed_root_ev_delta_chips": intervention_values[seat] - baseline_values[seat],
-        "all_seat_root_values_reference": baseline_values,
+        "all_seat_root_values_reference": reference_values,
+        "all_seat_root_values_donor": donor_values,
+        "all_seat_root_values_baseline": baseline_values,
         "all_seat_root_values_intervention": intervention_values,
     }
 
