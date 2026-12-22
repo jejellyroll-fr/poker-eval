@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -14,6 +13,8 @@ FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic
 PROTOCOL = ROOT / "research/strategy_generalization/results/prospective-economic-protocol-v2.json"
 OUTPUT_DIR = ROOT / "research/strategy_generalization/results/prospective-economic-v2-development"
 REPORT = ROOT / "research/strategy_generalization/results/prospective-economic-development-run-v2.json"
+FROZEN_FIXTURE_SHA256 = "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f"
+FROZEN_PROTOCOL_SHA256 = "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5"
 
 
 def sha256(path: Path) -> str:
@@ -25,15 +26,19 @@ def _board_text(value: str) -> str:
 
 
 def run_development(binary: Path | None = None) -> dict[str, Any]:
-    lane = binary or Path(os.environ.get(
-        "PE_PLO4_LANE_A", ROOT / "build-economic/tools/pe-plo4-lane-a"))
+    lane = binary or ROOT / "build-economic/tools/pe-plo4-lane-a"
     fixture_bytes = FIXTURE.read_bytes()
     fixture = json.loads(fixture_bytes)
-    protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    protocol_bytes = PROTOCOL.read_bytes()
+    protocol = json.loads(protocol_bytes)
+    fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
+    protocol_hash = hashlib.sha256(protocol_bytes).hexdigest()
     if protocol["schema"] != "pe-555-prospective-economic-protocol/v2":
         raise ValueError("only the frozen prospective-economic-v2 protocol is supported")
-    if hashlib.sha256(fixture_bytes).hexdigest() != protocol["fixture_sha256"]:
+    if fixture_hash != FROZEN_FIXTURE_SHA256 or fixture_hash != protocol["fixture_sha256"]:
         raise ValueError("fixture hash does not match the frozen protocol")
+    if protocol_hash != FROZEN_PROTOCOL_SHA256:
+        raise ValueError("protocol bytes differ from the frozen v2 preregistration")
     if protocol.get("execution_status") != "NOT EXECUTED":
         raise ValueError("protocol must be unexecuted before development run")
     if not lane.is_file():
@@ -84,7 +89,11 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
             "--frozen-strategy", str(profile_path),
             "--output", str(report_path),
         ]
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        # The argv list is built only from the hash-pinned preregistered fixture;
+        # shell expansion is disabled explicitly.
+        completed = subprocess.run(
+            command, capture_output=True, text=True, check=False, shell=False
+        )
         if completed.returncode != 0:
             raise RuntimeError(
                 f"native development solve failed for {context['context_id']}: "
@@ -127,6 +136,7 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         })
     result = {
         "schema": "pe-555-prospective-economic-development-run/v2",
+        "runner_source_sha256": sha256(Path(__file__).resolve()),
         "protocol_sha256": sha256(PROTOCOL),
         "fixture_sha256": sha256(FIXTURE),
         "native_lane_binary_sha256": binary_hash,

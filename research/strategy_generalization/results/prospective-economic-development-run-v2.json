@@ -259,6 +259,7 @@
   "fixture_sha256": "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f",
   "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
   "protocol_sha256": "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5",
+  "runner_source_sha256": "fd0566b6788a95dccfad44977917e4147ca4e99d092338ec170cf41b6cd1d07f",
   "schema": "pe-555-prospective-economic-development-run/v2",
   "validation_or_final_test_executed": false
 }
