@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_regret
+
+
+def test_historical_eight_model_mixture_matches_independent_targets():
+    artifact = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    result, source_sha = load_historical_matrix(artifact)
+    assert source_sha == result["source_artifact"]["sha256"]
+    assert result["matrix_revision"] == "historical-opponent-robustness-v1"
+    assert result["candidate_weights"]["target_solver"] == 0.0
+    assert result["candidate_weights"]["target_category_argmax"] == pytest.approx(0.6166706833270913, abs=1e-12)
+    assert result["candidate_weights"]["certified_transfer"] == pytest.approx(0.3833293166729087, abs=1e-12)
+    assert result["worst_case_expected_regret_chips"] == pytest.approx(0.9572201651644398, abs=1e-12)
+    assert result["regret_improvement_vs_best_pure_fraction"] == pytest.approx(0.3833293166729087, abs=1e-12)
+    assert max(result["expected_regret_by_model_chips"].values()) == pytest.approx(result["worst_case_expected_regret_chips"])
+
+
+def test_insertion_order_and_candidate_renaming_do_not_change_objective():
+    matrix = {"a": {"m0": 0.0, "m1": 10.0}, "b": {"m0": 10.0, "m1": 0.0}}
+    first = solve_mixed_minimax_regret(matrix)
+    reversed_input = {"renamed-b": dict(reversed(list(matrix["b"].items()))),
+                      "renamed-a": dict(reversed(list(matrix["a"].items())))}
+    second = solve_mixed_minimax_regret(reversed_input)
+    assert first["worst_case_expected_regret_chips"] == pytest.approx(5.0)
+    assert second["worst_case_expected_regret_chips"] == pytest.approx(first["worst_case_expected_regret_chips"])
+    assert sorted(first["candidate_weights"].values()) == pytest.approx(sorted(second["candidate_weights"].values()))
+
+
+def test_degenerate_equivalent_candidates_have_deterministic_solution():
+    matrix = {"z": {"m0": 1.0, "m1": 2.0}, "a": {"m0": 1.0, "m1": 2.0}}
+    result = solve_mixed_minimax_regret(matrix)
+    assert result["worst_case_expected_regret_chips"] == 0.0
+    assert result["candidate_weights"] == {"a": 0.0, "z": 1.0}
+
+
+def test_positive_scaling_preserves_weights_and_scales_regret():
+    matrix = {"a": {"m0": 2.0, "m1": -1.0}, "b": {"m0": 0.0, "m1": 3.0}, "c": {"m0": 1.0, "m1": 1.0}}
+    base = solve_mixed_minimax_regret(matrix)
+    scaled = solve_mixed_minimax_regret({c: {m: value * 7.0 for m, value in row.items()} for c, row in matrix.items()})
+    assert scaled["candidate_weights"] == pytest.approx(base["candidate_weights"])
+    assert scaled["worst_case_expected_regret_chips"] == pytest.approx(7.0 * base["worst_case_expected_regret_chips"])
+
+
+def test_rejects_missing_models_nonfinite_and_oversized_matrix():
+    with pytest.raises(ValueError, match="exactly the declared"):
+        solve_mixed_minimax_regret({"a": {"m0": 1.0}, "b": {"m0": 2.0, "m1": 3.0}})
+    with pytest.raises(ValueError, match="finite"):
+        solve_mixed_minimax_regret({"a": {"m0": float("nan")}})
+    too_many = {f"c{i}": {"m0": float(i)} for i in range(9)}
+    with pytest.raises(ValueError, match="bounded"):
+        solve_mixed_minimax_regret(too_many)
