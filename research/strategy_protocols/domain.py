@@ -1341,8 +1341,9 @@ def evaluate_protocol(protocol: VerifiedProtocol,
         )
         variant_descriptor = {"protocol_sha256": protocol.protocol_sha256,
                               "max_street": max_street,
-                              "min_street": 1 if name == "second_street_only" else None,
                               "name": name}
+        if name == "second_street_only":
+            variant_descriptor["min_street"] = 1
         ablations.append({
             "name": name,
             "description": description,
