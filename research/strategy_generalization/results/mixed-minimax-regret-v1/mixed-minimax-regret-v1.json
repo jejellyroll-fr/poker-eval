@@ -57,6 +57,15 @@
     "target_solver_seat0": 0.8106208275835257,
     "underfold_stress_seat0": 0.3004186768628772
   },
+  "historical_ranking_diagnostics": {
+    "duplicate_group": [
+      "certified_transfer_seat0",
+      "target_category_argmax_seat0"
+    ],
+    "provenance": "ranking_reversals from the same historical artifact",
+    "strict_reversals_across_declared_model_ids": 12,
+    "strict_reversals_after_excluding_duplicate_model_id": 11
+  },
   "limitations": [
     "Finite candidate and declared opponent-model family only.",
     "Randomization selects a complete fixed policy before each hand.",
