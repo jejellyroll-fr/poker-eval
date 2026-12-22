@@ -21,10 +21,10 @@
       "board_key": "2c4d6h8sAc",
       "context_id": "plo4-prospective-heldout-a",
       "family_key": "plo4-river-prospective-heldout-v1",
-      "range_spec_sha256": "508c73dafb17fc95c62654fa90e463154b8063a9324960e9a4cd27dc9be20eca",
+      "range_spec_sha256": "91c65f954e180857d0685286d9a57120592d1279caca4b5f7db043dbd862ddbc",
       "range_specs": [
         "AsKsQsJs:1,AhKhQhTh:0.5,AdKdQdTd:1,KcQcJcTc:1",
-        "AsAhKhQh:1,AcAdKcQc:0.5,KsKhJdTd:1,9c9h8c7c:1"
+        "AsAhKhQh:1,AdAhKdKh:0.5,KsKhJdTd:1,9c9h8c7c:1"
       ],
       "seed": 3201,
       "solver": {
@@ -57,9 +57,9 @@
     }
   ],
   "fixture_path": "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json",
-  "fixture_sha256": "1ed20621398ec8c0df35420509f13b74da9e887e1a916fe743ad8a239853b55f",
+  "fixture_sha256": "bb29b4b08e341d8a3cd7c0f2ee84efb4e08d8d042c67fcc0478fa60668117e4e",
   "freeze_before_solver_run_and_candidate_selection": true,
-  "freeze_commit": "20a1a4cfa42a5dd5e884c4410b993735d38aaf80",
+  "freeze_commit": "0c2bc3fc4f4569bfd8aa3c19979cdfce604256b0",
   "population_claim": "unsupported; bounded synthetic solver contexts only",
   "protocol_id": "plo4-fresh-river-heldout-2026-01",
   "schema": "pe-555-prospective-heldout-plan/v1",

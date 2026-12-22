@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / "research/strategy_generalization"
 FIXTURE_PATH = RESEARCH / "fixtures/prospective-heldout-plo4-v1.json"
 OUTPUT_PATH = RESEARCH / "results/heldout-prospective-protocol-v1.json"
-FREEZE_COMMIT = "20a1a4cfa42a5dd5e884c4410b993735d38aaf80"
+FREEZE_COMMIT = "0c2bc3fc4f4569bfd8aa3c19979cdfce604256b0"
 
 
 def _digest(payload: bytes) -> str:
