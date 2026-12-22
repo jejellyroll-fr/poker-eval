@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ from policy_interventions import (
     intervene_policy,
     two_intervention_interaction,
 )
-from solver_profiles import SolverProfileError
+from solver_profiles import SolverProfileError, canonical_profile_hash
 
 
 def load_fixture():
@@ -98,6 +99,35 @@ def test_intervention_rejects_bad_hash_coverage_and_nonacting_seat():
         intervene_policy(target, transfer, seat=0, nodes={0})
     with pytest.raises(SolverProfileError, match="unknown node"):
         intervene_policy(target, transfer, seat=1, nodes={999})
+
+
+def test_intervention_rejects_rehashed_invalid_probability_distributions():
+    _, target, transfer, _ = load_fixture()
+
+    zero_mass = copy.deepcopy(transfer)
+    zero_row = next(row for row in zero_mass["decisions"] if row["node"] == 0)
+    zero_row["probabilities"] = [
+        [0.0] * zero_mass["combo_width"]
+        for _ in zero_row["action_ids"]
+    ]
+    zero_mass["strategy_hash"] = canonical_profile_hash(zero_mass)
+    with pytest.raises(SolverProfileError, match="not normalized"):
+        intervene_policy(target, zero_mass, seat=1, nodes={0})
+
+    out_of_bounds = copy.deepcopy(transfer)
+    bad_row = next(row for row in out_of_bounds["decisions"] if row["node"] == 0)
+    bad_row["probabilities"][0][0] = 1.5
+    bad_row["probabilities"][1][0] = -0.5
+    out_of_bounds["strategy_hash"] = canonical_profile_hash(out_of_bounds)
+    with pytest.raises(SolverProfileError, match="invalid probabilities"):
+        intervene_policy(target, out_of_bounds, seat=1, nodes={0})
+
+    wrong_width = copy.deepcopy(transfer)
+    width_row = next(row for row in wrong_width["decisions"] if row["node"] == 0)
+    width_row["probabilities"][0].pop()
+    wrong_width["strategy_hash"] = canonical_profile_hash(wrong_width)
+    with pytest.raises(SolverProfileError, match="probability width differs"):
+        intervene_policy(target, wrong_width, seat=1, nodes={0})
 
 
 def test_evaluation_rejects_same_mass_weight_swap_and_unrelated_manifest():

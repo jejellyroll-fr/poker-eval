@@ -15,7 +15,12 @@ from typing import Any
 
 import solver_profile_rows as rows_export
 from fixed_opponent_profile_eval import exhaustive_pair_policy_values
-from solver_profiles import _require, canonical_profile_hash
+from solver_profiles import (
+    _is_finite_number,
+    _is_int,
+    _require,
+    canonical_profile_hash,
+)
 
 
 def _decision_map(profile: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
@@ -24,6 +29,38 @@ def _decision_map(profile: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
     result = {int(row["node"]): row for row in decisions}
     _require(len(result) == len(decisions), "policy contains duplicate decision nodes")
     return result
+
+
+def _validate_policy_probabilities(profile: Mapping[str, Any], label: str) -> None:
+    """Reject malformed or non-stochastic rows before trusting a content hash."""
+    width = profile.get("combo_width")
+    _require(_is_int(width) and width > 0,
+             f"{label} policy combo_width must be a positive integer")
+    decisions = profile.get("decisions")
+    _require(isinstance(decisions, list) and decisions,
+             f"{label} policy decisions must be a non-empty list")
+    for row_index, row in enumerate(decisions):
+        _require(isinstance(row, dict),
+                 f"{label} policy decision {row_index} must be an object")
+        actions = row.get("action_ids")
+        probabilities = row.get("probabilities")
+        _require(isinstance(actions, list) and actions and
+                 all(isinstance(action, str) for action in actions) and
+                 len(set(actions)) == len(actions),
+                 f"{label} policy decision {row_index} has invalid action ids")
+        _require(isinstance(probabilities, list) and len(probabilities) == len(actions),
+                 f"{label} policy decision {row_index} action probability rows differ")
+        for vector in probabilities:
+            _require(isinstance(vector, list) and len(vector) == width,
+                     f"{label} policy decision {row_index} probability width differs")
+            _require(all(_is_finite_number(value) and 0.0 <= float(value) <= 1.0
+                         for value in vector),
+                     f"{label} policy decision {row_index} has invalid probabilities")
+        for combo in range(width):
+            total = sum(float(probabilities[action][combo])
+                        for action in range(len(actions)))
+            _require(abs(total - 1.0) <= 1e-9,
+                     f"{label} policy decision {row_index} combo {combo} is not normalized")
 
 
 def _weighted_range_hash(range_text: str, label: str) -> str:
@@ -64,6 +101,8 @@ def intervene_policy(
     _require(seat in (0, 1), "seat must be 0 or 1")
     _require(direction in {"reference_to_donor", "donor_to_reference"},
              "unsupported intervention direction")
+    _validate_policy_probabilities(reference, "reference")
+    _validate_policy_probabilities(donor, "donor")
     _require(reference.get("strategy_hash") == canonical_profile_hash(reference),
              "reference policy hash is stale or invalid")
     _require(donor.get("strategy_hash") == canonical_profile_hash(donor),
