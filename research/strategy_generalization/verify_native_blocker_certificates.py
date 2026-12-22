@@ -34,13 +34,30 @@ def verify(root: Path) -> dict[str, Any]:
             cert = json.loads((result_dir / f"native-blocker-{label}-hero-{seat}.json").read_text())
             values = exhaustive_pair_policy_values(manifest, composed, ranges)
             br_values = exhaustive_pair_best_response_values(manifest, composed, ranges)
-            assert cert["strategy_hash"] == canonical_profile_hash(composed)
-            assert cert["tree_hash"] == manifest["tree_hash"]
-            assert cert["range_hashes"] == composed["range_hashes"]
-            assert max(abs(float(cert["policy_value"]["chips"][s]) - values[s])
-                       for s in (0, 1)) <= 1e-10
-            assert max(abs(float(cert["br_value"]["chips"][s]) - br_values[s])
-                       for s in (0, 1)) <= 1e-10
+            if cert.get("strategy_hash") != canonical_profile_hash(composed):
+                raise ValueError(f"{label} seat {seat}: certificate strategy hash mismatch")
+            if cert.get("tree_hash") != manifest["tree_hash"]:
+                raise ValueError(f"{label} seat {seat}: certificate tree hash mismatch")
+            if cert.get("range_hashes") != composed["range_hashes"]:
+                raise ValueError(f"{label} seat {seat}: certificate range hashes mismatch")
+            policy_delta = max(
+                abs(float(cert["policy_value"]["chips"][s]) - values[s])
+                for s in (0, 1)
+            )
+            if policy_delta > 1e-10:
+                raise ValueError(
+                    f"{label} seat {seat}: policy certificate differs from exhaustive value "
+                    f"by {policy_delta:.3g} chips"
+                )
+            br_delta = max(
+                abs(float(cert["br_value"]["chips"][s]) - br_values[s])
+                for s in (0, 1)
+            )
+            if br_delta > 1e-10:
+                raise ValueError(
+                    f"{label} seat {seat}: best-response certificate differs from exhaustive "
+                    f"value by {br_delta:.3g} chips"
+                )
             rows_out.append({
                 "arm": label, "hero_seat": seat,
                 "strategy_hash": cert["strategy_hash"],
