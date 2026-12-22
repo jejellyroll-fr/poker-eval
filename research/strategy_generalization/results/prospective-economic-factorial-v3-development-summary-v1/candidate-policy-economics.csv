@@ -1,0 +1,17 @@
+context_id,family_id,policy,action_id,target_rank_side_card_count,hero_ev_chips
+development-board-a-high-removal,development-board-a,strength_only,bet:0.5,2,100.067757636958
+development-board-a-high-removal,development-board-a,blocker_blind,bet:0.5,2,100.067757636958
+development-board-a-high-removal,development-board-a,blocker_aware,bet:0.5,2,100.067757636958
+development-board-a-high-removal,development-board-a,all_check_reference,check,2,100.716532951082
+development-board-a-low-removal,development-board-a,strength_only,bet:0.5,0,100.067757636958
+development-board-a-low-removal,development-board-a,blocker_blind,bet:0.5,0,100.067757636958
+development-board-a-low-removal,development-board-a,blocker_aware,check,0,100.716532951082
+development-board-a-low-removal,development-board-a,all_check_reference,check,0,100.716532951082
+development-board-b-high-removal,development-board-b,strength_only,bet:0.5,2,100.067757636958
+development-board-b-high-removal,development-board-b,blocker_blind,bet:0.5,2,100.067757636958
+development-board-b-high-removal,development-board-b,blocker_aware,bet:0.5,2,100.067757636958
+development-board-b-high-removal,development-board-b,all_check_reference,check,2,100.716532951082
+development-board-b-low-removal,development-board-b,strength_only,bet:0.5,0,100.067757636958
+development-board-b-low-removal,development-board-b,blocker_blind,bet:0.5,0,100.067757636958
+development-board-b-low-removal,development-board-b,blocker_aware,check,0,100.716532951083
+development-board-b-low-removal,development-board-b,all_check_reference,check,0,100.716532951083

@@ -89,6 +89,48 @@ five development trees expose exact root actions `check`, `bet:0.5`, and
 `bet:1`. The fixture and native reference generation were regenerated after
 the compatibility, seed, and split-range corrections.
 
+## Development-only economic execution
+
+After the final source and tree/profile identity check, the frozen runner
+`research/strategy_generalization/run_prospective_economic_v3_development_evaluation.py`
+executed all three root actions on the five development contexts. The detailed
+result is
+`research/strategy_generalization/results/prospective-economic-factorial-v3-development-evaluation-v1.json`
+(SHA-256 `2eaf54817940613f83488e43c542dfbcd3be57a408fda3c5b40333683089f09d`).
+It records that no validation or final-test outcome artifact was read or
+evaluated, and no policy mixture or winner was selected.
+
+| Development contrast | Compatible eligible mass: high / low | Check EV high / low | 50% bet EV high / low | 100% bet EV high / low |
+|---|---:|---:|---:|---:|
+| Board family A | 3 / 6 | 100.716533 / 100.716533 | 100.067758 / 100.067758 | 100.135515 / 100.135515 |
+| Board family B | 4 / 9 | 100.716533 / 100.716533 | 100.067758 / 100.067758 | 100.135515 / 100.135515 |
+
+The paired EV differences are at floating-point roundoff (under
+`3e-14` chips) for each action. Compatible opponent call probability is about
+`0.001355` in both arms. Thus the blocker cards reduce compatible eligible
+joint mass, but the frozen opponent response profile does not turn that into a
+measurable economic difference in these two development families. Check has
+the highest EV for both arms.
+
+Applying the frozen policy rules to the four positive development contexts
+gives equal-context-weighted mean EVs of `100.067758` chips for strength-only
+and blocker-blind 50% betting, `100.392145` chips for the blocker-aware rule,
+and `100.716533` chips for an all-check reference. The blocker-aware rule is
+`0.324388` chips above strength-only here because it checks the low-removal
+arm, but remains `0.324388` below all-check. This small, synthetic result does
+not isolate a positive blocker effect or support a population claim.
+
+Every fixed-opponent certificate matched the exhaustive pair traversal within
+`1e-10` chips; the observed maximum delta is at floating-point roundoff. Native
+opponent profiles are bounded 100-iteration runs and the candidate certificates
+use the frozen 64-iteration limit. The negative control has no selector coverage
+and is only a specificity check.
+
+Deterministic CSV, Markdown, and SVG outputs are under
+`research/strategy_generalization/results/prospective-economic-factorial-v3-development-summary-v1/`.
+Their manifest SHA-256 is
+`7d8059486a1d9cafad748ac43aa4ddb34a0769247a787d40cbae49191b62b3d5`.
+
 Regenerate both files with:
 
 ```sh
@@ -101,13 +143,11 @@ python3 research/strategy_generalization/run_prospective_economic_v3_development
 
 ## Execution gate and limitations
 
-No candidate policy, fixed-opponent EV, validation, or final-test outcome has
-been executed; protocol `execution_status` is `NOT EXECUTED`. Development
-native profiles, the fixed-opponent root-EV evaluator source, and the
-development execution runner are hash-bound. The runner is restricted to the
-five development contexts, the three frozen root actions, and a 64-iteration
-certificate budget. Validation and final-test outcome artifacts remain
-unopened.
+The preregistration artifact remains immutable with `execution_status` set to
+`NOT EXECUTED`; development outcomes live in the separate hash-bound result
+artifact above. The runner is restricted to five development contexts, three
+frozen root actions, and a 64-iteration certificate budget. Validation and
+final-test outcome artifacts remain unopened.
 
 This design can support a narrow descriptive test of T-pair removal for quads
 under the declared ranges after the execution gate is met. It cannot answer

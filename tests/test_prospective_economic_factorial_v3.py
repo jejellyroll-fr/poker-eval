@@ -12,6 +12,7 @@ from generate_prospective_economic_v3_factorial import (
     build_fixture,
     independent_omaha_category,
 )
+from summarize_prospective_economic_v3_development import build_summary
 
 
 def _hands(range_text: str) -> list[tuple[str, ...]]:
@@ -84,3 +85,28 @@ def test_frozen_execution_runner_and_native_artifact_hashes_match_protocol():
             "manifest_sha256": record["manifest_sha256"],
             "target_profile_sha256": record["target_profile_sha256"],
         }
+
+
+def test_development_summary_reproduces_frozen_policy_and_matched_contrasts():
+    result_dir = ROOT / "research" / "strategy_generalization" / "results"
+    protocol = json.loads((result_dir / "prospective-economic-factorial-protocol-v3.json")
+                          .read_text(encoding="utf-8"))
+    fixture = json.loads((ROOT / "research" / "strategy_generalization" / "fixtures" /
+                          "prospective-economic-factorial-v3.json").read_text(encoding="utf-8"))
+    result = json.loads((result_dir /
+                         "prospective-economic-factorial-v3-development-evaluation-v1.json")
+                        .read_text(encoding="utf-8"))
+    summary = build_summary(protocol, fixture, result)
+    assert len(summary["detail_rows"]) == 15
+    assert len(summary["matched_rows"]) == 6
+    assert len(summary["policy_rows"]) == 16
+    assert all(abs(float(row["high_minus_low_ev_chips"])) <= 1e-10
+               for row in summary["matched_rows"])
+    assert all(float(row["high_removal_eligible_mass"]) <
+               float(row["low_removal_eligible_mass"])
+               for row in summary["matched_rows"])
+    policies = {row["policy"]: float(row["equal_context_weighted_mean_ev_chips"])
+                for row in summary["policy_summary_rows"]}
+    assert policies["strength_only"] == policies["blocker_blind"]
+    assert policies["blocker_aware"] > policies["strength_only"]
+    assert policies["all_check_reference"] > policies["blocker_aware"]
