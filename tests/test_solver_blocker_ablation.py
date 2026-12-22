@@ -36,16 +36,17 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
     finite_proxy = report["scope"]["constructed_finite_model_set_proxy"]
     assert finite_proxy["status"] == "CONSTRUCTED_FINITE_MODEL_SET_PROXY"
     assert finite_proxy["population_inference"] is False
-    assert len(finite_proxy["model_weights"]) == 7
+    assert len(finite_proxy["model_weights"]) == 8
+    assert "check_call_passive_seat0" in finite_proxy["model_weights"]
     assert sum(finite_proxy["model_weights"].values()) == pytest.approx(1.0)
     assert set(finite_proxy["model_weights"]) == set(finite_proxy["model_policy_hashes"])
-    assert all(value == pytest.approx(1 / 7)
+    assert all(value == pytest.approx(1 / 8)
                for value in finite_proxy["model_weights"].values())
     assert finite_proxy["uniform_prior_mean_root_ev_chips"][
         "blocker_blind_category_heuristic"
     ] == pytest.approx(
         sum(finite_proxy["root_target_seat_ev_by_model_chips"][
-            "blocker_blind_category_heuristic"].values()) / 7
+            "blocker_blind_category_heuristic"].values()) / 8
     )
     assert arms["nuts_blocker_only_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"
     assert arms["full_conditional_combo_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"

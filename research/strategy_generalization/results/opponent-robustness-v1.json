@@ -28,6 +28,7 @@
   "candidate_ev_by_model_chips": {
     "certified_transfer": {
       "certified_transfer_seat0": 21.731343283582092,
+      "check_call_passive_seat0": 23.28358208955224,
       "overfold_stress_seat0": 15.180559152184943,
       "same_aggregate_different_combo_seat0": 15.833440181243509,
       "target_category_argmax_seat0": 21.731343283582092,
@@ -37,6 +38,7 @@
     },
     "target_category_argmax": {
       "certified_transfer_seat0": 21.731343283582092,
+      "check_call_passive_seat0": 21.731343283582092,
       "overfold_stress_seat0": 17.677681400680292,
       "same_aggregate_different_combo_seat0": 18.025737308209386,
       "target_category_argmax_seat0": 21.731343283582092,
@@ -46,6 +48,7 @@
     },
     "target_solver": {
       "certified_transfer_seat0": 6.046920890073358,
+      "check_call_passive_seat0": 22.11131190627383,
       "overfold_stress_seat0": 8.522708732888239,
       "same_aggregate_different_combo_seat0": 9.285534400684698,
       "target_category_argmax_seat0": 6.046920890073358,
@@ -74,6 +77,7 @@
   "delta_vs_target_solver_candidate_by_model_chips": {
     "certified_transfer": {
       "certified_transfer_seat0": 15.684422393508733,
+      "check_call_passive_seat0": 1.1722701832784104,
       "overfold_stress_seat0": 6.657850419296704,
       "same_aggregate_different_combo_seat0": 6.547905780558811,
       "target_category_argmax_seat0": 15.684422393508733,
@@ -83,6 +87,7 @@
     },
     "target_category_argmax": {
       "certified_transfer_seat0": 15.684422393508733,
+      "check_call_passive_seat0": -0.37996862269173803,
       "overfold_stress_seat0": 9.154972667792054,
       "same_aggregate_different_combo_seat0": 8.740202907524688,
       "target_category_argmax_seat0": 15.684422393508733,
@@ -92,6 +97,7 @@
     },
     "target_solver": {
       "certified_transfer_seat0": 0.0,
+      "check_call_passive_seat0": 0.0,
       "overfold_stress_seat0": 0.0,
       "same_aggregate_different_combo_seat0": 0.0,
       "target_category_argmax_seat0": 0.0,
@@ -108,14 +114,18 @@
     "No statistical uncertainty or population guarantee is estimated from these deterministic fixtures."
   ],
   "maximum_downside_vs_target_solver_chips": {
-    "certified_transfer": 6.464396141731193,
-    "target_category_argmax": 7.248105249790939,
+    "certified_transfer": 1.1722701832784104,
+    "target_category_argmax": -0.37996862269173803,
     "target_solver": 0.0
   },
   "model_provenance": {
     "certified_transfer_seat0": {
       "model_kind": "persisted_policy",
       "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
+    },
+    "check_call_passive_seat0": {
+      "model_kind": "persisted_policy",
+      "policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11"
     },
     "overfold_stress_seat0": {
       "model_kind": "constructed_stress_policy",
@@ -145,494 +155,323 @@
   "native_certification": {
     "certifier": "pe-plo4-certify",
     "certifier_sha256": "912a13b4b458095d092b1df4a47573951868deebd2dab1302b8fb9d4f2a960db",
-    "combined_profile_count": 21,
+    "combined_profile_count": 24,
     "comparison_tolerance_chips": 1e-10,
-    "evidence_scope": "persisted native results; certificate docs can be rerun externally",
+    "evidence_scope": "24 native exact certificates; certificate docs can be rerun externally",
     "manifest_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
     "max_abs_python_vs_native_root_delta_chips": 5.329070518200751e-15,
     "max_iterations": 64,
     "method": "pe-plo4-certify exact declared-tree root and BR",
     "profiles": {
       "certified_transfer__vs__certified_transfer_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          2
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__certified_transfer_seat0.json",
         "combined_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 33.373134328358205,
+        "converged": true,
         "native_root_ev_chips": [
           30.268656716417908,
           21.73134328358209
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "certified_transfer_seat0",
         "opponent_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
         "python_hero_root_ev_chips": 21.731343283582092
       },
-      "certified_transfer__vs__overfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 0.0,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "certified_transfer",
+      "certified_transfer__vs__check_call_passive_seat0": {
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
-        "combined_policy_hash": "sha256:93fae9707a3800334e0e8d30ac0bb06e4b650f7985c4ea3c194c9289771b73d0",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          17.677681400680292
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__check_call_passive_seat0.json",
+        "combined_policy_hash": "sha256:871db00f73b77aa1e1fcb5c965083d94f54c83bffe5af6d1b3f8743cc5310980",
+        "converged": true,
+        "native_root_ev_chips": [
+          28.71641791044776,
+          23.283582089552237
         ],
-        "native_nashconv_chips": 25.438875430531034,
+        "native_verdict": "certified",
+        "opponent_policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+        "python_hero_root_ev_chips": 23.28358208955224
+      },
+      "certified_transfer__vs__overfold_stress_seat0": {
+        "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__overfold_stress_seat0.json",
+        "combined_policy_hash": "sha256:93fae9707a3800334e0e8d30ac0bb06e4b650f7985c4ea3c194c9289771b73d0",
+        "converged": true,
         "native_root_ev_chips": [
           36.81944084781506,
           15.180559152184943
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "overfold_stress_seat0",
         "opponent_policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
         "python_hero_root_ev_chips": 15.180559152184943
       },
       "certified_transfer__vs__same_aggregate_different_combo_seat0": {
-        "absolute_root_ev_delta_chips": 1.7763568394002505e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__same_aggregate_different_combo_seat0.json",
         "combined_policy_hash": "sha256:5816ba1a116a4e6f3d51e6e7906667f7a867bba8349098b6929034ef958a4269",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 25.786931338060132,
+        "converged": true,
         "native_root_ev_chips": [
           36.1665598187565,
           15.833440181243507
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "same_aggregate_different_combo_seat0",
         "opponent_policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
         "python_hero_root_ev_chips": 15.833440181243509
       },
       "certified_transfer__vs__target_category_argmax_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          2
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__target_category_argmax_seat0.json",
         "combined_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 33.373134328358205,
+        "converged": true,
         "native_root_ev_chips": [
           30.268656716417908,
           21.73134328358209
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_category_argmax_seat0",
         "opponent_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
         "python_hero_root_ev_chips": 21.731343283582092
       },
       "certified_transfer__vs__target_mixed_fit_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__target_mixed_fit_seat0.json",
         "combined_policy_hash": "sha256:cc6760c8333d7f6bf8318306e655165b839b9e5c2ffbbeba1d0c8062073f5071",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          18.921332200010667
-        ],
-        "native_nashconv_chips": 26.682526229861406,
+        "converged": true,
         "native_root_ev_chips": [
           35.13189951491513,
           16.868100485084874
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_mixed_fit_seat0",
         "opponent_policy_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
         "python_hero_root_ev_chips": 16.868100485084877
       },
       "certified_transfer__vs__target_solver_seat0": {
-        "absolute_root_ev_delta_chips": 0.0,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__target_solver_seat0.json",
         "combined_policy_hash": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 25.786931338060132,
+        "converged": true,
         "native_root_ev_chips": [
           36.088947878457994,
           15.911052121542015
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_solver_seat0",
         "opponent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
         "python_hero_root_ev_chips": 15.911052121542015
       },
       "certified_transfer__vs__underfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "certified_transfer",
         "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/certified_transfer__vs__underfold_stress_seat0.json",
         "combined_policy_hash": "sha256:24129e149247ce18130fb4af74306725a2ca95823132d49f994b57a405bab5da",
-        "native_best_response_ev_chips": [
-          59.76119402985074,
-          20.988966094567054
-        ],
-        "native_nashconv_chips": 28.750160124417793,
+        "converged": true,
         "native_root_ev_chips": [
           33.73073764961589,
           18.269262350384118
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "underfold_stress_seat0",
         "opponent_policy_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
         "python_hero_root_ev_chips": 18.26926235038412
       },
       "target_category_argmax__vs__certified_transfer_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          2
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__certified_transfer_seat0.json",
         "combined_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
-        "native_best_response_ev_chips": [
-          52,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 25.611940298507463,
+        "converged": true,
         "native_root_ev_chips": [
           30.268656716417908,
           21.73134328358209
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "certified_transfer_seat0",
         "opponent_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
         "python_hero_root_ev_chips": 21.731343283582092
       },
-      "target_category_argmax__vs__overfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 0.0,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "target_category_argmax",
+      "target_category_argmax__vs__check_call_passive_seat0": {
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
-        "combined_policy_hash": "sha256:024cbd65b50948f811d7e731a4a3cff14315e6f9106a3123357670ee117d3103",
-        "native_best_response_ev_chips": [
-          52,
-          17.677681400680292
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__check_call_passive_seat0.json",
+        "combined_policy_hash": "sha256:3513568f824cafbc69e371e6393e397c32aafd46f4cf376ff6e9192a6775637b",
+        "converged": true,
+        "native_root_ev_chips": [
+          30.268656716417908,
+          21.73134328358209
         ],
-        "native_nashconv_chips": 17.677681400680292,
+        "native_verdict": "certified",
+        "opponent_policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+        "python_hero_root_ev_chips": 21.731343283582092
+      },
+      "target_category_argmax__vs__overfold_stress_seat0": {
+        "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__overfold_stress_seat0.json",
+        "combined_policy_hash": "sha256:024cbd65b50948f811d7e731a4a3cff14315e6f9106a3123357670ee117d3103",
+        "converged": true,
         "native_root_ev_chips": [
           34.32231859931971,
           17.677681400680292
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "overfold_stress_seat0",
         "opponent_policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
         "python_hero_root_ev_chips": 17.677681400680292
       },
       "target_category_argmax__vs__same_aggregate_different_combo_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__same_aggregate_different_combo_seat0.json",
         "combined_policy_hash": "sha256:4963cdd42c19503bd8dc41ce514bdd5a86a69198e68a798284a4b35e789c09e7",
-        "native_best_response_ev_chips": [
-          52,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 18.025737308209397,
+        "converged": true,
         "native_root_ev_chips": [
           33.97426269179061,
           18.025737308209383
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "same_aggregate_different_combo_seat0",
         "opponent_policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
         "python_hero_root_ev_chips": 18.025737308209386
       },
       "target_category_argmax__vs__target_category_argmax_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          2
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__target_category_argmax_seat0.json",
         "combined_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
-        "native_best_response_ev_chips": [
-          52,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 25.611940298507463,
+        "converged": true,
         "native_root_ev_chips": [
           30.268656716417908,
           21.73134328358209
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_category_argmax_seat0",
         "opponent_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
         "python_hero_root_ev_chips": 21.731343283582092
       },
       "target_category_argmax__vs__target_mixed_fit_seat0": {
-        "absolute_root_ev_delta_chips": 0.0,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__target_mixed_fit_seat0.json",
         "combined_policy_hash": "sha256:c5f217a76130af8eb0e4cc1aa9e007b518548423c4ddbac046fada1a59d4c47c",
-        "native_best_response_ev_chips": [
-          52,
-          18.921332200010667
-        ],
-        "native_nashconv_chips": 18.92133220001066,
+        "converged": true,
         "native_root_ev_chips": [
           33.968043705137724,
           18.031956294862276
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_mixed_fit_seat0",
         "opponent_policy_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
         "python_hero_root_ev_chips": 18.031956294862276
       },
       "target_category_argmax__vs__target_solver_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__target_solver_seat0.json",
         "combined_policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
-        "native_best_response_ev_chips": [
-          52,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 18.025737308209397,
+        "converged": true,
         "native_root_ev_chips": [
           33.97426269179061,
           18.025737308209383
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_solver_seat0",
         "opponent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
         "python_hero_root_ev_chips": 18.025737308209386
       },
       "target_category_argmax__vs__underfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          2,
-          3
-        ],
-        "candidate_id": "target_category_argmax",
         "candidate_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_category_argmax__vs__underfold_stress_seat0.json",
         "combined_policy_hash": "sha256:c511ea8d6a517c29845244f4261d6f2adaf96c9a23ed8ee526962a88f3bea45b",
-        "native_best_response_ev_chips": [
-          52,
-          20.988966094567054
-        ],
-        "native_nashconv_chips": 20.988966094567054,
+        "converged": true,
         "native_root_ev_chips": [
           32.947028541556136,
           19.052971458443864
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "underfold_stress_seat0",
         "opponent_policy_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
         "python_hero_root_ev_chips": 19.052971458443867
       },
       "target_solver__vs__certified_transfer_seat0": {
-        "absolute_root_ev_delta_chips": 8.881784197001252e-16,
-        "br_iterations": [
-          3,
-          2
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__certified_transfer_seat0.json",
         "combined_policy_hash": "sha256:51ba78f9cfdcd5d62335f15ddbff8b31d364ce45348d1898985eb2224967f67f",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 19.565019408434104,
+        "converged": true,
         "native_root_ev_chips": [
           45.95307910992664,
           6.046920890073359
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "certified_transfer_seat0",
         "opponent_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
         "python_hero_root_ev_chips": 6.046920890073358
       },
-      "target_solver__vs__overfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          3,
-          3
-        ],
-        "candidate_id": "target_solver",
+      "target_solver__vs__check_call_passive_seat0": {
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
-        "combined_policy_hash": "sha256:90b200b5b0343a1a5c8378c5fa5b227628fbee9fdb69a441d1a1b4fad8f4cd9b",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          17.677681400680292
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__check_call_passive_seat0.json",
+        "combined_policy_hash": "sha256:b904df09aefeefa5506645cf5fc3c9276f6782623914065f7697b78fb9861036",
+        "converged": true,
+        "native_root_ev_chips": [
+          29.88868809372617,
+          22.111311906273826
         ],
-        "native_nashconv_chips": 11.630760510606928,
+        "native_verdict": "certified",
+        "opponent_policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+        "python_hero_root_ev_chips": 22.11131190627383
+      },
+      "target_solver__vs__overfold_stress_seat0": {
+        "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__overfold_stress_seat0.json",
+        "combined_policy_hash": "sha256:90b200b5b0343a1a5c8378c5fa5b227628fbee9fdb69a441d1a1b4fad8f4cd9b",
+        "converged": true,
         "native_root_ev_chips": [
           43.47729126711176,
           8.522708732888242
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "overfold_stress_seat0",
         "opponent_policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
         "python_hero_root_ev_chips": 8.522708732888239
       },
       "target_solver__vs__same_aggregate_different_combo_seat0": {
-        "absolute_root_ev_delta_chips": 1.7763568394002505e-15,
-        "br_iterations": [
-          3,
-          3
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__same_aggregate_different_combo_seat0.json",
         "combined_policy_hash": "sha256:6c45da719abcb6e3a45fd2bf0f32e9590b0c5b3b10b47ab8c9ad706189503de0",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 11.978816418136024,
+        "converged": true,
         "native_root_ev_chips": [
           42.714465599315304,
           9.2855344006847
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "same_aggregate_different_combo_seat0",
         "opponent_policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
         "python_hero_root_ev_chips": 9.285534400684698
       },
       "target_solver__vs__target_category_argmax_seat0": {
-        "absolute_root_ev_delta_chips": 8.881784197001252e-16,
-        "br_iterations": [
-          3,
-          2
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__target_category_argmax_seat0.json",
         "combined_policy_hash": "sha256:51ba78f9cfdcd5d62335f15ddbff8b31d364ce45348d1898985eb2224967f67f",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          25.611940298507463
-        ],
-        "native_nashconv_chips": 19.565019408434104,
+        "converged": true,
         "native_root_ev_chips": [
           45.95307910992664,
           6.046920890073359
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_category_argmax_seat0",
         "opponent_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
         "python_hero_root_ev_chips": 6.046920890073358
       },
       "target_solver__vs__target_mixed_fit_seat0": {
-        "absolute_root_ev_delta_chips": 5.329070518200751e-15,
-        "br_iterations": [
-          3,
-          3
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__target_mixed_fit_seat0.json",
         "combined_policy_hash": "sha256:9f166d572a4cadcb3218a850f47d8218c6f338c8562058b7e3b674a25c16a263",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          18.921332200010667
-        ],
-        "native_nashconv_chips": 12.874411309937301,
+        "converged": true,
         "native_root_ev_chips": [
           42.40534228960456,
           9.594657710395444
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_mixed_fit_seat0",
         "opponent_policy_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
         "python_hero_root_ev_chips": 9.594657710395438
       },
       "target_solver__vs__target_solver_seat0": {
-        "absolute_root_ev_delta_chips": 3.552713678800501e-15,
-        "br_iterations": [
-          3,
-          3
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__target_solver_seat0.json",
         "combined_policy_hash": "sha256:3106c2650e570c5dfb2db5ac098aa67f9daadc45e47a860910b827f655b7ce38",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          18.02573730820939
-        ],
-        "native_nashconv_chips": 11.978816418136029,
+        "converged": true,
         "native_root_ev_chips": [
           42.686160611022295,
           9.313839388977707
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "target_solver_seat0",
         "opponent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
         "python_hero_root_ev_chips": 9.313839388977703
       },
       "target_solver__vs__underfold_stress_seat0": {
-        "absolute_root_ev_delta_chips": 1.7763568394002505e-15,
-        "br_iterations": [
-          3,
-          3
-        ],
-        "candidate_id": "target_solver",
         "candidate_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "certificate_path": "research/strategy_generalization/results/opponent-robustness-v1/native-certificates/target_solver__vs__underfold_stress_seat0.json",
         "combined_policy_hash": "sha256:96173abbf93061cd5ead88ad7597812d2a7cb6f8838f906c67c8098f0897131c",
-        "native_best_response_ev_chips": [
-          45.953079109926634,
-          20.988966094567054
-        ],
-        "native_nashconv_chips": 14.942045204493677,
+        "converged": true,
         "native_root_ev_chips": [
           40.19513379134708,
           11.80486620865293
         ],
         "native_verdict": "certified",
-        "opponent_model_id": "underfold_stress_seat0",
         "opponent_policy_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
         "python_hero_root_ev_chips": 11.804866208652928
       }
@@ -1246,6 +1085,600 @@
       ],
       "schema": "pe-plo4-frozen-strategy/v1",
       "strategy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    "check_call_passive_seat0": {
+      "averaging": "average_policy",
+      "board": [
+        "3d",
+        "Td",
+        "Kd",
+        "8h",
+        "Ks"
+      ],
+      "combo_width": 4,
+      "decisions": [
+        {
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "node": 0,
+          "path": "r",
+          "player": 1,
+          "probabilities": [
+            [
+              0.8845451466057682,
+              0.6929721354962397,
+              0.7328583447169206,
+              0.940426207067077
+            ],
+            [
+              0.0976872326649247,
+              0.25511866582757753,
+              0.17153856553026292,
+              0.04829008052279663
+            ],
+            [
+              0.01776762072930702,
+              0.05190919867618285,
+              0.09560308975281655,
+              0.01128371241012628
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "check",
+            "bet:0.5",
+            "bet:1"
+          ],
+          "node": 1,
+          "path": "r/check",
+          "player": 0,
+          "probabilities": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:0.5",
+            "raise:1"
+          ],
+          "node": 3,
+          "path": "r/check/bet:0.5",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9740674578218588,
+              0.10263534886958664,
+              0.00030818887645839803,
+              0.7345199299274285
+            ],
+            [
+              0.0005310078944971026,
+              0.8223329397417463,
+              0.00030818887645839803,
+              0.24740861941142772
+            ],
+            [
+              0.02017714126450342,
+              0.03058377369574995,
+              0.621615612633078,
+              0.008979099114822416
+            ],
+            [
+              0.005224393019140812,
+              0.04444793769291712,
+              0.37776800961400525,
+              0.009092351546321153
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 6,
+          "path": "r/check/bet:0.5/raise:0.5",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 9,
+          "path": "r/check/bet:0.5/raise:0.5/all-in",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9936725698043956,
+              0.09743958568499507,
+              0.0002478934490986741,
+              0.7766049456712713
+            ],
+            [
+              0.006327430195604392,
+              0.9025604143150049,
+              0.9997521065509014,
+              0.2233950543287288
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 12,
+          "path": "r/check/bet:0.5/raise:1",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 15,
+          "path": "r/check/bet:0.5/raise:1/all-in",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9755628161146669,
+              0.1592506504334237,
+              0.0004079075895988366,
+              0.13552413075108102
+            ],
+            [
+              0.024437183885333048,
+              0.8407493495665763,
+              0.9995920924104011,
+              0.864475869248919
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:0.5",
+            "all-in"
+          ],
+          "node": 18,
+          "path": "r/check/bet:1",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9718024507436956,
+              0.34734822933209686,
+              0.00030818887645839803,
+              0.9446671316095904
+            ],
+            [
+              0.0008734596379295013,
+              0.5766353405709773,
+              0.0017374283870592068,
+              0.03535970363942981
+            ],
+            [
+              0.0159326197162607,
+              0.017752341156552873,
+              0.9404235072639582,
+              0.010444144651293704
+            ],
+            [
+              0.011391469902114159,
+              0.05826408894037302,
+              0.057530875472524175,
+              0.009529020099686166
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 21,
+          "path": "r/check/bet:1/raise:0.5",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 24,
+          "path": "r/check/bet:1/raise:0.5/all-in",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9919869139431166,
+              0.1066490571036384,
+              0.0001638564296180952,
+              0.8887530755126515
+            ],
+            [
+              0.008013086056883409,
+              0.8933509428963616,
+              0.999836143570382,
+              0.11124692448734856
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 27,
+          "path": "r/check/bet:1/all-in",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:0.5",
+            "raise:1"
+          ],
+          "node": 30,
+          "path": "r/bet:0.5",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 33,
+          "path": "r/bet:0.5/raise:0.5",
+          "player": 1,
+          "probabilities": [
+            [
+              0.8487044690222193,
+              0.13083995556962436,
+              0.0017555530572248928,
+              0.7138737827639573
+            ],
+            [
+              0.023263628646737693,
+              0.7284143425438375,
+              0.07612169930930363,
+              0.029473575568828205
+            ],
+            [
+              0.1280319023310429,
+              0.14074570188653804,
+              0.9221227476334716,
+              0.2566526416672145
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 36,
+          "path": "r/bet:0.5/raise:0.5/all-in",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 39,
+          "path": "r/bet:0.5/raise:1",
+          "player": 1,
+          "probabilities": [
+            [
+              0.917511263309896,
+              0.3594537057892975,
+              0.0017555530572248926,
+              0.8878730545082103
+            ],
+            [
+              0.003082747304159777,
+              0.3801623811476381,
+              0.20179837795503006,
+              0.00825544214179882
+            ],
+            [
+              0.07940598938594418,
+              0.26038391306306446,
+              0.7964460689877451,
+              0.10387150334999086
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 42,
+          "path": "r/bet:0.5/raise:1/all-in",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "raise:0.5",
+            "all-in"
+          ],
+          "node": 45,
+          "path": "r/bet:1",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call",
+            "all-in"
+          ],
+          "node": 48,
+          "path": "r/bet:1/raise:0.5",
+          "player": 1,
+          "probabilities": [
+            [
+              0.845560231057665,
+              0.1957129141402454,
+              0.00314995105207626,
+              0.8105735958196801
+            ],
+            [
+              0.01694909283221575,
+              0.44912252262407154,
+              0.12785004994054816,
+              0.037594809257161264
+            ],
+            [
+              0.13749067611011925,
+              0.35516456323568296,
+              0.8689999990073756,
+              0.15183159492315842
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 51,
+          "path": "r/bet:1/raise:0.5/all-in",
+          "player": 0,
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "action_ids": [
+            "fold",
+            "call-all-in"
+          ],
+          "node": 54,
+          "path": "r/bet:1/all-in",
+          "player": 1,
+          "probabilities": [
+            [
+              0.9745763607516763,
+              0.2865408593422124,
+              0.004724926578114391,
+              0.9599672906128344
+            ],
+            [
+              0.02542363924832362,
+              0.7134591406577876,
+              0.9952750734218857,
+              0.040032709387165515
+            ]
+          ]
+        }
+      ],
+      "game": "plo4_river_tree",
+      "quantization": "float64",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "schema": "pe-plo4-frozen-strategy/v1",
+      "strategy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
       "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
     },
     "overfold_stress_seat0": {
@@ -4825,6 +5258,11 @@
       "certified_transfer",
       "target_solver"
     ],
+    "check_call_passive_seat0": [
+      "certified_transfer",
+      "target_solver",
+      "target_category_argmax"
+    ],
     "overfold_stress_seat0": [
       "target_category_argmax",
       "certified_transfer",
@@ -4856,7 +5294,148 @@
       "target_solver"
     ]
   },
-  "ranking_reversals": [],
+  "ranking_reversals": [
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_category_argmax_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_category_argmax_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_mixed_fit_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_mixed_fit_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_solver_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "target_solver_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "certified_transfer",
+        "target_category_argmax"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "underfold_stress_seat0"
+      ]
+    },
+    {
+      "candidates": [
+        "target_category_argmax",
+        "target_solver"
+      ],
+      "models": [
+        "check_call_passive_seat0",
+        "underfold_stress_seat0"
+      ]
+    }
+  ],
   "reproduction_ranges": {
     "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
     "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
