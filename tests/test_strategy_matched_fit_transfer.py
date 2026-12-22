@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+from candidate_replay import evaluate_candidate
 from decision_signature_mapping import (
     MappingResolutionError,
     resolve_certified_source_node,
@@ -18,9 +20,11 @@ from matched_fit_transfer import (
     CERTIFIED_PLAN,
     SOURCE_REPORT,
     TARGET_REPORT,
+    _map_candidate_actions,
     _profile,
     evaluate,
 )
+from solver_profile_transfer import build_source_candidate, build_transfer_rows
 
 
 def profiles() -> tuple[dict, dict, list[dict]]:
@@ -33,6 +37,52 @@ def profiles() -> tuple[dict, dict, list[dict]]:
 
 
 class DecisionSignatureMappingTests(unittest.TestCase):
+    def test_published_summary_values_are_recomputed_for_each_mapping(self) -> None:
+        report = evaluate()
+        expected = {
+            "identity_node_id": (11.857092640145366, 3, 17),
+            "certified_decision_signature": (7.442930811889029, 2, 18),
+        }
+        for strategy, (maximum, worse_count, equal_count) in expected.items():
+            nodes = report["mapping_strategies"][strategy]["nodes"]
+            fit = [n["target_fit"]["mean_local_regret_when_covered"] for n in nodes]
+            transfer = [n["source_transfer"]["mean_local_regret_when_covered"]
+                        for n in nodes]
+            self.assertEqual(len(nodes), 20)
+            self.assertTrue(math.isclose(max(transfer), maximum, abs_tol=1e-12))
+            self.assertEqual(sum(t > f + 1e-10 for t, f in zip(transfer, fit)),
+                             worse_count)
+            self.assertEqual(sum(math.isclose(t, f, abs_tol=1e-10)
+                                 for t, f in zip(transfer, fit)), equal_count)
+
+    def test_nonidentity_action_map_is_applied_before_transfer_evaluation(self) -> None:
+        source, target, _ = profiles()
+        source_node = next(n for n in source["nodes"] if n["node"] == 9)
+        target_node = next(n for n in target["nodes"] if n["node"] == 15)
+        digest = target_node["decision_context_hash"].removeprefix("sha256:")
+        common = sorted({int(row["made_category"]) for row in source_node["rows"]} &
+                        {int(row["made_category"]) for row in target_node["rows"]})
+        candidate = build_source_candidate(source_node, digest)
+        candidate["rules"] = [r for r in candidate["rules"]
+                               if int(r["threshold"]) in common]
+        rows = build_transfer_rows(target_node, digest)
+        identity = evaluate_candidate(
+            candidate, rows, expected_context_sha256=digest,
+            allowed_features={"made_hand_score"}, legal_actions={0, 1},
+        )
+        mapped_candidate = _map_candidate_actions(candidate, {0: 1, 1: 0})
+        mapped = evaluate_candidate(
+            mapped_candidate, rows, expected_context_sha256=digest,
+            allowed_features={"made_hand_score"}, legal_actions={0, 1},
+        )
+        self.assertNotEqual(identity["mean_local_regret_when_covered"],
+                            mapped["mean_local_regret_when_covered"])
+        for original, mapped_rule in zip(candidate["rules"], mapped_candidate["rules"]):
+            self.assertEqual(mapped_rule["action_scores"], {
+                str(1 - int(action)): score
+                for action, score in original["action_scores"].items()
+            })
+
     def test_complete_transfer_pair_contract_checks_seat_and_action_order(self) -> None:
         source, target, mappings = profiles()
         mapping = next(m for m in mappings

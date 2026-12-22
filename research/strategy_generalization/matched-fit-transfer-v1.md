@@ -5,18 +5,22 @@
 This diagnostic pairs v4 source profile `plo4-solver-flush-quads-0` with v3
 target profile `plo4-solver-two-raise-1`. They use the same declared PLO4
 river tree family, 20 node/action signatures, target ranges, and node-local
-action IDs. The source and target both support made categories `{2, 5, 7}` at
-each matched node. The same deterministic weighted made-category EV argmax
-generator is run on source rows and target rows. Per node, both candidates use
-the same number of equality predicates (the shared categories), one feature,
-the same legal-action set, zero tuning attempts, and an explicit hash-bound
-identity action map.
+action IDs. Made-category support is determined per node from the intersection
+of categories present in source and target rows; it ranges from two to three
+categories. The same deterministic weighted made-category EV argmax generator
+is run on source rows and target rows. Per node, both candidates use the same
+number of equality predicates (the shared categories), one feature, and zero
+tuning attempts. Identity and certified node mapping are separate experiments;
+the certified arm applies its declared action map before evaluating the
+candidate and uses those same mapped choices for per-combo distributions.
 
-The target-fit arm is diagnostic. It does not participate in held-out
-candidate selection. The target solver policy is represented by the frozen
-row action probabilities. We compare simplified action choice with target
-conditional action EVs, keeping local regret (best target action minus chosen
-action) and signed EV difference from target solver frequencies separate.
+The target-fit arm is fit and scored on the same target rows. It is an
+**in-sample diagnostic control**, not held-out generalization evidence, and it
+does not participate in held-out candidate selection. The target solver policy
+is represented by frozen row action probabilities. We compare simplified
+action choice with target conditional action EVs, keeping local regret (best
+target action minus chosen action) and signed EV difference from target solver
+frequencies separate.
 
 ## Result
 
@@ -31,9 +35,11 @@ per-node findings, not an estimate over boards, trees, positions or opponent
 populations.
 
 Target-fit signed EV deltas from target solver frequencies range from
-`+0.880443447` to `+41.209243639` chips across nodes. Source-transfer signed
-deltas range from `-2.248873841` to `+41.209243639`. Signed EV deltas are not
-inferred from NashConv, and no root-level economic loss is claimed.
+`+0.880443447` to `+41.209243639` chips across nodes. Under both node mappings,
+source-transfer signed deltas range from `-2.248873841` to `+41.209243639`.
+Signed EV deltas are not inferred from NashConv, and no root-level economic
+loss is claimed. These are conditional action EVs on target rows, not
+out-of-sample generalization estimates.
 
 ## Reproduction
 
@@ -53,3 +59,5 @@ Output: `results/matched-fit-transfer-plo4-v1.json`.
 - The selected v4→v3 pair has matching tree/action signatures and overlapping
   categories; other contexts can be unsupported.
 - This does not provide solver-derived blocker-conditioned opponent policies.
+- Only one generator family is compared; constant-action baselines,
+  dominance/EV-aware baselines and integer scorecards are absent.

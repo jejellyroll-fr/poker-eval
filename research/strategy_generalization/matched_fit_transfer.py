@@ -56,6 +56,21 @@ def _mapping_for_target() -> list[dict[str, Any]]:
     return experiment["node_type_mappings"]
 
 
+def _map_candidate_actions(candidate: dict[str, Any],
+                           action_map: dict[int, int]) -> dict[str, Any]:
+    """Return a candidate whose rule actions are in target action space."""
+    mapped = json.loads(json.dumps(candidate))
+    for rule in mapped["rules"]:
+        scores = rule["action_scores"]
+        if set(map(int, scores)) != set(action_map):
+            raise ValueError("candidate action scores do not match mapping domain")
+        target_scores = {str(action_map[int(source_action)]): score
+                         for source_action, score in scores.items()}
+        rule["action_scores"] = target_scores
+    mapped["legal_actions"] = sorted(set(action_map.values()))
+    return mapped
+
+
 def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
                     resolution: dict[str, Any], strategy: str) -> list[dict[str, Any]]:
     source_nodes = {int(n["node"]): n for n in source["nodes"]}
@@ -64,8 +79,11 @@ def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
     for pair in resolution["resolved"]:
         source_node = source_nodes[pair["source_node"]]
         target_node = target_nodes[pair["target_node"]]
+        source_categories = {int(row["made_category"]) for row in source_node["rows"]}
+        target_categories = {int(row["made_category"]) for row in target_node["rows"]}
         common = sorted(set(pair["source_supported_categories"]) &
-                        set(pair["target_supported_categories"]))
+                        set(pair["target_supported_categories"]) &
+                        source_categories & target_categories)
         if not common:
             pair["support_status"] = "rejected_no_common_categories"
             continue
@@ -83,6 +101,18 @@ def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
             pair["support_status"] = "rejected_incomplete_category_rules"
             continue
         source_candidate["context_sha256"] = target_digest
+        if strategy == "certified-decision-signature":
+            mapping = next(m for m in _mapping_for_target()
+                           if tuple(m["target_action_ids"]) == tuple(target_node["action_ids"])
+                           and tuple(m["source_action_ids"]) == tuple(source_node["action_ids"])
+                           and int(m["source_node_by_seat"][str(target_node["player"])])
+                           == int(source_node["node"]))
+            action_map = {int(key): int(value)
+                          for key, value in mapping["action_mapping"].items()}
+        else:
+            action_map = {action: action for action in
+                          range(int(source_node["action_count"]))}
+        source_candidate = _map_candidate_actions(source_candidate, action_map)
         rows = build_transfer_rows(target_node, target_digest)
         target_fit = evaluate_candidate(
             target_candidate, rows, expected_context_sha256=target_digest,
@@ -105,14 +135,6 @@ def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
             source_by_category[category] = max(
                 range(len(weighted)), key=lambda action: (weighted[action], -action)
             )
-        if strategy == "certified-decision-signature":
-            mapping = next(m for m in _mapping_for_target()
-                           if tuple(m["target_action_ids"]) == tuple(target_node["action_ids"]))
-            action_map = {int(key): int(value)
-                          for key, value in mapping["action_mapping"].items()}
-        else:
-            action_map = {action: action for action in
-                          range(int(source_node["action_count"]))}
         per_combo = []
         for row in target_node["rows"]:
             category = int(row["made_category"])
