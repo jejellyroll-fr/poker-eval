@@ -21,18 +21,18 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 3,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 4,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             }
           ],
           "changed_combo_columns": 4,
@@ -100,8 +100,8 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 3
             },
             {
               "made_category": 3,
@@ -176,13 +176,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 3,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -252,13 +252,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 3,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -292,13 +292,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 3
             },
             {
               "made_category": 3,
-              "source_action": 2,
-              "target_action": 3
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 4,
@@ -368,13 +368,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 3,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -484,13 +484,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 3,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 4,
@@ -560,13 +560,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 3,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 4,
@@ -676,13 +676,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 3,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 4,
@@ -750,13 +750,13 @@
           "category_rules": [
             {
               "made_category": 1,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 3,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -777,12 +777,12 @@
       ],
       "paired_delta_transferred_minus_source": {
         "br_gap_chips": [
-          9.118733734284763,
-          22.39997973194078
+          156.31873373428476,
+          7.199979731940778
         ],
         "direction": "worse",
-        "exploitability_chips": 15.759356733112773,
-        "nash_conv_chips": 31.518713466225545
+        "exploitability_chips": 81.75935673311277,
+        "nash_conv_chips": 163.51871346622553
       },
       "source_profile": {
         "board": "Ks9d4c2hTs",
@@ -914,12 +914,12 @@
         "certificate": {
           "averaging": "declared",
           "br_gap_chips": [
-            9.309090909090909,
-            24.0
+            156.5090909090909,
+            8.799999999999999
           ],
           "br_gap_mbb_per_game": [
-            4654.545454545454,
-            12000.0
+            78254.54545454546,
+            4399.999999999999
           ],
           "br_iterations": [
             3,
@@ -944,18 +944,18 @@
             "br_mode": "exact_best_response",
             "kind": "exact_exhaustive_declared_tree_and_legal_deals"
           },
-          "exploitability_chips": 16.654545454545456,
-          "exploitability_pct_of_reference_pot": 37.851239669421496,
+          "exploitability_chips": 82.65454545454546,
+          "exploitability_pct_of_reference_pot": 187.8512396694215,
           "guarantee": "nash",
           "mode": "exact",
-          "nashconv_chips": 33.30909090909091,
-          "nashconv_mbb_per_game": 16654.545454545456,
+          "nashconv_chips": 165.3090909090909,
+          "nashconv_mbb_per_game": 82654.54545454546,
           "quantization": "float64",
           "range_hashes": [
             "sha256:8ec4ee6e5a669e87ab747f6181454fc644237c0127a32d92918f39a7194db4d3",
             "sha256:a9a906ae17840edfee161a74be5cc48d5f7ed97fcd766f6189ecc6133dfe0dae"
           ],
-          "strategy_hash": "sha256:173790b6454c112e6077c2621dee1c88174e63fcbd53dc6b63e5b8166d4eb315",
+          "strategy_hash": "sha256:f8e7a1ce865c822d491b151b6957f55700a06c57f8c0b0ec3ed6dbc77b5be769",
           "tree_hash": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3",
           "verdict": "certified"
         },
@@ -965,7 +965,7 @@
         "policy": "transferred_made_category_argmax_v1",
         "quantization": "float64",
         "source_policy_equal": false,
-        "strategy_hash": "sha256:173790b6454c112e6077c2621dee1c88174e63fcbd53dc6b63e5b8166d4eb315",
+        "strategy_hash": "sha256:f8e7a1ce865c822d491b151b6957f55700a06c57f8c0b0ec3ed6dbc77b5be769",
         "total_combo_columns": 80,
         "total_rows": 80
       },
@@ -995,18 +995,18 @@
           "category_rules": [
             {
               "made_category": 2,
+              "source_action": 0,
+              "target_action": 0
+            },
+            {
+              "made_category": 4,
               "source_action": 2,
               "target_action": 2
             },
             {
-              "made_category": 4,
-              "source_action": 0,
-              "target_action": 0
-            },
-            {
               "made_category": 6,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 0,
@@ -1074,8 +1074,8 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -1150,8 +1150,8 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -1226,8 +1226,8 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -1269,13 +1269,13 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 3
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 2,
+              "target_action": 3
             },
             {
               "made_category": 6,
@@ -1345,8 +1345,8 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -1458,13 +1458,13 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 6,
@@ -1534,13 +1534,13 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 6,
@@ -1647,13 +1647,13 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 2,
+              "target_action": 2
             },
             {
               "made_category": 6,
@@ -1721,8 +1721,8 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 4,
@@ -1905,23 +1905,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -1990,23 +1990,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 6,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -2071,23 +2071,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -2152,23 +2152,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -2198,23 +2198,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 3,
-              "target_action": 3
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -2279,23 +2279,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -2401,23 +2401,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -2482,23 +2482,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -2604,23 +2604,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -2683,23 +2683,23 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 6,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -2715,12 +2715,12 @@
       ],
       "paired_delta_transferred_minus_source": {
         "br_gap_chips": [
-          4.4942755309464015,
-          57.676161782260856
+          26.225618814528488,
+          -4.83130090430631
         ],
         "direction": "worse",
-        "exploitability_chips": 31.085218656603626,
-        "nash_conv_chips": 62.17043731320725
+        "exploitability_chips": 10.697158955111089,
+        "nash_conv_chips": 21.394317910222178
       },
       "source_profile": {
         "board": "9h7h4h9s2c",
@@ -2852,15 +2852,15 @@
         "certificate": {
           "averaging": "declared",
           "br_gap_chips": [
-            7.7611940298507465,
-            66.38805970149254
+            29.492537313432834,
+            3.8805970149253732
           ],
           "br_gap_mbb_per_game": [
-            3880.597014925373,
-            33194.02985074627
+            14746.268656716416,
+            1940.2985074626865
           ],
           "br_iterations": [
-            3,
+            2,
             2
           ],
           "combo_width": 4,
@@ -2882,18 +2882,18 @@
             "br_mode": "exact_best_response",
             "kind": "exact_exhaustive_declared_tree_and_legal_deals"
           },
-          "exploitability_chips": 37.07462686567164,
-          "exploitability_pct_of_reference_pot": 71.29735935706084,
+          "exploitability_chips": 16.686567164179102,
+          "exploitability_pct_of_reference_pot": 32.08955223880597,
           "guarantee": "nash",
           "mode": "exact",
-          "nashconv_chips": 74.14925373134328,
-          "nashconv_mbb_per_game": 37074.62686567164,
+          "nashconv_chips": 33.373134328358205,
+          "nashconv_mbb_per_game": 16686.5671641791,
           "quantization": "float64",
           "range_hashes": [
             "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
             "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
           ],
-          "strategy_hash": "sha256:dfa4abee4b721a522ddb279573054465b121db018f202d81f940bd0702942075",
+          "strategy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
           "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
           "verdict": "certified"
         },
@@ -2903,7 +2903,7 @@
         "policy": "transferred_made_category_argmax_v1",
         "quantization": "float64",
         "source_policy_equal": false,
-        "strategy_hash": "sha256:dfa4abee4b721a522ddb279573054465b121db018f202d81f940bd0702942075",
+        "strategy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
         "total_combo_columns": 80,
         "total_rows": 80
       },
@@ -2933,18 +2933,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -3018,18 +3018,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 3,
-              "target_action": 3
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 1,
+              "target_action": 1
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 3,
+              "target_action": 3
             }
           ],
           "changed_combo_columns": 4,
@@ -3099,18 +3099,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -3180,18 +3180,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -3221,18 +3221,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 3,
-              "target_action": 3
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -3302,18 +3302,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -3429,18 +3429,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -3510,18 +3510,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -3637,18 +3637,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 2,
-              "target_action": 2
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 2,
+              "target_action": 2
             }
           ],
           "changed_combo_columns": 4,
@@ -3716,18 +3716,18 @@
           "category_rules": [
             {
               "made_category": 2,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 5,
-              "source_action": 1,
-              "target_action": 1
+              "source_action": 0,
+              "target_action": 0
             },
             {
               "made_category": 7,
-              "source_action": 0,
-              "target_action": 0
+              "source_action": 1,
+              "target_action": 1
             }
           ],
           "changed_combo_columns": 4,
@@ -3743,12 +3743,12 @@
       ],
       "paired_delta_transferred_minus_source": {
         "br_gap_chips": [
-          29.658454635424015,
-          57.676161782260856
+          21.568902396618043,
+          -4.83130090430631
         ],
         "direction": "worse",
-        "exploitability_chips": 43.66730820884243,
-        "nash_conv_chips": 87.33461641768486
+        "exploitability_chips": 8.368800746155866,
+        "nash_conv_chips": 16.737601492311732
       },
       "source_profile": {
         "board": "8h6h3h8s4c",
@@ -3880,15 +3880,15 @@
         "certificate": {
           "averaging": "declared",
           "br_gap_chips": [
-            32.92537313432836,
-            66.38805970149254
+            24.83582089552239,
+            3.8805970149253732
           ],
           "br_gap_mbb_per_game": [
-            16462.68656716418,
-            33194.02985074627
+            12417.910447761195,
+            1940.2985074626865
           ],
           "br_iterations": [
-            3,
+            2,
             2
           ],
           "combo_width": 4,
@@ -3910,18 +3910,18 @@
             "br_mode": "exact_best_response",
             "kind": "exact_exhaustive_declared_tree_and_legal_deals"
           },
-          "exploitability_chips": 49.656716417910445,
-          "exploitability_pct_of_reference_pot": 95.49368541905855,
+          "exploitability_chips": 14.358208955223882,
+          "exploitability_pct_of_reference_pot": 27.611940298507463,
           "guarantee": "nash",
           "mode": "exact",
-          "nashconv_chips": 99.31343283582089,
-          "nashconv_mbb_per_game": 49656.716417910444,
+          "nashconv_chips": 28.716417910447763,
+          "nashconv_mbb_per_game": 14358.208955223881,
           "quantization": "float64",
           "range_hashes": [
             "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
             "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
           ],
-          "strategy_hash": "sha256:62f571076ff867ec892038192481b2af2d0a8380611b155c7f6772daedcb9c7c",
+          "strategy_hash": "sha256:a214b457a29f9fce77866b5b2f8922d3552fee02e86434de308f791e91e173e6",
           "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
           "verdict": "certified"
         },
@@ -3931,7 +3931,7 @@
         "policy": "transferred_made_category_argmax_v1",
         "quantization": "float64",
         "source_policy_equal": false,
-        "strategy_hash": "sha256:62f571076ff867ec892038192481b2af2d0a8380611b155c7f6772daedcb9c7c",
+        "strategy_hash": "sha256:a214b457a29f9fce77866b5b2f8922d3552fee02e86434de308f791e91e173e6",
         "total_combo_columns": 80,
         "total_rows": 80
       },
@@ -3958,9 +3958,9 @@
     "changed_combo_columns": 240,
     "experiment_count": 4,
     "paired_delta_transferred_minus_source_nash_conv_chips": {
-      "maximum": 87.33461641768486,
-      "mean": 60.34125573237255,
-      "minimum": 31.518713466225545
+      "maximum": 163.51871346622553,
+      "mean": 67.21687762291981,
+      "minimum": 16.737601492311732
     },
     "profiles_where_transferred_is_better": 0,
     "profiles_where_transferred_is_tied": 0,
@@ -3985,9 +3985,9 @@
     },
     "total_combo_columns": 240,
     "transferred_nash_conv_chips": {
-      "maximum": 99.31343283582089,
-      "mean": 68.92392582541835,
-      "minimum": 33.30909090909091
+      "maximum": 165.3090909090909,
+      "mean": 75.79954771596563,
+      "minimum": 28.716417910447763
     },
     "uncertainty": "descriptive counts and min/max/mean across the declared finite experiments; not a confidence interval or population estimate",
     "unsupported_count": 1,

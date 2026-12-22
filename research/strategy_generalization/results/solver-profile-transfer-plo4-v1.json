@@ -245,15 +245,15 @@
         "claims": {
           "coverage": 1.0,
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.09161670335797781,
-          "signed_ev_delta_vs_source_when_covered": 7.141560628962112
+          "mean_total_variation_vs_source_when_covered": 0.0018538921202594346,
+          "signed_ev_delta_vs_source_when_covered": 0.08229538614403083
         },
         "name": "solver-row-made-category-argmax-v1",
         "rules": [
           {
             "action_scores": {
-              "0": 0,
-              "1": 1
+              "0": 1,
+              "1": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -261,8 +261,8 @@
           },
           {
             "action_scores": {
-              "0": 0,
-              "1": 1
+              "0": 1,
+              "1": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -295,7 +295,7 @@
         "player": 1,
         "profile_id": "plo4-solver-multi-size-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:bb347368b9e53397613ff7b179643f1ac0431fc283f9d648ee543b157c402ef1",
+        "rows_csv_sha256": "sha256:9591a1f0570f154c2415316332f580c971f2c703951c395967e63fbc39b6ce6e",
         "tree_bet_fractions": [
           0.5,
           1.0
@@ -319,7 +319,7 @@
         "player": 1,
         "profile_id": "plo4-solver-multi-size-1",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:e51ff6e139876ab8bf62d0a50ebbb22d28317d115f311cce810619b75a9eca84",
+        "rows_csv_sha256": "sha256:c390fe1347c6f54c3ed3a24be5f9dc34b966c04506e6b062df2a5d37e1c9c77e",
         "tree_bet_fractions": [
           0.5,
           1.0
@@ -374,10 +374,10 @@
         },
         "degradation": {
           "coverage_heldout_minus_in_domain": 0.0,
-          "local_regret_heldout_minus_in_domain": 1.4445939270150117,
-          "mean_total_variation_heldout_minus_in_domain": 0.80344500183668,
+          "local_regret_heldout_minus_in_domain": 1.9424544801950616,
+          "mean_total_variation_heldout_minus_in_domain": 0.13934381475780658,
           "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
-          "signed_ev_delta_heldout_minus_in_domain": 75.57700553085029
+          "signed_ev_delta_heldout_minus_in_domain": 1.579328430854126
         },
         "held_out_context": {
           "action_mapping": {
@@ -408,14 +408,14 @@
           ],
           "independent_best_response": "unsupported",
           "mapping_id": "v1-call-all-in-to-all-in-v1",
-          "mean_local_regret_when_covered": 1.4445939270150117,
-          "mean_total_variation_vs_source_when_covered": 0.8950617051946578,
-          "mean_transfer_loss_vs_target_baseline_when_covered": -82.7185661598124,
+          "mean_local_regret_when_covered": 1.9424544801950616,
+          "mean_total_variation_vs_source_when_covered": 0.14119770687806601,
+          "mean_transfer_loss_vs_target_baseline_when_covered": -1.6616238169981568,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-heldout-transfer/v1",
-          "signed_ev_delta_vs_source_when_covered": 82.7185661598124,
-          "source_claims_sha256": "5274a021936f15e8d442a31895a2ca4e040a3671f77b3c456e12bbb7bb0ec56e",
+          "signed_ev_delta_vs_source_when_covered": 1.6616238169981568,
+          "source_claims_sha256": "3cd3486bddba4e6730531194a0d5bc5536a2f5369d0370b91c715f5bbff6d9af",
           "source_context_sha256": "71c7bc92dd3ec17c5a2239ad4051cc56d15c964cc98da05aa77c7ac8e332920e",
           "source_legal_actions": [
             0,
@@ -447,12 +447,12 @@
           "false_claims": [],
           "independent_best_response": "unsupported",
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.09161670335797781,
+          "mean_total_variation_vs_source_when_covered": 0.0018538921202594346,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-candidate-report/v1",
-          "signed_ev_delta_vs_source_when_covered": 7.141560628962112,
-          "source_claims_sha256": "5274a021936f15e8d442a31895a2ca4e040a3671f77b3c456e12bbb7bb0ec56e",
+          "signed_ev_delta_vs_source_when_covered": 0.08229538614403083,
+          "source_claims_sha256": "3cd3486bddba4e6730531194a0d5bc5536a2f5369d0370b91c715f5bbff6d9af",
           "uncertainty": "not_estimated_for_finite_fixture",
           "unsupported_claims": []
         },
@@ -1419,16 +1419,16 @@
       "candidate": {
         "claims": {
           "coverage": 1.0,
-          "mean_local_regret_when_covered": 0.5299794438033688,
+          "mean_local_regret_when_covered": 0.0,
           "mean_total_variation_vs_source_when_covered": 0.9611480503039017,
-          "signed_ev_delta_vs_source_when_covered": 28.726025327301112
+          "signed_ev_delta_vs_source_when_covered": 23.16409529343101
         },
         "name": "solver-row-made-category-argmax-v1",
         "rules": [
           {
             "action_scores": {
-              "0": 0,
-              "1": 1
+              "0": 1,
+              "1": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -1461,7 +1461,7 @@
         "player": 1,
         "profile_id": "plo4-solver-mixed-sizes-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:67e460fc509e56699d77f4a2e1ead118d6bd02989a324ff1488f1f5b33a73682",
+        "rows_csv_sha256": "sha256:1264868fc525af5d515ba133f4f2986884f14d0dafa11d1ba9b3658489d0eebc",
         "tree_bet_fractions": [
           0.25,
           0.75
@@ -1485,7 +1485,7 @@
         "player": 1,
         "profile_id": "plo4-solver-mixed-sizes-2",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:62c89ffdc77451f3686835d86ad463388bb750998a136247d19b5a43f2a69929",
+        "rows_csv_sha256": "sha256:5cfd4406cea3540953f36574301e1a0e5382c05f86effc43fb96672274f62836",
         "tree_bet_fractions": [
           0.25,
           0.75
@@ -1540,10 +1540,10 @@
         },
         "degradation": {
           "coverage_heldout_minus_in_domain": 0.0,
-          "local_regret_heldout_minus_in_domain": 123.81423637588932,
-          "mean_total_variation_heldout_minus_in_domain": -0.34630999212173774,
+          "local_regret_heldout_minus_in_domain": 14.85204821378795,
+          "mean_total_variation_heldout_minus_in_domain": -0.823893785658939,
           "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
-          "signed_ev_delta_heldout_minus_in_domain": -90.40256713431157
+          "signed_ev_delta_heldout_minus_in_domain": -35.967536177499944
         },
         "held_out_context": {
           "action_mapping": {
@@ -1574,14 +1574,14 @@
           ],
           "independent_best_response": "unsupported",
           "mapping_id": "v2-call-all-in-to-all-in-v1",
-          "mean_local_regret_when_covered": 124.34421581969269,
-          "mean_total_variation_vs_source_when_covered": 0.614838058182164,
-          "mean_transfer_loss_vs_target_baseline_when_covered": 61.67654180701045,
+          "mean_local_regret_when_covered": 14.85204821378795,
+          "mean_total_variation_vs_source_when_covered": 0.13725426464496265,
+          "mean_transfer_loss_vs_target_baseline_when_covered": 12.803440884068932,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-heldout-transfer/v1",
-          "signed_ev_delta_vs_source_when_covered": -61.67654180701045,
-          "source_claims_sha256": "e93e93677f3d268adb8efb8709751df397048163114027bc8fbc859819e24597",
+          "signed_ev_delta_vs_source_when_covered": -12.803440884068932,
+          "source_claims_sha256": "67b84424219d94904d7e412d5be4e8fb6e3ff875b9c38d1128b1f74bee83a5b2",
           "source_context_sha256": "d3acbb748b2771ad84686da7fa9825cc977284085fc1ca8aaffea873a3551287",
           "source_legal_actions": [
             0,
@@ -1612,13 +1612,13 @@
           "covered_rows": 4,
           "false_claims": [],
           "independent_best_response": "unsupported",
-          "mean_local_regret_when_covered": 0.5299794438033688,
+          "mean_local_regret_when_covered": 0.0,
           "mean_total_variation_vs_source_when_covered": 0.9611480503039017,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-candidate-report/v1",
-          "signed_ev_delta_vs_source_when_covered": 28.726025327301112,
-          "source_claims_sha256": "e93e93677f3d268adb8efb8709751df397048163114027bc8fbc859819e24597",
+          "signed_ev_delta_vs_source_when_covered": 23.16409529343101,
+          "source_claims_sha256": "67b84424219d94904d7e412d5be4e8fb6e3ff875b9c38d1128b1f74bee83a5b2",
           "uncertainty": "not_estimated_for_finite_fixture",
           "unsupported_claims": []
         },
@@ -1640,17 +1640,17 @@
       "candidate": {
         "claims": {
           "coverage": 1.0,
-          "mean_local_regret_when_covered": 13.904183921628801,
-          "mean_total_variation_vs_source_when_covered": 0.9155249853776999,
-          "signed_ev_delta_vs_source_when_covered": 25.20356772392908
+          "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.12238364626582184,
+          "signed_ev_delta_vs_source_when_covered": 3.041446440324264
         },
         "name": "solver-row-made-category-argmax-v1",
         "rules": [
           {
             "action_scores": {
-              "0": 0,
+              "0": 1,
               "1": 0,
-              "2": 1
+              "2": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -1658,8 +1658,8 @@
           },
           {
             "action_scores": {
-              "0": 1,
-              "1": 0,
+              "0": 0,
+              "1": 1,
               "2": 0
             },
             "feature": "made_hand_score",
@@ -1685,7 +1685,7 @@
         "player": 1,
         "profile_id": "plo4-solver-mixed-sizes-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:c85c205c78a875c6ca275bb82245f01b2e27b5db5ebf45be04736d73564f5e44",
+        "rows_csv_sha256": "sha256:6fb8a80e85797264950b7c3c4351c152e4e5f562f0ce6a76c7ecb3314e84de38",
         "tree_bet_fractions": [
           0.25,
           0.75
@@ -1709,7 +1709,7 @@
         "player": 1,
         "profile_id": "plo4-solver-mixed-sizes-2",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:3702a8bd5954def0003ca156186270413dc451b4a0e9c76f029a5caa1aa37d3d",
+        "rows_csv_sha256": "sha256:b8815fa5bccb5cfd31e940f7063fc49496b93db91a6ded4de2152f335d5f7a26",
         "tree_bet_fractions": [
           0.25,
           0.75
@@ -1766,10 +1766,10 @@
         },
         "degradation": {
           "coverage_heldout_minus_in_domain": 0.0,
-          "local_regret_heldout_minus_in_domain": 34.13828091459715,
-          "mean_total_variation_heldout_minus_in_domain": 0.04126711161491181,
+          "local_regret_heldout_minus_in_domain": 0.1260447817075531,
+          "mean_total_variation_heldout_minus_in_domain": 0.18511589180398524,
           "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
-          "signed_ev_delta_heldout_minus_in_domain": -47.91603787051061
+          "signed_ev_delta_heldout_minus_in_domain": -0.8473949933307456
         },
         "held_out_context": {
           "action_mapping": {
@@ -1801,14 +1801,14 @@
           ],
           "independent_best_response": "unsupported",
           "mapping_id": "v2-fold-call-raise-identity-v1",
-          "mean_local_regret_when_covered": 48.04246483622595,
-          "mean_total_variation_vs_source_when_covered": 0.9567920969926117,
-          "mean_transfer_loss_vs_target_baseline_when_covered": 22.712470146581527,
+          "mean_local_regret_when_covered": 0.1260447817075531,
+          "mean_total_variation_vs_source_when_covered": 0.30749953806980707,
+          "mean_transfer_loss_vs_target_baseline_when_covered": -2.194051446993518,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-heldout-transfer/v1",
-          "signed_ev_delta_vs_source_when_covered": -22.712470146581527,
-          "source_claims_sha256": "6d573250666b959a116ee49593973364830c31e18b5bac37b6cbbc2db55076f8",
+          "signed_ev_delta_vs_source_when_covered": 2.194051446993518,
+          "source_claims_sha256": "e63f91bdf847f4bcd230d694226b1d3c9a6f85b2a174154f0ea37f5a8a10f96b",
           "source_context_sha256": "f3a00a5323b48196af62f256aba4e345b30224aa24fae8981bbcba9b8f45972e",
           "source_legal_actions": [
             0,
@@ -1840,13 +1840,13 @@
           "covered_rows": 4,
           "false_claims": [],
           "independent_best_response": "unsupported",
-          "mean_local_regret_when_covered": 13.904183921628801,
-          "mean_total_variation_vs_source_when_covered": 0.9155249853776999,
+          "mean_local_regret_when_covered": 0.0,
+          "mean_total_variation_vs_source_when_covered": 0.12238364626582184,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-candidate-report/v1",
-          "signed_ev_delta_vs_source_when_covered": 25.20356772392908,
-          "source_claims_sha256": "6d573250666b959a116ee49593973364830c31e18b5bac37b6cbbc2db55076f8",
+          "signed_ev_delta_vs_source_when_covered": 3.041446440324264,
+          "source_claims_sha256": "e63f91bdf847f4bcd230d694226b1d3c9a6f85b2a174154f0ea37f5a8a10f96b",
           "uncertainty": "not_estimated_for_finite_fixture",
           "unsupported_claims": []
         },
@@ -2098,16 +2098,16 @@
         "claims": {
           "coverage": 1.0,
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.3585326871507004,
-          "signed_ev_delta_vs_source_when_covered": 10.082275570221803
+          "mean_total_variation_vs_source_when_covered": 0.5246643910539863,
+          "signed_ev_delta_vs_source_when_covered": 9.127208393195595
         },
         "name": "solver-row-made-category-argmax-v1",
         "rules": [
           {
             "action_scores": {
-              "0": 1,
+              "0": 0,
               "1": 0,
-              "2": 0
+              "2": 1
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -2116,8 +2116,8 @@
           {
             "action_scores": {
               "0": 0,
-              "1": 0,
-              "2": 1
+              "1": 1,
+              "2": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -2152,7 +2152,7 @@
         "player": 1,
         "profile_id": "plo4-solver-multi-size-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:a3cca22e8e97607f7ce528c1861c032d747ab51a56ce28f87b4e30f17ca5e076",
+        "rows_csv_sha256": "sha256:fdc6b7faf1ed225c962fb3c59500365462aa16dc0ee8f4e5fb520de5eed1a532",
         "tree_bet_fractions": [
           0.5,
           1.0
@@ -2177,7 +2177,7 @@
         "player": 1,
         "profile_id": "plo4-solver-two-raise-0",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:5739a23d810530e55764ddf8e78c09f6e2090664d92f8ad70fc189aa33639f0c",
+        "rows_csv_sha256": "sha256:b768404e1157544cd813da35f04021c0f88a67017dc3e7a63dcdc2c02787650d",
         "tree_bet_fractions": [
           0.5,
           1.0
@@ -2237,10 +2237,10 @@
         },
         "degradation": {
           "coverage_heldout_minus_in_domain": 0.0,
-          "local_regret_heldout_minus_in_domain": 29.980365998226,
-          "mean_total_variation_heldout_minus_in_domain": -0.24717234679006703,
+          "local_regret_heldout_minus_in_domain": 132.22665165396512,
+          "mean_total_variation_heldout_minus_in_domain": 0.41984370911710855,
           "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
-          "signed_ev_delta_heldout_minus_in_domain": -24.088481860547603
+          "signed_ev_delta_heldout_minus_in_domain": -140.1850165529057
         },
         "held_out_context": {
           "action_mapping": {
@@ -2273,14 +2273,14 @@
           ],
           "independent_best_response": "unsupported",
           "mapping_id": "v3-fold-call-all-in-to-raise05-all-in-v1",
-          "mean_local_regret_when_covered": 29.980365998226,
-          "mean_total_variation_vs_source_when_covered": 0.11136034036063339,
-          "mean_transfer_loss_vs_target_baseline_when_covered": 14.006206290325801,
+          "mean_local_regret_when_covered": 132.22665165396512,
+          "mean_total_variation_vs_source_when_covered": 0.9445081001710949,
+          "mean_transfer_loss_vs_target_baseline_when_covered": 131.0578081597101,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-heldout-transfer/v1",
-          "signed_ev_delta_vs_source_when_covered": -14.006206290325801,
-          "source_claims_sha256": "7cba6e895c89ffef2ac63aaa7c85045ae6e64770e9e8f059a7dbfee8ae623035",
+          "signed_ev_delta_vs_source_when_covered": -131.0578081597101,
+          "source_claims_sha256": "8c13fc73b99d7b4468dbed21d7c9ffa536b09b29c3b7006d0e4d5a10d615cfdb",
           "source_context_sha256": "233af8cafcf38a1484964c0caec24fab04a66ebf6b27c93c2cad30e10d1fb93f",
           "source_legal_actions": [
             0,
@@ -2314,12 +2314,12 @@
           "false_claims": [],
           "independent_best_response": "unsupported",
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.3585326871507004,
+          "mean_total_variation_vs_source_when_covered": 0.5246643910539863,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-candidate-report/v1",
-          "signed_ev_delta_vs_source_when_covered": 10.082275570221803,
-          "source_claims_sha256": "7cba6e895c89ffef2ac63aaa7c85045ae6e64770e9e8f059a7dbfee8ae623035",
+          "signed_ev_delta_vs_source_when_covered": 9.127208393195595,
+          "source_claims_sha256": "8c13fc73b99d7b4468dbed21d7c9ffa536b09b29c3b7006d0e4d5a10d615cfdb",
           "uncertainty": "not_estimated_for_finite_fixture",
           "unsupported_claims": []
         },
@@ -2573,16 +2573,16 @@
         "claims": {
           "coverage": 1.0,
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.21722652607005768,
-          "signed_ev_delta_vs_source_when_covered": 22.958257631221404
+          "mean_total_variation_vs_source_when_covered": 0.17431213491878944,
+          "signed_ev_delta_vs_source_when_covered": 5.702362082858544
         },
         "name": "solver-row-made-category-argmax-v1",
         "rules": [
           {
             "action_scores": {
-              "0": 0,
+              "0": 1,
               "1": 0,
-              "2": 1
+              "2": 0
             },
             "feature": "made_hand_score",
             "operator": "eq",
@@ -2627,7 +2627,7 @@
         "player": 1,
         "profile_id": "plo4-solver-mixed-sizes-1",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:d69a49e2118c218b82b1cfdc15e3b974c290aa104147c00b280ea0803a58e6ba",
+        "rows_csv_sha256": "sha256:b07945ad2ef6387a3e0d4f20240c1764ec91113c63c98f6e97c20aec62ca8c05",
         "tree_bet_fractions": [
           0.25,
           0.75
@@ -2651,7 +2651,7 @@
         "player": 1,
         "profile_id": "plo4-solver-two-raise-1",
         "row_count": 4,
-        "rows_csv_sha256": "sha256:0969ca26f4d417ff23aaa7a1aec8e1b9916fd31d82d3294b4509fc047075cfba",
+        "rows_csv_sha256": "sha256:bf7e39bc5733b30a2c888bb9032ff350a9950da6aa53f5a8cb9fd3a472fc716e",
         "tree_bet_fractions": [
           0.5,
           1.0
@@ -2711,9 +2711,9 @@
         "degradation": {
           "coverage_heldout_minus_in_domain": -0.8416114038201439,
           "local_regret_heldout_minus_in_domain": 0.0,
-          "mean_total_variation_heldout_minus_in_domain": 0.6912044383756234,
+          "mean_total_variation_heldout_minus_in_domain": -0.0770887434598304,
           "scope": "descriptive difference between distinct finite fixture contexts; not a causal effect or population estimate",
-          "signed_ev_delta_heldout_minus_in_domain": 163.6376234116637
+          "signed_ev_delta_heldout_minus_in_domain": 3.555527071704633
         },
         "held_out_context": {
           "action_mapping": {
@@ -2747,13 +2747,13 @@
           "independent_best_response": "unsupported",
           "mapping_id": "v3-fold-call-all-in-identity-v1",
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.908430964445681,
-          "mean_transfer_loss_vs_target_baseline_when_covered": -186.5958810428851,
+          "mean_total_variation_vs_source_when_covered": 0.09722339145895904,
+          "mean_transfer_loss_vs_target_baseline_when_covered": -9.257889154563177,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-heldout-transfer/v1",
-          "signed_ev_delta_vs_source_when_covered": 186.5958810428851,
-          "source_claims_sha256": "949a322ece69e0e477a9db92e7154115ef88b4317aa14ba0fecde979b135f18f",
+          "signed_ev_delta_vs_source_when_covered": 9.257889154563177,
+          "source_claims_sha256": "6159f76604da37fa6a9856233c14d375792c3c780b274c093016a5edf11de47c",
           "source_context_sha256": "ed240f23a0c94073f3b64f6eec4764dcdb72fa52706651bff2e6e02c1c39effa",
           "source_legal_actions": [
             0,
@@ -2786,12 +2786,12 @@
           "false_claims": [],
           "independent_best_response": "unsupported",
           "mean_local_regret_when_covered": 0.0,
-          "mean_total_variation_vs_source_when_covered": 0.21722652607005768,
+          "mean_total_variation_vs_source_when_covered": 0.17431213491878944,
           "numerical_claims_trusted": false,
           "rows": 4,
           "schema": "pe-strategy-generalization-candidate-report/v1",
-          "signed_ev_delta_vs_source_when_covered": 22.958257631221404,
-          "source_claims_sha256": "949a322ece69e0e477a9db92e7154115ef88b4317aa14ba0fecde979b135f18f",
+          "signed_ev_delta_vs_source_when_covered": 5.702362082858544,
+          "source_claims_sha256": "6159f76604da37fa6a9856233c14d375792c3c780b274c093016a5edf11de47c",
           "uncertainty": "not_estimated_for_finite_fixture",
           "unsupported_claims": []
         },
@@ -2871,7 +2871,7 @@
     ],
     "held_out_signed_ev_delta_range": [
       -176.53929985557238,
-      186.5958810428851
+      12.71307757288703
     ],
     "in_domain_coverage_range": [
       1.0,
