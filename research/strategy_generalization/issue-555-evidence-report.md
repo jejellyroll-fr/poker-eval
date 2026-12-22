@@ -27,7 +27,23 @@ The offline typed-candidate replay is deterministic, rejects fabricated features
 
 Corrected fitted-policy certification reports six of seven fitted policies with higher target-tree NashConv and one with lower NashConv. The three supported complete transfers remain higher than their target references by `+163.5187135`, `+21.3943179`, and `+16.7376015` chips; one transfer remains unsupported. These are exact declared-tree equilibrium-quality results under the declared hash-bound mappings, not fixed-opponent economic EV loss. Independent semantic review of cross-context mappings remains pending. Full values and reproduction commands are in `numerical-correction-report.md`.
 
-PR #700 adds an identically budgeted node-local target-fit versus source-transfer diagnostic on 20 v4→v3 nodes: full coverage, target-fit regret `0`–`1.62994`, transfer regret `0`–`11.85709` chips; transfer regret is higher at 3 nodes and equal at 17. This is diagnostic only and does not participate in held-out selection. PR #704 now composes one policy at a time against the frozen target solver and reports root EV for both seats. In this one-board/range/tree run, target-fit changes EV by `-0.28081832` chips for seat 0 and `+0.47157922` for seat 1. The source-row made-category argmax transfer changes EV by `+3.26691850` and `+6.59721273`, respectively, under both node mappings. These bounded fixed-opponent differences are not NashConv, equilibrium quality, or population transfer.
+PR #700 adds an identically budgeted node-local target-fit versus source-transfer diagnostic on 20 v4→v3 nodes: full coverage, target-fit regret `0`–`1.62994`, transfer regret `0`–`11.85709` chips; transfer regret is higher at 3 nodes and equal at 17. This is an in-sample diagnostic and does not participate in held-out selection.
+
+PR #704 adds the missing target-fitted weighted made-category argmax control using the same candidate generator and tie-breaking rule as source transfer. Its target rows are used for fitting and evaluation, so it is explicitly an in-sample diagnostic, not independent generalization evidence. For one target board/range/tree, the ten one-seat fixed-opponent EVs (each policy replaces one seat while the other remains the target solver) are:
+
+| Policy | Seat 0 EV | Seat 1 EV |
+|---|---:|---:|
+| Target solver | 42.6861606110 | 9.3138393890 |
+| Target mixed fit | 42.4053422896 | 9.7854186106 |
+| Target category argmax | 45.9530791099 | 18.0257373082 |
+| Identity source transfer | 45.9530791099 | 15.9110521215 |
+| Certified source transfer | 45.9530791099 | 15.9110521215 |
+
+These are separate one-seat compositions; they must not be joined into one profile. The matched category-argmax decomposition (`target solver − target argmax`, `target argmax − source transfer`, and their sum) is seat 0: `-3.2669184989`, `0`, `-3.2669184989` chips; seat 1: `-8.7118979192`, `+2.1146851867`, `-6.5972127326` chips. The previously reported mixed-fit-to-transfer deltas (`-3.54773682`, `-6.12563351`) compare different heuristic families and are cross-family differences, not additional transfer loss within the category-argmax family.
+
+The five complete profiles have separate exact best-response certificates. Target solver root EV `[42.6861606110, 9.3138393890]`, BR `[45.9530791099, 18.0257373082]`, gaps `[3.2669184989, 8.7118979192]`, NashConv `11.9788164181`, exploitability `5.9894082091`; target mixed fit root `[41.7764461217, 10.2235538783]`, BR `[47.2987849780, 18.9213322000]`, gaps `[5.5223388563, 8.6977783217]`, NashConv `14.2201171780`, exploitability `7.1100585890`; target category argmax root `[30.2686567164, 21.7313432836]`, BR `[52.0000000000, 25.6119402985]`, gaps `[21.7313432836, 3.8805970149]`, NashConv `25.6119402985`, exploitability `12.8059701493`; identity and certified transfer each root `[30.2686567164, 21.7313432836]`, BR `[59.7611940299, 25.6119402985]`, gaps `[29.4925373134, 3.8805970149]`, NashConv `33.3731343284`, exploitability `16.6865671642`. A separate exhaustive compatible-hand best-response traversal matches native certification within `1.5e-14` chips. The target argmax happens to attain exact BR against the frozen target opponent for each seat on this bounded fixture; this is fixture-specific and is not a general property of category argmax.
+
+Complete transfer artifacts were regenerated with the canonical #700 resolver. The v4-profile0→v3-profile1 certified policy hash is `sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`; its complete-profile NashConv remains `33.3731343284` chips. This removes reliance on the earlier pre-refactor certificate. Identity and certified mappings differ locally at node 15, but that node has zero reach in this composition. These bounded fixed-opponent EVs are not NashConv, equilibrium quality, or population transfer.
 
 ### Blocker ablation
 
@@ -43,13 +59,13 @@ The split builder groups declared board/suit-equivalence, tree/range family, and
 
 ## Acceptance status
 
-See `acceptance-matrix.md` for the requirement-by-requirement classification. The unresolved mandatory items are solver-derived blocker contexts and bounded independent two-street/root evaluation with policy-dependent reach. Matched target-fit attribution is partial at the node level. Thus #555 must remain open. No issue closure is proposed by this report.
+See `acceptance-matrix.md` for the requirement-by-requirement classification. Matched fixed-opponent attribution is now complete for five policy arms on one bounded target, but generalization across compatible source/target pairs, deterministic baselines, broader source-fit families, and held-out contexts remains outstanding. The unresolved mandatory items include solver-derived blocker contexts and bounded independent two-street/root evaluation with policy-dependent reach. Thus #555 must remain open. No issue closure is proposed by this report.
 
 ## Remaining limitations
 
 - No real-model LLM evidence; mock candidate conclusions that depend on corrected exports require review.
 - No broad opponent/population claim from the bounded fixture families.
-- Fixed-opponent root EV is now measured for one bounded v4-to-v3 PLO4 case; other profiles, deterministic baselines and broader source-fit families remain unmeasured.
+- Fixed-opponent root EV and complete-profile BR/NashConv are measured for one bounded v4-to-v3 PLO4 case; other target contexts, deterministic baselines and broader source-fit families remain unmeasured.
 - No composed root-level turn/river simplification control.
 - No solver-derived blocker ablation or independent two-street PLO4 composition.
 - Solver-derived blocker ablation and independent two-street PLO4 composition remain outstanding research work.

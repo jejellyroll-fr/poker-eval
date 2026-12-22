@@ -606,3 +606,64 @@ pairs) with both acting seats in each target fixture, and the replay covers
 recorded mock proposals rather than a real-model experiment. Run
 `ctest -R pe_strategy_generalization_bounded_study` to reproduce the C fixture
 and composite report in the build tree.
+
+## Matched fixed-opponent attribution and full-profile robustness (#704)
+
+PR #704 adds target-fitted weighted made-category argmax using the candidate
+generator and deterministic tie-breaking from #700. Because this arm is fitted
+and evaluated on the target rows, it is an in-sample diagnostic control, not
+held-out generalization evidence.
+
+The bounded PLO4 target has ten one-seat fixed-opponent EV results. Each
+composition replaces one seat while the other seat remains the frozen target
+solver; the two seat values are not one joint profile.
+
+| Policy | Seat 0 EV | Seat 1 EV |
+|---|---:|---:|
+| Target solver | 42.6861606110 | 9.3138393890 |
+| Target mixed fit | 42.4053422896 | 9.7854186106 |
+| Target category argmax | 45.9530791099 | 18.0257373082 |
+| Identity source transfer | 45.9530791099 | 15.9110521215 |
+| Certified source transfer | 45.9530791099 | 15.9110521215 |
+
+Matched decomposition for target-category argmax versus source transfer is:
+
+| Seat | Simplification loss | Additional transfer loss | Total loss |
+|---|---:|---:|---:|
+| 0 | -3.2669184989 | 0.0000000000 | -3.2669184989 |
+| 1 | -8.7118979192 | +2.1146851867 | -6.5972127326 |
+
+The mixed-fit-to-transfer deltas (`-3.54773682`, `-6.12563351` chips) are
+cross-family comparisons. They must not be interpreted as the additional
+transfer loss in the category-argmax family.
+
+Complete-profile certificates provide a separate equilibrium robustness view.
+Rows below show profile value, exact best-response values and gaps, then
+NashConv and exploitability, all in chips:
+
+| Complete profile | Profile EV (seat 0, seat 1) | BR EV (seat 0, seat 1) | BR gaps (seat 0, seat 1) | NashConv | Exploitability |
+|---|---:|---:|---:|---:|---:|
+| Target solver | (42.6861606110, 9.3138393890) | (45.9530791099, 18.0257373082) | (3.2669184989, 8.7118979192) | 11.9788164181 | 5.9894082091 |
+| Target mixed fit | (41.7764461217, 10.2235538783) | (47.2987849780, 18.9213322000) | (5.5223388563, 8.6977783217) | 14.2201171780 | 7.1100585890 |
+| Target category argmax | (30.2686567164, 21.7313432836) | (52.0000000000, 25.6119402985) | (21.7313432836, 3.8805970149) | 25.6119402985 | 12.8059701493 |
+| Identity source transfer | (30.2686567164, 21.7313432836) | (59.7611940299, 25.6119402985) | (29.4925373134, 3.8805970149) | 33.3731343284 | 16.6865671642 |
+| Certified source transfer | (30.2686567164, 21.7313432836) | (59.7611940299, 25.6119402985) | (29.4925373134, 3.8805970149) | 33.3731343284 | 16.6865671642 |
+
+An independent exact compatible-hand best-response traversal matches the native
+certificates within `1.5e-14` chips. On this fixture only, target category
+argmax attains each seat's exact best response against the frozen target
+opponent; this does not establish a general category-argmax property. The
+target-category argmax has higher fixed-opponent EV than the target solver for
+both seats while its complete-profile NashConv is higher (`25.61194` versus
+`11.97882`), illustrating why economic EV and equilibrium robustness are
+different quantities.
+
+The canonical #700 resolver regenerated the complete v4-profile0 to
+v3-profile1 transfer. Its certified policy hash is
+`sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`,
+with NashConv `33.3731343284` chips. Identity and certified mappings differ at
+node 15, which has zero reach in this composition. These are bounded results
+for one board/range/tree and one source-target pair. Solver-derived blocker
+ablation remains partial, and real-card two-street PLO4 root evaluation is
+still unsupported; see [`issue-555-evidence-report.md`](issue-555-evidence-report.md)
+and [`acceptance-matrix.md`](acceptance-matrix.md).
