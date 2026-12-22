@@ -189,6 +189,15 @@ def analyze_two_model_envelope(
             "worst_case_ev_chips": min(points[candidate]),
             "maximum_regret_chips": max(regret_values),
         }
+    sample_points = {domain[0], domain[1]}
+    sample_points.update(domain[0] + (domain[1] - domain[0]) * fraction
+                         for fraction in (0.25, 0.5, 0.75))
+    sample_points.update(value for value in boundaries if domain[0] <= value <= domain[1])
+    sampled_curve = [
+        {"p_model_b": p, "candidate_ev_chips": {candidate: ev(candidate, p)
+                                                   for candidate in candidates}}
+        for p in sorted(sample_points)
+    ]
     return {
         "schema": SCHEMA,
         "model_a": model_a,
@@ -196,6 +205,7 @@ def analyze_two_model_envelope(
         "domain": [domain[0], domain[1]],
         "mixture_semantics": "opponent_type_sampled_once_before_hand",
         "candidate_summary": candidate_summary,
+        "sampled_curve": sampled_curve,
         "pairwise": pairwise,
         "optimal_candidate_envelope": merged_envelope,
         "tolerances": {"absolute": abs_tol, "relative": rel_tol},
@@ -264,10 +274,10 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     with (output_dir / "economic-break-even-v1.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["candidate", "model_a_ev_chips", "model_b_ev_chips", "worst_case_ev_chips", "maximum_regret_chips"])
-        for candidate, row in result["candidate_summary"].items():
-            writer.writerow([candidate, row["ev_model_a_chips"], row["ev_model_b_chips"],
-                             row["worst_case_ev_chips"], row["maximum_regret_chips"]])
+        writer.writerow(["p_model_b", "candidate", "ev_chips"])
+        for sample in result["sampled_curve"]:
+            for candidate, value in sample["candidate_ev_chips"].items():
+                writer.writerow([sample["p_model_b"], candidate, value])
     context = result.get("source_context", {})
     lines = ["# Two-model fixed-policy break-even analysis", "",
              f"Source: `{source_path}` (SHA-256 `{source_sha256}`).", "",
@@ -279,6 +289,10 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
              "|---|---:|---:|---:|---:|"]
     for candidate, row in result["candidate_summary"].items():
         lines.append(f"| {candidate} | {row['ev_model_a_chips']:.12f} | {row['ev_model_b_chips']:.12f} | {row['worst_case_ev_chips']:.12f} | {row['maximum_regret_chips']:.12f} |")
+    lines += ["", "## Sampled EV curve", "", "| Model B weight p | Candidate | EV (chips) |", "|---:|---|---:|"]
+    for sample in result["sampled_curve"]:
+        for candidate, value in sample["candidate_ev_chips"].items():
+            lines.append(f"| {sample['p_model_b']:.12%} | {candidate} | {value:.12f} |")
     lines += ["", "## Pairwise results", "", "| Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |", "|---|---|---|---:|---:|---:|"]
     for pair in result["pairwise"]:
         crossing = pair["crossing_probability_model_b"]

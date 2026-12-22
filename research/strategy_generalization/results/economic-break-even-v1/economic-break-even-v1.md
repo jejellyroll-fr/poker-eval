@@ -15,6 +15,32 @@ Model type is sampled once before the hand and remains fixed. This is not a popu
 | target_category_argmax | 18.025737308209 | 21.731343283582 | 18.025737308209 | 1.552238805970 |
 | target_solver | 9.313839388978 | 22.111311906274 | 9.313839388978 | 8.711897919232 |
 
+## Sampled EV curve
+
+| Model B weight p | Candidate | EV (chips) |
+|---:|---|---:|
+| 0.000000000000% | certified_transfer | 15.911052121542 |
+| 0.000000000000% | target_category_argmax | 18.025737308209 |
+| 0.000000000000% | target_solver | 9.313839388978 |
+| 25.000000000000% | certified_transfer | 17.754184613545 |
+| 25.000000000000% | target_category_argmax | 18.952138802053 |
+| 25.000000000000% | target_solver | 12.513207518302 |
+| 50.000000000000% | certified_transfer | 19.597317105547 |
+| 50.000000000000% | target_category_argmax | 19.878540295896 |
+| 50.000000000000% | target_solver | 15.712575647626 |
+| 57.669185151185% | certified_transfer | 20.162730079120 |
+| 57.669185151185% | target_category_argmax | 20.162730079120 |
+| 57.669185151185% | target_solver | 16.694037509649 |
+| 75.000000000000% | certified_transfer | 21.440449597550 |
+| 75.000000000000% | target_category_argmax | 20.804941789739 |
+| 75.000000000000% | target_solver | 18.911943776950 |
+| 95.820785303659% | certified_transfer | 22.975468233637 |
+| 95.820785303659% | target_category_argmax | 21.576478054071 |
+| 95.820785303659% | target_solver | 21.576478054071 |
+| 100.000000000000% | certified_transfer | 23.283582089552 |
+| 100.000000000000% | target_category_argmax | 21.731343283582 |
+| 100.000000000000% | target_solver | 22.111311906274 |
+
 ## Pairwise results
 
 | Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |

@@ -39,6 +39,13 @@ def test_checked_in_artifact_reproduces_transfer_argmax_break_even():
     )
     assert crossing["difference_at_model_a_chips"] == pytest.approx(-2.114685186667371)
     assert crossing["difference_at_model_b_chips"] == pytest.approx(1.5522388059701484)
+    samples = {row["p_model_b"]: row["candidate_ev_chips"] for row in result["sampled_curve"]}
+    assert samples[0.5]["certified_transfer"] - samples[0.5]["target_category_argmax"] == pytest.approx(
+        -0.2812231903486122, abs=1e-12
+    )
+    assert samples[0.75]["certified_transfer"] - samples[0.75]["target_category_argmax"] == pytest.approx(
+        0.6355078078107681, abs=1e-12
+    )
 
 
 def test_direct_endpoint_evaluations_match_linear_mixture():

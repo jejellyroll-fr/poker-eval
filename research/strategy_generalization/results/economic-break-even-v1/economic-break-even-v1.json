@@ -105,6 +105,64 @@
       "status": "UNIQUE_CROSSING"
     }
   ],
+  "sampled_curve": [
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 15.911052121542015,
+        "target_category_argmax": 18.025737308209386,
+        "target_solver": 9.313839388977703
+      },
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 17.754184613544574,
+        "target_category_argmax": 18.952138802052563,
+        "target_solver": 12.513207518301734
+      },
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 19.597317105547127,
+        "target_category_argmax": 19.87854029589574,
+        "target_solver": 15.712575647625766
+      },
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 20.16273007912046,
+        "target_category_argmax": 20.16273007912046,
+        "target_solver": 16.694037509649274
+      },
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 21.440449597549684,
+        "target_category_argmax": 20.804941789738916,
+        "target_solver": 18.911943776949798
+      },
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 22.97546823363704,
+        "target_category_argmax": 21.57647805407084,
+        "target_solver": 21.57647805407084
+      },
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 23.28358208955224,
+        "target_category_argmax": 21.731343283582092,
+        "target_solver": 22.11131190627383
+      },
+      "p_model_b": 1.0
+    }
+  ],
   "schema": "pe-economic-break-even/v1",
   "source_artifact": {
     "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
