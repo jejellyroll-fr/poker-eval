@@ -36,6 +36,7 @@ if str(_HERE) not in sys.path:
 
 import solver_profile_rows as rows_export
 from cross_context_transfer import canonical_action_mapping_hash
+from decision_signature_mapping import resolve_certified_source_node
 from policy_artifacts import persist_policy_artifacts
 from solver_policy_certification import apply_fitted_policy
 from solver_profiles import (
@@ -455,18 +456,14 @@ def evaluate_complete_policy_transfer(
                 _require(mapping is not None,
                          f"{experiment_id} target node {node_id} has no declared "
                          "node-type action mapping")
-                seat = str(target_node["player"])
-                source_node_id = mapping["source_node_by_seat"][seat]
-                source_node = source_solved["nodes"].get(source_node_id)
+                source_node_id, source_node, pair_error = resolve_certified_source_node(
+                    source_solved["nodes"], target_node, mapping
+                )
                 _require(source_node is not None,
                          f"{experiment_id} source node {source_node_id} not found")
-                _require(source_node["player"] == target_node["player"],
-                         f"{experiment_id} node {node_id} source and target "
-                         "acting seats differ")
-                _require(source_node["action_ids"] ==
-                         mapping["source_action_ids"],
-                         f"{experiment_id} node {node_id} source action IDs "
-                         "differ from the declared mapping")
+                _require(pair_error is None,
+                         f"{experiment_id} node {node_id} certified decision "
+                         f"signature mismatch: {pair_error}")
                 category_actions = build_category_action_map(source_node)
                 category_rules = []
                 for category, source_action in sorted(category_actions.items()):
