@@ -469,7 +469,8 @@
     "#721": "open issue; no implementation PR identified; economic selection foundation #712/#713/#717-719",
     "pushes": "none",
     "#722": "open PR based on #711; fixed-policy BR/NashConv evidence only, no root EV; separate schema; schema is not accepted by #716 validator because nested certificates omit root EV.",
-    "#710\u2192#723": "#723 open/pushed on #710; partial fixed-bet single-turn-board native policy export; target not reached, no multi-size/history-composed policy or river reach propagation"
+    "#710\u2192#723": "#723 open/pushed on #710; partial fixed-bet single-turn-board native policy export; target not reached, no multi-size/history-composed policy or river reach propagation",
+    "review_threads": "0 unresolved across all reviewed open PRs including #723"
   },
   "issues": [
     {
@@ -527,7 +528,8 @@
       717,
       718,
       719,
-      722
+      722,
+      723
     ]
   },
   "current_local_heads": {
@@ -547,5 +549,6 @@
     "#708": "30338895c083e0cf96f78a63baf825dce8b93210",
     "#709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
     "#714": "f4ec402e46f884acc21096c075d11858043612af"
-  }
+  },
+  "plan_refresh_parent_head": "b8af91a269e6e34ad8a183d930c5c8cbd813f010"
 }
