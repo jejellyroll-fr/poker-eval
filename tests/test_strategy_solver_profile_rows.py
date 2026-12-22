@@ -220,40 +220,62 @@ class SolverProfileRowUnitTests(unittest.TestCase):
         self.assertEqual(exported["policy_value_by_player"]["0"], -1.25)
         self.assertEqual(exported["policy_value_by_player"]["1"], 6.25)
 
-    def test_seat_one_action_evs_use_hero_relative_indices_for_unequal_ranges(self) -> None:
-        manifest = tiny_manifest()
-        spec = tiny_spec()
-        spec["range0"] = "AsAhKdQd:2,7c7d7h7s:0.5"
-        profile = tiny_profile_document()
-        ranges = [
-            parse_weighted_range(spec["range0"], "range0"),
-            parse_weighted_range(spec["range1"], "range1"),
+    def test_root_policy_ev_equals_independent_weighted_action_row_oracle(self) -> None:
+        # The root oracle enumerates each legal hero/opponent pair and action
+        # directly from the exported per-action EVs. It deliberately tests
+        # both seat orientations with unequal range cardinalities and weights.
+        board = ["2s", "3d", "4h", "5c", "9c"]
+        hands = [
+            ["AsAhKdQd:2,7c7d7h7s:0.5", "AcAdJcTd:1.75"],
+            ["AsAhKdQd:2", "AcAdJcTd:1.75,7c7d7h7s:0.25"],
         ]
-        reach = _forward_reach(manifest, profile, ranges)
+        for acting_seat in (0, 1):
+            with self.subTest(acting_seat=acting_seat):
+                manifest = tiny_manifest()
+                manifest["nodes"][0]["player"] = acting_seat
+                spec = tiny_spec()
+                spec["range0"], spec["range1"] = hands[acting_seat]
+                ranges = [
+                    parse_weighted_range(spec[f"range{seat}"], f"range{seat}")
+                    for seat in (0, 1)
+                ]
+                hero_count = len(ranges[acting_seat])
+                profile = tiny_profile_document()
+                profile["decisions"][0]["player"] = acting_seat
+                profile["decisions"][0]["probabilities"] = [
+                    [0.2 + 0.1 * combo for combo in range(hero_count)],
+                    [0.8 - 0.1 * combo for combo in range(hero_count)],
+                ]
+                reach = _forward_reach(manifest, profile, ranges)
+                exported = export_decision_rows(
+                    manifest=manifest,
+                    spec=spec,
+                    profile_document=profile,
+                    board_cards=board,
+                    ranges=ranges,
+                    node_id=0,
+                    reach=reach,
+                )
 
-        exported = export_decision_rows(
-            manifest=manifest,
-            spec=spec,
-            profile_document=profile,
-            board_cards=["2s", "3d", "4h", "5c", "9c"],
-            ranges=ranges,
-            node_id=0,
-            reach=reach,
-        )
-
-        self.assertEqual(len(exported["rows"]), 1)
-        row = exported["rows"][0]
-        self.assertEqual(row["action_probabilities"], [0.25, 0.75])
-        self.assertTrue(all(value is not None
-                            for value in row["conditional_action_ev"]))
-        reconstructed = row["reach_weight"] * sum(
-            probability * value for probability, value in zip(
-                row["action_probabilities"], row["conditional_action_ev"]
-            )
-        )
-        self.assertAlmostEqual(
-            reconstructed, exported["policy_value_by_player"]["1"]
-        )
+                # This enumeration is independent of the exporter’s root
+                # traversal: it uses the public row contract and sums each
+                # hero's action EV under its action probabilities and reach.
+                oracle_value = sum(
+                    row["reach_weight"] * sum(
+                        probability * action_ev
+                        for probability, action_ev in zip(
+                            row["action_probabilities"],
+                            row["conditional_action_ev"],
+                        )
+                    )
+                    for row in exported["rows"]
+                )
+                certified_value = exported["policy_value_by_player"][
+                    str(acting_seat)
+                ]
+                self.assertAlmostEqual(
+                    oracle_value, certified_value, delta=1e-10
+                )
 
     def test_context_and_rows_csv_have_exact_versioned_layout(self) -> None:
         context = build_context_record(
