@@ -13,7 +13,7 @@
       "raise_fractions": [1.0],
       "min_raise": 2,
       "range0": "AsKsQsJs:1,AhKhQhTh:0.5,AdKdQdTd:1,KcQcJcTc:1",
-      "range1": "AsAhKhQh:1,AcAdKcQc:0.5,KsKhJdTd:1,9c9h8c7c:1",
+      "range1": "AsAhKhQh:1,AdAhKdKh:0.5,KsKhJdTd:1,9c9h8c7c:1",
       "algorithm": "dcfr",
       "seed": 3201,
       "iterations": 100,
