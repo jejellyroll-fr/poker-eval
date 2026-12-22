@@ -130,15 +130,23 @@ def weighting_summary(
         weights = {model: float(prior[model]) / total for model in values}
         prior_kind = "declared_model_prior"
     behavior_weights: dict[str, float] = defaultdict(float)
-    behavior_value: dict[str, float] = {}
+    behavior_values: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for model, weight in weights.items():
         behavior = identities[model]
         behavior_weights[behavior] += weight
-        behavior_value[behavior] = float(values[model])
+        behavior_values[behavior].append((weight, float(values[model])))
     if prior is None:
         distinct_weights = {key: 1.0 / len(behavior_weights) for key in behavior_weights}
+        behavior_value = {
+            key: sum(value for _weight, value in items) / len(items)
+            for key, items in behavior_values.items()
+        }
     else:
         distinct_weights = dict(behavior_weights)
+        behavior_value = {
+            key: sum(weight * value for weight, value in items) / behavior_weights[key]
+            for key, items in behavior_values.items()
+        }
     return {"declared_model_count": len(values), "distinct_behavior_count": len(behavior_weights),
             "duplicate_groups": duplicate_groups(identities), "prior_kind": prior_kind,
             "declared_weights": weights,

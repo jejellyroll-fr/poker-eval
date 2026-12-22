@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -37,11 +38,31 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
     assert finite_proxy["status"] == "CONSTRUCTED_FINITE_MODEL_SET_PROXY"
     assert finite_proxy["population_inference"] is False
     assert len(finite_proxy["model_weights"]) == 8
+    assert finite_proxy["prior"] == "uniform over the eight explicitly declared persisted/stress policies"
     assert "check_call_passive_seat0" in finite_proxy["model_weights"]
     assert sum(finite_proxy["model_weights"].values()) == pytest.approx(1.0)
     assert set(finite_proxy["model_weights"]) == set(finite_proxy["model_policy_hashes"])
     assert all(value == pytest.approx(1 / 8)
                for value in finite_proxy["model_weights"].values())
+    aggregate = finite_proxy["aggregate_preserving_model_check"]
+    assert aggregate["registry_ref"] == {
+        "model_id": "same_aggregate_different_combo_seat0", "revision": "v2",
+    }
+    registry = json.loads((ROOT / "research/strategy_generalization/results/"
+                           "opponent-model-registry-v1.json").read_text())
+    aggregate_entry = next(item for item in registry["records"]
+                           if item["model_id"] == aggregate["registry_ref"]["model_id"]
+                           and item["revision"] == aggregate["registry_ref"]["revision"])
+    assert finite_proxy["model_policy_hashes"]["same_aggregate_different_combo_seat0"] == \
+        aggregate_entry["full_policy_artifact_hash"]
+    persisted = json.loads((ROOT / "research/strategy_generalization/results/"
+                            "fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json").read_text())
+    persisted_proxy = persisted["scope"]["constructed_finite_model_set_proxy"]
+    assert persisted_proxy["prior"] == finite_proxy["prior"]
+    assert persisted_proxy["model_policy_hashes"] == finite_proxy["model_policy_hashes"]
+    assert persisted_proxy["aggregate_preserving_model_check"]["delta"] == pytest.approx(
+        aggregate_entry["effective_perturbation"]
+    )
     assert finite_proxy["uniform_prior_mean_root_ev_chips"][
         "blocker_blind_category_heuristic"
     ] == pytest.approx(
