@@ -1,0 +1,221 @@
+{
+  "records": [
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "generation_algorithm": "persisted-canonical-transfer-v2",
+      "model_id": "certified_transfer_seat0",
+      "opponent_seat": 0,
+      "parameters": {},
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.certified_transfer_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "generation_algorithm": "check-call-passive-v1",
+      "model_id": "check_call_passive_seat0",
+      "opponent_seat": 0,
+      "parameters": {},
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.check_call_passive_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "generation_algorithm": "fold-scaled-v1",
+      "model_id": "overfold_stress_seat0",
+      "opponent_seat": 0,
+      "parameters": {
+        "fold_multiplier": 1.5
+      },
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.overfold_stress_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": 0.05,
+      "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "generation_algorithm": "aggregate-preserving-fixed-node-v1",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "opponent_seat": 0,
+      "parameters": {
+        "combo_indices": [
+          0,
+          1
+        ],
+        "node_id": 30
+      },
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.same_aggregate_different_combo_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+      "requested_perturbation": 0.05,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": "clipped to half the maximum admissible delta selected by seat-symmetric stress scan",
+      "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": 0.037814505662098916,
+      "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+      "generation_algorithm": "seat-symmetric-max-stress-half-margin-v1",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "opponent_seat": 0,
+      "parameters": {
+        "clipping": "half maximum admissible perturbation",
+        "combo_indices": [
+          0,
+          1
+        ],
+        "node_id": 30,
+        "seat": 0
+      },
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "PR #708 solver-blocker-ablation-v4.json; regenerated with #708 seat-symmetric generator and declared ranges",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+      "requested_perturbation": 0.05,
+      "revision": "v2",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "generation_algorithm": "persisted-policy-v1",
+      "model_id": "target_category_argmax_seat0",
+      "opponent_seat": 0,
+      "parameters": {},
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.target_category_argmax_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "generation_algorithm": "persisted-policy-v1",
+      "model_id": "target_mixed_fit_seat0",
+      "opponent_seat": 0,
+      "parameters": {},
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.target_mixed_fit_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "generation_algorithm": "persisted-policy-v1",
+      "model_id": "target_solver_seat0",
+      "opponent_seat": 0,
+      "parameters": {},
+      "parent_policy_hash": null,
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.target_solver_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
+      "adjustment_reason": null,
+      "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": null,
+      "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+      "generation_algorithm": "fold-scaled-v1",
+      "model_id": "underfold_stress_seat0",
+      "opponent_seat": 0,
+      "parameters": {
+        "fold_multiplier": 0.5
+      },
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "opponent-robustness-v1.json/opponent_model_policy_documents.underfold_stress_seat0",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+      "requested_perturbation": null,
+      "revision": "v1",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    }
+  ],
+  "schema": "pe-555-opponent-model-registry/v1"
+}

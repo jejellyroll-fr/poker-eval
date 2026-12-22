@@ -1,0 +1,71 @@
+{
+  "schema": "pe-555-opponent-model-consumer-manifest/v1",
+  "registry": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+  "consumers": [
+    {
+      "pull_request": 707,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v1",
+      "status": "MIGRATED"
+    },
+    {
+      "pull_request": 708,
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v2",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "status": "PENDING_BRANCH_SYNC"
+    },
+    {
+      "pull_request": 709,
+      "artifact": "research/strategy_generalization/results/strategy-explanations-v1.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v2",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "status": "PENDING_BRANCH_SYNC"
+    },
+    {
+      "pull_request": 705,
+      "artifact": "research/strategy_generalization/results/policy-interventions-v1.json",
+      "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    },
+    {
+      "pull_request": 706,
+      "artifact": "research/strategy_generalization/results/multi-context-generalization-v1.json",
+      "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    },
+    {
+      "pull_request": 712,
+      "artifact": "research/strategy_generalization/results/multimodel-economic-regions-v1.json",
+      "model_revisions": [
+        {"model_id": "certified_transfer_seat0", "revision": "v1"},
+        {"model_id": "check_call_passive_seat0", "revision": "v1"},
+        {"model_id": "overfold_stress_seat0", "revision": "v1"},
+        {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"},
+        {"model_id": "target_category_argmax_seat0", "revision": "v1"},
+        {"model_id": "target_mixed_fit_seat0", "revision": "v1"},
+        {"model_id": "target_solver_seat0", "revision": "v1"},
+        {"model_id": "underfold_stress_seat0", "revision": "v1"}
+      ],
+      "supplemental_binding": "research/strategy_generalization/results/model-registry-v2/multimodel-regions-registry-v2.json",
+      "status": "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+    },
+    {
+      "pull_request": 713,
+      "artifact": "research/strategy_generalization/results/economic-break-even-v1.json",
+      "model_revisions": [
+        {"model_id": "check_call_passive_seat0", "revision": "v1"},
+        {"model_id": "target_solver_seat0", "revision": "v1"}
+      ],
+      "supplemental_binding": "research/strategy_generalization/results/model-registry-v2/economic-break-even-registry-v2.json",
+      "status": "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+    }
+  ]
+}
