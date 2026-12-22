@@ -74,9 +74,28 @@ def build_bundle(root: Path) -> dict[str, Any]:
     if attribution["target_policy_hash"] != composed_argmax["strategy_hash"] or \
             attribution["transferred_policy_hash"] != composed_transfer["strategy_hash"]:
         raise ValueError("combo attribution target hash differs from target argmax")
+    expected_ranges = manifest_range_hashes
+    for label, candidate, composed in (
+            ("target_fit_made_category_argmax-seat1", argmax, composed_argmax),
+            ("certified_source_row_argmax-seat1", transfer, composed_transfer)):
+        certificate = next(item for item in root_certificates["results"]
+                           if item["label"] == label)
+        if (certificate.get("candidate_policy_hash") != candidate["strategy_hash"]
+                or certificate.get("composed_policy_hash") != composed["strategy_hash"]
+                or certificate.get("tree_hash") != manifest["tree_hash"]
+                or certificate.get("range_hashes") != expected_ranges):
+            raise ValueError(f"root certificate policy provenance mismatch: {label}")
+    for label, candidate in (("target_fit_category_argmax", argmax),
+                             ("certified_transfer", transfer)):
+        complete = complete_certificates[label]
+        if (complete.get("policy_hash") != candidate["strategy_hash"]
+                or complete.get("tree_hash", manifest["tree_hash"]) != manifest["tree_hash"]):
+            raise ValueError(f"complete profile certificate policy mismatch: {label}")
     blocker_rows = {(item["node"], item["hero_hand"]): item
                     for item in blockers["hero_conditioned_opponent_actions"]}
-    combo_names = ["5c5d4h2c", "QcQdJdJh", "AcAhKcKh", "9h9d7s7h"]
+    combo_names = [str(item) for item in attribution["combo_order_seat1"]]
+    if len(combo_names) != int(argmax["combo_width"]):
+        raise ValueError("verified combo order does not match policy width")
     certificate_rows = root_certificates["results"]
 
     def root_result(label: str) -> dict[str, Any]:
@@ -93,6 +112,12 @@ def build_bundle(root: Path) -> dict[str, Any]:
             source_row = _row(rows, node_id, hand)
             target_probs = [float(v[combo_index]) for v in target_policy["probabilities"]]
             transfer_probs = [float(v[combo_index]) for v in transfer_policy["probabilities"]]
+            target_root = _decision(argmax, 0)
+            transfer_root = _decision(transfer, 0)
+            target_check = float(target_root["probabilities"][
+                target_root["action_ids"].index("check")][combo_index])
+            transfer_check = float(transfer_root["probabilities"][
+                transfer_root["action_ids"].index("check")][combo_index])
             changed = any(abs(left - right) > 1e-12
                           for left, right in zip(target_probs, transfer_probs, strict=True))
             examples.append({
@@ -105,7 +130,20 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 "target_argmax_probabilities": target_probs,
                 "transferred_probabilities": transfer_probs,
                 "conditional_action_ev_chips": source_row["conditional_action_ev"],
-                "combo_reach_weight": source_row["reach_weight"],
+                "conditional_action_ev_policy": "target solver baseline rows",
+                "baseline_combo_reach_weight": source_row["reach_weight"],
+                "baseline_reach_policy": "target solver",
+                "candidate_history_reach_probability": {
+                    "target_argmax": 1.0 if node_id == 0 else target_check,
+                    "transferred": 1.0 if node_id == 0 else transfer_check,
+                },
+                "candidate_conditional_action_ev_chips": {
+                    "target_argmax": source_row["conditional_action_ev"]
+                    if node_id == 0 or target_check > 0 else None,
+                    "transferred": source_row["conditional_action_ev"]
+                    if node_id == 0 or transfer_check > 0 else None,
+                },
+                "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
                 "controlled_root_ev_loss_chips": combo_losses.get(hand, 0.0) if changed else 0.0,
                 "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
                 "opponent_blocker_contexts": {
@@ -248,7 +286,7 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
             raise ValueError("action probability width mismatch")
         if abs(sum(example["target_argmax_probabilities"]) - 1.0) > 1e-9 or abs(sum(example["transferred_probabilities"]) - 1.0) > 1e-9:
             raise ValueError("action probabilities do not normalize")
-        for field in ("controlled_root_ev_loss_chips", "combo_reach_weight"):
+        for field in ("controlled_root_ev_loss_chips", "baseline_combo_reach_weight"):
             if not math.isfinite(float(example[field])):
                 raise ValueError(f"non-finite {field}")
     for item in bundle["unsupported"]:
@@ -267,10 +305,13 @@ def verify_evidence(root: Path, bundle: dict[str, Any]) -> None:
         actual = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
         if actual != item["sha256"]:
             raise ValueError(f"evidence digest mismatch: {path.name}")
+    expected = build_bundle(root)
+    if bundle != expected:
+        raise ValueError("bundle claims do not match verified source inputs")
 
 
-def render_summary(bundle: dict[str, Any]) -> str:
-    validate_bundle(bundle)
+def render_summary(root: Path, bundle: dict[str, Any]) -> str:
+    verify_evidence(root, bundle)
     att = bundle["attribution"]
     return (f"{bundle['bundle_id']}: seat 1 EV {att['root_ev_by_subset_seat1']['none']:.10f} "
             f"to {att['root_ev_by_subset_seat1']['both']:.10f} chips; "
@@ -278,8 +319,8 @@ def render_summary(bundle: dict[str, Any]) -> str:
             f"Scope: {bundle['uncertainty']}.")
 
 
-def render_detail(bundle: dict[str, Any]) -> str:
-    validate_bundle(bundle)
+def render_detail(root: Path, bundle: dict[str, Any]) -> str:
+    verify_evidence(root, bundle)
     return json.dumps(bundle, indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
@@ -288,5 +329,5 @@ if __name__ == "__main__":
     output = here / "results" / "fixed-opponent-plo4-v1" / "strategy-explanation-v1.json"
     bundle = build_bundle(here)
     verify_evidence(here, bundle)
-    output.write_text(render_detail(bundle), encoding="utf-8")
-    print(render_summary(bundle))
+    output.write_text(render_detail(here, bundle), encoding="utf-8")
+    print(render_summary(here, bundle))

@@ -24,8 +24,8 @@ def test_explanation_bundle_is_deterministic_and_artifact_bound():
     second = build_bundle(research)
     assert first == second
     verify_evidence(research, first)
-    assert render_summary(first) == render_summary(second)
-    assert render_detail(first) == render_detail(second)
+    assert render_summary(research, first) == render_summary(research, second)
+    assert render_detail(research, first) == render_detail(research, second)
     board = first["context"]["board"].replace(",", "")
     assert {board[index:index + 2] for index in range(0, len(board), 2)} == {
         "Kd", "Ks", "Td", "8h", "3d"
@@ -82,3 +82,22 @@ def test_evidence_digest_tampering_is_rejected(tmp_path: Path):
     (destination / tampered["path"]).write_text("{}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="digest mismatch"):
         verify_evidence(staged, bundle)
+
+
+def test_render_rejects_claim_mutation_even_with_valid_evidence():
+    research = ROOT / "research" / "strategy_generalization"
+    bundle = build_bundle(research)
+    forged = copy.deepcopy(bundle)
+    forged["attribution"]["root_ev_by_subset_seat1"]["both"] += 1.0
+    with pytest.raises(ValueError, match="claims do not match"):
+        render_summary(research, forged)
+
+
+def test_candidate_reach_is_separate_from_baseline_rows():
+    bundle = build_bundle(ROOT / "research" / "strategy_generalization")
+    row = next(item for item in bundle["examples"]
+               if item["node"] == 3 and item["combo"] == "AcAhKcKh")
+    assert row["baseline_reach_policy"] == "target solver"
+    assert row["candidate_history_reach_probability"]["transferred"] == 0.0
+    assert row["candidate_conditional_action_ev_chips"]["transferred"] is None
+    assert row["candidate_history_reach_probability"]["target_argmax"] > 0.0
