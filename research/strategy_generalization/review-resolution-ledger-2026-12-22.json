@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-22T20:53:00Z",
+  "snapshot_at": "2026-12-22T20:55:00Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -9872,9 +9872,10 @@
         "command": "pytest -q tests/test_policy_interventions.py",
         "result": "7 passed"
       },
-      "checks_snapshot": "35 required/optional checks pending, including Codacy Static Code Analysis; 2 nonblocking/weekly checks skipping.",
+      "checks_snapshot": "36 checks total: Codacy Static Code Analysis PASS; 33 pending; 2 skipped (weekly Debug + Sanitizers, Performance Benchmarks).",
       "review_thread_id": "PRRT_kwDOH_b8eM7HvqYx",
-      "thread_state": "unresolved, not outdated"
+      "thread_state": "unresolved, not outdated",
+      "codacy": "SUCCESS"
     }
   ],
   "issue_context": {
