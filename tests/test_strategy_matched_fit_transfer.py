@@ -1,36 +1,138 @@
 from __future__ import annotations
 
+import copy
+import json
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from matched_fit_transfer import evaluate
+from decision_signature_mapping import MappingResolutionError, resolve_node_mapping
+from matched_fit_transfer import (
+    CERTIFIED_PLAN,
+    SOURCE_REPORT,
+    TARGET_REPORT,
+    _profile,
+    evaluate,
+)
 
 
-class MatchedFitTransferTests(unittest.TestCase):
-    def test_matched_diagnostic_is_deterministic_and_fail_closed(self) -> None:
-        first = evaluate()
-        second = evaluate()
-        self.assertEqual(first, second)
-        self.assertEqual(first["node_count"], 20)
-        self.assertEqual(first["candidate_family"],
-                         "weighted-made-category-argmax-v1")
-        self.assertEqual(first["tuning_attempts"], 0)
-        self.assertIn("diagnostic", first["selection"])
-        for node in first["nodes"]:
-            self.assertEqual(node["target_fit"]["coverage"], 1.0)
-            self.assertEqual(node["source_transfer"]["coverage"], 1.0)
-            self.assertEqual(node["complexity"]["features"], 1)
-            self.assertEqual(node["complexity"]["rules"],
-                             len(node["common_categories"]))
-            self.assertEqual(node["action_mapping"], {
-                str(action): action
-                for action in range(len(node["action_ids"]))
-            })
-        self.assertIn("no policy composition", first["limitations"][0])
-        self.assertIn("fixed-opponent", first["limitations"][1])
+def profiles() -> tuple[dict, dict, list[dict]]:
+    source = _profile(SOURCE_REPORT, "plo4-solver-flush-quads-0")
+    target = _profile(TARGET_REPORT, "plo4-solver-two-raise-1")
+    plan = json.loads(CERTIFIED_PLAN.read_text(encoding="utf-8"))
+    experiment = next(x for x in plan["experiments"]
+                      if x["experiment_id"] == "v4-profile0-to-v3-profile1")
+    return source, target, experiment["node_type_mappings"]
+
+
+class DecisionSignatureMappingTests(unittest.TestCase):
+    def test_strategies_are_distinct_and_reproduce_target_15_discrepancy(self) -> None:
+        report = evaluate()
+        identity = report["mapping_strategies"]["identity_node_id"]
+        certified = report["mapping_strategies"]["certified_decision_signature"]
+        self.assertEqual(identity["resolved_count"] + identity["rejected_count"],
+                         identity["target_node_count"])
+        self.assertEqual(certified["resolved_count"] + certified["rejected_count"],
+                         certified["target_node_count"])
+        left = next(n for n in identity["nodes"] if n["target_node"] == 15)
+        right = next(n for n in certified["nodes"] if n["target_node"] == 15)
+        self.assertNotEqual(left["source_node"], right["source_node"])
+        self.assertEqual(left["source_transfer"]["coverage"], 1.0)
+        self.assertEqual(right["source_transfer"]["coverage"], 1.0)
+        self.assertNotEqual(left["source_transfer_per_combo"],
+                            right["source_transfer_per_combo"])
+        self.assertGreater(left["additional_transfer_regret_chips"],
+                           right["additional_transfer_regret_chips"])
+        comparison = next(n for n in report["nodes"] if n["target_node"] == 15)
+        self.assertEqual(comparison["compared_combo_count"], len(left["source_transfer_per_combo"]))
+        self.assertGreater(comparison["differing_combo_action_distributions"], 0)
+
+    def test_resolution_reports_tree_range_history_and_provenance(self) -> None:
+        source, target, mappings = profiles()
+        resolved = resolve_node_mapping(
+            source, target, strategy="certified-decision-signature",
+            certified_mappings=mappings,
+        )
+        self.assertEqual(resolved["source_tree_hash"], source["tree"]["hash"])
+        self.assertEqual(resolved["target_tree_hash"], target["tree"]["hash"])
+        self.assertNotEqual(resolved["source_range_hashes"],
+                            resolved["target_range_hashes"])
+        self.assertNotEqual(resolved["source_game_context"]["pot"],
+                            resolved["target_game_context"]["pot"])
+        self.assertNotEqual(resolved["source_game_context"]["stack"],
+                            resolved["target_game_context"]["stack"])
+        node15 = next(n for n in resolved["resolved"] if n["target_node"] == 15)
+        self.assertFalse(node15["public_history_exact_match"])
+        self.assertTrue(node15["source_decision_context_hash"].startswith("sha256:"))
+        self.assertTrue(node15["source_rows_hash"].startswith("sha256:"))
+        self.assertTrue(node15["source_supported_categories"])
+
+    def test_rejects_stale_hash_missing_context_and_incompatible_seat(self) -> None:
+        source, target, mappings = profiles()
+        stale = copy.deepcopy(source)
+        stale["nodes"][0]["rows_csv_sha256"] = "stale"
+        with self.assertRaisesRegex(MappingResolutionError, "rows_csv_sha256"):
+            resolve_node_mapping(stale, target, strategy="identity-node-id")
+        stale_mapping = copy.deepcopy(mappings)
+        stale_mapping[0]["action_mapping_hash"] = "sha256:" + "0" * 64
+        with self.assertRaisesRegex(MappingResolutionError,
+                                    "certified_mapping_hash_mismatch"):
+            resolve_node_mapping(source, target,
+                                 strategy="certified-decision-signature",
+                                 certified_mappings=stale_mapping)
+        missing = copy.deepcopy(target)
+        del missing["nodes"][0]["decision_context_hash"]
+        with self.assertRaisesRegex(MappingResolutionError, "decision_context_hash"):
+            resolve_node_mapping(source, missing, strategy="identity-node-id")
+        bad_seat = copy.deepcopy(source)
+        next(n for n in bad_seat["nodes"] if n["node"] == 9)["player"] = 0
+        certified = resolve_node_mapping(
+            bad_seat, target, strategy="certified-decision-signature",
+            certified_mappings=mappings,
+        )
+        self.assertIn("certified_acting_seat_mismatch",
+                      certified["rejection_reasons"])
+
+    def test_rejects_reordered_actions_and_incomplete_mapping_coverage(self) -> None:
+        source, target, mappings = profiles()
+        reordered = copy.deepcopy(source)
+        reordered["nodes"][15]["action_ids"].reverse()
+        result = resolve_node_mapping(reordered, target,
+                                      strategy="identity-node-id")
+        self.assertIn("identity_seat_or_ordered_actions_mismatch",
+                      result["rejection_reasons"])
+        incomplete = copy.deepcopy(mappings)
+        incomplete = [m for m in incomplete
+                      if m["target_action_ids"] != ["fold", "call-all-in"]]
+        result = resolve_node_mapping(
+            source, target, strategy="certified-decision-signature",
+            certified_mappings=incomplete,
+        )
+        self.assertIn("no_certified_action_signature_mapping",
+                      result["rejection_reasons"])
+        self.assertLess(result["resolved_count"], result["target_node_count"])
+
+    def test_exact_complete_policy_rules_match_resolver_per_combo(self) -> None:
+        report = evaluate()
+        comparison = report["certification_artifact"]
+        self.assertEqual(comparison["status"],
+                         "provisional_exact_rule_comparison; artifact not regenerated in this task")
+        self.assertEqual(comparison["exact_match_count"], comparison["node_count"])
+        self.assertEqual(comparison["mismatch_count"], 0)
+        self.assertEqual(comparison["rejected_count"], 0)
+
+    def test_incompatible_tree_sizing_is_rejected(self) -> None:
+        source, target, _ = profiles()
+        target["tree"]["raise_fractions"] = [0.5]
+        with self.assertRaisesRegex(MappingResolutionError,
+                                    "game_sizing_differs_from_tree"):
+            resolve_node_mapping(source, target, strategy="identity-node-id")
+        source, target, _ = profiles()
+        target["game_context"]["stack"] = 0
+        with self.assertRaisesRegex(MappingResolutionError, "target_stack_invalid"):
+            resolve_node_mapping(source, target, strategy="identity-node-id")
 
 
 if __name__ == "__main__":
