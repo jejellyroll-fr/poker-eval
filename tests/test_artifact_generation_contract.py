@@ -24,6 +24,9 @@ MATRIX = {
     "candidate-a": {"passive": 2.0, "stress": -1.0},
     "candidate-b": {"passive": 4.0, "stress": 1.0},
 }
+HISTORICAL_REPORT_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
+REGISTRY_REPORT_SHA256 = "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db"
+HISTORICAL_MATRIX_SHA256 = "9cdc3f1fa61a4edbbd6620b9b85dd5359924ea8b9206c0e5b2deb6dce2c45047"
 
 
 def _contract(artifact_id, schema, payload, projections, dependencies=(), revision="v1"):
@@ -44,14 +47,47 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
         payload = path.read_bytes()
         source = json.loads(payload)
+        current_doc_sha256 = document_sha256(payload)
+        matrix_sha256 = ev_matrix_sha256(source["candidate_ev_by_model_chips"])
+        self.assertEqual(matrix_sha256, HISTORICAL_MATRIX_SHA256)
+        self.assertIn(current_doc_sha256, {HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256})
+        if current_doc_sha256 == REGISTRY_REPORT_SHA256:
+            historical_path = ROOT / (
+                "research/strategy_generalization/results/"
+                "opponent-robustness-v1-historical-"
+                f"{HISTORICAL_REPORT_SHA256}.json"
+            )
+            historical_payload = historical_path.read_bytes()
+            historical = json.loads(historical_payload)
+            self.assertEqual(document_sha256(historical_payload), HISTORICAL_REPORT_SHA256)
+            self.assertEqual(
+                ev_matrix_sha256(historical["candidate_ev_by_model_chips"]), matrix_sha256
+            )
+
+    def test_registry_enrichment_preserves_exact_historical_and_numeric_lineage(self):
+        path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+        current_payload = path.read_bytes()
+        current = json.loads(current_payload)
+        current_doc_sha256 = document_sha256(current_payload)
+        self.assertIn(current_doc_sha256, {HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256})
         self.assertEqual(
-            document_sha256(payload),
-            "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+            ev_matrix_sha256(current["candidate_ev_by_model_chips"]), HISTORICAL_MATRIX_SHA256
         )
-        self.assertEqual(
-            ev_matrix_sha256(source["candidate_ev_by_model_chips"]),
-            "9cdc3f1fa61a4edbbd6620b9b85dd5359924ea8b9206c0e5b2deb6dce2c45047",
-        )
+        if current_doc_sha256 == REGISTRY_REPORT_SHA256:
+            historical_path = ROOT / (
+                "research/strategy_generalization/results/"
+                "opponent-robustness-v1-historical-"
+                f"{HISTORICAL_REPORT_SHA256}.json"
+            )
+            historical_payload = historical_path.read_bytes()
+            historical = json.loads(historical_payload)
+            self.assertEqual(document_sha256(historical_payload), HISTORICAL_REPORT_SHA256)
+            self.assertEqual(
+                ev_matrix_sha256(historical["candidate_ev_by_model_chips"]), HISTORICAL_MATRIX_SHA256
+            )
+            self.assertEqual(
+                current["candidate_ev_by_model_chips"], historical["candidate_ev_by_model_chips"]
+            )
 
     def test_registry_generation_changes_document_hash_not_numeric_matrix_hash(self):
         historical_doc = {"schema": "pe-finite-opponent-robustness/v1",
