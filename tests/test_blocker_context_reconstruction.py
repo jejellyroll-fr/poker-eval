@@ -75,6 +75,64 @@ def test_later_blocker_distributions_include_opponent_prior_action_reach():
         assert sum(row["action_mass"].values()) == pytest.approx(1.0, abs=1e-14)
 
 
+def test_all_80_conditioned_distributions_match_independent_path_reach_traversal():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    ranges = [parse_weighted_range(value, f"range{seat}")
+              for seat, value in enumerate(fixture["weighted_ranges"])]
+    profile = fixture["profile"]
+    decisions = {int(item["node"]): item for item in profile["decisions"]}
+    by_path = {item["path"]: item for item in profile["decisions"]}
+    board_text = fixture["manifest"]["board"]
+    board = board_text.split(",") if "," in board_text else [
+        board_text[index:index + 2] for index in range(0, len(board_text), 2)
+    ]
+    board_mask = sum(1 << ("23456789TJQKA".index(card[0]) +
+                           13 * "cdhs".index(card[1])) for card in board)
+    checked = 0
+    maximum_delta = 0.0
+    for row in report["hero_conditioned_opponent_actions"]:
+        node = decisions[row["node"]]
+        opponent_seat = int(node["player"])
+        hero_seat = 1 - opponent_seat
+        hero_combo = next(
+            index for index, combo in enumerate(ranges[hero_seat])
+            if combo["label"] == row["hero_hand"]
+        )
+        hero_mask = ranges[hero_seat][hero_combo]["mask"]
+        compatible_mass = 0.0
+        action_mass = {action: 0.0 for action in node["action_ids"]}
+        for opponent_combo, hand in enumerate(ranges[opponent_seat]):
+            if hand["mask"] & (hero_mask | board_mask):
+                continue
+            prior_reach = 1.0
+            parent_path = "r"
+            for action_id in node["path"].split("/")[1:]:
+                parent = by_path[parent_path]
+                if int(parent["player"]) == opponent_seat:
+                    parent_action = parent["action_ids"].index(action_id)
+                    prior_reach *= float(parent["probabilities"][parent_action][opponent_combo])
+                parent_path += "/" + action_id
+            mass = float(hand["weight"]) * prior_reach
+            compatible_mass += mass
+            for action_index, action_id in enumerate(node["action_ids"]):
+                action_mass[action_id] += mass * float(
+                    node["probabilities"][action_index][opponent_combo]
+                )
+        assert row["compatible_mass"] == pytest.approx(compatible_mass, abs=1e-14)
+        if compatible_mass <= 0.0:
+            assert row["status"] == "UNSUPPORTED_ZERO_COMPATIBLE_MASS"
+        else:
+            for action_id, mass in action_mass.items():
+                expected = mass / compatible_mass
+                delta = abs(row["action_mass"][action_id] - expected)
+                maximum_delta = max(maximum_delta, delta)
+                assert delta <= 1e-14
+        checked += 1
+    assert checked == 80
+    assert maximum_delta <= 1e-14
+
+
 def test_pairwise_values_are_reconstructed_not_copied_from_aggregate_evs():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     report = reconstruct(fixture)
