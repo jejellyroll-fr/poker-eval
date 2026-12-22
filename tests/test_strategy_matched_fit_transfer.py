@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from decision_signature_mapping import (
     MappingResolutionError,
-    resolve_node_mapping,
     resolve_certified_source_node,
+    resolve_node_mapping,
     validate_certified_node_pair,
 )
 from matched_fit_transfer import (

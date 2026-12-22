@@ -7,9 +7,9 @@ evidence to audit each resolved or rejected pair.
 
 from __future__ import annotations
 
-import re
 import hashlib
 import json
+import re
 from collections import Counter
 from typing import Any
 
