@@ -2,7 +2,7 @@
 
 ## Numerical status: corrected, final oracle gate pending
 
-The acting-seat-1 hero/opponent combo-index defect in `solver_profile_rows.py` has been corrected in draft [PR #699](https://github.com/jejellyroll-fr/poker-eval/pull/699). The v1–v4 row/fit reports, fitted-policy certifications, local/cross-context transfers, and complete-policy transfer report were regenerated from the corrected exporter. Independent root reconstruction now matches all nine profiles within `3.6e-15` chips. The root and internal-node oracle suite and CI must pass before these are final conclusions; #555 remains open.
+The acting-seat-1 hero/opponent combo-index defect in `solver_profile_rows.py` has been corrected in draft [PR #699](https://github.com/jejellyroll-fr/poker-eval/pull/699). The v1–v4 row/fit reports, fitted-policy certifications, local/cross-context transfers, and complete-policy transfer report were regenerated from the corrected exporter. Independent root reconstruction matches all nine profiles within `3.6e-15` chips, and root/internal-node oracle tests pass locally. GitHub CI remains in progress; #555 remains open.
 
 ## Baseline and reproducibility
 

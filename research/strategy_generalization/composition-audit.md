@@ -47,9 +47,9 @@ reported separately from NashConv/exploitability.
 
 ## Closure classification (numerical items pending)
 
-- Complete-policy exact certification on bounded PLO4 river trees: **VERIFIED** after corrected artifact regeneration; independent internal-node oracle gate pending.
+- Complete-policy exact certification on bounded PLO4 river trees: **VERIFIED** after corrected artifact regeneration and independent root/internal EV oracles; GitHub CI pending.
 - Cross-context mapping and complete target certification on compatible
-  bounded river targets: **VERIFIED** after corrected artifact regeneration; independent internal-node oracle gate pending.
+  bounded river targets: **VERIFIED** after corrected artifact regeneration and independent root/internal EV oracles; GitHub CI pending.
 - Simplification-versus-transfer attribution with matched target-fit control:
   **MISSING**.
 - Independent two-street PLO4 root evaluation with reach/range drift:
