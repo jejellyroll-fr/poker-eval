@@ -9,22 +9,29 @@ certify a transferred complete policy on each compatible target tree. These
 are meaningful root-of-the-declared-river-tree comparisons, but they are not
 multi-street root EV experiments.
 
-## What the evidence supports
+## Numerical status
 
-`results/solver-policy-certification-plo4-v3.json` records seven fitted
-complete policies. Each has full row coverage and is certified on its exact
-source tree. All seven have greater NashConv than their solver reference:
-the paired increase ranges from 0.0177 to 27.3344 chips. This measures a
-change in equilibrium quality under the declared certification metric; it
-does not measure realized economic EV loss against a fixed opponent.
+All EV-based and downstream certification conclusions in this audit are
+suspended pending resolution of the conditional action-EV indexing defect
+reported in `solver_profile_rows.py`. Historical values below are listed
+only as unverified pre-correction artifacts and must not be used as current
+scientific findings. Corrected rows and every dependent fit/certificate must
+be regenerated before this audit is restored or updated.
 
-`results/solver-complete-policy-transfer-plo4-v1.json` records three
+## Historical artifact scope (not validated conclusions)
+
+`results/solver-policy-certification-plo4-v3.json` is one versioned report;
+it must not be described as containing all seven fitted policies across
+versions. The historical audit combined evidence from multiple artifacts.
+That aggregation and its NashConv deltas must be rebuilt from corrected rows.
+
+`results/solver-complete-policy-transfer-plo4-v1.json` historically records three
 supported cross-context transfers and one unsupported transfer. The supported
 policies have complete target-row coverage and are exactly certified on the
 target tree. Their transferred-minus-target-reference NashConv changes are
 positive (worse): 31.5187, 62.1704, and 87.3346 chips. These results
-show deterioration of the transferred profile under target-tree NashConv;
-they do not isolate target simplification loss from additional transfer loss.
+were previously interpreted as deterioration under target-tree NashConv;
+that interpretation is suspended until dependent results are regenerated.
 
 ## Missing control and unsupported composition
 
@@ -46,11 +53,11 @@ budget before claiming transfer attribution. Root economic loss additionally
 needs a declared opponent profile and fixed-opponent evaluation; it must be
 reported separately from NashConv/exploitability.
 
-## Closure classification
+## Closure classification (numerical items pending)
 
-- Complete-policy exact certification on bounded PLO4 river trees: **VERIFIED**.
+- Complete-policy exact certification on bounded PLO4 river trees: **PENDING REVALIDATION**.
 - Cross-context mapping and complete target certification on compatible
-  bounded river targets: **VERIFIED** for reported supported cases.
+  bounded river targets: **PENDING REVALIDATION**.
 - Simplification-versus-transfer attribution with matched target-fit control:
   **MISSING**.
 - Independent two-street PLO4 root evaluation with reach/range drift:
