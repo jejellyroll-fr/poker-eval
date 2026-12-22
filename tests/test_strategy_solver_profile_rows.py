@@ -220,6 +220,17 @@ class SolverProfileRowUnitTests(unittest.TestCase):
         self.assertEqual(row["conditional_action_ev"], [10.0, 5.0])
         self.assertEqual(exported["policy_value_by_player"]["0"], -1.25)
         self.assertEqual(exported["policy_value_by_player"]["1"], 6.25)
+        # A mutation that drops the action probabilities and averages Q values
+        # uniformly must disagree with the independently hand-computed root.
+        correct_row_ev = sum(p * q for p, q in zip(
+            row["action_probabilities"], row["conditional_action_ev"], strict=True
+        ))
+        unweighted_mutant_ev = sum(row["conditional_action_ev"]) / len(
+            row["conditional_action_ev"]
+        )
+        self.assertAlmostEqual(correct_row_ev, 6.25)
+        self.assertAlmostEqual(unweighted_mutant_ev, 7.5)
+        self.assertNotAlmostEqual(correct_row_ev, unweighted_mutant_ev)
 
     def test_root_policy_ev_equals_independent_weighted_action_row_oracle(self) -> None:
         # The root oracle enumerates each legal hero/opponent pair and action
@@ -299,6 +310,7 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                 return -invested
             return pot * 0.5 - invested
 
+        blocker_mutation_kills = 0
         for seed in range(6):
             rng = random.Random(seed)
             for acting_seat in (0, 1):
@@ -397,6 +409,7 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                             for opponent_index, opponent_hand in compatible
                         )
                         oracle_actions = []
+                        blocker_blind_actions = []
                         for child_id in (3, 4):
                             numerator = sum(
                                 opponent_hand["weight"] *
@@ -408,6 +421,32 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                                 for opponent_index, opponent_hand in compatible
                             )
                             oracle_actions.append(numerator / opponent_mass)
+                            all_opponent_mass = sum(
+                                opponent_hand["weight"] *
+                                reach[1][1 - acting_seat][opponent_index]
+                                for opponent_index, opponent_hand in enumerate(
+                                    ranges[1 - acting_seat]
+                                )
+                            )
+                            blocker_blind_numerator = sum(
+                                opponent_hand["weight"] *
+                                reach[1][1 - acting_seat][opponent_index] *
+                                direct_terminal_value(
+                                    manifest["nodes"][child_id], acting_seat,
+                                    hero_hand, opponent_hand,
+                                )
+                                for opponent_index, opponent_hand in enumerate(
+                                    ranges[1 - acting_seat]
+                                )
+                            )
+                            blocker_blind_actions.append(
+                                blocker_blind_numerator / all_opponent_mass
+                            )
+                        if (all_opponent_mass > opponent_mass and
+                            max(abs(a - b) for a, b in zip(
+                                oracle_actions, blocker_blind_actions, strict=True
+                            )) > 1e-9):
+                            blocker_mutation_kills += 1
                         for got, expected in zip(
                                 row["conditional_action_ev"], oracle_actions):
                             self.assertAlmostEqual(got, expected, delta=1e-10)
@@ -446,6 +485,10 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                             1e-9,
                             "fixture must kill payoff-perspective sign mutation",
                         )
+        self.assertGreater(
+            blocker_mutation_kills, 0,
+            "at least one overlapping combo must kill ignored-blocker conditioning",
+        )
 
     def test_context_and_rows_csv_have_exact_versioned_layout(self) -> None:
         context = build_context_record(
