@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-22T20:50:00Z",
+  "snapshot_at": "2026-12-22T20:53:00Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -779,7 +779,7 @@
       "title": "[555] Attribute fixed-opponent EV by node and combo",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "headRefName": "codex/555-economic-attribution",
-      "headRefOid": "8ca97e31b9071cd006a409450349863da68b9d91",
+      "headRefOid": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
       "baseRefName": "codex/555-policy-artifacts",
       "baseRefOid": "b3915c6cbae8b5465edaa0bd015f4bea9478836c",
       "isDraft": false,
@@ -5083,12 +5083,12 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "8ca97e31b9071cd006a409450349863da68b9d91",
+      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7HvqYx",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5022496715",
       "path": "research/strategy_generalization/policy_interventions.py",
-      "line": 70,
+      "line": 109,
       "original_line": 70,
       "resolved": false,
       "outdated": false,
@@ -5100,15 +5100,15 @@
       "latest_comment_author": "chatgpt-codex-connector",
       "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Validate probability distributions before applying interventions**\n\nWhen a policy has a correctly recomputed hash but invalid probability distributions, these checks accept it because `canonical_profile_hash` checks finiteness but not probability bounds, column widths, or normalization. On the checked PLO4 fixture, setting every donor probability at node 0 to zero and recomputing its hash makes `evaluate_intervention(..., seat=1, nodes={0})` return an intervention EV of 0.0 instead of rejecting the invalid policy. This silently turns missing probability mass into an apparent economic effect. Validate both policies' matrices before replacement, as `intervene_combos` already does.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
       "severity": "P2",
-      "technical_root_cause": "Not independently established from available thread evidence.",
+      "technical_root_cause": "canonical_profile_hash binds profile bytes and checks numeric finiteness, but intervene_policy accepted out-of-range, non-normalized, and wrong-width probability vectors without semantic validation.",
       "duplicate_of": null,
-      "reproduction_procedure": "Use the finding text at the recorded PR head; no finding-specific command was verified in this audit.",
-      "regression_test": "Missing: finding-specific regression test linked to this thread.",
-      "corrective_commit_sha": null,
-      "validation_result": null,
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "No exact thread-to-corrective-commit and regression-validation mapping was verified. GitHub resolution/outdated state is tracked independently; missing evidence is the precise corrective SHA plus finding-specific passing test or documented non-code disposition."
+      "reproduction_procedure": "Copy the donor policy, set every probability at node 0 to zero, recompute strategy_hash with canonical_profile_hash, then call intervene_policy(target, donor, seat=1, nodes={0}).",
+      "regression_test": "tests/test_policy_interventions.py::test_intervention_rejects_rehashed_invalid_probability_distributions",
+      "corrective_commit_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "validation_result": "rtk pytest -q tests/test_policy_interventions.py: 7 passed; git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Exact review finding is mapped to validation added before hash acceptance and a regression covering rehashed all-zero probabilities, balanced out-of-range values and wrong-width vectors. GitHub thread remains unresolved pending review; no thread state was changed."
     },
     {
       "pr": 706,
@@ -9860,6 +9860,21 @@
       "post_push_mergeability": "MERGEABLE",
       "post_push_merge_state": "BLOCKED",
       "remaining_gate": "required CI checks queued"
+    },
+    {
+      "pr": 705,
+      "kind": "probability_validation_fix",
+      "observed_at": "2026-12-22T20:53:00Z",
+      "pr_head_after": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "branch": "codex/555-economic-attribution",
+      "corrective_commit": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "validation": {
+        "command": "pytest -q tests/test_policy_interventions.py",
+        "result": "7 passed"
+      },
+      "checks_snapshot": "35 required/optional checks pending, including Codacy Static Code Analysis; 2 nonblocking/weekly checks skipping.",
+      "review_thread_id": "PRRT_kwDOH_b8eM7HvqYx",
+      "thread_state": "unresolved, not outdated"
     }
   ],
   "issue_context": {
