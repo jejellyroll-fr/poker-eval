@@ -27,6 +27,16 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def require_matrix_binding(solution: dict[str, Any], matrix_sha: str) -> None:
+    artifact = solution.get("matrix_artifact")
+    _require(isinstance(artifact, dict), "solution is missing matrix artifact binding")
+    source_binding = artifact.get("sha256")
+    _require(isinstance(source_binding, str) and bool(source_binding),
+             "solution is missing matrix SHA-256 binding")
+    _require(source_binding == matrix_sha,
+             "solution is bound to a different full matrix generation")
+
+
 def _distribution(values: dict[str, float], label: str, tolerance: float) -> None:
     _require(bool(values), f"{label} is empty")
     _require(all(math.isfinite(value) and value >= -tolerance
@@ -93,23 +103,26 @@ def verify(
     _require(set(active) == reported_active, "active constraint set differs")
 
     positive = [candidate for candidate, value in weights.items() if value > tolerance]
-    _require(len(positive) == 2, "expected a two-policy support for independent dual construction")
     dual_models = sorted(active)
-    _require(len(dual_models) == 2, "expected two binding opponent constraints")
-    first, second = positive
-    model_a, model_b = dual_models
-    slope = ((regret[first][model_a] - regret[second][model_a]) -
-             (regret[first][model_b] - regret[second][model_b]))
-    _require(abs(slope) > 1e-14, "dual support equations are degenerate")
-    y_a = (regret[second][model_b] - regret[first][model_b]) / slope
-    y_b = 1.0 - y_a
     computed_dual = {model: 0.0 for model in models}
-    computed_dual[model_a], computed_dual[model_b] = y_a, y_b
     if dual_witness is not None:
         _require(set(dual_witness) == set(models), "dual witness model identity differs")
         supplied = {key: float(value) for key, value in dual_witness.items()}
         _distribution(supplied, "supplied dual witness", tolerance)
         computed_dual = supplied
+    else:
+        _require(len(positive) == 2,
+                 "a dual witness is required for primal support sizes other than two")
+        _require(len(dual_models) == 2,
+                 "a dual witness is required when other than two opponent constraints bind")
+        first, second = positive
+        model_a, model_b = dual_models
+        slope = ((regret[first][model_a] - regret[second][model_a]) -
+                 (regret[first][model_b] - regret[second][model_b]))
+        _require(abs(slope) > 1e-14, "dual support equations are degenerate")
+        y_a = (regret[second][model_b] - regret[first][model_b]) / slope
+        y_b = 1.0 - y_a
+        computed_dual[model_a], computed_dual[model_b] = y_a, y_b
     _distribution(computed_dual, "dual witness", tolerance)
     dual_by_candidate = {
         candidate: sum(computed_dual[model] * regret[candidate][model]
@@ -156,10 +169,7 @@ def main() -> int:
     matrix = json.loads(args.matrix.read_text(encoding="utf-8"))
     solution = json.loads(args.solution.read_text(encoding="utf-8"))
     matrix_sha = _sha(args.matrix)
-    source_binding = solution.get("matrix_artifact", {}).get("sha256")
-    if source_binding is not None:
-        _require(source_binding == matrix_sha,
-                 "solution is bound to a different full matrix generation")
+    require_matrix_binding(solution, matrix_sha)
     result = verify(matrix, solution)
     result["matrix_sha256"] = matrix_sha
     result["solution_sha256"] = _sha(args.solution)

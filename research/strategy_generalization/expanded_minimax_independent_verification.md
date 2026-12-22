@@ -4,9 +4,16 @@
 from persisted matrix and solution JSON only. It does not import the mixed
 minimax optimizer, the hybrid-policy evaluator, or the native traversal. It
 recomputes each per-model best candidate, every pure-candidate regret, the
-primal mixture constraints, a two-model dual witness, complementary slackness,
-and the primal-dual gap. The source matrix's full byte digest must match the
-matrix digest recorded by the minimax report.
+primal mixture constraints, a dual witness, complementary slackness, and the
+primal-dual gap. Two-policy/two-model solutions can construct their dual
+witness automatically. Other support sizes require a supplied dual witness.
+The source matrix's full byte digest is required and must match the matrix
+digest recorded by the minimax report.
+
+Hybrid native certificate counts are checked against the declared hybrid
+policy hashes and model set. The three source-policy rows are tracked
+separately by their source policy hashes; they are not counted as hybrid
+native certificate rows.
 
 The oracle verifies optimization over the persisted finite matrix. It shares
 the numeric matrix and solution documents with the primary analysis and does

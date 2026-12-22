@@ -20,15 +20,39 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
     if report.get("schema") != "pe-hybrid-policy-ev-matrix/v1" and \
             report.get("schema") != "pe-hybrid-policy-ev-matrix/v2":
         raise ValueError(f"unsupported hybrid matrix schema: {path}")
+    matrix = report.get("candidate_ev_by_model_chips")
+    models = report.get("model_set")
+    if not isinstance(matrix, dict) or not matrix or not isinstance(models, list) or not models:
+        raise ValueError(f"hybrid matrix candidates or models are missing: {path}")
+    if len(set(models)) != len(models) or any(set(row) != set(models) for row in matrix.values()):
+        raise ValueError(f"hybrid matrix dimensions differ from its declared models: {path}")
     ledger = report.get("native_certificates", {})
-    expected = 8 * len(report.get("model_set", []))
-    if not ledger.get("all_certified") or ledger.get("native_certificate_count") != expected:
+    hybrid_hashes = dict(report.get("candidate_policy_hashes", {}))
+    source_hashes = dict(report.get("source_policy_hashes", {}))
+    hybrid_candidates = set(hybrid_hashes)
+    source_candidates = set(source_hashes)
+    matrix_candidates = set(matrix)
+    if (not hybrid_candidates or hybrid_candidates & source_candidates
+            or hybrid_candidates | source_candidates != matrix_candidates):
+        raise ValueError(f"policy hashes do not cover matrix candidates exactly: {path}")
+    certificates = ledger.get("certificates", [])
+    expected = len(hybrid_candidates) * len(models)
+    certified_pairs = {
+        (record.get("candidate"), record.get("model"))
+        for record in certificates
+        if isinstance(record, dict) and record.get("verdict") == "certified"
+    }
+    expected_pairs = {(candidate, model) for candidate in hybrid_candidates for model in models}
+    if (not ledger.get("all_certified")
+            or ledger.get("native_certificate_count") != expected
+            or len(certificates) != expected or certified_pairs != expected_pairs):
         raise ValueError(f"hybrid matrix native certification incomplete: {path}")
-    candidate_hashes = dict(report.get("candidate_policy_hashes", {}))
-    candidate_hashes.update(report.get("source_policy_hashes", {}))
-    return report["candidate_ev_by_model_chips"], {
+    candidate_hashes = {**hybrid_hashes, **source_hashes}
+    return matrix, {
         "path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
         "schema": report["schema"], "native_count": expected,
+        "native_certificate_scope": sorted(hybrid_candidates),
+        "source_policy_rows": sorted(source_candidates),
         "max_native_python_delta_chips": ledger[
             "max_abs_python_vs_native_root_delta_chips"],
         "candidate_policy_hashes": candidate_hashes,

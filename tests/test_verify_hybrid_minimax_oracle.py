@@ -1,3 +1,4 @@
+import json
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -7,7 +8,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from verify_hybrid_minimax_oracle import OracleError, verify
+from expanded_minimax_analysis import load_matrix
+from verify_hybrid_minimax_oracle import OracleError, require_matrix_binding, verify
 
 
 def fixture():
@@ -73,3 +75,82 @@ def test_oracle_rejects_invalid_or_weak_dual_witness(witness):
     matrix, solution = fixture()
     with pytest.raises(OracleError):
         verify(matrix, solution, dual_witness=witness)
+
+
+def test_source_matrix_binding_is_required_and_must_match():
+    _, solution = fixture()
+    solution["matrix_artifact"] = {"sha256": "expected"}
+    require_matrix_binding(solution, "expected")
+    with pytest.raises(OracleError, match="missing matrix artifact binding"):
+        require_matrix_binding({}, "expected")
+    with pytest.raises(OracleError, match="missing matrix SHA-256 binding"):
+        require_matrix_binding({"matrix_artifact": {}}, "expected")
+    with pytest.raises(OracleError, match="different full matrix generation"):
+        require_matrix_binding(solution, "different")
+
+
+def test_oracle_verifies_three_candidate_three_model_optimum_with_dual_witness():
+    candidates = ("c0", "c1", "c2")
+    models = ("m0", "m1", "m2")
+    ev = {candidate: {model: (0.0 if candidate[-1] == model[-1] else -1.0)
+                      for model in models}
+          for candidate in candidates}
+    regrets = {candidate: {model: 0.0 if ev[candidate][model] == 0.0 else 1.0
+                           for model in models}
+               for candidate in candidates}
+    solution = {
+        "candidate_ids": list(candidates),
+        "opponent_model_ids": list(models),
+        "candidate_ev_by_model_chips": ev,
+        "candidate_weights": dict.fromkeys(candidates, 1.0 / 3.0),
+        "regret_by_pure_candidate_and_model_chips": regrets,
+        "worst_case_expected_regret_chips": 2.0 / 3.0,
+        "active_worst_case_models": list(models),
+    }
+    result = verify(
+        {"candidate_ev_by_model_chips": ev},
+        solution,
+        dual_witness=dict.fromkeys(models, 1.0 / 3.0),
+    )
+    assert result["verdict"] == "VERIFIED"
+    assert result["primal_dual_gap_chips"] == pytest.approx(0.0, abs=1e-12)
+    with pytest.raises(OracleError, match="dual witness is required"):
+        verify({"candidate_ev_by_model_chips": ev}, solution)
+
+
+def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(tmp_path):
+    report = {
+        "schema": "pe-hybrid-policy-ev-matrix/v1",
+        "candidate_ev_by_model_chips": {
+            "hybrid-A": {"m0": 1.0},
+            "source": {"m0": 0.0},
+        },
+        "model_set": ["m0"],
+        "candidate_policy_hashes": {"hybrid-A": "hybrid-hash"},
+        "source_policy_hashes": {"source": "source-hash"},
+        "native_certificates": {
+            "all_certified": True,
+            "native_certificate_count": 1,
+            "max_abs_python_vs_native_root_delta_chips": 0.0,
+            "certificates": [{"candidate": "hybrid-A", "model": "m0",
+                              "verdict": "certified"}],
+        },
+    }
+    artifact = tmp_path / "matrix.json"
+    artifact.write_text(json.dumps(report), encoding="utf-8")
+    matrix, provenance = load_matrix(artifact)
+    assert set(matrix) == {"hybrid-A", "source"}
+    assert provenance["native_count"] == 1
+    assert provenance["native_certificate_scope"] == ["hybrid-A"]
+    assert provenance["source_policy_rows"] == ["source"]
+
+    report["native_certificates"]["native_certificate_count"] = 2
+    artifact.write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(ValueError, match="native certification incomplete"):
+        load_matrix(artifact)
+
+    report["native_certificates"]["native_certificate_count"] = 1
+    report["native_certificates"]["certificates"] = []
+    artifact.write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(ValueError, match="native certification incomplete"):
+        load_matrix(artifact)
