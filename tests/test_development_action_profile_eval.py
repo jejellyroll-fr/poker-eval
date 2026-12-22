@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -10,6 +12,7 @@ sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from development_action_profile_eval import (
     _validate_action_mapping,
+    _validate_frozen_contexts,
     evaluate_development_context,
     evaluate_development_contexts,
     force_root_action_profile,
@@ -170,4 +173,37 @@ def test_batch_preflights_every_split_before_any_evaluation(tmp_path: Path):
             certify=tmp_path / "not-run-certifier",
             output_dir=tmp_path / "out",
             frozen_identity=identity,
+        )
+
+
+def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_path: Path):
+    context = {"context_id": "development-1", "split": "development",
+               "hero_seat": 0, "opponent_seat": 1,
+               "action_mapping": {"check": "check", "bet_50": "bet:0.5"}}
+    fixture_path = tmp_path / "fixture.json"
+    fixture_path.write_text(json.dumps({"contexts": [context]}, sort_keys=True) + "\n")
+    fixture_sha = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
+    protocol_path = tmp_path / "protocol.json"
+    protocol = {
+        "schema": "pe-555-prospective-economic-factorial-protocol/v3",
+        "execution_status": "NOT EXECUTED",
+        "fixture_sha256": fixture_sha,
+        "action_mapping": {"check": "check", "bet_50": "bet:0.5"},
+    }
+    protocol_path.write_text(json.dumps(protocol, sort_keys=True) + "\n")
+    protocol_sha = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+
+    _validate_frozen_contexts(
+        contexts=[context], protocol_path=protocol_path, fixture_path=fixture_path,
+        expected_protocol_sha256=protocol_sha, expected_fixture_sha256=fixture_sha,
+        action_mapping=protocol["action_mapping"],
+        require_complete_development_split=False,
+    )
+    mutated = dict(context, pot=999)
+    with pytest.raises(ValueError, match="differs from the frozen development fixture"):
+        _validate_frozen_contexts(
+            contexts=[mutated], protocol_path=protocol_path, fixture_path=fixture_path,
+            expected_protocol_sha256=protocol_sha, expected_fixture_sha256=fixture_sha,
+            action_mapping=protocol["action_mapping"],
+            require_complete_development_split=False,
         )

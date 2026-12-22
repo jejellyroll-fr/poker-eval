@@ -100,6 +100,48 @@ def _profile_rows(profile: dict[str, Any]) -> dict[int, dict[str, Any]]:
     return rows
 
 
+def _validate_frozen_contexts(
+    *,
+    contexts: list[dict[str, Any]],
+    protocol_path: Path | None,
+    fixture_path: Path | None,
+    expected_protocol_sha256: str,
+    expected_fixture_sha256: str,
+    action_mapping: dict[str, str],
+    require_complete_development_split: bool = True,
+) -> None:
+    _require(protocol_path is not None and fixture_path is not None,
+             "frozen protocol and fixture paths are required")
+    protocol_bytes = protocol_path.read_bytes()
+    fixture_bytes = fixture_path.read_bytes()
+    _require(sha256_file(protocol_path) == expected_protocol_sha256,
+             "protocol bytes differ from the frozen preregistration identity")
+    _require(sha256_file(fixture_path) == expected_fixture_sha256,
+             "fixture bytes differ from the frozen fixture identity")
+    protocol = json.loads(protocol_bytes)
+    fixture = json.loads(fixture_bytes)
+    _require(protocol.get("schema") == "pe-555-prospective-economic-factorial-protocol/v3",
+             "unsupported prospective factorial protocol schema")
+    _require(protocol.get("execution_status") == "NOT EXECUTED",
+             "candidate outcomes require an unexecuted frozen protocol")
+    _require(protocol.get("fixture_sha256") == expected_fixture_sha256,
+             "protocol does not bind the supplied fixture bytes")
+    _require(protocol.get("action_mapping") == action_mapping,
+             "action mapping differs from the frozen protocol")
+    fixture_contexts = fixture.get("contexts", [])
+    development_contexts = [context for context in fixture_contexts
+                            if context.get("split") == "development"]
+    if require_complete_development_split:
+        _require(contexts == development_contexts,
+                 "evaluation contexts differ from the frozen development fixture")
+    else:
+        development_by_id = {context.get("context_id"): context
+                             for context in development_contexts}
+        _require(len(contexts) == 1 and
+                 development_by_id.get(contexts[0].get("context_id")) == contexts[0],
+                 "evaluation context differs from the frozen development fixture")
+
+
 def root_action_combo_ledger(
     manifest: dict[str, Any],
     profile: dict[str, Any],
@@ -121,7 +163,11 @@ def root_action_combo_ledger(
     _require(profile.get("strategy_hash") == canonical_profile_hash(profile),
              "profile canonical hash differs")
     root = _action_row(profile, hero_seat)
+    _require(root["action_ids"] == [str(edge["id"]) for edge in nodes[0]["actions"]],
+             "root action ids differ from the native tree manifest")
     _require(action_id in root["action_ids"], f"root action is not legal: {action_id}")
+    _require(int(nodes[0]["player"]) == hero_seat,
+             "native tree root actor differs from declared hero seat")
     action_index = root["action_ids"].index(action_id)
     root_edge = nodes[0]["actions"][action_index]
     first_node_id = int(root_edge["child"])
@@ -240,6 +286,9 @@ def evaluate_development_context(
     expected_source_sha256: dict[str, str],
     expected_manifest_sha256: str,
     expected_target_profile_sha256: str,
+    frozen_protocol_path: Path | None = None,
+    frozen_fixture_path: Path | None = None,
+    native_lane_binary_path: Path | None = None,
 ) -> dict[str, Any]:
     """Evaluate frozen root actions for one explicitly development context.
 
@@ -272,6 +321,19 @@ def evaluate_development_context(
              "target profile is bound to another tree")
     hero_seat = int(context["hero_seat"])
     action_mapping = _validate_action_mapping(action_mapping)
+    _validate_frozen_contexts(
+        contexts=[context],
+        protocol_path=frozen_protocol_path,
+        fixture_path=frozen_fixture_path,
+        expected_protocol_sha256=preregistration_sha256,
+        expected_fixture_sha256=fixture_sha256,
+        action_mapping=action_mapping,
+        require_complete_development_split=False,
+    )
+    _require(native_lane_binary_path is not None and native_lane_binary_path.is_file(),
+             "native lane binary path is required for provenance verification")
+    _require(sha256_file(native_lane_binary_path) == native_lane_binary_sha256,
+             "native lane binary differs from the frozen identity")
     root = _action_row(target, hero_seat)
     _require(set(action_mapping.values()).issubset(set(root["action_ids"])),
              "a frozen root action is not legal in this native tree")
@@ -364,6 +426,9 @@ def evaluate_development_contexts(
     certify: Path,
     output_dir: Path,
     frozen_identity: dict[str, Any],
+    frozen_protocol_path: Path | None = None,
+    frozen_fixture_path: Path | None = None,
+    native_lane_binary_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Preflight a development-only context list, then evaluate its frozen actions.
 
@@ -391,6 +456,20 @@ def evaluate_development_contexts(
     _require(set(context_ids) == set(native_artifacts),
              "native artifact index must exactly cover the development contexts")
     action_mapping = _validate_action_mapping(frozen_identity.get("action_mapping"))
+    _validate_frozen_contexts(
+        contexts=contexts,
+        protocol_path=frozen_protocol_path,
+        fixture_path=frozen_fixture_path,
+        expected_protocol_sha256=preregistration_sha256,
+        expected_fixture_sha256=fixture_sha256,
+        action_mapping=action_mapping,
+    )
+    _require(native_lane_binary_path is not None and native_lane_binary_path.is_file(),
+             "native lane binary path is required for provenance verification")
+    _require(sha256_file(native_lane_binary_path) == native_lane_binary_sha256,
+             "native lane binary differs from the frozen identity")
+    _require(not output_dir.exists() or not any(output_dir.iterdir()),
+             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
     for context in contexts:
         if "action_mapping" in context:
             _require(_validate_action_mapping(context["action_mapping"]) == action_mapping,
@@ -427,6 +506,8 @@ def evaluate_development_contexts(
         ranges = artifact.get("ranges")
         _require(isinstance(ranges, (list, tuple)) and len(ranges) == 2,
                  f"seat-ordered weighted ranges are missing for {context['context_id']}")
+        _require(list(ranges) == [context.get("range0"), context.get("range1")],
+                 f"seat-ordered ranges differ from frozen fixture for {context['context_id']}")
 
     results: list[dict[str, Any]] = []
     for context in contexts:
@@ -446,5 +527,8 @@ def evaluate_development_contexts(
             expected_source_sha256=expected_source_sha256,
             expected_manifest_sha256=artifact["manifest_sha256"],
             expected_target_profile_sha256=artifact["target_profile_sha256"],
+            frozen_protocol_path=frozen_protocol_path,
+            frozen_fixture_path=frozen_fixture_path,
+            native_lane_binary_path=native_lane_binary_path,
         ))
     return results
