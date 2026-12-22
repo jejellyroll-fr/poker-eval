@@ -24,3 +24,7 @@ done
 
 [[ "$count" -eq 24 ]] || { echo "Expected 24 profiles, certified $count" >&2; exit 1; }
 echo "Wrote $count native certificates to $certificate_dir"
+
+python3 research/strategy_generalization/opponent_robustness.py \
+    --output research/strategy_generalization/results/opponent-robustness-v1.json
+python3 research/strategy_generalization/verify_opponent_robustness_certificates.py

@@ -53,7 +53,7 @@
     }
   ],
   "registry_path": "research/strategy_generalization/results/opponent-model-registry-v1.json",
-  "registry_sha256": "3839e6e3763fd55335ce69c6a04cc9b73952c17904f9f64360848d3df0e16baa",
+  "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
   "schema": "pe-555-opponent-consumer-registry-binding/v1",
   "source_robustness_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
   "source_robustness_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
