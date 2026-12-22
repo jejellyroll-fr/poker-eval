@@ -1,8 +1,8 @@
 """Finite-model nominal-EV selection under explicit linear safety limits.
 
-Mixtures select a complete policy before the hand. This version exactly checks
-all pure and two-policy mixtures. It labels the support cap explicitly; results
-are not claimed to be globally optimal over mixtures with three or more policies.
+Mixtures select a complete policy before the hand. The primary optimizer checks
+the full finite candidate simplex; a two-policy restricted search is also
+reported as a comparison.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import json
 import math
 from pathlib import Path
@@ -267,16 +268,19 @@ def _simplex_maximize(
     return solution, iterations
 
 
-def _coverage(matrix_report: dict[str, Any], candidate: str) -> float:
-    coverage = matrix_report.get("coverage", {}).get(candidate)
-    if isinstance(coverage, (float, int)):
-        return _finite(coverage, f"coverage/{candidate}")
+def _coverage(matrix_report: dict[str, Any], candidate: str) -> float | None:
+    coverage_map = matrix_report.get("coverage", {})
+    if not isinstance(coverage_map, dict):
+        raise TypeError("coverage metadata must be an object keyed by candidate")
+    coverage = coverage_map.get(candidate)
+    if isinstance(coverage, (float, int)) and not isinstance(coverage, bool):
+        value = _finite(coverage, f"coverage/{candidate}")
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"coverage must be in [0,1]: {candidate}")
+        return value
     if isinstance(coverage, dict) and isinstance(coverage.get("complete"), bool):
         return 1.0 if coverage["complete"] else 0.0
-    provenance = matrix_report.get("intervention_provenance", {}).get(candidate)
-    if provenance and provenance.get("full_policy_document"):
-        return 1.0
-    return 1.0
+    return None
 
 
 def optimize(
@@ -346,7 +350,11 @@ def optimize(
         floor = _finite(safety["minimum_coverage"], "minimum coverage")
         if not 0 <= floor <= 1:
             raise ValueError("minimum coverage must be in [0,1]")
-        constraints.append(("minimum_coverage", {c: -_coverage(matrix_report, c)
+        coverage_by_candidate = {c: _coverage(matrix_report, c) for c in candidates}
+        if any(value is None for value in coverage_by_candidate.values()):
+            missing = sorted(c for c, value in coverage_by_candidate.items() if value is None)
+            raise ValueError(f"minimum_coverage requires explicit coverage metadata for every candidate; missing: {missing}")
+        constraints.append(("minimum_coverage", {c: -coverage_by_candidate[c]
                                                    for c in candidates}, -floor))
     for cap_key in ("max_complexity", "max_interventions"):
         if cap_key in safety:
@@ -468,6 +476,10 @@ def optimize(
             raise RuntimeError(f"selected mixture violates {name}")
         satisfied.append({"constraint": name, "observed_lhs": observed, "limit": limit,
                           "slack": limit - observed})
+    coverage_by_candidate = {c: _coverage(matrix_report, c) for c in candidates}
+    observed_coverage = (sum(weights[c] * coverage_by_candidate[c] for c in candidates)
+                         if all(value is not None for value in coverage_by_candidate.values())
+                         else None)
     return {
         "schema": "pe-safety-constrained-economic-selection/v1",
         "status": "FEASIBLE",
@@ -494,7 +506,9 @@ def optimize(
         },
         "reference_candidate": reference_candidate,
         "complexity": sum(weights[c] * complexity[c] for c in candidates),
-        "coverage": sum(weights[c] * _coverage(matrix_report, c) for c in candidates),
+        "coverage": observed_coverage,
+        "coverage_by_candidate": coverage_by_candidate,
+        "coverage_status": "KNOWN" if observed_coverage is not None else "UNKNOWN",
         "constraint_slack": satisfied,
         "pareto_frontier_expected_ev_regret_complexity": pareto_frontier,
         "candidate_ev_by_model_chips": values,
@@ -535,7 +549,16 @@ def analyze(matrix_path: Path, prior: dict[str, float], reference: str,
             {"certified_transfer", "target_category_argmax"}), None),
         "interpretation": "Crossings describe opponent-model prior changes; they are not hero policy mixture weights.",
     }
-    result["source_matrix"] = {"path": str(matrix_path), "sha256": hashlib.sha256(raw).hexdigest(),
+    repository_root = Path(__file__).resolve().parents[2]
+    resolved_matrix_path = matrix_path.resolve()
+    try:
+        source_path = resolved_matrix_path.relative_to(repository_root).as_posix()
+        path_scope = "repository_relative"
+    except ValueError:
+        source_path = resolved_matrix_path.name
+        path_scope = "external_filename_only"
+    result["source_matrix"] = {"path": source_path, "path_scope": path_scope,
+                               "sha256": hashlib.sha256(raw).hexdigest(),
                                "schema": matrix.get("schema"),
                                "registry_revision": matrix.get("registry_revision", "historical-v1")}
     return result
@@ -554,22 +577,39 @@ def write_report(result: dict[str, Any], output_dir: Path) -> None:
              f"Status: **{result['status']}**.",
              f"Source matrix SHA-256: `{result.get('source_matrix', {}).get('sha256', 'not supplied')}`.",
              "Mixture weights select a complete policy before a hand. They are not opponent-model prior weights.", ""]
+    if result.get("coverage_status") == "UNKNOWN":
+        lines.append("Coverage: **UNKNOWN**; the source matrix does not provide explicit coverage metadata, so no coverage constraint was evaluated.")
+        lines.append("")
+    if result.get("correction_note"):
+        lines += [f"Correction: {result['correction_note']}", ""]
     if result["status"] == "FEASIBLE":
         lines += [f"Nominal expected EV: {result['expected_ev_chips']:.12f} chips.",
                   f"Worst-case candidate-relative regret: {result['worst_case_regret_chips_against_full_candidate_envelope']:.12f} chips.",
                   f"Expected changed-decision count: {result['complexity']:.12f}.", "",
                   "| Complete policy | Mixture weight |", "|---|---:|"]
-        lines.extend(f"| {candidate} | {weight:.12f} |" for candidate, weight in result["candidate_weights"].items() if weight > 0)
+        lines.extend(
+            f"| {_markdown_label(candidate)} | {weight:.12f} |"
+            for candidate, weight in result["candidate_weights"].items() if weight > 0
+        )
         lines += ["", "## Constraint slack", "", "| Constraint | Observed | Limit | Slack |", "|---|---:|---:|---:|"]
         lines.extend(f"| {row['constraint']} | {row['observed_lhs']:.12g} | {row['limit']:.12g} | {row['slack']:.12g} |"
                      for row in result["constraint_slack"])
     else:
         lines.append("The full finite-policy simplex is infeasible under the declared constraints.")
-    lines += ["", "The primary result is globally optimal over the full finite candidate simplex, and every safety constraint is recomputed after optimization.",
-              "The two-policy-only result remains in JSON as a restricted comparison.",
-              "Opponent models are constructed finite scenarios and do not estimate real-world frequencies or profitability.", ""]
+    lines += [""]
+    if result["status"] == "FEASIBLE":
+        lines += ["The primary result is globally optimal over the full finite candidate simplex, and every safety constraint is recomputed after optimization.",
+                  "The two-policy-only result remains in JSON as a restricted comparison."]
+    else:
+        lines += ["No feasible policy mixture was found; no optimality or selected-policy claim is made."]
+    lines += ["Opponent models are constructed finite scenarios and do not estimate real-world frequencies or profitability.", ""]
     (output_dir / f"{stem}.md").write_text("\n".join(lines))
     _write_frontier_svg(result, output_dir / f"{stem}.svg")
+
+
+def _markdown_label(value: Any) -> str:
+    label = html.escape(str(value), quote=False)
+    return label.replace("|", "\\|").replace("`", "\\`")
 
 
 def _write_frontier_svg(result: dict[str, Any], path: Path) -> None:
@@ -594,7 +634,7 @@ def _write_frontier_svg(result: dict[str, Any], path: Path) -> None:
              '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="12">Worst-case regret (chips)</text>']
     for point in points:
         x, y = px(point["expected_ev_chips"]), py(point["worst_case_regret_chips"])
-        label = f"{point['id']} c={point['complexity']:.3g}"
+        label = html.escape(f"{point['id']} c={point['complexity']:.3g}", quote=True)
         parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#1769aa"/>')
         parts.append(f'<text x="{x+7:.2f}" y="{y-6:.2f}" font-family="sans-serif" font-size="9">{label}</text>')
     parts.append('</svg>')

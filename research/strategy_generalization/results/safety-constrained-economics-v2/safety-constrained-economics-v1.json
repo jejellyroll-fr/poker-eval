@@ -392,11 +392,13 @@
   },
   "schema": "pe-safety-constrained-economic-selection/v1",
   "source_matrix": {
-    "path": "/private/tmp/poker-eval-555-hybrid-discovery/research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json",
+    "path": "research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json",
+    "path_scope": "repository_relative",
     "registry_revision": "v2",
     "schema": "pe-hybrid-policy-ev-matrix/v2",
     "sha256": "8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc"
   },
+  "source_matrix_path_correction": "Normalized the source path to the exact committed matrix bytes; numerical report values are unchanged.",
   "status": "FEASIBLE",
   "two_model_break_even": {
     "historical_transfer_vs_argmax_crossing": 0.576691851511854,

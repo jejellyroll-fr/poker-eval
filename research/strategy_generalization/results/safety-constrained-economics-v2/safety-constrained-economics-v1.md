@@ -2,6 +2,8 @@
 
 Status: **FEASIBLE**.
 Source matrix SHA-256: `8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc`.
+Source matrix: research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json
+
 Mixture weights select a complete policy before a hand. They are not opponent-model prior weights.
 
 Nominal expected EV: 19.454237530776 chips.
