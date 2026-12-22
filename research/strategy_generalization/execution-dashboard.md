@@ -12,7 +12,7 @@ Campaign refresh: 2026-12-22. The primary checkout remains untouched and retains
 | [#702](https://github.com/jejellyroll-fr/poker-eval/pull/702) | `dd82241d` / `#704` | #704 merged into the branch; PR retargeted to #704. Readiness remains `PARTIAL`; new reconstruction/ablation is in #708. Five readiness tests passed; remote CI queued, Codacy passed. |
 | [#703](https://github.com/jejellyroll-fr/poker-eval/pull/703) | `9bae1649` / `#699` | Abstract two-stage protocol only. Native turn solve cannot export a frozen betting policy; the real-card experiment remains partial/unsupported. |
 | [#704](https://github.com/jejellyroll-fr/poker-eval/pull/704) | `b3915c6c` / `#700` | Five full-policy certificates and ten seat replacement values. Native and exhaustive compatible-hand traversal agree within `1.5e-14` chips. Target-fit argmax is in-sample. Codacy passed; other workflows remain queued. |
-| [#698](https://github.com/jejellyroll-fr/poker-eval/pull/698) | `77c2f14b` / `master` | Scientific documentation and current execution dashboard. Keep last in merge order so it does not restore obsolete artifacts. |
+| [#698](https://github.com/jejellyroll-fr/poker-eval/pull/698) | current branch / `master` | Scientific documentation and current execution dashboard. Keep last in merge order so it does not restore obsolete artifacts. |
 
 ## New follow-up PRs
 
