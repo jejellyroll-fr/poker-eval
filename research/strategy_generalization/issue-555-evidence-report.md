@@ -31,11 +31,11 @@ PR #700 adds an identically budgeted node-local target-fit versus source-transfe
 
 ### Blocker ablation
 
-The four-arm implementation, leakage exclusion checks, reduced-game oracle, uncertainty/coverage handling, and synthetic campaign are present. No supported solver-generated river contexts currently expose the per-combo blocker-conditioned opponent responses and continuation EV needed for a real solver-derived ablation. This requirement remains **MISSING/UNSUPPORTED**.
+The four-arm implementation, leakage exclusion checks, reduced-game oracle, uncertainty/coverage handling, and synthetic campaign are present. No supported solver-generated river contexts currently expose the per-combo blocker-conditioned opponent responses and continuation EV needed for a real solver-derived ablation. This requirement remains **MISSING/UNSUPPORTED**; PR #702 records the missing paired candidate policies and held-out opponent-model families without producing numerical claims.
 
 ### Multi-street composition
 
-The complete-policy certificates and PR #704 fixed-opponent results concern declared river trees. The repository does not provide an independent two-street PLO4 evaluator that propagates policy-dependent reach and opponent-range drift. No real-card two-street economic EV result or complexity-versus-root-loss frontier is available. See `composition-audit.md`.
+The complete-policy certificates and PR #704 fixed-opponent results concern declared river trees. The repository does not provide an independent two-street PLO4 evaluator that propagates policy-dependent reach and opponent-range drift. No real-card two-street economic EV result or complexity-versus-root-loss frontier is available. PR #703 lists the missing turn-root policy, conditioned legal river chance manifest, joint-card/chance normalization, policy-dependent reach and independent PLO4 root/BR evaluator. See `composition-audit.md`.
 
 ## Integrity and uncertainty
 
