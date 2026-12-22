@@ -200,11 +200,21 @@ class DecisionSignatureMappingTests(unittest.TestCase):
     def test_exact_complete_policy_rules_match_resolver_per_combo(self) -> None:
         report = evaluate()
         comparison = report["certification_artifact"]
-        self.assertEqual(comparison["status"],
-                         "provisional_exact_rule_comparison; artifact not regenerated in this task")
+        self.assertEqual(comparison["path"],
+                         "solver-complete-policy-transfer-canonical-v2.json")
+        self.assertEqual(comparison["schema"],
+                         "pe-strategy-generalization-complete-policy-transfer/v1")
+        self.assertEqual(comparison["experiment_id"],
+                         "v4-profile0-to-v3-profile1")
+        self.assertEqual(comparison["status"], "verified_exact_match")
         self.assertEqual(comparison["exact_match_count"], comparison["node_count"])
+        self.assertEqual(comparison["node_count"], 20)
         self.assertEqual(comparison["mismatch_count"], 0)
         self.assertEqual(comparison["rejected_count"], 0)
+        self.assertEqual(comparison["target_strategy_hash"],
+                         "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec")
+        self.assertTrue(any("baselines are absent" in item
+                            for item in report["limitations"]))
 
     def test_incompatible_tree_sizing_is_rejected(self) -> None:
         source, target, _ = profiles()

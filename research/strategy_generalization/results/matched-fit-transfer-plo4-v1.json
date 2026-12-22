@@ -2,6 +2,7 @@
   "candidate_family": "weighted-made-category-argmax-v1",
   "certification_artifact": {
     "exact_match_count": 20,
+    "experiment_id": "v4-profile0-to-v3-profile1",
     "mismatch_count": 0,
     "node_count": 20,
     "nodes": [
@@ -616,15 +617,17 @@
         "target_node": 54
       }
     ],
-    "path": "solver-complete-policy-transfer-plo4-v1.json",
+    "path": "solver-complete-policy-transfer-canonical-v2.json",
     "rejected_count": 0,
-    "status": "provisional_exact_rule_comparison; artifact not regenerated in this task",
+    "schema": "pe-strategy-generalization-complete-policy-transfer/v1",
+    "status": "verified_exact_match",
     "target_strategy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
   },
   "limitations": [
     "Node-local river rows only; no policy composition or root economic EV.",
     "NashConv and fixed-opponent economic EV are not measured here.",
-    "Source and target ranges and boards differ; row CSV and context hashes are retained per resolved pair."
+    "Source and target ranges and boards differ; row CSV and context hashes are retained per resolved pair.",
+    "Constant-action, dominance/EV-aware, and integer-scorecard baselines are absent."
   ],
   "mapping_strategies": {
     "certified_decision_signature": {
