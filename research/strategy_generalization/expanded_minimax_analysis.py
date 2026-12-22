@@ -1,0 +1,130 @@
+"""Recompute historical and hybrid candidate-set minimax envelopes."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from mixed_minimax_regret import _write_svg, solve_mixed_minimax_regret
+
+HISTORICAL = ("target_solver", "target_category_argmax", "certified_transfer")
+
+
+def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]]:
+    raw = path.read_bytes()
+    report = json.loads(raw)
+    if report.get("schema") != "pe-hybrid-policy-ev-matrix/v1" and \
+            report.get("schema") != "pe-hybrid-policy-ev-matrix/v2":
+        raise ValueError(f"unsupported hybrid matrix schema: {path}")
+    ledger = report.get("native_certificates", {})
+    expected = 8 * len(report.get("model_set", []))
+    if not ledger.get("all_certified") or ledger.get("native_certificate_count") != expected:
+        raise ValueError(f"hybrid matrix native certification incomplete: {path}")
+    candidate_hashes = dict(report.get("candidate_policy_hashes", {}))
+    candidate_hashes.update(report.get("source_policy_hashes", {}))
+    return report["candidate_ev_by_model_chips"], {
+        "path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
+        "schema": report["schema"], "native_count": expected,
+        "max_native_python_delta_chips": ledger[
+            "max_abs_python_vs_native_root_delta_chips"],
+        "candidate_policy_hashes": candidate_hashes,
+        "model_policy_hashes": report.get("model_policy_hashes", {}),
+    }
+
+
+def _expanded_regrets(matrix: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
+    models = sorted(next(iter(matrix.values())))
+    maxima = {model: max(row[model] for row in matrix.values()) for model in models}
+    return {candidate: {model: maxima[model] - row[model] for model in models}
+            for candidate, row in matrix.items()}
+
+
+def analyze(matrix_path: Path, output_dir: Path, revision: str) -> dict[str, Any]:
+    matrix, provenance = load_matrix(matrix_path)
+    if not set(HISTORICAL) <= set(matrix):
+        raise ValueError("historical candidates missing from expanded matrix")
+    historical_matrix = {candidate: matrix[candidate] for candidate in HISTORICAL}
+    old = solve_mixed_minimax_regret(historical_matrix)
+    expanded = solve_mixed_minimax_regret(matrix)
+    expanded_regrets = _expanded_regrets(matrix)
+    old_under_expanded = {
+        model: sum(old["candidate_weights"][candidate] * expanded_regrets[candidate][model]
+                   for candidate in HISTORICAL)
+        for model in expanded["opponent_model_ids"]
+    }
+    old_expanded_worst = max(old_under_expanded.values())
+    nominal = {candidate: sum(row.values()) / len(row) for candidate, row in matrix.items()}
+    expanded["matrix_revision"] = revision
+    expanded["matrix_artifact"] = provenance
+    expanded["expanded_candidate_relative_regret"] = True
+    expanded["historical_three_candidate_solution"] = old
+    expanded["historical_mixture_under_expanded_reference"] = {
+        "weights": old["candidate_weights"],
+        "expected_regret_by_model_chips": old_under_expanded,
+        "worst_case_regret_chips": old_expanded_worst,
+        "uses_expanded_best_candidate_reference": True,
+    }
+    expanded["nominal_uniform_declared_id_ev_chips"] = nominal
+    expanded["uniform_declared_id_expected_ev_of_mix_chips"] = {
+        candidate: expanded["candidate_weights"][candidate] * nominal[candidate]
+        for candidate in matrix
+    }
+    expanded["uniform_declared_id_expected_ev_chips"] = sum(
+        expanded["candidate_weights"][candidate] * nominal[candidate]
+        for candidate in matrix
+    )
+    expanded["limitations"].append(
+        "Finite constructed opponent models are not real-world frequencies or profitability evidence."
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"mixed-minimax-{revision}"
+    (output_dir / f"{stem}.json").write_text(
+        json.dumps(expanded, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    with (output_dir / f"{stem}.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["candidate", "mixture_weight", "pure_worst_case_regret_chips",
+                         "nominal_uniform_id_ev_chips", "policy_hash"])
+        for candidate in sorted(matrix):
+            pure = max(expanded["regret_by_pure_candidate_and_model_chips"][candidate].values())
+            writer.writerow([candidate, expanded["candidate_weights"][candidate], pure,
+                             nominal[candidate],
+                             provenance["candidate_policy_hashes"].get(candidate, "")])
+    lines = [f"# Expanded mixed minimax ({revision})", "",
+             f"Source matrix SHA-256: `{provenance['sha256']}`.",
+             f"Native hybrid certificates: {provenance['native_count']}.",
+             "Each randomized draw selects one complete policy before the hand.", "",
+             f"Expanded worst-case regret: **{expanded['worst_case_expected_regret_chips']:.12f} chips**.",
+             f"Best pure regret: {expanded['best_pure_candidate_regret_chips']:.12f} chips.",
+             f"Uniform declared-ID expected EV: {expanded['uniform_declared_id_expected_ev_chips']:.12f} chips.",
+             f"Old three-candidate mixture under expanded reference: {old_expanded_worst:.12f} chips.", "",
+             "| Candidate | Weight | Pure max regret | Uniform-ID EV |", "|---|---:|---:|---:|"]
+    for candidate in sorted(matrix):
+        pure = max(expanded["regret_by_pure_candidate_and_model_chips"][candidate].values())
+        lines.append(f"| {candidate} | {expanded['candidate_weights'][candidate]:.12f} | {pure:.12f} | {nominal[candidate]:.12f} |")
+    lines.extend(["", "Regret reference is recomputed from the candidate family in this report.",
+                  "Model IDs are a constructed finite set; no population-frequency claim is implied.", ""])
+    (output_dir / f"{stem}.md").write_text("\n".join(lines), encoding="utf-8")
+    _write_svg(expanded, output_dir / f"{stem}.svg")
+    return expanded
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matrix-v1", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json")
+    parser.add_argument("--matrix-v2", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json")
+    parser.add_argument("--output-root", type=Path, default=root / "research/strategy_generalization/results")
+    args = parser.parse_args()
+    for revision in ("v1", "v2"):
+        path = args.matrix_v1 if revision == "v1" else args.matrix_v2
+        analyze(path, args.output_root / f"expanded-minimax-{revision}", revision)
+
+
+if __name__ == "__main__":
+    main()

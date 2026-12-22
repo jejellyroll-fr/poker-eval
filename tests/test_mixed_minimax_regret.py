@@ -56,6 +56,40 @@ def test_rejects_missing_models_nonfinite_and_oversized_matrix():
         solve_mixed_minimax_regret({"a": {"m0": 1.0}, "b": {"m0": 2.0, "m1": 3.0}})
     with pytest.raises(ValueError, match="finite"):
         solve_mixed_minimax_regret({"a": {"m0": float("nan")}})
-    too_many = {f"c{i}": {"m0": float(i)} for i in range(9)}
+    too_many = {f"c{i}": {"m0": float(i)} for i in range(13)}
     with pytest.raises(ValueError, match="bounded"):
         solve_mixed_minimax_regret(too_many)
+
+
+def test_column_shifts_duplicate_models_negative_values_and_simplex_feasibility():
+    matrix = {
+        "a": {"m0": -4.0, "m1": 1.0},
+        "b": {"m0": 0.0, "m1": -2.0},
+        "dominated": {"m0": -5.0, "m1": -3.0},
+    }
+    base = solve_mixed_minimax_regret(matrix)
+    shifted = {candidate: {"m0": value["m0"] + 100.0,
+                           "m1": value["m1"] - 31.0}
+               for candidate, value in matrix.items()}
+    result = solve_mixed_minimax_regret(shifted)
+    assert result["candidate_weights"] == pytest.approx(base["candidate_weights"])
+    assert sum(result["candidate_weights"].values()) == pytest.approx(1.0)
+    assert all(weight >= 0.0 for weight in result["candidate_weights"].values())
+    assert result["candidate_weights"]["dominated"] == 0.0
+    duplicated_model = {candidate: {"m0": row["m0"], "m0-copy": row["m0"],
+                                    "m1": row["m1"]}
+                        for candidate, row in matrix.items()}
+    duplicate_result = solve_mixed_minimax_regret(duplicated_model)
+    assert duplicate_result["worst_case_expected_regret_chips"] == pytest.approx(
+        base["worst_case_expected_regret_chips"]
+    )
+
+
+def test_candidate_expansion_recomputes_each_model_reference_envelope():
+    small = {"a": {"m0": 0.0, "m1": 10.0},
+             "b": {"m0": 10.0, "m1": 0.0}}
+    expanded = {**small, "c": {"m0": 12.0, "m1": 12.0}}
+    old = solve_mixed_minimax_regret(small)
+    new = solve_mixed_minimax_regret(expanded)
+    assert old["per_model_best_candidate_ev_chips"] != new["per_model_best_candidate_ev_chips"]
+    assert new["worst_case_expected_regret_chips"] == pytest.approx(0.0)

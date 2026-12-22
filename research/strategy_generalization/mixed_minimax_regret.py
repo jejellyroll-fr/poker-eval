@@ -65,8 +65,8 @@ def solve_mixed_minimax_regret(
     """Solve min_w max_m regret(w,m) by enumerating bounded LP vertices.
 
     `candidate_evs[candidate][model]` is a certified or otherwise declared
-    fixed-policy EV. This exact enumerator intentionally limits matrices to
-    eight candidates and eight models; larger problems need a separate LP API.
+    fixed-policy EV. This direct vertex enumerator is bounded to twelve
+    candidates and twelve models; larger problems need a separate LP backend.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -74,8 +74,8 @@ def solve_mixed_minimax_regret(
     model_ids = sorted(models if models is not None else next(iter(candidate_evs.values())))
     if not model_ids or len(set(model_ids)) != len(model_ids):
         raise ValueError("model IDs must be nonempty and unique")
-    if len(candidates) > 8 or len(model_ids) > 8:
-        raise ValueError("exact vertex enumeration is bounded to at most eight candidates and models")
+    if len(candidates) > 12 or len(model_ids) > 12:
+        raise ValueError("exact vertex enumeration is bounded to at most twelve candidates and models")
     if abs_tol < 0 or rel_tol < 0 or not math.isfinite(abs_tol + rel_tol):
         raise ValueError("tolerances must be finite and nonnegative")
 
