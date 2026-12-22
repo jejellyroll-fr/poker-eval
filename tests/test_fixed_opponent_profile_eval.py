@@ -198,6 +198,29 @@ def test_canonical_transfer_regeneration_matches_five_profile_certificate():
     assert profile["certificate"]["verdict"] == "certified"
 
 
+def test_fixed_opponent_markdown_tracks_checked_in_artifacts():
+    strategy_dir = ROOT / "research" / "strategy_generalization"
+    result_dir = strategy_dir / "results" / "fixed-opponent-plo4-v1"
+    root_report = json.loads((result_dir / "fixed-opponent-root-ev-plo4-v2.json").read_text())
+    certificates = json.loads((result_dir / "five-complete-profile-certificates-v1.json").read_text())
+    canonical = json.loads((strategy_dir / "results" /
+                            "solver-complete-policy-transfer-canonical-v2.json").read_text())
+    markdown = (strategy_dir / "fixed-opponent-root-ev.md").read_text()
+    assert len(root_report["results"]) == 10
+    for result in root_report["results"]:
+        value = result["policy_value_chips"][result["target_seat"]]
+        assert f"{value:.8f}" in markdown
+    for result in certificates["results"].values():
+        assert f"{result['nashconv_chips']:.8f}" in markdown
+    certified = certificates["results"]["certified_transfer"]
+    transfer = next(
+        experiment for experiment in canonical["experiments"]
+        if experiment["experiment_id"] == "v4-profile0-to-v3-profile1"
+    )
+    assert transfer["transferred_profile"]["strategy_hash"] == certified["policy_hash"]
+    assert certified["policy_hash"] in markdown
+
+
 def test_target_argmax_matches_fixed_opponent_br_on_reachable_decisions():
     strategy_dir = ROOT / "research" / "strategy_generalization"
     result_dir = strategy_dir / "results" / "fixed-opponent-plo4-v1"

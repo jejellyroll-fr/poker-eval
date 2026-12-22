@@ -107,6 +107,11 @@ The ten one-seat composition vectors and matched decomposition are in
 `results/fixed-opponent-plo4-v1/fixed-opponent-root-ev-plo4-v2.json`.
 Complete profile BR/NashConv data are in
 `results/fixed-opponent-plo4-v1/five-complete-profile-certificates-v1.json`.
+The canonical resolver regeneration is in
+`results/solver-complete-policy-transfer-canonical-v2.json`; its v4-profile0 to
+v3-profile1 policy hash is
+`sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`,
+with certified NashConv `33.3731343284` chips.
 The five-profile tree/policy bundle has an immutable content-hash index in
 `results/fixed-opponent-plo4-v1/artifact-e8c72cd1ba8d2086866aacfc-artifact-index.json`.
 
