@@ -41,6 +41,14 @@ Signed EV deltas are not inferred from NashConv, and no root-level economic
 loss is claimed. These are conditional action EVs on target rows, not
 out-of-sample generalization estimates.
 
+The certified decision-signature resolver's per-combo action distributions
+match all 20 regenerated policy nodes exactly in canonical-v2 evidence
+(`solver-complete-policy-transfer-canonical-v2.json`): 20 exact matches, zero
+mismatches, zero rejected nodes. The evidence records transferred strategy
+hash `sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`.
+This verifies the resolver against the regenerated deterministic category
+rules; it does not add an independent performance baseline.
+
 ## Reproduction
 
 The JSON report is generated from corrected v3/v4 row artifacts:
@@ -51,6 +59,7 @@ python3 tests/test_strategy_matched_fit_transfer.py
 ```
 
 Output: `results/matched-fit-transfer-plo4-v1.json`.
+Certification input: the committed canonical-v2 complete-policy report above.
 
 ## Limitations
 

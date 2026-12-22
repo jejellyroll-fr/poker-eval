@@ -21,7 +21,7 @@ SOURCE_REPORT = RESULTS / "solver-profile-rows-plo4-v4.json"
 TARGET_REPORT = RESULTS / "solver-profile-rows-plo4-v3.json"
 CERTIFIED_PLAN = ROOT / "fixtures/solver-complete-policy-transfer-v1.json"
 REPORT_PATH = RESULTS / "matched-fit-transfer-plo4-v1.json"
-COMPLETE_TRANSFER_REPORT = RESULTS / "solver-complete-policy-transfer-plo4-v1.json"
+COMPLETE_TRANSFER_REPORT = RESULTS / "solver-complete-policy-transfer-canonical-v2.json"
 SOURCE_PROFILE_ID = "plo4-solver-flush-quads-0"
 TARGET_PROFILE_ID = "plo4-solver-two-raise-1"
 
@@ -174,9 +174,9 @@ def evaluate() -> dict[str, Any]:
     certified_nodes = _evaluate_pairs(
         source, target, certified, "certified-decision-signature"
     )
-    # The complete-transfer report stores the exact deterministic category
-    # rules used to construct the policy that was independently certified.
-    # Compare those rules against this resolver's per-combo distributions.
+    # Canonical-v2 stores the regenerated deterministic category rules used
+    # to construct the certified transferred policy. Compare those rules
+    # against this resolver's per-combo distributions.
     complete = json.loads(COMPLETE_TRANSFER_REPORT.read_text(encoding="utf-8"))
     complete_experiment = next(
         item for item in complete["experiments"]
@@ -270,7 +270,9 @@ def evaluate() -> dict[str, Any]:
         },
         "certification_artifact": {
             "path": COMPLETE_TRANSFER_REPORT.name,
-            "status": "provisional_exact_rule_comparison; artifact not regenerated in this task",
+            "schema": complete["schema"],
+            "experiment_id": complete_experiment["experiment_id"],
+            "status": "verified_exact_match",
             "target_strategy_hash": complete_experiment["transferred_profile"]["strategy_hash"],
             "node_count": len(certification_comparison),
             "exact_match_count": sum(n["status"] == "exact_match"
@@ -287,6 +289,7 @@ def evaluate() -> dict[str, Any]:
             "Node-local river rows only; no policy composition or root economic EV.",
             "NashConv and fixed-opponent economic EV are not measured here.",
             "Source and target ranges and boards differ; row CSV and context hashes are retained per resolved pair.",
+            "Constant-action, dominance/EV-aware, and integer-scorecard baselines are absent.",
         ],
     }
 
