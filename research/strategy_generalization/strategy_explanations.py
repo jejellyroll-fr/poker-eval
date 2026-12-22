@@ -136,7 +136,9 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 "target_argmax_probabilities": target_probs,
                 "transferred_probabilities": transfer_probs,
                 "conditional_action_ev_chips": source_row["conditional_action_ev"],
-                "conditional_action_ev_policy": "target solver baseline rows",
+                "conditional_action_ev_policy": (
+                    "target solver baseline rows only; not candidate-specific action values"
+                ),
                 "baseline_combo_reach_weight": source_row["reach_weight"],
                 "baseline_reach_policy": "target solver",
                 "candidate_history_reach_probability": {
@@ -144,11 +146,10 @@ def build_bundle(root: Path) -> dict[str, Any]:
                     "transferred": 1.0 if node_id == 0 else transfer_check,
                 },
                 "candidate_conditional_action_ev_chips": {
-                    "target_argmax": source_row["conditional_action_ev"]
-                    if node_id == 0 or target_check > 0 else None,
-                    "transferred": source_row["conditional_action_ev"]
-                    if node_id == 0 or transfer_check > 0 else None,
+                    "target_argmax": None,
+                    "transferred": None,
                 },
+                "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
                 "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
                 "controlled_root_ev_loss_chips": combo_losses.get(hand, 0.0) if changed else 0.0,
                 "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
