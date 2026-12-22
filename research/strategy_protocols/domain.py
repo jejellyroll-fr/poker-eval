@@ -1114,6 +1114,7 @@ def _build_candidate_policy(
     source_policy: Mapping[Any, Mapping[str, float]],
     tree: OracleNode,
     max_street: int | None = None,
+    min_street: int | None = None,
 ) -> tuple[dict[Any, dict[str, float]], dict[str, Any]]:
     stage_by_key = _stage_index(protocol)
     expected_keys = set()
@@ -1135,7 +1136,10 @@ def _build_candidate_policy(
         stage = stage_by_key[(node.actor, node.street, node.history)]
         if stage.legal_actions != node.legal:
             raise ProtocolError("stage legal actions differ from the oracle context")
-        allow_override = max_street is None or node.street <= max_street
+        allow_override = (
+            (max_street is None or node.street <= max_street)
+            and (min_street is None or node.street >= min_street)
+        )
         if node.actor == 1:
             # The opponent is fixed to the frozen source policy.
             for card in range(3):
@@ -1168,13 +1172,15 @@ def _build_candidate_policy(
                        "abstain_infosets": abstain_infosets}
 
 
-def _complexity(protocol: VerifiedProtocol, max_street: int | None = None) -> dict[str, int]:
+def _complexity(protocol: VerifiedProtocol, max_street: int | None = None,
+                min_street: int | None = None) -> dict[str, int]:
     rules = predicates = fallback_action = fallback_source = abstain = 0
     stages = len(protocol.stages)
     action_map_entries = 0
     for stage in protocol.stages.values():
         street = int(stage.context["street_id"])
-        if max_street is not None and street > max_street:
+        if ((max_street is not None and street > max_street)
+                or (min_street is not None and street < min_street)):
             fallback_source += 1
             action_map_entries += len(stage.action_map)
             continue
@@ -1206,9 +1212,11 @@ def _evaluate_variant(protocol: VerifiedProtocol,
                       tree: OracleNode,
                       source_reach: ReachAnalysis,
                       source_root: float,
-                      max_street: int | None) -> dict[str, Any]:
+                      max_street: int | None,
+                      min_street: int | None = None) -> dict[str, Any]:
     candidate_policy, resolution_info = _build_candidate_policy(
-        protocol, source_policy, tree, max_street=max_street)
+        protocol, source_policy, tree, max_street=max_street,
+        min_street=min_street)
     counts = resolution_info["decision_counts"]
     complete = counts["abstain"] == 0
     positive_hero: set[Any] = set()
@@ -1223,7 +1231,7 @@ def _evaluate_variant(protocol: VerifiedProtocol,
     total_positive = len(positive_hero)
     coverage = 1.0 if total_positive == 0 else (
         (total_positive - abstain_positive) / total_positive)
-    complexity = _complexity(protocol, max_street)
+    complexity = _complexity(protocol, max_street, min_street)
     if not complete:
         return {
             "complete": False,
@@ -1292,6 +1300,13 @@ def plo4_bounded_status() -> dict[str, Any]:
             "range_provenance_hash": hashes["range_provenance_hash"],
             "chance_provenance_hash": hashes["chance_provenance_hash"],
         },
+        "missing_inputs": [
+            "hash-bound turn-root PLO4 tree and frozen-policy artifacts",
+            "legal river-card chance manifest conditioned on board and both private hands",
+            "joint private-hand compatibility and chance normalization adapter",
+            "policy-dependent reach propagation across turn and river decisions",
+            "independent two-street PLO4 root traversal and best-response evaluator",
+        ],
         "independent_evaluation": {
             "status": "unsupported",
             "reason": "no independent two-street PLO4 root best-response adapter is bound",
@@ -1314,14 +1329,21 @@ def evaluate_protocol(protocol: VerifiedProtocol,
     variants = [
         ("reference", -1, "all stages fall back to the frozen source policy"),
         ("first_street_only", 0, "simplify street 0 only; later streets use source policy"),
+        ("second_street_only", None, "simplify street 1 only; earlier streets use source policy"),
         ("all_supported_streets", None, "all declared protocol stages"),
     ]
     ablations = []
     for name, max_street, description in variants:
-        result = _evaluate_variant(protocol, source_policy, tree, source_reach,
-                                   source_root, max_street=max_street)
+        result = _evaluate_variant(
+            protocol, source_policy, tree, source_reach, source_root,
+            max_street=max_street,
+            min_street=1 if name == "second_street_only" else None,
+        )
         variant_descriptor = {"protocol_sha256": protocol.protocol_sha256,
-                              "max_street": max_street, "name": name}
+                              "max_street": max_street,
+                              "name": name}
+        if name == "second_street_only":
+            variant_descriptor["min_street"] = 1
         ablations.append({
             "name": name,
             "description": description,
