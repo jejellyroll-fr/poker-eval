@@ -1,520 +1,226 @@
 {
-  "schema": "pe-555-pr-dependency-sync-plan/v3",
+  "schema": "pe-555-pr-dependency-sync-plan/v4",
   "repository": "jejellyroll-fr/poker-eval",
-  "created_from_observed_open_pr_heads": true,
-  "pushes_performed": false,
-  "merges_performed": false,
-  "nodes": [
-    {
-      "pr": 698,
-      "head": "87913781d0e98ed74b29628869427aac48ac3c8d",
-      "purpose": "docs consolidation",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [],
-      "base": "master",
-      "status": "independent master-based docs PR",
-      "synchronization": "keep independent; 14 paths overlap numerical/report files in #707/#708 candidate; docs claim 12 strict reversals + one tie and 11 after distinct-behavior dedupe and should be preserved; sync non-overlapping docs/tests separately and regenerate/review overlapping artifacts.",
-      "sync_decision": "do not move under #707; sync non-overlapping docs/tests separately; review/regenerate 14 overlapping generated/report files",
-      "preserved_counts": "12 strict reversals + one tie transition; 11 strict reversals after distinct-behavior dedupe"
-    },
-    {
-      "pr": 699,
-      "head": "7267c30cb59568d4fd16ebe45af0cded1211bb8f",
-      "purpose": "numerical correction",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 700,
-      "head": "a4988ad5bbad63df89676f3488876b7be1905831",
-      "purpose": "matched-fit transfer",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        699
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 701,
-      "head": "afadb7e440d395b9e8575e20f6956521534bac5a",
-      "purpose": "fixed-opponent EV",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        699
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 702,
-      "head": "dd82241d6f2cb27f80bbcd3898b907002c5f2121",
-      "purpose": "solver blocker evidence",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        704
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 703,
-      "head": "9bae1649d95e603c12617ed78b85dfbdc0bab953",
-      "purpose": "turn/rivers ablations",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 704,
-      "head": "b3915c6cbae8b5465edaa0bd015f4bea9478836c",
-      "purpose": "fixed-opponent policy artifacts",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        700
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 705,
-      "head": "8ca97e31b9071cd006a409450349863da68b9d91",
-      "purpose": "economic attribution",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        704
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 706,
-      "head": "18ebf4bdfed77522fa1fa7a4c5c0b8edc690d69e",
-      "purpose": "multi-context transfer",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        704
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 707,
-      "head": "19bb2906fe91e1dd7a14859bc910387820d10d6a",
-      "purpose": "finite opponent robustness",
-      "dependencies": [
-        704
-      ],
-      "status": "current upstream candidate",
-      "upstream_status": "open; no upstream branch mutation performed"
-    },
-    {
-      "pr": 708,
-      "head": "9b20e560ec1f6a634538c6ea286eaae4cf4538d0",
-      "purpose": "blocker reconstruction/ablation",
-      "dependencies": [],
-      "missing_dependency": "PR #708 current head is based on old #708 commit d2ce87a; it does not contain #707 head 19bb2906.",
-      "staged_merge_candidate": "99bc56fac7bfff670221de59a363c8a12ecda456",
-      "staged_tests": "pytest four suites: 26 passed; Ruff targeted files clean; diff-check clean",
-      "caution": "Preserve existing blocker v3/v4 and native certificate files; do not silently regenerate model definitions during dependency sync.",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "local_registry_merge_source": "ca99049e559b7c4f5413d909e98382d9a7ad3433",
-      "local_registry_resolution": "staged, resolved in opponent_robustness.py; not committed/pushed; seat0 binds v2/hash; seat1 omitted and marked UNSUPPORTED_PENDING_REGISTRY_REVISION pending Agent4 v2 entry",
-      "verification": "59 targeted Python tests passed; targeted Ruff and diff-check passed; report regeneration failed because existing native certificate for seat0 aggregate model is v1 while candidate generator binds registry v2, so recertification/new artifact revision is required",
-      "staged_candidate_head": "30338895c083e0cf96f78a63baf825dce8b93210",
-      "worktree": "/private/tmp/poker-eval-555-sync-staging-708",
-      "staged_dependencies": [
-        707,
-        715
-      ],
-      "status": "local candidate only; not pushed",
-      "provenance": "#707 robustness-v1 ledger remains seat0 registry v1; full hash sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549; #708 blocker-ablation-v4 has separate explicit seat0 v2 registry_ref; seat1 v2 identity in registry and consumer manifest but native ledger pending/unsupported",
-      "tests": "60 targeted Python tests passed; Agent10 Release: 511 enabled CTest passed, 12 disabled/skipped, 0 failed on prior 671c; Agent10 targeted on 8153: 70 passed, 10 skipped, 7 subtests; Ruff clean",
-      "candidate_head": "30338895c083e0cf96f78a63baf825dce8b93210",
-      "merged_local": [
-        "#707 19bb2906",
-        "#708 certificate hardening 3a20e11d",
-        "#715 0f43238f"
-      ]
-    },
-    {
-      "pr": 709,
-      "head": "0c8ce75ddc59bf693c26855179654916f8844d9e",
-      "purpose": "explanation bundle",
-      "dependencies": [
-        708
-      ],
-      "missing_dependency": "Current #709 head contains old #708 base d2ce87a, not #708 verifier hardening 9b20e560 or the staged #707 merge.",
-      "next_action": "Merge final #708 head into #709 with a normal merge commit; regenerate explanations only from final verified evidence.",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "staged_candidate_head": "9c8c9dd4bfc5c129454d3a4a52910ce4871f74f1",
-      "staged_against": "pre-certificate/pre-registry #708 candidate; stale; needs restaging",
-      "verification": "earlier 32 passed; must rerun after final #708",
-      "status": "local candidate only; not pushed",
-      "tests": "81 targeted Python tests passed; split suite 15; Ruff all targeted files clean; diff-check clean",
-      "candidate_head": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
-      "worktree": "/private/tmp/poker-eval-555-sync-staging-709",
-      "changes": "latest #708 merge plus #709 evidence.blocker_ablation registry_ref v2 and refreshed v4 artifact sha; manifest consumer path corrected; fixed inherited split-test lint (2 I001, 2 RUF100, EXE001)"
-    },
-    {
-      "pr": 710,
-      "head": "ad494551083ab06f83e6480b7c63ce271189bdf7",
-      "purpose": "turn export contract",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        703
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 711,
-      "head": "7fc67bd190732695707e1533ded23235e39addf4",
-      "purpose": "held-out campaign",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        707
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 712,
-      "head": "22d8c42a9b13f2828f42a8f296475566cc458ae3",
-      "purpose": "multimodel economic regions",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        707
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 713,
-      "head": "44d1baf0cc26711d921b5ff19d487784397e86ca",
-      "purpose": "economic break-even",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        707
-      ],
-      "status": "open; branch dependencies as listed"
-    },
-    {
-      "pr": 714,
-      "head": "fed018ca72be00a2c5c272593312c85e32d0e6bc",
-      "purpose": "blocker mechanism demonstration",
-      "dependencies": [
-        709
-      ],
-      "missing_dependency": "Current #714 head is based on #709 head 0c8ce75d and therefore lacks newer #708/#707 fixes.",
-      "next_action": "Merge final #709 head into #714 after #709 has the synchronized #708 dependency.",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "staged_candidate_head": "6cfa10156b408c11b39f47c8767424b7003cfe2d",
-      "staged_against": "stale #709 candidate; needs restaging",
-      "verification": "earlier 35 passed; must rerun after final #709",
-      "status": "local candidate only; not pushed",
-      "tests": "97 targeted Python tests passed, including candidate replay; Ruff over all touched source/test files clean; diff-check clean",
-      "candidate_head": "f4ec402e46f884acc21096c075d11858043612af",
-      "worktree": "/private/tmp/poker-eval-555-sync-staging-714",
-      "changes": "latest #709 merge, including #708 verifier/registry sync"
-    },
-    {
-      "pr": 715,
-      "purpose": "opponent registry",
-      "dependencies": [
-        707
-      ],
-      "head": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
-      "status": "latest upstream head observed; merged locally to #708 candidate",
-      "staging_result": "After #707 ranking sync, #715 merge into #708 conflicts in opponent_robustness.py between #708 seat-symmetric generation and #715 registry consumer construction. Registry agent owns resolution.",
-      "historical_artifact_rule": "Treat same_aggregate_different_combo versions from #707 and #708 as separate immutable revisions; preserve their original artifact hashes and parameters.",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "registry_consumer_updates": "seat0 v1/v2; distinct seat1 v2 being added by Agent4 from independently generated hash; do not bind seat1 until exact upstream SHA arrives",
-      "latest_head": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
-      "seat1": "same_aggregate_different_combo_seat1@v2 identity verified; full hash sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652; native ledger pending"
-    },
-    {
-      "pr": 716,
-      "head": "64b4962a621978f0b52b9e0cf02545f11a2bfb89",
-      "purpose": "certificate consumer contract",
-      "dependencies": [
-        715
-      ],
-      "status": "local normal merge of latest #715 0f43238; no push",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "local_candidate_head": "e6446645bc708800dcb6157e46d7ce0cb51f3fc4",
-      "worktree": "/private/tmp/poker-eval-certificate-contract-audit",
-      "tests": "26 passed on native certificate contract audit, registry, and robustness suites; Ruff and diff-check clean"
-    },
-    {
-      "pr": 717,
-      "head": "fbe2d5b7f16ffd84d92b40e55062e8686e8d1960",
-      "purpose": "mixed minimax regret",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        712
-      ],
-      "status": "open stack; no changes staged in this synchronization",
-      "base": "#712 head 22d8c42a9b13f2828f42a8f296475566cc458ae3"
-    },
-    {
-      "pr": 718,
-      "head": "e4c6c58aab5d12d8d3f9737bb40099425a111c5b",
-      "purpose": "independent minimax certification",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        717
-      ],
-      "status": "open stack; no changes staged in this synchronization",
-      "base": "#717 head fbe2d5b7f16ffd84d92b40e55062e8686e8d1960"
-    },
-    {
-      "pr": 719,
-      "head": "8e23f3fffb9370a8d333bfb6c8cbfc73ee2c9ebb",
-      "purpose": "economic sensitivity",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [
-        717
-      ],
-      "status": "open stack; no changes staged in this synchronization",
-      "base": "#717 head fbe2d5b7f16ffd84d92b40e55062e8686e8d1960"
-    },
-    {
-      "pr": 722,
-      "head": "3044db51bbd3052e522e0c78e0f662f7dc3266f6",
-      "upstream_status": "open; no upstream branch mutation performed",
-      "dependencies": [],
-      "base": "#711 head 7fc67bd190732695707e1533ded23235e39addf4",
-      "status": "open; held-out baseline campaign",
-      "certificate_scope": "embedded fixed-policy exact BR/NashConv only; no root EV; schema pe-555-frozen-heldout-baselines/v1; keep separate from pe-plo4-tree-certification/v1 verifier",
-      "certificate_contract_compatibility": "REJECTED_BY_#716_CONTRACT: nested fixed-policy BR/NashConv objects use pe-555-frozen-heldout-baselines/v1 and omit pe-plo4-tree-certification/v1 schema and policy_value.chips root EV; keep validation separate and make no root-EV claim.",
-      "source_schema": "pe-555-frozen-heldout-baselines/v1",
-      "validator_schema": "pe-plo4-tree-certification/v1",
-      "unresolved_review_threads": 0
-    },
-    {
-      "pr": 723,
-      "head": "564ab7741a92b004a495c4c19674568ca5d4d39c",
-      "purpose": "bounded native PLO4 turn policy export",
-      "base": "#710 head ad494551083ab06f83e6480b7c63ce271189bdf7",
-      "dependencies": [
-        710
-      ],
-      "upstream_status": "open/pushed; mergeable",
-      "worktree": "/private/tmp/poker-eval-555-native-turn-producer",
-      "status": "PARTIAL",
-      "supported_subset": "native average-policy export for a fixed-bet single turn-board game; four actor/facing infosets; 32 sampled combos per seat; 5 iterations; reproducible policy artifact and SHA manifest",
-      "limitations": [
-        "native solve target not reached",
-        "no multi-size tree/history-composed policy",
-        "no action-reach propagation into river continuation",
-        "not full Gate F",
-        "no convergence or economic claim"
-      ]
-    }
-  ],
-  "merge_order": [
-    699,
-    700,
-    704,
-    707,
-    708,
-    709,
-    714
-  ],
-  "coordination_gates": [
-    "Wait for the certificate verifier/ablation owner before pushing #708 downstream changes.",
-    "Wait for registry consumer-reference changes before finalizing shared model provenance across #708/#709/#714.",
-    "After updates, refresh PR heads and review threads; rerun affected Python suites and verifier checks before resolving any new review findings."
-  ],
-  "staged_candidate": {
-    "worktree": "/private/tmp/poker-eval-555-sync-staging-708",
-    "head": "30338895c083e0cf96f78a63baf825dce8b93210",
-    "merged": [
-      "#707 19bb2906",
-      "#708 certificate hardening 3a20e11d",
-      "#715 latest 0f43238f"
-    ],
-    "status": "local candidate; no push",
-    "merge_conflicts": []
+  "observed_at": "2026-12-22",
+  "github_merges_performed": false,
+  "force_pushes_performed": false,
+  "pr_heads_before_this_plan_only_commit": {
+    "698": "87913781d0e98ed74b29628869427aac48ac3c8d",
+    "699": "7267c30cb59568d4fd16ebe45af0cded1211bb8f",
+    "700": "a4988ad5bbad63df89676f3488876b7be1905831",
+    "701": "afadb7e440d395b9e8575e20f6956521534bac5a",
+    "702": "dd82241d6f2cb27f80bbcd3898b907002c5f2121",
+    "703": "9bae1649d95e603c12617ed78b85dfbdc0bab953",
+    "704": "b3915c6cbae8b5465edaa0bd015f4bea9478836c",
+    "705": "8ca97e31b9071cd006a409450349863da68b9d91",
+    "706": "18ebf4bdfed77522fa1fa7a4c5c0b8edc690d69e",
+    "707": "19bb2906fe91e1dd7a14859bc910387820d10d6a",
+    "708": "e07ebb5abfb18e7d8c798923db415d0928d7f42a",
+    "709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
+    "710": "ad494551083ab06f83e6480b7c63ce271189bdf7",
+    "711": "7fc67bd190732695707e1533ded23235e39addf4",
+    "712": "22d8c42a9b13f2828f42a8f296475566cc458ae3",
+    "713": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+    "714": "1a47ae8d97a0834138c4d68b9865a048524f02ae",
+    "715": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
+    "716": "e6446645bc708800dcb6157e46d7ce0cb51f3fc4",
+    "717": "fbe2d5b7f16ffd84d92b40e55062e8686e8d1960",
+    "718": "e4c6c58aab5d12d8d3f9737bb40099425a111c5b",
+    "719": "8e23f3fffb9370a8d333bfb6c8cbfc73ee2c9ebb",
+    "722": "3044db51bbd3052e522e0c78e0f662f7dc3266f6",
+    "723": "564ab7741a92b004a495c4c19674568ca5d4d39c"
   },
-  "downstream_staged_candidates": [
-    {
-      "pr": 709,
-      "worktree": "/private/tmp/poker-eval-555-sync-staging-709",
-      "head": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
-      "merged": [
-        "#708 candidate 30338895"
-      ],
-      "status": "local candidate; no push",
-      "tests": "81 passed"
-    },
-    {
-      "pr": 714,
-      "worktree": "/private/tmp/poker-eval-555-sync-staging-714",
-      "head": "f4ec402e46f884acc21096c075d11858043612af",
-      "merged": [
-        "#709 candidate 94def05"
-      ],
-      "status": "local candidate; no push",
-      "tests": "97 passed"
-    }
-  ],
-  "remaining_gates": [
-    "Wait for the certificate verifier/ablation owner commit before pushing any #708/#709/#714 synchronization commits.",
-    "Wait for registry references to be regenerated on #708/#709 and confirm #715 latest upstream SHA before pushing.",
-    "Resolve the staged #715/#708 opponent_robustness.py conflict by preserving both seat-symmetric generation and registry-bound immutable revisions.",
-    "Keep #716 certificate-consumer validation distinct from the pending #708 verifier hardening commit."
-  ],
-  "upstream_merges_performed": false,
-  "local_staging_merges_performed": true,
   "dependency_edges": [
-    {
-      "from": 699,
-      "to": 700
-    },
-    {
-      "from": 699,
-      "to": 701
-    },
-    {
-      "from": 700,
-      "to": 704
-    },
-    {
-      "from": 704,
-      "to": 702
-    },
-    {
-      "from": 704,
-      "to": 705
-    },
-    {
-      "from": 704,
-      "to": 706
-    },
-    {
-      "from": 704,
-      "to": 707
-    },
-    {
-      "from": 703,
-      "to": 710
-    },
-    {
-      "from": 707,
-      "to": 711
-    },
-    {
-      "from": 707,
-      "to": 712
-    },
-    {
-      "from": 707,
-      "to": 713
-    },
-    {
-      "from": 707,
-      "to": 715
-    },
-    {
-      "from": 708,
-      "to": 709
-    },
-    {
-      "from": 709,
-      "to": 714
-    },
-    {
-      "from": 715,
-      "to": 716
-    },
-    {
-      "from": 712,
-      "to": 717
-    },
-    {
-      "from": 717,
-      "to": 718
-    },
-    {
-      "from": 717,
-      "to": 719
-    },
-    {
-      "from": 711,
-      "to": 722
-    },
-    {
-      "from": 710,
-      "to": 723,
-      "reason": "bounded native producer milestone is stacked on the turn export contract"
-    }
+    [
+      699,
+      700
+    ],
+    [
+      699,
+      701
+    ],
+    [
+      700,
+      704
+    ],
+    [
+      704,
+      702
+    ],
+    [
+      704,
+      705
+    ],
+    [
+      704,
+      706
+    ],
+    [
+      704,
+      707
+    ],
+    [
+      703,
+      710
+    ],
+    [
+      710,
+      723
+    ],
+    [
+      707,
+      711
+    ],
+    [
+      707,
+      712
+    ],
+    [
+      707,
+      713
+    ],
+    [
+      707,
+      715
+    ],
+    [
+      715,
+      708
+    ],
+    [
+      708,
+      709
+    ],
+    [
+      709,
+      714
+    ],
+    [
+      715,
+      716
+    ],
+    [
+      712,
+      717
+    ],
+    [
+      717,
+      718
+    ],
+    [
+      717,
+      719
+    ],
+    [
+      711,
+      722
+    ]
   ],
-  "independent_or_sibling_branches": [
-    698,
-    701,
-    702,
-    703,
-    705,
-    706,
-    710,
-    711,
-    712,
-    713,
-    715,
-    716,
-    717,
-    718,
-    719
-  ],
-  "status_summary": {
-    "#707\u2192#708\u2192#709\u2192#714": "local sync staged; #708 candidate 30338895 plus plan file, #709 f9be203, #714 f4ec402; #709 81/#714 97 targeted tests passed; no pushes",
-    "#715": "latest upstream head 0f43238 merged into #708 staging; seat1 identity verified, native ledger pending",
-    "#716": "latest #715 merged locally at e6446645; 26 targeted tests passed; not pushed",
-    "#698": "independent master-based docs; do not move under #707; 14 generated/report paths overlap; preserve 12/11 counts",
-    "#720": "open issue mapped to #717/#718/#719 and finite/held-out dependencies",
-    "#721": "open issue; no implementation PR identified; economic selection foundation #712/#713/#717-719",
-    "pushes": "none",
-    "#722": "open PR based on #711; fixed-policy BR/NashConv evidence only, no root EV; separate schema; schema is not accepted by #716 validator because nested certificates omit root EV.",
-    "#710\u2192#723": "#723 open/pushed on #710; partial fixed-bet single-turn-board native policy export; target not reached, no multi-size/history-composed policy or river reach propagation",
-    "review_threads": "0 unresolved across all reviewed open PRs including #723"
+  "pushed_sync_heads": {
+    "708": "79050b1720896e6bb996d5c66dfd0bd3b8501390",
+    "709": "c0a5d9da0910073c8e3f72e50a077ab640781b98",
+    "714": "1a47ae8d97a0834138c4d68b9865a048524f02ae",
+    "716": "e6446645bc708800dcb6157e46d7ce0cb51f3fc4"
   },
-  "issues": [
-    {
-      "issue": 720,
-      "state": "OPEN",
-      "title": "Mixed-strategy minimax regret and robust policy selection",
-      "implemented_by_prs": [
-        717,
-        718,
-        719
-      ],
-      "also_requires": [
-        707,
-        711,
-        712,
-        713,
-        715
-      ],
-      "matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
-    },
-    {
-      "issue": 721,
-      "state": "OPEN",
-      "title": "Safety-constrained economic policy selection",
-      "foundation_prs": [
-        712,
-        713,
-        717,
-        718,
-        719
-      ],
-      "also_requires": [
-        707,
-        711,
-        715
-      ],
-      "status": "no implementation PR identified; preserve finite-set and held-out limitations"
-    }
+  "self_reference_note": "The #708 plan file is committed on the #708 branch; its resulting commit is read from the PR head rather than recursively embedding its own hash.",
+  "recommended_merge_order": [
+    [
+      699,
+      700,
+      701
+    ],
+    [
+      700,
+      704
+    ],
+    [
+      704,
+      702,
+      705,
+      706,
+      707
+    ],
+    [
+      707,
+      715
+    ],
+    [
+      715,
+      708
+    ],
+    [
+      708,
+      709
+    ],
+    [
+      709,
+      714
+    ],
+    [
+      715,
+      716
+    ],
+    [
+      703,
+      710,
+      723
+    ],
+    [
+      707,
+      711,
+      722
+    ],
+    [
+      707,
+      712,
+      717,
+      718,
+      719
+    ]
   ],
-  "review_threads_checked": {
+  "synchronization_results": {
+    "698": "Independent master-based docs PR; do not move under #707. Fourteen generated/report paths overlap; its accepted counts remain 12 strict reversals plus one tie transition, and 11 strict reversals after distinct-behavior dedupe. Review those artifacts against the synchronized evidence before merging.",
+    "708": "Latest #715 head 0f43238f was merged into #708; #708 plan-only follow-up at 79050b17 corrects dependency graph to #715\u2192#708\u2192#709\u2192#714. Historical #707 seat0 v1 ledger is preserved; blocker artifact binds seat0 v2; seat1 v2 identity is recorded, native ledger pending.",
+    "709": "Merged latest #708 plan-only head 79050b17 and pushed to #709 at c0a5d9da. Explanation bundle retains v2 reference and refreshed blocker artifact provenance; plan JSON only changed in this merge.",
+    "714": "Prior pushed #714 head 1a47ae8d; latest #709 c0a5d9da plan-only update is being merged locally. No source changes in plan propagation.",
+    "715": "Open at 0f43238f; eight declared v1 models and distinct v2 aggregate seat0/seat1 identities. The v2 EV/native-certificate ledger remains pending.",
+    "716": "Fast-forward pushed at e6446645 on latest #715. Shared contract validates its own native tree-certificate schema and root EVs; it correctly rejects #722\u2019s different embedded BR/NashConv schema because root EV fields are absent.",
+    "722": "Open, based on #711; two frozen fresh PLO4 river contexts. Exact fixed-policy BR/NashConv only; source DCFR convergence is INCONCLUSIVE, no root EV and no candidate-generalization claim.",
+    "723": "Open, based on #710; partial native one-round fixed-bet turn policy export. Five iterations did not reach target; no river reach propagation or full multi-size/history policy."
+  },
+  "historical_model_matrix": {
+    "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+    "use": "Historical-only input to #717/#719; registry-v2 EV matrix has not been independently generated or certified."
+  },
+  "local_validation": {
+    "certificate_mutations": "NaN, positive/negative infinity, rejected verdict, forged NashConv=999, malformed/missing fields, hashes, types, dimensions and normalization rejected; eight existing blocker certificates reverified with original results unchanged.",
+    "python_optimized": "Certificate mutation suite passed under standard Python, python -O and python -OO; no scientific/security checks rely on assert.",
+    "release_ctest": "511 passed, 12 disabled/skipped, 0 failures.",
+    "debug_ctest": "513 passed, 12 disabled/skipped, 0 failures. CTest #502 passed in 460.69s; test property TIMEOUT=900 overrides CLI --timeout=300 and it is labeled sanitizer-skip.",
+    "asan_ubsan_ctest": "492 passed, 12 disabled/skipped, 0 failures, timeouts or sanitizer diagnostics; --timeout=300 -LE sanitizer-skip.",
+    "python_ruff": "Final relevant suites: 120 passed, 19 skipped, 57 subtests; ten historical Ruff findings and five inherited split-test findings fixed; Ruff and git diff --check clean.",
+    "host": "AppleClang 21/macOS 27 arm64; bindings/OpenMP off; explicit Python 3.13 with pytest 9.1.1.",
+    "valgrind": "NOT EXECUTED locally: Valgrind absent on macOS. Previous hosted ASan passed but workflow failed during apt setup on unsigned Ubuntu 26.04 Microsoft repository metadata. New hosted Valgrind jobs remain queued.",
+    "plan_propagation": "Latest #708 plan-only commit merged into #709 with no source changes; #709 plan JSON parses and git diff --check passes."
+  },
+  "tracking_issues": {
+    "720": "OPEN: mixed-strategy minimax regret and robust policy selection; implemented evidence in #717/#718/#719.",
+    "721": "OPEN: safety-constrained economic policy selection; research follow-up, no production default."
+  },
+  "review_threads": {
     "method": "GitHub GraphQL reviewThreads query",
-    "open_unresolved_count": 0,
-    "prs": [
+    "unresolved_count": 0,
+    "checked_prs": [
       698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
       707,
       708,
       709,
@@ -532,23 +238,6 @@
       723
     ]
   },
-  "current_local_heads": {
-    "#708": "0b595986eef7fa0dfc0bb7258b96aee85fc73c33",
-    "#709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
-    "#714": "f4ec402e46f884acc21096c075d11858043612af",
-    "#716": "e6446645bc708800dcb6157e46d7ce0cb51f3fc4",
-    "#723": "564ab7741a92b004a495c4c19674568ca5d4d39c"
-  },
-  "push_gates": [
-    "Agent10 signs off on final #714 candidate f4ec402e (97 targeted tests already pass locally)",
-    "Final dependency plan is committed/current",
-    "Push #708, #709, #714 with normal fast-forward updates in dependency order; no force push",
-    "Recheck PR mergeability and CI after pushes"
-  ],
-  "tested_code_candidate_heads": {
-    "#708": "30338895c083e0cf96f78a63baf825dce8b93210",
-    "#709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
-    "#714": "f4ec402e46f884acc21096c075d11858043612af"
-  },
-  "plan_refresh_parent_head": "b8af91a269e6e34ad8a183d930c5c8cbd813f010"
+  "hosted_ci": "New GitHub checks after fast-forward pushes remain queued or in progress; local results do not replace hosted matrix checks.",
+  "current_status": "PRs remain open; no PRs merged and no issues closed. #555 remains NOT READY FOR CLOSURE."
 }
