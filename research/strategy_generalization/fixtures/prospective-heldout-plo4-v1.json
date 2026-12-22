@@ -1,0 +1,42 @@
+{
+  "schema": "pe-strategy-generalization-solver-profile-fixture/v1",
+  "tree_family": "plo4-river-prospective-heldout-v1",
+  "profiles": [
+    {
+      "profile_id": "plo4-prospective-heldout-a",
+      "board": "Ac8s6d4h2c",
+      "pot": 20,
+      "stack": 80,
+      "invested": 0,
+      "big_blind": 2,
+      "bet_fractions": [0.5, 1.0],
+      "raise_fractions": [1.0],
+      "min_raise": 2,
+      "range0": "AsKsQsJs:1,AhKhQhTh:0.5,AdKdQdTd:1,KcQcJcTc:1",
+      "range1": "AsAhKhQh:1,AcAdKcQc:0.5,KsKhJdTd:1,9c9h8c7c:1",
+      "algorithm": "dcfr",
+      "seed": 3201,
+      "iterations": 100,
+      "exploitability_interval": 100,
+      "certify_max_iterations": 64
+    },
+    {
+      "profile_id": "plo4-prospective-heldout-b",
+      "board": "Kd9s7h5d3c",
+      "pot": 30,
+      "stack": 100,
+      "invested": 0,
+      "big_blind": 2,
+      "bet_fractions": [0.5, 1.0],
+      "raise_fractions": [1.0],
+      "min_raise": 2,
+      "range0": "AsAhKsKh:1,QsQhJsJh:0.5,AcAdKcQc:1,TcTh8c8h:1",
+      "range1": "AsAcQsQc:1,KhKsJcJh:0.5,AdAhTdTh:1,7c7d6c6d:1",
+      "algorithm": "dcfr",
+      "seed": 3202,
+      "iterations": 100,
+      "exploitability_interval": 100,
+      "certify_max_iterations": 64
+    }
+  ]
+}
