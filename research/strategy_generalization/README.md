@@ -663,7 +663,47 @@ v3-profile1 transfer. Its certified policy hash is
 `sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`,
 with NashConv `33.3731343284` chips. Identity and certified mappings differ at
 node 15, which has zero reach in this composition. These are bounded results
-for one board/range/tree and one source-target pair. Solver-derived blocker
-ablation remains partial, and real-card two-street PLO4 root evaluation is
-still unsupported; see [`issue-555-evidence-report.md`](issue-555-evidence-report.md)
-and [`acceptance-matrix.md`](acceptance-matrix.md).
+for one board/range/tree and one source-target pair. See the corrected blocker
+and robustness protocol below; real-card solver-derived two-street PLO4 root
+evaluation remains unsupported.
+
+## Corrected blocker and opponent-model evidence (#708)
+
+The fixed-opponent blocker adapter verifies supplied combo weights against the
+native range hash and includes the acting opponent's prior path reach when
+conditioning a later decision. It reconstructs all 80 conditioned rows; the
+previous formula disagreed on 57 rows, maximum error `0.3298980369`. The
+correction is tested against an independent path-reach traversal. The
+independent PLO4 test oracle separately enumerates two private and three board
+cards and checks selected cases, suit/card-order invariance and seat payoff
+perspective.
+
+Reproduce the local research tests:
+
+```sh
+python3 -m pytest -q tests/test_blocker_context_reconstruction.py \
+  tests/test_solver_blocker_ablation.py tests/test_opponent_robustness.py \
+  tests/test_independent_plo4_oracle.py
+ruff check research/strategy_generalization/blocker_context_reconstruction.py \
+  research/strategy_generalization/solver_blocker_ablation.py \
+  research/strategy_generalization/opponent_robustness.py \
+  research/strategy_generalization/independent_plo4_oracle.py
+```
+
+Rebuild and reproduce the native A–D ablation certificates for both hero seats:
+
+```sh
+cmake --preset release -B build-economic
+cmake --build build-economic --target pe-plo4-certify -j 8
+PE_PLO4_CERTIFY=build-economic/tools/pe-plo4-certify \
+  bash research/strategy_generalization/certify_solver_blocker_ablation.sh
+python3 research/strategy_generalization/verify_native_blocker_certificates.py
+```
+
+The v4 blocker report scores a finite uniform proxy over eight opponent models;
+it is not a population prior. B remains unsupported as a population-aware
+policy. The passive synthetic opponent reverses target argmax and transfer
+ranking; native certification covers 24 original candidate/model combinations.
+Inspect `results/fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json`,
+`results/fixed-opponent-plo4-v1/native-blocker-ablation-certification-v1.json`,
+and `results/opponent-robustness-v1.json`.

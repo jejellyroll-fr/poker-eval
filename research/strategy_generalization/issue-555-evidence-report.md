@@ -1,8 +1,8 @@
 # Issue #555 bounded evidence report
 
-## Numerical status: corrected; local oracle gates passed, remote CI pending
+## Campaign status: critical review corrections verified locally; remote CI pending
 
-The acting-seat-1 hero/opponent combo-index defect in `solver_profile_rows.py` has been corrected in draft [PR #699](https://github.com/jejellyroll-fr/poker-eval/pull/699). The v1–v4 row/fit reports, fitted-policy certifications, local/cross-context transfers, and complete-policy transfer report were regenerated from the corrected exporter. Independent root reconstruction matches all nine profiles within `3.6e-15` chips, and root/internal-node oracle tests pass locally. On a clean integration candidate, Release CMake built 618 targets and CTest passed all 533 executed tests (2 skipped, 10 disabled). Remote CI remains mostly queued; #555 remains open.
+The acting-seat-1 hero/opponent combo-index defect in `solver_profile_rows.py` remains corrected in #699. A later review found a separate blocker-conditioning defect: prior actor action likelihoods were missing from persisted opponent distributions at later nodes. #708 now recomputes all 80 distributions; an independent path-reach traversal reproduces the old 57 mismatches (maximum `0.3298980369`) and matches the corrected distributions within `1e-14`. Review fixes are published through #709. Remote CI is still mostly queued; #555 remains open.
 
 ## Baseline and reproducibility
 
@@ -47,13 +47,13 @@ Complete transfer artifacts were regenerated with the canonical #700 resolver. T
 
 ### Blocker ablation
 
-Draft [PR #708](https://github.com/jejellyroll-fr/poker-eval/pull/708) now reconstructs the solver-derived blocker-conditioned opponent masses and pairwise continuation/showdown probabilities for the bounded target fixture. It reproduces all 80 reach rows (maximum delta `1.39e-17`) and all 80 conditional action-EV vectors (maximum delta `0.0`). For `5c5d4h2c`, `QcQdJdJh`, and `9h9d7s7h`, node 30 fold mass is `0.2439657584` and node 45 fold mass is `0.3431400112`, with four compatible opponent combos. For `AcAhKcKh`, masses are `0.8400803718` and `0.9370886665`, with one compatible combo.
+Draft [PR #708](https://github.com/jejellyroll-fr/poker-eval/pull/708) reconstructs solver-derived blocker-conditioned opponent masses and pairwise continuations. Its independent reference replays all 80 hero-conditioned distributions using per-combo initial weights, card compatibility and opponent prior path reach. The previous formula mismatched 57/80; maximum absolute error was `0.3298980369`. The corrected output matches within `1e-14`. Node 30 fold probability is `0.2439657584` and node 45 is `0.3431400112` for `5c5d4h2c`, `QcQdJdJh`, and `9h9d7s7h`, each with four compatible opponent combos. For `AcAhKcKh`, these are `0.8400803718` and `0.9370886665`, with one compatible opponent combo. A same-combo-count/same-total-weight swap is rejected by native range-hash verification.
 
-Four-arm results are inconclusive for blocker feature value on this fixture: the blocker-blind category proxy, nuts-only policy, and full conditional policy change zero decision cells and have identical policy hashes. A separate uniform prior over seven persisted/constructed opponent models gives means of `8.6593497460` chips for the solver reference and `19.1823957625` chips for all three candidate arms. This is a finite constructed-set proxy, not population inference; the population-aware blocker-blind arm remains `UNSUPPORTED_NO_POPULATION_MODEL`. No blocker benefit is inferred from this tie.
+The updated v4 four-arm report retains B as `UNSUPPORTED_NO_POPULATION_MODEL` and separately scores a uniform finite proxy over eight persisted/constructed models. For hero seat 1, the solver mean is `10.3417072917` chips and B/C/D each average `19.5010142026`. B/C/D have identical action cells and policy hashes for hero seat 1; for seat 0, B differs from C and D while C and D tie. Native certification covers A–D for both hero seats (8 profiles); maximum root/BR difference versus exhaustive traversal is `1.42e-14` chips. These are bounded finite-set outcomes, not population estimates.
 
 ### Multi-street composition
 
-The complete-policy certificates and PR #704 fixed-opponent results concern declared river trees. PR #703 provides an abstract two-stage oracle. The local real-card diagnostic exactly enumerates 40 legal rivers for each of 9 compatible PLO4 hand pairs, but uses custom rank-bucket policies and a custom betting adapter. It is not solver-policy evidence. Source inspection found that the native turn solve cannot export a frozen betting policy, while profile certification requires a five-card river board. The report is `PARTIAL_UNSUPPORTED`; no solver-derived turn/river root EV or accepted complexity-versus-loss frontier is claimed. See `composition-audit.md` and the `codex/555-real-turn-river` branch.
+The complete-policy certificates and PR #704 fixed-opponent results concern declared river trees. PR #703 provides an abstract two-stage oracle; draft #710 adds a tested research export contract. The local real-card diagnostic exactly enumerates 40 legal rivers for each of 9 compatible PLO4 hand pairs, but uses custom rank-bucket policies and a custom betting adapter. It is not solver-policy evidence. Source inspection found that the native turn solve cannot export a frozen betting policy, while profile certification requires a five-card river board. The report remains `PARTIAL_UNSUPPORTED`; no solver-derived turn/river root EV or accepted complexity-versus-loss frontier is claimed. See `composition-audit.md`, #710 and the `codex/555-real-turn-river` branch.
 
 ### Economic attribution
 
@@ -65,11 +65,11 @@ The exact combo counterfactuals are: `AcAhKcKh` check→half-pot bet, loss `0.43
 
 Draft [PR #706](https://github.com/jejellyroll-fr/poker-eval/pull/706) reports three supported existing PLO4 mapping pairs and one unsupported pair with uncovered categories 5 and 7. Source artifacts lack the EV/BR vectors needed for held-out performance claims, so this is not held-out generalization.
 
-Draft [PR #707](https://github.com/jejellyroll-fr/poker-eval/pull/707) covers seven persisted/constructed opponent models and 21 native candidate/model certificates. All 21 certify; maximum Python/native seat-1 EV delta is `5.329070518200751e-15` chips. No ranking reversal occurs in this declared set. Three models are constructed stress policies; no observed-population or all-opponent guarantee is claimed.
+Draft [PR #707](https://github.com/jejellyroll-fr/poker-eval/pull/707) now covers eight opponent models and 24 native candidate/model certificates. All certify; maximum Python/native seat-1 EV delta is `5.329070518200751e-15` chips. The deterministic synthetic `check_call_passive` model creates a ranking reversal: against the frozen target solver, argmax (`18.0257373082`) beats transfer (`15.9110521215`); against passive, transfer (`23.2835820896`) beats target solver (`22.1113119063`) and argmax (`21.7313432836`). Transfer-minus-argmax changes from `-2.1146851867` to `+1.5522388060` chips. A complete-root intervention changing only node 0 reaches the transfer EV; changing only node 3 leaves the argmax EV unchanged. The node-0 action is a 26-chip half-pot wager and leaves one compatible opponent combo (`AcAhKcKh` at node 30); passive calls. This supports a fixed synthetic scenario result, not an observed-population claim.
 
 ### Explanation artifact
 
-Draft [PR #709](https://github.com/jejellyroll-fr/poker-eval/pull/709) publishes deterministic offline JSON with evidence hashes, action probabilities, per-combo conditional EV/reach, blocker-conditioned response mass, controlled root losses, a profitable fixed-opponent deviation, complete-profile NashConv comparison, and a zero-reach branch. Unsupported population and causal claims remain valueless and explicit. Consumer notes name fpdb-3, PreflopAdvisor, and poker-claims-lab; none of those repositories is modified.
+Draft [PR #709](https://github.com/jejellyroll-fr/poker-eval/pull/709) binds every certificate to the exact candidate and composed policy, verifies evidence bytes at both render APIs, rebuilds claims from source inputs, and derives combo order from verified range metadata. Reach/EV are strategy-specific; the transferred `AcAhKcKh` hand at node 3 has zero reach. The regenerated offline bundle includes the eight-model passive reversal and evidence digests. Consumer notes mention fpdb-3, PreflopAdvisor and poker-claims-lab; none of those repositories is modified.
 
 ## Integrity and uncertainty
 
@@ -77,7 +77,7 @@ The split builder groups declared board/suit-equivalence, tree/range family, and
 
 ## Acceptance status
 
-See `acceptance-matrix.md` for the requirement-by-requirement classification. Exact node/combo attribution and blocker-conditioned response reconstruction now exist on one bounded target. Multi-context coverage remains incomplete, the opponent set is finite and partly constructed, and no held-out generalization is established. The solver-derived turn-policy export needed for real-card multi-street composition is still missing. Thus #555 must remain open. No issue closure is proposed by this report.
+See `acceptance-matrix.md` for requirement-by-requirement classification. The 25 review observations across #705–#709 are investigated and all visible threads are resolved. Exact node/combo attribution and corrected blocker-conditioned reconstruction are verified on one bounded target. Multi-context evidence has no strict held-out scores; the opponent set is finite and partly synthetic; no population guarantee exists. The native turn-policy producer is still missing. Thus #555 must remain open. No issue closure is proposed by this report.
 
 ## Remaining limitations
 
@@ -86,4 +86,4 @@ See `acceptance-matrix.md` for the requirement-by-requirement classification. Ex
 - Fixed-opponent root EV and complete-profile BR/NashConv are measured for one bounded v4-to-v3 PLO4 case; other target contexts, deterministic baselines and broader source-fit families remain unmeasured.
 - Blocker-arm feature policies tie on the current fixture; no blocker feature benefit was observed.
 - No solver-derived frozen turn policy, real-card solver-policy composition, or independent turn/river equilibrium-quality certificate.
-- Independent terminal hand-ranker, suit/seat metamorphic validation, and broad mutation campaign remain not executed.
+- The independent PLO4 ranker and selected suit/card-order/seat metamorphic checks are now in #708. Broader mutation coverage, ASan/UBSan, Valgrind, and strict held-out economic scoring remain not executed.

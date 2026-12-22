@@ -24,6 +24,32 @@ target tree. Their corrected transferred-minus-target-reference NashConv
 changes are positive (worse): `+163.5187135`, `+21.3943179`, and
 `+16.7376015` chips. One transfer remains unsupported.
 
+## Review correction snapshot — 2026-12-22
+
+The PR review pass found a blocker-conditioned range defect that was not
+covered by the earlier reach/EV summary. Reconstruction and the public
+conditional API now share the exact weighted-range identity check, and the
+opponent's own earlier action probabilities are included at later nodes. An
+independent traversal checks all 80 conditioned distributions. Omitting prior
+actor reach reproduces 57 mismatches, with maximum error `0.3298980369`; the
+corrected values agree within `1e-14`. Earlier later-node blocker claims are
+superseded by the corrected #708 artifact.
+
+The synthetic passive opponent in #707 creates a bounded ranking reversal.
+Target category argmax exceeds transfer against the frozen target solver by
+`2.1146851867` chips; transfer exceeds argmax against `check_call_passive` by
+`1.5522388060` chips. Replacing only node 0 at the complete root reproduces
+the transfer value against passive; replacing node 3 leaves the argmax value
+unchanged. The node-0 action is a 26-chip half-pot wager and leaves one
+compatible opponent combo. This is a fixed synthetic scenario, not observed
+population evidence.
+
+PR #706 still reports three supported pairs and one unsupported pair, but does
+not establish held-out performance. The seven-context split manifest is
+retrospective: checkpoint ancestry is missing and it contains no held-out
+candidate scores. The PLO4 turn export contract is a tested interface
+prototype only; native solver policies are still not emitted.
+
 ## Missing control and unsupported composition
 
 The current artifacts do not fit an identically budgeted simplified policy
@@ -50,14 +76,15 @@ reported separately from NashConv/exploitability.
 - Complete target certification under the declared hash-bound mappings on
   compatible bounded river targets: **VERIFIED** after corrected artifact
   regeneration and independent root/internal EV oracles; GitHub CI pending.
-- Semantic validity of the cross-context action mappings: **PENDING**
-  independent review. Exact target certificates are conditional on those
-  declared mappings and do not establish that the source actions preserve
-  intended strategic meaning.
+- Certificate identity for cross-context mappings: **VERIFIED** against target
+  tree, candidate policy and ordered ranges in #706. Strategic meaning of each
+  declared action mapping remains **INCONCLUSIVE** and does not imply held-out
+  generalization.
 - Simplification-versus-transfer attribution with matched target-fit control:
   **MISSING**.
 - Independent two-street PLO4 root evaluation with reach/range drift:
-  **UNSUPPORTED** by the present evaluator.
+  **UNSUPPORTED** by the present evaluator; a contract prototype now identifies
+  the missing native turn-policy producer and tree/reach plumbing.
 - Economic EV loss inferred from NashConv changes: **NOT APPLICABLE**; these
   metrics are distinct quantities and must not be conflated.
 
