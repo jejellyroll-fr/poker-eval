@@ -282,7 +282,7 @@ def write_combined_profile_documents(root: Path, destination: Path) -> int:
         argmax,
         transfer,
         ranges,
-        registry,
+        registry=registry,
     )
     candidates = {
         "target_solver": target,
@@ -470,7 +470,7 @@ def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
     models, aggregate_check = build_finite_model_set(
-        target, mixed, argmax, transfer, ranges, registry
+        target, mixed, argmax, transfer, ranges, registry=registry
     )
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
