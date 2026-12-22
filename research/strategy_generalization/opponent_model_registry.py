@@ -14,6 +14,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from behavioral_policy_identity import seat_policy_identity
+
 SCHEMA = "pe-555-opponent-model-registry/v1"
 
 
@@ -140,4 +142,47 @@ def reference_for_policy_hash(registry: dict[str, Any], policy_hash: str) -> dic
     if len(matches) != 1:
         raise ValueError("policy hash must resolve to exactly one registry revision")
     return {"model_id": matches[0]["model_id"], "revision": matches[0]["revision"]}
+
+
+def build_registry_from_robustness_report(report: dict[str, Any]) -> dict[str, Any]:
+    """Build the declared eight-model registry from persisted profile documents."""
+    documents = report.get("opponent_model_policy_documents")
+    if not isinstance(documents, dict) or len(documents) != 8:
+        raise ValueError("robustness report must contain exactly eight declared model documents")
+    target_hash = documents.get("target_solver_seat0", {}).get("strategy_hash")
+    if not target_hash:
+        raise ValueError("robustness report lacks the target solver parent policy")
+    model_specs = {
+        "target_solver_seat0": ("persisted-policy-v1", None, {}),
+        "target_mixed_fit_seat0": ("persisted-policy-v1", target_hash, {}),
+        "target_category_argmax_seat0": ("persisted-policy-v1", target_hash, {}),
+        "certified_transfer_seat0": ("persisted-canonical-transfer-v2", target_hash, {}),
+        "overfold_stress_seat0": ("fold-scaled-v1", target_hash, {"fold_multiplier": 1.5}),
+        "underfold_stress_seat0": ("fold-scaled-v1", target_hash, {"fold_multiplier": 0.5}),
+        "same_aggregate_different_combo_seat0": (
+            "aggregate-preserving-fixed-node-v1", target_hash,
+            {"node_id": 30, "combo_indices": [0, 1]},
+        ),
+        "check_call_passive_seat0": ("check-call-passive-v1", target_hash, {}),
+    }
+    records = []
+    for model_id, profile in documents.items():
+        if model_id not in model_specs:
+            raise ValueError(f"unregistered opponent model ID: {model_id}")
+        algorithm, parent_hash, parameters = model_specs[model_id]
+        requested = effective = reason = None
+        if model_id == "same_aggregate_different_combo_seat0":
+            requested = effective = 0.05
+        records.append(OpponentModelRecord(
+            model_id=model_id, revision="v1", opponent_seat=0,
+            behavioral_policy_hash="sha256:" + seat_policy_identity(profile, 0),
+            full_policy_artifact_hash=profile["strategy_hash"],
+            parent_policy_hash=parent_hash, generation_algorithm=algorithm,
+            parameters=parameters, requested_perturbation=requested,
+            effective_perturbation=effective, adjustment_reason=reason,
+            range_hashes=tuple(profile["range_hashes"]), tree_hash=profile["tree_hash"],
+            board=" ".join(profile["board"]),
+            provenance=f"opponent-robustness-v1.json/opponent_model_policy_documents.{model_id}",
+        ))
+    return validate_registry(records)
 

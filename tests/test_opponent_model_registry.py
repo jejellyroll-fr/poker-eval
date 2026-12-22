@@ -4,8 +4,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "strategy_generalization"))
+from behavioral_policy_identity import duplicate_groups
 from opponent_model_registry import (
     OpponentModelRecord,
+    build_registry_from_robustness_report,
     from_payload,
     reference_for_policy_hash,
     resolve_registry_ref,
@@ -91,16 +93,21 @@ def test_checked_in_historical_registry_keeps_both_behavior_revisions():
     artifact = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results" / "opponent-model-registry-v1.json"
     registry = __import__("json").loads(artifact.read_text())
     records = registry["records"]
-    assert [entry["revision"] for entry in records] == ["v1", "v2"]
-    assert records[0]["full_policy_artifact_hash"].endswith("732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549")
-    assert records[1]["full_policy_artifact_hash"].endswith("fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a")
-    assert records[0]["behavioral_policy_hash"] != records[1]["behavioral_policy_hash"]
+    versions = {(entry["model_id"], entry["revision"]): entry for entry in records}
+    old = versions[("same_aggregate_different_combo_seat0", "v1")]
+    new = versions[("same_aggregate_different_combo_seat0", "v2")]
+    assert old["full_policy_artifact_hash"].endswith("732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549")
+    assert new["full_policy_artifact_hash"].endswith("fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a")
+    assert old["behavioral_policy_hash"] != new["behavioral_policy_hash"]
 
 
 def test_policy_hash_resolves_to_unique_revision():
     artifact = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results" / "opponent-model-registry-v1.json"
     registry = __import__("json").loads(artifact.read_text())
-    assert reference_for_policy_hash(registry, registry["records"][0]["full_policy_artifact_hash"]) == {
+    aggregate = next(item for item in registry["records"]
+                     if item["model_id"] == "same_aggregate_different_combo_seat0"
+                     and item["revision"] == "v1")
+    assert reference_for_policy_hash(registry, aggregate["full_policy_artifact_hash"]) == {
         "model_id": "same_aggregate_different_combo_seat0", "revision": "v1",
     }
     with pytest.raises(ValueError, match="exactly one"):
@@ -116,4 +123,45 @@ def test_consumer_manifest_marks_only_verified_adoptions_as_migrated():
     assert consumers[708]["status"] == "PENDING_BRANCH_SYNC"
     assert consumers[708]["revision"] == "v2"
     assert consumers[709]["status"] == "PENDING_BRANCH_SYNC"
+    assert consumers[717]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[719]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[717]["registry_v2_experiment"] == "PENDING_NEW_VERIFIED_EV_MATRIX"
+    assert consumers[719]["source_matrix_sha256"] == "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
+
+
+def test_full_declared_registry_has_eight_v1_models_and_preserves_behavior_duplicate():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    report = __import__("json").loads((root / "opponent-robustness-v1.json").read_text())
+    registry = build_registry_from_robustness_report(report)
+    assert len(registry["records"]) == 8
+    identities = {item["model_id"]: item["behavioral_policy_hash"] for item in registry["records"]}
+    assert ["certified_transfer_seat0", "target_category_argmax_seat0"] in duplicate_groups(identities)
+
+
+def test_downstream_registry_overlays_resolve_all_model_revisions():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
+    for path in (
+        root / "model-registry-v2" / "multimodel-regions-registry-v2.json",
+        root / "model-registry-v2" / "economic-break-even-registry-v2.json",
+    ):
+        binding = __import__("json").loads(path.read_text())
+        assert binding["status"] == "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
+        for reference in binding["models"]:
+            resolved = resolve_registry_ref(
+                registry, {"model_id": reference["model_id"], "revision": reference["revision"]}
+            )
+            assert resolved["behavioral_policy_hash"] == reference["behavioral_policy_hash"]
+
+
+def test_seat_one_aggregate_policy_has_distinct_registered_identity():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
+    record = resolve_registry_ref(registry, {
+        "model_id": "same_aggregate_different_combo_seat1", "revision": "v2",
+    })
+    assert record["opponent_seat"] == 1
+    assert record["effective_perturbation"] == pytest.approx(0.011631814323368846)
+    assert record["full_policy_artifact_hash"].endswith("b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652")
+    assert record["behavioral_policy_hash"].endswith("0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde")
 
