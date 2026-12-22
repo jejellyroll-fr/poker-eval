@@ -56,6 +56,24 @@ def test_blocker_conditioned_action_masses_at_nodes_30_and_45():
         assert set(row["action_conditioned_opponent_ranges"]) == set(row["action_mass"])
 
 
+def test_later_blocker_distributions_include_opponent_prior_action_reach():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    rows = {(item["node"], item["hero_hand"]): item
+            for item in report["hero_conditioned_opponent_actions"]}
+    expected = {
+        (6, "5c5d4h2c"): 0.15360449813990554,
+        (24, "7c7d5h4c"): 0.02525940825122715,
+        (42, "9h9d7s7h"): 0.13808526269418853,
+    }
+    for key, fold_probability in expected.items():
+        row = rows[key]
+        assert row["action_mass"]["fold"] == pytest.approx(fold_probability, abs=1e-14)
+        assert any(reach not in (0.0, 1.0)
+                   for reach in row["opponent_path_reach_by_hand"].values())
+        assert sum(row["action_mass"].values()) == pytest.approx(1.0, abs=1e-14)
+
+
 def test_pairwise_values_are_reconstructed_not_copied_from_aggregate_evs():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     report = reconstruct(fixture)
