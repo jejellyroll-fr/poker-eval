@@ -107,6 +107,9 @@ def _validate_frozen_contexts(
     fixture_path: Path | None,
     expected_protocol_sha256: str,
     expected_fixture_sha256: str,
+    expected_native_lane_binary_sha256: str,
+    expected_source_sha256: dict[str, str],
+    expected_native_artifacts: dict[str, dict[str, Any]],
     action_mapping: dict[str, str],
     require_complete_development_split: bool = True,
 ) -> None:
@@ -126,6 +129,21 @@ def _validate_frozen_contexts(
              "candidate outcomes require an unexecuted frozen protocol")
     _require(protocol.get("fixture_sha256") == expected_fixture_sha256,
              "protocol does not bind the supplied fixture bytes")
+    _require(protocol.get("native_lane_binary_sha256") ==
+             expected_native_lane_binary_sha256,
+             "protocol does not bind the native lane binary")
+    _require(protocol.get("evaluation_source_sha256") == expected_source_sha256,
+             "protocol does not bind the evaluation source and certifier hashes")
+    protocol_artifacts = protocol.get("native_artifacts")
+    _require(isinstance(protocol_artifacts, dict),
+             "protocol does not bind native tree/profile artifacts")
+    for context_id, artifact in expected_native_artifacts.items():
+        expected = {
+            "manifest_sha256": artifact.get("manifest_sha256"),
+            "target_profile_sha256": artifact.get("target_profile_sha256"),
+        }
+        _require(protocol_artifacts.get(context_id) == expected,
+                 f"protocol tree/profile hashes differ for {context_id}")
     _require(protocol.get("action_mapping") == action_mapping,
              "action mapping differs from the frozen protocol")
     fixture_contexts = fixture.get("contexts", [])
@@ -327,6 +345,12 @@ def evaluate_development_context(
         fixture_path=frozen_fixture_path,
         expected_protocol_sha256=preregistration_sha256,
         expected_fixture_sha256=fixture_sha256,
+        expected_native_lane_binary_sha256=native_lane_binary_sha256,
+        expected_source_sha256=expected_source_sha256,
+        expected_native_artifacts={context["context_id"]: {
+            "manifest_sha256": expected_manifest_sha256,
+            "target_profile_sha256": expected_target_profile_sha256,
+        }},
         action_mapping=action_mapping,
         require_complete_development_split=False,
     )
@@ -362,6 +386,8 @@ def evaluate_development_context(
         "source_sha256": actual_source_sha256,
     }
     actions: dict[str, Any] = {}
+    _require(not output_dir.exists() or not any(output_dir.iterdir()),
+             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
     output_dir.mkdir(parents=True, exist_ok=True)
     for label, action_id in action_mapping.items():
         candidate = force_root_action_profile(
@@ -456,12 +482,16 @@ def evaluate_development_contexts(
     _require(set(context_ids) == set(native_artifacts),
              "native artifact index must exactly cover the development contexts")
     action_mapping = _validate_action_mapping(frozen_identity.get("action_mapping"))
+    expected_source_sha256 = frozen_identity.get("source_sha256", {})
     _validate_frozen_contexts(
         contexts=contexts,
         protocol_path=frozen_protocol_path,
         fixture_path=frozen_fixture_path,
         expected_protocol_sha256=preregistration_sha256,
         expected_fixture_sha256=fixture_sha256,
+        expected_native_lane_binary_sha256=native_lane_binary_sha256,
+        expected_source_sha256=expected_source_sha256,
+        expected_native_artifacts=native_artifacts,
         action_mapping=action_mapping,
     )
     _require(native_lane_binary_path is not None and native_lane_binary_path.is_file(),
@@ -477,7 +507,6 @@ def evaluate_development_contexts(
         _require(context.get("hero_seat") in (0, 1) and
                  context.get("opponent_seat") == 1 - context["hero_seat"],
                  "development context has inconsistent hero/opponent seats")
-    expected_source_sha256 = frozen_identity.get("source_sha256", {})
     actual_source_sha256 = {
         "certifier_binary": sha256_file(certify),
         "evaluator_source": sha256_file(Path(__file__)),

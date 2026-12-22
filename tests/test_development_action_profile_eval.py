@@ -183,11 +183,20 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
     fixture_path = tmp_path / "fixture.json"
     fixture_path.write_text(json.dumps({"contexts": [context]}, sort_keys=True) + "\n")
     fixture_sha = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
+    source_sha = {"certifier_binary": "e" * 64}
+    native_lane_sha = "f" * 64
+    native_artifacts = {"development-1": {
+        "manifest_sha256": "a" * 64,
+        "target_profile_sha256": "b" * 64,
+    }}
     protocol_path = tmp_path / "protocol.json"
     protocol = {
         "schema": "pe-555-prospective-economic-factorial-protocol/v3",
         "execution_status": "NOT EXECUTED",
         "fixture_sha256": fixture_sha,
+        "native_lane_binary_sha256": native_lane_sha,
+        "evaluation_source_sha256": source_sha,
+        "native_artifacts": native_artifacts,
         "action_mapping": {"check": "check", "bet_50": "bet:0.5"},
     }
     protocol_path.write_text(json.dumps(protocol, sort_keys=True) + "\n")
@@ -196,6 +205,9 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
     _validate_frozen_contexts(
         contexts=[context], protocol_path=protocol_path, fixture_path=fixture_path,
         expected_protocol_sha256=protocol_sha, expected_fixture_sha256=fixture_sha,
+        expected_native_lane_binary_sha256=native_lane_sha,
+        expected_source_sha256=source_sha,
+        expected_native_artifacts=native_artifacts,
         action_mapping=protocol["action_mapping"],
         require_complete_development_split=False,
     )
@@ -204,6 +216,9 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
         _validate_frozen_contexts(
             contexts=[mutated], protocol_path=protocol_path, fixture_path=fixture_path,
             expected_protocol_sha256=protocol_sha, expected_fixture_sha256=fixture_sha,
+            expected_native_lane_binary_sha256=native_lane_sha,
+            expected_source_sha256=source_sha,
+            expected_native_artifacts=native_artifacts,
             action_mapping=protocol["action_mapping"],
             require_complete_development_split=False,
         )
