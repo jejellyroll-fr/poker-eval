@@ -8,7 +8,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from run_registry_ev_matrix import _load_policies, _report_path, _run_certifier
+from run_registry_ev_matrix import (
+    _certifier_input_arg,
+    _load_policies,
+    _report_path,
+    _run_certifier,
+)
 from solver_profiles import SolverProfileError
 
 
@@ -117,3 +122,16 @@ def test_report_paths_are_relative_in_checkout_and_explicit_outside(tmp_path):
     outside = _report_path(tmp_path / "registry-ev-matrix-v1")
     assert in_checkout == "build-economic/registry-ev-matrix-v1"
     assert Path(outside).is_absolute()
+
+
+def test_native_certificate_input_arguments_do_not_capture_checkout_roots(tmp_path):
+    checkout_a = tmp_path / "checkout-a"
+    checkout_b = tmp_path / "checkout-b"
+    tree_a = checkout_a / "research" / "tree.json"
+    tree_b = checkout_b / "research" / "tree.json"
+    profile_a = checkout_a / "results" / "pair.json"
+    profile_b = checkout_b / "results" / "pair.json"
+    cwd_a = checkout_a / "build-economic" / "tools"
+    cwd_b = checkout_b / "build-economic" / "tools"
+    assert _certifier_input_arg(tree_a, cwd_a) == _certifier_input_arg(tree_b, cwd_b)
+    assert _certifier_input_arg(profile_a, cwd_a) == _certifier_input_arg(profile_b, cwd_b)

@@ -43,7 +43,7 @@ rtk cmake --preset release -B build-economic
 rtk cmake --build build-economic --target pe-plo4-certify -j 8
 rtk python3 research/strategy_generalization/run_registry_ev_matrix.py \
   --certifier build-economic/tools/pe-plo4-certify
-rtk pytest -q tests/test_registry_ev_matrix.py  # 6 passed
+rtk pytest -q tests/test_registry_ev_matrix.py  # 7 passed
 ```
 
 Machine-readable reports and dependency manifests are in
@@ -54,4 +54,9 @@ The exact historical source copy used for v1 comparisons is stored as
 `--output-root` may point outside the checkout. Reports then record the
 resolved absolute output-root and artifact paths; in-checkout outputs remain
 checkout-relative. The source inputs and certifier must still be under the
-checkout's permitted build roots.
+checkout's permitted build roots. Native certifier arguments use paths
+relative to the certifier working directory so the native certificate does not
+embed the checkout root. For byte-for-byte regeneration comparisons across
+isolated checkouts, use the same external output-root path and the same build
+directory layout; otherwise the manifest accurately records the different
+output path.

@@ -50,6 +50,11 @@ def _report_path(path: Path) -> str:
         return str(resolved)
 
 
+def _certifier_input_arg(path: Path, working_directory: Path) -> str:
+    """Pass relative native inputs so cert JSON does not capture checkout roots."""
+    return os.path.relpath(path.resolve(), start=working_directory.resolve())
+
+
 def _load_policies() -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
     source_bytes = SOURCE_PATH.read_bytes()
@@ -182,8 +187,8 @@ def _run_certifier(
     completed = subprocess.run(  # nosec B603: static argv; executable is validated under the build root.
         [
         "./pe-plo4-certify",
-        "--tree-manifest", str(TREE_PATH),
-        "--frozen-strategy", str(profile_path),
+        "--tree-manifest", _certifier_input_arg(TREE_PATH, executable.parent),
+        "--frozen-strategy", _certifier_input_arg(profile_path, executable.parent),
         "--range0", ranges[0],
         "--range1", ranges[1],
         "--max-iterations", "64",
