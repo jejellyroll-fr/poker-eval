@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from fixed_opponent_profile_eval import (
+    compose_one_seat_policy,
+    exhaustive_pair_policy_values,
+)
+from policy_interventions import (
+    evaluate_intervention,
+    intervene_policy,
+    two_intervention_interaction,
+)
+from solver_profiles import SolverProfileError
+
+
+def load_fixture():
+    result_dir = ROOT / "research" / "strategy_generalization" / "results" / "fixed-opponent-plo4-v1"
+    manifest = json.loads((result_dir / "plo4-solver-two-raise-1-tree-manifest.json").read_text())
+    target_argmax = json.loads((result_dir / "target-fit-made-category-argmax-profile.json").read_text())
+    transfer = json.loads((result_dir / "v4-profile0-to-v3-profile1-certified_transfer-profile.json").read_text())
+    ranges = (
+        "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+        "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
+    )
+    return manifest, target_argmax, transfer, ranges
+
+
+def test_node_interventions_reproduce_root_ev_and_interaction():
+    manifest, target_argmax, transfer, ranges = load_fixture()
+    result_dir = ROOT / "research" / "strategy_generalization" / "results" / "fixed-opponent-plo4-v1"
+    target_solver = json.loads((result_dir / "plo4-solver-two-raise-1-source-profile.json").read_text())
+    # Freeze seat 0 at the target solver, then compare seat-1 target argmax vs transfer.
+    target = compose_one_seat_policy(target_solver, target_argmax, 1)
+    ref = exhaustive_pair_policy_values(manifest, target, ranges)[1]
+    node0 = evaluate_intervention(
+        manifest, target, transfer, ranges, seat=1, nodes={0}, intervention_id="node-0"
+    )
+    node3 = evaluate_intervention(
+        manifest, target, transfer, ranges, seat=1, nodes={3}, intervention_id="node-3"
+    )
+    both = evaluate_intervention(
+        manifest, target, transfer, ranges, seat=1, nodes={0, 3}, intervention_id="nodes-0-3"
+    )
+    assert ref == pytest.approx(18.0257373082, abs=1e-10)
+    assert node0["intervention_root_ev_chips"] == pytest.approx(17.5925397013, abs=1e-10)
+    assert node3["intervention_root_ev_chips"] == pytest.approx(16.3442497284, abs=1e-10)
+    assert both["intervention_root_ev_chips"] == pytest.approx(15.9110521215, abs=1e-10)
+    assert two_intervention_interaction(ref, node0["intervention_root_ev_chips"],
+                                        node3["intervention_root_ev_chips"],
+                                        both["intervention_root_ev_chips"]) == pytest.approx(0.0, abs=1e-10)
+
+
+def test_combo_and_category_interventions_are_selective_and_hashed():
+    _, target, transfer, _ = load_fixture()
+    changed, record = intervene_policy(
+        target, transfer, seat=1, nodes={0}, combos_by_node={0: {0}},
+        intervention_id="combo-zero-node-zero"
+    )
+    assert record["selected_nodes"] == [{"node": 0, "combos": [0]}]
+    assert changed["strategy_hash"] == record["result_policy_hash"]
+    categories = {0: [1, 3, 5, 7]}
+    _, category_record = intervene_policy(
+        target, transfer, seat=1, nodes={0}, categories_by_node=categories,
+        made_categories_by_node={0: {7}}, intervention_id="category-seven-node-zero"
+    )
+    assert category_record["selected_nodes"] == [{"node": 0, "combos": [3]}]
+
+
+def test_intervention_rejects_bad_hash_coverage_and_nonacting_seat():
+    _, target, transfer, _ = load_fixture()
+    stale = dict(transfer, strategy_hash="sha256:" + "0" * 64)
+    with pytest.raises(SolverProfileError, match="stale or invalid"):
+        intervene_policy(target, stale, seat=1, nodes={0})
+    with pytest.raises(SolverProfileError, match="does not target"):
+        intervene_policy(target, transfer, seat=0, nodes={0})
+    with pytest.raises(SolverProfileError, match="unknown node"):
+        intervene_policy(target, transfer, seat=1, nodes={999})
