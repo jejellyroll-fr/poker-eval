@@ -9,7 +9,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
-from blocker_context_reconstruction import conditional_opponent_actions, reconstruct
+from blocker_context_reconstruction import (
+    conditional_opponent_actions,
+    reconstruct,
+)
+from solver_profiles import canonical_profile_hash
 
 
 def test_blocker_context_reconstruction_matches_persisted_evidence():
@@ -21,6 +25,11 @@ def test_blocker_context_reconstruction_matches_persisted_evidence():
     assert report["combo_reach_row_count"] == 80
     assert len(report["reach_audit"]) == 80
     assert report["reach_audit_max_abs_delta"] < 2e-15
+    assert len(report["pairwise_ev_audit"]) == 80
+    assert report["pairwise_ev_audit_max_abs_delta"] < 1e-12
+    assert report["independent_profile_root_value_chips"] == pytest.approx(
+        [42.686160611022295, 9.313839388977707], abs=1e-12
+    )
 
 
 def test_blocker_conditioned_action_masses_at_nodes_30_and_45():
@@ -47,14 +56,15 @@ def test_blocker_conditioned_action_masses_at_nodes_30_and_45():
         assert set(row["action_conditioned_opponent_ranges"]) == set(row["action_mass"])
 
 
-def test_unavailable_pairwise_values_are_never_filled_from_aggregate_evs():
+def test_pairwise_values_are_reconstructed_not_copied_from_aggregate_evs():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     report = reconstruct(fixture)
-    assert all(combo["conditional_action_ev_pairwise"] is None
+    assert all(combo["conditional_action_ev_pairwise"] is not None
                for node in report["decisions"] for combo in node["combos"])
-    assert "already aggregated" in report["unsupported_fields"]["pairwise_conditional_ev"]
-    assert report["unsupported_fields"]["showdown_equity"]
-    assert report["unsupported_fields"]["continuation_value"]
+    assert report["pairwise_ev_audit_max_abs_delta"] < 1e-12
+    assert report["independent_profile_root_value_chips"] == pytest.approx(
+        [42.686160611022295, 9.313839388977707], abs=1e-12
+    )
 
 
 def test_public_conditional_opponent_actions_api_reproduces_blocker_mass():
@@ -69,3 +79,20 @@ def test_public_conditional_opponent_actions_api_reproduces_blocker_mass():
         0.24396575844540389, 0.20705512631939926,
         0.13418672030699974, 0.4147923949281971,
     ], abs=1e-14)
+    assert result["action_conditioned_continuation"]
+    assert all(len(action["compatible_pairs"]) == 4
+               for action in result["action_conditioned_continuation"])
+
+
+def test_zero_hero_history_reach_is_explicitly_unsupported():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    profile = json.loads(json.dumps(fixture["profile"]))
+    root = next(row for row in profile["decisions"] if row["node"] == 0)
+    root["probabilities"][0][0] = 1.0
+    root["probabilities"][1][0] = 0.0
+    root["probabilities"][2][0] = 0.0
+    profile["strategy_hash"] = canonical_profile_hash(profile)
+    result = conditional_opponent_actions(
+        fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
+    )
+    assert result["status"] == "UNSUPPORTED_ZERO_HERO_REACH"

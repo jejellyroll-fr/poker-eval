@@ -1061,6 +1061,8 @@
       "opponent_action_mass": null
     }
   ],
+  "campaign_status": "PARTIAL: one frozen solver profile reconstructed; blocker policy arms/held-out models not generated",
+  "combo_order_binding": "each decision-row hand order equals the canonical mask-sorted weighted range",
   "combo_reach_row_count": 80,
   "decision_count": 20,
   "decisions": [
@@ -1083,7 +1085,11 @@
             -12.520681200245305,
             -19.93752745586639
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -1.426542462862633,
+            -12.520681200245305,
+            -19.93752745586639
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.13432835820895522
@@ -1100,7 +1106,11 @@
             -3.082892560809038,
             -15.342127777955605
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            14.416284562747665,
+            -3.082892560809038,
+            -15.342127777955605
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.5373134328358209
@@ -1117,7 +1127,11 @@
             64.1687843916759,
             59.806591878574174
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            70.72864445586107,
+            64.1687843916759,
+            59.806591878574174
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.05970149253731343
@@ -1134,7 +1148,11 @@
             -13.979054853661053,
             -20.226993436993936
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            5.254342127297315,
+            -13.979054853661053,
+            -20.226993436993936
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.26865671641791045
@@ -1163,7 +1181,11 @@
             -1.6132121871575598,
             -1.088903389215172
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            6.568089288069707,
+            -1.6132121871575598,
+            -1.088903389215172
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.20904485946742454
@@ -1180,7 +1202,11 @@
             17.459028268580163,
             16.886641498514457
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            25.96952198076096,
+            17.459028268580163,
+            16.886641498514457
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.08264606123469971
@@ -1197,7 +1223,11 @@
             72.15259579347106,
             75.72633096205556
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            52.0,
+            72.15259579347106,
+            75.72633096205556
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.33058424493879884
@@ -1214,7 +1244,11 @@
             17.459028268580163,
             16.886641498514457
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            25.96952198076096,
+            17.459028268580163,
+            16.886641498514457
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.16529212246939942
@@ -1246,7 +1280,12 @@
             -54.4923570925681,
             -94.87826052776755
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -26.0,
+            -54.4923570925681,
+            -94.87826052776755
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.031583238230229876
@@ -1265,7 +1304,12 @@
             -91.36958238209063,
             -93.300245959793
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            0.7234178571650312,
+            -91.36958238209063,
+            -93.300245959793
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.09897201573609833
@@ -1284,7 +1328,12 @@
             98.6509160081344,
             88.71218844359822
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            78.0,
+            98.6509160081344,
+            88.71218844359822
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.007776411000292451
@@ -1303,7 +1352,12 @@
             -66.74695713202199,
             -117.6028646299898
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -10.546535458331338,
+            -66.74695713202199,
+            -117.6028646299898
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.06715701295682694
@@ -1332,7 +1386,11 @@
             -74.39800518535634,
             -158.50673310226395
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -74.39800518535634,
+            -158.50673310226395
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.0054680070160317415
@@ -1349,7 +1407,11 @@
             -17.544540811731572,
             -59.07779548606684
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -17.544540811731572,
+            -59.07779548606684
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.00015413852537939684
@@ -1366,7 +1428,11 @@
             130.0,
             191.8924057586534
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            130.0,
+            191.8924057586534
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.0031707225623050766
@@ -1383,7 +1449,11 @@
             -17.544540811731572,
             -59.07779548606684
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -17.544540811731572,
+            -59.07779548606684
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.0003082770507587937
@@ -1409,7 +1479,10 @@
             -78.00000000000001,
             -170.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.00000000000001,
+            -170.0
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.0004977218473179013
@@ -1424,7 +1497,10 @@
             -78.00000000000001,
             -149.62184067911173
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.00000000000001,
+            -149.62184067911173
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.0023641438621244703
@@ -1439,7 +1515,10 @@
             -78.0,
             222.00000000000003
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.0,
+            222.00000000000003
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.0005952335366283629
@@ -1454,7 +1533,10 @@
             -78.00000000000001,
             -160.81679146205707
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.00000000000001,
+            -160.81679146205707
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.00047097141632670595
@@ -1483,7 +1565,11 @@
             -127.93621556020305,
             -156.4979815506602
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -25.999999999999996,
+            -127.93621556020305,
+            -156.4979815506602
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.003706596212724327
@@ -1500,7 +1586,11 @@
             -83.2355513135629,
             -65.47444476799184
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.000000000000004,
+            -83.2355513135629,
+            -65.47444476799184
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.00018691941483007528
@@ -1517,7 +1607,11 @@
             182.00000000000003,
             214.7007922882057
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.000000000000004,
+            182.00000000000003,
+            214.7007922882057
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.0038450452570230834
@@ -1534,7 +1628,11 @@
             -83.2355513135629,
             -65.47444476799184
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.000000000000004,
+            -83.2355513135629,
+            -65.47444476799184
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.00037383882966015057
@@ -1560,7 +1658,10 @@
             -130.0,
             -170.00000000000003
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -170.00000000000003
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.00013040926315541825
@@ -1575,7 +1676,10 @@
             -130.0,
             -144.63358999940397
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -144.63358999940397
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.0034768021310207092
@@ -1590,7 +1694,10 @@
             -130.0,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            222.0
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.00020113481705680674
@@ -1605,7 +1712,10 @@
             -130.0,
             -164.95402012299186
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -164.95402012299186
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.00048259579609773434
@@ -1637,7 +1747,12 @@
             -103.5744077566777,
             -127.63447747751714
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -52.0,
+            -103.5744077566777,
+            -127.63447747751714
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.037682541267038114
@@ -1656,7 +1771,12 @@
             -96.47344471237082,
             -100.72528663890525
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -17.269478340940584,
+            -96.47344471237082,
+            -100.72528663890525
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.11808532868196417
@@ -1675,7 +1795,12 @@
             116.4060847397111,
             108.73453541146884
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            104.0,
+            116.4060847397111,
+            108.73453541146884
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.007606884369537522
@@ -1694,7 +1819,12 @@
             -106.05453958235786,
             -125.71837809432496
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -32.99529202929179,
+            -106.05453958235786,
+            -125.71837809432496
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.08012626487724864
@@ -1723,7 +1853,11 @@
             -126.99107871629202,
             -161.07839530802823
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -126.99107871629202,
+            -161.07839530802823
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.007584164490987098
@@ -1740,7 +1874,11 @@
             -3.0965213756591794,
             -3.447326348323495
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -3.0965213756591794,
+            -3.447326348323495
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.00011873402443234592
@@ -1757,7 +1895,11 @@
             182.0,
             204.30783885658172
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            182.0,
+            204.30783885658172
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.002746849254909508
@@ -1774,7 +1916,11 @@
             -3.0965213756591794,
             -3.447326348323495
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -3.0965213756591794,
+            -3.447326348323495
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.00023746804886469184
@@ -1800,7 +1946,10 @@
             -130.0,
             -169.99999999999997
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -169.99999999999997
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.0004997277617647952
@@ -1815,7 +1964,10 @@
             -130.0,
             -138.25405063327207
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -138.25405063327207
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.0017448483259428053
@@ -1830,7 +1982,10 @@
             -130.0,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            222.0
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.00069788077399677
@@ -1845,7 +2000,10 @@
             -130.0,
             -164.4028427399688
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -164.4028427399688
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.0006965525388498554
@@ -1871,7 +2029,10 @@
             -52.0,
             -155.57507463832138
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -155.57507463832138
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.0014211144159173954
@@ -1886,7 +2047,10 @@
             -52.0,
             -112.08148396924649
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -112.08148396924649
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.0002712675447278324
@@ -1901,7 +2065,10 @@
             -52.0,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            222.0
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.0062756320833827215
@@ -1916,7 +2083,10 @@
             -52.0,
             -112.08148396924649
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -112.08148396924649
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.0005425350894556648
@@ -1948,7 +2118,12 @@
             -53.051735970960515,
             -57.84424939890613
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.04650206531586131
@@ -1967,7 +2142,12 @@
             -41.76794782035568,
             -37.979410176032744
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.018130478462997434
@@ -1986,7 +2166,12 @@
             131.42248271248965,
             144.8790328758384
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.07252191385198974
@@ -2005,7 +2190,12 @@
             -41.76794782035568,
             -37.979410176032744
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.03626095692599487
@@ -2034,7 +2224,11 @@
             -78.0,
             -148.97349363289288
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -78.0,
+            -148.97349363289288
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.00176082036275459
@@ -2051,7 +2245,11 @@
             -33.438498240122016,
             -92.0269689443845
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -33.438498240122016,
+            -92.0269689443845
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.01839413931394034
@@ -2068,7 +2266,11 @@
             130.0,
             144.0090343439026
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -25.999999999999996,
+            130.0,
+            144.0090343439026
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.00020676587846146357
@@ -2085,7 +2287,11 @@
             -71.04538342760694,
             -146.97769695306215
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -71.04538342760694,
+            -146.97769695306215
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.0017408653062219424
@@ -2111,7 +2317,10 @@
             -77.99999999999999,
             -160.1408390365249
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -77.99999999999999,
+            -160.1408390365249
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.00029970170689007185
@@ -2126,7 +2335,10 @@
             -78.0,
             -89.19450110741961
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.0,
+            -89.19450110741961
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.00019654026617215925
@@ -2141,7 +2353,10 @@
             -78.0,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.0,
+            222.0
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.002562475923231853
@@ -2156,7 +2371,10 @@
             -78.0,
             -89.19450110741961
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -78.0,
+            -89.19450110741961
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.0003930805323443185
@@ -2185,7 +2403,11 @@
             -130.0,
             -121.39398753164564
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -130.0,
+            -121.39398753164564
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.005442974488342225
@@ -2202,7 +2424,11 @@
             -72.31353595646199,
             -102.90324669885891
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -72.31353595646199,
+            -102.90324669885891
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.05685919650779495
@@ -2219,7 +2445,11 @@
             182.0,
             183.22701327395657
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            182.0,
+            183.22701327395657
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.0006564634648734713
@@ -2236,7 +2466,11 @@
             -119.28542638315656,
             -120.98103927614568
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -26.0,
+            -119.28542638315656,
+            -120.98103927614568
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.00538129024961005
@@ -2262,7 +2496,10 @@
             -130.0,
             -164.53840310906193
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -164.53840310906193
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.0010653106864925768
@@ -2277,7 +2514,10 @@
             -129.99999999999997,
             -145.4033856382769
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -129.99999999999997,
+            -145.4033856382769
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.0007927202839155683
@@ -2292,7 +2532,10 @@
             -129.99999999999997,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -129.99999999999997,
+            222.0
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.012875753770753562
@@ -2307,7 +2550,10 @@
             -129.99999999999997,
             -145.4033856382769
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -129.99999999999997,
+            -145.4033856382769
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.0015854405678311365
@@ -2339,7 +2585,12 @@
             -95.93576802879512,
             -107.59449577994386
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.0131097916346246
@@ -2358,7 +2609,12 @@
             -60.47688116059922,
             -59.04493717478731
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.003701072242601358
@@ -2377,7 +2633,12 @@
             171.48425378633888,
             175.13901143440714
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.014804288970405432
@@ -2396,7 +2657,12 @@
             -60.47688116059922,
             -59.04493717478731
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.007402144485202716
@@ -2425,7 +2691,11 @@
             -130.0,
             -128.38197709012132
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -130.0,
+            -128.38197709012132
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.0005407672676345031
@@ -2442,7 +2712,11 @@
             -61.83844960918964,
             -88.8299433854025
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -61.83844960918964,
+            -88.8299433854025
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.00631953956264144
@@ -2459,7 +2733,11 @@
             182.0,
             193.62911781720004
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            182.0,
+            193.62911781720004
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.00012019249621120112
@@ -2476,7 +2754,11 @@
             -123.55609834107541,
             -126.02819011056357
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -123.55609834107541,
+            -126.02819011056357
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.0006868519338363331
@@ -2502,7 +2784,10 @@
             -130.0,
             -166.1036775273281
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -166.1036775273281
+          ],
           "hand": "7c7d5h4c",
           "hand_mask": 537133092,
           "reach_weight_exported": 0.00015449311412077355
@@ -2517,7 +2802,10 @@
             -130.0,
             -141.10104706824578
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -141.10104706824578
+          ],
           "hand": "AcAdJcTh",
           "hand_mask": 17213428224,
           "reach_weight_exported": 0.0001597743846568897
@@ -2532,7 +2820,10 @@
             -130.0,
             222.0
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            222.0
+          ],
           "hand": "KhKc9s9c",
           "hand_mask": 70506183133312,
           "reach_weight_exported": 0.001893743801448667
@@ -2547,7 +2838,10 @@
             -130.0,
             -141.10104706824578
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -130.0,
+            -141.10104706824578
+          ],
           "hand": "AsAhQsQh",
           "hand_mask": 2815093364490240,
           "reach_weight_exported": 0.0003195487693137794
@@ -2573,7 +2867,10 @@
             -52.0,
             -170.00000000000003
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -170.00000000000003
+          ],
           "hand": "5c5d4h2c",
           "hand_mask": 268501001,
           "reach_weight_exported": 0.0007518860804918616
@@ -2588,7 +2885,10 @@
             -52.0,
             -109.67050950969502
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -109.67050950969502
+          ],
           "hand": "QcQdJdJh",
           "hand_mask": 34372322304,
           "reach_weight_exported": 0.00878672604030325
@@ -2603,7 +2903,10 @@
             -52.0,
             222.00000000000003
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            222.00000000000003
+          ],
           "hand": "AcAhKcKh",
           "hand_mask": 412316866560,
           "reach_weight_exported": 0.0001318215597902715
@@ -2618,7 +2921,10 @@
             -52.0,
             -163.61372200513136
           ],
-          "conditional_action_ev_pairwise": null,
+          "conditional_action_ev_pairwise": [
+            -52.0,
+            -163.61372200513136
+          ],
           "hand": "9h9d7s7h",
           "hand_mask": 17602924511232,
           "reach_weight_exported": 0.0009550030841724438
@@ -2627,6 +2933,2080 @@
       "node": 54,
       "path": "r/bet:1/all-in",
       "player": 1
+    }
+  ],
+  "exact_pairwise_node_30_45": [
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 78.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.04275931687359384,
+              "tie_probability": 0.0,
+              "utility_chips": 65.0854383940445,
+              "weight": 1.0,
+              "win_probability": 0.04275931687359384
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.12252986421534218,
+              "tie_probability": 0.0,
+              "utility_chips": 89.016602596569,
+              "weight": 0.5,
+              "win_probability": 0.12252986421534218
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.15111269427962992,
+              "tie_probability": 0.0,
+              "utility_chips": 97.59145161585532,
+              "weight": 2.0,
+              "win_probability": 0.15111269427962992
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.12252986421534218,
+              "tie_probability": 0.0,
+              "utility_chips": 89.016602596569,
+              "weight": 1.0,
+              "win_probability": 0.12252986421534218
+            }
+          ],
+          "continuation_ev_chips": 87.5096101156908,
+          "showdown_probability": 0.11750655594574821,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.005518552379365012,
+              "tie_probability": 0.0,
+              "utility_chips": 62.66156331382847,
+              "weight": 1.0,
+              "win_probability": 0.005518552379365012
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.02740641985726344,
+              "tie_probability": 0.0,
+              "utility_chips": 70.36609266604871,
+              "weight": 0.5,
+              "win_probability": 0.02740641985726344
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.08245337334561145,
+              "tie_probability": 0.0,
+              "utility_chips": 89.74262029394721,
+              "weight": 2.0,
+              "win_probability": 0.08245337334561145
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.02740641985726344,
+              "tie_probability": 0.0,
+              "utility_chips": 70.36609266604871,
+              "weight": 1.0,
+              "win_probability": 0.02740641985726344
+            }
+          ],
+          "continuation_ev_chips": 77.26576508906577,
+          "showdown_probability": 0.04700776196810735,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.0976872326649247,
+      "probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 20.22222222222222,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.7498459878860678,
+              "tie_probability": 0.0,
+              "utility_chips": -59.560678302623785,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.8375378949113802,
+              "tie_probability": 0.0,
+              "utility_chips": -67.62833374895251,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.8689590517172836,
+              "tie_probability": 0.0,
+              "utility_chips": 136.08462907001345,
+              "weight": 2.0,
+              "win_probability": 0.8689590517172836
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.8375378949113802,
+              "tie_probability": 0.0,
+              "utility_chips": -67.62833374895251,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 24.703573158660966,
+          "showdown_probability": 0.8320157630417122,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.46417873331337045
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.3881497440889666,
+              "tie_probability": 0.0,
+              "utility_chips": -55.55312371347928,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.45992327939246114,
+              "tie_probability": 0.0,
+              "utility_chips": -58.42406512561905,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.6404303326051718,
+              "tie_probability": 0.0,
+              "utility_chips": 154.99135263528882,
+              "weight": 2.0,
+              "win_probability": 0.6404303326051718
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.45992327939246114,
+              "tie_probability": 0.0,
+              "utility_chips": -58.42406512561905,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 37.065218637482175,
+          "showdown_probability": 0.5241989618640004,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.5429917342223257
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.25511866582757753,
+      "probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -26.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.21653527801464226,
+              "tie_probability": 0.0,
+              "utility_chips": -90.64418296396406,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -90.64418296396406,
+          "showdown_probability": 0.21653527801464226,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.22622962542099273,
+              "tie_probability": 0.0,
+              "utility_chips": -130.61209486273574,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -130.61209486273574,
+          "showdown_probability": 0.22622962542099273,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 1.0,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.17153856553026292,
+      "probabilities": [
+        0.8400803718330884,
+        0.07562901132419783,
+        0.020189794950911565,
+        0.06410082189180233
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -26.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 78.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 54.888888888888886,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0685546154771906,
+              "tie_probability": 0.0,
+              "utility_chips": 29.768854439607992,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.228462586301235,
+              "tie_probability": 0.0,
+              "utility_chips": 99.19151704921563,
+              "weight": 0.5,
+              "win_probability": 0.228462586301235
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.2857597029476527,
+              "tie_probability": 0.0,
+              "utility_chips": 116.38065204314094,
+              "weight": 2.0,
+              "win_probability": 0.2857597029476527
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.228462586301235,
+              "tie_probability": 0.0,
+              "utility_chips": 99.19151704921563,
+              "weight": 1.0,
+              "win_probability": 0.228462586301235
+            }
+          ],
+          "continuation_ev_chips": 91.40387424438075,
+          "showdown_probability": 0.2183928668498552,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.9302433306789052
+        },
+        {
+          "action_id": "raise:1",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.011441734976705442,
+              "tie_probability": 0.0,
+              "utility_chips": 54.550143624311474,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.04007340013995223,
+              "tie_probability": 0.0,
+              "utility_chips": 68.45321450129897,
+              "weight": 0.5,
+              "win_probability": 0.04007340013995223
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.11208068646543254,
+              "tie_probability": 0.0,
+              "utility_chips": 93.79977928786803,
+              "weight": 2.0,
+              "win_probability": 0.11208068646543254
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.04007340013995223,
+              "tie_probability": 0.0,
+              "utility_chips": 68.45321450129897,
+              "weight": 1.0,
+              "win_probability": 0.04007340013995223
+            }
+          ],
+          "continuation_ev_chips": 76.62878310044356,
+          "showdown_probability": 0.06571404624833309,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.9613080015953863
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.778909594040677,
+          "conditional_action_ev": [
+            0.0,
+            -19.478400911427464,
+            -53.051735970960515,
+            -57.84424939890613
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            77.99999999999999,
+            131.42248271248965,
+            144.8790328758384
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.607371028510414,
+          "conditional_action_ev": [
+            0.0,
+            -9.36781967075052,
+            -41.76794782035568,
+            -37.979410176032744
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.04829008052279663,
+      "probabilities": [
+        0.24396575844540389,
+        0.20705512631939926,
+        0.13418672030699974,
+        0.4147923949281971
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 104.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.05692147461349245,
+              "tie_probability": 0.0,
+              "utility_chips": 87.21948941815432,
+              "weight": 1.0,
+              "win_probability": 0.05692147461349245
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.08290517842726398,
+              "tie_probability": 0.0,
+              "utility_chips": 96.3657531606019,
+              "weight": 0.5,
+              "win_probability": 0.08290517842726398
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.15432285724198122,
+              "tie_probability": 0.0,
+              "utility_chips": 121.50477610338237,
+              "weight": 2.0,
+              "win_probability": 0.15432285724198122
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.08290517842726398,
+              "tie_probability": 0.0,
+              "utility_chips": 96.3657531606019,
+              "weight": 1.0,
+              "win_probability": 0.08290517842726398
+            }
+          ],
+          "continuation_ev_chips": 105.50614919240486,
+          "showdown_probability": 0.10887221260852241,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 1.0,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 0.5,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 2.0,
+              "win_probability": 0.02542363924832362
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.02542363924832362,
+              "tie_probability": 0.0,
+              "utility_chips": 106.99998943130218,
+              "weight": 1.0,
+              "win_probability": 0.02542363924832362
+            }
+          ],
+          "continuation_ev_chips": 106.99998943130218,
+          "showdown_probability": 0.025423639248323623,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 1.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.01776762072930702,
+      "probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 17.333333333333332,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.5523787863831253,
+              "tie_probability": 0.0,
+              "utility_chips": -88.33342864154471,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.6194996347006667,
+              "tie_probability": 0.0,
+              "utility_chips": -91.01826257424636,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.8039850807044374,
+              "tie_probability": 0.0,
+              "utility_chips": 180.83466941181655,
+              "weight": 2.0,
+              "win_probability": 0.8039850807044374
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.6194996347006667,
+              "tie_probability": 0.0,
+              "utility_chips": -91.01826257424636,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 30.401892515715296,
+          "showdown_probability": 0.6865774221873333,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.5204463342195493
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": 188.18817859761896,
+              "weight": 2.0,
+              "win_probability": 0.7134591406577876
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.7134591406577876,
+              "tie_probability": 0.0,
+              "utility_chips": -91.48780454023381,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 32.812632409922976,
+          "showdown_probability": 0.7134591406577876,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.4444444444444444
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.05190919867618285,
+      "probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -52.0,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.3804926342306354,
+              "tie_probability": 0.0,
+              "utility_chips": -139.36861482541764,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -139.36861482541764,
+          "showdown_probability": 0.3804926342306354,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.9952750734218857,
+              "tie_probability": 0.0,
+              "utility_chips": -168.7053701175967,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": -168.7053701175967,
+          "showdown_probability": 0.9952750734218857,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.0
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 1.0,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.09560308975281655,
+      "probabilities": [
+        0.937088666504232,
+        0.01875757812092882,
+        0.021058151119831434,
+        0.023095604255007854
+      ],
+      "status": "SUPPORTED"
+    },
+    {
+      "action_conditioned_continuation": [
+        {
+          "action_id": "fold",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 0.5,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 2.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.0,
+              "tie_probability": 0.0,
+              "utility_chips": 0.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            }
+          ],
+          "continuation_ev_chips": 0.0,
+          "showdown_probability": 0.0,
+          "showdown_tie_probability": null,
+          "showdown_win_probability": null
+        },
+        {
+          "action_id": "call",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": -52.0,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 0.5,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 2.0,
+              "win_probability": 1.0
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 1.0,
+              "tie_probability": 0.0,
+              "utility_chips": 104.0,
+              "weight": 1.0,
+              "win_probability": 1.0
+            }
+          ],
+          "continuation_ev_chips": 69.33333333333333,
+          "showdown_probability": 1.0,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        },
+        {
+          "action_id": "raise:0.5",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.08173649690053128,
+              "tie_probability": 0.0,
+              "utility_chips": 57.908553916070375,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.11043042221730065,
+              "tie_probability": 0.0,
+              "utility_chips": 97.04193767200854,
+              "weight": 0.5,
+              "win_probability": 0.11043042221730065
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.18929729804431034,
+              "tie_probability": 0.0,
+              "utility_chips": 124.80307796311595,
+              "weight": 2.0,
+              "win_probability": 0.18929729804431034
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.11043042221730065,
+              "tie_probability": 0.0,
+              "utility_chips": 97.04193767200854,
+              "weight": 1.0,
+              "win_probability": 0.11043042221730065
+            }
+          ],
+          "continuation_ev_chips": 100.68391474451447,
+          "showdown_probability": 0.139105939181134,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.869425661586998
+        },
+        {
+          "action_id": "all-in",
+          "compatible_pairs": [
+            {
+              "opponent_combo_index": 0,
+              "opponent_hand": "7c7d5h4c",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 93.03103762791663,
+              "weight": 1.0,
+              "win_probability": 0.0
+            },
+            {
+              "opponent_combo_index": 1,
+              "opponent_hand": "AcAdJcTh",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 0.5,
+              "win_probability": 0.040032709387165515
+            },
+            {
+              "opponent_combo_index": 2,
+              "opponent_hand": "KhKc9s9c",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 2.0,
+              "win_probability": 0.040032709387165515
+            },
+            {
+              "opponent_combo_index": 3,
+              "opponent_hand": "AsAhQsQh",
+              "showdown_probability": 0.040032709387165515,
+              "tie_probability": 0.0,
+              "utility_chips": 108.7238597076855,
+              "weight": 1.0,
+              "win_probability": 0.040032709387165515
+            }
+          ],
+          "continuation_ev_chips": 105.23656591218132,
+          "showdown_probability": 0.040032709387165515,
+          "showdown_tie_probability": 0.0,
+          "showdown_win_probability": 0.7777777777777778
+        }
+      ],
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "all-in"
+      ],
+      "actor_combo_continuation_ev": [
+        {
+          "combo_index": 0,
+          "compatible_mass": 0.21958900987996205,
+          "conditional_action_ev": [
+            0.0,
+            -45.68878061045253,
+            -95.93576802879512,
+            -107.59449577994386
+          ],
+          "hand": "7c7d5h4c"
+        },
+        {
+          "combo_index": 1,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AcAdJcTh"
+        },
+        {
+          "combo_index": 2,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            103.99999999999999,
+            171.48425378633888,
+            175.13901143440714
+          ],
+          "hand": "KhKc9s9c"
+        },
+        {
+          "combo_index": 3,
+          "compatible_mass": 0.12398592012714549,
+          "conditional_action_ev": [
+            0.0,
+            -26.62507396291982,
+            -60.47688116059922,
+            -59.04493717478731
+          ],
+          "hand": "AsAhQsQh"
+        }
+      ],
+      "compatible_mass": 4.5,
+      "compatible_opponent_combos": [
+        {
+          "combo_index": 0,
+          "hand": [
+            "7c",
+            "7d",
+            "5h",
+            "4c"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 1,
+          "hand": [
+            "Ac",
+            "Ad",
+            "Jc",
+            "Th"
+          ],
+          "mass": 0.5,
+          "range_weight": 0.5,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 2,
+          "hand": [
+            "Kh",
+            "Kc",
+            "9s",
+            "9c"
+          ],
+          "mass": 2.0,
+          "range_weight": 2.0,
+          "reach": 1.0
+        },
+        {
+          "combo_index": 3,
+          "hand": [
+            "As",
+            "Ah",
+            "Qs",
+            "Qh"
+          ],
+          "mass": 1.0,
+          "range_weight": 1.0,
+          "reach": 1.0
+        }
+      ],
+      "hero_reach": 0.01128371241012628,
+      "probabilities": [
+        0.34314001120163456,
+        0.1152519602017785,
+        0.2265757437425946,
+        0.31503228485399226
+      ],
+      "status": "SUPPORTED"
     }
   ],
   "hero_conditioned_opponent_actions": [
@@ -8551,7 +10931,1182 @@
       "node": 54
     }
   ],
+  "independent_profile_root_value_chips": [
+    42.686160611022295,
+    9.3138393889777
+  ],
   "joint_mass": 16.75,
+  "pairwise_ev_audit": [
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -1.426542462862633,
+        -12.520681200245305,
+        -19.93752745586639
+      ],
+      "exported_conditional_action_ev": [
+        -1.426542462862633,
+        -12.520681200245305,
+        -19.93752745586639
+      ],
+      "hand": "5c5d4h2c",
+      "node": 0
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        14.416284562747665,
+        -3.082892560809038,
+        -15.342127777955605
+      ],
+      "exported_conditional_action_ev": [
+        14.416284562747665,
+        -3.082892560809038,
+        -15.342127777955605
+      ],
+      "hand": "QcQdJdJh",
+      "node": 0
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        70.72864445586107,
+        64.1687843916759,
+        59.806591878574174
+      ],
+      "exported_conditional_action_ev": [
+        70.72864445586107,
+        64.1687843916759,
+        59.806591878574174
+      ],
+      "hand": "AcAhKcKh",
+      "node": 0
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        5.254342127297315,
+        -13.979054853661053,
+        -20.226993436993936
+      ],
+      "exported_conditional_action_ev": [
+        5.254342127297315,
+        -13.979054853661053,
+        -20.226993436993936
+      ],
+      "hand": "9h9d7s7h",
+      "node": 0
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        6.568089288069707,
+        -1.6132121871575598,
+        -1.088903389215172
+      ],
+      "exported_conditional_action_ev": [
+        6.568089288069707,
+        -1.6132121871575598,
+        -1.088903389215172
+      ],
+      "hand": "7c7d5h4c",
+      "node": 1
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        25.96952198076096,
+        17.459028268580163,
+        16.886641498514457
+      ],
+      "exported_conditional_action_ev": [
+        25.96952198076096,
+        17.459028268580163,
+        16.886641498514457
+      ],
+      "hand": "AcAdJcTh",
+      "node": 1
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        52.0,
+        72.15259579347106,
+        75.72633096205556
+      ],
+      "exported_conditional_action_ev": [
+        52.0,
+        72.15259579347106,
+        75.72633096205556
+      ],
+      "hand": "KhKc9s9c",
+      "node": 1
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        25.96952198076096,
+        17.459028268580163,
+        16.886641498514457
+      ],
+      "exported_conditional_action_ev": [
+        25.96952198076096,
+        17.459028268580163,
+        16.886641498514457
+      ],
+      "hand": "AsAhQsQh",
+      "node": 1
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -26.0,
+        -54.4923570925681,
+        -94.87826052776755
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -26.0,
+        -54.4923570925681,
+        -94.87826052776755
+      ],
+      "hand": "5c5d4h2c",
+      "node": 3
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        0.7234178571650312,
+        -91.36958238209063,
+        -93.300245959793
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        0.7234178571650312,
+        -91.36958238209063,
+        -93.300245959793
+      ],
+      "hand": "QcQdJdJh",
+      "node": 3
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        78.0,
+        98.6509160081344,
+        88.71218844359822
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        78.0,
+        98.6509160081344,
+        88.71218844359822
+      ],
+      "hand": "AcAhKcKh",
+      "node": 3
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -10.546535458331338,
+        -66.74695713202199,
+        -117.6028646299898
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -10.546535458331338,
+        -66.74695713202199,
+        -117.6028646299898
+      ],
+      "hand": "9h9d7s7h",
+      "node": 3
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -74.39800518535634,
+        -158.50673310226395
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -74.39800518535634,
+        -158.50673310226395
+      ],
+      "hand": "7c7d5h4c",
+      "node": 6
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -17.544540811731572,
+        -59.07779548606684
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -17.544540811731572,
+        -59.07779548606684
+      ],
+      "hand": "AcAdJcTh",
+      "node": 6
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        130.0,
+        191.8924057586534
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        130.0,
+        191.8924057586534
+      ],
+      "hand": "KhKc9s9c",
+      "node": 6
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -17.544540811731572,
+        -59.07779548606684
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -17.544540811731572,
+        -59.07779548606684
+      ],
+      "hand": "AsAhQsQh",
+      "node": 6
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.00000000000001,
+        -170.0
+      ],
+      "exported_conditional_action_ev": [
+        -78.00000000000001,
+        -170.0
+      ],
+      "hand": "5c5d4h2c",
+      "node": 9
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.00000000000001,
+        -149.62184067911173
+      ],
+      "exported_conditional_action_ev": [
+        -78.00000000000001,
+        -149.62184067911173
+      ],
+      "hand": "QcQdJdJh",
+      "node": 9
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.0,
+        222.00000000000003
+      ],
+      "exported_conditional_action_ev": [
+        -78.0,
+        222.00000000000003
+      ],
+      "hand": "AcAhKcKh",
+      "node": 9
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.00000000000001,
+        -160.81679146205707
+      ],
+      "exported_conditional_action_ev": [
+        -78.00000000000001,
+        -160.81679146205707
+      ],
+      "hand": "9h9d7s7h",
+      "node": 9
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -25.999999999999996,
+        -127.93621556020305,
+        -156.4979815506602
+      ],
+      "exported_conditional_action_ev": [
+        -25.999999999999996,
+        -127.93621556020305,
+        -156.4979815506602
+      ],
+      "hand": "7c7d5h4c",
+      "node": 12
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.000000000000004,
+        -83.2355513135629,
+        -65.47444476799184
+      ],
+      "exported_conditional_action_ev": [
+        -26.000000000000004,
+        -83.2355513135629,
+        -65.47444476799184
+      ],
+      "hand": "AcAdJcTh",
+      "node": 12
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.000000000000004,
+        182.00000000000003,
+        214.7007922882057
+      ],
+      "exported_conditional_action_ev": [
+        -26.000000000000004,
+        182.00000000000003,
+        214.7007922882057
+      ],
+      "hand": "KhKc9s9c",
+      "node": 12
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.000000000000004,
+        -83.2355513135629,
+        -65.47444476799184
+      ],
+      "exported_conditional_action_ev": [
+        -26.000000000000004,
+        -83.2355513135629,
+        -65.47444476799184
+      ],
+      "hand": "AsAhQsQh",
+      "node": 12
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -170.00000000000003
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -170.00000000000003
+      ],
+      "hand": "5c5d4h2c",
+      "node": 15
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -144.63358999940397
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -144.63358999940397
+      ],
+      "hand": "QcQdJdJh",
+      "node": 15
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "hand": "AcAhKcKh",
+      "node": 15
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -164.95402012299186
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -164.95402012299186
+      ],
+      "hand": "9h9d7s7h",
+      "node": 15
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -52.0,
+        -103.5744077566777,
+        -127.63447747751714
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -52.0,
+        -103.5744077566777,
+        -127.63447747751714
+      ],
+      "hand": "5c5d4h2c",
+      "node": 18
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -17.269478340940584,
+        -96.47344471237082,
+        -100.72528663890525
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -17.269478340940584,
+        -96.47344471237082,
+        -100.72528663890525
+      ],
+      "hand": "QcQdJdJh",
+      "node": 18
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        104.0,
+        116.4060847397111,
+        108.73453541146884
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        104.0,
+        116.4060847397111,
+        108.73453541146884
+      ],
+      "hand": "AcAhKcKh",
+      "node": 18
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -32.99529202929179,
+        -106.05453958235786,
+        -125.71837809432496
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -32.99529202929179,
+        -106.05453958235786,
+        -125.71837809432496
+      ],
+      "hand": "9h9d7s7h",
+      "node": 18
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -126.99107871629202,
+        -161.07839530802823
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -126.99107871629202,
+        -161.07839530802823
+      ],
+      "hand": "7c7d5h4c",
+      "node": 21
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -3.0965213756591794,
+        -3.447326348323495
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -3.0965213756591794,
+        -3.447326348323495
+      ],
+      "hand": "AcAdJcTh",
+      "node": 21
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        182.0,
+        204.30783885658172
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        182.0,
+        204.30783885658172
+      ],
+      "hand": "KhKc9s9c",
+      "node": 21
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -3.0965213756591794,
+        -3.447326348323495
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -3.0965213756591794,
+        -3.447326348323495
+      ],
+      "hand": "AsAhQsQh",
+      "node": 21
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -169.99999999999997
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -169.99999999999997
+      ],
+      "hand": "5c5d4h2c",
+      "node": 24
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -138.25405063327207
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -138.25405063327207
+      ],
+      "hand": "QcQdJdJh",
+      "node": 24
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "hand": "AcAhKcKh",
+      "node": 24
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -164.4028427399688
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -164.4028427399688
+      ],
+      "hand": "9h9d7s7h",
+      "node": 24
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -155.57507463832138
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -155.57507463832138
+      ],
+      "hand": "7c7d5h4c",
+      "node": 27
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -112.08148396924649
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -112.08148396924649
+      ],
+      "hand": "AcAdJcTh",
+      "node": 27
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        222.0
+      ],
+      "hand": "KhKc9s9c",
+      "node": 27
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -112.08148396924649
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -112.08148396924649
+      ],
+      "hand": "AsAhQsQh",
+      "node": 27
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -19.478400911427464,
+        -53.051735970960515,
+        -57.84424939890613
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -19.478400911427464,
+        -53.051735970960515,
+        -57.84424939890613
+      ],
+      "hand": "7c7d5h4c",
+      "node": 30
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -9.36781967075052,
+        -41.76794782035568,
+        -37.979410176032744
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -9.36781967075052,
+        -41.76794782035568,
+        -37.979410176032744
+      ],
+      "hand": "AcAdJcTh",
+      "node": 30
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        77.99999999999999,
+        131.42248271248965,
+        144.8790328758384
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        77.99999999999999,
+        131.42248271248965,
+        144.8790328758384
+      ],
+      "hand": "KhKc9s9c",
+      "node": 30
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -9.36781967075052,
+        -41.76794782035568,
+        -37.979410176032744
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -9.36781967075052,
+        -41.76794782035568,
+        -37.979410176032744
+      ],
+      "hand": "AsAhQsQh",
+      "node": 30
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -78.0,
+        -148.97349363289288
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -78.0,
+        -148.97349363289288
+      ],
+      "hand": "5c5d4h2c",
+      "node": 33
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -33.438498240122016,
+        -92.0269689443845
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -33.438498240122016,
+        -92.0269689443845
+      ],
+      "hand": "QcQdJdJh",
+      "node": 33
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -25.999999999999996,
+        130.0,
+        144.0090343439026
+      ],
+      "exported_conditional_action_ev": [
+        -25.999999999999996,
+        130.0,
+        144.0090343439026
+      ],
+      "hand": "AcAhKcKh",
+      "node": 33
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -71.04538342760694,
+        -146.97769695306215
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -71.04538342760694,
+        -146.97769695306215
+      ],
+      "hand": "9h9d7s7h",
+      "node": 33
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -77.99999999999999,
+        -160.1408390365249
+      ],
+      "exported_conditional_action_ev": [
+        -77.99999999999999,
+        -160.1408390365249
+      ],
+      "hand": "7c7d5h4c",
+      "node": 36
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.0,
+        -89.19450110741961
+      ],
+      "exported_conditional_action_ev": [
+        -78.0,
+        -89.19450110741961
+      ],
+      "hand": "AcAdJcTh",
+      "node": 36
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.0,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -78.0,
+        222.0
+      ],
+      "hand": "KhKc9s9c",
+      "node": 36
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -78.0,
+        -89.19450110741961
+      ],
+      "exported_conditional_action_ev": [
+        -78.0,
+        -89.19450110741961
+      ],
+      "hand": "AsAhQsQh",
+      "node": 36
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -130.0,
+        -121.39398753164564
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -130.0,
+        -121.39398753164564
+      ],
+      "hand": "5c5d4h2c",
+      "node": 39
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -72.31353595646199,
+        -102.90324669885891
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -72.31353595646199,
+        -102.90324669885891
+      ],
+      "hand": "QcQdJdJh",
+      "node": 39
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        182.0,
+        183.22701327395657
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        182.0,
+        183.22701327395657
+      ],
+      "hand": "AcAhKcKh",
+      "node": 39
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -26.0,
+        -119.28542638315656,
+        -120.98103927614568
+      ],
+      "exported_conditional_action_ev": [
+        -26.0,
+        -119.28542638315656,
+        -120.98103927614568
+      ],
+      "hand": "9h9d7s7h",
+      "node": 39
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -164.53840310906193
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -164.53840310906193
+      ],
+      "hand": "7c7d5h4c",
+      "node": 42
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -129.99999999999997,
+        -145.4033856382769
+      ],
+      "exported_conditional_action_ev": [
+        -129.99999999999997,
+        -145.4033856382769
+      ],
+      "hand": "AcAdJcTh",
+      "node": 42
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -129.99999999999997,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -129.99999999999997,
+        222.0
+      ],
+      "hand": "KhKc9s9c",
+      "node": 42
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -129.99999999999997,
+        -145.4033856382769
+      ],
+      "exported_conditional_action_ev": [
+        -129.99999999999997,
+        -145.4033856382769
+      ],
+      "hand": "AsAhQsQh",
+      "node": 42
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -45.68878061045253,
+        -95.93576802879512,
+        -107.59449577994386
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -45.68878061045253,
+        -95.93576802879512,
+        -107.59449577994386
+      ],
+      "hand": "7c7d5h4c",
+      "node": 45
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -26.62507396291982,
+        -60.47688116059922,
+        -59.04493717478731
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -26.62507396291982,
+        -60.47688116059922,
+        -59.04493717478731
+      ],
+      "hand": "AcAdJcTh",
+      "node": 45
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        103.99999999999999,
+        171.48425378633888,
+        175.13901143440714
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        103.99999999999999,
+        171.48425378633888,
+        175.13901143440714
+      ],
+      "hand": "KhKc9s9c",
+      "node": 45
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        0.0,
+        -26.62507396291982,
+        -60.47688116059922,
+        -59.04493717478731
+      ],
+      "exported_conditional_action_ev": [
+        0.0,
+        -26.62507396291982,
+        -60.47688116059922,
+        -59.04493717478731
+      ],
+      "hand": "AsAhQsQh",
+      "node": 45
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -130.0,
+        -128.38197709012132
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -130.0,
+        -128.38197709012132
+      ],
+      "hand": "5c5d4h2c",
+      "node": 48
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -61.83844960918964,
+        -88.8299433854025
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -61.83844960918964,
+        -88.8299433854025
+      ],
+      "hand": "QcQdJdJh",
+      "node": 48
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        182.0,
+        193.62911781720004
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        182.0,
+        193.62911781720004
+      ],
+      "hand": "AcAhKcKh",
+      "node": 48
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -123.55609834107541,
+        -126.02819011056357
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -123.55609834107541,
+        -126.02819011056357
+      ],
+      "hand": "9h9d7s7h",
+      "node": 48
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -166.1036775273281
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -166.1036775273281
+      ],
+      "hand": "7c7d5h4c",
+      "node": 51
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -141.10104706824578
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -141.10104706824578
+      ],
+      "hand": "AcAdJcTh",
+      "node": 51
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        222.0
+      ],
+      "hand": "KhKc9s9c",
+      "node": 51
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -130.0,
+        -141.10104706824578
+      ],
+      "exported_conditional_action_ev": [
+        -130.0,
+        -141.10104706824578
+      ],
+      "hand": "AsAhQsQh",
+      "node": 51
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -170.00000000000003
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -170.00000000000003
+      ],
+      "hand": "5c5d4h2c",
+      "node": 54
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -109.67050950969502
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -109.67050950969502
+      ],
+      "hand": "QcQdJdJh",
+      "node": 54
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        222.00000000000003
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        222.00000000000003
+      ],
+      "hand": "AcAhKcKh",
+      "node": 54
+    },
+    {
+      "absolute_delta": 0.0,
+      "exact_pairwise_action_ev": [
+        -52.0,
+        -163.61372200513136
+      ],
+      "exported_conditional_action_ev": [
+        -52.0,
+        -163.61372200513136
+      ],
+      "hand": "9h9d7s7h",
+      "node": 54
+    }
+  ],
+  "pairwise_ev_audit_max_abs_delta": 0.0,
   "profile_id": "plo4-solver-two-raise-1",
   "reach_audit": [
     {
@@ -9121,10 +12676,8 @@
   "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
   "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
   "unsupported_fields": {
-    "compatible_mass": "per-combo original range weights are not included in the exported manifest/profile rows",
-    "continuation_value": "only aggregate conditional action EV is persisted; pair-conditioned continuation is absent",
-    "opponent_action_mass": "opponent action is not jointly indexed with hero combo reach in these row exports",
-    "pairwise_conditional_ev": "conditional_action_ev is already aggregated over compatible opponent combos",
-    "showdown_equity": "no per-compatible-pair terminal payoff tensor is persisted"
+    "blocker_candidate_policy_arms": "blocker-blind, nuts-only, and full conditional policies are not persisted",
+    "held_out_opponent_models": "only the frozen target solver policy is present",
+    "per_pair_ev_artifact": "all pairwise EVs are reconstructed at runtime and validated; no native solver per-pair EV export exists"
   }
 }

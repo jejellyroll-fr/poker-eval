@@ -7,12 +7,79 @@ from __future__ import annotations
 
 import json
 import math
+from functools import cache
 from pathlib import Path
 from typing import Any
 
-from solver_profile_rows import parse_weighted_range
+from solver_profile_rows import omaha_best_value, parse_weighted_range
+from solver_profiles import canonical_profile_hash
 
 SCHEMA = "pe-plo4-blocker-context-reconstruction/v1"
+
+
+def evaluate_profile_root(
+    manifest: dict[str, Any], profile: dict[str, Any], ranges_text: tuple[str, str] | list[str]
+) -> list[float]:
+    """Independent exact two-hand traversal of the declared frozen profile."""
+    if profile.get("tree_hash") != manifest.get("tree_hash"):
+        raise ValueError("profile and manifest tree hashes differ")
+    if profile.get("strategy_hash") != canonical_profile_hash(profile):
+        raise ValueError("profile strategy hash is not canonical")
+    ranges = [parse_weighted_range(value, f"range{seat}") for seat, value in enumerate(ranges_text)]
+    if profile.get("range_hashes") != [
+        manifest["ranges"][seat]["hash"] for seat in (0, 1)
+    ]:
+        raise ValueError("profile and manifest range hashes differ")
+    for seat in (0, 1):
+        if len(ranges[seat]) != int(manifest["ranges"][seat]["declared_combos"]):
+            raise ValueError("range combo count differs from manifest")
+        if abs(sum(x["weight"] for x in ranges[seat]) -
+               float(manifest["ranges"][seat]["declared_weight_sum"])) > 1e-12:
+            raise ValueError("range weight sum differs from manifest")
+    policy = {row["node"]: row for row in profile["decisions"]}
+    nodes = {node["id"]: node for node in manifest["nodes"]}
+    board_text = manifest["board"]
+    board = (board_text.split(",") if isinstance(board_text, str) and "," in board_text else
+             [board_text[offset:offset + 2] for offset in range(0, len(board_text), 2)]
+             if isinstance(board_text, str) else list(board_text))
+    ranks = [[omaha_best_value(combo["cards"], board) for combo in player_range]
+             for player_range in ranges]
+    @cache
+    def value(node_id: int, c0: int, c1: int) -> tuple[float, float]:
+        node = nodes[node_id]
+        if node.get("terminal"):
+            if node["terminal_kind"] == "fold":
+                return tuple(map(float, node["payoff"]))
+            pot = float(node["pot"]) - float(node.get("rake", 0.0))
+            invested = list(map(float, node["invested"]))
+            if ranks[0][c0] > ranks[1][c1]:
+                return pot - invested[0], -invested[1]
+            if ranks[0][c0] < ranks[1][c1]:
+                return -invested[0], pot - invested[1]
+            return pot * .5 - invested[0], pot * .5 - invested[1]
+        strategy = policy[node_id]
+        combo = c0 if node["player"] == 0 else c1
+        ev = [0.0, 0.0]
+        for action_index, action in enumerate(node["actions"]):
+            p = float(strategy["probabilities"][action_index][combo])
+            child = value(int(action["child"]), c0, c1)
+            ev[0] += p * child[0]
+            ev[1] += p * child[1]
+        return ev[0], ev[1]
+    joint_mass = 0.0
+    totals = [0.0, 0.0]
+    for c0, hand0 in enumerate(ranges[0]):
+        for c1, hand1 in enumerate(ranges[1]):
+            if hand0["mask"] & hand1["mask"]:
+                continue
+            mass = float(hand0["weight"]) * float(hand1["weight"])
+            joint_mass += mass
+            pair = value(0, c0, c1)
+            totals[0] += mass * pair[0]
+            totals[1] += mass * pair[1]
+    if joint_mass <= 0.0:
+        raise ValueError("ranges have no compatible private-card pairs")
+    return [value / joint_mass for value in totals]
 
 
 def conditional_opponent_actions(
@@ -33,21 +100,43 @@ def conditional_opponent_actions(
         raise ValueError("two ranges and a valid hero seat are required")
     if profile.get("tree_hash") != manifest.get("tree_hash"):
         raise ValueError("profile and manifest tree hashes differ")
+    if profile.get("strategy_hash") != canonical_profile_hash(profile):
+        raise ValueError("profile strategy hash is not canonical")
     ranges = [parse_weighted_range(value, f"range{seat}") for seat, value in enumerate(ranges_text)]
     if profile.get("range_hashes") != [
         manifest["ranges"][seat]["hash"] for seat in (0, 1)
     ]:
         raise ValueError("profile and manifest range hashes differ")
+    for seat in (0, 1):
+        if len(ranges[seat]) != int(manifest["ranges"][seat]["declared_combos"]):
+            raise ValueError("range combo count differs from manifest")
+        if abs(sum(x["weight"] for x in ranges[seat]) -
+               float(manifest["ranges"][seat]["declared_weight_sum"])) > 1e-12:
+            raise ValueError("range weight sum differs from manifest")
     if not 0 <= hero_combo_index < len(ranges[hero_seat]):
         raise ValueError("hero combo index is out of range")
+    if any(len(ranges[seat]) != int(profile["combo_width"]) for seat in (0, 1)):
+        raise ValueError("weighted range ordering/width differs from frozen profile combo width")
     decisions = {item["node"]: item for item in profile["decisions"]}
+    by_path = {item["path"]: item for item in profile["decisions"]}
     node = decisions.get(node_id)
     if node is None or node["player"] == hero_seat:
         raise ValueError("node must be an opponent decision for the selected hero seat")
     opponent_seat = 1 - hero_seat
     opponent_hand = ranges[hero_seat][hero_combo_index]
-    by_path = {item["path"]: item for item in profile["decisions"]}
     path_actions = node["path"].split("/")[1:]
+    hero_reach = 1.0
+    hero_parent_path = "r"
+    for action_id in path_actions:
+        parent = by_path[hero_parent_path]
+        if parent["player"] == hero_seat:
+            parent_action = parent["action_ids"].index(action_id)
+            hero_reach *= float(parent["probabilities"][parent_action][hero_combo_index])
+        hero_parent_path += "/" + action_id
+    if hero_reach <= 0.0:
+        return {"status": "UNSUPPORTED_ZERO_HERO_REACH", "hero_reach": hero_reach,
+                "action_ids": node["action_ids"], "probabilities": None,
+                "compatible_opponent_combos": [], "compatible_mass": 0.0}
     compatible = []
     for combo_index, hand in enumerate(ranges[opponent_seat]):
         if opponent_hand["mask"] & hand["mask"]:
@@ -61,7 +150,7 @@ def conditional_opponent_actions(
                 action_index = parent["action_ids"].index(action_id)
                 reach *= float(parent["probabilities"][action_index][parent_combo])
             parent_path += "/" + action_id
-        compatible.append({"combo_index": combo_index, "hand": hand["cards"],
+        compatible.append({"combo_index": combo_index, "hand": list(hand["cards"]),
                            "range_weight": float(hand["weight"]), "reach": reach,
                            "mass": float(hand["weight"]) * reach})
     mass = sum(item["mass"] for item in compatible)
@@ -74,9 +163,114 @@ def conditional_opponent_actions(
             for item in compatible) / mass
         for action in range(len(node["action_ids"]))
     ]
-    return {"status": "SUPPORTED", "action_ids": node["action_ids"],
+    tree_nodes = {item["id"]: item for item in manifest["nodes"]}
+    policy_by_node = {item["node"]: item for item in profile["decisions"]}
+    board_text = manifest["board"]
+    board = (board_text.split(",") if isinstance(board_text, str) and "," in board_text else
+             [board_text[offset:offset + 2] for offset in range(0, len(board_text), 2)]
+             if isinstance(board_text, str) else list(board_text))
+    hand_ranks = [[omaha_best_value(combo["cards"], board) for combo in seat_range]
+                  for seat_range in ranges]
+    def terminal(node: dict[str, Any], c0: int, c1: int) -> tuple[float, float, float, float, float]:
+        if node["terminal_kind"] == "fold":
+            return (float(node["payoff"][0]), float(node["payoff"][1]), 0.0, 0.0, 0.0)
+        r0, r1 = hand_ranks[0][c0], hand_ranks[1][c1]
+        pot = float(node["pot"]) - float(node.get("rake", 0.0))
+        i0, i1 = map(float, node["invested"])
+        if r0 > r1:
+            return (pot - i0, -i1, 1.0, 1.0, 0.0)
+        if r0 < r1:
+            return (-i0, pot - i1, 1.0, 0.0, 0.0)
+        return (pot * 0.5 - i0, pot * 0.5 - i1, 1.0, 0.0, 1.0)
+
+    def pair_value(current_id: int, c0: int, c1: int,
+                   force: tuple[int, int] | None = None) -> tuple[float, float, float, float, float]:
+        current = tree_nodes[current_id]
+        if current.get("terminal"):
+            return terminal(current, c0, c1)
+        policy = policy_by_node[int(current_id)]
+        acting = int(current["player"])
+        combo = c0 if acting == 0 else c1
+        actions = current["actions"]
+        values = [0.0] * 5
+        for action_index, action in enumerate(actions):
+            if force is not None and current_id == force[0]:
+                probability = 1.0 if action_index == force[1] else 0.0
+            else:
+                probability = float(policy["probabilities"][action_index][combo])
+            if probability == 0.0:
+                continue
+            child = pair_value(int(action["child"]), c0, c1, force)
+            values = [total + probability * component for total, component in zip(values, child)]
+        return tuple(values)  # type: ignore[return-value]
+
+    action_values: list[dict[str, Any]] = []
+    for action_index, action_id in enumerate(node["action_ids"]):
+        total_mass = 0.0
+        totals = [0.0] * 5
+        pair_values = []
+        for combo_index, hand in enumerate(ranges[opponent_seat]):
+            if opponent_hand["mask"] & hand["mask"]:
+                continue
+            path_reach = 1.0
+            parent_path = "r"
+            for path_action in path_actions:
+                parent = by_path[parent_path]
+                if parent["player"] == opponent_seat:
+                    parent_action = parent["action_ids"].index(path_action)
+                    path_reach *= float(parent["probabilities"][parent_action][combo_index])
+                parent_path += "/" + path_action
+            weight = float(hand["weight"]) * path_reach
+            c0, c1 = ((combo_index, hero_combo_index) if opponent_seat == 0
+                      else (hero_combo_index, combo_index))
+            continuation = pair_value(node_id, c0, c1, (node_id, action_index))
+            total_mass += weight
+            totals = [total + weight * component for total, component in zip(totals, continuation)]
+            pair_values.append({"opponent_combo_index": combo_index,
+                                "opponent_hand": hand["label"], "weight": weight,
+                                "utility_chips": continuation[opponent_seat],
+                                "showdown_probability": continuation[2],
+                                "win_probability": continuation[3],
+                                "tie_probability": continuation[4]})
+        action_values.append({"action_id": action_id,
+                              "continuation_ev_chips": totals[opponent_seat] / total_mass,
+                              "showdown_probability": totals[2] / total_mass,
+                              "showdown_win_probability": totals[3] / totals[2] if totals[2] else None,
+                              "showdown_tie_probability": totals[4] / totals[2] if totals[2] else None,
+                              "compatible_pairs": pair_values})
+    actor_combo_values = []
+    for actor_combo, actor_hand in enumerate(ranges[opponent_seat]):
+        compatible_hero = []
+        for hero_index, hero_hand in enumerate(ranges[hero_seat]):
+            if actor_hand["mask"] & hero_hand["mask"]:
+                continue
+            reach = 1.0
+            parent_path = "r"
+            for path_action in path_actions:
+                parent = by_path[parent_path]
+                if parent["player"] == hero_seat:
+                    parent_action = parent["action_ids"].index(path_action)
+                    reach *= float(parent["probabilities"][parent_action][hero_index])
+                parent_path += "/" + path_action
+            compatible_hero.append((hero_index, float(hero_hand["weight"]) * reach))
+        combo_mass = sum(weight for _, weight in compatible_hero)
+        values = []
+        for action_index in range(len(node["action_ids"])):
+            total = 0.0
+            for hero_index, weight in compatible_hero:
+                c0, c1 = ((actor_combo, hero_index) if opponent_seat == 0
+                          else (hero_index, actor_combo))
+                total += weight * pair_value(node_id, c0, c1, (node_id, action_index))[opponent_seat]
+            values.append(total / combo_mass if combo_mass > 0 else None)
+        actor_combo_values.append({"combo_index": actor_combo, "hand": actor_hand["label"],
+                                   "compatible_mass": combo_mass,
+                                   "conditional_action_ev": values})
+    result = {"status": "SUPPORTED", "action_ids": node["action_ids"],
+            "hero_reach": hero_reach,
             "probabilities": action_mass, "compatible_opponent_combos": compatible,
-            "compatible_mass": mass}
+            "compatible_mass": mass, "action_conditioned_continuation": action_values,
+            "actor_combo_continuation_ev": actor_combo_values}
+    return result
 
 
 def _validate(bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -92,6 +286,14 @@ def _validate(bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         [row_board[offset:offset + 2] for offset in range(0, len(row_board), 2)]
     ):
         raise ValueError("profile and rows have different boards")
+    ranges_text = bundle.get("weighted_ranges")
+    if not isinstance(ranges_text, list) or len(ranges_text) != 2:
+        raise ValueError("two explicit weighted ranges are required")
+    parsed_ranges = [parse_weighted_range(value, f"range{seat}")
+                     for seat, value in enumerate(ranges_text)]
+    for node in rows.get("nodes", []):
+        if [row["hand"] for row in node["rows"]] != [combo["label"] for combo in parsed_ranges[node["player"]]]:
+            raise ValueError(f"node {node['node']} combo ordering differs from canonical range ordering")
     return profile, rows
 
 
@@ -253,25 +455,56 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                                 "hero_hand": hero["hand"], "compatible_count": len(compatible),
                                 "compatible_mass": mass, "action_mass": action_mass,
                                 "action_conditioned_opponent_ranges": action_conditioned_ranges})
+    pairwise_audit = []
+    for node in decisions:
+        result = conditional_opponent_actions(
+            bundle["manifest"], profile, bundle["weighted_ranges"],
+            1 - node["player"], node["node"], 0,
+        )
+        for actor_combo in result["actor_combo_continuation_ev"]:
+            exported = rows_by_node[node["node"]]["rows"][actor_combo["combo_index"]]["conditional_action_ev"]
+            delta = max(abs(float(a) - float(b)) for a, b in
+                        zip(actor_combo["conditional_action_ev"], exported, strict=True))
+            pairwise_audit.append({"node": node["node"], "hand": actor_combo["hand"],
+                                   "exact_pairwise_action_ev": actor_combo["conditional_action_ev"],
+                                   "exported_conditional_action_ev": exported,
+                                   "absolute_delta": delta})
+            combo = next(item for item in node["combos"] if item["hand"] == actor_combo["hand"])
+            combo["conditional_action_ev_pairwise"] = actor_combo["conditional_action_ev"]
+    hero_names = {"5c5d4h2c", "QcQdJdJh", "AcAhKcKh", "9h9d7s7h"}
+    exact_contexts = []
+    for node_id in (30, 45):
+        for hero_index, hero in enumerate(hero_by_seat[1]):
+            if hero["hand"] not in hero_names:
+                continue
+            exact_contexts.append(conditional_opponent_actions(
+                bundle["manifest"], profile, bundle["weighted_ranges"], 1, node_id, hero_index
+            ))
     return {
         "schema": SCHEMA,
         "profile_id": row_profile["profile_id"],
         "tree_hash": profile["tree_hash"],
         "strategy_hash": profile["strategy_hash"],
+        "combo_order_binding": "each decision-row hand order equals the canonical mask-sorted weighted range",
         "decision_count": len(decisions),
         "combo_reach_row_count": sum(len(item["combos"]) for item in decisions),
         "decisions": decisions,
         "blocker_contexts": pair_rows,
         "hero_conditioned_opponent_actions": conditioned,
+        "exact_pairwise_node_30_45": exact_contexts,
         "joint_mass": joint_mass,
         "reach_audit": reach_audit,
         "reach_audit_max_abs_delta": max(item["absolute_delta"] for item in reach_audit),
+        "pairwise_ev_audit": pairwise_audit,
+        "pairwise_ev_audit_max_abs_delta": max(item["absolute_delta"] for item in pairwise_audit),
+        "independent_profile_root_value_chips": evaluate_profile_root(
+            bundle["manifest"], profile, bundle["weighted_ranges"]
+        ),
+        "campaign_status": "PARTIAL: one frozen solver profile reconstructed; blocker policy arms/held-out models not generated",
         "unsupported_fields": {
-            "compatible_mass": "per-combo original range weights are not included in the exported manifest/profile rows",
-            "opponent_action_mass": "opponent action is not jointly indexed with hero combo reach in these row exports",
-            "pairwise_conditional_ev": "conditional_action_ev is already aggregated over compatible opponent combos",
-            "showdown_equity": "no per-compatible-pair terminal payoff tensor is persisted",
-            "continuation_value": "only aggregate conditional action EV is persisted; pair-conditioned continuation is absent",
+            "held_out_opponent_models": "only the frozen target solver policy is present",
+            "blocker_candidate_policy_arms": "blocker-blind, nuts-only, and full conditional policies are not persisted",
+            "per_pair_ev_artifact": "all pairwise EVs are reconstructed at runtime and validated; no native solver per-pair EV export exists",
         },
         "reach_values_status": "exported row reach weights are preserved; an independent path traversal requires combo range weights and joint reach provenance",
     }
