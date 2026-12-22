@@ -12,6 +12,8 @@ from itertools import combinations
 from math import isclose
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 import river_blocker_ablation as ablation
@@ -1311,6 +1313,31 @@ def test_rejections():
         different_pot = copy.deepcopy(base)
         different_pot["contexts"][1]["source_campaign"]["pot"] = 21
         expect(different_pot, "identical pot, stack, rake and hero reach")
+
+
+def test_synthetic_development_fixture_demonstrates_conditional_blocker_effect():
+    report = ablation.run_campaign(FIXTURE)
+    context = next(row for row in report["contexts"]
+                   if row["context_id"] == "dev-board-range-v1")
+    assert context["context_split"] == "development"
+    model = next(row for row in context["models"] if row["model_id"] == "nominal-balanced")
+    arms = model["adaptation_evaluation"]
+    blind = next(row for row in arms["blocker_blind_population_heuristic"]["rows"]
+                 if row["row_id"] == "H1-AsQsJsTs")
+    nuts_only = next(row for row in arms["nuts_blocker_only_heuristic"]["rows"]
+                     if row["row_id"] == "H1-AsQsJsTs")
+    conditional = next(row for row in arms["full_conditional_feature_policy"]["rows"]
+                       if row["row_id"] == "H1-AsQsJsTs")
+
+    # This is an explicitly synthetic mechanism demonstration: the aggregate
+    # proxy chooses a small bet, while per-combo conditional responses choose
+    # check. It is not a solver-derived or population result.
+    assert blind["choice"] == nuts_only["choice"] == "bet:10chips"
+    assert conditional["choice"] == "check"
+    assert blind["candidate_ev"] == pytest.approx(-2.75)
+    assert conditional["candidate_ev"] == pytest.approx(0.0)
+    assert context["context_split"] == "development"
+    assert report["scope"]["population_validity"] is False
 
 
 def main():
