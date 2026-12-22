@@ -56,7 +56,7 @@
   ],
   "evaluation_source_sha256": {
     "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
-    "evaluator_source": "0cf4c71e8b017ad8a142143acb91f5dbcf8e04f9df57ebe5ddb52df38fe138c5",
+    "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
     "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
     "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
     "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
