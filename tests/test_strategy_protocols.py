@@ -269,6 +269,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(status["context"]["variant_id"], 4)
         self.assertEqual(status["context"]["board_card_count"], 4)
         self.assertEqual(status["numeric_claims"], [])
+        self.assertEqual(len(status["missing_inputs"]), 5)
+        self.assertIn("legal river-card chance manifest conditioned on board and both private hands",
+                      status["missing_inputs"])
         self.assertNotIn("root_ev", status)
         self.assertEqual(status["independent_evaluation"]["status"], "unsupported")
         self.assertEqual(status["reach_diagnostics"]["status"], "unsupported")

@@ -1300,6 +1300,13 @@ def plo4_bounded_status() -> dict[str, Any]:
             "range_provenance_hash": hashes["range_provenance_hash"],
             "chance_provenance_hash": hashes["chance_provenance_hash"],
         },
+        "missing_inputs": [
+            "hash-bound turn-root PLO4 tree and frozen-policy artifacts",
+            "legal river-card chance manifest conditioned on board and both private hands",
+            "joint private-hand compatibility and chance normalization adapter",
+            "policy-dependent reach propagation across turn and river decisions",
+            "independent two-street PLO4 root traversal and best-response evaluator",
+        ],
         "independent_evaluation": {
             "status": "unsupported",
             "reason": "no independent two-street PLO4 root best-response adapter is bound",
