@@ -27,6 +27,7 @@ from fixed_opponent_profile_eval import (
     exhaustive_pair_policy_values,
     validate_target_row_profile_context,
 )
+from opponent_robustness import build_finite_model_set, evaluate_finite_opponent_set
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
 
@@ -238,6 +239,76 @@ def evaluate_four_arms(
                 if arm_id == "blocker_blind_category_heuristic" else None
             ),
         }
+    candidate_profiles = {
+        "target_solver": arms["frozen_solver_reference"],
+        **{arm_id: arms[arm_id] for arm_id in arms
+           if arm_id != "frozen_solver_reference"},
+    }
+    finite_models, aggregate_check = build_finite_model_set(
+        target,
+        json.loads((Path(__file__).resolve().parents[2] /
+                    "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+                    "plo4-solver-two-raise-1-fitted-profile.json").read_text()),
+        json.loads((Path(__file__).resolve().parents[2] /
+                    "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+                    "target-fit-made-category-argmax-profile.json").read_text()),
+        json.loads((Path(__file__).resolve().parents[2] /
+                    "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+                    "v4-profile0-to-v3-profile1-certified_transfer-profile.json").read_text()),
+        ranges_text,
+    )
+    finite_set_evaluation = evaluate_finite_opponent_set(
+        manifest, target, candidate_profiles, finite_models, ranges_text, hero_seat=seat
+    )
+    model_weights = {model_id: 1.0 / len(finite_models) for model_id in finite_models}
+    finite_set_summary = {
+        "status": "CONSTRUCTED_FINITE_MODEL_SET_PROXY",
+        "population_inference": False,
+        "prior": "uniform over the seven explicitly declared persisted/stress policies",
+        "model_weights": model_weights,
+        "model_policy_hashes": {
+            model_id: profile["strategy_hash"] for model_id, profile in finite_models.items()
+        },
+        "model_provenance": finite_set_evaluation["model_provenance"],
+        "root_target_seat_ev_by_model_chips": finite_set_evaluation[
+            "candidate_ev_by_model_chips"
+        ],
+        "uniform_prior_mean_root_ev_chips": {
+            candidate: sum(model_weights[model] * value for model, value in values.items())
+            for candidate, values in finite_set_evaluation[
+                "candidate_ev_by_model_chips"
+            ].items()
+        },
+        "worst_case_root_ev_chips": finite_set_evaluation["worst_case_ev_chips"],
+        "worst_case_model": finite_set_evaluation["worst_case_model"],
+        "aggregate_preserving_model_check": aggregate_check,
+        "limitations": finite_set_evaluation["limitations"],
+    }
+    blocker_policy = arms["blocker_blind_category_heuristic"]
+    for arm_id, candidate in arms.items():
+        differences = []
+        for ref_node, arm_node in zip(blocker_policy["decisions"], candidate["decisions"], strict=True):
+            if int(ref_node["player"]) != seat:
+                continue
+            for combo in range(int(blocker_policy["combo_width"])):
+                ref_action = max(range(len(ref_node["action_ids"])), key=lambda action: float(
+                    ref_node["probabilities"][action][combo]))
+                arm_action = max(range(len(arm_node["action_ids"])), key=lambda action: float(
+                    arm_node["probabilities"][action][combo]))
+                if ref_action != arm_action:
+                    differences.append((int(ref_node["node"]), combo))
+        finite_set_summary.setdefault("feature_decision_audit", {})[arm_id] = {
+            "policy_hash": results[arm_id]["policy_hash"],
+            "candidate_profile_hash": candidate["strategy_hash"],
+            "differs_from_blocker_blind_category_cells": len(differences),
+            "differing_node_combo_cells": differences,
+            "feature_set": (metadata["blocker_blind"]["features"] if arm_id ==
+                            "blocker_blind_category_heuristic" else
+                            metadata["nuts_only"]["features"] if arm_id ==
+                            "nuts_blocker_only_heuristic" else
+                            metadata["full_conditional"]["features"] if arm_id ==
+                            "full_conditional_combo_heuristic" else ["frozen solver policy"]),
+        }
     blocker_blind_value = results["blocker_blind_category_heuristic"]["target_seat_ev_chips"]
     for result in results.values():
         result["relative_ev_delta_vs_blocker_blind_chips"] = (
@@ -273,9 +344,10 @@ def evaluate_four_arms(
                 "actual_population_models": False,
                 "population_aware_arm_status": "UNSUPPORTED_NO_POPULATION_MODEL",
                 "candidate_proxy": (
-                    "blocker-blind aggregate category EV rule against one frozen "
-                    "solver opponent"
+                    "blocker-blind category rule scored under a uniform prior over a "
+                    "constructed finite opponent model set; no population inference"
                 ),
+                "constructed_finite_model_set_proxy": finite_set_summary,
                 "full_tree_equilibrium_claim": False,
                 "numerical_scope": "exact fixed-policy PLO4 river evaluation",
             }}

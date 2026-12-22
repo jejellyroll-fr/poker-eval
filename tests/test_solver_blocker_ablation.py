@@ -33,6 +33,20 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
         "UNSUPPORTED_NO_POPULATION_MODEL"
     assert arms["blocker_blind_category_heuristic"]["computed_diagnostic_proxy"] == \
         "SUPPORTED_BLOCKER_BLIND_CATEGORY_PROXY"
+    finite_proxy = report["scope"]["constructed_finite_model_set_proxy"]
+    assert finite_proxy["status"] == "CONSTRUCTED_FINITE_MODEL_SET_PROXY"
+    assert finite_proxy["population_inference"] is False
+    assert len(finite_proxy["model_weights"]) == 7
+    assert sum(finite_proxy["model_weights"].values()) == pytest.approx(1.0)
+    assert set(finite_proxy["model_weights"]) == set(finite_proxy["model_policy_hashes"])
+    assert all(value == pytest.approx(1 / 7)
+               for value in finite_proxy["model_weights"].values())
+    assert finite_proxy["uniform_prior_mean_root_ev_chips"][
+        "blocker_blind_category_heuristic"
+    ] == pytest.approx(
+        sum(finite_proxy["root_target_seat_ev_by_model_chips"][
+            "blocker_blind_category_heuristic"].values()) / 7
+    )
     assert arms["nuts_blocker_only_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"
     assert arms["full_conditional_combo_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"
     audit = report["independent_blocker_adapter_audit"]
@@ -51,6 +65,25 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
     ]]
     assert all(arms[name]["relative_ev_delta_vs_blocker_blind_chips"] == 0.0
                for name in report["policy_equivalence_groups"][0])
+    audit = finite_proxy["feature_decision_audit"]
+    assert audit["blocker_blind_category_heuristic"][
+        "differs_from_blocker_blind_category_cells"
+    ] == 0
+    assert audit["nuts_blocker_only_heuristic"][
+        "differs_from_blocker_blind_category_cells"
+    ] == 0
+    assert audit["full_conditional_combo_heuristic"][
+        "differs_from_blocker_blind_category_cells"
+    ] == 0
+    assert audit["blocker_blind_category_heuristic"]["policy_hash"] == \
+        audit["nuts_blocker_only_heuristic"]["policy_hash"] == \
+        audit["full_conditional_combo_heuristic"]["policy_hash"]
+    assert audit["nuts_blocker_only_heuristic"]["feature_set"] == [
+        "made_category", "blocks_top_ranked_opponent_combo"
+    ]
+    assert audit["full_conditional_combo_heuristic"]["feature_set"] == [
+        "per-combo conditional action EV"
+    ]
     expected_fold = {
         "5c5d4h2c": (0.2439657584, 0.3431400112),
         "QcQdJdJh": (0.2439657584, 0.3431400112),
