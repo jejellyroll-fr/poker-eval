@@ -146,10 +146,10 @@
       "staged_against": "pre-certificate/pre-registry #708 candidate; stale; needs restaging",
       "verification": "earlier 32 passed; must rerun after final #708",
       "status": "local candidate only; not pushed",
-      "tests": "66 targeted Python tests passed; Ruff and diff-check clean",
-      "candidate_head": "94def05ed17d5de259fd5b958ba9772a308ff305",
+      "tests": "81 targeted Python tests passed; split suite 15; Ruff all targeted files clean; diff-check clean",
+      "candidate_head": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
       "worktree": "/private/tmp/poker-eval-555-sync-staging-709",
-      "changes": "latest #708 merge plus #709 evidence.blocker_ablation registry_ref v2 and refreshed v4 artifact sha; manifest consumer path corrected"
+      "changes": "latest #708 merge plus #709 evidence.blocker_ablation registry_ref v2 and refreshed v4 artifact sha; manifest consumer path corrected; fixed inherited split-test lint (2 I001, 2 RUF100, EXE001)"
     },
     {
       "pr": 710,
@@ -205,8 +205,8 @@
       "staged_against": "stale #709 candidate; needs restaging",
       "verification": "earlier 35 passed; must rerun after final #709",
       "status": "local candidate only; not pushed",
-      "tests": "69 targeted Python tests passed; Ruff and diff-check clean",
-      "candidate_head": "e4a1c233a7aaf3c13555e8b91f41269222980697",
+      "tests": "84 targeted Python tests passed; Ruff all targeted files clean; diff-check clean",
+      "candidate_head": "4f8bcd28184d63b888aca6b89b73c9308b7445a7",
       "worktree": "/private/tmp/poker-eval-555-sync-staging-714",
       "changes": "latest #709 merge, including #708 verifier/registry sync"
     },
@@ -314,22 +314,22 @@
     {
       "pr": 709,
       "worktree": "/private/tmp/poker-eval-555-sync-staging-709",
-      "head": "94def05ed17d5de259fd5b958ba9772a308ff305",
+      "head": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
       "merged": [
         "#708 candidate 30338895"
       ],
       "status": "local candidate; no push",
-      "tests": "66 passed"
+      "tests": "81 passed"
     },
     {
       "pr": 714,
       "worktree": "/private/tmp/poker-eval-555-sync-staging-714",
-      "head": "e4a1c233a7aaf3c13555e8b91f41269222980697",
+      "head": "4f8bcd28184d63b888aca6b89b73c9308b7445a7",
       "merged": [
         "#709 candidate 94def05"
       ],
       "status": "local candidate; no push",
-      "tests": "69 passed"
+      "tests": "84 passed"
     }
   ],
   "remaining_gates": [
@@ -436,7 +436,7 @@
     719
   ],
   "status_summary": {
-    "#707\u2192#708\u2192#709\u2192#714": "staged locally and validated; no pushes",
+    "#707\u2192#708\u2192#709\u2192#714": "local sync staged; #708 candidate 30338895 plus plan file, #709 candidate f9be203, #714 candidate 4f8bcd2; #709 81/#714 84 targeted tests passed; no pushes",
     "#715": "latest upstream head 0f43238 merged into #708 staging; seat1 identity verified, native ledger pending",
     "#716": "latest #715 merged locally at e6446645; 26 targeted tests passed; not pushed",
     "#698": "independent master-based docs; do not move under #707; 14 generated/report paths overlap; preserve 12/11 counts",
@@ -506,8 +506,8 @@
   },
   "current_local_heads": {
     "#708": "0b595986eef7fa0dfc0bb7258b96aee85fc73c33",
-    "#709": "94def05ed17d5de259fd5b958ba9772a308ff305",
-    "#714": "e4a1c233a7aaf3c13555e8b91f41269222980697",
+    "#709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
+    "#714": "4f8bcd28184d63b888aca6b89b73c9308b7445a7",
     "#716": "e6446645bc708800dcb6157e46d7ce0cb51f3fc4"
   },
   "push_gates": [
@@ -515,5 +515,10 @@
     "Final dependency plan is committed/current",
     "Push #708, #709, #714 with normal fast-forward updates in dependency order; no force push",
     "Recheck PR mergeability and CI after pushes"
-  ]
+  ],
+  "tested_code_candidate_heads": {
+    "#708": "30338895c083e0cf96f78a63baf825dce8b93210",
+    "#709": "f9be203386a6d0fd9b61159ae68432f78fd6014e",
+    "#714": "4f8bcd28184d63b888aca6b89b73c9308b7445a7"
+  }
 }
