@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import sys
@@ -14,10 +15,13 @@ sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 from minimax_regret_independent_oracle import independent_minimax_regret
 
 ARTIFACT = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+ARTIFACT_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
 def load_matrix():
-    document = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    raw = ARTIFACT.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == ARTIFACT_SHA256
+    document = json.loads(raw)
     assert document["schema"] == "pe-finite-opponent-robustness/v1"
     return document["candidate_ev_by_model_chips"]
 
@@ -77,6 +81,38 @@ def test_scale_and_per_model_constant_shifts_preserve_optimal_mixtures():
     assert shifted_result["worst_case_expected_regret"] == pytest.approx(
         baseline["worst_case_expected_regret"], abs=1e-8
     )
+
+
+def test_large_and_small_scale_preserve_optimal_mixtures_and_objectives():
+    matrix = load_matrix()
+    baseline = independent_minimax_regret(matrix)
+    for scale in (1e-12, 1e6):
+        scaled = {candidate: {model: value * scale for model, value in row.items()}
+                  for candidate, row in matrix.items()}
+        result = independent_minimax_regret(scaled)
+        assert result["candidate_weights"] == pytest.approx(
+            baseline["candidate_weights"], abs=1e-8
+        )
+        assert result["dual_model_weights"] == pytest.approx(
+            baseline["dual_model_weights"], abs=1e-8
+        )
+        assert result["worst_case_expected_regret"] == pytest.approx(
+            scale * baseline["worst_case_expected_regret"], rel=1e-8, abs=1e-20
+        )
+
+
+def test_small_objective_improvement_is_not_discarded_by_feasibility_tolerance():
+    result = independent_minimax_regret({"A": {"m": 0.0}, "B": {"m": -1e-12}})
+    assert result["candidate_weights"] == pytest.approx({"A": 1.0, "B": 0.0})
+    assert result["worst_case_expected_regret"] == pytest.approx(0.0, abs=1e-24)
+
+
+def test_exhaustive_oracle_rejects_unbounded_active_set_counts():
+    matrix = {f"candidate-{index}": {f"model-{model}": float(index + model)
+                                     for model in range(20)}
+              for index in range(20)}
+    with pytest.raises(ValueError, match="too large for exhaustive independent oracle"):
+        independent_minimax_regret(matrix)
 
 
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])

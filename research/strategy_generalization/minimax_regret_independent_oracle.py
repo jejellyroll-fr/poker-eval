@@ -12,6 +12,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+MAX_ACTIVE_SETS_PER_SIDE = 250_000
+
 
 def _solve_square(matrix: Sequence[Sequence[float]], vector: Sequence[float], tol: float = 1e-12) -> list[float] | None:
     n = len(vector)
@@ -91,7 +93,26 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
     """
     candidates, model_ids, ev = _validate_matrix(candidate_evs, models)
     n, k = len(candidates), len(model_ids)
+    active_set_count = math.comb(n + k, n)
+    if active_set_count > MAX_ACTIVE_SETS_PER_SIDE:
+        raise ValueError(
+            "matrix is too large for exhaustive independent oracle: "
+            f"{n} candidates x {k} models requires {active_set_count} active sets "
+            f"per side (limit {MAX_ACTIVE_SETS_PER_SIDE})"
+        )
+
+    # Subtract each model's best candidate and normalize the remaining regret
+    # scale. Column shifts cancel from regret, while normalization makes
+    # feasibility residuals independent of the units used by callers.
     best = [max(ev[candidate][model] for candidate in range(n)) for model in range(k)]
+    ev = [[ev[candidate][model] - best[model] for model in range(k)]
+          for candidate in range(n)]
+    objective_scale = max((abs(value) for row in ev for value in row), default=0.0)
+    if objective_scale > 0.0:
+        ev = [[value / objective_scale for value in row] for row in ev]
+    else:
+        objective_scale = 1.0
+    best = [0.0] * k
 
     # Primal vertices: equality sum(q)=1, and choose n active constraints from
     # the k regret bounds plus n nonnegativity bounds.
@@ -116,7 +137,7 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         q = point[:n]
         if min(q) < -feasibility_tol:
             continue
-        if primal_best is None or point[-1] < primal_best[0] - feasibility_tol:
+        if primal_best is None or point[-1] < primal_best[0]:
             primal_best = (point[-1], point)
     if primal_best is None:
         raise ValueError("primal active-set enumeration found no feasible vertex")
@@ -144,7 +165,7 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         if min(w) < -feasibility_tol:
             continue
         value = math.fsum(w[model] * best[model] for model in range(k)) - point[-1]
-        if dual_best is None or value > dual_best[0] + feasibility_tol:
+        if dual_best is None or value > dual_best[0]:
             dual_best = (value, point)
     if dual_best is None:
         raise ValueError("dual active-set enumeration found no feasible vertex")
@@ -159,14 +180,18 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         raise ValueError("active-set solution has invalid simplex mass")
     weights = [value / p_sum for value in weights]
     model_weights = [value / d_sum for value in model_weights]
-    expected_regret = [best[model] - math.fsum(weights[c] * ev[c][model]
-                                                for c in range(n)) for model in range(k)]
-    pure_regret = [max(best[model] - ev[candidate][model] for model in range(k))
+    expected_regret = [objective_scale * (best[model] - math.fsum(
+        weights[c] * ev[c][model] for c in range(n)
+    )) for model in range(k)]
+    pure_regret = [objective_scale * max(best[model] - ev[candidate][model]
+                                          for model in range(k))
                    for candidate in range(n)]
     dual_candidate_payoffs = [math.fsum(model_weights[model] * ev[candidate][model]
                                         for model in range(k)) for candidate in range(n)]
     dual_t = max(dual_candidate_payoffs)
-    dual_value_check = math.fsum(model_weights[model] * best[model] for model in range(k)) - dual_t
+    dual_value_check = objective_scale * (
+        math.fsum(model_weights[model] * best[model] for model in range(k)) - dual_t
+    )
     return {
         "candidates": candidates,
         "models": model_ids,
@@ -175,8 +200,10 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         "per_model_expected_regret": dict(zip(model_ids, expected_regret)),
         "pure_candidate_worst_case_regret": dict(zip(candidates, pure_regret)),
         "dual_model_weights": dict(zip(model_ids, model_weights)),
-        "dual_candidate_payoffs": dict(zip(candidates, dual_candidate_payoffs)),
+        "dual_candidate_payoffs": dict(zip(
+            candidates, (objective_scale * value for value in dual_candidate_payoffs)
+        )),
         "dual_upper_bound": dual_value_check,
-        "strong_duality_gap": primal_value - dual_value_check,
+        "strong_duality_gap": objective_scale * primal_value - dual_value_check,
         "simplex_residual": {"candidate": p_sum - 1.0, "model": d_sum - 1.0},
     }
