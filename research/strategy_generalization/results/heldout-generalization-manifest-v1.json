@@ -1,0 +1,198 @@
+{
+  "candidate_families": {
+    "constant_action": "unsupported_no_persisted_candidate_and_certificate",
+    "dominance_rule": "unsupported_no_persisted_candidate_and_certificate",
+    "ev_rule": "unsupported_no_persisted_candidate_and_certificate",
+    "integer_scorecard": "unsupported_no_persisted_candidate_and_certificate",
+    "mixed_fit": "unsupported_for_held_out_contexts",
+    "weighted_category_argmax": "in_sample_diagnostic_only_on_two_raise_1"
+  },
+  "contexts": [
+    {
+      "board": "Ks9d4c2hTs",
+      "board_key": "2h4c9dKsTs",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-multi-size-0",
+      "range_hashes": [
+        "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+        "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v1.json",
+      "split": "development",
+      "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139",
+      "tree_family": "plo4-river-multi-size-raise-v1",
+      "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60"
+    },
+    {
+      "board": "AhQd8s6c4h",
+      "board_key": "4h6c8sAhQd",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-multi-size-1",
+      "range_hashes": [
+        "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+        "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v1.json",
+      "split": "validation",
+      "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4",
+      "tree_family": "plo4-river-multi-size-raise-v1",
+      "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2"
+    },
+    {
+      "board": "Qd7h5c3sJd",
+      "board_key": "3s5c7hJdQd",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-mixed-sizes-0",
+      "range_hashes": [
+        "sha256:622972ab65a6cb878f793fb20be58fd8b861641e2df009670d620511a8a9eae3",
+        "sha256:cdf7bb4d55d75a15c06e9cfe671b346118b97ef3c59c0b2e75c59cbe09b6c52f"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v2.json",
+      "split": "development",
+      "strategy_hash": "sha256:5e2f366397d02757ddbaf8aff63748915ad275d4f8c14aa710b4fc0f6e5240cd",
+      "tree_family": "plo4-river-mixed-sizes-v1",
+      "tree_hash": "sha256:a2033d5cba4add9b14881485527572d0e9ce9a15b5d931fd681da1cf5cf9c190"
+    },
+    {
+      "board": "Tc6s6h4d2c",
+      "board_key": "2c4d6h6sTc",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-mixed-sizes-1",
+      "range_hashes": [
+        "sha256:0a8e4c7bf214d59731a18350baf33fd9ce2a7828fe5ab2e7ea5df1fd74d7fe2b",
+        "sha256:071d09a98acd5cc12f6fa98e95b651d8232ac4141626749c4cf7f5ed236386a1"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v2.json",
+      "split": "validation",
+      "strategy_hash": "sha256:0f5d9d85e5681e1d4df4d0f4b28a24ef3274457d51542180c56173c11fc4e585",
+      "tree_family": "plo4-river-mixed-sizes-v1",
+      "tree_hash": "sha256:ba45025b00872f9d63e03a3a2ffa6e0cb94ec163099f15407fcf3a4e1241e14c"
+    },
+    {
+      "board": "Jh8d4s3cKd",
+      "board_key": "3c4s8dJhKd",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-mixed-sizes-2",
+      "range_hashes": [
+        "sha256:2a0a4c480ac49729fa231dbb9250f88a5a4de594ab66f7c615346d79e79eef9f",
+        "sha256:fbc388eb74645fff8de54b190f49bd98fa09c7324d05ab533f51e7cb74c52367"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v2.json",
+      "split": "held_out",
+      "strategy_hash": "sha256:e85b1eae26a442bbebb2cefc4b02d27a18f2ab3e08ac2a6e123e9917636dd6ed",
+      "tree_family": "plo4-river-mixed-sizes-v1",
+      "tree_hash": "sha256:f5fac29aca68d7de5b02e15b3cbbeab9fa605b10c55421be2eb1a5f9f89adea7"
+    },
+    {
+      "board": "Ah9d7s5c2h",
+      "board_key": "2h5c7s9dAh",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-two-raise-0",
+      "range_hashes": [
+        "sha256:8ec4ee6e5a669e87ab747f6181454fc644237c0127a32d92918f39a7194db4d3",
+        "sha256:a9a906ae17840edfee161a74be5cc48d5f7ed97fcd766f6189ecc6133dfe0dae"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v3.json",
+      "split": "out_of_distribution",
+      "strategy_hash": "sha256:4fb99e7d62ffed2e83cbe2a125312647ef4fe5a51eaa29a8b8d1612f68e74c3f",
+      "tree_family": "plo4-river-two-raise-sizes-v1",
+      "tree_hash": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3"
+    },
+    {
+      "board": "KdKsTd8h3d",
+      "board_key": "3d8hKdKsTd",
+      "checkpoint_identity": null,
+      "checkpoint_identity_status": "not_persisted",
+      "profile_id": "plo4-solver-two-raise-1",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "source_artifact": "solver-policy-certification-plo4-v3.json",
+      "split": "held_out",
+      "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "tree_family": "plo4-river-two-raise-sizes-v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    }
+  ],
+  "existing_evidence_limit": "This split is specified after prior candidate fitting and cannot retroactively create held-out evidence. Existing transfer pairs reuse target contexts and are descriptive cross-context diagnostics only.",
+  "existing_transfer_pairs": [
+    {
+      "candidate_certificate_persisted": true,
+      "candidate_policy_hash": "sha256:f8e7a1ce865c822d491b151b6957f55700a06c57f8c0b0ec3ed6dbc77b5be769",
+      "experiment_id": "v1-profile0-to-v3-profile0",
+      "held_out_score_status": "unsupported_reused_pair_not_preregistered_heldout",
+      "status": "supported",
+      "target_profile_id": "plo4-solver-two-raise-0",
+      "target_split": "out_of_distribution"
+    },
+    {
+      "candidate_certificate_persisted": false,
+      "candidate_policy_hash": null,
+      "experiment_id": "v2-profile1-to-v3-profile1",
+      "held_out_score_status": "unsupported_reused_pair_not_preregistered_heldout",
+      "status": "unsupported",
+      "target_profile_id": "plo4-solver-two-raise-1",
+      "target_split": "held_out"
+    },
+    {
+      "candidate_certificate_persisted": true,
+      "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "experiment_id": "v4-profile0-to-v3-profile1",
+      "held_out_score_status": "unsupported_reused_pair_not_preregistered_heldout",
+      "status": "supported",
+      "target_profile_id": "plo4-solver-two-raise-1",
+      "target_split": "held_out"
+    },
+    {
+      "candidate_certificate_persisted": true,
+      "candidate_policy_hash": "sha256:a214b457a29f9fce77866b5b2f8922d3552fee02e86434de308f791e91e173e6",
+      "experiment_id": "v4-profile1-to-v3-profile1",
+      "held_out_score_status": "unsupported_reused_pair_not_preregistered_heldout",
+      "status": "supported",
+      "target_profile_id": "plo4-solver-two-raise-1",
+      "target_split": "held_out"
+    }
+  ],
+  "opponent_models": {
+    "eighth_check_call_passive": "not present in prior persisted robustness artifact; pending separate counterexample certification",
+    "ranking_reversal": "must be re-evaluated after eighth model is certified",
+    "status": "finite_model_set_only"
+  },
+  "schema": "pe-plo4-heldout-split/v1",
+  "sources": {
+    "profile_reports": {
+      "v1": "d17b0a368b8dd440ca1f9e42778b8e05e8c79370c1276e848a2f8c4e66d91a85",
+      "v2": "71f344f8e4338fab7c33bb87e22e9eea1d38fb0de5633ad755f1a2a8bf20f1a1",
+      "v3": "d8d363c8b37564e3eca827d0ba7c95117ddcb74663e03acf2ca232732be52b79"
+    },
+    "transfer_report_sha256": "c813f3be8d1e38b1a8eee2d869af92ba50e6b7c219e28d4239d01b3ca24db675"
+  },
+  "split_frozen_before_candidate_fit": false,
+  "split_protocol": {
+    "checkpoint_hashes": "not persisted in source artifacts; checkpoint leakage cannot be ruled out",
+    "development": "fit candidates and debug metrics",
+    "held_out": "one final evaluation after candidate and rules are frozen",
+    "leakage_keys": [
+      "canonical board",
+      "exact tree hash",
+      "ordered range hashes",
+      "strategy hash"
+    ],
+    "out_of_distribution": "stress only; never pooled into held-out average",
+    "validation": "select hyperparameters once; no final claims"
+  },
+  "split_status": "frozen_for_future_fits_only_after_prior_exploration",
+  "summary": {
+    "checkpoint_leakage_check": "inconclusive_missing_checkpoint_identity",
+    "held_out_contexts": 2,
+    "profile_contexts": 7,
+    "verified_held_out_scores": 0
+  }
+}
