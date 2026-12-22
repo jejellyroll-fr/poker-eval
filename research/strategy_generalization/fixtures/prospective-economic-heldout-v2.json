@@ -1,0 +1,519 @@
+{
+  "candidate_generation": {
+    "arms": [
+      "native_solver_reference",
+      "constant_legal_action_baselines",
+      "made_hand_strength_only",
+      "target_category_argmax_in_sample_control",
+      "full_certified_transfer",
+      "historical_a_only_semantic_hybrid",
+      "blocker_blind_matched_heuristic",
+      "nuts_blocker_only",
+      "conditional_blocker_aware",
+      "compact_integer_scorecard",
+      "selective_hybrid",
+      "frozen_mixed_minimax"
+    ],
+    "checkpoint_selection": "fixed per context by seed and checkpoint ancestry before execution",
+    "donor_policy_id": "certified-transfer-historical-v1",
+    "donor_policy_sha256": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+    "donor_source_artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/fixed-opponent-root-ev-plo4-v2.json",
+    "donor_source_artifact_sha256": "ab971f6ec114edb067f4dfe7f69e537cb7edd2a3f3888bf32a0c2e438b6a709e",
+    "fallback_policy_id": "weighted-made-category-argmax-v1",
+    "fallback_policy_sha256": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+    "procedure_id": "frozen-semantic-hybrid-v2",
+    "procedure_sha256": "10ecbf1ee55af2f88e312863b8fba0c7a555f527ae60c9f4f349634050fd77a6",
+    "semantic_mapper_source": "research/strategy_generalization/decision_signature_mapping.py",
+    "semantic_mapper_source_sha256": "425f14575e0f0eaec1a0ad232fdee7917a46c69df48cd23f1426b388375c3d50",
+    "training_on_validation_or_final_test": false,
+    "tuning_budget": 0
+  },
+  "contexts": [
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "4hJdQsKcKh",
+      "checkpoint_ancestry_id": "plo4-econ-v2-development-positive-1-seed-5100",
+      "context_id": "development-positive-1",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 70,
+      "raise_fractions": [],
+      "range0": "3c4cKdKs:1,3d3s9cQd:0.5,2c5h5s6d:1,6d6s7dTd:0.25",
+      "range1": "2c3d4s5c:1,7h8c8s9d:0.5,3s6cTsAd:1,5h9cJcAd:0.25",
+      "seed": 5100,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "development",
+      "stack": 100
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "3s4d5sQcQh",
+      "checkpoint_ancestry_id": "plo4-econ-v2-development-positive-2-seed-5101",
+      "context_id": "development-positive-2",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 71,
+      "raise_fractions": [],
+      "range0": "8d9cQdQs:1,6sJsKdKh:0.5,2c4h7hJh:1,3h6dQsKc:0.25",
+      "range1": "3d7h8cKc:1,JcKhAhAs:0.5,5c7d8c8s:1,4s5d7hTh:0.25",
+      "seed": 5101,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "development",
+      "stack": 101
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "2c3s5h9cTd",
+      "checkpoint_ancestry_id": "plo4-econ-v2-development-negative-1-seed-5102",
+      "context_id": "development-negative-1",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 72,
+      "raise_fractions": [],
+      "range0": "2h4dTcAd:1,7s9dQsKh:0.5,2sQcKhKs:1,5s7hThTs:0.25",
+      "range1": "2s5c5d8c:1,2d7sQhKs:0.5,4c5d6s7h:1,2h5d8s9s:0.25",
+      "seed": 5102,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "development",
+      "stack": 102
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "2d5h7d9sAs",
+      "checkpoint_ancestry_id": "plo4-econ-v2-development-negative-2-seed-5103",
+      "context_id": "development-negative-2",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 52,
+      "raise_fractions": [],
+      "range0": "4h6d6hAc:1,2sKdKsAd:0.5,3d4c7cJs:1,5c8hThQd:0.25",
+      "range1": "6d8dKcKs:1,3d6h8cQs:0.5,2c4s8sJd:1,6d8sJdJh:0.25",
+      "seed": 5103,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "development",
+      "stack": 103
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "4dTdJdJsKh",
+      "checkpoint_ancestry_id": "plo4-econ-v2-validation-positive-1-seed-5104",
+      "context_id": "validation-positive-1",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 53,
+      "raise_fractions": [],
+      "range0": "8dTcJcJh:1,4s8hJhAc:0.5,6s7h8cKd:1,3d7s9dAs:0.25",
+      "range1": "4h5c8sQd:1,3h4c8hKd:0.5,3c4h6s8h:1,6s7d8hQs:0.25",
+      "seed": 5104,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "validation",
+      "stack": 104
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "5h7cTcTdKc",
+      "checkpoint_ancestry_id": "plo4-econ-v2-validation-positive-2-seed-5105",
+      "context_id": "validation-positive-2",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 54,
+      "raise_fractions": [],
+      "range0": "6d7sThTs:1,2d3h7sQd:0.5,2dJdQcAc:1,4d9dJcJd:0.25",
+      "range1": "6h8hAcAh:1,3s4d4hQd:0.5,8s9dJcQs:1,2s4c5dKd:0.25",
+      "seed": 5105,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "validation",
+      "stack": 105
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "3c8s9dTdJc",
+      "checkpoint_ancestry_id": "plo4-econ-v2-validation-negative-1-seed-5106",
+      "context_id": "validation-negative-1",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 55,
+      "raise_fractions": [],
+      "range0": "3s4c6h7c:1,8dTcJdQh:0.5,4s5s9hKh:1,2c6d7dJd:0.25",
+      "range1": "3h7cKsAs:1,2s3h5dAd:0.5,3d4dTsJh:1,3dThQdAc:0.25",
+      "seed": 5106,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "validation",
+      "stack": 106
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "4d5dJcQcAs",
+      "checkpoint_ancestry_id": "plo4-econ-v2-validation-negative-2-seed-5107",
+      "context_id": "validation-negative-2",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 56,
+      "raise_fractions": [],
+      "range0": "4s5s6h6s:1,5h8h9sAh:0.5,3hJsQhKh:1,2h3c7s8c:0.25",
+      "range1": "4s5s8c8h:1,7d9hJdQh:0.5,2s4hTcQd:1,2c2h3dJd:0.25",
+      "seed": 5107,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "validation",
+      "stack": 107
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "4c7h9c9sTh",
+      "checkpoint_ancestry_id": "plo4-econ-v2-final_test-positive-1-seed-5108",
+      "context_id": "final_test-positive-1",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 57,
+      "raise_fractions": [],
+      "range0": "2c5c9d9h:1,7cTcKcKh:0.5,6c9dQdQs:1,3c3d5cQs:0.25",
+      "range1": "3s5h8dKs:1,4s8sJhQs:0.5,3d6h8cJc:1,2h8dJhQd:0.25",
+      "seed": 5108,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "final_test",
+      "stack": 108
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "2h8h8s9sTc",
+      "checkpoint_ancestry_id": "plo4-econ-v2-final_test-positive-2-seed-5109",
+      "context_id": "final_test-positive-2",
+      "coverage_expectation": "positive",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 58,
+      "raise_fractions": [],
+      "range0": "3c8c8dTh:1,2d2s4dQd:0.5,4h5hJsKd:1,4c7d8cAc:0.25",
+      "range1": "2c5h6sTs:1,3h7cTsJh:0.5,3d9cKhAd:1,7d7h9dQs:0.25",
+      "seed": 5109,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "final_test",
+      "stack": 109
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "3h4s7cJcQh",
+      "checkpoint_ancestry_id": "plo4-econ-v2-final_test-negative-1-seed-5110",
+      "context_id": "final_test-negative-1",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 59,
+      "raise_fractions": [],
+      "range0": "6h7sTdKc:1,2d4d6sKs:0.5,4h5d9dAc:1,5d5hTsKh:0.25",
+      "range1": "5s6s9hQc:1,7d7s9sAh:0.5,4d5c8hAh:1,2h5dTdQc:0.25",
+      "seed": 5110,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "final_test",
+      "stack": 110
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "bet_fractions": [
+        0.5
+      ],
+      "big_blind": 2,
+      "board": "3h5c6d7h8s",
+      "checkpoint_ancestry_id": "plo4-econ-v2-final_test-negative-2-seed-5111",
+      "context_id": "final_test-negative-2",
+      "coverage_expectation": "negative_control",
+      "eligible_action_mapping": {
+        "bet": "bet:0.5",
+        "check": "check"
+      },
+      "first_to_act": 0,
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_seat": 1,
+      "pot": 60,
+      "raise_fractions": [],
+      "range0": "4s6hTdJc:1,2d3c3d5h:0.5,5sTcThJd:1,5s7d9cAc:0.25",
+      "range1": "6h9hJdAs:1,9hTsQdKc:0.5,8d9dThJs:1,8hTdTsKc:0.25",
+      "seed": 5111,
+      "semantic_decision_scope": "river_root_check_or_50_percent_pot_bet",
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "final_test",
+      "stack": 111
+    }
+  ],
+  "execution_status": "NOT EXECUTED",
+  "fixture_id": "plo4-semantic-hybrid-heldout-v2",
+  "fixture_path": "research/strategy_generalization/fixtures/prospective-economic-heldout-v2.json",
+  "mixture_selection": {
+    "development_only": true,
+    "final_test_tuning_budget": 0,
+    "freeze_before_validation_and_final_test": true,
+    "procedure": "construct fixed-opponent EV matrix over development contexts and frozen opponent revisions; solve the declared minimax regret problem with the independent verifier",
+    "validation_tuning_budget": 0,
+    "weights": "selected only on development and frozen with an exact policy-mix hash before validation outcomes"
+  },
+  "opponent_models": {
+    "families": [
+      "native_solver_policy",
+      "passive_check_call",
+      "overfold_stress",
+      "underfold_stress",
+      "aggressive_raise_sensitive_stress"
+    ],
+    "policy_revisions": {
+      "aggressive_raise_sensitive_stress": "uses the largest legal raise when available; otherwise the largest legal bet",
+      "native_solver_policy": "context-specific native solver average policy, hashed after deterministic generation",
+      "overfold_stress": "folds to a bet when fold is legal; otherwise takes the lowest-commitment legal action",
+      "passive_check_call": "checks when legal; calls bets; no voluntary raise",
+      "underfold_stress": "calls bets when call is legal; otherwise checks or folds by legality"
+    },
+    "policy_specs_frozen_in_fixture": true,
+    "prior": "uniform distinct behavioral policy family",
+    "source": "constructed deterministic policies; not population observations",
+    "source_artifact": "research/strategy_generalization/fixed_opponent_profile_eval.py",
+    "source_artifact_sha256": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386"
+  },
+  "outcomes_inspected_before_freeze": false,
+  "sample_design": {
+    "independent_board_families": 12,
+    "negative_abstention_controls_per_split": 2,
+    "per_split": 4,
+    "positive_contexts_per_split": 2,
+    "rationale": "two positive and two negative contexts in each split support eligibility and abstention checks; outcomes are descriptive synthetic finite-population results and do not support population inference",
+    "uncertainty_unit": "board family, not correlated private-card combo"
+  },
+  "schema": "pe-555-prospective-economic-fixture/v2"
+}

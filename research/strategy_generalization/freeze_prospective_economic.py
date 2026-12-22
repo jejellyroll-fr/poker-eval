@@ -62,6 +62,23 @@ def _weighted_range(range_text: str) -> list[tuple[tuple[str, ...], Decimal]]:
     return result
 
 
+def canonical_range_family(range_text: str) -> tuple[tuple[tuple[str, ...], str], ...]:
+    """Normalize order, card order, duplicate holdings and global scale."""
+    combined: dict[tuple[str, ...], Decimal] = {}
+    for hand, weight in _weighted_range(range_text):
+        canonical_hand = tuple(sorted(hand, key=lambda card: (card[0], card[1])))
+        combined[canonical_hand] = combined.get(canonical_hand, Decimal(0)) + weight
+    total = sum(combined.values(), Decimal(0))
+    if total <= 0:
+        raise ValueError("a weighted range must have positive total mass")
+    with localcontext() as context:
+        context.prec = 100
+        return tuple(sorted(
+            (hand, str((weight / total).normalize()))
+            for hand, weight in combined.items()
+        ))
+
+
 def _selector(board_cards: list[str], hand: tuple[str, ...]) -> bool:
     """Whether a four-card holding can make quads or a straight flush."""
     rank_index = {rank: index for index, rank in enumerate("23456789TJQKA")}
@@ -145,28 +162,70 @@ def selector_coverage(board: str, range_text: str) -> int:
     return total
 
 
-def _known_fixture_keys() -> tuple[set[str], set[str]]:
+def _known_fixture_keys(
+    exclude_path: Path = FIXTURE,
+) -> tuple[set[str], set[tuple[tuple[str, ...], str]]]:
     old_boards: set[str] = set()
-    old_ranges: set[str] = set()
+    old_ranges: set[tuple[tuple[str, ...], str]] = set()
     for path in (ROOT / "research/strategy_generalization/fixtures").glob("*.json"):
-        if path == FIXTURE:
+        if path.resolve() == exclude_path.resolve():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         for profile in data.get("profiles", []):
             board = profile.get("board")
             if isinstance(board, str) and len(board) == 10:
                 old_boards.add(board_key(board))
-            old_ranges.update(value for value in (profile.get("range0"), profile.get("range1"))
-                              if isinstance(value, str))
+            for value in (profile.get("range0"), profile.get("range1")):
+                if isinstance(value, str):
+                    try:
+                        old_ranges.add(canonical_range_family(value))
+                    except ValueError:
+                        continue
+        for context in data.get("contexts", []):
+            board = context.get("board")
+            if isinstance(board, str) and len(board) == 10:
+                old_boards.add(board_key(board))
+            for value in (context.get("range0"), context.get("range1")):
+                if isinstance(value, str):
+                    try:
+                        old_ranges.add(canonical_range_family(value))
+                    except ValueError:
+                        continue
     return old_boards, old_ranges
 
 
 def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
-    raw = FIXTURE.read_bytes()
-    fixture = fixture if fixture is not None else json.loads(raw)
+    raw = (FIXTURE.read_bytes() if fixture is None else
+           (json.dumps(fixture, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    fixture = json.loads(raw) if fixture is None else fixture
     is_v2 = fixture.get("schema", "").endswith("/v2")
+    version = "v2" if is_v2 else "v1"
+    default_candidate_generation = {
+        "families": [
+            "constant legal-action baselines",
+            "native solver average policy",
+            "target-fitted category argmax (in-sample control only)",
+            "full certified transfer",
+            "frozen semantic hybrid rule",
+            "blocker-blind and nuts-only controls when supported",
+        ],
+        "tuning_budget": 0,
+        "checkpoint_selection": "fixed by fixture and seed before run",
+        "training_on_validation_or_final_test": False,
+    }
+    default_opponent_models = {
+        "families": ["native_solver", "passive_check_call", "overfold", "underfold"],
+        "provenance": "constructed stress models, not observed population behavior",
+    }
     coverages = []
+    seen_seeds: set[int] = set()
+    seen_ancestry: set[str] = set()
+    seen_context_ids: set[str] = set()
     for context in fixture["contexts"]:
+        context_id = context["context_id"]
+        if context_id in seen_context_ids:
+            raise ValueError(f"duplicate context id: {context_id}")
+        seen_context_ids.add(context_id)
         hero_seat = context.get("hero_seat", 0)
         if is_v2 and "hero_seat" not in context:
             raise ValueError(f"hero_seat is required in v2 context {context['context_id']}")
@@ -174,9 +233,49 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
             raise ValueError(f"invalid hero_seat in {context['context_id']}")
         if context.get("opponent_seat", 1 - hero_seat) != 1 - hero_seat:
             raise ValueError(f"opponent_seat must be the other seat in {context['context_id']}")
+        if is_v2:
+            if context.get("first_to_act") not in (0, 1):
+                raise ValueError(f"invalid first_to_act in {context_id}")
+            if context["first_to_act"] != hero_seat:
+                raise ValueError(f"hero must be first to act in frozen scope: {context_id}")
+            if not context.get("action_history_identity"):
+                raise ValueError(f"action history identity is required in {context_id}")
+            if not context.get("semantic_decision_scope"):
+                raise ValueError(f"semantic decision scope is required in {context_id}")
+            action_mapping = context.get("eligible_action_mapping", {})
+            if action_mapping != {"check": "check", "bet": "bet:0.5"}:
+                raise ValueError(f"unsupported or incomplete action mapping in {context_id}")
+            if context.get("seed") in seen_seeds:
+                raise ValueError(f"duplicate solver seed: {context_id}")
+            seen_seeds.add(context["seed"])
+            ancestry = context.get("checkpoint_ancestry_id")
+            if not ancestry or ancestry in seen_ancestry:
+                raise ValueError(f"missing or duplicate checkpoint ancestry: {context_id}")
+            seen_ancestry.add(ancestry)
         ranges = [context["range0"], context["range1"]]
         coverage = context_coverage(
             context["board"], ranges[hero_seat], ranges[1 - hero_seat])
+        if is_v2:
+            expectation = context.get("coverage_expectation")
+            eligible_mass = Decimal(str(coverage["eligible_joint_mass"]))
+            if expectation == "positive":
+                if (int(coverage["structural_eligible_hands"]) == 0
+                        or int(coverage["positive_weight_eligible_hands"]) == 0
+                        or int(coverage["compatible_positive_weight_eligible_hands"]) == 0
+                        or eligible_mass <= 0):
+                    raise ValueError(
+                        f"positive context {context['context_id']} lacks compatible eligible mass"
+                    )
+            elif expectation == "negative_control":
+                if (int(coverage["compatible_positive_weight_eligible_hands"]) != 0
+                        or eligible_mass != 0):
+                    raise ValueError(
+                        f"negative_control {context['context_id']} has eligible mass"
+                    )
+            else:
+                raise ValueError(
+                    f"invalid coverage_expectation in {context['context_id']}"
+                )
         coverages.append((context, coverage))
     if not any(int(coverage["compatible_positive_weight_eligible_hands"]) > 0
                for _, coverage in coverages):
@@ -185,17 +284,20 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
             "compatible positive-weight opponent mass; preserve this v1 protocol "
             "as superseded and freeze an eligible v2 fixture before outcomes"
         )
-    old_boards, old_ranges = _known_fixture_keys()
+    excluded_fixture = ROOT / fixture.get("fixture_path", str(FIXTURE.relative_to(ROOT)))
+    old_boards, old_ranges = _known_fixture_keys(excluded_fixture)
     contexts = []
     seen_boards: set[str] = set()
-    seen_ranges: set[str] = set()
+    seen_ranges: set[tuple[tuple[str, ...], str]] = set()
     for context in fixture["contexts"]:
         key = board_key(context["board"])
         if key in old_boards or key in seen_boards:
             raise ValueError(f"board suit-isomorphism overlap: {context['context_id']}")
-        if context["range0"] in old_ranges or context["range1"] in old_ranges:
+        range0_family = canonical_range_family(context["range0"])
+        range1_family = canonical_range_family(context["range1"])
+        if range0_family in old_ranges or range1_family in old_ranges:
             raise ValueError(f"range text overlap: {context['context_id']}")
-        if context["range0"] in seen_ranges or context["range1"] in seen_ranges:
+        if range0_family in seen_ranges or range1_family in seen_ranges:
             raise ValueError(f"reused range text: {context['context_id']}")
         board_cards = {context["board"][i:i + 2] for i in range(0, 10, 2)}
         for range_name in ("range0", "range1"):
@@ -204,16 +306,23 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
                 if any(hand[i:i + 2] in board_cards for i in range(0, len(hand), 2)):
                     raise ValueError(f"range overlaps board: {context['context_id']} {hand}")
         seen_boards.add(key)
-        seen_ranges.update((context["range0"], context["range1"]))
+        seen_ranges.update((range0_family, range1_family))
         tree_spec = {key: value for key, value in context.items()
                      if key not in {"context_id", "split", "range0", "range1", "seed"}}
         contexts.append({
             "context_id": context["context_id"],
             "split": context["split"],
             "board_suit_isomorphism_key": key,
-            "range_spec_sha256": digest((context["range0"] + "\n" + context["range1"]).encode()),
+            "range_spec_sha256": digest(canonical_bytes({
+                "range0": range0_family,
+                "range1": range1_family,
+            })),
             "tree_spec_sha256": digest(canonical_bytes(tree_spec)),
             "seed": context["seed"],
+            "hero_seat": context.get("hero_seat", 0),
+            "opponent_seat": context.get("opponent_seat", 1),
+            "checkpoint_ancestry_id": context.get("checkpoint_ancestry_id"),
+            "action_history_identity": context.get("action_history_identity"),
         })
     splits = {name: sum(row["split"] == name for row in contexts)
               for name in ("development", "validation", "final_test")}
@@ -231,6 +340,18 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
                 f"required positive {split_name} partition lacks compatible eligible mass"
             )
     if is_v2:
+        if len(coverages) < 12 or any(count < 4 for count in splits.values()):
+            raise ValueError("v2 requires at least four independent contexts per split")
+        generation = fixture.get("candidate_generation", {})
+        for field in ("donor_policy_id", "fallback_policy_id", "procedure_id"):
+            if not generation.get(field):
+                raise ValueError(f"v2 candidate-generation field is required: {field}")
+        for field in ("donor_policy_sha256", "fallback_policy_sha256",
+                      "donor_source_artifact_sha256", "procedure_sha256",
+                      "semantic_mapper_source_sha256"):
+            value = generation.get(field, "").removeprefix("sha256:")
+            if len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                raise ValueError(f"invalid v2 SHA-256 binding: {field}")
         for split_name in ("development", "validation", "final_test"):
             if not any(row["split"] == split_name
                        and row.get("coverage_expectation") == "positive"
@@ -238,31 +359,26 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
                        for row, coverage in coverages):
                 raise ValueError(f"positive {split_name} coverage is required")
     return {
-        "schema": "pe-555-prospective-economic-protocol/v1",
-        "protocol_id": "plo4-semantic-hybrid-heldout-v1",
-        "fixture_path": str(FIXTURE.relative_to(ROOT)),
+        "schema": f"pe-555-prospective-economic-protocol/{version}",
+        "protocol_id": f"plo4-semantic-hybrid-heldout-{version}",
+        "fixture_path": fixture.get(
+            "fixture_path", str(FIXTURE.relative_to(ROOT))),
         "fixture_sha256": digest(raw),
         "freeze_before_solver_or_candidate_evaluation": True,
         "splits": splits,
-        "candidate_generation": {
-            "families": [
-                "constant legal-action baselines",
-                "native solver average policy",
-                "target-fitted category argmax (in-sample control only)",
-                "full certified transfer",
-                "frozen semantic hybrid rule",
-                "blocker-blind and nuts-only controls when supported",
-            ],
-            "tuning_budget": 0,
-            "checkpoint_selection": "fixed by fixture and seed before run",
-            "training_on_validation_or_final_test": False,
-        },
+        "candidate_generation": fixture.get(
+            "candidate_generation", default_candidate_generation),
+        "opponent_models": fixture.get("opponent_models", default_opponent_models),
+        "sample_design": fixture.get("sample_design"),
+        "mixture_selection": fixture.get("mixture_selection"),
         "frozen_semantic_rule": {
-            "rule_id": "river-quads-check-to-half-pot-transfer-v1",
+            "rule_id": f"river-quads-check-to-half-pot-transfer-{version}",
             "scope": "hero's first-to-act river decision with both check and 0.5-pot bet legal",
             "selector": "all hero combos whose exact Omaha made-hand category is quads or better",
             "replacement": "copy the frozen donor policy's complete action distribution for selected combos",
             "fallback": "retain the frozen target category-argmax distribution when semantic mapping is absent",
+            "hero_seat": "explicit per context; opponent_seat is the other seat",
+            "action_mapping": "explicit check and legal 0.5-pot bet identity per context",
             "literal_node_ids_or_private_card_strings_used": False,
         },
         "metrics": [
@@ -271,20 +387,38 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
             "EV degradation against frozen solver reference",
             "coverage and abstention",
             "decision flips and intervention count",
+            "compatible opponent mass and raw removed/calling/folding/raising mass",
+            "conditional opponent call/fold/raise probabilities",
+            "stronger/weaker/tie/bluff-catcher opponent mass",
+            "reach-weighted response distributions",
+            "matched counterfactual and factorial interaction effects",
+            "complexity and economic-loss frontier",
             "native NashConv only where exact BR certification is supported",
         ],
+        "acceptance_thresholds": {
+            "native_independent_root_ev_max_abs_delta_chips": 1e-10,
+            "positive_context_minimum_compatible_eligible_hands": 1,
+            "negative_control_max_eligible_joint_mass": "0",
+            "validation_or_final_test_candidate_tuning": 0,
+        },
         "acceptance": {
             "report_all_contexts_individually": True,
             "no_final_test_model_or_candidate_selection": True,
             "require_native_and_independent_ev_agreement": True,
             "require_no_overlap_by_board_isomorphism_or_range_family": True,
-            "minimum_context_count_for_generalization_claim": 0,
+            "minimum_context_count_for_generalization_claim": 12 if is_v2 else 0,
             "population_profitability_claim": "unsupported",
-            "interpretation": "descriptive bounded synthetic evaluation; four contexts cannot support a population or real-world profitability claim",
+            "interpretation": (
+                "descriptive synthetic held-out evaluation grouped by independent board family; "
+                "does not support population or real-world profitability claims"
+                if is_v2 else
+                "descriptive bounded synthetic evaluation; four contexts cannot support a population or real-world profitability claim"
+            ),
         },
         "context_manifest": contexts,
         "coverage_preflight": [
             {"context_id": row["context_id"], "split": row["split"], **coverage,
+             "coverage_expectation": row.get("coverage_expectation", "positive"),
              "realized_intervention_coverage": "NOT_EXECUTED"}
             for row, coverage in coverages
         ],

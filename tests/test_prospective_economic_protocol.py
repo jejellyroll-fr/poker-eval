@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,6 +10,8 @@ SPEC = importlib.util.spec_from_file_location("freeze_prospective_economic", MOD
 freeze = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
 SPEC.loader.exec_module(freeze)
+sys.path.insert(0, str(MODULE.parent))
+import generate_prospective_economic_v2 as v2_generator
 
 
 class ProspectiveEconomicProtocolTests(unittest.TestCase):
@@ -76,6 +80,40 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
             with self.subTest(weight=weight), self.assertRaises(ValueError):
                 freeze.context_coverage(
                     "3c7d9hKsKd", f"KcKh9s9c:{weight}", "AcAdQcQd:1")
+
+    def test_v2_fixture_has_independent_positive_and_negative_contexts_in_each_split(self):
+        fixture = v2_generator.build_fixture()
+        protocol = freeze.build_protocol(fixture)
+        self.assertEqual(protocol["schema"], "pe-555-prospective-economic-protocol/v2")
+        self.assertEqual(protocol["splits"], {
+            "development": 4, "validation": 4, "final_test": 4,
+        })
+        self.assertEqual(len({row["board_suit_isomorphism_key"]
+                              for row in protocol["context_manifest"]}), 12)
+        for split in ("development", "validation", "final_test"):
+            rows = [row for row in protocol["coverage_preflight"] if row["split"] == split]
+            self.assertEqual(sum(row["coverage_expectation"] == "positive" for row in rows), 2)
+            self.assertEqual(sum(row["coverage_expectation"] == "negative_control" for row in rows), 2)
+            self.assertTrue(all(row["realized_intervention_coverage"] == "NOT_EXECUTED"
+                                for row in rows))
+            self.assertTrue(any(row["compatible_positive_weight_eligible_hands"] > 0
+                                for row in rows if row["coverage_expectation"] == "positive"))
+        serialized = (json.dumps(fixture, indent=2, sort_keys=True) + "\n").encode()
+        self.assertEqual(protocol["fixture_sha256"], freeze.digest(serialized))
+
+    def test_v2_builder_rejects_positive_mass_mislabeled_as_negative_control(self):
+        fixture = v2_generator.build_fixture()
+        negative = next(row for row in fixture["contexts"]
+                        if row["coverage_expectation"] == "negative_control")
+        negative.update({
+            "board": "3c7d9h7s7h",
+            "hero_seat": 0,
+            "opponent_seat": 1,
+            "range0": "7cAcAhQd:1",
+            "range1": "2c2d5c6d:1",
+        })
+        with self.assertRaisesRegex(ValueError, "negative_control .* has eligible mass"):
+            freeze.build_protocol(fixture)
 
     def test_protocol_never_claims_population_or_profitability(self):
         historical = freeze.json.loads(freeze.OUTPUT.read_text(encoding="utf-8"))
