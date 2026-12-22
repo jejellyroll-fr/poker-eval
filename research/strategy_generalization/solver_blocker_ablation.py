@@ -22,6 +22,7 @@ import solver_profile_rows as rows_export
 from fixed_opponent_profile_eval import (
     build_target_fit_argmax_policy,
     compose_one_seat_policy,
+    exhaustive_pair_best_response_values,
     exhaustive_pair_policy_values,
     validate_target_row_profile_context,
 )
@@ -190,11 +191,17 @@ def evaluate_four_arms(
     for arm_id, candidate in arms.items():
         composed = compose_one_seat_policy(reference, candidate, seat)
         values = exhaustive_pair_policy_values(manifest, composed, ranges_text)
+        best_response = exhaustive_pair_best_response_values(manifest, composed, ranges_text)
+        gaps = [best_response[player] - values[player] for player in (0, 1)]
         results[arm_id] = {
             "policy_hash": composed["strategy_hash"],
             "candidate_hash": candidate["strategy_hash"],
             "root_values_chips": values,
             "target_seat_ev_chips": values[seat],
+            "best_response_values_chips": best_response,
+            "best_response_gaps_chips": gaps,
+            "nashconv_chips": sum(gaps),
+            "exploitability_chips": sum(gaps) / 2.0,
             "delta_vs_frozen_target_chips": values[seat] - baseline_values[seat],
             "status": "SUPPORTED",
         }
