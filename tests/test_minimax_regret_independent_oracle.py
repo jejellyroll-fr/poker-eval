@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import copy
+import json
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from minimax_regret_independent_oracle import independent_minimax_regret
+
+ARTIFACT = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+
+
+def load_matrix():
+    document = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    assert document["schema"] == "pe-finite-opponent-robustness/v1"
+    return document["candidate_ev_by_model_chips"]
+
+
+def test_independent_primal_dual_matches_finite_eight_model_regret_optimum():
+    result = independent_minimax_regret(load_matrix())
+    assert result["candidate_weights"] == pytest.approx({
+        "certified_transfer": 0.3833293166729087,
+        "target_category_argmax": 0.6166706833270913,
+        "target_solver": 0.0,
+    }, abs=1e-8)
+    assert result["worst_case_expected_regret"] == pytest.approx(0.9572201651644405, abs=1e-9)
+    assert result["strong_duality_gap"] == pytest.approx(0.0, abs=1e-8)
+    assert max(abs(value) for value in result["simplex_residual"].values()) < 1e-10
+    support = {model: weight for model, weight in result["dual_model_weights"].items()
+               if weight > 1e-8}
+    assert support == pytest.approx({
+        "check_call_passive_seat0": 0.6166706833270913,
+        "overfold_stress_seat0": 0.3833293166729087,
+    }, abs=1e-8)
+    for model, regret in result["per_model_expected_regret"].items():
+        if model in support:
+            assert regret == pytest.approx(result["worst_case_expected_regret"], abs=1e-8)
+        else:
+            assert regret <= result["worst_case_expected_regret"] + 1e-8
+
+
+def test_primal_and_dual_are_candidate_order_and_model_order_invariant():
+    matrix = load_matrix()
+    base = independent_minimax_regret(matrix)
+    reverse_candidates = dict(reversed(list(matrix.items())))
+    reverse_models = list(reversed(next(iter(matrix.values())).keys()))
+    permuted = independent_minimax_regret(reverse_candidates, reverse_models)
+    assert permuted["candidate_weights"] == pytest.approx(base["candidate_weights"], abs=1e-8)
+    assert permuted["dual_model_weights"] == pytest.approx(base["dual_model_weights"], abs=1e-8)
+    assert permuted["worst_case_expected_regret"] == pytest.approx(base["worst_case_expected_regret"], abs=1e-9)
+
+
+def test_scale_and_per_model_constant_shifts_preserve_optimal_mixtures():
+    matrix = load_matrix()
+    baseline = independent_minimax_regret(matrix)
+    scale = 17.0
+    scaled = {candidate: {model: value * scale for model, value in row.items()}
+              for candidate, row in matrix.items()}
+    scaled_result = independent_minimax_regret(scaled)
+    assert scaled_result["candidate_weights"] == pytest.approx(baseline["candidate_weights"], abs=1e-8)
+    assert scaled_result["dual_model_weights"] == pytest.approx(baseline["dual_model_weights"], abs=1e-8)
+    assert scaled_result["worst_case_expected_regret"] == pytest.approx(
+        scale * baseline["worst_case_expected_regret"], abs=1e-7
+    )
+    shifts = {model: 100.0 - 31.0 * index for index, model in enumerate(next(iter(matrix.values())))}
+    shifted = {candidate: {model: value + shifts[model] for model, value in row.items()}
+               for candidate, row in matrix.items()}
+    shifted_result = independent_minimax_regret(shifted)
+    assert shifted_result["candidate_weights"] == pytest.approx(baseline["candidate_weights"], abs=1e-8)
+    assert shifted_result["dual_model_weights"] == pytest.approx(baseline["dual_model_weights"], abs=1e-8)
+    assert shifted_result["worst_case_expected_regret"] == pytest.approx(
+        baseline["worst_case_expected_regret"], abs=1e-8
+    )
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_nonfinite_matrix_values_are_rejected(bad):
+    matrix = copy.deepcopy(load_matrix())
+    candidate = next(iter(matrix))
+    model = next(iter(matrix[candidate]))
+    matrix[candidate][model] = bad
+    with pytest.raises(ValueError, match="finite"):
+        independent_minimax_regret(matrix)
+
+
+def test_mismatched_columns_and_invalid_model_order_are_rejected():
+    matrix = copy.deepcopy(load_matrix())
+    candidate = next(iter(matrix))
+    matrix[candidate].pop(next(iter(matrix[candidate])))
+    with pytest.raises(ValueError, match="exactly"):
+        independent_minimax_regret(matrix)
+    matrix = load_matrix()
+    models = list(next(iter(matrix.values())))
+    with pytest.raises(ValueError, match="unique"):
+        independent_minimax_regret(matrix, models + [models[0]])
+
