@@ -12,7 +12,6 @@ from itertools import combinations
 from math import isclose
 from pathlib import Path
 
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
@@ -1334,8 +1333,8 @@ def test_synthetic_development_fixture_demonstrates_conditional_blocker_effect()
     # check. It is not a solver-derived or population result.
     assert blind["choice"] == nuts_only["choice"] == "bet:10chips"
     assert conditional["choice"] == "check"
-    assert blind["candidate_ev"] == pytest.approx(-2.75)
-    assert conditional["candidate_ev"] == pytest.approx(0.0)
+    close(blind["candidate_ev"], -2.75)
+    close(conditional["candidate_ev"], 0.0)
     assert context["context_split"] == "development"
     assert report["scope"]["population_validity"] is False
 
