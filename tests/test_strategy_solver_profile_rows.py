@@ -220,6 +220,41 @@ class SolverProfileRowUnitTests(unittest.TestCase):
         self.assertEqual(exported["policy_value_by_player"]["0"], -1.25)
         self.assertEqual(exported["policy_value_by_player"]["1"], 6.25)
 
+    def test_seat_one_action_evs_use_hero_relative_indices_for_unequal_ranges(self) -> None:
+        manifest = tiny_manifest()
+        spec = tiny_spec()
+        spec["range0"] = "AsAhKdQd:2,7c7d7h7s:0.5"
+        profile = tiny_profile_document()
+        ranges = [
+            parse_weighted_range(spec["range0"], "range0"),
+            parse_weighted_range(spec["range1"], "range1"),
+        ]
+        reach = _forward_reach(manifest, profile, ranges)
+
+        exported = export_decision_rows(
+            manifest=manifest,
+            spec=spec,
+            profile_document=profile,
+            board_cards=["2s", "3d", "4h", "5c", "9c"],
+            ranges=ranges,
+            node_id=0,
+            reach=reach,
+        )
+
+        self.assertEqual(len(exported["rows"]), 1)
+        row = exported["rows"][0]
+        self.assertEqual(row["action_probabilities"], [0.25, 0.75])
+        self.assertTrue(all(value is not None
+                            for value in row["conditional_action_ev"]))
+        reconstructed = row["reach_weight"] * sum(
+            probability * value for probability, value in zip(
+                row["action_probabilities"], row["conditional_action_ev"]
+            )
+        )
+        self.assertAlmostEqual(
+            reconstructed, exported["policy_value_by_player"]["1"]
+        )
+
     def test_context_and_rows_csv_have_exact_versioned_layout(self) -> None:
         context = build_context_record(
             profile_index=0,
