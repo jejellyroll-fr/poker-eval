@@ -178,6 +178,26 @@ def test_five_complete_policy_br_values_match_independent_oracle():
         assert recorded["nashconv_chips"] == pytest.approx(expected_nashconv[label], abs=1e-10)
 
 
+def test_canonical_transfer_regeneration_matches_five_profile_certificate():
+    strategy_dir = ROOT / "research" / "strategy_generalization"
+    result_dir = strategy_dir / "results" / "fixed-opponent-plo4-v1"
+    transfer = json.loads((strategy_dir / "results" /
+                           "solver-complete-policy-transfer-canonical-v2.json").read_text())
+    certificates = json.loads((result_dir / "five-complete-profile-certificates-v1.json").read_text())
+    regenerated = next(
+        experiment for experiment in transfer["experiments"]
+        if experiment["experiment_id"] == "v4-profile0-to-v3-profile1"
+    )
+    expected = certificates["results"]["certified_transfer"]
+    profile = regenerated["transferred_profile"]
+    assert regenerated["status"] == "supported"
+    assert profile["strategy_hash"] == expected["policy_hash"]
+    assert profile["certificate"]["nashconv_chips"] == pytest.approx(
+        expected["nashconv_chips"], abs=1e-12
+    )
+    assert profile["certificate"]["verdict"] == "certified"
+
+
 def test_target_argmax_matches_fixed_opponent_br_on_reachable_decisions():
     strategy_dir = ROOT / "research" / "strategy_generalization"
     result_dir = strategy_dir / "results" / "fixed-opponent-plo4-v1"
