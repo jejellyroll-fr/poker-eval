@@ -20,10 +20,9 @@ in PR #699.
 `results/solver-complete-policy-transfer-plo4-v1.json` now records three
 supported cross-context transfers and one unsupported transfer. The supported
 policies have complete target-row coverage and are exactly certified on the
-target tree. Their transferred-minus-target-reference NashConv changes are
-positive (worse): 31.5187, 62.1704, and 87.3346 chips. These results
-have corrected transferred-minus-target NashConv changes of `+163.5187135`,
-`+21.3943179`, and `+16.7376015` chips. One transfer remains unsupported.
+target tree. Their corrected transferred-minus-target-reference NashConv
+changes are positive (worse): `+163.5187135`, `+21.3943179`, and
+`+16.7376015` chips. One transfer remains unsupported.
 
 ## Missing control and unsupported composition
 
@@ -48,8 +47,13 @@ reported separately from NashConv/exploitability.
 ## Closure classification (numerical items pending)
 
 - Complete-policy exact certification on bounded PLO4 river trees: **VERIFIED** after corrected artifact regeneration and independent root/internal EV oracles; GitHub CI pending.
-- Cross-context mapping and complete target certification on compatible
-  bounded river targets: **VERIFIED** after corrected artifact regeneration and independent root/internal EV oracles; GitHub CI pending.
+- Complete target certification under the declared hash-bound mappings on
+  compatible bounded river targets: **VERIFIED** after corrected artifact
+  regeneration and independent root/internal EV oracles; GitHub CI pending.
+- Semantic validity of the cross-context action mappings: **PENDING**
+  independent review. Exact target certificates are conditional on those
+  declared mappings and do not establish that the source actions preserve
+  intended strategic meaning.
 - Simplification-versus-transfer attribution with matched target-fit control:
   **MISSING**.
 - Independent two-street PLO4 root evaluation with reach/range drift:

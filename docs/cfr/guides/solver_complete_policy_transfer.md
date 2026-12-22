@@ -54,10 +54,10 @@ It contains four experiments targeting the independent v3 profiles:
 
 | Experiment | Source profile | Target profile | Status | Target source NashConv | Transferred NashConv | Paired delta | Changed combos |
 |------------|----------------|----------------|--------|------------------------|----------------------|--------------|----------------|
-| `v1-profile0-to-v3-profile0` | `plo4-solver-multi-size-0` | `plo4-solver-two-raise-0` (`Ah9d7s5c2h`) | supported, certified | `1.790377442865366` | `33.30909090909091` | `+31.518713466225545` | `80/80` |
+| `v1-profile0-to-v3-profile0` | `plo4-solver-multi-size-0` | `plo4-solver-two-raise-0` (`Ah9d7s5c2h`) | supported, certified | `1.790377442865366` | `165.3090909090909` | `+163.51871346622553` | `80/80` |
 | `v2-profile1-to-v3-profile1` | `plo4-solver-mixed-sizes-1` | `plo4-solver-two-raise-1` (`KdKsTd8h3d`) | unsupported | `11.978816418136029` | none | none | `0/80` |
-| `v4-profile0-to-v3-profile1` | `plo4-solver-flush-quads-0` | `plo4-solver-two-raise-1` (`KdKsTd8h3d`) | supported, certified | `11.978816418136029` | `74.14925373134328` | `+62.17043731320725` | `80/80` |
-| `v4-profile1-to-v3-profile1` | `plo4-solver-flush-quads-1` | `plo4-solver-two-raise-1` (`KdKsTd8h3d`) | supported, certified | `11.978816418136029` | `99.31343283582089` | `+87.33461641768486` | `80/80` |
+| `v4-profile0-to-v3-profile1` | `plo4-solver-flush-quads-0` | `plo4-solver-two-raise-1` (`KdKsTd8h3d`) | supported, certified | `11.978816418136029` | `33.373134328358205` | `+21.394317910222178` | `80/80` |
+| `v4-profile1-to-v3-profile1` | `plo4-solver-flush-quads-1` | `plo4-solver-two-raise-1` (`KdKsTd8h3d`) | supported, certified | `11.978816418136029` | `28.716417910447763` | `+16.737601492311732` | `80/80` |
 
 The bounded v4 source fixture
 `research/strategy_generalization/fixtures/solver-plo4-profile-rows-v4.json`
@@ -73,15 +73,12 @@ The v4 source rows report is
 The two v4 experiments close the category `5` and `7` coverage gap for
 `plo4-solver-two-raise-1`. Both transferred policies are certified and
 converged on the exact target tree and change all 80 combo columns across 20
-nodes. For `v4-profile0-to-v3-profile1`, exploitability is
-`37.07462686567164` chips, BR gaps are `7.7611940298507465` and
-`66.38805970149254`, and paired deltas are `31.085218656603626` exploitability
-and `4.4942755309464015`, `57.676161782260856` BR gaps. For
-`v4-profile1-to-v3-profile1`, exploitability is `49.656716417910445`, BR gaps
-are `32.92537313432836` and `66.38805970149254`, and paired deltas are
-`43.66730820884243` exploitability and `29.658454635424015`,
-`57.676161782260856` BR gaps. Both transferred policies are worse than the
-target solver profile.
+nodes. After correction, `v4-profile0-to-v3-profile1` has exploitability
+`16.686567164179102` chips and BR gaps `29.492537313432834` and
+`3.8805970149253732`. `v4-profile1-to-v3-profile1` has exploitability
+`14.358208955223882` chips and BR gaps `24.83582089552239` and
+`3.8805970149253732`. Both transferred policies remain worse than the target
+solver profile by NashConv.
 
 The existing v2 profile-1 experiment remains in the plan and report as an
 unsupported negative result: target made categories `5` and `7` have no source
@@ -91,9 +88,9 @@ profile is still certified separately at `11.978816418136029` NashConv chips.
 
 Across the four experiments, the summary reports 3 supported, 1 unsupported,
 3 certified transferred policies, 3 source fixtures and 1 target fixture.
-Transferred NashConv ranges from `33.30909090909091` to `99.31343283582089`
-(mean `68.92392582541835`), paired delta ranges from `31.518713466225545` to
-`87.33461641768486` (mean `60.34125573237255`), and all three supported
+Transferred NashConv ranges from `28.716417910447763` to `165.3090909090909`
+(mean `75.79954771596563`), paired delta ranges from `16.737601492311732` to
+`163.51871346622553` (mean `67.21687762291981`), and all three supported
 transfers are worse, none better or tied. `changed_combo_columns` is `240` of
 `240`; `all_supported_rows_covered` is true while
 `all_experiment_rows_covered` is false because of the preserved unsupported
@@ -106,7 +103,8 @@ weighted ranges. The v4 source shares the target tree family and action sizes,
 so it isolates made-category coverage rather than cross-tree mapping. The
 transferred policies use made-category argmax rules from selected source nodes
 and explicit mappings; semantic equivalence of action labels and node types is
-a declared assumption, not a proof. Uncovered made categories remain
+a declared assumption, not a proof; independent semantic review of these
+mapping-dependent conclusions is pending. Uncovered made categories remain
 unsupported, and covered targets can still produce policies worse than their
 source. Exact certification proves exploitability on the declared target tree,
 not strategic quality or transfer to other boards, range families, tree
