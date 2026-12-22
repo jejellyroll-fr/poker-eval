@@ -12,7 +12,6 @@ import json
 import math
 from typing import Any
 
-
 CANDIDATE_SCHEMA = "pe-strategy-generalization-candidate/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-candidate-report/v1"
 SCORE_MIN, SCORE_MAX = -(2 ** 15), (2 ** 15) - 1
