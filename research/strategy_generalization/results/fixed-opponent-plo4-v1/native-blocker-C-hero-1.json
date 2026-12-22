@@ -24,5 +24,5 @@
   "exploitability": {"chips": 9.0128686541046985, "bb": 4.5064343270523493, "mbb_per_game": 4506.4343270523495, "percent_of_reference_pot": 17.332439719432113},
   "normalization": {"unit": "chips per hand under the declared joint range prior", "initial_pot_reference": 52, "nashconv": "unilateral gap 0 + unilateral gap 1", "exploitability": "NashConv / 2 for two-player zero-sum"},
   "exactness_scope": {"kind": "exact_exhaustive_declared_tree_and_legal_deals", "br_mode": "exact_best_response", "all_legal_deviations": true, "zero_reach_rows_required": true, "certification_cost": {"br_iterations": [2, 3], "decision_nodes": 20, "terminal_nodes": 37, "combo_width": 4}},
-  "input": {"tree_manifest": "/private/tmp/poker-eval-555-blocker-ablation/research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json", "frozen_strategy": "/private/tmp/poker-eval-555-blocker-ablation/research/strategy_generalization/results/fixed-opponent-plo4-v1/native-blocker-profiles/blocker-C-hero-1.json", "max_iterations": 512}
+  "input": {"tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json", "frozen_strategy": "research/strategy_generalization/results/fixed-opponent-plo4-v1/native-blocker-profiles/blocker-C-hero-1.json", "max_iterations": 512}
 }
