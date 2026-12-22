@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from economic_break_even import (
+    analyze_two_model_envelope,
+    load_robustness_artifact,
+    pairwise_threshold,
+    write_report,
+)
+
+ARTIFACT = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+SOLVER = "target_solver_seat0"
+PASSIVE = "check_call_passive_seat0"
+
+
+def _fixture():
+    return load_robustness_artifact(ARTIFACT, SOLVER, PASSIVE)[0]
+
+
+def test_checked_in_artifact_reproduces_transfer_argmax_break_even():
+    result = analyze_two_model_envelope(_fixture(), SOLVER, PASSIVE)
+    crossing = next(
+        row for row in result["pairwise"]
+        if {row["candidate_a"], row["candidate_b"]}
+        == {"certified_transfer", "target_category_argmax"}
+    )
+    assert crossing["status"] == "UNIQUE_CROSSING"
+    assert crossing["crossing_probability_model_b"] == pytest.approx(
+        0.576691851511854, abs=1e-14
+    )
+    assert crossing["difference_at_model_a_chips"] == pytest.approx(-2.114685186667371)
+    assert crossing["difference_at_model_b_chips"] == pytest.approx(1.5522388059701484)
+
+
+def test_direct_endpoint_evaluations_match_linear_mixture():
+    matrix = _fixture()
+    p = 0.576691851511854
+    transfer = (1 - p) * matrix["certified_transfer"][SOLVER] + p * matrix["certified_transfer"][PASSIVE]
+    argmax = (1 - p) * matrix["target_category_argmax"][SOLVER] + p * matrix["target_category_argmax"][PASSIVE]
+    assert transfer == pytest.approx(argmax, abs=1e-13)
+    for p, expected in ((0.0, -2.1146851867), (0.25, -1.1979541885),
+                        (0.5, -0.2812231903), (0.75, 0.6355078078), (1.0, 1.5522388060)):
+        delta = ((1 - p) * (matrix["certified_transfer"][SOLVER] - matrix["target_category_argmax"][SOLVER])
+                 + p * (matrix["certified_transfer"][PASSIVE] - matrix["target_category_argmax"][PASSIVE]))
+        assert delta == pytest.approx(expected, abs=5e-11)
+
+
+def test_candidate_envelope_has_supported_regions_and_regret():
+    result = analyze_two_model_envelope(_fixture(), SOLVER, PASSIVE)
+    assert result["optimal_candidate_envelope"][0]["best_candidates"] == ["target_category_argmax"]
+    assert result["optimal_candidate_envelope"][-1]["best_candidates"] == ["certified_transfer"]
+    assert len(result["optimal_candidate_envelope"]) == 2
+    assert result["optimal_candidate_envelope"][1]["p_interval"] == pytest.approx(
+        [0.576691851511854, 1.0], abs=1e-14
+    )
+    assert result["candidate_summary"]["target_solver"]["worst_case_ev_chips"] == pytest.approx(
+        min(9.313839388977703, 22.11131190627383)
+    )
+    assert all(row["maximum_regret_chips"] >= 0 for row in result["candidate_summary"].values())
+
+
+def test_threshold_classifies_equal_slopes_equivalence_and_no_crossing():
+    assert pairwise_threshold(1, 2, 1, 2)["status"] == "EQUIVALENT"
+    assert pairwise_threshold(2, 3, 1, 2)["status"] == "ALWAYS_A_BETTER"
+    assert pairwise_threshold(1, 2, 2, 3)["status"] == "ALWAYS_B_BETTER"
+    endpoint = pairwise_threshold(1, 2, 1, 1, domain=(0, 1))
+    assert endpoint["status"] == "ENDPOINT_TIE"
+    assert endpoint["crossing_probability_model_b"] == pytest.approx(0.0)
+
+
+def test_threshold_respects_probability_domain_and_rejects_nonfinite_inputs():
+    result = pairwise_threshold(0, 10, 5, 0, domain=(0.2, 0.3))
+    assert result["status"] == "ALWAYS_B_BETTER"
+    with pytest.raises(ValueError, match="probability domain"):
+        pairwise_threshold(1, 2, 2, 1, domain=(-0.1, 1.0))
+    with pytest.raises(ValueError, match="finite"):
+        pairwise_threshold(math.nan, 2, 3, 4)
+
+
+def test_equal_endpoint_values_do_not_create_spurious_crossing():
+    outcome = pairwise_threshold(4, 8, 4, 2)
+    assert outcome["status"] == "ENDPOINT_TIE"
+    assert outcome["crossing_probability_model_b"] == pytest.approx(0.0)
+    assert pairwise_threshold(None, 1.0, 0.0, 1.0)["status"] == "UNSUPPORTED"
+
+
+def test_source_artifact_schema_and_requested_models_are_checked(tmp_path):
+    stale = tmp_path / "stale.json"
+    stale.write_text(json.dumps({"schema": "unknown", "candidate_ev_by_model_chips": {}}))
+    with pytest.raises(ValueError, match="unsupported"):
+        load_robustness_artifact(stale, SOLVER, PASSIVE)
+
+
+def test_checked_in_fixture_has_no_implicit_population_semantics():
+    result = analyze_two_model_envelope(_fixture(), SOLVER, PASSIVE)
+    assert result["mixture_semantics"] == "opponent_type_sampled_once_before_hand"
+    assert any("Not a VPIP" in item for item in result["limitations"])
+
+
+def test_report_writer_emits_json_csv_markdown_and_plot(tmp_path):
+    matrix, digest = load_robustness_artifact(ARTIFACT, SOLVER, PASSIVE)
+    result = analyze_two_model_envelope(matrix, SOLVER, PASSIVE)
+    write_report(result, matrix, tmp_path, ARTIFACT, digest)
+    assert {path.suffix for path in tmp_path.iterdir()} == {".json", ".csv", ".md", ".svg"}
+    document = json.loads((tmp_path / "economic-break-even-v1.json").read_text())
+    assert document["source_artifact"]["sha256"] == digest

@@ -1,0 +1,317 @@
+"""Offline fixed-candidate economics for a once-sampled two-model mixture.
+
+The opponent type is sampled once before the hand and then held fixed. This
+module does not model node-wise policy mixing, Bayesian type updates, or
+adaptive opponents.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import itertools
+import json
+import math
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+SCHEMA = "pe-economic-break-even/v1"
+ABS_TOL = 1e-12
+REL_TOL = 1e-12
+
+
+def _finite(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{label} must be a finite number")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{label} must be a finite number")
+    return result
+
+
+def _tol(*values: float, abs_tol: float, rel_tol: float) -> float:
+    return abs_tol + rel_tol * max((abs(value) for value in values), default=0.0)
+
+
+def _sign(value: float, scale: tuple[float, ...], abs_tol: float, rel_tol: float) -> int:
+    tolerance = _tol(*scale, abs_tol=abs_tol, rel_tol=rel_tol)
+    return 0 if abs(value) <= tolerance else (1 if value > 0 else -1)
+
+
+def pairwise_threshold(
+    ev_at_model_a: float | None,
+    ev_at_model_b: float | None,
+    other_a: float | None,
+    other_b: float | None,
+    *,
+    domain: tuple[float, float] = (0.0, 1.0),
+    abs_tol: float = ABS_TOL,
+    rel_tol: float = REL_TOL,
+) -> dict[str, Any]:
+    """Classify a pairwise crossing for EVs linear in passive-model weight p."""
+    lo, hi = (_finite(domain[0], "domain lower bound"), _finite(domain[1], "domain upper bound"))
+    if not (0 <= lo <= hi <= 1):
+        raise ValueError("probability domain must satisfy 0 <= lower <= upper <= 1")
+    abs_tol = _finite(abs_tol, "absolute tolerance")
+    rel_tol = _finite(rel_tol, "relative tolerance")
+    if abs_tol < 0 or rel_tol < 0:
+        raise ValueError("tolerances must be nonnegative")
+    if any(value is None for value in (ev_at_model_a, ev_at_model_b, other_a, other_b)):
+        return {
+            "status": "UNSUPPORTED",
+            "difference_at_model_a_chips": None,
+            "difference_at_model_b_chips": None,
+            "crossing_probability_model_b": None,
+            "domain": list(domain),
+            "abs_tolerance": abs_tol,
+            "rel_tolerance": rel_tol,
+            "mixture_semantics": "opponent_type_sampled_once_before_hand",
+            "reason": "one or more candidate/model EV endpoints are unsupported",
+        }
+    values = tuple(_finite(v, "EV") for v in (ev_at_model_a, ev_at_model_b, other_a, other_b))
+    a0, a1, b0, b1 = values
+    d0 = a0 - b0
+    d1 = a1 - b1
+    slope = d1 - d0
+    sign_lo = _sign(d0 + lo * slope, (a0, b0, a1, b1), abs_tol, rel_tol)
+    sign_hi = _sign(d0 + hi * slope, (a0, b0, a1, b1), abs_tol, rel_tol)
+    same = all(abs(x - y) <= _tol(x, y, abs_tol=abs_tol, rel_tol=rel_tol)
+               for x, y in ((a0, b0), (a1, b1)))
+    if same:
+        status = "EQUIVALENT"
+        crossing = None
+    elif sign_lo == 0 and sign_hi == 0:
+        # The candidate differences are within declared numerical tolerance
+        # throughout this bounded linear domain.
+        status = "EQUIVALENT"
+        crossing = None
+    elif sign_lo == 0:
+        status = "ENDPOINT_TIE"
+        crossing = lo
+    elif sign_hi == 0:
+        status = "ENDPOINT_TIE"
+        crossing = hi
+    elif sign_lo != sign_hi:
+        crossing = -d0 / slope
+        if crossing < lo - abs_tol or crossing > hi + abs_tol:
+            status = "INCONCLUSIVE"
+            crossing = None
+        else:
+            status = "UNIQUE_CROSSING"
+            crossing = min(hi, max(lo, crossing))
+    else:
+        status = "ALWAYS_A_BETTER" if sign_lo > 0 else "ALWAYS_B_BETTER"
+        crossing = None
+    return {
+        "status": status,
+        "difference_at_model_a_chips": d0,
+        "difference_at_model_b_chips": d1,
+        "crossing_probability_model_b": crossing,
+        "domain": [lo, hi],
+        "abs_tolerance": abs_tol,
+        "rel_tolerance": rel_tol,
+        "mixture_semantics": "opponent_type_sampled_once_before_hand",
+    }
+
+
+def analyze_two_model_envelope(
+    candidate_evs: Mapping[str, Mapping[str, float]],
+    model_a: str,
+    model_b: str,
+    *,
+    domain: tuple[float, float] = (0.0, 1.0),
+    abs_tol: float = ABS_TOL,
+    rel_tol: float = REL_TOL,
+) -> dict[str, Any]:
+    if len(candidate_evs) < 1:
+        raise ValueError("at least one candidate is required")
+    candidates = sorted(candidate_evs)
+    points: dict[str, tuple[float, float]] = {}
+    for candidate in candidates:
+        row = candidate_evs[candidate]
+        if model_a not in row or model_b not in row:
+            raise ValueError(f"candidate {candidate!r} is missing a supported endpoint")
+        points[candidate] = (_finite(row[model_a], f"{candidate}/{model_a}"),
+                             _finite(row[model_b], f"{candidate}/{model_b}"))
+
+    pairwise: list[dict[str, Any]] = []
+    boundaries = {domain[0], domain[1]}
+    for index, left in enumerate(candidates):
+        for right in candidates[index + 1:]:
+            outcome = pairwise_threshold(*points[left], *points[right], domain=domain,
+                                         abs_tol=abs_tol, rel_tol=rel_tol)
+            pair = {"candidate_a": left, "candidate_b": right, **outcome}
+            pairwise.append(pair)
+            crossing = outcome["crossing_probability_model_b"]
+            if crossing is not None:
+                boundaries.add(crossing)
+    ordered = sorted(boundaries)
+
+    def ev(candidate: str, p: float) -> float:
+        a, b = points[candidate]
+        return (1.0 - p) * a + p * b
+
+    envelope: list[dict[str, Any]] = []
+    for left, right in itertools.pairwise(ordered):
+        midpoint = (left + right) / 2
+        scores = {candidate: ev(candidate, midpoint) for candidate in candidates}
+        best = max(scores.values())
+        winners = sorted(name for name, value in scores.items()
+                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        envelope.append({"p_interval": [left, right], "best_candidates": winners,
+                         "midpoint_ev_chips": {name: scores[name] for name in winners}})
+    if domain[0] == domain[1]:
+        scores = {candidate: ev(candidate, domain[0]) for candidate in candidates}
+        best = max(scores.values())
+        winners = sorted(name for name, value in scores.items()
+                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        envelope.append({"p_interval": [domain[0], domain[1]], "best_candidates": winners,
+                         "midpoint_ev_chips": {name: scores[name] for name in winners}})
+    merged_envelope: list[dict[str, Any]] = []
+    for region in envelope:
+        if (merged_envelope and merged_envelope[-1]["best_candidates"] == region["best_candidates"]
+                and merged_envelope[-1]["p_interval"][1] == region["p_interval"][0]):
+            merged_envelope[-1]["p_interval"][1] = region["p_interval"][1]
+        else:
+            merged_envelope.append(region)
+
+    candidate_summary: dict[str, Any] = {}
+    for candidate in candidates:
+        regret_values = []
+        for p in ordered:
+            values = [ev(other, p) for other in candidates]
+            regret_values.append(max(values) - ev(candidate, p))
+        candidate_summary[candidate] = {
+            "ev_model_a_chips": points[candidate][0],
+            "ev_model_b_chips": points[candidate][1],
+            "worst_case_ev_chips": min(points[candidate]),
+            "maximum_regret_chips": max(regret_values),
+        }
+    return {
+        "schema": SCHEMA,
+        "model_a": model_a,
+        "model_b": model_b,
+        "domain": [domain[0], domain[1]],
+        "mixture_semantics": "opponent_type_sampled_once_before_hand",
+        "candidate_summary": candidate_summary,
+        "pairwise": pairwise,
+        "optimal_candidate_envelope": merged_envelope,
+        "tolerances": {"absolute": abs_tol, "relative": rel_tol},
+        "limitations": [
+            "Finite fixed candidate and opponent model sets only.",
+            "The two-model linear mixture assumes the model is sampled once before the hand.",
+            "Not a VPIP, PFR, fold-to-bet, call-frequency, or population estimate.",
+            "No statistical uncertainty bounds were supplied by the source certificates.",
+        ],
+    }
+
+
+def load_robustness_artifact(path: Path, model_a: str, model_b: str) -> tuple[dict[str, dict[str, float]], str]:
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    if document.get("schema") != "pe-finite-opponent-robustness/v1":
+        raise ValueError("unsupported or stale opponent robustness artifact schema")
+    ev_matrix = document.get("candidate_ev_by_model_chips")
+    if not isinstance(ev_matrix, dict) or not ev_matrix:
+        raise ValueError("source artifact has no candidate EV matrix")
+    candidates: dict[str, dict[str, float]] = {}
+    for name, values in ev_matrix.items():
+        if model_a in values and model_b in values:
+            candidates[name] = {model_a: _finite(values[model_a], name),
+                                model_b: _finite(values[model_b], name)}
+    if not candidates:
+        raise ValueError("source artifact has no candidate with both requested models")
+    return candidates, hashlib.sha256(raw).hexdigest()
+
+
+def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: str,
+               model_b: str, domain: tuple[float, float]) -> None:
+    width, height, margin = 900, 520, 70
+    values = [float(v) for row in matrix.values() for v in (row[model_a], row[model_b])]
+    low, high = min(values), max(values)
+    pad = max((high - low) * 0.1, 1.0)
+    low, high = low - pad, high + pad
+    colors = ["#1664a0", "#c04b27", "#33834b", "#8a58a2", "#ad8119"]
+    def x(p: float) -> float:
+        return margin + (p - domain[0]) / (domain[1] - domain[0] or 1.0) * (width - 2 * margin)
+    def y(v: float) -> float:
+        return height - margin - (v - low) / (high - low) * (height - 2 * margin)
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+             '<rect width="100%" height="100%" fill="white"/>',
+             f'<path d="M {margin} {margin} V {height-margin} H {width-margin}" fill="none" stroke="#333"/>',
+             '<text x="450" y="30" text-anchor="middle" font-family="sans-serif" font-size="18">Fixed-policy EV across opponent model weight</text>',
+             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="13">Weight of {model_b}</text>',
+             '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="13">Expected value (chips)</text>']
+    for tick in range(6):
+        p = domain[0] + (domain[1] - domain[0]) * tick / 5
+        parts.append(f'<path d="M {x(p):.2f} {height-margin} v 5" stroke="#333"/><text x="{x(p):.2f}" y="{height-margin+22}" text-anchor="middle" font-family="sans-serif" font-size="11">{p:.2f}</text>')
+    for index, (candidate, row) in enumerate(sorted(matrix.items())):
+        color = colors[index % len(colors)]
+        p1, p2 = domain
+        parts.append(f'<path d="M {x(p1):.2f} {y((1-p1)*row[model_a]+p1*row[model_b]):.2f} L {x(p2):.2f} {y((1-p2)*row[model_a]+p2*row[model_b]):.2f}" fill="none" stroke="{color}" stroke-width="3"/>')
+        parts.append(f'<text x="{width-220}" y="{70+index*22}" font-family="sans-serif" font-size="12" fill="{color}">— {candidate}</text>')
+    parts.append('</svg>')
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
+def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float]],
+                 output_dir: Path, source_path: Path, source_sha256: str) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    result["source_artifact"] = {"path": str(source_path), "sha256": source_sha256}
+    (output_dir / "economic-break-even-v1.json").write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with (output_dir / "economic-break-even-v1.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["candidate", "model_a_ev_chips", "model_b_ev_chips", "worst_case_ev_chips", "maximum_regret_chips"])
+        for candidate, row in result["candidate_summary"].items():
+            writer.writerow([candidate, row["ev_model_a_chips"], row["ev_model_b_chips"],
+                             row["worst_case_ev_chips"], row["maximum_regret_chips"]])
+    context = result.get("source_context", {})
+    lines = ["# Two-model fixed-policy break-even analysis", "",
+             f"Source: `{source_path}` (SHA-256 `{source_sha256}`).", "",
+             f"Fixture: `{context.get('profile_id', 'unspecified')}`, board `{''.join(context.get('board', []))}`, hero seat `{context.get('hero_seat', 'unspecified')}`.",
+             f"Tree: `{context.get('tree_hash', 'unspecified')}`; compatible private-hand pairs: `{context.get('compatible_private_hand_pairs', 'unspecified')}`; joint weighted mass: `{context.get('joint_weighted_mass', 'unspecified')}`.", "",
+             "Model type is sampled once before the hand and remains fixed. This is not a population frequency estimate.", "",
+             "## Candidate endpoint values", "",
+             f"| Candidate | {result['model_a']} (chips) | {result['model_b']} (chips) | Worst endpoint (chips) | Maximum regret (chips) |",
+             "|---|---:|---:|---:|---:|"]
+    for candidate, row in result["candidate_summary"].items():
+        lines.append(f"| {candidate} | {row['ev_model_a_chips']:.12f} | {row['ev_model_b_chips']:.12f} | {row['worst_case_ev_chips']:.12f} | {row['maximum_regret_chips']:.12f} |")
+    lines += ["", "## Pairwise results", "", "| Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |", "|---|---|---|---:|---:|---:|"]
+    for pair in result["pairwise"]:
+        crossing = pair["crossing_probability_model_b"]
+        crossing_text = "—" if crossing is None else f"{crossing:.12%}"
+        lines.append(f"| {pair['candidate_a']} | {pair['candidate_b']} | {pair['status']} | {crossing_text} | {pair['difference_at_model_a_chips']:.12f} | {pair['difference_at_model_b_chips']:.12f} |")
+    lines += ["", "## Optimal candidate regions", ""]
+    for region in result["optimal_candidate_envelope"]:
+        lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(region['best_candidates'])}")
+    lines += ["", "See `economic-break-even-v1.svg` for the EV plot.", ""]
+    (output_dir / "economic-break-even-v1.md").write_text("\n".join(lines), encoding="utf-8")
+    _write_svg(output_dir / "economic-break-even-v1.svg", matrix, result["model_a"],
+               result["model_b"], tuple(result["domain"]))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-json", type=Path, required=True)
+    parser.add_argument("--model-a", required=True)
+    parser.add_argument("--model-b", required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--p-min", type=float, default=0.0)
+    parser.add_argument("--p-max", type=float, default=1.0)
+    args = parser.parse_args(argv)
+    matrix, digest = load_robustness_artifact(args.input_json, args.model_a, args.model_b)
+    result = analyze_two_model_envelope(matrix, args.model_a, args.model_b,
+                                        domain=(args.p_min, args.p_max))
+    source_document = json.loads(args.input_json.read_text(encoding="utf-8"))
+    context = dict(source_document.get("target_context", {}))
+    context["hero_seat"] = source_document.get("hero_seat")
+    result["source_context"] = context
+    write_report(result, matrix, args.output_dir, args.input_json, digest)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
