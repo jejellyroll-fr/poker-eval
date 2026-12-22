@@ -51,6 +51,40 @@ def test_positive_scaling_preserves_weights_and_scales_regret():
     assert scaled["worst_case_expected_regret_chips"] == pytest.approx(7.0 * base["worst_case_expected_regret_chips"])
 
 
+def test_extreme_positive_rescaling_and_negative_ev_preserve_solution():
+    matrix = {"a": {"m0": -2.0, "m1": -1.0},
+              "b": {"m0": -1.0, "m1": -2.0}}
+    baseline = solve_mixed_minimax_regret(matrix)
+    assert baseline["candidate_weights"] == pytest.approx({"a": 0.5, "b": 0.5})
+    for scale in (1e-300, 1e300):
+        result = solve_mixed_minimax_regret({
+            candidate: {model: value * scale for model, value in row.items()}
+            for candidate, row in matrix.items()
+        })
+        assert result["candidate_weights"] == pytest.approx(baseline["candidate_weights"])
+        assert result["worst_case_expected_regret_chips"] == pytest.approx(
+            scale * baseline["worst_case_expected_regret_chips"], rel=1e-12, abs=0.0
+        )
+
+
+def test_finite_input_subtraction_overflow_is_rejected():
+    matrix = {"a": {"m0": 1e308, "m1": -1e308},
+              "b": {"m0": -1e308, "m1": 1e308}}
+    with pytest.raises(ValueError, match="outside the finite chip range"):
+        solve_mixed_minimax_regret(matrix)
+
+
+def test_tiny_strict_improvement_and_dominated_candidate_are_preserved():
+    tiny = solve_mixed_minimax_regret({"best": {"m": 0.0}, "worse": {"m": -1e-12}})
+    assert tiny["candidate_weights"] == {"best": 1.0, "worse": 0.0}
+    dominated = solve_mixed_minimax_regret({
+        "best": {"m0": 1e-12, "m1": 1e-12},
+        "worse": {"m0": 0.0, "m1": 0.0},
+    })
+    assert dominated["candidate_weights"] == {"best": 1.0, "worse": 0.0}
+    assert dominated["support"] == ["best"]
+
+
 def test_rejects_missing_models_nonfinite_and_oversized_matrix():
     with pytest.raises(ValueError, match="exactly the declared"):
         solve_mixed_minimax_regret({"a": {"m0": 1.0}, "b": {"m0": 2.0, "m1": 3.0}})

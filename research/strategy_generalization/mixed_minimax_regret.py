@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import decimal
 import hashlib
 import itertools
 import json
@@ -25,7 +26,10 @@ REL_TOL = 1e-12
 def _finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be a numeric value")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} must be finite numeric") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
     return result
@@ -34,8 +38,13 @@ def _finite(value: Any, label: str) -> float:
 def _solve_square(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
     n = len(rhs)
     augmented = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    scale = max((abs(value) for row in matrix for value in row), default=1.0)
-    threshold = max(scale, 1.0) * 1e-12
+    for row in augmented:
+        row_scale = max((abs(value) for value in row[:-1]), default=0.0)
+        if row_scale == 0.0 or not math.isfinite(row_scale):
+            return None
+        for index in range(n + 1):
+            row[index] /= row_scale
+    threshold = math.ulp(1.0) * max(1, n) * 32
     for column in range(n):
         pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
         if abs(augmented[pivot][column]) <= threshold:
@@ -86,24 +95,50 @@ def solve_mixed_minimax_regret(
             raise ValueError(f"candidate {candidate!r} must have exactly the declared model values")
         values[candidate] = {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
 
-    oracle = {model: max(values[candidate][model] for candidate in candidates) for model in model_ids}
-    regrets = {candidate: {model: oracle[model] - values[candidate][model] for model in model_ids}
-               for candidate in candidates}
+    oracle_decimal = {model: max(decimal.Decimal.from_float(values[candidate][model])
+                                 for candidate in candidates) for model in model_ids}
+    oracle = {model: float(oracle_decimal[model]) for model in model_ids}
+    regret_decimal = {
+        candidate: {model: oracle_decimal[model] - decimal.Decimal.from_float(values[candidate][model])
+                    for model in model_ids}
+        for candidate in candidates
+    }
+    objective_scale = max((value for row in regret_decimal.values() for value in row.values()),
+                          default=decimal.Decimal(0))
+    if objective_scale > 0:
+        regret_normalized = {candidate: {model: float(value / objective_scale)
+                                         for model, value in row.items()}
+                             for candidate, row in regret_decimal.items()}
+        scale_float = float(objective_scale)
+        if not math.isfinite(scale_float):
+            raise ValueError("a regret value is outside the finite chip range")
+    else:
+        regret_normalized = {candidate: dict.fromkeys(model_ids, 0.0) for candidate in candidates}
+        scale_float = 0.0
+    tolerance_abs_normalized = abs_tol / max(1.0, scale_float)
+    regrets = regret_normalized
     candidates_list = list(candidates)
     models_list = list(model_ids)
+
+    solver_candidates = [candidate for candidate in candidates_list if not any(
+        other != candidate
+        and all(values[other][model] >= values[candidate][model] for model in models_list)
+        and any(values[other][model] > values[candidate][model] for model in models_list)
+        for other in candidates_list
+    )]
 
     # Pure policies are vertices with singleton support. For support size k>1,
     # an LP optimum has an equivalent vertex with k active model constraints.
     best: tuple[float, tuple[float, ...], tuple[str, ...], tuple[str, ...]] | None = None
     for support_size in range(1, min(len(candidates_list), len(models_list)) + 1):
-        for support in itertools.combinations(candidates_list, support_size):
+        for support in itertools.combinations(solver_candidates, support_size):
             if support_size == 1:
                 weights = (1.0,)
                 mix_regret = max(regrets[support[0]].values())
                 active = tuple(model for model in models_list
-                               if abs(regrets[support[0]][model] - mix_regret) <= abs_tol + rel_tol * max(1.0, mix_regret))
+                               if abs(regrets[support[0]][model] - mix_regret) <= tolerance_abs_normalized + rel_tol * max(1.0, mix_regret))
                 key = (mix_regret, tuple(1.0 if name == support[0] else 0.0 for name in candidates_list), support, active)
-                if best is None or key[0] < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(key[0], best[0], rel_tol=rel_tol, abs_tol=abs_tol) and key[1] < best[1]):
+                if best is None or key[0] < best[0] - (tolerance_abs_normalized + rel_tol * max(1.0, best[0])) or (math.isclose(key[0], best[0], rel_tol=rel_tol, abs_tol=tolerance_abs_normalized) and key[1] < best[1]):
                     best = key
                 continue
             for active_models in itertools.combinations(models_list, support_size):
@@ -115,7 +150,7 @@ def solve_mixed_minimax_regret(
                 if solution is None:
                     continue
                 raw_weights, t = solution[:-1], solution[-1]
-                feasibility_tol = abs_tol + rel_tol * max(1.0, abs(t), *(abs(x) for x in raw_weights))
+                feasibility_tol = tolerance_abs_normalized + rel_tol * max(1.0, abs(t), *(abs(x) for x in raw_weights))
                 if t < -feasibility_tol or any(weight < -feasibility_tol for weight in raw_weights):
                     continue
                 clipped = [max(0.0, weight) for weight in raw_weights]
@@ -134,7 +169,7 @@ def solve_mixed_minimax_regret(
                 active = tuple(model for model, value in actual_regrets.items()
                                if abs(value - objective) <= abs_tol + rel_tol * max(1.0, objective))
                 key = (objective, full_weights, support, active)
-                if best is None or objective < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(objective, best[0], rel_tol=rel_tol, abs_tol=abs_tol) and full_weights < best[1]):
+                if best is None or objective < best[0] - (tolerance_abs_normalized + rel_tol * max(1.0, best[0])) or (math.isclose(objective, best[0], rel_tol=rel_tol, abs_tol=tolerance_abs_normalized) and full_weights < best[1]):
                     best = key
 
     if best is None:
@@ -153,13 +188,17 @@ def solve_mixed_minimax_regret(
         "opponent_model_ids": models_list,
         "candidate_ev_by_model_chips": values,
         "per_model_best_candidate_ev_chips": oracle,
-        "regret_by_pure_candidate_and_model_chips": regrets,
+        "regret_by_pure_candidate_and_model_chips": {
+            candidate: {model: value * scale_float for model, value in row.items()}
+            for candidate, row in regrets.items()
+        },
         "candidate_weights": weights,
         "support": list(support),
         "active_worst_case_models": list(active_models),
-        "expected_regret_by_model_chips": per_model,
-        "worst_case_expected_regret_chips": objective,
-        "best_pure_candidate_regret_chips": best_pure,
+        "expected_regret_by_model_chips": {model: value * scale_float
+                                           for model, value in per_model.items()},
+        "worst_case_expected_regret_chips": objective * scale_float,
+        "best_pure_candidate_regret_chips": best_pure * scale_float,
         "regret_improvement_vs_best_pure_fraction": improvement,
         "exact_vertex_enumeration": True,
         "tolerances": {"absolute": abs_tol, "relative": rel_tol},
