@@ -242,7 +242,8 @@ def resolve_node_mapping(
             rejected.append({"target_node": target_id, "reason": reason})
             reasons[reason] += 1
             continue
-        assert source_node is not None
+        if source_node is None:
+            _fail("resolved_source_node_missing")
         resolved.append({
             "target_node": target_id,
             "source_node": int(source_node["node"]),
