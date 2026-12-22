@@ -99,10 +99,32 @@ def test_native_turn_average_policy_rows_are_exported(tmp_path: Path):
         assert row["ordered_actions"] == (["fold", "call"] if key & 1 else ["check", "bet"])
         assert len(row["combo_policy_rows"]) == len(export["ranges"][row["actor"]]["combos"])
         for combo_row in row["combo_policy_rows"]:
+            assert isinstance(combo_row["present"], bool)
             probabilities = combo_row["action_probabilities"]
             assert len(probabilities) == 2
             assert all(0.0 <= probability <= 1.0 for probability in probabilities)
             assert sum(probabilities) == pytest.approx(1.0, abs=1e-10)
+
+
+def test_failed_turn_export_preserves_existing_artifact(tmp_path: Path):
+    output = tmp_path / "turn-policy.json"
+    output.write_text('{"previous":"complete"}\n')
+    completed = subprocess.run(
+        [
+            LANE,
+            "--board", "Ac8s6d4h",
+            "--combos", "8",
+            "--iterations", "0",
+            "--turn-policy-export", str(output),
+            "--output", str(tmp_path / "lane-report.json"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode != 0
+    assert output.read_text() == '{"previous":"complete"}\n'
+    assert not list(tmp_path.glob("turn-policy.json.tmp.*"))
 
 
 def test_generated_turn_policy_rows_follow_canonical_combo_masks(tmp_path: Path):

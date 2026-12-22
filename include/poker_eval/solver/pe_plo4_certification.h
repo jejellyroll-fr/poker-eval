@@ -392,6 +392,9 @@ typedef struct
     uint16_t action_count;
     size_t combo_count;
     const double *action_probabilities;
+    /* Borrowed alongside action_probabilities. False marks a declared range
+       combo that is absent from the solver's reachable strategy storage. */
+    const uint8_t *combo_present;
 } pe_plo4_cert_average_strategy_row_t;
 
 typedef int (*pe_plo4_cert_average_strategy_fn)(

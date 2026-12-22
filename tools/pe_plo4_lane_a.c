@@ -25,8 +25,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <process.h>
+#include <windows.h>
+#define lane_getpid _getpid
+#else
 #include <sys/resource.h>
+#include <unistd.h>
+#define lane_getpid getpid
 #endif
 
 #define PE_LANE_A_MAX_COMBOS 194580u
@@ -188,6 +194,42 @@ typedef struct
     const size_t *combo_source_index[2];
 } turn_policy_writer_t;
 
+static char *lane_turn_policy_temp_path(const char *path)
+{
+    size_t length;
+    char *temporary;
+    int written;
+
+    if (!path)
+        return NULL;
+    length = strlen(path);
+    if (length > SIZE_MAX - 48u)
+        return NULL;
+    temporary = (char *)malloc(length + 48u);
+    if (!temporary)
+        return NULL;
+    written = snprintf(temporary, length + 48u, "%s.tmp.%lu", path,
+                       (unsigned long)lane_getpid());
+    if (written < 0 || (size_t)written >= length + 48u)
+    {
+        free(temporary);
+        return NULL;
+    }
+    return temporary;
+}
+
+static int lane_publish_turn_policy(const char *temporary, const char *path)
+{
+#if defined(_WIN32)
+    return MoveFileExA(temporary, path,
+                       MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)
+               ? 0
+               : -1;
+#else
+    return rename(temporary, path);
+#endif
+}
+
 static int lane_turn_policy_row(
     const pe_plo4_cert_average_strategy_row_t *row, void *user)
 {
@@ -198,7 +240,8 @@ static int lane_turn_policy_row(
 
     if (!writer || !writer->file || !row || row->actor > 1u ||
         row->facing_bet > 1u || row->action_count != 2u ||
-        row->combo_count == 0u || !row->action_probabilities)
+        row->combo_count == 0u || !row->action_probabilities ||
+        !row->combo_present)
         return -1;
     if (row->facing_bet)
     {
@@ -235,8 +278,10 @@ static int lane_turn_policy_row(
         }
         if (combo != 0u)
             fputc(',', writer->file);
-        fprintf(writer->file, "{\"combo_index\":%zu,\"action_probabilities\":[",
-                combo);
+        fprintf(writer->file,
+                "{\"combo_index\":%zu,\"present\":%s,"
+                "\"action_probabilities\":[",
+                combo, row->combo_present[source_combo] ? "true" : "false");
         for (action = 0u; action < row->action_count; ++action)
             fprintf(writer->file, "%s%.17g", action ? "," : "",
                     row->action_probabilities[(size_t)action *
@@ -1035,6 +1080,7 @@ int main(int argc, char **argv)
     char *loaded_ranges[2] = {NULL, NULL};
     FILE *trace_file = NULL;
     FILE *turn_policy_file = NULL;
+    char *turn_policy_temp_path = NULL;
     mask_t board = MASK_EMPTY;
     int tree_built = 0;
     int profile_built = 0;
@@ -1369,6 +1415,17 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: --turn-policy-export requires a four-card turn board\n");
         return 2;
     }
+    if (options.turn_policy_export)
+    {
+        turn_policy_temp_path = lane_turn_policy_temp_path(
+            options.turn_policy_export);
+        if (!turn_policy_temp_path)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
+            return 1;
+        }
+        (void)remove(turn_policy_temp_path);
+    }
     if (options.turn_policy_export && options.tree_mode)
     {
         fprintf(stderr,
@@ -1458,7 +1515,7 @@ int main(int argc, char **argv)
 
     if (options.turn_policy_export)
     {
-        turn_policy_file = fopen(options.turn_policy_export, "w");
+        turn_policy_file = fopen(turn_policy_temp_path, "w");
         if (!turn_policy_file)
         {
             fprintf(stderr, "pe-plo4-lane-a: cannot write turn policy %s\n",
@@ -1708,6 +1765,14 @@ int main(int argc, char **argv)
         exit_code = 1;
         goto cleanup;
     }
+    if (turn_policy_temp_path &&
+        lane_publish_turn_policy(turn_policy_temp_path,
+                                 options.turn_policy_export) != 0)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: turn policy publication failed\n");
+        exit_code = 1;
+        goto cleanup;
+    }
     exit_code = 0;
 
 cleanup:
@@ -1715,6 +1780,9 @@ cleanup:
         fclose(trace_file);
     if (turn_policy_file)
         fclose(turn_policy_file);
+    if (turn_policy_temp_path && exit_code != 0)
+        (void)remove(turn_policy_temp_path);
+    free(turn_policy_temp_path);
     free(history.items);
     free(combos);
     free(loaded_ranges[0]);

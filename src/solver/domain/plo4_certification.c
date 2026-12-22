@@ -1062,6 +1062,7 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         pe_plo4_cert_average_strategy_row_t row;
         uint64_t key;
         double *probabilities;
+        uint8_t *combo_present;
         size_t combo;
         uint16_t action;
         int actor;
@@ -1073,20 +1074,41 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         actor = (int)(key >> 1);
         facing = (int)(key & 1u);
         query.infoset = (uint32_t)index;
+        memset(&view, 0, sizeof(view));
         if (pe_solver_strategy(solver, &query, &view) != PE_SOLVER_OK ||
             !view.values || view.action_count != 2u ||
             view.combo_count == 0u ||
             view.combo_count < spec->ranges[actor].count)
             return PE_SOLVER_ERR_EXECUTION;
+        combo_present = (uint8_t *)calloc(view.combo_count,
+                                          sizeof(*combo_present));
+        if (!combo_present)
+            return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        if (pe_solver_strategy_with_presence(
+                solver, &query, &view, combo_present,
+                view.combo_count) != PE_SOLVER_OK ||
+            !view.values || view.action_count != 2u ||
+            view.combo_count == 0u ||
+            view.combo_count < spec->ranges[actor].count)
+        {
+            free(combo_present);
+            return PE_SOLVER_ERR_EXECUTION;
+        }
         if (spec->ranges[actor].count > SIZE_MAX / view.action_count ||
             spec->ranges[actor].count * view.action_count >
                 SIZE_MAX / sizeof(*probabilities))
+        {
+            free(combo_present);
             return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        }
         probabilities = (double *)malloc(
             spec->ranges[actor].count * view.action_count *
             sizeof(*probabilities));
         if (!probabilities)
+        {
+            free(combo_present);
             return PE_SOLVER_ERR_OUT_OF_MEMORY;
+        }
         for (action = 0u; action < view.action_count; ++action)
             for (combo = 0u; combo < spec->ranges[actor].count; ++combo)
                 probabilities[(size_t)action * spec->ranges[actor].count +
@@ -1099,15 +1121,18 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         row.action_count = view.action_count;
         row.combo_count = spec->ranges[actor].count;
         row.action_probabilities = probabilities;
+        row.combo_present = combo_present;
         if (observer->on_average_strategy_row(
                 &row, observer->average_strategy_user
                           ? observer->average_strategy_user : observer->user) !=
             0)
         {
             free(probabilities);
+            free(combo_present);
             return PE_SOLVER_ERR_EXECUTION;
         }
         free(probabilities);
+        free(combo_present);
         ++emitted;
     }
     return emitted == PE_PLO4_CERT_INFOSET_COUNT
@@ -2262,6 +2287,10 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         (use_delta_sweep &&
          mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (observer && observer->on_average_strategy_row &&
+        (spec->tree || mask_popcount(spec->board) !=
+                           (int)PE_PLO4_CERT_TURN_BOARD_CARDS || out_profile))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     if (out_profile)
     {
         if (!spec->tree || !profile_ranges ||
@@ -2418,6 +2447,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
                                           &final_measurement);
         if (status != PE_SOLVER_OK)
         {
+            if (out_profile)
+                pe_plo4_tree_profile_free(out_profile);
             pe_solver_destroy(solver);
             pe_betting_vector_game_destroy(&game);
             free_ctx(&ctx);
@@ -2450,6 +2481,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         status = cert_emit_turn_average_strategy(spec, solver, observer);
         if (status != PE_SOLVER_OK)
         {
+            if (out_profile)
+                pe_plo4_tree_profile_free(out_profile);
             pe_solver_destroy(solver);
             pe_betting_vector_game_destroy(&game);
             free_ctx(&ctx);

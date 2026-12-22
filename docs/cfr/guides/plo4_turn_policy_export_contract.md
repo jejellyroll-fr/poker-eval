@@ -14,7 +14,9 @@ facing-state rows: each seat's root check/bet policy and its fold/call policy
 when facing the opponent's bet. Rows contain per-combo action probabilities
 bound to ordered range hashes and combo masks. The output also records board,
 pot, contributions, stacks, first actor, river chance semantics, solver seed,
-iteration budget, and final progress.
+iteration budget, and final progress. Each combo row also has a `present`
+boolean: false identifies a declared combo with no solver strategy mass at
+that decision, whose normalized fallback probabilities are not learned policy.
 
 This is a real solver export, not a heuristic or range-profile adapter. Its
 scope is deliberately bounded: one turn betting round, one configured bet
@@ -27,10 +29,14 @@ solver's convergence state is recorded separately from policy rows.
 Reproduce the checked-in sample with:
 
 ```sh
-rtk cmake --preset release -B build-native-turn
-rtk cmake --build build-native-turn --target pe-plo4-lane-a -j 8
-rtk ./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export /tmp/turn-policy.json --output /tmp/turn-report.json
+cmake --preset release -B build-native-turn
+cmake --build build-native-turn --target pe-plo4-lane-a -j 8
+./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export research/strategy_generalization/results/native-turn-average-policy-demo-v2.json --output /tmp/turn-report.json
 ```
+
+The export is written to a same-directory temporary file and atomically
+published only after a successful solve and report write. Failed runs leave an
+existing export untouched.
 
 The original v1 sample remains preserved at
 `research/strategy_generalization/results/native-turn-average-policy-demo-v1.json`
