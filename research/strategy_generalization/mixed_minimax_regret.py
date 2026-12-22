@@ -8,9 +8,11 @@ for each declared opponent model.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import csv
 import decimal
 import hashlib
+import html
 import itertools
 import json
 import math
@@ -22,6 +24,7 @@ SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
 MAX_VERTEX_SYSTEMS = 200_000
+HISTORICAL_MATRIX_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
 def _finite(value: Any, label: str) -> float:
@@ -260,6 +263,9 @@ def solve_mixed_minimax_regret(
 
 def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str]:
     payload = path.read_bytes()
+    source_sha = hashlib.sha256(payload).hexdigest()
+    if source_sha != HISTORICAL_MATRIX_SHA256:
+        raise ValueError("historical opponent-robustness artifact SHA-256 mismatch")
     report = json.loads(payload)
     if report.get("schema") != "pe-finite-opponent-robustness/v1":
         raise ValueError("unsupported historical opponent-robustness schema")
@@ -277,8 +283,12 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
         "duplicate_group": ["certified_transfer_seat0", duplicated_model_id],
         "provenance": "ranking_reversals from the same historical artifact",
     }
-    result["source_artifact"] = {"path": str(path), "sha256": hashlib.sha256(payload).hexdigest()}
-    return result, hashlib.sha256(payload).hexdigest()
+    result["source_artifact"] = {"path": str(path), "sha256": source_sha}
+    return result, source_sha
+
+
+def _markdown_cell(value: str) -> str:
+    return html.escape(value, quote=False).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
 def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
@@ -301,10 +311,10 @@ def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
              "| Candidate | Mixture weight | Pure worst-case regret (chips) |", "|---|---:|---:|"]
     for candidate, weight in result["candidate_weights"].items():
         pure = result["regret_by_pure_candidate_and_model_chips"][candidate]
-        lines.append(f"| {candidate} | {weight:.12f} | {max(pure.values()):.12f} |")
+        lines.append(f"| {_markdown_cell(candidate)} | {weight:.12f} | {max(pure.values()):.12f} |")
     lines.extend(["", "## Expected regret by opponent model", "", "| Model | Regret (chips) |", "|---|---:|"])
     for model, regret in result["expected_regret_by_model_chips"].items():
-        lines.append(f"| {model} | {regret:.12f} |")
+        lines.append(f"| {_markdown_cell(model)} | {regret:.12f} |")
     lines += ["", "See the SVG for per-model regret. All conclusions apply only to this finite declared model set.", ""]
     (out_dir / f"{stem}.md").write_text("\n".join(lines), encoding="utf-8")
     _write_svg(result, out_dir / f"{stem}.svg")
@@ -317,26 +327,40 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
     mixed = result["expected_regret_by_model_chips"]
     values = [mixed[m] for m in models] + [regret[c][m] for c in candidates for m in models]
     maximum = max(values, default=1.0) or 1.0
-    width, height, margin = 1050, 620, 80
+    legend_rows = math.ceil((len(candidates) + 1) / 2)
+    width, height, margin = 1050, 620 + 18 * legend_rows, 80
+    chart_bottom = height - 80 - 18 * legend_rows
+    chart_height = chart_bottom - 100
     group_width = (width - 2 * margin) / max(1, len(models))
     bar_width = min(22.0, group_width / (len(candidates) + 2))
-    palette = ["#1769aa", "#e17c05", "#2d8a57", "#8e5bb7"]
+    palette = []
+    for index in range(len(candidates)):
+        red, green, blue = colorsys.hsv_to_rgb(index / max(1, len(candidates)), 0.72, 0.72)
+        palette.append(f"#{round(red * 255):02x}{round(green * 255):02x}{round(blue * 255):02x}")
     elements = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
                 '<rect width="100%" height="100%" fill="white"/>',
                 '<text x="525" y="32" text-anchor="middle" font-family="sans-serif" font-size="18">Per-model regret: pure candidates and mixed policy</text>',
-                f'<path d="M {margin} 60 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>']
+                f'<path d="M {margin} 60 V {chart_bottom} H {width-margin}" fill="none" stroke="#333"/>']
     for model_index, model in enumerate(models):
         center = margin + group_width * (model_index + 0.5)
         entries = [(candidate, regret[candidate][model]) for candidate in candidates] + [("mixed", mixed[model])]
         start = center - len(entries) * bar_width / 2
         for item_index, (name, value) in enumerate(entries):
-            bar_height = (height - margin - 100) * value / maximum
-            color = "#222222" if name == "mixed" else palette[item_index % len(palette)]
+            bar_height = chart_height * value / maximum
+            color = "#222222" if name == "mixed" else palette[candidates.index(name)]
             x = start + item_index * bar_width
-            y = height - margin - bar_height
+            y = chart_bottom - bar_height
             elements.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{bar_width-2:.2f}" height="{bar_height:.2f}" fill="{color}"/>')
-        label = model.replace("_seat0", "")
-        elements.append(f'<text x="{center:.2f}" y="{height-margin+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+        label = html.escape(model.replace("_seat0", ""), quote=True)
+        elements.append(f'<text x="{center:.2f}" y="{chart_bottom+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+    legend_items = [(candidate, palette[index]) for index, candidate in enumerate(candidates)] + [("mixed", "#222222")]
+    legend_y = chart_bottom + 48
+    for index, (label, color) in enumerate(legend_items):
+        column, row = divmod(index, legend_rows)
+        x = margin + column * ((width - 2 * margin) / 2)
+        y = legend_y + row * 18
+        elements.append(f'<rect x="{x:.2f}" y="{y-10:.2f}" width="10" height="10" fill="{color}"/>')
+        elements.append(f'<text x="{x+15:.2f}" y="{y:.2f}" font-family="sans-serif" font-size="11">{html.escape(label, quote=True)}</text>')
     elements.append('</svg>')
     path.write_text("\n".join(elements) + "\n", encoding="utf-8")
 

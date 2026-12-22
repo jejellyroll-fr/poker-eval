@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -7,7 +8,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_regret
+from mixed_minimax_regret import (
+    load_historical_matrix,
+    solve_mixed_minimax_regret,
+    write_outputs,
+)
 
 
 def test_historical_eight_model_mixture_matches_independent_targets():
@@ -30,6 +35,44 @@ def test_historical_eight_model_mixture_matches_independent_targets():
     assert result["historical_ranking_diagnostics"]["strict_reversals_across_declared_model_ids"] == 12
     assert result["historical_ranking_diagnostics"]["strict_reversals_after_excluding_duplicate_model_id"] == 11
     assert result["source_artifact"]["path"] == str(artifact)
+
+
+def test_historical_loader_rejects_changed_artifact_bytes(tmp_path):
+    artifact = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    changed = tmp_path / "changed.json"
+    changed.write_bytes(artifact.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        load_historical_matrix(changed)
+
+
+def test_generated_svg_and_markdown_escape_and_label_artifact_ids(tmp_path):
+    result = solve_mixed_minimax_regret({
+        "<candidate|one>": {"m|<script>alert(1)</script>": 1.0},
+        "other": {"m|<script>alert(1)</script>": 0.0},
+    })
+    write_outputs(result, tmp_path)
+    svg = (tmp_path / "mixed-minimax-regret-v2.svg").read_text(encoding="utf-8")
+    markdown = (tmp_path / "mixed-minimax-regret-v2.md").read_text(encoding="utf-8")
+    assert "&lt;candidate|one&gt;" in svg
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in svg
+    assert "<script>alert(1)</script>" not in svg
+    assert "&lt;candidate\\|one&gt;" in markdown
+    assert "m\\|&lt;script&gt;alert(1)&lt;/script&gt;" in markdown
+
+
+def test_svg_legend_distinguishes_more_than_four_candidates(tmp_path):
+    result = solve_mixed_minimax_regret({
+        f"candidate-{index}": {"m0": float(index)} for index in range(7)
+    })
+    write_outputs(result, tmp_path)
+    svg = (tmp_path / "mixed-minimax-regret-v2.svg").read_text(encoding="utf-8")
+    legend_colors = re.findall(
+        r'<rect x="[^"]+" y="[^"]+" width="10" height="10" fill="(#[0-9a-f]{6})"/>', svg
+    )
+    assert len(legend_colors) == 8
+    assert len(set(legend_colors)) == 8
+    assert all(f"candidate-{index}" in svg for index in range(7))
+    assert ">mixed</text>" in svg
 
 
 def test_insertion_order_and_candidate_renaming_do_not_change_objective():
