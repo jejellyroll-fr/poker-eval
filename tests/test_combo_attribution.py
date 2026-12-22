@@ -66,6 +66,14 @@ def test_target_seat_one_node_combo_economic_attribution():
     assert artifact["shapley_economic_loss_chips"] == pytest.approx(
         {"node0": 0.4331976069, "node3": 1.6814875798}, abs=1e-10
     )
+    decision_changes = {row["combo"]: row for row in artifact["observed_decision_changes"]}
+    assert decision_changes["AcAhKcKh"]["target_fit_action"] == "check"
+    assert decision_changes["AcAhKcKh"]["transfer_action"] == "bet:0.5"
+    assert decision_changes["5c5d4h2c"]["target_fit_action"] == "fold"
+    assert decision_changes["5c5d4h2c"]["transfer_action"] == "call"
+    assert decision_changes["9h9d7s7h"]["target_fit_action"] == "fold"
+    assert decision_changes["9h9d7s7h"]["transfer_action"] == "call"
+    assert "does not separate blocker removal" in artifact["causal_limit"]
 
     nodes = {row["node"]: row for row in baseline["decisions"]}
     source = {row["node"]: row for row in candidate["decisions"]}
