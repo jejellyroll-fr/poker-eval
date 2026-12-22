@@ -52,6 +52,8 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """
     if not isinstance(tree, dict) or set(tree) != {"schema", "root", "nodes"}:
         raise FixedOpponentEVError("tree must contain exactly schema, root, nodes")
+    if not isinstance(tree["root"], str) or not tree["root"]:
+        raise FixedOpponentEVError("root must be a non-empty string node id")
     if tree["schema"] != "pe-fixed-opponent-tree/v1":
         raise FixedOpponentEVError("unsupported tree schema")
     raw_nodes = tree["nodes"]
@@ -80,15 +82,15 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
             outcomes = node["outcomes"]
             if not isinstance(outcomes, list) or not outcomes:
                 raise FixedOpponentEVError(f"chance node {node_id} has no outcomes")
-            _probability_vector([entry.get("probability") for entry in outcomes],
-                                len(outcomes), f"chance {node_id}")
             if any(not isinstance(entry, dict) or set(entry) != {"probability", "child"}
                    for entry in outcomes):
                 raise FixedOpponentEVError(f"chance node {node_id} outcome is malformed")
+            _probability_vector([entry["probability"] for entry in outcomes],
+                                len(outcomes), f"chance {node_id}")
         elif kind == "decision":
             if set(node) != {"id", "kind", "player", "actions"}:
                 raise FixedOpponentEVError(f"decision {node_id} has extra or missing fields")
-            if node["player"] not in (0, 1):
+            if isinstance(node["player"], bool) or node["player"] not in (0, 1):
                 raise FixedOpponentEVError(f"decision {node_id} player must be 0 or 1")
             actions = node["actions"]
             if not isinstance(actions, list) or not actions or any(
@@ -108,8 +110,34 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
                     if node["kind"] == "chance" else
                     [action["child"] for action in node["actions"]]
                     if node["kind"] == "decision" else [])
-        if any(child not in nodes for child in children):
+        if any(not isinstance(child, str) or child not in nodes for child in children):
             raise FixedOpponentEVError(f"node {node['id']} references an unknown child")
+    # Validate acyclicity once. A topological order also lets evaluation
+    # aggregate shared subgraphs in O(nodes + edges), not once per path.
+    indegree = {node_id: 0 for node_id in nodes}
+    for node in nodes.values():
+        children = ([outcome["child"] for outcome in node["outcomes"]]
+                    if node["kind"] == "chance" else
+                    [action["child"] for action in node["actions"]]
+                    if node["kind"] == "decision" else [])
+        for child in children:
+            indegree[child] += 1
+    ready = [node_id for node_id, degree in indegree.items() if degree == 0]
+    visited = 0
+    while ready:
+        node_id = ready.pop()
+        visited += 1
+        node = nodes[node_id]
+        children = ([outcome["child"] for outcome in node["outcomes"]]
+                    if node["kind"] == "chance" else
+                    [action["child"] for action in node["actions"]]
+                    if node["kind"] == "decision" else [])
+        for child in children:
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+    if visited != len(nodes):
+        raise FixedOpponentEVError("tree contains a cycle")
     return nodes
 
 
@@ -125,7 +153,9 @@ def evaluate_complete_profile(
     reuses reach weights from another profile.
     """
     nodes = validate_tree(tree)
-    if set(policies) != {0, 1}:
+    if not isinstance(policies, dict) or set(policies) != {0, 1} or any(
+        not isinstance(policy, dict) for policy in policies.values()
+    ):
         raise FixedOpponentEVError("policies must contain seats 0 and 1")
     parsed: dict[tuple[int, str], tuple[float, ...]] = {}
     expected_keys = {node_id for node_id, node in nodes.items()
@@ -139,31 +169,70 @@ def evaluate_complete_profile(
                 vector, len(nodes[node_id]["actions"]), f"policy {seat}/{node_id}"
             )
 
-    reach: dict[str, float] = {node_id: 0.0 for node_id in nodes}
-    terminal_probability: dict[str, float] = {}
-    values = [0.0, 0.0]
-
-    def visit(node_id: str, probability: float, active: frozenset[str]) -> None:
-        if node_id in active:
-            raise FixedOpponentEVError("tree contains a cycle")
-        reach[node_id] += probability
-        node = nodes[node_id]
-        if node["kind"] == "terminal":
-            terminal_probability[node_id] = terminal_probability.get(node_id, 0.0) + probability
-            for seat in (0, 1):
-                values[seat] += probability * float(node["utility"][seat])
-            return
-        next_active = active | {node_id}
+    # Compute node values bottom-up. Shared descendants are evaluated once;
+    # each incoming edge still contributes separately to its parent value.
+    remaining = {node_id: 0 for node_id in nodes}
+    parents: dict[str, list[tuple[str, float, int | None]]] = {
+        node_id: [] for node_id in nodes
+    }
+    for parent_id, node in nodes.items():
         if node["kind"] == "chance":
             for outcome in node["outcomes"]:
-                visit(outcome["child"], probability * float(outcome["probability"]), next_active)
+                parents[outcome["child"]].append((parent_id, float(outcome["probability"]), None))
+                remaining[parent_id] += 1
+        elif node["kind"] == "decision":
+            seat = int(node["player"])
+            for index, action in enumerate(node["actions"]):
+                parents[action["child"]].append((parent_id, parsed[(seat, parent_id)][index], index))
+                remaining[parent_id] += 1
+    # Kahn order reversed: leaves first.
+    ready = [node_id for node_id, degree in remaining.items() if degree == 0]
+    values_by_node: dict[str, tuple[float, float]] = {}
+    order: list[str] = []
+    while ready:
+        node_id = ready.pop()
+        order.append(node_id)
+        for parent_id, _, _ in parents[node_id]:
+            remaining[parent_id] -= 1
+            if remaining[parent_id] == 0:
+                ready.append(parent_id)
+    if len(order) != len(nodes):
+        raise FixedOpponentEVError("tree contains a cycle")
+    for node_id in order:
+        node = nodes[node_id]
+        if node["kind"] == "terminal":
+            values_by_node[node_id] = (float(node["utility"][0]), float(node["utility"][1]))
+            continue
+        total = [0.0, 0.0]
+        if node["kind"] == "chance":
+            edges = [(outcome["child"], float(outcome["probability"])) for outcome in node["outcomes"]]
         else:
             seat = int(node["player"])
-            vector = parsed[(seat, node_id)]
-            for action, action_probability in zip(node["actions"], vector, strict=True):
-                visit(action["child"], probability * action_probability, next_active)
+            edges = [(action["child"], probability)
+                     for action, probability in zip(node["actions"], parsed[(seat, node_id)], strict=True)]
+        for child, probability in edges:
+            for seat in (0, 1):
+                total[seat] += probability * values_by_node[child][seat]
+        values_by_node[node_id] = (total[0], total[1])
 
-    visit(tree["root"], 1.0, frozenset())
+    reach: dict[str, float] = {node_id: 0.0 for node_id in nodes}
+    terminal_probability: dict[str, float] = {}
+    reach[tree["root"]] = 1.0
+    # Forward propagation is linear in edges and sums mass at shared nodes.
+    forward_order = list(reversed(order))
+    for node_id in forward_order:
+        probability = reach[node_id]
+        node = nodes[node_id]
+        if node["kind"] == "terminal":
+            terminal_probability[node_id] = probability
+        elif node["kind"] == "chance":
+            for outcome in node["outcomes"]:
+                reach[outcome["child"]] += probability * float(outcome["probability"])
+        else:
+            seat = int(node["player"])
+            for action, action_probability in zip(node["actions"], parsed[(seat, node_id)], strict=True):
+                reach[action["child"]] += probability * action_probability
+    values = values_by_node[tree["root"]]
     return Evaluation((values[0], values[1]), reach, terminal_probability)
 
 
@@ -174,13 +243,15 @@ def fixed_opponent_comparison(
     candidates: dict[str, dict[str, list[float]]],
 ) -> dict[str, Any]:
     """Score complete target candidates against one unchanged opponent policy."""
-    if target_seat not in (0, 1) or not candidates:
+    if (isinstance(target_seat, bool) or target_seat not in (0, 1) or
+            not isinstance(candidates, dict) or not candidates or
+            not isinstance(opponent_policy, dict)):
         raise FixedOpponentEVError("target seat and at least one candidate are required")
-    nodes = validate_tree(tree)
+    validate_tree(tree)
     scores: dict[str, float] = {}
     reaches: dict[str, dict[str, float]] = {}
     for name, target_policy in candidates.items():
-        if not isinstance(name, str) or not name:
+        if not isinstance(name, str) or not name or not isinstance(target_policy, dict):
             raise FixedOpponentEVError("candidate names must be non-empty strings")
         policies = {target_seat: target_policy,
                     1 - target_seat: opponent_policy}
@@ -192,8 +263,12 @@ def fixed_opponent_comparison(
         simplification = scores["reference"] - scores["target_fit"]
         additional_transfer = scores["target_fit"] - scores["transfer"]
         total = scores["reference"] - scores["transfer"]
-        if not math.isclose(simplification + additional_transfer, total,
-                            rel_tol=0.0, abs_tol=1e-12):
+        scale = max(abs(scores["reference"]), abs(scores["target_fit"]),
+                    abs(scores["transfer"]), 1.0)
+        tolerance = 8.0 * math.ulp(scale)
+        if not math.isfinite(simplification + additional_transfer) or not math.isclose(
+            simplification + additional_transfer, total, rel_tol=0.0, abs_tol=tolerance
+        ):
             raise AssertionError("signed EV decomposition does not close")
         decomposition = {
             "simplification_loss_chips": simplification,
