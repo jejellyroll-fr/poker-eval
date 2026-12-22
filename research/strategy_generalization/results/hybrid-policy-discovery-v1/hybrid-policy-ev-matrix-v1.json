@@ -6249,11 +6249,12 @@
     "ac62a3f58fd160cf141dc0740bdc7a300d1df3f37e8f52790163cfa5ee470a7c"
   ],
   "report_correction": {
-    "correction": "recomputed signed EV deltas and all-candidate dominance/equivalence",
+    "delta_count": 88,
     "dominance_candidate_count": 11,
     "legacy_artifact_history": "prior serialized report remains available in git history",
-    "native_certificates_changed": false,
-    "root_evs_changed": false
+    "native_certificate_values_changed": false,
+    "root_evs_changed": false,
+    "scope": "signed deltas and all-candidate finite-model dominance/equivalence"
   },
   "schema": "pe-hybrid-policy-ev-matrix/v1",
   "source_file_sha256": {

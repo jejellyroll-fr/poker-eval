@@ -215,6 +215,13 @@ def evaluate_hybrid_matrix(
         "delta_semantics": (
             "signed candidate root EV minus target_category_argmax root EV, in chips"
         ),
+        "report_correction": {
+            "scope": "signed deltas and all-candidate finite-model dominance/equivalence",
+            "root_evs_changed": False,
+            "native_certificate_values_changed": False,
+            "delta_count": sum(map(len, deltas.values())),
+            "dominance_candidate_count": len(matrix),
+        },
         "pair_and_three_way_interactions_chips": interaction,
         "weak_dominance": dominance,
         "finite_model_ev_equivalence_classes": equivalence,

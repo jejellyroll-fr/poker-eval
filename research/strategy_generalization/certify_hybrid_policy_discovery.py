@@ -53,6 +53,13 @@ def certify(
     )
     matrix["weak_dominance"] = dominance
     matrix["finite_model_ev_equivalence_classes"] = equivalence
+    matrix["report_correction"] = {
+        "scope": "signed deltas and all-candidate finite-model dominance/equivalence",
+        "root_evs_changed": False,
+        "native_certificate_values_changed": False,
+        "delta_count": sum(map(len, deltas.values())),
+        "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
+    }
     executable = native_executable.resolve(strict=True)
     allowed_roots = ((root / "build").resolve(), (root / "build-economic").resolve())
     _require(
@@ -183,9 +190,10 @@ def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     matrix["weak_dominance"] = dominance
     matrix["finite_model_ev_equivalence_classes"] = equivalence
     matrix["report_correction"] = {
-        "correction": "recomputed signed EV deltas and all-candidate dominance/equivalence",
-        "native_certificates_changed": False,
+        "scope": "signed deltas and all-candidate finite-model dominance/equivalence",
         "root_evs_changed": False,
+        "native_certificate_values_changed": False,
+        "delta_count": sum(map(len, deltas.values())),
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
         "legacy_artifact_history": "prior serialized report remains available in git history",
     }
