@@ -9,11 +9,8 @@ from __future__ import annotations
 
 import argparse
 import copy
-import hashlib
 import json
 import math
-import subprocess
-import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -222,89 +219,96 @@ def evaluate_finite_opponent_set(
     }
 
 
-def certify_finite_opponent_set(
-    certifier: Path,
-    manifest_path: Path,
-    manifest: dict[str, Any],
-    reference: dict[str, Any],
-    candidate_profiles: Mapping[str, dict[str, Any]],
-    opponent_models: Mapping[str, dict[str, Any]],
-    ranges_text: tuple[str, str],
-    python_values: Mapping[str, Mapping[str, float]],
-    *,
-    hero_seat: int = 1,
-    max_iterations: int = 64,
-    tolerance: float = 1e-10,
-) -> dict[str, Any]:
-    """Cross-check all combined finite-model profiles with native certifier."""
-    certifier = certifier.resolve()
-    manifest_path = manifest_path.resolve()
-    if certifier.name != "pe-plo4-certify" or not certifier.is_file():
-        raise FileNotFoundError("certifier must be the built pe-plo4-certify executable")
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"tree manifest not found: {manifest_path.name}")
-    certificates: dict[str, dict[str, Any]] = {}
-    max_delta = 0.0
-    with tempfile.TemporaryDirectory(prefix="poker-eval-robustness-") as temp_dir:
-        temp = Path(temp_dir)
-        for candidate_id, candidate in candidate_profiles.items():
-            for model_id, model in opponent_models.items():
-                hero_policy = compose_one_seat_policy(reference, candidate, hero_seat)
-                joint = compose_one_seat_policy(hero_policy, model, 1 - hero_seat)
-                combined_id = f"{candidate_id}__vs__{model_id}"
-                policy_path = temp / f"{combined_id}.json"
-                policy_path.write_text(
-                    json.dumps(joint, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-                )
-                completed = subprocess.run(  # nosec B603, B607
-                    ["pe-plo4-certify", "--tree-manifest", str(manifest_path),
-                     "--frozen-strategy", str(policy_path),
-                     "--range0", ranges_text[0], "--range1", ranges_text[1],
-                     "--max-iterations", str(max_iterations)],
-                    executable=str(certifier), capture_output=True, text=True,
-                    timeout=120, check=False
-                )
-                if completed.returncode != 0:
-                    raise SolverProfileError(
-                        f"native certifier failed for {combined_id}: {completed.stderr.strip()}"
-                    )
-                certificate = json.loads(completed.stdout)
-                native_value = float(certificate["policy_value"]["chips"][hero_seat])
-                python_value = float(python_values[candidate_id][model_id])
-                delta = abs(native_value - python_value)
-                max_delta = max(max_delta, delta)
-                if (certificate.get("verdict") != "certified" or not certificate.get("converged")
-                        or certificate.get("strategy_hash") != joint["strategy_hash"]
-                        or delta > tolerance):
-                    raise SolverProfileError(
-                        f"native/Python mismatch for {combined_id}: {delta:.17g} chips"
-                    )
-                certificates[combined_id] = {
-                    "candidate_id": candidate_id,
-                    "opponent_model_id": model_id,
-                    "candidate_policy_hash": candidate["strategy_hash"],
-                    "opponent_policy_hash": model["strategy_hash"],
-                    "combined_policy_hash": joint["strategy_hash"],
-                    "native_root_ev_chips": certificate["policy_value"]["chips"],
-                    "native_best_response_ev_chips": certificate["br_value"]["chips"],
-                    "native_nashconv_chips": certificate["nashconv"]["chips"],
-                    "native_verdict": certificate["verdict"],
-                    "python_hero_root_ev_chips": python_value,
-                    "absolute_root_ev_delta_chips": delta,
-                    "br_iterations": certificate["br_iterations"],
-                }
-    return {
-        "status": "VERIFIED",
-        "method": "pe-plo4-certify exact declared-tree root and BR",
-        "certifier": certifier.name,
-        "certifier_sha256": hashlib.sha256(certifier.read_bytes()).hexdigest(),
-        "manifest_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
-        "max_iterations": max_iterations,
-        "comparison_tolerance_chips": tolerance,
-        "combined_profile_count": len(certificates),
-        "max_abs_python_vs_native_root_delta_chips": max_delta,
-        "profiles": certificates,
+def write_combined_profile_documents(root: Path, destination: Path) -> int:
+    """Write all 21 combined candidate/model profiles for native CLI checks."""
+    _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
+    models, _aggregate_check = build_finite_model_set(
+        target,
+        _mixed,
+        argmax,
+        transfer,
+        ranges,
+    )
+    candidates = {
+        "target_solver": target,
+        "target_category_argmax": argmax,
+        "certified_transfer": transfer,
     }
+    destination.mkdir(parents=True, exist_ok=True)
+    for candidate_id, candidate in candidates.items():
+        for model_id, model in models.items():
+            hero = compose_one_seat_policy(target, candidate, 1)
+            joint = compose_one_seat_policy(hero, model, 0)
+            profile_id = f"{candidate_id}__vs__{model_id}"
+            (destination / f"{profile_id}.json").write_text(
+                json.dumps(joint, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            )
+    return len(candidates) * len(models)
+
+
+def verify_native_certificate_documents(artifact_path: Path, certificates_dir: Path) -> dict[str, Any]:
+    """Verify saved native JSON outputs against the persisted 21-profile results."""
+    artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+    expected = artifact["native_certification"]["profiles"]
+    verified = 0
+    maximum_delta = 0.0
+    for profile_id, record in expected.items():
+        certificate_path = certificates_dir / f"{profile_id}.json"
+        certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
+        native_value = float(certificate["policy_value"]["chips"][1])
+        delta = abs(native_value - float(record["python_hero_root_ev_chips"]))
+        maximum_delta = max(maximum_delta, delta)
+        if (certificate.get("verdict") != "certified" or not certificate.get("converged")
+                or certificate.get("strategy_hash") != record["combined_policy_hash"]
+                or delta > float(artifact["native_certification"]["comparison_tolerance_chips"])):
+            raise SolverProfileError(f"native certificate mismatch for {profile_id}")
+        verified += 1
+    if verified != int(artifact["native_certification"]["combined_profile_count"]):
+        raise SolverProfileError(f"expected 21 native certificates, found {verified}")
+    return {"status": "VERIFIED", "profile_count": verified,
+            "max_abs_python_vs_native_root_delta_chips": maximum_delta}
+
+
+def _persisted_native_ledger(
+    root: Path,
+    target: dict[str, Any],
+    candidates: Mapping[str, dict[str, Any]],
+    models: Mapping[str, dict[str, Any]],
+    python_values: Mapping[str, Mapping[str, float]],
+) -> dict[str, Any]:
+    ledger_path = root / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))["native_certification"]
+    if ledger.get("status") != "VERIFIED" or int(ledger.get("combined_profile_count", 0)) != 21:
+        raise SolverProfileError("persisted native certificate ledger is incomplete")
+    if len(ledger.get("certifier_sha256", "")) != 64:
+        raise SolverProfileError("persisted native certifier hash is malformed")
+    if ledger.get("manifest_path") != (
+            "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+            "plo4-solver-two-raise-1-tree-manifest.json"):
+        raise SolverProfileError("persisted native ledger uses a different tree manifest")
+    tolerance = float(ledger["comparison_tolerance_chips"])
+    expected_ids = set()
+    for candidate_id, candidate in candidates.items():
+        for model_id, model in models.items():
+            combined_id = f"{candidate_id}__vs__{model_id}"
+            expected_ids.add(combined_id)
+            record = ledger["profiles"].get(combined_id)
+            hero = compose_one_seat_policy(target, candidate, 1)
+            joint = compose_one_seat_policy(hero, model, 0)
+            if (record is None
+                    or record.get("candidate_policy_hash") != candidate["strategy_hash"]
+                    or record.get("opponent_policy_hash") != model["strategy_hash"]
+                    or record.get("combined_policy_hash") != joint["strategy_hash"]
+                    or record.get("native_verdict") != "certified"):
+                raise SolverProfileError(f"persisted certificate does not match {combined_id}")
+            delta = abs(float(record["native_root_ev_chips"][1])
+                        - float(python_values[candidate_id][model_id]))
+            if delta > tolerance:
+                raise SolverProfileError(f"persisted root EV differs for {combined_id}")
+    if set(ledger["profiles"]) != expected_ids:
+        raise SolverProfileError("persisted native certificate IDs differ from this model set")
+    ledger["evidence_scope"] = "persisted native results; certificate docs can be rerun externally"
+    return ledger
 
 
 def _ranking_reversals(rankings: Mapping[str, list[str]]) -> list[dict[str, Any]]:
@@ -337,33 +341,16 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
     return manifest, target, mixed, argmax, transfer, ranges
 
 
-def build_report(root: Any, certifier: Path | None = None) -> dict[str, Any]:
+def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, aggregate_check = build_finite_model_set(target, mixed, argmax, transfer, ranges)
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
     report["opponent_model_policy_documents"] = models
-    if certifier is None:
-        report["native_certification"] = {"status": "NOT_EXECUTED", "profiles": {}}
-    else:
-        native = certify_finite_opponent_set(
-            certifier,
-            root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
-            manifest, target, candidates, models, ranges,
-            report["candidate_ev_by_model_chips"],
-        )
-        native["reproduction"] = {
-            "command": "python3 research/strategy_generalization/opponent_robustness.py "
-                       "--certify build-economic/tools/pe-plo4-certify "
-                       "--output research/strategy_generalization/results/opponent-robustness-v1.json",
-            "build_command": "cmake --preset release -B build-economic && "
-                             "cmake --build build-economic --target pe-plo4-certify -j 8",
-            "range0": ranges[0],
-            "range1": ranges[1],
-            "manifest_relative_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
-        }
-        report["native_certification"] = native
+    report["native_certification"] = _persisted_native_ledger(
+        root, target, candidates, models, report["candidate_ev_by_model_chips"]
+    )
     hands = [parse_weighted_range(ranges[seat], f"range{seat}") for seat in (0, 1)]
     compatible_pairs = sum(
         1 for hand0 in hands[0] for hand1 in hands[1]
@@ -393,12 +380,16 @@ def build_report(root: Any, certifier: Path | None = None) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--certify", type=Path,
-                        help="optional pe-plo4-certify executable for native cross-check")
+    parser.add_argument("--write-combined-profiles", type=Path,
+                        help="write fixed profiles for the native certification shell script")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
-    encoded = json.dumps(build_report(root, args.certify), indent=2, sort_keys=True,
+    encoded = json.dumps(build_report(root), indent=2, sort_keys=True,
                          allow_nan=False) + "\n"
+    if args.write_combined_profiles is not None:
+        count = write_combined_profile_documents(root, args.write_combined_profiles)
+        if count != 21:
+            raise SolverProfileError(f"expected 21 combined profiles, wrote {count}")
     if args.output is None:
         print(encoded, end="")
     else:
