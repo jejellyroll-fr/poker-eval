@@ -32,7 +32,7 @@ Campaign refresh: 2026-12-22. The primary checkout remains untouched and retains
 
 ## Cross-PR model identity and security notes
 
-- The model ID `same_aggregate_different_combo_seat0` is not behaviorally immutable across current artifacts. #707 uses requested/effective perturbation `0.05` and policy hash `732d0536…`; the #708 v3/v4 blocker-ablation artifact uses effective perturbation `0.037814505662098916` and policy hash `fe9d4cadd9…`. The later seat-symmetric generator chooses a maximum-admissible stress row and clips to half its admissible perturbation. These must be versioned separately or regenerated from one canonical registry. The registry contract is still local work, not an integrated/open PR; #707–#709 consumers have not all migrated.
+- The model ID `same_aggregate_different_combo_seat0` is not behaviorally immutable across current artifacts. #707 uses requested/effective perturbation `0.05` and policy hash `732d0536…`; the #708 v3/v4 blocker-ablation artifact uses effective perturbation `0.037814505662098916` and policy hash `fe9d4cadd9…`. The later seat-symmetric generator chooses a maximum-admissible stress row and clips to half its admissible perturbation. #715 now preserves these as separate immutable revisions with both historical hashes verified. Existing #707–#709 consumers have not all migrated to registry references.
 - #708's five Codacy annotations concerned Python `assert` checks in `verify_native_blocker_certificates.py` at lines 37–40 and 42; assertions are removed under `python -O`. They were replaced by explicit `ValueError` checks. The latest #708 check run reports Codacy pass. Annotation payloads did not expose a rule/analyzer identifier, so no such identifier is claimed here.
 
 ## Wave 1 workstreams
