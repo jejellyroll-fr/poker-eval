@@ -6,7 +6,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from safety_constrained_economics import optimize
+from safety_constrained_economics import optimize, write_report
 
 
 def matrix():
@@ -55,3 +55,29 @@ def test_invalid_prior_and_missing_matrix_cells_fail_closed():
     with pytest.raises(ValueError, match="dimensions"):
         optimize(invalid, nominal_prior={"solver": 0.5, "passive": 0.5},
                  reference_candidate="reference", safety={})
+
+
+def test_global_optimizer_finds_three_policy_support_and_beats_restricted_search():
+    report = {
+        "candidate_ev_by_model_chips": {
+            "a": {"m0": 1.0, "m1": 0.0, "m2": 0.0},
+            "b": {"m0": 0.0, "m1": 1.0, "m2": 0.0},
+            "c": {"m0": 0.0, "m1": 0.0, "m2": 1.0},
+        },
+    }
+    result = optimize(report, nominal_prior={"m0": 1 / 3, "m1": 1 / 3, "m2": 1 / 3},
+                      reference_candidate="a", safety={"max_regret_chips": 2 / 3})
+    assert result["optimization_status"] == "GLOBAL_OPTIMUM_OVER_FULL_FINITE_SIMPLEX"
+    assert all(result["candidate_weights"][candidate] == pytest.approx(1 / 3, abs=1e-8)
+               for candidate in ("a", "b", "c"))
+    restricted = result["restricted_two_policy_comparison"]["expected_ev_chips"]
+    assert restricted is None or restricted < result["expected_ev_chips"]
+
+
+def test_report_writes_frontier_svg(tmp_path):
+    result = optimize(matrix(), nominal_prior={"solver": 0.5, "passive": 0.5},
+                      reference_candidate="reference", safety={})
+    write_report(result, tmp_path)
+    svg = (tmp_path / "safety-constrained-economics-v1.svg").read_text()
+    assert svg.startswith("<svg")
+    assert "Nominal expected EV" in svg

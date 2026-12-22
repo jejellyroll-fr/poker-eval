@@ -60,6 +60,213 @@ def _interval_for_linear_limit(
     return max(0.0, lo), min(1.0, hi)
 
 
+def _rank(rows: list[list[float]], tolerance: float = 1e-10) -> int:
+    if not rows:
+        return 0
+    work = [row[:] for row in rows]
+    row_count, columns = len(work), len(work[0])
+    pivot_row = 0
+    scale = max((abs(value) for row in work for value in row), default=1.0)
+    threshold = max(scale, 1.0) * tolerance
+    for column in range(columns):
+        pivot = max(range(pivot_row, row_count),
+                    key=lambda index: abs(work[index][column]), default=pivot_row)
+        if pivot_row >= row_count or abs(work[pivot][column]) <= threshold:
+            continue
+        work[pivot_row], work[pivot] = work[pivot], work[pivot_row]
+        divisor = work[pivot_row][column]
+        for j in range(column, columns):
+            work[pivot_row][j] /= divisor
+        for i in range(row_count):
+            if i == pivot_row:
+                continue
+            factor = work[i][column]
+            for j in range(column, columns):
+                work[i][j] -= factor * work[pivot_row][j]
+        pivot_row += 1
+        if pivot_row == row_count:
+            break
+    return pivot_row
+
+
+def _same_point(left: list[float], right: list[float], tolerance: float = 1e-10) -> bool:
+    return all(abs(a - b) <= tolerance for a, b in zip(left, right, strict=True))
+
+
+def _clip_simplex(
+    candidate_count: int,
+    inequalities: list[tuple[list[float], float]],
+    *,
+    tolerance: float = 1e-9,
+) -> list[list[float]]:
+    """Enumerate all vertices of a simplex clipped by linear half-spaces.
+
+    At each cut, new vertices occur where the cut intersects an existing edge.
+    In simplex coordinates, two vertices share an edge when their common active
+    constraint normals have rank at least n-2 (the simplex is n-1 dimensional).
+    """
+    if candidate_count < 1:
+        raise ValueError("simplex needs at least one candidate")
+    vertices = [[float(i == j) for i in range(candidate_count)]
+                for j in range(candidate_count)]
+    processed: list[tuple[list[float], float]] = []
+
+    def active_rows(point: list[float]) -> list[list[float]]:
+        rows = [coefficients for coefficients, limit in processed
+                if abs(sum(a * x for a, x in zip(coefficients, point, strict=True)) - limit)
+                <= tolerance * max(1.0, abs(limit))]
+        rows.extend([[float(i == j) for i in range(candidate_count)]
+                     for j, weight in enumerate(point) if abs(weight) <= tolerance])
+        return rows
+
+    def adjacent(left: list[float], right: list[float]) -> bool:
+        shared = active_rows(left)
+        right_rows = active_rows(right)
+        for row in right_rows:
+            if not any(_same_point(row, known) for known in shared):
+                shared.append(row)
+        return _rank(shared) >= candidate_count - 2
+
+    for coefficients, limit in inequalities:
+        values = [sum(a * x for a, x in zip(coefficients, point, strict=True)) - limit
+                  for point in vertices]
+        inside = [index for index, value in enumerate(values) if value <= tolerance]
+        outside = [index for index, value in enumerate(values) if value > tolerance]
+        new_vertices = [vertices[index] for index in inside]
+        for left_index in inside:
+            for right_index in outside:
+                if not adjacent(vertices[left_index], vertices[right_index]):
+                    continue
+                left_value, right_value = values[left_index], values[right_index]
+                fraction = left_value / (left_value - right_value)
+                point = [a + fraction * (b - a)
+                         for a, b in zip(vertices[left_index], vertices[right_index], strict=True)]
+                if not any(_same_point(point, known, tolerance * 10) for known in new_vertices):
+                    new_vertices.append(point)
+        processed.append((coefficients, limit))
+        vertices = new_vertices
+        if not vertices:
+            return []
+    return vertices
+
+
+def _simplex_maximize(
+    objective: list[float], inequalities: list[tuple[list[float], float]],
+    *, tolerance: float = 1e-10,
+) -> tuple[list[float] | None, int]:
+    """Two-phase primal simplex for max c·x, Ax<=b, x>=0."""
+    n = len(objective)
+    normalized: list[tuple[list[float], float, str]] = []
+    for coefficients, bound in inequalities:
+        if bound >= 0:
+            normalized.append((coefficients[:], bound, "le"))
+        else:
+            normalized.append(([-value for value in coefficients], -bound, "ge"))
+    row_count = len(normalized)
+    slack_count = row_count
+    artificial_count = sum(kind == "ge" for _, _, kind in normalized)
+    total_columns = n + slack_count + artificial_count
+    rows: list[list[float]] = []
+    rhs: list[float] = []
+    basis: list[int] = []
+    slack_index, artificial_index = n, n + slack_count
+    artificial_columns: set[int] = set()
+    for coefficients, bound, kind in normalized:
+        row = coefficients + [0.0] * (total_columns - n)
+        if kind == "le":
+            row[slack_index] = 1.0
+            basis.append(slack_index)
+            slack_index += 1
+        else:
+            row[slack_index] = -1.0
+            slack_index += 1
+            row[artificial_index] = 1.0
+            basis.append(artificial_index)
+            artificial_columns.add(artificial_index)
+            artificial_index += 1
+        rows.append(row)
+        rhs.append(bound)
+
+    iterations = 0
+
+    def pivot(row_index: int, column: int) -> None:
+        divisor = rows[row_index][column]
+        rows[row_index] = [value / divisor for value in rows[row_index]]
+        rhs[row_index] /= divisor
+        for index in range(len(rows)):
+            if index == row_index:
+                continue
+            factor = rows[index][column]
+            if abs(factor) <= tolerance:
+                continue
+            rows[index] = [a - factor * b for a, b in zip(rows[index], rows[row_index], strict=True)]
+            rhs[index] -= factor * rhs[row_index]
+        basis[row_index] = column
+
+    def phase(cost: list[float], allowed: set[int]) -> None:
+        nonlocal iterations
+        limit = max(1000, 100 * (len(rows) + len(cost)))
+        while iterations < limit:
+            reduced = []
+            for column in range(len(cost)):
+                reduced.append(cost[column] - sum(
+                    cost[basis[index]] * rows[index][column]
+                    for index in range(len(rows))
+                ))
+            entering = next((column for column in sorted(allowed - set(basis))
+                             if reduced[column] > tolerance), None)
+            if entering is None:
+                return
+            choices = [(rhs[index] / rows[index][entering], basis[index], index)
+                       for index in range(len(rows))
+                       if rows[index][entering] > tolerance and rhs[index] >= -tolerance]
+            if not choices:
+                raise RuntimeError("bounded policy-mixture LP was unexpectedly unbounded")
+            _, _, leaving = min(choices)
+            pivot(leaving, entering)
+            iterations += 1
+        raise RuntimeError("simplex iteration limit reached")
+
+    phase_one_cost = [0.0] * total_columns
+    for column in artificial_columns:
+        phase_one_cost[column] = -1.0
+    phase_one_allowed = set(range(total_columns)) - artificial_columns
+    phase(phase_one_cost, phase_one_allowed)
+    phase_one_value = sum(phase_one_cost[basis[index]] * rhs[index]
+                          for index in range(len(rows)))
+    if phase_one_value < -1e-8:
+        return None, iterations
+    # Pivot zero-valued artificial basics out; a row with no legal pivot is redundant.
+    row_index = 0
+    while row_index < len(rows):
+        if basis[row_index] not in artificial_columns:
+            row_index += 1
+            continue
+        entering = next((column for column in range(total_columns)
+                         if column not in artificial_columns and column not in basis and
+                         abs(rows[row_index][column]) > tolerance), None)
+        if entering is None:
+            if abs(rhs[row_index]) > 1e-8:
+                return None, iterations
+            rows.pop(row_index)
+            rhs.pop(row_index)
+            basis.pop(row_index)
+        else:
+            pivot(row_index, entering)
+            row_index += 1
+    kept = [column for column in range(total_columns) if column not in artificial_columns]
+    remap = {old: new for new, old in enumerate(kept)}
+    rows = [[row[column] for column in kept] for row in rows]
+    basis = [remap[column] for column in basis]
+    phase_two_cost = objective + [0.0] * (len(kept) - n)
+    phase(phase_two_cost, set(range(len(kept))))
+    solution = [0.0] * n
+    for index, column in enumerate(basis):
+        if column < n:
+            solution[column] = rhs[index]
+    return solution, iterations
+
+
 def _coverage(matrix_report: dict[str, Any], candidate: str) -> float:
     coverage = matrix_report.get("coverage", {}).get(candidate)
     if isinstance(coverage, (float, int)):
@@ -178,22 +385,82 @@ def optimize(
             ev, weights = score_pair(left, right, weight)
             if best is None or ev > best[0] + 1e-12:
                 best = (ev, weights, interval, (left, right))
-    if best is None:
+    inequalities = [([coefficients[c] for c in candidates], limit)
+                    for _name, coefficients, limit in constraints]
+    inequalities.extend([
+        ([1.0] * len(candidates), 1.0),
+        ([-1.0] * len(candidates), -1.0),
+    ])
+    global_point, simplex_iterations = _simplex_maximize(
+        [nominal(candidate) for candidate in candidates], inequalities
+    )
+    if global_point is None:
         return {
             "schema": "pe-safety-constrained-economic-selection/v1",
             "status": "INFEASIBLE",
             "candidate_ids": candidates,
             "opponent_model_ids": models,
             "constraints": [name for name, _, _ in constraints],
-            "support_cap": 2,
+            "global_solver_iterations": simplex_iterations,
             "rejected_support_pairs": rejected,
-            "limitations": ["Search is exact over pure and two-policy mixtures only.",
-                            "No mixture with support of three or more is evaluated."],
+            "limitations": ["The full simplex intersection is empty under the declared constraints."],
         }
-    _, weights, interval, support_pair = best
+    global_weights = {candidate: global_point[index]
+                      for index, candidate in enumerate(candidates)}
+    # Independent post-solve checks recompute normalization, nonnegativity and
+    # every original safety inequality from the selected weights.
+    if not math.isclose(sum(global_weights.values()), 1.0, rel_tol=0.0, abs_tol=1e-8):
+        raise RuntimeError("global LP vertex failed normalization verification")
+    if any(weight < -1e-9 for weight in global_weights.values()):
+        raise RuntimeError("global LP vertex contains a negative policy weight")
+    for name, coefficients, limit in constraints:
+        independently_observed = sum(global_weights[c] * coefficients[c] for c in candidates)
+        if independently_observed > limit + 1e-8:
+            raise RuntimeError(f"global LP vertex failed independent feasibility check: {name}")
+    restricted_weights = best[1] if best is not None else None
+    restricted_objective = best[0] if best is not None else None
+    support_pair = best[3] if best is not None else None
+    weights = global_weights
     per_model = {model: sum(weights[c] * values[c][model] for c in candidates) for model in models}
     expected = sum(prior[model] * per_model[model] for model in models)
     worst_regret = max(sum(weights[c] * regret[c][model] for c in candidates) for model in models)
+    frontier_points = []
+    for candidate in candidates:
+        candidate_ev = nominal(candidate)
+        candidate_regret = max(regret[candidate].values())
+        frontier_points.append({"id": candidate, "expected_ev_chips": candidate_ev,
+                                "worst_case_regret_chips": candidate_regret,
+                                "complexity": complexity[candidate]})
+    frontier_points.extend([
+        {"id": "global_safety_optimum", "expected_ev_chips": expected,
+         "worst_case_regret_chips": worst_regret,
+         "complexity": sum(weights[c] * complexity[c] for c in candidates)},
+    ])
+    if best is not None:
+        restricted_weights = best[1]
+        frontier_points.append({
+            "id": "restricted_two_policy_optimum",
+            "expected_ev_chips": best[0],
+            "worst_case_regret_chips": max(
+                sum(restricted_weights[c] * regret[c][model] for c in candidates)
+                for model in models
+            ),
+            "complexity": sum(restricted_weights[c] * complexity[c] for c in candidates),
+        })
+    pareto_frontier = []
+    for point in frontier_points:
+        dominated = any(
+            other["id"] != point["id"] and
+            other["expected_ev_chips"] >= point["expected_ev_chips"] - 1e-10 and
+            other["worst_case_regret_chips"] <= point["worst_case_regret_chips"] + 1e-10 and
+            other["complexity"] <= point["complexity"] + 1e-10 and
+            (other["expected_ev_chips"] > point["expected_ev_chips"] + 1e-10 or
+             other["worst_case_regret_chips"] < point["worst_case_regret_chips"] - 1e-10 or
+             other["complexity"] < point["complexity"] - 1e-10)
+            for other in frontier_points
+        )
+        if not dominated:
+            pareto_frontier.append(point)
     satisfied = []
     for name, coefficients, limit in constraints:
         observed = sum(weights[c] * coefficients[c] for c in candidates)
@@ -206,8 +473,16 @@ def optimize(
         "status": "FEASIBLE",
         "objective": "maximize_nominal_expected_ev",
         "mixture_semantics": "select_complete_policy_once_before_hand",
-        "support_cap": 2,
-        "selected_support_pair": list(support_pair),
+        "optimization_status": "GLOBAL_OPTIMUM_OVER_FULL_FINITE_SIMPLEX",
+        "global_solver_iterations": simplex_iterations,
+        "global_optimum_independent_feasibility_check": "PASSED",
+        "global_candidate_weights": weights,
+        "restricted_two_policy_comparison": {
+            "support_cap": 2,
+            "candidate_weights": restricted_weights,
+            "expected_ev_chips": restricted_objective,
+            "selected_support_pair": list(support_pair) if support_pair else None,
+        },
         "candidate_weights": weights,
         "nominal_opponent_prior": prior,
         "expected_ev_chips": expected,
@@ -221,10 +496,10 @@ def optimize(
         "complexity": sum(weights[c] * complexity[c] for c in candidates),
         "coverage": sum(weights[c] * _coverage(matrix_report, c) for c in candidates),
         "constraint_slack": satisfied,
-        "feasible_weight_interval_for_selected_pair": list(interval),
+        "pareto_frontier_expected_ev_regret_complexity": pareto_frontier,
         "candidate_ev_by_model_chips": values,
         "pure_policy_nominal_ev_chips": {candidate: nominal(candidate) for candidate in candidates},
-        "limitations": ["Search is exact over pure and two-policy mixtures only.",
+        "limitations": ["Vertex enumeration uses floating-point tolerances; all selected constraints are independently recomputed.",
                         "Opponent models are constructed finite scenarios, not real-world frequencies.",
                         "Nominal EV is conditional on the supplied prior and matrix revision."],
     }
@@ -289,10 +564,41 @@ def write_report(result: dict[str, Any], output_dir: Path) -> None:
         lines.extend(f"| {row['constraint']} | {row['observed_lhs']:.12g} | {row['limit']:.12g} | {row['slack']:.12g} |"
                      for row in result["constraint_slack"])
     else:
-        lines.append("No pure or two-policy mixture satisfies the declared constraints.")
-    lines += ["", "The search covers pure and two-policy mixtures only. It does not claim optimality over mixtures with larger support.",
+        lines.append("The full finite-policy simplex is infeasible under the declared constraints.")
+    lines += ["", "The primary result is globally optimal over the full finite candidate simplex, and every safety constraint is recomputed after optimization.",
+              "The two-policy-only result remains in JSON as a restricted comparison.",
               "Opponent models are constructed finite scenarios and do not estimate real-world frequencies or profitability.", ""]
     (output_dir / f"{stem}.md").write_text("\n".join(lines))
+    _write_frontier_svg(result, output_dir / f"{stem}.svg")
+
+
+def _write_frontier_svg(result: dict[str, Any], path: Path) -> None:
+    points = result.get("pareto_frontier_expected_ev_regret_complexity", [])
+    width, height, margin = 900, 520, 70
+    xs = [p["expected_ev_chips"] for p in points] or [0.0, 1.0]
+    ys = [p["worst_case_regret_chips"] for p in points] or [0.0, 1.0]
+    xlo, xhi = min(xs), max(xs)
+    ylo, yhi = min(ys), max(ys)
+    xpad = max(0.1, (xhi - xlo) * 0.1)
+    ypad = max(0.1, (yhi - ylo) * 0.1)
+    xlo, xhi, ylo, yhi = xlo - xpad, xhi + xpad, ylo - ypad, yhi + ypad
+    def px(value: float) -> float:
+        return margin + (value - xlo) / (xhi - xlo) * (width - 2 * margin)
+    def py(value: float) -> float:
+        return height - margin - (value - ylo) / (yhi - ylo) * (height - 2 * margin)
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+             '<rect width="100%" height="100%" fill="white"/>',
+             '<text x="450" y="28" text-anchor="middle" font-family="sans-serif" font-size="17">Finite-policy economic frontier</text>',
+             f'<path d="M {margin} 50 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>',
+             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="12">Nominal expected EV (chips)</text>',
+             '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="12">Worst-case regret (chips)</text>']
+    for point in points:
+        x, y = px(point["expected_ev_chips"]), py(point["worst_case_regret_chips"])
+        label = f"{point['id']} c={point['complexity']:.3g}"
+        parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#1769aa"/>')
+        parts.append(f'<text x="{x+7:.2f}" y="{y-6:.2f}" font-family="sans-serif" font-size="9">{label}</text>')
+    parts.append('</svg>')
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
 def main() -> int:

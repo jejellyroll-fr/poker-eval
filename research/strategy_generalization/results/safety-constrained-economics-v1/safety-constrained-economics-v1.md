@@ -4,7 +4,7 @@ Status: **FEASIBLE**.
 Source matrix SHA-256: `ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b`.
 Mixture weights select a complete policy before a hand. They are not opponent-model prior weights.
 
-Nominal expected EV: 19.694286902358 chips.
+Nominal expected EV: 19.694286902359 chips.
 Worst-case candidate-relative regret: 0.815634668736 chips.
 Expected changed-decision count: 1.000000000000.
 
@@ -33,8 +33,9 @@ Expected changed-decision count: 1.000000000000.
 | max_downside/underfold_stress_seat0 | -19.9507499301 | -11.8048662087 | 8.14588372149 |
 | max_downside/same_aggregate_different_combo_seat0 | -17.514927761 | -9.28553440068 | 8.22939336032 |
 | max_downside/check_call_passive_seat0 | -23.2835820896 | -22.1113119063 | 1.17227018328 |
-| minimum_coverage | -1 | -1 | 0 |
-| max_interventions | 1 | 1 | 0 |
+| minimum_coverage | -1 | -1 | 1.22124532709e-14 |
+| max_interventions | 1 | 1 | -1.22124532709e-14 |
 
-The search covers pure and two-policy mixtures only. It does not claim optimality over mixtures with larger support.
+The primary result is globally optimal over the full finite candidate simplex, and every safety constraint is recomputed after optimization.
+The two-policy-only result remains in JSON as a restricted comparison.
 Opponent models are constructed finite scenarios and do not estimate real-world frequencies or profitability.

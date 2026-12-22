@@ -112,7 +112,7 @@
     }
   },
   "candidate_weights": {
-    "A": 1.0,
+    "A": 1.0000000000000122,
     "AB": 0.0,
     "ABC": 0.0,
     "AC": 0.0,
@@ -124,7 +124,7 @@
     "target_category_argmax": 0.0,
     "target_solver": 0.0
   },
-  "complexity": 1.0,
+  "complexity": 1.0000000000000122,
   "constraint_slack": [
     {
       "constraint": "max_regret/certified_transfer_seat0",
@@ -141,14 +141,14 @@
     {
       "constraint": "max_regret/overfold_stress_seat0",
       "limit": 2.0,
-      "observed_lhs": 0.8156346687359388,
-      "slack": 1.1843653312640612
+      "observed_lhs": 0.8156346687359488,
+      "slack": 1.1843653312640512
     },
     {
       "constraint": "max_regret/same_aggregate_different_combo_seat0",
       "limit": 2.0,
-      "observed_lhs": 0.5108095472064669,
-      "slack": 1.4891904527935331
+      "observed_lhs": 0.5108095472064731,
+      "slack": 1.489190452793527
     },
     {
       "constraint": "max_regret/target_category_argmax_seat0",
@@ -165,8 +165,8 @@
     {
       "constraint": "max_regret/target_solver_seat0",
       "limit": 2.0,
-      "observed_lhs": 0.43319760690796016,
-      "slack": 1.5668023930920398
+      "observed_lhs": 0.43319760690796544,
+      "slack": 1.5668023930920345
     },
     {
       "constraint": "max_regret/underfold_stress_seat0",
@@ -177,101 +177,112 @@
     {
       "constraint": "min_frozen_solver_ev",
       "limit": -9.313839388977703,
-      "observed_lhs": -17.592539701301426,
-      "slack": 8.278700312323723
+      "observed_lhs": -17.59253970130164,
+      "slack": 8.278700312323936
     },
     {
       "constraint": "max_downside/target_solver_seat0",
       "limit": -9.313839388977703,
-      "observed_lhs": -17.592539701301426,
-      "slack": 8.278700312323723
+      "observed_lhs": -17.59253970130164,
+      "slack": 8.278700312323936
     },
     {
       "constraint": "max_downside/target_mixed_fit_seat0",
       "limit": -9.594657710395438,
-      "observed_lhs": -18.887762437759292,
-      "slack": 9.293104727363854
+      "observed_lhs": -18.887762437759523,
+      "slack": 9.293104727364085
     },
     {
       "constraint": "max_downside/target_category_argmax_seat0",
       "limit": -6.046920890073358,
-      "observed_lhs": -21.731343283582092,
-      "slack": 15.684422393508733
+      "observed_lhs": -21.73134328358236,
+      "slack": 15.684422393509
     },
     {
       "constraint": "max_downside/certified_transfer_seat0",
       "limit": -6.046920890073358,
-      "observed_lhs": -21.731343283582092,
-      "slack": 15.684422393508733
+      "observed_lhs": -21.73134328358236,
+      "slack": 15.684422393509
     },
     {
       "constraint": "max_downside/overfold_stress_seat0",
       "limit": -8.522708732888239,
-      "observed_lhs": -16.862046731944353,
-      "slack": 8.339337999056115
+      "observed_lhs": -16.86204673194456,
+      "slack": 8.33933799905632
     },
     {
       "constraint": "max_downside/underfold_stress_seat0",
       "limit": -11.804866208652928,
-      "observed_lhs": -19.95074993014353,
-      "slack": 8.145883721490602
+      "observed_lhs": -19.950749930143775,
+      "slack": 8.145883721490847
     },
     {
       "constraint": "max_downside/same_aggregate_different_combo_seat0",
       "limit": -9.285534400684698,
-      "observed_lhs": -17.51492776100292,
-      "slack": 8.229393360318221
+      "observed_lhs": -17.514927761003133,
+      "slack": 8.229393360318435
     },
     {
       "constraint": "max_downside/check_call_passive_seat0",
       "limit": -22.11131190627383,
-      "observed_lhs": -23.28358208955224,
-      "slack": 1.1722701832784104
+      "observed_lhs": -23.283582089552525,
+      "slack": 1.1722701832786946
     },
     {
       "constraint": "minimum_coverage",
       "limit": -1.0,
-      "observed_lhs": -1.0,
-      "slack": 0.0
+      "observed_lhs": -1.0000000000000122,
+      "slack": 1.2212453270876722e-14
     },
     {
       "constraint": "max_interventions",
       "limit": 1.0,
-      "observed_lhs": 1.0,
-      "slack": 0.0
+      "observed_lhs": 1.0000000000000122,
+      "slack": -1.2212453270876722e-14
     }
   ],
-  "coverage": 1.0,
+  "coverage": 1.0000000000000122,
   "ev_by_model_chips": {
-    "certified_transfer_seat0": 21.731343283582092,
-    "check_call_passive_seat0": 23.28358208955224,
-    "overfold_stress_seat0": 16.862046731944353,
-    "same_aggregate_different_combo_seat0": 17.51492776100292,
-    "target_category_argmax_seat0": 21.731343283582092,
-    "target_mixed_fit_seat0": 18.887762437759292,
-    "target_solver_seat0": 17.592539701301426,
-    "underfold_stress_seat0": 19.95074993014353
+    "certified_transfer_seat0": 21.73134328358236,
+    "check_call_passive_seat0": 23.283582089552525,
+    "overfold_stress_seat0": 16.86204673194456,
+    "same_aggregate_different_combo_seat0": 17.514927761003133,
+    "target_category_argmax_seat0": 21.73134328358236,
+    "target_mixed_fit_seat0": 18.887762437759523,
+    "target_solver_seat0": 17.59253970130164,
+    "underfold_stress_seat0": 19.950749930143775
   },
-  "expected_ev_chips": 19.694286902358492,
-  "feasible_weight_interval_for_selected_pair": [
-    1.0,
-    1.0
-  ],
-  "frozen_solver_ev_chips": 17.592539701301426,
+  "expected_ev_chips": 19.694286902358733,
+  "frozen_solver_ev_chips": 17.59253970130164,
+  "global_candidate_weights": {
+    "A": 1.0000000000000122,
+    "AB": 0.0,
+    "ABC": 0.0,
+    "AC": 0.0,
+    "B": 0.0,
+    "BC": 0.0,
+    "C": 0.0,
+    "certified_transfer": 0.0,
+    "none": 0.0,
+    "target_category_argmax": 0.0,
+    "target_solver": 0.0
+  },
+  "global_optimum_independent_feasibility_check": "PASSED",
+  "global_solver_iterations": 46,
   "limitations": [
-    "Search is exact over pure and two-policy mixtures only.",
+    "Vertex enumeration uses floating-point tolerances; all selected constraints are independently recomputed.",
     "Opponent models are constructed finite scenarios, not real-world frequencies.",
     "Nominal EV is conditional on the supplied prior and matrix revision."
   ],
   "maximum_downside_vs_reference_by_model_chips": {
-    "certified_transfer_seat0": -15.684422393508733,
-    "check_call_passive_seat0": -1.1722701832784104,
-    "overfold_stress_seat0": -8.339337999056115,
-    "same_aggregate_different_combo_seat0": -8.229393360318221,
-    "target_category_argmax_seat0": -15.684422393508733,
-    "target_mixed_fit_seat0": -9.293104727363854,
-    "target_solver_seat0": -8.278700312323723,
-    "underfold_stress_seat0": -8.145883721490602
+    "certified_transfer_seat0": -15.684422393509,
+    "check_call_passive_seat0": -1.1722701832786946,
+    "overfold_stress_seat0": -8.33933799905632,
+    "same_aggregate_different_combo_seat0": -8.229393360318435,
+    "target_category_argmax_seat0": -15.684422393509,
+    "target_mixed_fit_seat0": -9.293104727364085,
+    "target_solver_seat0": -8.278700312323936,
+    "underfold_stress_seat0": -8.145883721490847
   },
   "mixture_semantics": "select_complete_policy_once_before_hand",
   "nominal_opponent_prior": {
@@ -285,6 +296,39 @@
     "underfold_stress_seat0": 0.125
   },
   "objective": "maximize_nominal_expected_ev",
+  "optimization_status": "GLOBAL_OPTIMUM_OVER_FULL_FINITE_SIMPLEX",
+  "pareto_frontier_expected_ev_regret_complexity": [
+    {
+      "complexity": 1.0,
+      "expected_ev_chips": 19.694286902358492,
+      "id": "A",
+      "worst_case_regret_chips": 0.8156346687359388
+    },
+    {
+      "complexity": 0.0,
+      "expected_ev_chips": 19.501014202643937,
+      "id": "none",
+      "worst_case_regret_chips": 1.5522388059701484
+    },
+    {
+      "complexity": 0.0,
+      "expected_ev_chips": 19.501014202643937,
+      "id": "target_category_argmax",
+      "worst_case_regret_chips": 1.5522388059701484
+    },
+    {
+      "complexity": 1.0000000000000122,
+      "expected_ev_chips": 19.694286902358733,
+      "id": "global_safety_optimum",
+      "worst_case_regret_chips": 0.8156346687359488
+    },
+    {
+      "complexity": 1.0,
+      "expected_ev_chips": 19.694286902358492,
+      "id": "restricted_two_policy_optimum",
+      "worst_case_regret_chips": 0.8156346687359388
+    }
+  ],
   "pure_policy_nominal_ev_chips": {
     "A": 19.694286902358492,
     "AB": 19.11279811185392,
@@ -299,11 +343,28 @@
     "target_solver": 10.340845016002444
   },
   "reference_candidate": "target_solver",
+  "restricted_two_policy_comparison": {
+    "candidate_weights": {
+      "A": 1.0,
+      "AB": 0.0,
+      "ABC": 0.0,
+      "AC": 0.0,
+      "B": 0.0,
+      "BC": 0.0,
+      "C": 0.0,
+      "certified_transfer": 0.0,
+      "none": 0.0,
+      "target_category_argmax": 0.0,
+      "target_solver": 0.0
+    },
+    "expected_ev_chips": 19.694286902358492,
+    "selected_support_pair": [
+      "A",
+      "A"
+    ],
+    "support_cap": 2
+  },
   "schema": "pe-safety-constrained-economic-selection/v1",
-  "selected_support_pair": [
-    "A",
-    "A"
-  ],
   "source_matrix": {
     "path": "/private/tmp/poker-eval-555-hybrid-discovery/research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json",
     "registry_revision": "historical-v1",
@@ -311,7 +372,6 @@
     "sha256": "ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b"
   },
   "status": "FEASIBLE",
-  "support_cap": 2,
   "two_model_break_even": {
     "historical_transfer_vs_argmax_crossing": 0.576691851511854,
     "interpretation": "Crossings describe opponent-model prior changes; they are not hero policy mixture weights.",
@@ -579,5 +639,5 @@
     "semantics": "opponent model sampled once before hand",
     "solver_model_id": "target_solver_seat0"
   },
-  "worst_case_regret_chips_against_full_candidate_envelope": 0.8156346687359388
+  "worst_case_regret_chips_against_full_candidate_envelope": 0.8156346687359488
 }
