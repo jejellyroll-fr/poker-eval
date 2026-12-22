@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -163,15 +164,24 @@ def _run_certifier(
     ranges: tuple[str, str],
     label: str,
 ) -> dict[str, Any]:
-    command = [
-        str(certifier),
+    executable = certifier.resolve(strict=True)
+    allowed_roots = ((ROOT / "build").resolve(), (ROOT / "build-economic").resolve())
+    if (executable.name != "pe-plo4-certify" or
+            not any(executable.is_relative_to(path) for path in allowed_roots) or
+            not executable.is_file() or not os.access(executable, os.X_OK)):
+        raise SolverProfileError("certifier must be the built pe-plo4-certify under the repository build directory")
+    completed = subprocess.run(
+        [
+        "pe-plo4-certify",
         "--tree-manifest", str(TREE_PATH),
         "--frozen-strategy", str(profile_path),
         "--range0", ranges[0],
         "--range1", ranges[1],
         "--max-iterations", "64",
-    ]
-    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        ],
+        executable=str(executable), capture_output=True, text=True,
+        check=False, shell=False,
+    )
     if completed.returncode != 0:
         raise SolverProfileError(f"native certificate failed for {label}: {completed.stderr.strip()}")
     try:

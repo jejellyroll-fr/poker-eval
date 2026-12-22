@@ -3,10 +3,13 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from run_registry_ev_matrix import _load_policies
+from run_registry_ev_matrix import _load_policies, _run_certifier
+from solver_profiles import SolverProfileError
 
 
 def test_v1_v2_registry_policies_reconstruct_to_registered_hashes():
@@ -99,3 +102,11 @@ def test_v2_matrix_contains_only_role_compatible_registered_revisions():
     assert seat0["seat"] == 0
     assert len(report["candidate_set"]) == 4
     assert len(report["opponent_set"]) == 9
+
+
+def test_native_certifier_rejects_executables_outside_build_roots(tmp_path):
+    untrusted = tmp_path / "pe-plo4-certify"
+    untrusted.write_text("#!/bin/sh\nexit 0\n")
+    untrusted.chmod(0o755)
+    with pytest.raises(SolverProfileError, match="repository build directory"):
+        _run_certifier(untrusted, Path("profile.json"), ("range0", "range1"), "test")
