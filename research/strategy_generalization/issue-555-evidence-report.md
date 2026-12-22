@@ -1,12 +1,12 @@
 # Issue #555 bounded evidence report
 
-## Numerical status: conclusions suspended
+## Numerical status: corrected, final oracle gate pending
 
-**Do not use the numerical findings below as scientific conclusions until the conditional action-EV defect is fixed and all affected artifacts are regenerated.** A suspected hero/opponent combo-index swap in `solver_profile_rows.py` can invalidate exported rows and downstream fits. The reported historical values are retained only as pre-correction reproduction targets. This report must be updated after independent verification. #555 remains open.
+The acting-seat-1 hero/opponent combo-index defect in `solver_profile_rows.py` has been corrected in draft [PR #699](https://github.com/jejellyroll-fr/poker-eval/pull/699). The v1–v4 row/fit reports, fitted-policy certifications, local/cross-context transfers, and complete-policy transfer report were regenerated from the corrected exporter. Independent root reconstruction now matches all nine profiles within `3.6e-15` chips. The root and internal-node oracle suite and CI must pass before these are final conclusions; #555 remains open.
 
 ## Baseline and reproducibility
 
-The audit baseline is `master` at `aecbe2a0`, including PRs #692–#697. The baseline artifacts report nine solver-resolved PLO4 profiles, twelve local transfer pairs, ten pairs with higher held-out than in-domain regret, and four complete-policy transfers. These are pre-correction values and are suspended pending regeneration; they are not current conclusions.
+The audit baseline is `master` at `aecbe2a0`, including PRs #692–#697. Pre-correction artifacts exposed row-root discrepancies in all nine profiles; the numerical-correction report in PR #699 records the before/after details. Current values below refer only to regenerated reports.
 
 Primary result artifacts and commands are documented in `README.md` under “Exact certification of fitted PLO4 policies” and “Complete transferred-policy certification”. Candidate replay and split controls can be reproduced with:
 
@@ -21,11 +21,11 @@ The blocker ablation campaign and its reproduction command are in `README.md` un
 
 ### Deterministic and LLM-proposed rules
 
-The offline typed-candidate replay is deterministic, rejects fabricated features/illegal actions/unsupported contexts and recomputes claims. Its recorded mock result must be re-evaluated if underlying exported rows depend on the defective values. It is not evidence about a real model. No real-model run is configured or authorized.
+The offline typed-candidate replay is deterministic, rejects fabricated features/illegal actions/unsupported contexts and recomputes claims. Any result depending on regenerated solver rows is subject to re-evaluation; no real-model evidence is available.
 
 ### Simplification and transfer
 
-The previous audit quoted fitted and transferred policy discrepancies, but those numerical conclusions are withdrawn pending correction. Per-version exports and dependent certification artifacts must be regenerated from corrected conditional EV rows before they can be interpreted. Even after correction, NashConv/exploitability and fixed-opponent realized EV must remain distinct metrics.
+Corrected fitted-policy certification reports six of seven fitted policies with higher target-tree NashConv and one with lower NashConv. The three supported complete transfers remain higher than their target references by `+163.5187135`, `+21.3943179`, and `+16.7376015` chips; one transfer remains unsupported. These are exact declared-tree equilibrium-quality results. They are not fixed-opponent economic EV loss. Full values and reproduction commands are in PR #699's `numerical-correction-report.md`.
 
 The experiments do not include an identically budgeted simplified policy fitted directly on each target. They therefore cannot separate simplification loss from the additional loss caused by transfer, or quantify coverage, action abstraction, distribution, position, and sizing contributions under matched assumptions.
 
@@ -45,9 +45,9 @@ The split builder groups declared board/suit-equivalence, tree/range family, and
 
 See `acceptance-matrix.md` for the requirement-by-requirement classification. The unresolved mandatory items are solver-derived blocker contexts, matched target-fit/source-transfer attribution, and bounded independent two-street/root evaluation with policy-dependent reach. Thus #555 must remain open. No issue closure is proposed by this report.
 
-## Remaining limitations after numerical remediation
+## Remaining limitations
 
-- No real-model LLM evidence; existing mock results require review against corrected rows.
+- No real-model LLM evidence; mock candidate conclusions that depend on corrected exports require review.
 - No broad opponent/population claim from the bounded fixture families.
 - No fixed-opponent economic EV attribution.
 - No matched target-fit simplification control.

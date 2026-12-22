@@ -9,29 +9,21 @@ certify a transferred complete policy on each compatible target tree. These
 are meaningful root-of-the-declared-river-tree comparisons, but they are not
 multi-street root EV experiments.
 
-## Numerical status
+## Corrected bounded findings
 
-All EV-based and downstream certification conclusions in this audit are
-suspended pending resolution of the conditional action-EV indexing defect
-reported in `solver_profile_rows.py`. Historical values below are listed
-only as unverified pre-correction artifacts and must not be used as current
-scientific findings. Corrected rows and every dependent fit/certificate must
-be regenerated before this audit is restored or updated.
+The v1, v2, and v3 fitted-policy reports together contain seven fitted
+policies; the v3 JSON alone contains only its two v3 profiles. After row
+regeneration, six of seven have higher target-tree NashConv and one is lower.
+The exact per-profile values are recorded in `numerical-correction-report.md`
+in PR #699.
 
-## Historical artifact scope (not validated conclusions)
-
-`results/solver-policy-certification-plo4-v3.json` is one versioned report;
-it must not be described as containing all seven fitted policies across
-versions. The historical audit combined evidence from multiple artifacts.
-That aggregation and its NashConv deltas must be rebuilt from corrected rows.
-
-`results/solver-complete-policy-transfer-plo4-v1.json` historically records three
+`results/solver-complete-policy-transfer-plo4-v1.json` now records three
 supported cross-context transfers and one unsupported transfer. The supported
 policies have complete target-row coverage and are exactly certified on the
 target tree. Their transferred-minus-target-reference NashConv changes are
 positive (worse): 31.5187, 62.1704, and 87.3346 chips. These results
-were previously interpreted as deterioration under target-tree NashConv;
-that interpretation is suspended until dependent results are regenerated.
+have corrected transferred-minus-target NashConv changes of `+163.5187135`,
+`+21.3943179`, and `+16.7376015` chips. One transfer remains unsupported.
 
 ## Missing control and unsupported composition
 
@@ -55,9 +47,9 @@ reported separately from NashConv/exploitability.
 
 ## Closure classification (numerical items pending)
 
-- Complete-policy exact certification on bounded PLO4 river trees: **PENDING REVALIDATION**.
+- Complete-policy exact certification on bounded PLO4 river trees: **VERIFIED** after corrected artifact regeneration; independent internal-node oracle gate pending.
 - Cross-context mapping and complete target certification on compatible
-  bounded river targets: **PENDING REVALIDATION**.
+  bounded river targets: **VERIFIED** after corrected artifact regeneration; independent internal-node oracle gate pending.
 - Simplification-versus-transfer attribution with matched target-fit control:
   **MISSING**.
 - Independent two-street PLO4 root evaluation with reach/range drift:
