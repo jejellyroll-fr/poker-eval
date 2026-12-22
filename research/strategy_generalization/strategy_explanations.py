@@ -39,9 +39,11 @@ def build_bundle(root: Path) -> dict[str, Any]:
         "rows": "../solver-profile-rows-plo4-v3.json",
         "combo_attribution": "combo-attribution-v1.json",
         "blocker_context": "../blocker-context-reconstruction-plo4-v1.json",
-        "blocker_ablation": "solver-blocker-ablation-v2.json",
+        "blocker_ablation": "solver-blocker-ablation-v4.json",
+        "blocker_certificates": "native-blocker-ablation-certification-v1.json",
         "root_certificates": "fixed-opponent-root-ev-plo4-v2.json",
         "complete_profile_certificates": "five-complete-profile-certificates-v1.json",
+        "opponent_robustness": "../opponent-robustness-v1.json",
     }
     inputs: dict[str, dict[str, Any]] = {}
     hashes: dict[str, str] = {}
@@ -61,10 +63,14 @@ def build_bundle(root: Path) -> dict[str, Any]:
     attribution = inputs["combo_attribution"]
     blockers = inputs["blocker_context"]
     ablation = inputs["blocker_ablation"]
+    blocker_certificates = inputs["blocker_certificates"]["rows"]
+    opponent_robustness = inputs["opponent_robustness"]
     root_certificates = inputs["root_certificates"]
     complete_certificates = inputs["complete_profile_certificates"]["results"]
     composed_argmax = compose_one_seat_policy(reference, argmax, 1)
     composed_transfer = compose_one_seat_policy(reference, transfer, 1)
+    if opponent_robustness["target_context"]["tree_hash"] != manifest["tree_hash"]:
+        raise ValueError("opponent robustness evidence has a different tree hash")
     if attribution["tree_hash"] != manifest["tree_hash"] or blockers["tree_hash"] != manifest["tree_hash"]:
         raise ValueError("supporting evidence has a different tree hash")
     if ablation["metadata"]["tree_hash"] != manifest["tree_hash"] or \
@@ -163,6 +169,33 @@ def build_bundle(root: Path) -> dict[str, Any]:
     if len(unreachable_nodes) != 2:
         raise ValueError("expected both target argmax bet branches to be unreachable")
     finite_models = ablation["scope"]["constructed_finite_model_set_proxy"]
+    passive_model = "check_call_passive_seat0"
+    passive_ev = {
+        candidate: float(opponent_robustness["candidate_ev_by_model_chips"][candidate][passive_model])
+        for candidate in ("target_category_argmax", "certified_transfer")
+    }
+    passive_profile = opponent_robustness["opponent_model_policy_documents"][passive_model]
+    if (opponent_robustness["model_provenance"][passive_model]["policy_hash"]
+            != passive_profile["strategy_hash"]):
+        raise ValueError("passive opponent model provenance differs from its profile")
+    native_passive = {}
+    for candidate in ("target_category_argmax", "certified_transfer"):
+        combined_id = f"{candidate}__vs__{passive_model}"
+        native = opponent_robustness["native_certification"]["profiles"].get(combined_id)
+        if native is None or native.get("native_verdict") != "certified":
+            raise ValueError(f"passive-model native certificate missing: {combined_id}")
+        native_ev = float(native["native_root_ev_chips"][1])
+        if abs(native_ev - passive_ev[candidate]) > 1e-10:
+            raise ValueError(f"passive-model EV does not match native root: {combined_id}")
+        native_passive[candidate] = native_ev
+    passive_delta = native_passive["certified_transfer"] - native_passive["target_category_argmax"]
+    passive_reversal = any(
+        set(item["candidates"]) == {"certified_transfer", "target_category_argmax"}
+        and passive_model in item["models"]
+        for item in opponent_robustness["ranking_reversals"]
+    )
+    if not passive_reversal or abs(passive_delta - 1.552238805970148) > 1e-10:
+        raise ValueError("passive-model full-root reversal is not supported by source evidence")
     bundle = {
         "schema": SCHEMA,
         "bundle_id": "plo4-river-target1-intervention-explanation-v1",
@@ -253,6 +286,35 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 "prior": finite_models["prior"],
                 "uniform_mean_root_ev_chips": finite_models["uniform_prior_mean_root_ev_chips"],
                 "worst_case_root_ev_chips": finite_models["worst_case_root_ev_chips"],
+                "opponent_policy_count": len(finite_models["model_weights"]),
+                "passive_opponent_ranking_reversals": opponent_robustness["ranking_reversals"],
+                "evidence_scope": "fixed synthetic stress model set; no observed-population inference",
+                "passive_model_id": passive_model,
+                "passive_model_policy_hash": passive_profile["strategy_hash"],
+                "passive_opponent_ev_chips": passive_ev,
+                "passive_transfer_minus_category_argmax_ev_chips": passive_delta,
+                "passive_model_native_verdicts": {
+                    candidate: "certified" for candidate in native_passive
+                },
+            },
+            "node0_full_root_intervention": {
+                "model_id": passive_model,
+                "model_scope": "fixed synthetic check-call passive opponent policy",
+                "baseline_candidate": "target-fit category argmax",
+                "intervened_candidate": "certified transfer",
+                "baseline_root_ev_chips": native_passive["target_category_argmax"],
+                "intervened_root_ev_chips": native_passive["certified_transfer"],
+                "root_ev_delta_chips": passive_delta,
+                "ranking_reversal_verified": passive_reversal,
+                "certificate_source": "eight-model finite opponent robustness native certificates",
+            },
+            "native_blocker_intervention_certificates": {
+                "certificate_count": len(blocker_certificates),
+                "all_certified": all(item["verdict"] == "certified" for item in blocker_certificates),
+                "maximum_native_oracle_delta_chips": max(
+                    float(item["max_abs_agreement_delta_chips"]) for item in blocker_certificates
+                ),
+                "scope": "full-root policies in the declared finite fixture",
             },
         },
         "unsupported": [

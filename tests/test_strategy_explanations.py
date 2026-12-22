@@ -63,6 +63,10 @@ def test_verified_pattern_examples_cover_the_declared_scientific_claims():
     assert all(row["joint_reach_probability"] == 0.0
                for row in patterns["unreachable_opponent_decisions"]["nodes"])
     assert patterns["finite_constructed_opponent_set"]["population_inference"] is False
+    reversal = patterns["node0_full_root_intervention"]
+    assert reversal["model_id"] == "check_call_passive_seat0"
+    assert reversal["ranking_reversal_verified"] is True
+    assert reversal["root_ev_delta_chips"] == pytest.approx(1.55223880597, abs=1e-10)
 
 
 def test_evidence_digest_tampering_is_rejected(tmp_path: Path):
