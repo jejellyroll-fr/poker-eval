@@ -5253,8 +5253,36 @@
   "opponent_model_registry": {
     "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "model_revisions": {
+      "certified_transfer_seat0": {
+        "model_id": "certified_transfer_seat0",
+        "revision": "v1"
+      },
+      "check_call_passive_seat0": {
+        "model_id": "check_call_passive_seat0",
+        "revision": "v1"
+      },
+      "overfold_stress_seat0": {
+        "model_id": "overfold_stress_seat0",
+        "revision": "v1"
+      },
       "same_aggregate_different_combo_seat0": {
         "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      },
+      "target_category_argmax_seat0": {
+        "model_id": "target_category_argmax_seat0",
+        "revision": "v1"
+      },
+      "target_mixed_fit_seat0": {
+        "model_id": "target_mixed_fit_seat0",
+        "revision": "v1"
+      },
+      "target_solver_seat0": {
+        "model_id": "target_solver_seat0",
+        "revision": "v1"
+      },
+      "underfold_stress_seat0": {
+        "model_id": "underfold_stress_seat0",
         "revision": "v1"
       }
     },
