@@ -27,7 +27,7 @@ The offline typed-candidate replay is deterministic, rejects fabricated features
 
 Corrected fitted-policy certification reports six of seven fitted policies with higher target-tree NashConv and one with lower NashConv. The three supported complete transfers remain higher than their target references by `+163.5187135`, `+21.3943179`, and `+16.7376015` chips; one transfer remains unsupported. These are exact declared-tree equilibrium-quality results under the declared hash-bound mappings, not fixed-opponent economic EV loss. Independent semantic review of cross-context mappings remains pending. Full values and reproduction commands are in `numerical-correction-report.md`.
 
-Draft PR #700 adds an identically budgeted node-local target-fit versus source-transfer diagnostic on 20 v4→v3 nodes: full coverage, target-fit regret `0`–`1.62994`, transfer regret `0`–`11.85709` chips; transfer regret is higher at 3 nodes and equal at 17. This is diagnostic only and does not participate in held-out selection. It does not compose policies to root EV or identify position/sizing/range effects across contexts.
+PR #700 adds an identically budgeted node-local target-fit versus source-transfer diagnostic on 20 v4→v3 nodes: full coverage, target-fit regret `0`–`1.62994`, transfer regret `0`–`11.85709` chips; transfer regret is higher at 3 nodes and equal at 17. This is diagnostic only and does not participate in held-out selection. PR #704 now composes one policy at a time against the frozen target solver and reports root EV for both seats. In this one-board/range/tree run, target-fit changes EV by `-0.28081832` chips for seat 0 and `+0.47157922` for seat 1. The source-row made-category argmax transfer changes EV by `+3.26691850` and `+6.59721273`, respectively, under both node mappings. These bounded fixed-opponent differences are not NashConv, equilibrium quality, or population transfer.
 
 ### Blocker ablation
 
@@ -35,7 +35,7 @@ The four-arm implementation, leakage exclusion checks, reduced-game oracle, unce
 
 ### Multi-street composition
 
-The current complete-policy certificates are root-of-the-declared-river-tree results. The repository does not provide an independent two-street PLO4 evaluator that propagates policy-dependent reach and opponent-range drift. No real-card two-street economic EV result or complexity-versus-root-loss frontier is available. See `composition-audit.md`.
+The complete-policy certificates and PR #704 fixed-opponent results concern declared river trees. The repository does not provide an independent two-street PLO4 evaluator that propagates policy-dependent reach and opponent-range drift. No real-card two-street economic EV result or complexity-versus-root-loss frontier is available. See `composition-audit.md`.
 
 ## Integrity and uncertainty
 
@@ -49,7 +49,7 @@ See `acceptance-matrix.md` for the requirement-by-requirement classification. Th
 
 - No real-model LLM evidence; mock candidate conclusions that depend on corrected exports require review.
 - No broad opponent/population claim from the bounded fixture families.
-- No fixed-opponent economic EV attribution.
-- No composed root-level target-fit simplification control.
+- Fixed-opponent root EV is now measured for one bounded v4-to-v3 PLO4 case; other profiles, deterministic baselines and broader source-fit families remain unmeasured.
+- No composed root-level turn/river simplification control.
 - No solver-derived blocker ablation or independent two-street PLO4 composition.
 - Solver-derived blocker ablation and independent two-street PLO4 composition remain outstanding research work.

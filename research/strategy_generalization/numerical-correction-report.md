@@ -73,6 +73,30 @@ action distribution on one of four combos. The saved complete-policy artifact
 matches the diagnostic rule mapping on 20/20 nodes, but is still provisional
 until a full certificate rerun uses the shared canonical resolver.
 
+## Bounded fixed-opponent root EV follow-up
+
+PR #704 measures the target solver, target-fitted policy and source-row
+made-category argmax transfer on the v4-to-v3 PLO4 target tree. Each arm
+replaces one target seat while the opponent remains the target solver policy.
+Across both seats, policy hashes and full tree/range provenance are persisted;
+an independent compatible-pair traversal matches the native certifier within
+`7.11e-15` chips.
+
+| Target seat | Target solver EV | Target-fit EV (delta vs reference) | Transferred EV (delta vs reference) | Simplification loss | Additional transfer loss |
+|---|---:|---:|---:|---:|---:|
+| 0 | 42.68616061 | 42.40534229 (`-0.28081832`) | 45.95307911 (`+3.26691850`) | `+0.28081832` | `-3.54773614` |
+| 1 | 9.31383939 | 9.78541861 (`+0.47157922`) | 15.91105212 (`+6.59721273`) | `-0.47157922` | `-6.12563351` |
+
+Loss is defined as reference EV minus candidate EV, so negative values are
+allowed. The loss decomposition identity holds by construction for each seat.
+Identity and certified node mappings produce identical root EV in this exact
+experiment, despite differing action distributions on one combo at node 15;
+that node has zero compatible joint reach here. This source-fitted rule family
+and single context do not establish universal transfer behavior. The full
+certified-policy NashConv artifact has not yet been regenerated with the
+shared resolver, and deterministic baselines and other source-fit families
+remain outstanding. See the report in PR #704 for commands and hashes.
+
 ## Before/after scientific interpretation
 
 - **Fitted-policy quality:** the former conclusion that all seven fitted
@@ -86,9 +110,10 @@ until a full certificate rerun uses the shared canonical resolver.
 - **Complete transfer:** direction is unchanged for the three supported cases
   (all have higher target-tree NashConv), but magnitudes change substantially.
   The fourth remains unsupported.
-- **Inconclusive:** no corrected result isolates simplification loss from
-  transfer loss under an identically budgeted target-fit control. No result
-  measures fixed-opponent realized EV loss or population transfer.
+- **Inconclusive:** the bounded #704 experiment isolates simplification and
+  additional transfer loss for one source-fit family against a fixed opponent,
+  but does not cover deterministic baselines, other contexts or population
+  transfer. No general economic-loss conclusion follows.
 
 ## Regenerated artifacts and tests
 
