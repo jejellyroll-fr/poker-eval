@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from development_action_profile_eval import (
+    _preflight_context_output_dirs,
     _validate_action_mapping,
     _validate_frozen_contexts,
     evaluate_development_context,
@@ -222,3 +223,15 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
             action_mapping=protocol["action_mapping"],
             require_complete_development_split=False,
         )
+
+
+def test_context_output_directories_are_all_preflighted_before_execution(tmp_path: Path):
+    output = tmp_path / "outputs"
+    destinations = _preflight_context_output_dirs(output, ["development-a", "development-b"])
+    assert set(destinations) == {"development-a", "development-b"}
+    output.mkdir()
+    stale = output / "development-b"
+    stale.mkdir()
+    (stale / "old.json").write_text("{}\n")
+    with pytest.raises(ValueError, match="nonempty evaluation output directory"):
+        _preflight_context_output_dirs(output, ["development-a", "development-b"])

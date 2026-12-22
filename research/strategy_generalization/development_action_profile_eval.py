@@ -108,6 +108,15 @@ def _board_cards(value: Any) -> list[str]:
     return cards
 
 
+def _preflight_context_output_dirs(output_dir: Path, context_ids: list[str]) -> dict[str, Path]:
+    _require(not output_dir.exists() or not any(output_dir.iterdir()),
+             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
+    destinations = {context_id: output_dir / context_id for context_id in context_ids}
+    _require(all(not path.exists() or not any(path.iterdir()) for path in destinations.values()),
+             "refusing to reuse a nonempty per-context evaluation output directory")
+    return destinations
+
+
 def _validate_frozen_contexts(
     *,
     contexts: list[dict[str, Any]],
@@ -394,8 +403,10 @@ def evaluate_development_context(
         "source_sha256": actual_source_sha256,
     }
     actions: dict[str, Any] = {}
-    _require(not output_dir.exists() or not any(output_dir.iterdir()),
-             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
+    context_output_dir = _preflight_context_output_dirs(
+        output_dir, [context["context_id"]]
+    )[context["context_id"]]
+    output_dir = context_output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
     for label, action_id in action_mapping.items():
         candidate = force_root_action_profile(
@@ -506,8 +517,7 @@ def evaluate_development_contexts(
              "native lane binary path is required for provenance verification")
     _require(sha256_file(native_lane_binary_path) == native_lane_binary_sha256,
              "native lane binary differs from the frozen identity")
-    _require(not output_dir.exists() or not any(output_dir.iterdir()),
-             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
+    output_dirs = _preflight_context_output_dirs(output_dir, context_ids)
     for context in contexts:
         if "action_mapping" in context:
             _require(_validate_action_mapping(context["action_mapping"]) == action_mapping,
@@ -566,7 +576,7 @@ def evaluate_development_contexts(
             certify=certify,
             ranges=tuple(artifact["ranges"]),
             action_mapping=action_mapping,
-            output_dir=output_dir,
+            output_dir=output_dirs[context["context_id"]],
             preregistration_frozen=True,
             preregistration_sha256=preregistration_sha256,
             fixture_sha256=fixture_sha256,
