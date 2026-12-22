@@ -37,6 +37,28 @@ def test_eight_models_use_explicit_priors_and_do_not_grid_explode():
     assert report["duplicate_weight_sensitivity"]["dup"]["declared_uniform_weight"] == 0.25
 
 
+def test_distinct_behavior_weights_account_for_all_duplicate_groups():
+    models = ["m0", "m1", "m2", "m3"]
+    matrix = {"a": {model: float(i) for i, model in enumerate(models)}}
+    report = analyze(
+        matrix, models, {"uniform": {model: 0.25 for model in models}},
+        duplicate_groups={"first": ["m0", "m1"], "second": ["m2", "m3"]},
+    )
+    weights = report["duplicate_weight_sensitivity"]
+    assert weights["first"]["distinct_behavior_uniform_weight"] == pytest.approx(0.5)
+    assert weights["second"]["distinct_behavior_uniform_weight"] == pytest.approx(0.5)
+
+
+def test_rejects_repeated_model_ids_in_duplicate_group():
+    models = ["m0", "m1", "m2"]
+    matrix = {"a": {model: float(i) for i, model in enumerate(models)}}
+    with pytest.raises(ValueError, match="repeats model IDs"):
+        analyze(
+            matrix, models, {"uniform": {model: 1 / 3 for model in models}},
+            duplicate_groups={"bad": ["m0", "m0"]},
+        )
+
+
 def test_rejects_bad_priors_unsupported_models_and_nonfinite_evs():
     with pytest.raises(ValueError):
         analyze({"a": {"x": 1}}, ["x"], {"bad": {"x": 0.8}})
