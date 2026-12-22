@@ -1,0 +1,74 @@
+{
+  "schema": "pe-555-prospective-economic-fixture/v1",
+  "fixture_id": "plo4-semantic-hybrid-heldout-v1",
+  "solver": {
+    "algorithm": "dcfr",
+    "iterations": 100,
+    "exploitability_interval": 100,
+    "certify_max_iterations": 64,
+    "training_budget": 0,
+    "candidate_selection_budget": 0
+  },
+  "contexts": [
+    {
+      "context_id": "development-river-a",
+      "split": "development",
+      "board": "3c7d9hJsKd",
+      "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KcKh9s9c:1,6c6d5h4c:1",
+      "range1": "AcAhKcKh:1,QcQdJdJh:0.5,9c9d7s7h:1,5c5d4h2c:1",
+      "pot": 52,
+      "stack": 100,
+      "invested": [0, 0],
+      "big_blind": 2,
+      "bet_fractions": [0.5],
+      "raise_fractions": [],
+      "min_raise": 2,
+      "seed": 4101
+    },
+    {
+      "context_id": "development-river-b",
+      "split": "development",
+      "board": "4c8dThQhAs",
+      "range0": "KsKhJsJh:1,AcAdJcTc:0.5,9c9d7h6h:1,5c5d4h3c:1",
+      "range1": "AhAdKcKd:1,QcQdJcJh:0.5,TsTd8c7c:1,6s6d5h4d:1",
+      "pot": 60,
+      "stack": 120,
+      "invested": [0, 0],
+      "big_blind": 2,
+      "bet_fractions": [0.5],
+      "raise_fractions": [],
+      "min_raise": 2,
+      "seed": 4102
+    },
+    {
+      "context_id": "validation-river-a",
+      "split": "validation",
+      "board": "2d6c9sKhAc",
+      "range0": "AsAhQsQh:1,KsKdJcTc:0.5,8c8d7h6h:1,5s5d4h3c:1",
+      "range1": "AdAhKcKs:1,QcQdJcJh:0.5,TcTd8h7h:1,6s6d5c4d:1",
+      "pot": 48,
+      "stack": 96,
+      "invested": [0, 0],
+      "big_blind": 2,
+      "bet_fractions": [0.5],
+      "raise_fractions": [],
+      "min_raise": 2,
+      "seed": 4201
+    },
+    {
+      "context_id": "final-test-river-a",
+      "split": "final_test",
+      "board": "5c8hJdQs2s",
+      "range0": "AsAhKsKh:1,QcQdJcTc:0.5,9c9d7h6h:1,4c4d3h2h:1",
+      "range1": "AdAhKdKh:1,QcQhJsJh:0.5,TcTd8c7c:1,6s6d5d4c:1",
+      "pot": 72,
+      "stack": 144,
+      "invested": [0, 0],
+      "big_blind": 2,
+      "bet_fractions": [0.5],
+      "raise_fractions": [],
+      "min_raise": 2,
+      "seed": 4301
+    }
+  ]
+}
