@@ -36,6 +36,7 @@ if str(_HERE) not in sys.path:
 
 import solver_profile_rows as rows_export
 from cross_context_transfer import canonical_action_mapping_hash
+from decision_signature_mapping import validate_certified_node_pair
 from solver_policy_certification import apply_fitted_policy
 from solver_profiles import (
     LEGACY_TREE_FAMILY,
@@ -458,13 +459,15 @@ def evaluate_complete_policy_transfer(
                 source_node = source_solved["nodes"].get(source_node_id)
                 _require(source_node is not None,
                          f"{experiment_id} source node {source_node_id} not found")
-                _require(source_node["player"] == target_node["player"],
-                         f"{experiment_id} node {node_id} source and target "
-                         "acting seats differ")
-                _require(source_node["action_ids"] ==
-                         mapping["source_action_ids"],
-                         f"{experiment_id} node {node_id} source action IDs "
-                         "differ from the declared mapping")
+                pair_error = validate_certified_node_pair(
+                    source_node, target_node,
+                    source_action_ids=mapping["source_action_ids"],
+                    target_action_ids=mapping["target_action_ids"],
+                    action_mapping=mapping["action_mapping"],
+                )
+                _require(pair_error is None,
+                         f"{experiment_id} node {node_id} certified decision "
+                         f"signature mismatch: {pair_error}")
                 category_actions = build_category_action_map(source_node)
                 category_rules = []
                 for category, source_action in sorted(category_actions.items()):

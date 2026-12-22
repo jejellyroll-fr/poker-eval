@@ -8,7 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from decision_signature_mapping import MappingResolutionError, resolve_node_mapping
+from decision_signature_mapping import (
+    MappingResolutionError,
+    resolve_node_mapping,
+    validate_certified_node_pair,
+)
 from matched_fit_transfer import (
     CERTIFIED_PLAN,
     SOURCE_REPORT,
@@ -28,6 +32,27 @@ def profiles() -> tuple[dict, dict, list[dict]]:
 
 
 class DecisionSignatureMappingTests(unittest.TestCase):
+    def test_complete_transfer_pair_contract_checks_seat_and_action_order(self) -> None:
+        source, target, mappings = profiles()
+        mapping = next(m for m in mappings
+                       if m["target_action_ids"] == ["fold", "call-all-in"])
+        source_node = next(n for n in source["nodes"] if n["node"] == 9)
+        target_node = next(n for n in target["nodes"] if n["node"] == 15)
+        self.assertIsNone(validate_certified_node_pair(
+            source_node, target_node,
+            source_action_ids=mapping["source_action_ids"],
+            target_action_ids=mapping["target_action_ids"],
+            action_mapping=mapping["action_mapping"],
+        ))
+        altered = copy.deepcopy(target_node)
+        altered["action_ids"].reverse()
+        self.assertEqual(validate_certified_node_pair(
+            source_node, altered,
+            source_action_ids=mapping["source_action_ids"],
+            target_action_ids=mapping["target_action_ids"],
+            action_mapping=mapping["action_mapping"],
+        ), "target_action_order_mismatch")
+
     def test_strategies_are_distinct_and_reproduce_target_15_discrepancy(self) -> None:
         report = evaluate()
         identity = report["mapping_strategies"]["identity_node_id"]

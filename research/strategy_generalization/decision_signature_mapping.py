@@ -52,6 +52,38 @@ def action_signature(node: dict[str, Any]) -> tuple[int, tuple[str, ...]]:
     return seat, tuple(actions)
 
 
+def validate_certified_node_pair(
+    source_node: dict[str, Any], target_node: dict[str, Any], *,
+    source_action_ids: list[str], target_action_ids: list[str],
+    action_mapping: dict[str, int],
+) -> str | None:
+    """Validate the common seat/action contract used by both transfer paths.
+
+    Contexts may differ across profiles, so public history is returned as
+    evidence by callers rather than treated as an identity requirement.
+    """
+    try:
+        source_seat, source_actions = action_signature(source_node)
+        target_seat, target_actions = action_signature(target_node)
+    except MappingResolutionError as exc:
+        return str(exc)
+    if source_seat != target_seat:
+        return "acting_seat_mismatch"
+    if source_actions != tuple(source_action_ids):
+        return "source_action_order_mismatch"
+    if target_actions != tuple(target_action_ids):
+        return "target_action_order_mismatch"
+    expected_keys = {str(i) for i in range(len(source_actions))}
+    if set(action_mapping) != expected_keys:
+        return "action_mapping_incomplete"
+    if any(not isinstance(action_mapping[key], int) or
+           isinstance(action_mapping[key], bool) or
+           not 0 <= action_mapping[key] < len(target_actions)
+           for key in expected_keys):
+        return "action_mapping_illegal_target"
+    return None
+
+
 def _validate_profile(profile: dict[str, Any], label: str) -> None:
     tree = profile.get("tree")
     if not isinstance(tree, dict) or not _valid_hash(tree.get("hash")):
@@ -172,27 +204,14 @@ def resolve_node_mapping(
                 if source_node is None:
                     reason = "certified_source_node_missing"
                 else:
-                    try:
-                        source_seat, source_actions = action_signature(source_node)
-                        if source_seat != seat:
-                            reason = "certified_acting_seat_mismatch"
-                        elif source_actions != tuple(mapping.get("source_action_ids", [])):
-                            reason = "certified_source_action_order_mismatch"
-                        else:
-                            amap = mapping.get("action_mapping", {})
-                            expected_keys = {str(i) for i in range(len(source_actions))}
-                            if set(amap) != expected_keys:
-                                reason = "certified_action_mapping_incomplete"
-                            elif any(not isinstance(amap[key], int) or
-                                     isinstance(amap[key], bool) or
-                                     not 0 <= amap[key] < len(actions)
-                                     for key in expected_keys):
-                                reason = "certified_action_mapping_illegal_target"
-                            else:
-                                mapped = {actions[amap[key]] for key in expected_keys}
-                                reason = None if mapped <= set(actions) else "certified_action_mapping_order_mismatch"
-                    except (MappingResolutionError, KeyError, ValueError, IndexError) as exc:
-                        reason = str(exc) or "invalid_certified_action_mapping"
+                    reason = validate_certified_node_pair(
+                        source_node, target_node,
+                        source_action_ids=mapping.get("source_action_ids", []),
+                        target_action_ids=list(actions),
+                        action_mapping=mapping.get("action_mapping", {}),
+                    )
+                    if reason is not None:
+                        reason = f"certified_{reason}"
         if reason is not None:
             rejected.append({"target_node": target_id, "reason": reason})
             reasons[reason] += 1
