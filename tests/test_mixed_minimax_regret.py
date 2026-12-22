@@ -21,6 +21,8 @@ def test_historical_eight_model_mixture_matches_independent_targets():
     assert result["worst_case_expected_regret_chips"] == pytest.approx(0.9572201651644398, abs=1e-12)
     assert result["regret_improvement_vs_best_pure_fraction"] == pytest.approx(0.3833293166729087, abs=1e-12)
     assert max(result["expected_regret_by_model_chips"].values()) == pytest.approx(result["worst_case_expected_regret_chips"])
+    assert result["historical_ranking_diagnostics"]["strict_reversals_across_declared_model_ids"] == 12
+    assert result["historical_ranking_diagnostics"]["strict_reversals_after_excluding_duplicate_model_id"] == 11
 
 
 def test_insertion_order_and_candidate_renaming_do_not_change_objective():

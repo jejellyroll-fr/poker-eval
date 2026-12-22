@@ -177,6 +177,17 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
     matrix = report.get("candidate_ev_by_model_chips")
     result = solve_mixed_minimax_regret(matrix)
     result["matrix_revision"] = "historical-opponent-robustness-v1"
+    reversals = report.get("ranking_reversals", [])
+    strict = [entry for entry in reversals if entry.get("comparison") == "STRICT_REVERSAL"]
+    duplicated_model_id = "target_category_argmax_seat0"
+    result["historical_ranking_diagnostics"] = {
+        "strict_reversals_across_declared_model_ids": len(strict),
+        "strict_reversals_after_excluding_duplicate_model_id": sum(
+            duplicated_model_id not in entry.get("models", []) for entry in strict
+        ),
+        "duplicate_group": ["certified_transfer_seat0", duplicated_model_id],
+        "provenance": "ranking_reversals from the same historical artifact",
+    }
     result["source_artifact"] = {"path": str(path), "sha256": hashlib.sha256(payload).hexdigest()}
     return result, hashlib.sha256(payload).hexdigest()
 
