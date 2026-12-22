@@ -100,6 +100,14 @@ def _profile_rows(profile: dict[str, Any]) -> dict[int, dict[str, Any]]:
     return rows
 
 
+def _board_cards(value: Any) -> list[str]:
+    text = "".join(value) if isinstance(value, list) else str(value).replace(",", "")
+    _require(len(text) == 10, "native board must contain exactly five cards")
+    cards = [text[index:index + 2] for index in range(0, len(text), 2)]
+    _require(len(set(cards)) == 5, "native board contains duplicate cards")
+    return cards
+
+
 def _validate_frozen_contexts(
     *,
     contexts: list[dict[str, Any]],
@@ -526,6 +534,16 @@ def evaluate_development_contexts(
                  f"profile hash differs for {context['context_id']}")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        _require(sorted(_board_cards(manifest.get("board"))) ==
+                 sorted(_board_cards(context.get("board"))),
+                 f"manifest board differs from frozen fixture for {context['context_id']}")
+        _require(float(manifest.get("pot")) == float(context.get("pot")) and
+                 float(manifest.get("stack")) == float(context.get("stack")) and
+                 [float(value) for value in manifest.get("invested", [])] ==
+                 [float(value) for value in context.get("invested", [])] and
+                 int(manifest.get("first_to_act")) == int(context.get("first_to_act")) and
+                 float(manifest.get("big_blind")) == float(context.get("big_blind")),
+                 f"tree settings differ from frozen fixture for {context['context_id']}")
         _require(manifest.get("tree_hash") == profile.get("tree_hash") and
                  profile.get("strategy_hash") == canonical_profile_hash(profile),
                  f"tree/profile identity differs for {context['context_id']}")
