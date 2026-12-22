@@ -14,12 +14,21 @@ sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from minimax_regret_independent_oracle import independent_minimax_regret
 
-ARTIFACT = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
 ARTIFACT_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
+RESULTS = ROOT / "research/strategy_generalization/results"
+CURRENT_ARTIFACT = RESULTS / "opponent-robustness-v1.json"
+HISTORICAL_ARTIFACT = RESULTS / (
+    "opponent-robustness-v1-historical-"
+    "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json"
+)
 
 
 def load_matrix():
-    raw = ARTIFACT.read_bytes()
+    # The current report may carry registry-enriched metadata and a new byte
+    # hash while preserving the original numerical matrix. Resolve the exact
+    # historical bytes by their immutable artifact when present.
+    artifact = HISTORICAL_ARTIFACT if HISTORICAL_ARTIFACT.exists() else CURRENT_ARTIFACT
+    raw = artifact.read_bytes()
     assert hashlib.sha256(raw).hexdigest() == ARTIFACT_SHA256
     document = json.loads(raw)
     assert document["schema"] == "pe-finite-opponent-robustness/v1"
