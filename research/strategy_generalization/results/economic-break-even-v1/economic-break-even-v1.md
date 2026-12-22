@@ -29,3 +29,13 @@ Model type is sampled once before the hand and remains fixed. This is not a popu
 - p ∈ [0.576691851512, 1]: certified_transfer
 
 See `economic-break-even-v1.svg` for the EV plot.
+
+Reproduce the checked-in fixture from the repository root:
+
+```sh
+rtk python3 research/strategy_generalization/economic_break_even.py \
+  --input-json research/strategy_generalization/results/opponent-robustness-v1.json \
+  --model-a target_solver_seat0 \
+  --model-b check_call_passive_seat0 \
+  --output-dir research/strategy_generalization/results/economic-break-even-v1
+```

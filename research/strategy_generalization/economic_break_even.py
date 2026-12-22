@@ -287,7 +287,21 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
     lines += ["", "## Optimal candidate regions", ""]
     for region in result["optimal_candidate_envelope"]:
         lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(region['best_candidates'])}")
-    lines += ["", "See `economic-break-even-v1.svg` for the EV plot.", ""]
+    lines += [
+        "",
+        "See `economic-break-even-v1.svg` for the EV plot.",
+        "",
+        "Reproduce the checked-in fixture from the repository root:",
+        "",
+        "```sh",
+        "rtk python3 research/strategy_generalization/economic_break_even.py \\",
+        "  --input-json research/strategy_generalization/results/opponent-robustness-v1.json \\",
+        "  --model-a target_solver_seat0 \\",
+        "  --model-b check_call_passive_seat0 \\",
+        "  --output-dir research/strategy_generalization/results/economic-break-even-v1",
+        "```",
+        "",
+    ]
     (output_dir / "economic-break-even-v1.md").write_text("\n".join(lines), encoding="utf-8")
     _write_svg(output_dir / "economic-break-even-v1.svg", matrix, result["model_a"],
                result["model_b"], tuple(result["domain"]))
