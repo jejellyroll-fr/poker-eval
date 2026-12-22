@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from blocker_context_reconstruction import conditional_opponent_actions, reconstruct
+
+
+def test_blocker_context_reconstruction_matches_persisted_evidence():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    persisted = json.loads((ROOT / "research/strategy_generalization/results/blocker-context-reconstruction-plo4-v1.json").read_text())
+    assert report == persisted
+    assert report["decision_count"] == 20
+    assert report["combo_reach_row_count"] == 80
+    assert len(report["reach_audit"]) == 80
+    assert report["reach_audit_max_abs_delta"] < 2e-15
+
+
+def test_blocker_conditioned_action_masses_at_nodes_30_and_45():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    expected_fold = {
+        (30, "5c5d4h2c"): 0.24396575844540389,
+        (30, "QcQdJdJh"): 0.24396575844540389,
+        (30, "AcAhKcKh"): 0.8400803718330884,
+        (30, "9h9d7s7h"): 0.24396575844540389,
+        (45, "5c5d4h2c"): 0.34314001120163456,
+        (45, "QcQdJdJh"): 0.34314001120163456,
+        (45, "AcAhKcKh"): 0.937088666504232,
+        (45, "9h9d7s7h"): 0.34314001120163456,
+    }
+    rows = {(item["node"], item["hero_hand"]): item
+            for item in report["hero_conditioned_opponent_actions"]}
+    for key, fold in expected_fold.items():
+        row = rows[key]
+        assert row["compatible_count"] == (1 if key[1] == "AcAhKcKh" else 4)
+        assert row["compatible_mass"] == pytest.approx(1.0 if key[1] == "AcAhKcKh" else 4.5)
+        assert row["action_mass"]["fold"] == pytest.approx(fold, abs=1e-14)
+        assert sum(row["action_mass"].values()) == pytest.approx(1.0, abs=1e-14)
+        assert set(row["action_conditioned_opponent_ranges"]) == set(row["action_mass"])
+
+
+def test_unavailable_pairwise_values_are_never_filled_from_aggregate_evs():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    assert all(combo["conditional_action_ev_pairwise"] is None
+               for node in report["decisions"] for combo in node["combos"])
+    assert "already aggregated" in report["unsupported_fields"]["pairwise_conditional_ev"]
+    assert report["unsupported_fields"]["showdown_equity"]
+    assert report["unsupported_fields"]["continuation_value"]
+
+
+def test_public_conditional_opponent_actions_api_reproduces_blocker_mass():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    result = conditional_opponent_actions(
+        fixture["manifest"], fixture["profile"], fixture["weighted_ranges"], 1, 30, 0
+    )
+    assert result["status"] == "SUPPORTED"
+    assert result["action_ids"] == ["fold", "call", "raise:0.5", "raise:1"]
+    assert result["compatible_mass"] == pytest.approx(4.5)
+    assert result["probabilities"] == pytest.approx([
+        0.24396575844540389, 0.20705512631939926,
+        0.13418672030699974, 0.4147923949281971,
+    ], abs=1e-14)
