@@ -18,9 +18,11 @@ ABS_TOLERANCE_CHIPS = 1e-10
 def root_row_value(node: dict[str, object]) -> float:
     total = 0.0
     rows = node["rows"]
-    assert isinstance(rows, list)
+    if not isinstance(rows, list):
+        raise TypeError("root rows must be a list")
     for row in rows:
-        assert isinstance(row, dict)
+        if not isinstance(row, dict):
+            raise TypeError("root row entries must be objects")
         ev = row["conditional_action_ev"]
         probs = row["action_probabilities"]
         if not isinstance(ev, list) or not isinstance(probs, list):
