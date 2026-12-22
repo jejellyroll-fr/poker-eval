@@ -114,3 +114,40 @@ def matrix(root: Path) -> dict[str, Any]:
             _v0,v1,r=traverse(manifest,joint,RANGES)
             ev[cid][mid]=v1; reaches[cid][mid]=r
     return {"ev":ev,"reach":reaches}
+
+
+def build_report(root: Path) -> dict[str, Any]:
+    raw=matrix(root); ev=raw["ev"]
+    model_ids=list(next(iter(ev.values())))
+    interactions={}
+    for model in model_ids:
+        value={key: ev[key][model] for key in ev}
+        interactions[model]={
+            "AB": value["AB"]-value["A"]-value["B"]+value["none"],
+            "AC": value["AC"]-value["A"]-value["C"]+value["none"],
+            "BC": value["BC"]-value["B"]-value["C"]+value["none"],
+            "ABC": value["ABC"]-value["AB"]-value["AC"]-value["BC"]+
+                   value["A"]+value["B"]+value["C"]-value["none"],
+        }
+    dominance=[]
+    for left in ev:
+        for right in ev:
+            if left!=right and all(ev[left][model]>=ev[right][model]-1e-10 for model in model_ids):
+                dominance.append({"dominant":left,"dominated":right,
+                                  "strict_models":[m for m in model_ids if ev[left][m]>ev[right][m]+1e-10]})
+    return {
+        "schema":"pe-hybrid-independent-oracle/v1",
+        "oracle_kind":"separate compatible-private-hand policy traversal",
+        "source_dependencies_shared":["solver_profile_rows.parse_weighted_range",
+            "solver_profile_rows.omaha_best_value","solver_profiles.canonical_profile_hash"],
+        "source_dependencies_not_shared":["fixed_opponent_profile_eval.exhaustive_pair_policy_values",
+            "hybrid_policy_discovery"],
+        "root_ev_by_subset_and_model_chips":ev,
+        "reach_by_subset_and_model":raw["reach"],
+        "pair_and_three_way_interactions_chips":interactions,
+        "weak_dominance":dominance,
+        "root_reach_mass_check":"Root compatible-pair prior is normalized to one; each stored node vector is unconditional weighted reach mass per acting-seat combo.",
+        "limitations":["Uses the repository's shared Omaha hand evaluator and weighted-range parser.",
+            "Historical bounded PLO4 river fixture only; no prospective generalization claim.",
+            "The intervention cells are literal fixture identities, not portable semantic rules."],
+    }

@@ -7,7 +7,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from hybrid_oracle_independent import CELLS, SUBSETS, candidate, load_inputs, matrix
+from hybrid_oracle_independent import (
+    CELLS,
+    SUBSETS,
+    build_report,
+    candidate,
+    load_inputs,
+    matrix,
+)
 
 
 def test_independent_compatible_hand_oracle_reproduces_all_subset_ev_rows():
@@ -60,4 +67,16 @@ def test_coordinate_mutation_changes_candidate_identity_and_ev():
     finally:
         CELLS["A"] = original
     assert normal["strategy_hash"] != mutated["strategy_hash"]
+
+
+def test_independent_reach_interaction_and_dominance_report():
+    report = build_report(ROOT)
+    assert set(report["root_ev_by_subset_and_model_chips"]) == set(SUBSETS)
+    assert all(abs(value) <= 1e-12
+               for row in report["pair_and_three_way_interactions_chips"].values()
+               for value in row.values())
+    assert {("A", "ABC")} <= {
+        (row["dominant"], row["dominated"]) for row in report["weak_dominance"]
+    }
+    assert len(report["reach_by_subset_and_model"]) == 8
 
