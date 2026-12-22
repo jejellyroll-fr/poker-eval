@@ -39,20 +39,20 @@ either reconstruction from aggregates and does not add a PLO betting engine.
 
 ## Current run blocker
 
-The checked-in v4 row export and complete-transfer report do not retain the
-complete per-combo fitted/transfer policy documents after their temporary
-certification run. The current environment also has no `pe-plo4-lane-a`,
-`pe-plo4-certify`, or `pe-strategy-rules` executable under this worktree's
-`build/bin`. Therefore this branch cannot produce defensible paired PLO4 EV
-numbers for original solver policy, target-fit policy, identity transfer,
-certified mapping transfer, or deterministic baseline. A future numerical run
-needs those three native executables plus a persisted, hash-bound target tree
-manifest and complete policy documents for each candidate. The existing
-`solver_profile_rows` and `solver_complete_policy_transfer` adapters can
-produce the policy documents during their temporary run; preserving them as
-explicit output artifacts is the remaining integration step. The certified
-mapping transfer must retain its per-seat source-node map when constructing
-the candidate policy.
+The three native executables are buildable from source in an isolated Release
+worktree with `cmake --preset release -B build-economic` followed by
+`cmake --build build-economic --target pe-plo4-lane-a pe-plo4-certify
+pe-strategy-rules -j 8`. At #699 head `ac80cc14`, that build completed all
+344 steps. `pe-plo4-certify` accepts a tree manifest and frozen-strategy
+document and returns policy values for both seats. The remaining limitation is
+artifact capture and composition: `solver_profile_rows` and
+`solver_complete_policy_transfer` create complete profile documents inside
+temporary directories and discard them. Paired PLO4 fixed-opponent values
+therefore still require hash-bound source/target manifests and full source,
+target-fit and transferred profile documents. For a one-seat comparison, the
+candidate policy must be combined with the target solver policy for the
+opposing seat before invoking the certifier. The certified transfer must use
+its per-seat source-node map. No paired numerical values are emitted here.
 
 ## Reproducibility
 
