@@ -27,6 +27,48 @@ def _finite(value: Any, label: str) -> float:
     return float(value)
 
 
+def _nonnegative_int(value: Any, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise MultiContextError(f"{label} must be a nonnegative integer")
+    return value
+
+
+def _range_hashes(profile: dict[str, Any], label: str) -> list[str]:
+    ranges = profile.get("ranges")
+    if not isinstance(ranges, list) or len(ranges) != 2:
+        raise MultiContextError(f"{label} must declare two ordered ranges")
+    hashes = [entry.get("hash") if isinstance(entry, dict) else None for entry in ranges]
+    if not all(isinstance(value, str) and value for value in hashes):
+        raise MultiContextError(f"{label} has invalid range hashes")
+    return hashes
+
+
+def _validate_certificate(
+    certificate: Any,
+    *,
+    profile: dict[str, Any],
+    label: str,
+) -> dict[str, Any]:
+    if not isinstance(certificate, dict) or certificate.get("verdict") != "certified":
+        raise MultiContextError(f"{label} is not certified")
+    if certificate.get("tree_hash") != profile.get("tree_hash"):
+        raise MultiContextError(f"{label} tree provenance differs")
+    if certificate.get("strategy_hash") != profile.get("strategy_hash"):
+        raise MultiContextError(f"{label} policy provenance differs")
+    if certificate.get("range_hashes") != _range_hashes(profile, f"{label} profile"):
+        raise MultiContextError(f"{label} ordered range provenance differs")
+    if certificate.get("converged") is not True:
+        raise MultiContextError(f"{label} did not converge")
+    scope = certificate.get("exactness_scope")
+    if not isinstance(scope, dict) or scope.get("all_legal_deviations") is not True:
+        raise MultiContextError(f"{label} lacks exact all-legal-deviation scope")
+    if certificate.get("mode") != "exact":
+        raise MultiContextError(f"{label} is not an exact certificate")
+    _finite(certificate.get("nashconv_chips"), f"{label} NashConv")
+    _finite(certificate.get("exploitability_chips"), f"{label} exploitability")
+    return certificate
+
+
 def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dict[str, Any]:
     if report.get("schema") != "pe-strategy-generalization-complete-policy-transfer/v1":
         raise MultiContextError("unsupported complete-transfer report schema")
@@ -41,10 +83,24 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
         status = experiment.get("status")
         if status not in {"supported", "unsupported"}:
             raise MultiContextError("pair status must be supported or unsupported")
-        total = int(experiment.get("total_combo_columns", 0))
-        changed = int(experiment.get("changed_combo_columns", 0))
-        if total < 0 or changed < 0 or changed > total:
+        total = _nonnegative_int(experiment.get("total_combo_columns", 0), "total combo columns")
+        changed = _nonnegative_int(experiment.get("changed_combo_columns", 0), "changed combo columns")
+        uncovered_rows = _nonnegative_int(experiment.get("uncovered_rows", 0), "uncovered rows")
+        if changed > total or uncovered_rows > total:
             raise MultiContextError("invalid changed/total combo coverage")
+        uncovered_categories = experiment.get("uncovered_categories", [])
+        if (not isinstance(uncovered_categories, list) or
+                any(isinstance(value, bool) or not isinstance(value, int) or value < 0
+                    for value in uncovered_categories)):
+            raise MultiContextError("uncovered categories must be nonnegative integers")
+        source_ranges = _range_hashes(source, "source profile")
+        target_ranges = _range_hashes(target, "target profile")
+        target_certificate = _validate_certificate(
+            target.get("certificate"), profile=target, label="target certificate"
+        )
+        target_nashconv = _finite(
+            target_certificate.get("nashconv_chips"), "target NashConv"
+        )
         pair = {
             "experiment_id": experiment["experiment_id"],
             "status": status,
@@ -58,7 +114,7 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
                 "nashconv_chips": _finite(
                     source.get("certificate_nashconv_chips"), "source NashConv"
                 ),
-                "range_hashes": [entry.get("hash") for entry in source.get("ranges", [])],
+                "range_hashes": source_ranges,
             },
             "target": {
                 "profile_id": target.get("profile_id"),
@@ -66,10 +122,8 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
                 "tree_hash": target.get("tree_hash"),
                 "tree_family": target.get("tree_family"),
                 "strategy_hash": target.get("strategy_hash"),
-                "nashconv_chips": _finite(
-                    target.get("certificate_nashconv_chips"), "target NashConv"
-                ),
-                "range_hashes": [entry.get("hash") for entry in target.get("ranges", [])],
+                "nashconv_chips": target_nashconv,
+                "range_hashes": target_ranges,
             },
             "candidate_family": "weighted-made-category-argmax-v1",
             "mapping_ids": sorted({
@@ -79,8 +133,17 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             "mapped_node_count": len(experiment.get("nodes", [])),
             "candidate_policy_hash": transferred.get("strategy_hash"),
             "candidate_nashconv_chips": None,
-            "target_certificate": target.get("certificate"),
+            "target_certificate": target_certificate,
             "candidate_certificate": None,
+            "nashconv_baselines": {
+                "source_solver_chips": _finite(
+                    source.get("certificate_nashconv_chips"), "source NashConv"
+                ),
+                "target_solver_chips": target_nashconv,
+                "candidate_transfer_chips": None,
+                "transfer_delta_basis": "candidate_transfer_minus_target_solver",
+                "source_solver_is_context_only": True,
+            },
             "economic_values": {
                 "target_policy_value_chips": target.get("certificate", {}).get("policy_value_chips"),
                 "candidate_policy_value_chips": None,
@@ -89,16 +152,24 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
                     "source summary stores NashConv but not the complete root value vector"
                 ),
             },
-            "delta_nashconv_transferred_minus_source_chips": None,
+            "delta_nashconv_transferred_minus_target_solver_chips": None,
             "coverage": {
                 "changed_combo_columns": changed,
                 "total_combo_columns": total,
-                "uncovered_rows": int(experiment.get("uncovered_rows", 0)),
-                "uncovered_categories": experiment.get("uncovered_categories", []),
+                "uncovered_rows": uncovered_rows,
+                "uncovered_categories": uncovered_categories,
             },
             "additional_families": {
-                "target_mixed_fit": "unsupported_for_this_pair: no persisted matched certificate",
-                "target_category_argmax": "unsupported_for_this_pair: no persisted matched certificate",
+                "target_mixed_fit": (
+                    "available_for_target_context_only; not a matched source-pair arm"
+                    if target.get("profile_id") == "plo4-solver-two-raise-1"
+                    else "unsupported_for_this_pair: no persisted target-fit certificate"
+                ),
+                "target_category_argmax": (
+                    "available_for_target_context_only; not a matched source-pair arm"
+                    if target.get("profile_id") == "plo4-solver-two-raise-1"
+                    else "unsupported_for_this_pair: no persisted target-fit certificate"
+                ),
                 "constant_action": "unsupported: no comparable persisted candidate",
                 "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
                 "integer_scorecard": "unsupported: no comparable persisted candidate",
@@ -106,13 +177,22 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
         }
         if status == "supported":
             certificate = transferred.get("certificate")
-            if not isinstance(certificate, dict) or certificate.get("verdict") != "certified":
-                raise MultiContextError("supported pair lacks a certified transfer policy")
-            if target.get("tree_hash") != certificate.get("tree_hash"):
-                raise MultiContextError("transfer certificate target tree provenance differs")
+            if transferred.get("strategy_hash") is None:
+                raise MultiContextError("supported pair lacks a candidate policy hash")
+            if target.get("board") is None or target.get("tree_family") is None:
+                raise MultiContextError("supported pair lacks target game context")
+            certificate = _validate_certificate(
+                certificate, profile={
+                    **target,
+                    "strategy_hash": transferred.get("strategy_hash"),
+                }, label="transfer certificate",
+            )
             pair["candidate_nashconv_chips"] = _finite(
                 certificate.get("nashconv_chips"), "candidate NashConv"
             )
+            pair["nashconv_baselines"]["candidate_transfer_chips"] = pair[
+                "candidate_nashconv_chips"
+            ]
             pair["candidate_certificate"] = {
                 "policy_value_chips": None,
                 "best_response_value_chips": None,
@@ -128,18 +208,12 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             delta = experiment.get("paired_delta_transferred_minus_source", {}).get(
                 "nash_conv_chips"
             )
-            pair["delta_nashconv_transferred_minus_source_chips"] = _finite(
-                delta, "paired NashConv delta"
-            )
-            pair["additional_families"]["target_mixed_fit"] = (
-                "available_for_target_context_only; not a matched source-pair arm"
-                if target.get("profile_id") == "plo4-solver-two-raise-1"
-                else "unsupported_for_this_pair: no persisted target-fit certificate"
-            )
-            pair["additional_families"]["target_category_argmax"] = (
-                "available_for_target_context_only; not a matched source-pair arm"
-                if target.get("profile_id") == "plo4-solver-two-raise-1"
-                else "unsupported_for_this_pair: no persisted target-fit certificate"
+            expected_delta = pair["candidate_nashconv_chips"] - pair["target"]["nashconv_chips"]
+            delta_value = _finite(delta, "paired NashConv delta")
+            if not math.isclose(delta_value, expected_delta, rel_tol=0.0, abs_tol=1e-10):
+                raise MultiContextError("paired delta does not match candidate minus target solver")
+            pair["delta_nashconv_transferred_minus_target_solver_chips"] = _finite(
+                expected_delta, "transferred minus target NashConv"
             )
         pairs.append(pair)
     supported = [pair for pair in pairs if pair["status"] == "supported"]
@@ -162,8 +236,8 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             "unsupported_count": len(pairs) - len(supported),
             "source_context_count": len({p["source"]["profile_id"] for p in pairs}),
             "target_context_count": len({p["target"]["profile_id"] for p in pairs}),
-            "mean_supported_delta_nashconv_chips": (
-                sum(p["delta_nashconv_transferred_minus_source_chips"] for p in supported)
+            "mean_supported_delta_nashconv_transferred_minus_target_solver_chips": (
+                sum(p["delta_nashconv_transferred_minus_target_solver_chips"] for p in supported)
                 / len(supported) if supported else None
             ),
         },

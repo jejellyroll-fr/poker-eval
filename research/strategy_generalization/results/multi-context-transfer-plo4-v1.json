@@ -34,7 +34,7 @@
         "uncovered_categories": [],
         "uncovered_rows": 0
       },
-      "delta_nashconv_transferred_minus_source_chips": 163.51871346622553,
+      "delta_nashconv_transferred_minus_target_solver_chips": 163.51871346622553,
       "economic_values": {
         "candidate_policy_value_chips": null,
         "source_policy_value_chips": null,
@@ -50,6 +50,13 @@
         "complete-v1-fold-call-all-in-to-raise05-all-in-v1",
         "complete-v1-fold-call-raise1-to-raise1-v1"
       ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 165.3090909090909,
+        "source_solver_chips": 5.935536083849741,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 1.790377442865366,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
       "source": {
         "board": "Ks9d4c2hTs",
         "nashconv_chips": 5.935536083849741,
@@ -130,8 +137,8 @@
         "constant_action": "unsupported: no comparable persisted candidate",
         "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
         "integer_scorecard": "unsupported: no comparable persisted candidate",
-        "target_category_argmax": "unsupported_for_this_pair: no persisted matched certificate",
-        "target_mixed_fit": "unsupported_for_this_pair: no persisted matched certificate"
+        "target_category_argmax": "available_for_target_context_only; not a matched source-pair arm",
+        "target_mixed_fit": "available_for_target_context_only; not a matched source-pair arm"
       },
       "candidate_certificate": null,
       "candidate_family": "weighted-made-category-argmax-v1",
@@ -146,7 +153,7 @@
         ],
         "uncovered_rows": 30
       },
-      "delta_nashconv_transferred_minus_source_chips": null,
+      "delta_nashconv_transferred_minus_target_solver_chips": null,
       "economic_values": {
         "candidate_policy_value_chips": null,
         "source_policy_value_chips": null,
@@ -162,6 +169,13 @@
         "complete-v2-fold-call-all-in-to-raise05-all-in-v1",
         "complete-v2-fold-call-raise05-v1"
       ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": null,
+        "source_solver_chips": 5.00599120613921,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
       "source": {
         "board": "Tc6s6h4d2c",
         "nashconv_chips": 5.00599120613921,
@@ -265,7 +279,7 @@
         "uncovered_categories": [],
         "uncovered_rows": 0
       },
-      "delta_nashconv_transferred_minus_source_chips": 21.394317910222178,
+      "delta_nashconv_transferred_minus_target_solver_chips": 21.394317910222178,
       "economic_values": {
         "candidate_policy_value_chips": null,
         "source_policy_value_chips": null,
@@ -281,6 +295,13 @@
         "complete-v4-profile0-fold-call-raise05-all-in-identity-v1",
         "complete-v4-profile0-fold-call-raise05-raise1-identity-v1"
       ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 33.373134328358205,
+        "source_solver_chips": 6.318258853713996,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
       "source": {
         "board": "9h7h4h9s2c",
         "nashconv_chips": 6.318258853713996,
@@ -384,7 +405,7 @@
         "uncovered_categories": [],
         "uncovered_rows": 0
       },
-      "delta_nashconv_transferred_minus_source_chips": 16.737601492311732,
+      "delta_nashconv_transferred_minus_target_solver_chips": 16.737601492311732,
       "economic_values": {
         "candidate_policy_value_chips": null,
         "source_policy_value_chips": null,
@@ -400,6 +421,13 @@
         "complete-v4-profile1-fold-call-raise05-all-in-identity-v1",
         "complete-v4-profile1-fold-call-raise05-raise1-identity-v1"
       ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 28.716417910447763,
+        "source_solver_chips": 4.939045172792341,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
       "source": {
         "board": "8h6h3h8s4c",
         "nashconv_chips": 4.939045172792341,
@@ -488,7 +516,7 @@
     "leakage_controls": "No split is inferred from rows or boards; source-target pairs are reported as finite cross-context transfers only."
   },
   "summary": {
-    "mean_supported_delta_nashconv_chips": 67.21687762291981,
+    "mean_supported_delta_nashconv_transferred_minus_target_solver_chips": 67.21687762291981,
     "pair_count": 4,
     "source_context_count": 4,
     "supported_count": 3,
