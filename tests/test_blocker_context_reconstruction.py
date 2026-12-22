@@ -96,3 +96,52 @@ def test_zero_hero_history_reach_is_explicitly_unsupported():
         fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
     )
     assert result["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+
+
+def test_joint_mass_and_conditioned_action_normalization_are_reconstructed():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    report = reconstruct(fixture)
+    ranges = [
+        {entry.split(":", 1)[0]: float(entry.split(":", 1)[1])
+         for entry in source.split(",")}
+        for source in fixture["weighted_ranges"]
+    ]
+    masks = [
+        {row["hand"]: int(row["hand_mask"])
+         for row in next(node for node in fixture["rows"]["nodes"] if node["player"] == seat)["rows"]}
+        for seat in (0, 1)
+    ]
+    expected_joint = sum(
+        w0 * w1 for hand0, w0 in ranges[0].items()
+        for hand1, w1 in ranges[1].items()
+        if not (masks[0][hand0] & masks[1][hand1])
+    )
+    assert report["joint_mass"] == pytest.approx(expected_joint, abs=1e-14)
+    assert all(row["compatible_mass_status"] == "SUPPORTED"
+               for row in report["blocker_contexts"])
+    for row in report["blocker_contexts"]:
+        assert sum(row["opponent_action_mass"].values()) == pytest.approx(1.0, abs=1e-14)
+    api = conditional_opponent_actions(
+        fixture["manifest"], fixture["profile"], fixture["weighted_ranges"], 1, 30, 0
+    )
+    assert sum(item["mass"] for item in api["compatible_opponent_combos"]) == pytest.approx(
+        api["compatible_mass"], abs=1e-14
+    )
+    assert sum(api["probabilities"]) == pytest.approx(1.0, abs=1e-14)
+
+
+def test_stale_tree_and_range_hashes_are_rejected():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    manifest = json.loads(json.dumps(fixture["manifest"]))
+    manifest["tree_hash"] = "stale-tree"
+    with pytest.raises(ValueError, match="tree hashes differ"):
+        conditional_opponent_actions(
+            manifest, fixture["profile"], fixture["weighted_ranges"], 1, 30, 0
+        )
+    profile = json.loads(json.dumps(fixture["profile"]))
+    profile["range_hashes"][0] = "stale-range"
+    profile["strategy_hash"] = canonical_profile_hash(profile)
+    with pytest.raises(ValueError, match="range hashes differ"):
+        conditional_opponent_actions(
+            fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
+        )

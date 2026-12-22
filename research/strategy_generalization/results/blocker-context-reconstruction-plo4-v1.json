@@ -1,644 +1,694 @@
 {
   "blocker_contexts": [
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 0,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.17309102089792822,
+        "bet:1": 0.04879755775110268,
+        "check": 0.7781114213509691
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 0,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.17353457957440402,
+        "bet:1": 0.03542454860775585,
+        "check": 0.7910408718178401
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 0,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.17353457957440402,
+        "bet:1": 0.03542454860775585,
+        "check": 0.7910408718178401
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 0,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.17353457957440402,
+        "bet:1": 0.03542454860775585,
+        "check": 0.7910408718178401
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "7c7d5h4c",
+      "hero_hand": "5c5d4h2c",
       "node": 1,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.26580854949328026,
+        "bet:1": 0.31714105952013943,
+        "check": 0.41705039098658037
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AcAdJcTh",
+      "hero_hand": "QcQdJdJh",
       "node": 1,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.26580854949328026,
+        "bet:1": 0.31714105952013943,
+        "check": 0.41705039098658037
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c"
       ],
-      "hero_hand": "KhKc9s9c",
+      "hero_hand": "AcAhKcKh",
       "node": 1,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.17773541802981285,
+        "bet:1": 0.17386076601061273,
+        "check": 0.6484038159595744
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AsAhQsQh",
+      "hero_hand": "9h9d7s7h",
       "node": 1,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "bet:0.5": 0.26580854949328026,
+        "bet:1": 0.31714105952013943,
+        "check": 0.41705039098658037
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 3,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call": 0.4205884870485838,
+        "fold": 0.3171405656564421,
+        "raise:0.5": 0.15596685106036712,
+        "raise:1": 0.1063040962346069
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 3,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call": 0.5406685722406197,
+        "fold": 0.40766410187929464,
+        "raise:0.5": 0.022924347753878294,
+        "raise:1": 0.028742978126207373
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 3,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call": 0.5406685722406197,
+        "fold": 0.40766410187929464,
+        "raise:0.5": 0.022924347753878294,
+        "raise:1": 0.028742978126207373
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 3,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call": 0.5406685722406197,
+        "fold": 0.40766410187929464,
+        "raise:0.5": 0.022924347753878294,
+        "raise:1": 0.028742978126207373
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "7c7d5h4c",
+      "hero_hand": "5c5d4h2c",
       "node": 6,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5388575399829217,
+        "call": 0.18260231657304446,
+        "fold": 0.2785401434440338
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AcAdJcTh",
+      "hero_hand": "QcQdJdJh",
       "node": 6,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5388575399829217,
+        "call": 0.18260231657304446,
+        "fold": 0.2785401434440338
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c"
       ],
-      "hero_hand": "KhKc9s9c",
+      "hero_hand": "AcAhKcKh",
       "node": 6,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.12313634898372959,
+        "call": 0.056316137745289235,
+        "fold": 0.8205475132709812
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AsAhQsQh",
+      "hero_hand": "9h9d7s7h",
       "node": 6,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5388575399829217,
+        "call": 0.18260231657304446,
+        "fold": 0.2785401434440338
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 9,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.6736514899127649,
+        "fold": 0.3263485100872351
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 9,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5804798851590116,
+        "fold": 0.41952011484098833
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 9,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5804798851590116,
+        "fold": 0.41952011484098833
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 9,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5804798851590116,
+        "fold": 0.41952011484098833
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "7c7d5h4c",
+      "hero_hand": "5c5d4h2c",
       "node": 12,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5833841256503071,
+        "call": 0.10385777068673371,
+        "fold": 0.3127581036629592
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AcAdJcTh",
+      "hero_hand": "QcQdJdJh",
       "node": 12,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5833841256503071,
+        "call": 0.10385777068673371,
+        "fold": 0.3127581036629592
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c"
       ],
-      "hero_hand": "KhKc9s9c",
+      "hero_hand": "AcAhKcKh",
       "node": 12,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.06846724783021874,
+        "call": 0.008295533857470215,
+        "fold": 0.923237218312311
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AsAhQsQh",
+      "hero_hand": "9h9d7s7h",
       "node": 12,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.5833841256503071,
+        "call": 0.10385777068673371,
+        "fold": 0.3127581036629592
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 15,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.7906189450522532,
+        "fold": 0.20938105494774684
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 15,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.7309123315213537,
+        "fold": 0.26908766847864624
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 15,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.7309123315213537,
+        "fold": 0.26908766847864624
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 15,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.7309123315213537,
+        "fold": 0.26908766847864624
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 18,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.042063068534225215,
+        "call": 0.26462323177497965,
+        "fold": 0.4723495565604645,
+        "raise:0.5": 0.22096414313033066
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 18,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.03764369512328265,
+        "call": 0.3397334613143855,
+        "fold": 0.6072185187558948,
+        "raise:0.5": 0.015404324806437084
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 18,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.03764369512328265,
+        "call": 0.3397334613143855,
+        "fold": 0.6072185187558948,
+        "raise:0.5": 0.015404324806437084
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 18,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.03764369512328265,
+        "call": 0.3397334613143855,
+        "fold": 0.6072185187558948,
+        "raise:0.5": 0.015404324806437084
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "7c7d5h4c",
+      "hero_hand": "5c5d4h2c",
       "node": 21,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.6426146781313826,
+        "call": 0.1422565562993145,
+        "fold": 0.21512876556930294
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AcAdJcTh",
+      "hero_hand": "QcQdJdJh",
       "node": 21,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.6426146781313826,
+        "call": 0.1422565562993145,
+        "fold": 0.21512876556930294
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c"
       ],
-      "hero_hand": "KhKc9s9c",
+      "hero_hand": "AcAhKcKh",
       "node": 21,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.09755531665724317,
+        "call": 0.011540822017248153,
+        "fold": 0.8909038613255088
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
       ],
-      "hero_hand": "AsAhQsQh",
+      "hero_hand": "9h9d7s7h",
       "node": 21,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "all-in": 0.6426146781313826,
+        "call": 0.1422565562993145,
+        "fold": 0.21512876556930294
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "5c5d4h2c",
+      "hero_hand": "7c7d5h4c",
       "node": 24,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.6448425548619768,
+        "fold": 0.3551574451380233
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "QcQdJdJh",
+      "hero_hand": "AcAdJcTh",
       "node": 24,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5434158152310039,
+        "fold": 0.45658418476899615
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 1,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "AcAhKcKh",
+      "hero_hand": "KhKc9s9c",
       "node": 24,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5434158152310039,
+        "fold": 0.45658418476899615
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
-        "7c7d5h4c",
-        "AcAdJcTh",
-        "KhKc9s9c",
-        "AsAhQsQh"
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
       ],
-      "hero_hand": "9h9d7s7h",
+      "hero_hand": "AsAhQsQh",
       "node": 24,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5434158152310039,
+        "fold": 0.45658418476899615
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "7c7d5h4c",
-      "node": 27,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AcAdJcTh",
-      "node": 27,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "KhKc9s9c",
-      "node": 27,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AsAhQsQh",
-      "node": 27,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "7c7d5h4c",
-      "node": 30,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AcAdJcTh",
-      "node": 30,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "KhKc9s9c",
-      "node": 30,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AsAhQsQh",
-      "node": 30,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -647,12 +697,15 @@
         "AsAhQsQh"
       ],
       "hero_hand": "5c5d4h2c",
-      "node": 33,
-      "opponent_action_mass": null
+      "node": 27,
+      "opponent_action_mass": {
+        "call-all-in": 0.6638247592296501,
+        "fold": 0.33617524077035
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -661,23 +714,29 @@
         "AsAhQsQh"
       ],
       "hero_hand": "QcQdJdJh",
-      "node": 33,
-      "opponent_action_mass": null
+      "node": 27,
+      "opponent_action_mass": {
+        "call-all-in": 0.6638247592296501,
+        "fold": 0.33617524077035
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
         "7c7d5h4c"
       ],
       "hero_hand": "AcAhKcKh",
-      "node": 33,
-      "opponent_action_mass": null
+      "node": 27,
+      "opponent_action_mass": {
+        "call-all-in": 0.040123181453125885,
+        "fold": 0.959876818546874
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -686,65 +745,15 @@
         "AsAhQsQh"
       ],
       "hero_hand": "9h9d7s7h",
-      "node": 33,
-      "opponent_action_mass": null
+      "node": 27,
+      "opponent_action_mass": {
+        "call-all-in": 0.6638247592296501,
+        "fold": 0.33617524077035
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "7c7d5h4c",
-      "node": 36,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AcAdJcTh",
-      "node": 36,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "KhKc9s9c",
-      "node": 36,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AsAhQsQh",
-      "node": 36,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -753,12 +762,17 @@
         "AsAhQsQh"
       ],
       "hero_hand": "5c5d4h2c",
-      "node": 39,
-      "opponent_action_mass": null
+      "node": 30,
+      "opponent_action_mass": {
+        "call": 0.20705512631939926,
+        "fold": 0.24396575844540389,
+        "raise:0.5": 0.13418672030699974,
+        "raise:1": 0.4147923949281971
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -767,23 +781,33 @@
         "AsAhQsQh"
       ],
       "hero_hand": "QcQdJdJh",
-      "node": 39,
-      "opponent_action_mass": null
+      "node": 30,
+      "opponent_action_mass": {
+        "call": 0.20705512631939926,
+        "fold": 0.24396575844540389,
+        "raise:0.5": 0.13418672030699974,
+        "raise:1": 0.4147923949281971
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
         "7c7d5h4c"
       ],
       "hero_hand": "AcAhKcKh",
-      "node": 39,
-      "opponent_action_mass": null
+      "node": 30,
+      "opponent_action_mass": {
+        "call": 0.07562901132419783,
+        "fold": 0.8400803718330884,
+        "raise:0.5": 0.020189794950911565,
+        "raise:1": 0.06410082189180233
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -792,12 +816,17 @@
         "AsAhQsQh"
       ],
       "hero_hand": "9h9d7s7h",
-      "node": 39,
-      "opponent_action_mass": null
+      "node": 30,
+      "opponent_action_mass": {
+        "call": 0.20705512631939926,
+        "fold": 0.24396575844540389,
+        "raise:0.5": 0.13418672030699974,
+        "raise:1": 0.4147923949281971
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -806,12 +835,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "7c7d5h4c",
-      "node": 42,
-      "opponent_action_mass": null
+      "node": 33,
+      "opponent_action_mass": {
+        "all-in": 0.3387294987198408,
+        "call": 0.3497901720642613,
+        "fold": 0.31148032921589786
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -819,12 +852,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "AcAdJcTh",
-      "node": 42,
-      "opponent_action_mass": null
+      "node": 33,
+      "opponent_action_mass": {
+        "all-in": 0.17204571331594629,
+        "call": 0.42798116427996347,
+        "fold": 0.39997312240409016
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -832,12 +869,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "KhKc9s9c",
-      "node": 42,
-      "opponent_action_mass": null
+      "node": 33,
+      "opponent_action_mass": {
+        "all-in": 0.17204571331594629,
+        "call": 0.42798116427996347,
+        "fold": 0.39997312240409016
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -845,65 +886,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "AsAhQsQh",
-      "node": 42,
-      "opponent_action_mass": null
+      "node": 33,
+      "opponent_action_mass": {
+        "all-in": 0.17204571331594629,
+        "call": 0.42798116427996347,
+        "fold": 0.39997312240409016
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 4,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "AcAhKcKh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "7c7d5h4c",
-      "node": 45,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AcAdJcTh",
-      "node": 45,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "KhKc9s9c",
-      "node": 45,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-      "compatible_opponent_count": 3,
-      "compatible_opponent_hands": [
-        "5c5d4h2c",
-        "QcQdJdJh",
-        "9h9d7s7h"
-      ],
-      "hero_hand": "AsAhQsQh",
-      "node": 45,
-      "opponent_action_mass": null
-    },
-    {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -912,12 +904,15 @@
         "AsAhQsQh"
       ],
       "hero_hand": "5c5d4h2c",
-      "node": 48,
-      "opponent_action_mass": null
+      "node": 36,
+      "opponent_action_mass": {
+        "call-all-in": 0.7360894088360364,
+        "fold": 0.2639105911639636
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -926,23 +921,29 @@
         "AsAhQsQh"
       ],
       "hero_hand": "QcQdJdJh",
-      "node": 48,
-      "opponent_action_mass": null
+      "node": 36,
+      "opponent_action_mass": {
+        "call-all-in": 0.7360894088360364,
+        "fold": 0.2639105911639636
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
         "7c7d5h4c"
       ],
       "hero_hand": "AcAhKcKh",
-      "node": 48,
-      "opponent_action_mass": null
+      "node": 36,
+      "opponent_action_mass": {
+        "call-all-in": 0.15227211243372415,
+        "fold": 0.8477278875662758
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -951,12 +952,15 @@
         "AsAhQsQh"
       ],
       "hero_hand": "9h9d7s7h",
-      "node": 48,
-      "opponent_action_mass": null
+      "node": 36,
+      "opponent_action_mass": {
+        "call-all-in": 0.7360894088360364,
+        "fold": 0.2639105911639636
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -965,12 +969,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "7c7d5h4c",
-      "node": 51,
-      "opponent_action_mass": null
+      "node": 39,
+      "opponent_action_mass": {
+        "all-in": 0.3246196429237415,
+        "call": 0.21598221245426333,
+        "fold": 0.4593981446219952
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -978,12 +986,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "AcAdJcTh",
-      "node": 51,
-      "opponent_action_mass": null
+      "node": 39,
+      "opponent_action_mass": {
+        "all-in": 0.18981209261974055,
+        "call": 0.2200347365969014,
+        "fold": 0.590153170783358
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -991,12 +1003,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "KhKc9s9c",
-      "node": 51,
-      "opponent_action_mass": null
+      "node": 39,
+      "opponent_action_mass": {
+        "all-in": 0.18981209261974055,
+        "call": 0.2200347365969014,
+        "fold": 0.590153170783358
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 3,
       "compatible_opponent_hands": [
         "5c5d4h2c",
@@ -1004,12 +1020,16 @@
         "9h9d7s7h"
       ],
       "hero_hand": "AsAhQsQh",
-      "node": 51,
-      "opponent_action_mass": null
+      "node": 39,
+      "opponent_action_mass": {
+        "all-in": 0.18981209261974055,
+        "call": 0.2200347365969014,
+        "fold": 0.590153170783358
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -1018,12 +1038,15 @@
         "AsAhQsQh"
       ],
       "hero_hand": "5c5d4h2c",
-      "node": 54,
-      "opponent_action_mass": null
+      "node": 42,
+      "opponent_action_mass": {
+        "call-all-in": 0.553170044270273,
+        "fold": 0.446829955729727
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -1032,23 +1055,29 @@
         "AsAhQsQh"
       ],
       "hero_hand": "QcQdJdJh",
-      "node": 54,
-      "opponent_action_mass": null
+      "node": 42,
+      "opponent_action_mass": {
+        "call-all-in": 0.553170044270273,
+        "fold": 0.446829955729727
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 1,
       "compatible_opponent_hands": [
         "7c7d5h4c"
       ],
       "hero_hand": "AcAhKcKh",
-      "node": 54,
-      "opponent_action_mass": null
+      "node": 42,
+      "opponent_action_mass": {
+        "call-all-in": 0.03067533184891469,
+        "fold": 0.9693246681510853
+      }
     },
     {
-      "compatible_mass": null,
-      "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
       "compatible_opponent_count": 4,
       "compatible_opponent_hands": [
         "7c7d5h4c",
@@ -1057,8 +1086,283 @@
         "AsAhQsQh"
       ],
       "hero_hand": "9h9d7s7h",
+      "node": 42,
+      "opponent_action_mass": {
+        "call-all-in": 0.553170044270273,
+        "fold": 0.446829955729727
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "5c5d4h2c",
+      "node": 45,
+      "opponent_action_mass": {
+        "all-in": 0.31503228485399226,
+        "call": 0.1152519602017785,
+        "fold": 0.34314001120163456,
+        "raise:0.5": 0.2265757437425946
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "QcQdJdJh",
+      "node": 45,
+      "opponent_action_mass": {
+        "all-in": 0.31503228485399226,
+        "call": 0.1152519602017785,
+        "fold": 0.34314001120163456,
+        "raise:0.5": 0.2265757437425946
+      }
+    },
+    {
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
+      "compatible_opponent_hands": [
+        "7c7d5h4c"
+      ],
+      "hero_hand": "AcAhKcKh",
+      "node": 45,
+      "opponent_action_mass": {
+        "all-in": 0.023095604255007854,
+        "call": 0.01875757812092882,
+        "fold": 0.937088666504232,
+        "raise:0.5": 0.021058151119831434
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "9h9d7s7h",
+      "node": 45,
+      "opponent_action_mass": {
+        "all-in": 0.31503228485399226,
+        "call": 0.1152519602017785,
+        "fold": 0.34314001120163456,
+        "raise:0.5": 0.2265757437425946
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "7c7d5h4c",
+      "node": 48,
+      "opponent_action_mass": {
+        "all-in": 0.39997912410154657,
+        "call": 0.2382587668582134,
+        "fold": 0.3617621090402399
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "AcAdJcTh",
+      "node": 48,
+      "opponent_action_mass": {
+        "all-in": 0.2659731598427383,
+        "call": 0.2698041145489749,
+        "fold": 0.4642227256082867
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "KhKc9s9c",
+      "node": 48,
+      "opponent_action_mass": {
+        "all-in": 0.2659731598427383,
+        "call": 0.2698041145489749,
+        "fold": 0.4642227256082867
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "AsAhQsQh",
+      "node": 48,
+      "opponent_action_mass": {
+        "all-in": 0.2659731598427383,
+        "call": 0.2698041145489749,
+        "fold": 0.4642227256082867
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "5c5d4h2c",
+      "node": 51,
+      "opponent_action_mass": {
+        "call-all-in": 0.6685771164779454,
+        "fold": 0.3314228835220546
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "QcQdJdJh",
+      "node": 51,
+      "opponent_action_mass": {
+        "call-all-in": 0.6685771164779454,
+        "fold": 0.3314228835220546
+      }
+    },
+    {
+      "compatible_mass": 1.0,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 1,
+      "compatible_opponent_hands": [
+        "7c7d5h4c"
+      ],
+      "hero_hand": "AcAhKcKh",
+      "node": 51,
+      "opponent_action_mass": {
+        "call-all-in": 0.290727945430001,
+        "fold": 0.709272054569999
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "7c7d5h4c",
+        "AcAdJcTh",
+        "KhKc9s9c",
+        "AsAhQsQh"
+      ],
+      "hero_hand": "9h9d7s7h",
+      "node": 51,
+      "opponent_action_mass": {
+        "call-all-in": 0.6685771164779454,
+        "fold": 0.3314228835220546
+      }
+    },
+    {
+      "compatible_mass": 4.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 4,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "AcAhKcKh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "7c7d5h4c",
       "node": 54,
-      "opponent_action_mass": null
+      "opponent_action_mass": {
+        "call-all-in": 0.5499861963886196,
+        "fold": 0.45001380361138044
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "AcAdJcTh",
+      "node": 54,
+      "opponent_action_mass": {
+        "call-all-in": 0.4227608029505436,
+        "fold": 0.5772391970494564
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "KhKc9s9c",
+      "node": 54,
+      "opponent_action_mass": {
+        "call-all-in": 0.4227608029505436,
+        "fold": 0.5772391970494564
+      }
+    },
+    {
+      "compatible_mass": 3.5,
+      "compatible_mass_status": "SUPPORTED",
+      "compatible_opponent_count": 3,
+      "compatible_opponent_hands": [
+        "5c5d4h2c",
+        "QcQdJdJh",
+        "9h9d7s7h"
+      ],
+      "hero_hand": "AsAhQsQh",
+      "node": 54,
+      "opponent_action_mass": {
+        "call-all-in": 0.4227608029505436,
+        "fold": 0.5772391970494564
+      }
     }
   ],
   "campaign_status": "PARTIAL: one frozen solver profile reconstructed; blocker policy arms/held-out models not generated",
@@ -12671,7 +12975,7 @@
     }
   ],
   "reach_audit_max_abs_delta": 1.3877787807814457e-17,
-  "reach_values_status": "exported row reach weights are preserved; an independent path traversal requires combo range weights and joint reach provenance",
+  "reach_values_status": "SUPPORTED: all 80 combo-node reach values reconstructed from explicit ranges and policy paths; maximum absolute delta versus export is reported in reach_audit_max_abs_delta",
   "schema": "pe-plo4-blocker-context-reconstruction/v1",
   "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
   "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",

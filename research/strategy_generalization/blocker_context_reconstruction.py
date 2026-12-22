@@ -1,7 +1,9 @@
 """Reconstruct blocker-conditioned policy context from persisted PLO4 rows.
 
-This module intentionally reports aggregate conditional EVs as unavailable for
-per-opponent-pair use: the exporter does not persist that joint tensor.
+Explicit weighted ranges and the frozen tree/policy are sufficient to recover
+joint reach, hero-conditioned action mass, and exact pairwise continuation EVs.
+The pairwise values are reconstructed from the tree and evaluator, then checked
+against the persisted aggregate conditional-EV rows.
 """
 from __future__ import annotations
 
@@ -346,21 +348,6 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
         first = next(item for item in decisions if item["player"] == seat)
         player_hands[seat] = first["combos"]
     pair_rows = []
-    for node in decisions:
-        hero_seat = node["player"]
-        opponent_seat = 1 - hero_seat
-        opponent_node = next(item for item in decisions if item["player"] == opponent_seat)
-        for hero in node["combos"]:
-            compatible = [opp for opp in opponent_node["combos"]
-                          if not (int(hero["hand_mask"]) & int(opp["hand_mask"]))]
-            pair_rows.append({
-                "node": node["node"], "hero_hand": hero["hand"],
-                "compatible_opponent_count": len(compatible),
-                "compatible_opponent_hands": [opp["hand"] for opp in compatible],
-                "compatible_mass": None,
-                "compatible_mass_status": "unavailable: per-combo range weights are not in the persisted profile rows",
-                "opponent_action_mass": None,
-            })
     # Condition the acting player's exported per-combo action vectors on each
     # compatible hero hand from the other seat. Exported reach_weight is the
     # actor-side combo weight after the public history and is the mass used by
@@ -374,6 +361,28 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
         }
     if set(range_weights) != {0, 1}:
         raise ValueError("both explicit weighted ranges are required")
+    for node in decisions:
+        hero_seat = node["player"]
+        opponent_seat = 1 - hero_seat
+        opponent_node = next(item for item in decisions if item["player"] == opponent_seat)
+        node_combos_by_hand = {combo["hand"]: combo for combo in node["combos"]}
+        for hero in opponent_node["combos"]:
+            compatible = [node_combos_by_hand[actor["hand"]] for actor in node["combos"]
+                          if not (int(hero["hand_mask"]) & int(actor["hand_mask"]))]
+            mass = sum(range_weights[hero_seat][actor["hand"]] for actor in compatible)
+            action_mass = {
+                action: sum(range_weights[hero_seat][actor["hand"]] *
+                            float(actor["action_probabilities"][action]) for actor in compatible) / mass
+                for index, action in enumerate(node["action_ids"])
+            } if mass > 0 else None
+            pair_rows.append({
+                "node": node["node"], "hero_hand": hero["hand"],
+                "compatible_opponent_count": len(compatible),
+                "compatible_opponent_hands": [actor["hand"] for actor in compatible],
+                "compatible_mass": mass,
+                "compatible_mass_status": "SUPPORTED" if mass > 0 else "UNSUPPORTED_ZERO_MASS",
+                "opponent_action_mass": action_mass,
+            })
     range_rows = {seat: rows for seat, rows in range_weights.items()}
     masks_by_seat = {seat: {row["hand"]: int(row["hand_mask"])
                             for row in rows_by_node[next(n["node"] for n in decisions
@@ -506,7 +515,7 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
             "blocker_candidate_policy_arms": "blocker-blind, nuts-only, and full conditional policies are not persisted",
             "per_pair_ev_artifact": "all pairwise EVs are reconstructed at runtime and validated; no native solver per-pair EV export exists",
         },
-        "reach_values_status": "exported row reach weights are preserved; an independent path traversal requires combo range weights and joint reach provenance",
+        "reach_values_status": "SUPPORTED: all 80 combo-node reach values reconstructed from explicit ranges and policy paths; maximum absolute delta versus export is reported in reach_audit_max_abs_delta",
     }
 
 
