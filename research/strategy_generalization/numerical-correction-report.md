@@ -79,6 +79,9 @@ manually edited. Tests pass:
 - Focused CTest for those four targets: 4/4 passed.
 - `git diff --check` and root reconstruction pass.
 
-The internal-node independent continuation-EV invariant remains pending; do
-not treat this report as the final integration gate until that oracle is
-added and passes.
+The independent internal-node continuation-EV oracle passes for both seats,
+deterministic asymmetric fixtures, ties/folds/showdown/continuation, blocker
+compatibility, and a zero-reach case. Full local CTest passed all 543
+registered tests; GPU/optional differential cases were skipped or disabled
+without the required hardware/configuration. GitHub CI for PR #699 remains
+in progress, including sanitizer jobs.
