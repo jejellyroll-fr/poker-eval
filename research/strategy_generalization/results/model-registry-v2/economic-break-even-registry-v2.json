@@ -1,0 +1,25 @@
+{
+  "consumer_artifact": "research/strategy_generalization/results/economic-break-even-v1/economic-break-even-v1.json",
+  "consumer_pr": 713,
+  "historical_source_preserved": true,
+  "models": [
+    {
+      "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "model_id": "target_solver_seat0",
+      "policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "model_id": "check_call_passive_seat0",
+      "policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "revision": "v1"
+    }
+  ],
+  "registry_path": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+  "registry_sha256": "3839e6e3763fd55335ce69c6a04cc9b73952c17904f9f64360848d3df0e16baa",
+  "schema": "pe-555-opponent-consumer-registry-binding/v1",
+  "source_robustness_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+  "source_robustness_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+  "status": "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
+}

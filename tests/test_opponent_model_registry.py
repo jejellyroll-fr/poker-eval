@@ -133,3 +133,17 @@ def test_full_declared_registry_has_eight_v1_models_and_preserves_behavior_dupli
     identities = {item["model_id"]: item["behavioral_policy_hash"] for item in registry["records"]}
     assert ["certified_transfer_seat0", "target_category_argmax_seat0"] in duplicate_groups(identities)
 
+
+def test_downstream_registry_overlays_resolve_all_model_revisions():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
+    for path in (
+        root / "model-registry-v2" / "multimodel-regions-registry-v2.json",
+        root / "model-registry-v2" / "economic-break-even-registry-v2.json",
+    ):
+        binding = __import__("json").loads(path.read_text())
+        assert binding["status"] == "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
+        for reference in binding["models"]:
+            resolved = resolve_registry_ref(registry, reference)
+            assert resolved["behavioral_policy_hash"] == reference["behavioral_policy_hash"]
+
