@@ -65,6 +65,23 @@ profiles by target-tree NashConv, with corrected deltas `+163.5187135`,
 uncovered target categories. Transfer conclusions are bounded to the exact
 declared tree and mapping; no population or economic-EV claim follows.
 
+## Before/after scientific interpretation
+
+- **Fitted-policy quality:** the former conclusion that all seven fitted
+  profiles had higher NashConv changes. Corrected results are six worse and
+  one better (`plo4-solver-multi-size-0`, delta `-0.1080908` chips).
+- **Local held-out transfer:** 10 of 12 pairs still have higher held-out than
+  in-domain local regret; coverage remains `0.1583886`–`1.0`, and maximum
+  local regret remains `176.7465`. The maximum signed EV delta changes from
+  the pre-fix `+186.5959` to `+12.7131` chips; corrected range is
+  `-176.5393`–`+12.7131`.
+- **Complete transfer:** direction is unchanged for the three supported cases
+  (all have higher target-tree NashConv), but magnitudes change substantially.
+  The fourth remains unsupported.
+- **Inconclusive:** no corrected result isolates simplification loss from
+  transfer loss under an identically budgeted target-fit control. No result
+  measures fixed-opponent realized EV loss or population transfer.
+
 ## Regenerated artifacts and tests
 
 Regenerated row/fit reports v1–v4, fitted-policy certifications v1–v3,
