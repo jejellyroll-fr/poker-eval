@@ -13,6 +13,7 @@ from blocker_context_reconstruction import (
     conditional_opponent_actions,
     reconstruct,
 )
+from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
 
 
@@ -163,3 +164,24 @@ def test_stale_tree_and_range_hashes_are_rejected():
         conditional_opponent_actions(
             fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
         )
+
+
+def test_seat_one_opponent_showdown_win_probability_is_not_seat_zero_win():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    result = conditional_opponent_actions(
+        fixture["manifest"], fixture["profile"], fixture["weighted_ranges"], 0, 3, 0
+    )
+    assert result["status"] == "SUPPORTED"
+    ranges = [parse_weighted_range(source, f"range{seat}")
+              for seat, source in enumerate(fixture["weighted_ranges"])]
+    board = fixture["manifest"]["board"].split(",")
+    hero_rank = omaha_best_value(ranges[0][0]["cards"], board)
+    actor_rank = [omaha_best_value(hand["cards"], board) for hand in ranges[1]]
+    for action in result["action_conditioned_continuation"]:
+        for pair in action["compatible_pairs"]:
+            expected = pair["showdown_probability"] * float(
+                actor_rank[pair["opponent_combo_index"]] > hero_rank
+            )
+            assert pair["win_probability"] == pytest.approx(expected)
+            if expected:
+                assert pair["tie_probability"] == 0.0
