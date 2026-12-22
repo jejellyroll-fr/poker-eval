@@ -598,16 +598,6 @@ def evaluate_complete_policy_transfer(
                 target_spec,
             )
             artifact_index = None
-            if policy_artifact_dir is not None:
-                artifact_index = persist_policy_artifacts(
-                    Path(policy_artifact_dir),
-                    experiment_id,
-                    manifest=target_solved["manifest"],
-                    profiles={
-                        "target_solver": target_solved["profile_document"],
-                        "certified_transfer": transferred_document,
-                    },
-                )
             transferred_path = temporary / f"{prefix}-transferred-profile.json"
             rows_export._write_lf(
                 transferred_path,
@@ -627,6 +617,16 @@ def evaluate_complete_policy_transfer(
                 board=target_spec["board"],
                 label=f"transferred certificate {experiment_id}",
             )
+            if policy_artifact_dir is not None:
+                artifact_index = persist_policy_artifacts(
+                    Path(policy_artifact_dir),
+                    experiment_id,
+                    manifest=target_solved["manifest"],
+                    profiles={
+                        "target_solver": target_solved["profile_document"],
+                        "certified_transfer": transferred_document,
+                    },
+                )
             source_certificate = target_solved["certificate"]
             delta_nash = (
                 transferred_certificate["nashconv_chips"] -

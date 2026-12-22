@@ -515,13 +515,6 @@ def evaluate_fitted_policy_certification(
                 fitted_document, manifest_summary, spec
             )
             artifact_index = None
-            if policy_artifact_dir is not None:
-                artifact_index = persist_policy_artifacts(
-                    Path(policy_artifact_dir),
-                    profile_id,
-                    manifest=manifest,
-                    profiles={"source": profile_document, "fitted": fitted_document},
-                )
             fitted_path = temporary / f"{prefix}-fitted-profile.json"
             rows_export._write_lf(
                 fitted_path,
@@ -538,6 +531,13 @@ def evaluate_fitted_policy_certification(
                 board=spec["board"],
                 label=f"fitted certificate {profile_id}",
             )
+            if policy_artifact_dir is not None:
+                artifact_index = persist_policy_artifacts(
+                    Path(policy_artifact_dir),
+                    profile_id,
+                    manifest=manifest,
+                    profiles={"source": profile_document, "fitted": fitted_document},
+                )
             delta_nash = (
                 fitted_certificate["nashconv_chips"] -
                 source_certificate["nashconv_chips"]
