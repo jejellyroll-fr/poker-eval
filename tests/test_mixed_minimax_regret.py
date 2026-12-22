@@ -108,6 +108,16 @@ def test_positive_scaling_preserves_weights_and_scales_regret():
     assert scaled["worst_case_expected_regret_chips"] == pytest.approx(7.0 * base["worst_case_expected_regret_chips"])
 
 
+def test_reviewed_two_million_chip_crossing_game_keeps_mixed_vertex():
+    result = solve_mixed_minimax_regret({
+        "a": {"x": 0.0, "y": 2_000_000.0},
+        "b": {"x": 2_000_000.0, "y": 0.0},
+    })
+    assert result["candidate_weights"] == pytest.approx({"a": 0.5, "b": 0.5})
+    assert result["worst_case_expected_regret_chips"] == pytest.approx(1_000_000.0)
+    assert result["active_worst_case_models"] == ["x", "y"]
+
+
 def test_scale_aware_solution_preserves_mixture_for_tiny_and_large_chip_units():
     matrix = {
         "a": {"m0": 2.0, "m1": -1.0},
