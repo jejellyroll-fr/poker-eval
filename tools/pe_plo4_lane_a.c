@@ -37,6 +37,7 @@
 
 #define PE_LANE_A_MAX_COMBOS 194580u
 #define PE_LANE_A_MAX_FRACTIONS PE_PLO4_RIVER_TREE_MAX_SIZES
+#define PE_LANE_A_MAX_OUTPUT_PATH_BYTES 4096u
 
 typedef struct
 {
@@ -202,8 +203,8 @@ static char *lane_turn_policy_temp_path(const char *path)
 
     if (!path)
         return NULL;
-    length = strlen(path);
-    if (length > SIZE_MAX - 48u)
+    length = strnlen(path, PE_LANE_A_MAX_OUTPUT_PATH_BYTES + 1u);
+    if (length > PE_LANE_A_MAX_OUTPUT_PATH_BYTES || length > SIZE_MAX - 48u)
         return NULL;
     temporary = (char *)malloc(length + 48u);
     if (!temporary)

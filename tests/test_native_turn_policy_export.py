@@ -127,6 +127,24 @@ def test_failed_turn_export_preserves_existing_artifact(tmp_path: Path):
     assert not list(tmp_path.glob("turn-policy.json.tmp.*"))
 
 
+def test_turn_export_rejects_output_path_beyond_supported_bound(tmp_path: Path):
+    output = tmp_path / ("x" * 5000)
+    completed = subprocess.run(
+        [
+            LANE,
+            "--board", "Ac8s6d4h",
+            "--combos", "8",
+            "--iterations", "1",
+            "--turn-policy-export", str(output),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode != 0
+    assert "cannot allocate turn policy path" in completed.stderr
+
+
 def test_generated_turn_policy_rows_follow_canonical_combo_masks(tmp_path: Path):
     generated_path = tmp_path / "generated-order.json"
     generated = subprocess.run(
