@@ -10,6 +10,7 @@
         18.025737308209386
       ],
       "candidate_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "computed_diagnostic_proxy": "SUPPORTED_BLOCKER_BLIND_CATEGORY_PROXY",
       "delta_vs_frozen_target_chips": 8.711897919231683,
       "exploitability_chips": 9.012868654104686,
       "nashconv_chips": 18.025737308209372,
@@ -19,7 +20,7 @@
         33.974262691790614,
         18.025737308209386
       ],
-      "status": "SUPPORTED",
+      "status": "UNSUPPORTED_NO_POPULATION_MODEL",
       "target_seat_ev_chips": 18.025737308209386
     },
     "frozen_solver_reference": {
@@ -32,6 +33,7 @@
         18.025737308209386
       ],
       "candidate_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "computed_diagnostic_proxy": null,
       "delta_vs_frozen_target_chips": 0.0,
       "exploitability_chips": 5.9894082090680145,
       "nashconv_chips": 11.978816418136029,
@@ -41,7 +43,7 @@
         42.6861606110223,
         9.313839388977703
       ],
-      "status": "SUPPORTED",
+      "status": "SUPPORTED_FROZEN_MODEL_ONLY",
       "target_seat_ev_chips": 9.313839388977703
     },
     "full_conditional_combo_heuristic": {
@@ -54,6 +56,7 @@
         18.025737308209386
       ],
       "candidate_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "computed_diagnostic_proxy": null,
       "delta_vs_frozen_target_chips": 8.711897919231683,
       "exploitability_chips": 9.012868654104686,
       "nashconv_chips": 18.025737308209372,
@@ -63,7 +66,7 @@
         33.974262691790614,
         18.025737308209386
       ],
-      "status": "SUPPORTED",
+      "status": "SUPPORTED_FROZEN_MODEL_ONLY",
       "target_seat_ev_chips": 18.025737308209386
     },
     "nuts_blocker_only_heuristic": {
@@ -76,6 +79,7 @@
         18.025737308209386
       ],
       "candidate_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "computed_diagnostic_proxy": null,
       "delta_vs_frozen_target_chips": 8.711897919231683,
       "exploitability_chips": 9.012868654104686,
       "nashconv_chips": 18.025737308209372,
@@ -85,7 +89,7 @@
         33.974262691790614,
         18.025737308209386
       ],
-      "status": "SUPPORTED",
+      "status": "SUPPORTED_FROZEN_MODEL_ONLY",
       "target_seat_ev_chips": 18.025737308209386
     }
   },

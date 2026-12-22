@@ -228,7 +228,15 @@ def evaluate_four_arms(
             "nashconv_chips": sum(gaps),
             "exploitability_chips": sum(gaps) / 2.0,
             "delta_vs_frozen_target_chips": values[seat] - baseline_values[seat],
-            "status": "SUPPORTED",
+            "status": (
+                "UNSUPPORTED_NO_POPULATION_MODEL"
+                if arm_id == "blocker_blind_category_heuristic"
+                else "SUPPORTED_FROZEN_MODEL_ONLY"
+            ),
+            "computed_diagnostic_proxy": (
+                "SUPPORTED_BLOCKER_BLIND_CATEGORY_PROXY"
+                if arm_id == "blocker_blind_category_heuristic" else None
+            ),
         }
     blocker_blind_value = results["blocker_blind_category_heuristic"]["target_seat_ev_chips"]
     for result in results.values():

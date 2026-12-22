@@ -29,6 +29,12 @@ def test_four_arm_proxy_reproduces_root_values_and_reports_missing_population_mo
         18.0257373082094, abs=1e-10
     )
     assert report["scope"]["population_aware_arm_status"] == "UNSUPPORTED_NO_POPULATION_MODEL"
+    assert arms["blocker_blind_category_heuristic"]["status"] == \
+        "UNSUPPORTED_NO_POPULATION_MODEL"
+    assert arms["blocker_blind_category_heuristic"]["computed_diagnostic_proxy"] == \
+        "SUPPORTED_BLOCKER_BLIND_CATEGORY_PROXY"
+    assert arms["nuts_blocker_only_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"
+    assert arms["full_conditional_combo_heuristic"]["status"] == "SUPPORTED_FROZEN_MODEL_ONLY"
     audit = report["independent_blocker_adapter_audit"]
     assert audit["combo_reach_row_count"] == 80
     assert audit["pairwise_ev_audit_row_count"] == 80
