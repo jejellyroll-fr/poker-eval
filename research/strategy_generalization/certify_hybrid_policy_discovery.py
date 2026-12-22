@@ -8,7 +8,7 @@ import hashlib
 import json
 import math
 import os
-import subprocess
+import subprocess  # nosec B404: a validated local native certifier is required for verification.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -65,7 +65,7 @@ def certify(
 
     def run(job: tuple[Path, Path, str, str, float]) -> dict[str, Any]:
         profile_path, certificate_path, candidate_id, model_id, expected = job
-        completed = subprocess.run(
+        completed = subprocess.run(  # nosec B603: static argv; executable is validated under the build root.
             ["./pe-plo4-certify", "--tree-manifest", str(manifest_path),
              "--frozen-strategy", str(profile_path), "--range0", range0,
              "--range1", range1, "--max-iterations", "64"],
