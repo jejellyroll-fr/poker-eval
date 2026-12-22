@@ -12,6 +12,14 @@ action EVs and reach, controlled root-EV impact, and hero-conditioned opponent
 action mass after the two bet histories. The artifact records both candidate
 policy hashes and the composed-policy hashes used by the one-seat experiment.
 
+The bundle includes a verified four-of-a-kind check/bet example, two
+fold-to-call counterexamples with negative conditional call EV, blocker
+conditioned opponent action masses, a profitable fixed-opponent deviation,
+and the complete-profile NashConv tradeoff. It also shows opponent histories
+whose conditional action masses are available but whose policy-dependent root
+reach is zero. A uniform seven-model constructed stress set is labeled as a
+finite proxy with population inference disabled.
+
 Quantitative statements are scoped to one declared range/tree/policy set and a
 frozen target-solver opponent. The node/combo losses are controlled policy
 interventions with recomputed root reach. They do not identify separate causal

@@ -46,6 +46,25 @@ def test_stale_context_and_unsupported_quantitative_claims_fail_closed():
         validate_bundle(unsupported)
 
 
+def test_verified_pattern_examples_cover_the_declared_scientific_claims():
+    bundle = build_bundle(ROOT / "research" / "strategy_generalization")
+    patterns = bundle["verified_patterns"]
+    assert patterns["quads_check_then_bet_transfer"]["controlled_root_ev_loss_chips"] == pytest.approx(
+        0.4331976069, abs=1e-10
+    )
+    call_evs = patterns["fold_to_call_counterexample"]["conditional_call_ev_chips"]
+    assert all(value < 0 for value in call_evs.values())
+    assert patterns["profitable_fixed_opponent_deviation"]["ev_delta_chips"] == pytest.approx(
+        8.7118979192, abs=1e-10
+    )
+    tradeoff = patterns["nominal_ev_and_exploitability_tradeoff"]
+    assert tradeoff["target_argmax_ev_chips"] > tradeoff["target_solver_ev_chips"]
+    assert tradeoff["target_argmax_nashconv_chips"] > tradeoff["target_solver_nashconv_chips"]
+    assert all(row["joint_reach_probability"] == 0.0
+               for row in patterns["unreachable_opponent_decisions"]["nodes"])
+    assert patterns["finite_constructed_opponent_set"]["population_inference"] is False
+
+
 def test_evidence_digest_tampering_is_rejected(tmp_path: Path):
     research = ROOT / "research" / "strategy_generalization"
     bundle = build_bundle(research)

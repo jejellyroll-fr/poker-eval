@@ -38,7 +38,10 @@ def build_bundle(root: Path) -> dict[str, Any]:
         "transfer": "v4-profile0-to-v3-profile1-certified_transfer-profile.json",
         "rows": "../solver-profile-rows-plo4-v3.json",
         "combo_attribution": "combo-attribution-v1.json",
-        "blocker_context": "blocker-context-reconstruction-v1.json",
+        "blocker_context": "../blocker-context-reconstruction-plo4-v1.json",
+        "blocker_ablation": "solver-blocker-ablation-v2.json",
+        "root_certificates": "fixed-opponent-root-ev-plo4-v2.json",
+        "complete_profile_certificates": "five-complete-profile-certificates-v1.json",
     }
     inputs: dict[str, dict[str, Any]] = {}
     hashes: dict[str, str] = {}
@@ -57,16 +60,28 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 if profile["profile_id"] == "plo4-solver-two-raise-1")
     attribution = inputs["combo_attribution"]
     blockers = inputs["blocker_context"]
+    ablation = inputs["blocker_ablation"]
+    root_certificates = inputs["root_certificates"]
+    complete_certificates = inputs["complete_profile_certificates"]["results"]
     composed_argmax = compose_one_seat_policy(reference, argmax, 1)
     composed_transfer = compose_one_seat_policy(reference, transfer, 1)
     if attribution["tree_hash"] != manifest["tree_hash"] or blockers["tree_hash"] != manifest["tree_hash"]:
         raise ValueError("supporting evidence has a different tree hash")
+    if ablation["metadata"]["tree_hash"] != manifest["tree_hash"] or \
+            root_certificates["tree_hash"] != manifest["tree_hash"] or \
+            inputs["complete_profile_certificates"]["tree_hash"] != manifest["tree_hash"]:
+        raise ValueError("certificate evidence has a different tree hash")
     if attribution["target_policy_hash"] != composed_argmax["strategy_hash"] or \
             attribution["transferred_policy_hash"] != composed_transfer["strategy_hash"]:
         raise ValueError("combo attribution target hash differs from target argmax")
     blocker_rows = {(item["node"], item["hero_hand"]): item
                     for item in blockers["hero_conditioned_opponent_actions"]}
     combo_names = ["5c5d4h2c", "QcQdJdJh", "AcAhKcKh", "9h9d7s7h"]
+    certificate_rows = root_certificates["results"]
+
+    def root_result(label: str) -> dict[str, Any]:
+        return next(item for item in certificate_rows if item["label"] == label)
+
     examples = []
     target_seat = 1
     combo_losses = attribution["isolated_combo_transfer_loss_chips"]
@@ -97,7 +112,19 @@ def build_bundle(root: Path) -> dict[str, Any]:
                     str(blocker_node): blocker_rows[(blocker_node, hand)]["action_mass"]
                     for blocker_node in (30, 45)
                 },
+                "compatible_opponent_combo_count": {
+                    str(blocker_node): blocker_rows[(blocker_node, hand)]["compatible_count"]
+                    for blocker_node in (30, 45)
+                },
             })
+    unreachable_profile = root_result("target_fit_made_category_argmax-seat1")
+    unreachable_nodes = [
+        row for row in unreachable_profile["policy_dependent_node_reach"]
+        if row["node"] in (30, 45) and row["joint_reach_probability"] == 0.0
+    ]
+    if len(unreachable_nodes) != 2:
+        raise ValueError("expected both target argmax bet branches to be unreachable")
+    finite_models = ablation["scope"]["constructed_finite_model_set_proxy"]
     bundle = {
         "schema": SCHEMA,
         "bundle_id": "plo4-river-target1-intervention-explanation-v1",
@@ -108,8 +135,8 @@ def build_bundle(root: Path) -> dict[str, Any]:
             "target_profile_id": "plo4-solver-two-raise-1",
             "target_seat": target_seat,
             "frozen_opponent": "target solver policy, seat 0",
-            "joint_weighted_mass": 16.75,
-            "compatible_private_hand_pairs": 13,
+            "joint_weighted_mass": attribution["joint_weighted_mass"],
+            "compatible_private_hand_pairs": attribution["compatible_private_hand_pairs"],
         },
         "policies": {
             "reference_hash": reference["strategy_hash"],
@@ -127,8 +154,69 @@ def build_bundle(root: Path) -> dict[str, Any]:
             "shapley_economic_loss_chips": attribution["shapley_economic_loss_chips"],
             "reach_audit_max_abs_delta": blockers["reach_audit_max_abs_delta"],
             "pairwise_ev_audit_max_abs_delta": blockers["pairwise_ev_audit_max_abs_delta"],
+            "joint_weighted_mass": attribution["joint_weighted_mass"],
         },
         "examples": examples,
+        "verified_patterns": {
+            "quads_check_then_bet_transfer": {
+                "combo": "AcAhKcKh",
+                "card_fact": "two king hole cards plus Kd and Ks on the board make four kings",
+                "target_argmax_action": "check",
+                "transferred_action": "bet:0.5",
+                "controlled_root_ev_loss_chips": combo_losses["AcAhKcKh"],
+            },
+            "fold_to_call_counterexample": {
+                "combos": ["5c5d4h2c", "9h9d7s7h"],
+                "target_argmax_action": "fold",
+                "transferred_action": "call",
+                "conditional_call_ev_chips": {
+                    hand: next(example["conditional_action_ev_chips"][1]
+                               for example in examples
+                               if example["node"] == 3 and example["combo"] == hand)
+                    for hand in ("5c5d4h2c", "9h9d7s7h")
+                },
+                "controlled_root_ev_loss_chips": {
+                    hand: combo_losses[hand] for hand in ("5c5d4h2c", "9h9d7s7h")
+                },
+            },
+            "blocker_conditioned_action_mass": {
+                hand: {
+                    str(node): {
+                        "compatible_opponent_combos": blocker_rows[(node, hand)]["compatible_count"],
+                        "action_mass": blocker_rows[(node, hand)]["action_mass"],
+                    }
+                    for node in (30, 45)
+                }
+                for hand in ("AcAhKcKh", "5c5d4h2c")
+            },
+            "profitable_fixed_opponent_deviation": {
+                "baseline_policy": "target solver",
+                "candidate_policy": "target-fit category argmax",
+                "frozen_opponent": "target solver seat 0",
+                "baseline_target_seat_ev_chips": root_result("target_solver-seat1")["policy_value_chips"][1],
+                "candidate_target_seat_ev_chips": root_result("target_fit_made_category_argmax-seat1")["policy_value_chips"][1],
+                "ev_delta_chips": root_result("target_fit_made_category_argmax-seat1")["policy_value_chips"][1]
+                - root_result("target_solver-seat1")["policy_value_chips"][1],
+            },
+            "nominal_ev_and_exploitability_tradeoff": {
+                "target_solver_ev_chips": complete_certificates["target_solver"]["policy_value_chips"][1],
+                "target_solver_nashconv_chips": complete_certificates["target_solver"]["nashconv_chips"],
+                "target_argmax_ev_chips": complete_certificates["target_fit_category_argmax"]["policy_value_chips"][1],
+                "target_argmax_nashconv_chips": complete_certificates["target_fit_category_argmax"]["nashconv_chips"],
+                "scope": "complete profile certificate, distinct from fixed-opponent EV",
+            },
+            "unreachable_opponent_decisions": {
+                "profile": "target-fit category argmax seat 1",
+                "nodes": unreachable_nodes,
+                "interpretation": "conditional blocker masses are available at these histories, but policy-dependent root reach is zero, so these rows add no current root EV",
+            },
+            "finite_constructed_opponent_set": {
+                "population_inference": finite_models["population_inference"],
+                "prior": finite_models["prior"],
+                "uniform_mean_root_ev_chips": finite_models["uniform_prior_mean_root_ev_chips"],
+                "worst_case_root_ev_chips": finite_models["worst_case_root_ev_chips"],
+            },
+        },
         "unsupported": [
             {"claim": "population-level blocker benefit", "status": "UNSUPPORTED",
              "reason": "the evidence is one frozen target-solver opponent, not an observed population"},
