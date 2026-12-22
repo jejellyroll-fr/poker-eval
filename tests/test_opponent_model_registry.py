@@ -123,6 +123,10 @@ def test_consumer_manifest_marks_only_verified_adoptions_as_migrated():
     assert consumers[708]["status"] == "PENDING_BRANCH_SYNC"
     assert consumers[708]["revision"] == "v2"
     assert consumers[709]["status"] == "PENDING_BRANCH_SYNC"
+    assert consumers[717]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[719]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[717]["registry_v2_experiment"] == "PENDING_NEW_VERIFIED_EV_MATRIX"
+    assert consumers[719]["source_matrix_sha256"] == "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
 def test_full_declared_registry_has_eight_v1_models_and_preserves_behavior_duplicate():
