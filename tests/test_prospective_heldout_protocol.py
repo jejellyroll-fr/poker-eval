@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 from freeze_prospective_heldout import build_plan
-from run_frozen_heldout_baselines import _baseline
+from run_frozen_heldout_baselines import _baseline, validate_frozen_plan
+from solver_profiles import validate_certificate
 
 
 def test_frozen_plan_uses_new_suit_distinct_boards_and_zero_tuning():
@@ -39,6 +40,56 @@ def test_baseline_policies_do_not_depend_on_action_ev_or_solver_frequencies():
     bet_half = _baseline(profile, "bet_half_when_legal")
     assert always_check["decisions"][0]["probabilities"] == [[1.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
     assert bet_half["decisions"][0]["probabilities"] == [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0], [0.0, 0.0]]
+
+
+def test_changed_frozen_plan_is_rejected_even_when_fixture_hash_is_unchanged():
+    plan = build_plan()
+    changed = json.loads(json.dumps(plan))
+    changed["acceptance"]["require_exact_best_response_certificate"] = False
+    assert changed["fixture_sha256"] == plan["fixture_sha256"]
+    try:
+        validate_frozen_plan(changed, ROOT / plan["fixture_path"])
+    except ValueError as error:
+        assert "differs from the plan rebuilt" in str(error)
+    else:
+        raise AssertionError("changed plan with unchanged fixture hash was accepted")
+
+
+def test_certificate_validator_rejects_non_exact_mode_or_guarantee():
+    certificate = {
+        "schema": "pe-plo4-tree-certification/v1",
+        "verdict": "certified",
+        "converged": True,
+        "mode": "exact",
+        "guarantee": "nash",
+        "tree_hash": "tree",
+        "strategy_hash": "strategy",
+        "range_hashes": ["range0", "range1"],
+        "board": "AsKdQcJh2s",
+        "exactness_scope": {
+            "br_mode": "exact_best_response",
+            "all_legal_deviations": True,
+        },
+        "nashconv": {"chips": 2.0},
+        "exploitability": {"chips": 1.0},
+        "br_gap": {"chips": [1.0, 1.0]},
+    }
+    for field, value in (("mode", "approximate"), ("guarantee", "heuristic")):
+        changed = dict(certificate)
+        changed[field] = value
+        try:
+            validate_certificate(
+                changed,
+                expected_tree_hash="tree",
+                expected_strategy_hash="strategy",
+                expected_range_hashes=["range0", "range1"],
+                board="AsKdQcJh2s",
+                label="test certificate",
+            )
+        except ValueError as error:
+            assert "exact mode with Nash guarantee" in str(error)
+        else:
+            raise AssertionError(f"certificate with {field}={value!r} was accepted")
 
 
 def test_checked_in_report_has_fresh_certified_outputs_and_no_generalization_claim():

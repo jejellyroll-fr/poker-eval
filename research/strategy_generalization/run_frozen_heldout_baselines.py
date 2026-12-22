@@ -12,7 +12,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from freeze_prospective_heldout import _board_key
+from freeze_prospective_heldout import _board_key, build_plan
 from solver_profiles import (
     _certify_command,
     _lane_command,
@@ -50,12 +50,21 @@ def _object_sha256(value: Any) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def validate_frozen_plan(protocol: dict[str, Any], fixture_path: Path) -> dict[str, Any]:
+    """Rebuild the complete plan from the fixture and reject any plan drift."""
+    expected = build_plan(fixture_path)
+    if protocol != expected:
+        raise ValueError("frozen heldout plan differs from the plan rebuilt from fixture")
+    return expected
+
+
 def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
         output_path: Path, protocol_path: Path) -> dict[str, Any]:
     protocol = json.loads(protocol_path.read_text())
     fixture_bytes = fixture_path.read_bytes()
     if hashlib.sha256(fixture_bytes).hexdigest() != protocol["fixture_sha256"]:
         raise ValueError("frozen fixture hash mismatch")
+    protocol = validate_frozen_plan(protocol, fixture_path)
     fixture = validate_fixture(json.loads(fixture_bytes))
     if protocol.get("candidate_generation", {}).get("tuning_budget") != 0:
         raise ValueError("frozen held-out protocol must prohibit tuning")

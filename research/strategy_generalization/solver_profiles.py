@@ -659,6 +659,9 @@ def validate_certificate(certificate: Any, *, expected_tree_hash: str,
     _require(certificate.get("verdict") == "certified" and
              certificate.get("converged") is True,
              f"{label} is not certified and converged")
+    _require(certificate.get("mode") == "exact" and
+             certificate.get("guarantee") == "nash",
+             f"{label} must report exact mode with Nash guarantee")
     _require(certificate.get("tree_hash") == expected_tree_hash,
              f"{label} tree hash differs")
     _require(certificate.get("strategy_hash") == expected_strategy_hash,
