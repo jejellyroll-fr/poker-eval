@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import math
+import subprocess
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -219,6 +222,87 @@ def evaluate_finite_opponent_set(
     }
 
 
+def certify_finite_opponent_set(
+    certifier: Path,
+    manifest_path: Path,
+    manifest: dict[str, Any],
+    reference: dict[str, Any],
+    candidate_profiles: Mapping[str, dict[str, Any]],
+    opponent_models: Mapping[str, dict[str, Any]],
+    ranges_text: tuple[str, str],
+    python_values: Mapping[str, Mapping[str, float]],
+    *,
+    hero_seat: int = 1,
+    max_iterations: int = 64,
+    tolerance: float = 1e-10,
+) -> dict[str, Any]:
+    """Cross-check all combined finite-model profiles with native certifier."""
+    if not certifier.is_file():
+        raise FileNotFoundError(f"native certifier not found: {certifier}")
+    certificates: dict[str, dict[str, Any]] = {}
+    max_delta = 0.0
+    with tempfile.TemporaryDirectory(prefix="poker-eval-robustness-") as temp_dir:
+        temp = Path(temp_dir)
+        for candidate_id, candidate in candidate_profiles.items():
+            for model_id, model in opponent_models.items():
+                hero_policy = compose_one_seat_policy(reference, candidate, hero_seat)
+                joint = compose_one_seat_policy(hero_policy, model, 1 - hero_seat)
+                combined_id = f"{candidate_id}__vs__{model_id}"
+                policy_path = temp / f"{combined_id}.json"
+                policy_path.write_text(
+                    json.dumps(joint, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+                )
+                command = [
+                    str(certifier), "--tree-manifest", str(manifest_path),
+                    "--frozen-strategy", str(policy_path),
+                    "--range0", ranges_text[0], "--range1", ranges_text[1],
+                    "--max-iterations", str(max_iterations),
+                ]
+                completed = subprocess.run(command, capture_output=True, text=True,
+                                           timeout=120, check=False)
+                if completed.returncode != 0:
+                    raise SolverProfileError(
+                        f"native certifier failed for {combined_id}: {completed.stderr.strip()}"
+                    )
+                certificate = json.loads(completed.stdout)
+                native_value = float(certificate["policy_value"]["chips"][hero_seat])
+                python_value = float(python_values[candidate_id][model_id])
+                delta = abs(native_value - python_value)
+                max_delta = max(max_delta, delta)
+                if (certificate.get("verdict") != "certified" or not certificate.get("converged")
+                        or certificate.get("strategy_hash") != joint["strategy_hash"]
+                        or delta > tolerance):
+                    raise SolverProfileError(
+                        f"native/Python mismatch for {combined_id}: {delta:.17g} chips"
+                    )
+                certificates[combined_id] = {
+                    "candidate_id": candidate_id,
+                    "opponent_model_id": model_id,
+                    "candidate_policy_hash": candidate["strategy_hash"],
+                    "opponent_policy_hash": model["strategy_hash"],
+                    "combined_policy_hash": joint["strategy_hash"],
+                    "native_root_ev_chips": certificate["policy_value"]["chips"],
+                    "native_best_response_ev_chips": certificate["br_value"]["chips"],
+                    "native_nashconv_chips": certificate["nashconv"]["chips"],
+                    "native_verdict": certificate["verdict"],
+                    "python_hero_root_ev_chips": python_value,
+                    "absolute_root_ev_delta_chips": delta,
+                    "br_iterations": certificate["br_iterations"],
+                }
+    return {
+        "status": "VERIFIED",
+        "method": "pe-plo4-certify exact declared-tree root and BR",
+        "certifier": certifier.name,
+        "certifier_sha256": hashlib.sha256(certifier.read_bytes()).hexdigest(),
+        "manifest_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
+        "max_iterations": max_iterations,
+        "comparison_tolerance_chips": tolerance,
+        "combined_profile_count": len(certificates),
+        "max_abs_python_vs_native_root_delta_chips": max_delta,
+        "profiles": certificates,
+    }
+
+
 def _ranking_reversals(rankings: Mapping[str, list[str]]) -> list[dict[str, Any]]:
     rows = list(rankings.items())
     reversals = []
@@ -249,12 +333,33 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
     return manifest, target, mixed, argmax, transfer, ranges
 
 
-def build_report(root: Any) -> dict[str, Any]:
+def build_report(root: Any, certifier: Path | None = None) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, aggregate_check = build_finite_model_set(target, mixed, argmax, transfer, ranges)
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
+    report["opponent_model_policy_documents"] = models
+    if certifier is None:
+        report["native_certification"] = {"status": "NOT_EXECUTED", "profiles": {}}
+    else:
+        native = certify_finite_opponent_set(
+            certifier,
+            root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
+            manifest, target, candidates, models, ranges,
+            report["candidate_ev_by_model_chips"],
+        )
+        native["reproduction"] = {
+            "command": "python3 research/strategy_generalization/opponent_robustness.py "
+                       "--certify build-economic/tools/pe-plo4-certify "
+                       "--output research/strategy_generalization/results/opponent-robustness-v1.json",
+            "build_command": "cmake --preset release -B build-economic && "
+                             "cmake --build build-economic --target pe-plo4-certify -j 8",
+            "range0": ranges[0],
+            "range1": ranges[1],
+            "manifest_relative_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
+        }
+        report["native_certification"] = native
     hands = [parse_weighted_range(ranges[seat], f"range{seat}") for seat in (0, 1)]
     compatible_pairs = sum(
         1 for hand0 in hands[0] for hand1 in hands[1]
@@ -272,6 +377,7 @@ def build_report(root: Any) -> dict[str, Any]:
                            "range_hashes": target["range_hashes"],
                            "compatible_private_hand_pairs": compatible_pairs,
                            "joint_weighted_mass": joint_mass},
+        "reproduction_ranges": {"range0": ranges[0], "range1": ranges[1]},
         "aggregate_preserving_model_check": aggregate_check,
         "policy_hashes": {"target_solver": target["strategy_hash"],
                           "target_mixed_fit": mixed["strategy_hash"],
@@ -283,9 +389,12 @@ def build_report(root: Any) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--certify", type=Path,
+                        help="optional pe-plo4-certify executable for native cross-check")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
-    encoded = json.dumps(build_report(root), indent=2, sort_keys=True, allow_nan=False) + "\n"
+    encoded = json.dumps(build_report(root, args.certify), indent=2, sort_keys=True,
+                         allow_nan=False) + "\n"
     if args.output is None:
         print(encoded, end="")
     else:

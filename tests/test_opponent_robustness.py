@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -52,3 +53,15 @@ def test_root_ev_robustness_is_exact_and_finite_set_scoped():
     assert report["worst_case_ev_chips"]["target_solver"] <= report["nominal_ev_chips"]["target_solver"]
     assert report["finite_model_set_only"] is True
     assert "not observed held-out opponents" in report["limitations"][0]
+
+
+def test_persisted_native_cross_check_covers_all_candidate_model_pairs():
+    report_path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    report = json.loads(report_path.read_text())
+    native = report["native_certification"]
+    assert native["status"] == "VERIFIED"
+    assert native["combined_profile_count"] == 21
+    assert native["max_abs_python_vs_native_root_delta_chips"] <= 1e-10
+    assert len(native["profiles"]) == 21
+    assert len(report["opponent_model_policy_documents"]) == 7
+    assert native["reproduction"]["range0"] == report["reproduction_ranges"]["range0"]
