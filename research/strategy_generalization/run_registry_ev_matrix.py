@@ -41,6 +41,15 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _report_path(path: Path) -> str:
+    """Use checkout-relative paths in-repo and explicit absolute paths outside it."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
 def _load_policies() -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
     source_bytes = SOURCE_PATH.read_bytes()
@@ -281,10 +290,10 @@ def _evaluate_version(
                     "verdict": certificate["verdict"],
                     "converged": certificate["converged"],
                     "exactness_scope": certificate.get("exactness_scope"),
-                    "certificate_path": str(cert_path.relative_to(ROOT)),
+                "certificate_path": _report_path(cert_path),
                     "certificate_sha256": hashlib.sha256(cert_bytes).hexdigest(),
                 },
-                "combined_profile_path": str(profile_path.relative_to(ROOT)),
+                "combined_profile_path": _report_path(profile_path),
                 "combined_profile_sha256": _sha256(profile_path),
             }
     output = {
@@ -317,6 +326,8 @@ def _evaluate_version(
             "native_certifier_sha256": _sha256(certifier),
             "matrix_generator_sha256": _sha256(Path(__file__)),
             "python_native_comparison_tolerance_chips": CERTIFICATE_TOLERANCE_CHIPS,
+            "output_root": _report_path(output_root),
+            "output_root_is_external": not output_root.resolve().is_relative_to(ROOT),
         },
         "independent_reconstruction": {
             "method": "Python exhaustive_pair_policy_values independently enumerates compatible hand pairs, tree actions, and policy probabilities; compares both seats to native exact fixed-policy certificate root values.",
@@ -345,7 +356,9 @@ def _evaluate_version(
     manifest_out = {
         "schema": "pe-555-registry-ev-matrix-dependency-manifest/v1",
         "matrix_revision": version,
-        "report": str(out_path.relative_to(ROOT)),
+        "report": _report_path(out_path),
+        "output_root": _report_path(output_root),
+        "output_root_is_external": not output_root.resolve().is_relative_to(ROOT),
         "report_sha256": _sha256(out_path),
         "dependencies": output["dependencies"],
         "source_lineage": {
@@ -360,7 +373,7 @@ def _evaluate_version(
         },
         "independent_reconstruction": output["independent_reconstruction"],
         "ev_matrix": {
-            "report_path": str(out_path.relative_to(ROOT)),
+            "report_path": _report_path(out_path),
             "report_sha256": _sha256(out_path),
             "candidate_count": len(candidates),
             "opponent_count": len(opponents),

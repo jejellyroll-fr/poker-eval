@@ -39,14 +39,19 @@ the 36 role-compatible registered combinations described above.
 ## Reproduction
 
 ```sh
-rtk cmake --preset release -B build-registry-ev-matrix
-rtk cmake --build build-registry-ev-matrix --target pe-plo4-certify -j 8
+rtk cmake --preset release -B build-economic
+rtk cmake --build build-economic --target pe-plo4-certify -j 8
 rtk python3 research/strategy_generalization/run_registry_ev_matrix.py \
-  --certifier build-registry-ev-matrix/tools/pe-plo4-certify
-rtk pytest -q tests/test_registry_ev_matrix.py  # 4 passed
+  --certifier build-economic/tools/pe-plo4-certify
+rtk pytest -q tests/test_registry_ev_matrix.py  # 6 passed
 ```
 
 Machine-readable reports and dependency manifests are in
 `results/registry-ev-matrix-v1/` and `results/registry-ev-matrix-v2/`.
 The exact historical source copy used for v1 comparisons is stored as
 `results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json`.
+
+`--output-root` may point outside the checkout. Reports then record the
+resolved absolute output-root and artifact paths; in-checkout outputs remain
+checkout-relative. The source inputs and certifier must still be under the
+checkout's permitted build roots.

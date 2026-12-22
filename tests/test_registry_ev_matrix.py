@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from run_registry_ev_matrix import _load_policies, _run_certifier
+from run_registry_ev_matrix import _load_policies, _report_path, _run_certifier
 from solver_profiles import SolverProfileError
 
 
@@ -110,3 +110,10 @@ def test_native_certifier_rejects_executables_outside_build_roots(tmp_path):
     untrusted.chmod(0o755)
     with pytest.raises(SolverProfileError, match="repository build directory"):
         _run_certifier(untrusted, Path("profile.json"), ("range0", "range1"), "test")
+
+
+def test_report_paths_are_relative_in_checkout_and_explicit_outside(tmp_path):
+    in_checkout = _report_path(ROOT / "build-economic" / "registry-ev-matrix-v1")
+    outside = _report_path(tmp_path / "registry-ev-matrix-v1")
+    assert in_checkout == "build-economic/registry-ev-matrix-v1"
+    assert Path(outside).is_absolute()
