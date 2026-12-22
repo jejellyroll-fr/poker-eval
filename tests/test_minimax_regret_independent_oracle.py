@@ -110,10 +110,68 @@ def test_large_and_small_scale_preserve_optimal_mixtures_and_objectives():
         )
 
 
+def test_extreme_representable_scales_preserve_independent_primal_dual_weights():
+    matrix = {
+        "A": {"m0": 1.0, "m1": 0.0},
+        "B": {"m0": 0.0, "m1": 1.0},
+    }
+    baseline = independent_minimax_regret(matrix)
+    for scale in (1e-300, 1e300):
+        scaled = {candidate: {model: value * scale for model, value in row.items()}
+                  for candidate, row in matrix.items()}
+        result = independent_minimax_regret(scaled)
+        assert result["candidate_weights"] == pytest.approx(
+            baseline["candidate_weights"], abs=1e-12
+        )
+        assert result["dual_model_weights"] == pytest.approx(
+            baseline["dual_model_weights"], abs=1e-12
+        )
+        assert result["worst_case_expected_regret"] == pytest.approx(
+            scale * baseline["worst_case_expected_regret"], rel=1e-12, abs=0.0
+        )
+
+
+def test_finite_input_subtraction_overflow_is_rejected_explicitly():
+    matrix = {
+        "A": {"m0": 1e308, "m1": -1e308},
+        "B": {"m0": -1e308, "m1": 1e308},
+    }
+    with pytest.raises(ValueError, match="outside the finite chip range"):
+        independent_minimax_regret(matrix)
+
+
+def test_independent_oracle_accepts_more_than_eight_candidates():
+    matrix = {
+        **{f"candidate-{index}": {"m0": float(index), "m1": float(8 - index)}
+           for index in range(9)}
+    }
+    result = independent_minimax_regret(matrix)
+    assert len(result["candidates"]) == 9
+    assert math.fsum(result["candidate_weights"].values()) == pytest.approx(1.0)
+    assert result["worst_case_expected_regret"] == pytest.approx(4.0)
+
+
 def test_small_objective_improvement_is_not_discarded_by_feasibility_tolerance():
     result = independent_minimax_regret({"A": {"m": 0.0}, "B": {"m": -1e-12}})
     assert result["candidate_weights"] == pytest.approx({"A": 1.0, "B": 0.0})
     assert result["worst_case_expected_regret"] == pytest.approx(0.0, abs=1e-24)
+
+
+def test_negative_evs_duplicate_columns_equivalent_and_dominated_candidates():
+    matrix = {
+        "A": {"m0": -100.0, "m1": -102.0, "m1-copy": -102.0},
+        "A-equivalent": {"m0": -100.0, "m1": -102.0, "m1-copy": -102.0},
+        "B": {"m0": -103.0, "m1": -100.0, "m1-copy": -100.0},
+        "dominated": {"m0": -104.0, "m1": -104.0, "m1-copy": -104.0},
+    }
+    result = independent_minimax_regret(matrix)
+    assert result["worst_case_expected_regret"] == pytest.approx(1.2, abs=1e-12)
+    assert result["candidate_weights"]["B"] == pytest.approx(0.4, abs=1e-12)
+    assert result["candidate_weights"]["dominated"] == pytest.approx(0.0, abs=1e-12)
+    assert result["per_model_expected_regret"]["m1"] == pytest.approx(
+        result["per_model_expected_regret"]["m1-copy"], abs=1e-12
+    )
+    assert math.fsum(result["candidate_weights"].values()) == pytest.approx(1.0)
 
 
 def test_exhaustive_oracle_rejects_unbounded_active_set_counts():

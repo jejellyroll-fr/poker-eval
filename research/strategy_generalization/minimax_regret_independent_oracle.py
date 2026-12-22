@@ -7,6 +7,7 @@ is practical for the small finite-model matrices in this research campaign.
 
 from __future__ import annotations
 
+import decimal
 import itertools
 import math
 from collections.abc import Mapping, Sequence
@@ -15,15 +16,23 @@ from typing import Any
 MAX_ACTIVE_SETS_PER_SIDE = 250_000
 
 
-def _solve_square(matrix: Sequence[Sequence[float]], vector: Sequence[float], tol: float = 1e-12) -> list[float] | None:
+def _solve_square(matrix: Sequence[Sequence[float]], vector: Sequence[float],
+                  tol: float | None = None) -> list[float] | None:
     n = len(vector)
     if len(matrix) != n or any(len(row) != n for row in matrix):
         return None
     augmented = [[float(value) for value in row] + [float(vector[index])]
                  for index, row in enumerate(matrix)]
+    for row in augmented:
+        row_scale = max((abs(value) for value in row[:-1]), default=0.0)
+        if row_scale == 0.0 or not math.isfinite(row_scale):
+            return None
+        for index in range(n + 1):
+            row[index] /= row_scale
+    threshold = tol if tol is not None else math.ulp(1.0) * max(1, n) * 32
     for column in range(n):
         pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
-        if abs(augmented[pivot][column]) <= tol:
+        if abs(augmented[pivot][column]) <= threshold:
             return None
         augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
         scale = augmented[column][column]
@@ -68,9 +77,15 @@ def _validate_matrix(candidate_evs: Mapping[str, Mapping[str, float]],
         row: list[float] = []
         for model in model_ids:
             value = values[model]
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError("all candidate/model EVs must be finite real numbers")
+            try:
+                converted = float(value)
+            except OverflowError as error:
+                raise ValueError("all candidate/model EVs must be finite real numbers") from error
+            if not math.isfinite(converted):
                 raise ValueError("all candidate/model EVs must be finite real numbers")
-            row.append(float(value))
+            row.append(converted)
         rows.append(row)
     return candidates, model_ids, rows
 
@@ -92,6 +107,7 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
       sum_m w_m EV[s,m] <= t for every candidate s.
     """
     candidates, model_ids, ev = _validate_matrix(candidate_evs, models)
+    raw_ev = [row[:] for row in ev]
     n, k = len(candidates), len(model_ids)
     active_set_count = math.comb(n + k, n)
     if active_set_count > MAX_ACTIVE_SETS_PER_SIDE:
@@ -104,15 +120,39 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
     # Subtract each model's best candidate and normalize the remaining regret
     # scale. Column shifts cancel from regret, while normalization makes
     # feasibility residuals independent of the units used by callers.
-    best = [max(ev[candidate][model] for candidate in range(n)) for model in range(k)]
-    ev = [[ev[candidate][model] - best[model] for model in range(k)]
-          for candidate in range(n)]
-    objective_scale = max((abs(value) for row in ev for value in row), default=0.0)
-    if objective_scale > 0.0:
-        ev = [[value / objective_scale for value in row] for row in ev]
+    best_decimal = [max(decimal.Decimal.from_float(ev[candidate][model])
+                        for candidate in range(n)) for model in range(k)]
+    regret_decimal = [[best_decimal[model] - decimal.Decimal.from_float(ev[candidate][model])
+                       for model in range(k)] for candidate in range(n)]
+    objective_scale = max((value for row in regret_decimal for value in row),
+                          default=decimal.Decimal(0))
+    if objective_scale > 0:
+        regret = [[float(value / objective_scale) for value in row]
+                  for row in regret_decimal]
     else:
-        objective_scale = 1.0
+        regret = [[0.0] * k for _ in range(n)]
+    # Work in normalized regret units. The primal and dual enumerations below
+    # remain independent of the production optimizer.
+    ev = [[-value for value in row] for row in regret]
     best = [0.0] * k
+
+    def chips(value: float, label: str) -> float:
+        try:
+            result = float(decimal.Decimal.from_float(value) * objective_scale)
+        except (OverflowError, decimal.InvalidOperation) as error:
+            raise ValueError(f"{label} is outside the finite chip range") from error
+        if not math.isfinite(result):
+            raise ValueError(f"{label} is outside the finite chip range")
+        return result
+
+    def finite_decimal(value: decimal.Decimal, label: str) -> float:
+        try:
+            result = float(value)
+        except OverflowError as error:
+            raise ValueError(f"{label} is outside the finite chip range") from error
+        if not math.isfinite(result):
+            raise ValueError(f"{label} is outside the finite chip range")
+        return result
 
     # Primal vertices: equality sum(q)=1, and choose n active constraints from
     # the k regret bounds plus n nonnegativity bounds.
@@ -180,30 +220,37 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         raise ValueError("active-set solution has invalid simplex mass")
     weights = [value / p_sum for value in weights]
     model_weights = [value / d_sum for value in model_weights]
-    expected_regret = [objective_scale * (best[model] - math.fsum(
-        weights[c] * ev[c][model] for c in range(n)
-    )) for model in range(k)]
-    pure_regret = [objective_scale * max(best[model] - ev[candidate][model]
-                                          for model in range(k))
-                   for candidate in range(n)]
-    dual_candidate_payoffs = [math.fsum(model_weights[model] * ev[candidate][model]
-                                        for model in range(k)) for candidate in range(n)]
-    dual_t = max(dual_candidate_payoffs)
-    dual_value_check = objective_scale * (
-        math.fsum(model_weights[model] * best[model] for model in range(k)) - dual_t
-    )
+    expected_regret_normalized = [math.fsum(
+        weights[c] * regret[c][model] for c in range(n)
+    ) for model in range(k)]
+    pure_regret_normalized = [max(regret[candidate]) for candidate in range(n)]
+    dual_candidate_payoffs_decimal = [sum(
+        (decimal.Decimal.from_float(model_weights[model])
+         * decimal.Decimal.from_float(raw_ev[candidate][model]) for model in range(k)),
+        decimal.Decimal(0),
+    ) for candidate in range(n)]
+    dual_candidate_payoffs = [finite_decimal(value, "dual candidate payoff")
+                              for value in dual_candidate_payoffs_decimal]
+    dual_t = max(dual_candidate_payoffs_decimal)
+    dual_reference = sum((decimal.Decimal.from_float(model_weights[model])
+                          * best_decimal[model] for model in range(k)),
+                         decimal.Decimal(0))
+    dual_value_check = finite_decimal(dual_reference - dual_t, "dual bound")
+    primal_value_chips = chips(primal_value, "primal objective")
     return {
         "candidates": candidates,
         "models": model_ids,
         "candidate_weights": dict(zip(candidates, weights)),
-        "worst_case_expected_regret": max(expected_regret),
-        "per_model_expected_regret": dict(zip(model_ids, expected_regret)),
-        "pure_candidate_worst_case_regret": dict(zip(candidates, pure_regret)),
-        "dual_model_weights": dict(zip(model_ids, model_weights)),
-        "dual_candidate_payoffs": dict(zip(
-            candidates, (objective_scale * value for value in dual_candidate_payoffs)
+        "worst_case_expected_regret": chips(max(expected_regret_normalized), "worst-case regret"),
+        "per_model_expected_regret": dict(zip(
+            model_ids, (chips(value, "per-model regret") for value in expected_regret_normalized)
         )),
+        "pure_candidate_worst_case_regret": dict(zip(
+            candidates, (chips(value, "pure-candidate regret") for value in pure_regret_normalized)
+        )),
+        "dual_model_weights": dict(zip(model_ids, model_weights)),
+        "dual_candidate_payoffs": dict(zip(candidates, dual_candidate_payoffs)),
         "dual_upper_bound": dual_value_check,
-        "strong_duality_gap": objective_scale * primal_value - dual_value_check,
+        "strong_duality_gap": primal_value_chips - dual_value_check,
         "simplex_residual": {"candidate": p_sum - 1.0, "model": d_sum - 1.0},
     }
