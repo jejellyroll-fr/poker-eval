@@ -34,6 +34,12 @@ its values are signed differences. The earlier serialized JSON digests were
 Git history retains those superseded files. The correction does not change
 root EVs, policy hashes, or native certificate bytes.
 
+The correction also recomputes weak dominance across all 11 candidates (the
+eight intervention subsets and three controls), not only the eight subsets.
+It records finite-model EV-equivalence classes separately; these do not imply
+behavioral-policy equivalence. Both generations currently contain 28 weak
+dominance relations and two finite-model EV-equivalence classes.
+
 The experiment is retrospective and in-sample. It does not estimate
 population opponent frequencies, profitability, or transfer to another tree.
 The three decision labels are tied to the declared fixture and do not define a

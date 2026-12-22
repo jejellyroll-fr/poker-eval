@@ -177,17 +177,6 @@ def evaluate_hybrid_matrix(
             "ABC": (v["ABC"] - v["AB"] - v["AC"] - v["BC"] +
                     v["A"] + v["B"] + v["C"] - v["none"]),
         }
-    dominance = []
-    for left in SUBSETS:
-        for right in SUBSETS:
-            if left == right:
-                continue
-            deltas = {model: matrix[left][model] - matrix[right][model]
-                      for model in opponent_models}
-            if all(delta >= -1e-10 for delta in deltas.values()):
-                dominance.append({"dominant": left, "dominated": right,
-                                  "strict_models": [m for m, d in deltas.items()
-                                                    if d > 1e-10]})
     if reference_candidates:
         for candidate_id, profile in reference_candidates.items():
             matrix[candidate_id] = {}
@@ -199,6 +188,7 @@ def evaluate_hybrid_matrix(
                     manifest, joint, ranges
                 )[1]
                 combined_hashes[candidate_id][model_id] = joint["strategy_hash"]
+    dominance, equivalence = summarize_candidate_economics(matrix, tuple(opponent_models))
     # Compute report deltas only after all reference controls have been added.
     # The target category argmax is the declared reference for every candidate,
     # including the target solver and transferred-policy controls.
@@ -227,12 +217,51 @@ def evaluate_hybrid_matrix(
         ),
         "pair_and_three_way_interactions_chips": interaction,
         "weak_dominance": dominance,
+        "finite_model_ev_equivalence_classes": equivalence,
         "candidate_coverage": {key: len(_rows(profile)) for key, profile in candidates.items()},
         "candidate_policy_hashes": {key: profile["strategy_hash"]
                                     for key, profile in candidates.items()},
         "manifest_hash": _json_digest(manifest),
         "ranges_sha256": [_sha256(value.encode()) for value in ranges],
     }
+
+
+def summarize_candidate_economics(
+    candidate_ev: Mapping[str, Mapping[str, float]], model_ids: tuple[str, ...],
+    *, tolerance: float = 1e-10,
+) -> tuple[list[dict[str, Any]], list[list[str]]]:
+    """Compare every candidate over every declared model using fixed chip tolerance."""
+    _require(bool(candidate_ev) and bool(model_ids), "candidate and model sets must be nonempty")
+    candidates = tuple(candidate_ev)
+    for candidate in candidates:
+        _require(set(candidate_ev[candidate]) == set(model_ids),
+                 f"candidate {candidate} does not cover the declared model set")
+        _require(all(math.isfinite(float(candidate_ev[candidate][model])) for model in model_ids),
+                 f"candidate {candidate} has nonfinite EV")
+    dominance: list[dict[str, Any]] = []
+    for left in candidates:
+        for right in candidates:
+            if left == right:
+                continue
+            diffs = {model: float(candidate_ev[left][model])
+                     - float(candidate_ev[right][model]) for model in model_ids}
+            if all(delta >= -tolerance for delta in diffs.values()):
+                dominance.append({"dominant": left, "dominated": right,
+                                  "strict_models": [model for model, delta in diffs.items()
+                                                    if delta > tolerance]})
+    equivalence: list[list[str]] = []
+    assigned: set[str] = set()
+    for candidate in candidates:
+        if candidate in assigned:
+            continue
+        group = [other for other in candidates
+                 if all(abs(float(candidate_ev[candidate][model])
+                            - float(candidate_ev[other][model])) <= tolerance
+                        for model in model_ids)]
+        if len(group) > 1:
+            equivalence.append(group)
+            assigned.update(group)
+    return dominance, equivalence
 
 
 def verify_baseline_rows(

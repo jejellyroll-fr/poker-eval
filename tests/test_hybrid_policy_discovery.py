@@ -83,6 +83,25 @@ def test_historical_eight_model_matrix_and_original_controls_recompute():
     assert deltas["certified_transfer"]["target_solver_seat0"] == pytest.approx(
         -2.114685186667371, abs=1e-12
     )
+    candidate_ids = tuple(matrix)
+    expected_dominance = set()
+    for left in candidate_ids:
+        for right in candidate_ids:
+            if left == right:
+                continue
+            differences = {model: matrix[left][model] - matrix[right][model]
+                           for model in report["model_set"]}
+            if all(value >= -1e-10 for value in differences.values()):
+                expected_dominance.add((
+                    left, right,
+                    tuple(model for model, value in differences.items() if value > 1e-10),
+                ))
+    actual_dominance = {
+        (row["dominant"], row["dominated"], tuple(row["strict_models"]))
+        for row in report["weak_dominance"]
+    }
+    assert len(candidate_ids) == 11
+    assert actual_dominance == expected_dominance
     assert report["weak_dominance"]
     assert all(row["result_policy_hash"] == row["full_policy_document"]["strategy_hash"]
                for row in report["intervention_provenance"].values())

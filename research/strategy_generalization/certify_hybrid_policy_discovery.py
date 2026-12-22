@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
+from hybrid_policy_discovery import summarize_candidate_economics
 from solver_profiles import _require
 
 
@@ -42,11 +43,16 @@ def certify(
     _require(matrix_path is not None, "no hybrid EV matrix report found")
     matrix = _read(matrix_path)
     deltas = _signed_delta_matrix(matrix)
+    dominance, equivalence = summarize_candidate_economics(
+        matrix["candidate_ev_by_model_chips"], tuple(matrix["model_set"])
+    )
     matrix["delta_vs_argmax_chips"] = deltas
     matrix["absolute_delta_vs_argmax_chips"] = deltas
     matrix["delta_semantics"] = (
         "signed candidate root EV minus target_category_argmax root EV, in chips"
     )
+    matrix["weak_dominance"] = dominance
+    matrix["finite_model_ev_equivalence_classes"] = equivalence
     executable = native_executable.resolve(strict=True)
     allowed_roots = ((root / "build").resolve(), (root / "build-economic").resolve())
     _require(
@@ -166,15 +172,21 @@ def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     _require(matrix_path is not None, "no hybrid EV matrix report found")
     matrix = _read(matrix_path)
     deltas = _signed_delta_matrix(matrix)
+    dominance, equivalence = summarize_candidate_economics(
+        matrix["candidate_ev_by_model_chips"], tuple(matrix["model_set"])
+    )
     matrix["delta_vs_argmax_chips"] = deltas
     matrix["absolute_delta_vs_argmax_chips"] = deltas
     matrix["delta_semantics"] = (
         "signed candidate root EV minus target_category_argmax root EV, in chips"
     )
+    matrix["weak_dominance"] = dominance
+    matrix["finite_model_ev_equivalence_classes"] = equivalence
     matrix["report_correction"] = {
-        "correction": "recomputed signed EV deltas for every candidate and opponent model",
+        "correction": "recomputed signed EV deltas and all-candidate dominance/equivalence",
         "native_certificates_changed": False,
         "root_evs_changed": False,
+        "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
         "legacy_artifact_history": "prior serialized report remains available in git history",
     }
     matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True,
@@ -182,7 +194,9 @@ def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     _write_summary_files(matrix, artifact_dir)
     return {"artifact": matrix_path.name, "candidate_count": len(deltas),
             "model_count": len(matrix["model_set"]),
-            "delta_count": sum(map(len, deltas.values()))}
+            "delta_count": sum(map(len, deltas.values())),
+            "dominance_relation_count": len(dominance),
+            "finite_model_ev_equivalence_class_count": len(equivalence)}
 
 
 def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
