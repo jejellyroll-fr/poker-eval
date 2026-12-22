@@ -40,6 +40,19 @@ def _sign(value: float, scale: tuple[float, ...], abs_tol: float, rel_tol: float
     return 0 if abs(value) <= tolerance else (1 if value > 0 else -1)
 
 
+def _validated_domain_and_tolerances(
+    domain: tuple[float, float], abs_tol: float, rel_tol: float
+) -> tuple[float, float, float, float]:
+    lo, hi = (_finite(domain[0], "domain lower bound"), _finite(domain[1], "domain upper bound"))
+    if not (0 <= lo <= hi <= 1):
+        raise ValueError("probability domain must satisfy 0 <= lower <= upper <= 1")
+    abs_tol = _finite(abs_tol, "absolute tolerance")
+    rel_tol = _finite(rel_tol, "relative tolerance")
+    if abs_tol < 0 or rel_tol < 0:
+        raise ValueError("tolerances must be nonnegative")
+    return lo, hi, abs_tol, rel_tol
+
+
 def pairwise_threshold(
     ev_at_model_a: float | None,
     ev_at_model_b: float | None,
@@ -51,13 +64,7 @@ def pairwise_threshold(
     rel_tol: float = REL_TOL,
 ) -> dict[str, Any]:
     """Classify a pairwise crossing for EVs linear in passive-model weight p."""
-    lo, hi = (_finite(domain[0], "domain lower bound"), _finite(domain[1], "domain upper bound"))
-    if not (0 <= lo <= hi <= 1):
-        raise ValueError("probability domain must satisfy 0 <= lower <= upper <= 1")
-    abs_tol = _finite(abs_tol, "absolute tolerance")
-    rel_tol = _finite(rel_tol, "relative tolerance")
-    if abs_tol < 0 or rel_tol < 0:
-        raise ValueError("tolerances must be nonnegative")
+    lo, hi, abs_tol, rel_tol = _validated_domain_and_tolerances(domain, abs_tol, rel_tol)
     if any(value is None for value in (ev_at_model_a, ev_at_model_b, other_a, other_b)):
         return {
             "status": "UNSUPPORTED",
@@ -127,6 +134,8 @@ def analyze_two_model_envelope(
 ) -> dict[str, Any]:
     if len(candidate_evs) < 1:
         raise ValueError("at least one candidate is required")
+    domain_lo, domain_hi, abs_tol, rel_tol = _validated_domain_and_tolerances(domain, abs_tol, rel_tol)
+    domain = (domain_lo, domain_hi)
     candidates = sorted(candidate_evs)
     points: dict[str, tuple[float, float]] = {}
     for candidate in candidates:
@@ -176,6 +185,11 @@ def analyze_two_model_envelope(
             merged_envelope[-1]["p_interval"][1] = region["p_interval"][1]
         else:
             merged_envelope.append(region)
+    for region in merged_envelope:
+        midpoint = sum(region["p_interval"]) / 2
+        region["midpoint_ev_chips"] = {
+            candidate: ev(candidate, midpoint) for candidate in region["best_candidates"]
+        }
 
     candidate_summary: dict[str, Any] = {}
     for candidate in candidates:
@@ -186,7 +200,7 @@ def analyze_two_model_envelope(
         candidate_summary[candidate] = {
             "ev_model_a_chips": points[candidate][0],
             "ev_model_b_chips": points[candidate][1],
-            "worst_case_ev_chips": min(points[candidate]),
+            "worst_case_ev_chips": min(ev(candidate, domain_lo), ev(candidate, domain_hi)),
             "maximum_regret_chips": max(regret_values),
         }
     sample_points = {domain[0], domain[1]}

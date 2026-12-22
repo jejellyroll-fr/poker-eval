@@ -78,6 +78,35 @@ def test_candidate_envelope_has_supported_regions_and_regret():
     assert all(row["maximum_regret_chips"] >= 0 for row in result["candidate_summary"].values())
 
 
+def test_worst_case_ev_respects_bounded_probability_domain():
+    result = analyze_two_model_envelope(
+        {"candidate": {"model_a": 0.0, "model_b": 100.0}},
+        "model_a", "model_b", domain=(0.25, 0.75),
+    )
+    assert result["candidate_summary"]["candidate"]["worst_case_ev_chips"] == pytest.approx(25.0)
+
+
+def test_single_candidate_still_validates_probability_domain():
+    with pytest.raises(ValueError, match="probability domain"):
+        analyze_two_model_envelope(
+            {"candidate": {"model_a": 0.0, "model_b": 10.0}},
+            "model_a", "model_b", domain=(-1.0, 2.0),
+        )
+
+
+def test_merged_envelope_recomputes_midpoint_ev_for_final_interval():
+    matrix = _fixture()
+    result = analyze_two_model_envelope(matrix, SOLVER, PASSIVE)
+    region = next(
+        row for row in result["optimal_candidate_envelope"]
+        if row["best_candidates"] == ["certified_transfer"]
+    )
+    midpoint = sum(region["p_interval"]) / 2
+    expected = ((1 - midpoint) * matrix["certified_transfer"][SOLVER]
+                + midpoint * matrix["certified_transfer"][PASSIVE])
+    assert region["midpoint_ev_chips"]["certified_transfer"] == pytest.approx(expected)
+
+
 def test_threshold_classifies_equal_slopes_equivalence_and_no_crossing():
     assert pairwise_threshold(1, 2, 1, 2)["status"] == "EQUIVALENT"
     assert pairwise_threshold(2, 3, 1, 2)["status"] == "ALWAYS_A_BETTER"
