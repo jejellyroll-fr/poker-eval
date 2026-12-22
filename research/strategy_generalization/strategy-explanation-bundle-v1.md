@@ -1,0 +1,34 @@
+# Offline strategy explanation bundle v1
+
+`strategy-explanation-v1.json` is a deterministic consumer-neutral evidence
+bundle for the bounded PLO4 river intervention. It is generated from frozen
+policy, target-row, combo-attribution and blocker-context artifacts. Each input
+is listed by relative path and SHA-256 digest; the renderer verifies the bytes
+before it emits a summary or detailed view.
+
+The examples expose the board/tree, public decision history, hero combo, legal
+actions, target-fit and transferred action distributions, per-combo conditional
+action EVs and reach, controlled root-EV impact, and hero-conditioned opponent
+action mass after the two bet histories. The artifact records both candidate
+policy hashes and the composed-policy hashes used by the one-seat experiment.
+
+Quantitative statements are scoped to one declared range/tree/policy set and a
+frozen target-solver opponent. The node/combo losses are controlled policy
+interventions with recomputed root reach. They do not identify separate causal
+shares for blocker removal, showdown strength or opponent reaction. The bundle
+also records unsupported population-level and causal claims without attaching
+numeric values to them.
+
+The schema is offline and has no provider or LLM dependency. A future consumer
+such as fpdb-3, PreflopAdvisor or poker-claims-lab can read the stable evidence
+IDs and structured claims, but this change does not modify those repositories
+or define a user interface. Free-form narrative should remain unverified unless
+reviewed; the deterministic renderer is the authoritative fallback.
+
+Regenerate and test:
+
+```sh
+rtk python3 research/strategy_generalization/strategy_explanations.py
+rtk pytest -q tests/test_strategy_explanations.py
+rtk ruff check research/strategy_generalization/strategy_explanations.py tests/test_strategy_explanations.py
+```

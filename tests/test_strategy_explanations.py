@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from strategy_explanations import (
+    build_bundle,
+    render_detail,
+    render_summary,
+    validate_bundle,
+    verify_evidence,
+)
+
+
+def test_explanation_bundle_is_deterministic_and_artifact_bound():
+    research = ROOT / "research" / "strategy_generalization"
+    first = build_bundle(research)
+    second = build_bundle(research)
+    assert first == second
+    verify_evidence(research, first)
+    assert render_summary(first) == render_summary(second)
+    assert render_detail(first) == render_detail(second)
+    board = first["context"]["board"].replace(",", "")
+    assert {board[index:index + 2] for index in range(0, len(board), 2)} == {
+        "Kd", "Ks", "Td", "8h", "3d"
+    }
+    assert len(first["examples"]) == 8
+    assert first["attribution"]["pairwise_ev_audit_max_abs_delta"] == 0.0
+
+
+def test_stale_context_and_unsupported_quantitative_claims_fail_closed():
+    bundle = build_bundle(ROOT / "research" / "strategy_generalization")
+    stale = copy.deepcopy(bundle)
+    stale["context"]["tree_hash"] = "sha256:" + "0" * 64
+    with pytest.raises(ValueError, match="tree hash mismatch"):
+        validate_bundle(stale)
+    unsupported = copy.deepcopy(bundle)
+    unsupported["unsupported"][0]["value"] = 0.0
+    with pytest.raises(ValueError, match="cannot carry"):
+        validate_bundle(unsupported)
+
+
+def test_evidence_digest_tampering_is_rejected(tmp_path: Path):
+    research = ROOT / "research" / "strategy_generalization"
+    bundle = build_bundle(research)
+    staged = tmp_path / "research" / "strategy_generalization"
+    source_dir = research / "results" / "fixed-opponent-plo4-v1"
+    destination = staged / "results" / "fixed-opponent-plo4-v1"
+    destination.mkdir(parents=True)
+    for evidence in bundle["evidence"].values():
+        relative = Path(evidence["path"])
+        source = (source_dir / relative).resolve()
+        target = (destination / relative).resolve()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    tampered = next(iter(bundle["evidence"].values()))
+    (destination / tampered["path"]).write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        verify_evidence(staged, bundle)

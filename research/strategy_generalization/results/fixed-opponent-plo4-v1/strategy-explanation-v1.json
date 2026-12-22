@@ -1,0 +1,455 @@
+{
+  "attribution": {
+    "node_interaction_chips": 0.0,
+    "pairwise_ev_audit_max_abs_delta": 0.0,
+    "reach_audit_max_abs_delta": 1.3877787807814457e-17,
+    "root_ev_by_subset_seat1": {
+      "both": 15.911052121542015,
+      "node0": 17.592539701301426,
+      "node3": 16.344249728449974,
+      "none": 18.025737308209386
+    },
+    "shapley_economic_loss_chips": {
+      "node0": 0.4331976069079593,
+      "node3": 1.6814875797594118
+    },
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+  },
+  "bundle_id": "plo4-river-target1-intervention-explanation-v1",
+  "context": {
+    "board": "3d,Td,Kd,8h,Ks",
+    "compatible_private_hand_pairs": 13,
+    "frozen_opponent": "target solver policy, seat 0",
+    "game": "heads-up PLO4 river",
+    "joint_weighted_mass": 16.75,
+    "target_profile_id": "plo4-solver-two-raise-1",
+    "target_seat": 1,
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+  },
+  "evidence": {
+    "blocker_context": {
+      "path": "blocker-context-reconstruction-v1.json",
+      "sha256": "sha256:5b4817570727f6ceeb52adcaf23c03d7ec9461eebc081a9bcc8b2d163529aabd"
+    },
+    "combo_attribution": {
+      "path": "combo-attribution-v1.json",
+      "sha256": "sha256:a5f5bf586140d8a99ce505bd1a85e9354cdfe9c0987c7ec7d7f819d3345ff925"
+    },
+    "manifest": {
+      "path": "plo4-solver-two-raise-1-tree-manifest.json",
+      "sha256": "sha256:5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+    },
+    "reference": {
+      "path": "plo4-solver-two-raise-1-source-profile.json",
+      "sha256": "sha256:fc2525b60a3792f78d9511f6830a9e76f9570f3620e1cfaf5ba12a9fe3359e5b"
+    },
+    "rows": {
+      "path": "../solver-profile-rows-plo4-v3.json",
+      "sha256": "sha256:2ddbc87696f18b1b07a09c51e5728e0250eb44c4227f09e98d50904e41e796b8"
+    },
+    "target_argmax": {
+      "path": "target-fit-made-category-argmax-profile.json",
+      "sha256": "sha256:a7e2620d1879422c1942d68f275564fcf84427fca7caa7097bdf7ca2dda9e39e"
+    },
+    "transfer": {
+      "path": "v4-profile0-to-v3-profile1-certified_transfer-profile.json",
+      "sha256": "sha256:2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54"
+    }
+  },
+  "examples": [
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "5c5d4h2c",
+      "combo_reach_weight": 0.13432835820895522,
+      "conditional_action_ev_chips": [
+        -1.426542462862633,
+        -12.520681200245305,
+        -19.93752745586639
+      ],
+      "controlled_root_ev_loss_chips": 0.0,
+      "evidence_id": "node-0-combo-5c5d4h2c",
+      "legal_actions": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "node": 0,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "root",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "QcQdJdJh",
+      "combo_reach_weight": 0.5373134328358209,
+      "conditional_action_ev_chips": [
+        14.416284562747665,
+        -3.082892560809038,
+        -15.342127777955605
+      ],
+      "controlled_root_ev_loss_chips": 0.0,
+      "evidence_id": "node-0-combo-QcQdJdJh",
+      "legal_actions": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "node": 0,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "root",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "AcAhKcKh",
+      "combo_reach_weight": 0.05970149253731343,
+      "conditional_action_ev_chips": [
+        70.72864445586107,
+        64.1687843916759,
+        59.806591878574174
+      ],
+      "controlled_root_ev_loss_chips": 0.43319760690796016,
+      "evidence_id": "node-0-combo-AcAhKcKh",
+      "legal_actions": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "node": 0,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.07562901132419783,
+          "fold": 0.8400803718330884,
+          "raise:0.5": 0.020189794950911565,
+          "raise:1": 0.06410082189180233
+        },
+        "45": {
+          "all-in": 0.023095604255007854,
+          "call": 0.01875757812092882,
+          "fold": 0.937088666504232,
+          "raise:0.5": 0.021058151119831434
+        }
+      },
+      "public_history": "root",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "9h9d7s7h",
+      "combo_reach_weight": 0.26865671641791045,
+      "conditional_action_ev_chips": [
+        5.254342127297315,
+        -13.979054853661053,
+        -20.226993436993936
+      ],
+      "controlled_root_ev_loss_chips": 0.0,
+      "evidence_id": "node-0-combo-9h9d7s7h",
+      "legal_actions": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "node": 0,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "root",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "5c5d4h2c",
+      "combo_reach_weight": 0.031583238230229876,
+      "conditional_action_ev_chips": [
+        0.0,
+        -26.0,
+        -54.4923570925681,
+        -94.87826052776755
+      ],
+      "controlled_root_ev_loss_chips": 0.928346277334736,
+      "evidence_id": "node-3-combo-5c5d4h2c",
+      "legal_actions": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "node": 3,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "r/check/bet:0.5",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "QcQdJdJh",
+      "combo_reach_weight": 0.09897201573609833,
+      "conditional_action_ev_chips": [
+        0.0,
+        0.7234178571650312,
+        -91.36958238209063,
+        -93.300245959793
+      ],
+      "controlled_root_ev_loss_chips": 0.0,
+      "evidence_id": "node-3-combo-QcQdJdJh",
+      "legal_actions": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "node": 3,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "r/check/bet:0.5",
+      "target_argmax_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "AcAhKcKh",
+      "combo_reach_weight": 0.007776411000292451,
+      "conditional_action_ev_chips": [
+        0.0,
+        78.0,
+        98.6509160081344,
+        88.71218844359822
+      ],
+      "controlled_root_ev_loss_chips": 0.0,
+      "evidence_id": "node-3-combo-AcAhKcKh",
+      "legal_actions": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "node": 3,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.07562901132419783,
+          "fold": 0.8400803718330884,
+          "raise:0.5": 0.020189794950911565,
+          "raise:1": 0.06410082189180233
+        },
+        "45": {
+          "all-in": 0.023095604255007854,
+          "call": 0.01875757812092882,
+          "fold": 0.937088666504232,
+          "raise:0.5": 0.021058151119831434
+        }
+      },
+      "public_history": "r/check/bet:0.5",
+      "target_argmax_probabilities": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "acting_seat": 1,
+      "causal_scope": "controlled per-combo policy intervention against frozen target-solver seat 0",
+      "combo": "9h9d7s7h",
+      "combo_reach_weight": 0.06715701295682694,
+      "conditional_action_ev_chips": [
+        0.0,
+        -10.546535458331338,
+        -66.74695713202199,
+        -117.6028646299898
+      ],
+      "controlled_root_ev_loss_chips": 0.7531413024246731,
+      "evidence_id": "node-3-combo-9h9d7s7h",
+      "legal_actions": [
+        "fold",
+        "call",
+        "raise:0.5",
+        "raise:1"
+      ],
+      "node": 3,
+      "opponent_blocker_contexts": {
+        "30": {
+          "call": 0.20705512631939926,
+          "fold": 0.24396575844540389,
+          "raise:0.5": 0.13418672030699974,
+          "raise:1": 0.4147923949281971
+        },
+        "45": {
+          "all-in": 0.31503228485399226,
+          "call": 0.1152519602017785,
+          "fold": 0.34314001120163456,
+          "raise:0.5": 0.2265757437425946
+        }
+      },
+      "public_history": "r/check/bet:0.5",
+      "target_argmax_probabilities": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transferred_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "policies": {
+    "reference_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+    "target_argmax_candidate_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+    "target_argmax_composed_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+    "transferred_candidate_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+    "transferred_composed_hash": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45"
+  },
+  "schema": "pe-strategy-explanation/v1",
+  "uncertainty": "exact over the declared finite tree/ranges/policies; no sampling interval or population inference",
+  "unsupported": [
+    {
+      "claim": "population-level blocker benefit",
+      "reason": "the evidence is one frozen target-solver opponent, not an observed population",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "claim": "causal loss split into blocker removal vs showdown strength vs opponent reaction",
+      "reason": "only controlled policy interventions are identified",
+      "status": "UNSUPPORTED"
+    }
+  ],
+  "validity_boundaries": [
+    "one board, tree, weighted range and source-target pair",
+    "target-fit is in-sample",
+    "showdown uses repository Omaha evaluator"
+  ]
+}
