@@ -123,6 +123,10 @@ def test_consumer_manifest_marks_only_verified_adoptions_as_migrated():
     assert consumers[708]["status"] == "PENDING_BRANCH_SYNC"
     assert consumers[708]["revision"] == "v2"
     assert consumers[709]["status"] == "PENDING_BRANCH_SYNC"
+    assert consumers[717]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[719]["status"] == "HISTORICAL_INPUT_ONLY"
+    assert consumers[717]["registry_v2_experiment"] == "PENDING_NEW_VERIFIED_EV_MATRIX"
+    assert consumers[719]["source_matrix_sha256"] == "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
 def test_full_declared_registry_has_eight_v1_models_and_preserves_behavior_duplicate():
@@ -148,4 +152,16 @@ def test_downstream_registry_overlays_resolve_all_model_revisions():
                 registry, {"model_id": reference["model_id"], "revision": reference["revision"]}
             )
             assert resolved["behavioral_policy_hash"] == reference["behavioral_policy_hash"]
+
+
+def test_seat_one_aggregate_policy_has_distinct_registered_identity():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
+    record = resolve_registry_ref(registry, {
+        "model_id": "same_aggregate_different_combo_seat1", "revision": "v2",
+    })
+    assert record["opponent_seat"] == 1
+    assert record["effective_perturbation"] == pytest.approx(0.011631814323368846)
+    assert record["full_policy_artifact_hash"].endswith("b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652")
+    assert record["behavioral_policy_hash"].endswith("0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde")
 

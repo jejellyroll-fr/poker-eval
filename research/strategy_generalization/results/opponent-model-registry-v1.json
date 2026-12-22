@@ -127,6 +127,37 @@
       "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
     },
     {
+      "adjustment_reason": "clipped to half the maximum admissible delta selected by seat-symmetric stress scan",
+      "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+      "board": "3d Td Kd 8h Ks",
+      "effective_perturbation": 0.011631814323368846,
+      "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+      "generation_algorithm": "seat-symmetric-max-stress-half-margin-v1",
+      "model_id": "same_aggregate_different_combo_seat1",
+      "opponent_seat": 1,
+      "parameters": {
+        "clipping": "half maximum admissible perturbation",
+        "combo_indices": [
+          0,
+          1
+        ],
+        "maximum_admissible_delta": 0.023263628646737693,
+        "node_id": 33,
+        "seat": 1
+      },
+      "parent_policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "provenance": "Reconstructed from #708 seat-symmetric generator/reference; independently reproduced from target profile using node 33, combos [0,1], delta 0.011631814323368846; native certificate integration pending",
+      "range_hashes": [
+        "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+        "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+      ],
+      "record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+      "requested_perturbation": 0.05,
+      "revision": "v2",
+      "schema": "pe-555-opponent-model-registry/v1",
+      "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+    },
+    {
       "adjustment_reason": null,
       "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
       "board": "3d Td Kd 8h Ks",

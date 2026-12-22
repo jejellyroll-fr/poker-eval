@@ -1,6 +1,7 @@
 {
   "schema": "pe-555-opponent-model-consumer-manifest/v1",
   "registry": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+  "historical_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
   "consumers": [
     {
       "pull_request": 707,
@@ -18,6 +19,15 @@
         "model_id": "same_aggregate_different_combo_seat0",
         "revision": "v2"
       },
+      "additional_model_revisions": [
+        {
+          "model_id": "same_aggregate_different_combo_seat1",
+          "revision": "v2",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "status": "IDENTITY_VERIFIED_NATIVE_LEDGER_PENDING"
+        }
+      ],
       "status": "PENDING_BRANCH_SYNC"
     },
     {
@@ -66,6 +76,22 @@
       ],
       "supplemental_binding": "research/strategy_generalization/results/model-registry-v2/economic-break-even-registry-v2.json",
       "status": "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+    },
+    {
+      "pull_request": 717,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "source_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+      "model_revision_family": "#707 seat-zero v1 registry entries",
+      "registry_v2_experiment": "PENDING_NEW_VERIFIED_EV_MATRIX",
+      "status": "HISTORICAL_INPUT_ONLY"
+    },
+    {
+      "pull_request": 719,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "source_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+      "model_revision_family": "#707 seat-zero v1 registry entries",
+      "registry_v2_experiment": "PENDING_NEW_VERIFIED_EV_MATRIX",
+      "status": "HISTORICAL_INPUT_ONLY"
     }
   ]
 }
