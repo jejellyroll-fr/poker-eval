@@ -36,7 +36,7 @@ if str(_HERE) not in sys.path:
 
 import solver_profile_rows as rows_export
 from cross_context_transfer import canonical_action_mapping_hash
-from decision_signature_mapping import validate_certified_node_pair
+from decision_signature_mapping import resolve_certified_source_node
 from solver_policy_certification import apply_fitted_policy
 from solver_profiles import (
     LEGACY_TREE_FAMILY,
@@ -454,17 +454,11 @@ def evaluate_complete_policy_transfer(
                 _require(mapping is not None,
                          f"{experiment_id} target node {node_id} has no declared "
                          "node-type action mapping")
-                seat = str(target_node["player"])
-                source_node_id = mapping["source_node_by_seat"][seat]
-                source_node = source_solved["nodes"].get(source_node_id)
+                source_node_id, source_node, pair_error = resolve_certified_source_node(
+                    source_solved["nodes"], target_node, mapping
+                )
                 _require(source_node is not None,
                          f"{experiment_id} source node {source_node_id} not found")
-                pair_error = validate_certified_node_pair(
-                    source_node, target_node,
-                    source_action_ids=mapping["source_action_ids"],
-                    target_action_ids=mapping["target_action_ids"],
-                    action_mapping=mapping["action_mapping"],
-                )
                 _require(pair_error is None,
                          f"{experiment_id} node {node_id} certified decision "
                          f"signature mismatch: {pair_error}")

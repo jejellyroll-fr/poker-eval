@@ -84,6 +84,40 @@ def validate_certified_node_pair(
     return None
 
 
+def resolve_certified_source_node(
+    source_nodes: dict[int, dict[str, Any]], target_node: dict[str, Any],
+    mapping: dict[str, Any],
+) -> tuple[int | None, dict[str, Any] | None, str | None]:
+    """Resolve one source ID by target seat and ordered decision signature."""
+    try:
+        seat, target_actions = action_signature(target_node)
+    except MappingResolutionError as exc:
+        return None, None, str(exc)
+    if tuple(mapping.get("target_action_ids", [])) != target_actions:
+        return None, None, "target_action_signature_mapping_mismatch"
+    action_map = mapping.get("action_mapping")
+    if not isinstance(action_map, dict) or not _valid_hash(mapping.get("action_mapping_hash")):
+        return None, None, "certified_mapping_hash_missing_or_invalid"
+    if _mapping_digest(action_map) != mapping["action_mapping_hash"]:
+        return None, None, "certified_mapping_hash_mismatch"
+    seat_nodes = mapping.get("source_node_by_seat")
+    if not isinstance(seat_nodes, dict) or str(seat) not in seat_nodes:
+        return None, None, "certified_source_node_seat_missing"
+    source_id = seat_nodes[str(seat)]
+    if not isinstance(source_id, int) or isinstance(source_id, bool):
+        return None, None, "certified_source_node_id_invalid"
+    source_node = source_nodes.get(source_id)
+    if source_node is None:
+        return source_id, None, "certified_source_node_missing"
+    reason = validate_certified_node_pair(
+        source_node, target_node,
+        source_action_ids=mapping.get("source_action_ids", []),
+        target_action_ids=mapping.get("target_action_ids", []),
+        action_mapping=action_map,
+    )
+    return source_id, source_node, reason
+
+
 def _validate_profile(profile: dict[str, Any], label: str) -> None:
     tree = profile.get("tree")
     if not isinstance(tree, dict) or not _valid_hash(tree.get("hash")):
@@ -199,19 +233,11 @@ def resolve_node_mapping(
             if mapping is None:
                 source_node, reason = None, "no_certified_action_signature_mapping"
             else:
-                source_id = mapping.get("source_node_by_seat", {}).get(str(seat))
-                source_node = source_nodes.get(source_id)
-                if source_node is None:
-                    reason = "certified_source_node_missing"
-                else:
-                    reason = validate_certified_node_pair(
-                        source_node, target_node,
-                        source_action_ids=mapping.get("source_action_ids", []),
-                        target_action_ids=list(actions),
-                        action_mapping=mapping.get("action_mapping", {}),
-                    )
-                    if reason is not None:
-                        reason = f"certified_{reason}"
+                _, source_node, reason = resolve_certified_source_node(
+                    source_nodes, target_node, mapping
+                )
+                if reason is not None:
+                    reason = f"certified_{reason}"
         if reason is not None:
             rejected.append({"target_node": target_id, "reason": reason})
             reasons[reason] += 1

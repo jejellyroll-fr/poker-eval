@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from decision_signature_mapping import (
     MappingResolutionError,
     resolve_node_mapping,
+    resolve_certified_source_node,
     validate_certified_node_pair,
 )
 from matched_fit_transfer import (
@@ -52,6 +53,13 @@ class DecisionSignatureMappingTests(unittest.TestCase):
             target_action_ids=mapping["target_action_ids"],
             action_mapping=mapping["action_mapping"],
         ), "target_action_order_mismatch")
+        source_nodes = {int(n["node"]): n for n in source["nodes"]}
+        node_id, resolved, reason = resolve_certified_source_node(
+            source_nodes, target_node, mapping
+        )
+        self.assertEqual(node_id, 9)
+        self.assertIs(resolved, source_nodes[9])
+        self.assertIsNone(reason)
 
     def test_strategies_are_distinct_and_reproduce_target_15_discrepancy(self) -> None:
         report = evaluate()
