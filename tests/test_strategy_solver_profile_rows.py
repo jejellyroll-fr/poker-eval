@@ -412,6 +412,41 @@ class SolverProfileRowUnitTests(unittest.TestCase):
                                 row["conditional_action_ev"], oracle_actions):
                             self.assertAlmostEqual(got, expected, delta=1e-10)
 
+                        # Mutation sensitivity: these deliberately incorrect
+                        # calculations must not collapse to the same oracle
+                        # result on this asymmetric, blocker-bearing fixture.
+                        # This checks the fixture/oracle can expose each class
+                        # of defect; it is not a claim that a source mutator ran.
+                        all_mass = sum(
+                            opponent_hand["weight"] *
+                            reach[1][1 - acting_seat][opponent_index]
+                            for opponent_index, opponent_hand in enumerate(
+                                ranges[1 - acting_seat]
+                            )
+                        )
+                        if opponent_mass < all_mass - 1e-12:
+                            wrong_denominator = [
+                                value * opponent_mass / all_mass
+                                for value in oracle_actions
+                            ]
+                            self.assertGreater(
+                                max(abs(a - b) for a, b in
+                                    zip(oracle_actions, wrong_denominator)),
+                                1e-9,
+                                "fixture must kill wrong opponent-conditioning normalization",
+                            )
+                        self.assertGreater(
+                            max(abs(a - b) for a, b in
+                                zip(oracle_actions, reversed(oracle_actions))),
+                            1e-9,
+                            "fixture must kill action-index permutation mutation",
+                        )
+                        self.assertGreater(
+                            max(abs(value) for value in oracle_actions),
+                            1e-9,
+                            "fixture must kill payoff-perspective sign mutation",
+                        )
+
     def test_context_and_rows_csv_have_exact_versioned_layout(self) -> None:
         context = build_context_record(
             profile_index=0,
