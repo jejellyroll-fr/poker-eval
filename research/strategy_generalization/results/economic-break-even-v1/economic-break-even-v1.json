@@ -163,6 +163,134 @@
       "p_model_b": 1.0
     }
   ],
+  "sampled_pairwise_differences": [
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -2.114685186667371,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 6.597212732564312,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 8.711897919231683,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -1.197954188507989,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 5.24097709524284,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 6.438931283750829,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -0.2812231903486122,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.8847414579213613,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 4.1659646482699735,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 0.0,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.4686925694711874,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.4686925694711874,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 0.6355078078107681,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 2.528505820599886,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.8929980127891177,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 1.3989901795662014,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.3989901795662014,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 0.0,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 1.5522388059701484,
+      "p_model_b": 1.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.1722701832784104,
+      "p_model_b": 1.0
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": -0.37996862269173803,
+      "p_model_b": 1.0
+    }
+  ],
   "schema": "pe-economic-break-even/v1",
   "source_artifact": {
     "path": "research/strategy_generalization/results/opponent-robustness-v1.json",

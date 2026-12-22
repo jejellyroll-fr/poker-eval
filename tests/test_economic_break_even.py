@@ -43,6 +43,9 @@ def test_checked_in_artifact_reproduces_transfer_argmax_break_even():
     assert samples[0.5]["certified_transfer"] - samples[0.5]["target_category_argmax"] == pytest.approx(
         -0.2812231903486122, abs=1e-12
     )
+    assert samples[0.25]["certified_transfer"] - samples[0.25]["target_category_argmax"] == pytest.approx(
+        -1.197954188507989, abs=1e-12
+    )
     assert samples[0.75]["certified_transfer"] - samples[0.75]["target_category_argmax"] == pytest.approx(
         0.6355078078107681, abs=1e-12
     )
@@ -120,3 +123,4 @@ def test_report_writer_emits_json_csv_markdown_and_plot(tmp_path):
     assert {path.suffix for path in tmp_path.iterdir()} == {".json", ".csv", ".md", ".svg"}
     document = json.loads((tmp_path / "economic-break-even-v1.json").read_text())
     assert document["source_artifact"]["sha256"] == digest
+    assert (tmp_path / "economic-break-even-pairwise-v1.csv").exists()

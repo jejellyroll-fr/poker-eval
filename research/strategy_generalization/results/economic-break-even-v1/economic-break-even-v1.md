@@ -41,6 +41,32 @@ Model type is sampled once before the hand and remains fixed. This is not a popu
 | 100.000000000000% | target_category_argmax | 21.731343283582 |
 | 100.000000000000% | target_solver | 22.111311906274 |
 
+## Sampled pairwise differences
+
+| Model B weight p | Candidate A − Candidate B | Δ (chips) |
+|---:|---|---:|
+| 0.000000000000% | certified_transfer − target_category_argmax | -2.114685186667 |
+| 0.000000000000% | certified_transfer − target_solver | 6.597212732564 |
+| 0.000000000000% | target_category_argmax − target_solver | 8.711897919232 |
+| 25.000000000000% | certified_transfer − target_category_argmax | -1.197954188508 |
+| 25.000000000000% | certified_transfer − target_solver | 5.240977095243 |
+| 25.000000000000% | target_category_argmax − target_solver | 6.438931283751 |
+| 50.000000000000% | certified_transfer − target_category_argmax | -0.281223190349 |
+| 50.000000000000% | certified_transfer − target_solver | 3.884741457921 |
+| 50.000000000000% | target_category_argmax − target_solver | 4.165964648270 |
+| 57.669185151185% | certified_transfer − target_category_argmax | 0.000000000000 |
+| 57.669185151185% | certified_transfer − target_solver | 3.468692569471 |
+| 57.669185151185% | target_category_argmax − target_solver | 3.468692569471 |
+| 75.000000000000% | certified_transfer − target_category_argmax | 0.635507807811 |
+| 75.000000000000% | certified_transfer − target_solver | 2.528505820600 |
+| 75.000000000000% | target_category_argmax − target_solver | 1.892998012789 |
+| 95.820785303659% | certified_transfer − target_category_argmax | 1.398990179566 |
+| 95.820785303659% | certified_transfer − target_solver | 1.398990179566 |
+| 95.820785303659% | target_category_argmax − target_solver | 0.000000000000 |
+| 100.000000000000% | certified_transfer − target_category_argmax | 1.552238805970 |
+| 100.000000000000% | certified_transfer − target_solver | 1.172270183278 |
+| 100.000000000000% | target_category_argmax − target_solver | -0.379968622692 |
+
 ## Pairwise results
 
 | Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |

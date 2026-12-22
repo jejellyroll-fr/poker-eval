@@ -198,6 +198,14 @@ def analyze_two_model_envelope(
                                                    for candidate in candidates}}
         for p in sorted(sample_points)
     ]
+    sampled_pairwise = [
+        {"p_model_b": sample["p_model_b"],
+         "candidate_a": pair["candidate_a"],
+         "candidate_b": pair["candidate_b"],
+         "difference_chips": (sample["candidate_ev_chips"][pair["candidate_a"]]
+                              - sample["candidate_ev_chips"][pair["candidate_b"]])}
+        for sample in sampled_curve for pair in pairwise
+    ]
     return {
         "schema": SCHEMA,
         "model_a": model_a,
@@ -206,6 +214,7 @@ def analyze_two_model_envelope(
         "mixture_semantics": "opponent_type_sampled_once_before_hand",
         "candidate_summary": candidate_summary,
         "sampled_curve": sampled_curve,
+        "sampled_pairwise_differences": sampled_pairwise,
         "pairwise": pairwise,
         "optimal_candidate_envelope": merged_envelope,
         "tolerances": {"absolute": abs_tol, "relative": rel_tol},
@@ -278,6 +287,14 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
         for sample in result["sampled_curve"]:
             for candidate, value in sample["candidate_ev_chips"].items():
                 writer.writerow([sample["p_model_b"], candidate, value])
+    with (output_dir / "economic-break-even-pairwise-v1.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["p_model_b", "candidate_a", "candidate_b", "difference_chips"])
+        for row in result["sampled_pairwise_differences"]:
+            writer.writerow([row["p_model_b"], row["candidate_a"], row["candidate_b"],
+                             row["difference_chips"]])
     context = result.get("source_context", {})
     lines = ["# Two-model fixed-policy break-even analysis", "",
              f"Source: `{source_path}` (SHA-256 `{source_sha256}`).", "",
@@ -293,6 +310,9 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
     for sample in result["sampled_curve"]:
         for candidate, value in sample["candidate_ev_chips"].items():
             lines.append(f"| {sample['p_model_b']:.12%} | {candidate} | {value:.12f} |")
+    lines += ["", "## Sampled pairwise differences", "", "| Model B weight p | Candidate A − Candidate B | Δ (chips) |", "|---:|---|---:|"]
+    for row in result["sampled_pairwise_differences"]:
+        lines.append(f"| {row['p_model_b']:.12%} | {row['candidate_a']} − {row['candidate_b']} | {row['difference_chips']:.12f} |")
     lines += ["", "## Pairwise results", "", "| Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |", "|---|---|---|---:|---:|---:|"]
     for pair in result["pairwise"]:
         crossing = pair["crossing_probability_model_b"]
