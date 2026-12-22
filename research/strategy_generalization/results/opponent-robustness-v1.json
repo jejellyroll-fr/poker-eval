@@ -147,6 +147,7 @@
     "certifier_sha256": "912a13b4b458095d092b1df4a47573951868deebd2dab1302b8fb9d4f2a960db",
     "combined_profile_count": 21,
     "comparison_tolerance_chips": 1e-10,
+    "evidence_scope": "persisted native results; certificate docs can be rerun externally",
     "manifest_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
     "max_abs_python_vs_native_root_delta_chips": 5.329070518200751e-15,
     "max_iterations": 64,
@@ -638,10 +639,11 @@
     },
     "reproduction": {
       "build_command": "cmake --preset release -B build-economic && cmake --build build-economic --target pe-plo4-certify -j 8",
-      "command": "python3 research/strategy_generalization/opponent_robustness.py --certify build-economic/tools/pe-plo4-certify --output research/strategy_generalization/results/opponent-robustness-v1.json",
+      "command": "python3 research/strategy_generalization/opponent_robustness.py --write-combined-profiles research/strategy_generalization/results/opponent-robustness-v1/combined-profiles --output research/strategy_generalization/results/opponent-robustness-v1.json && bash research/strategy_generalization/run_opponent_robustness_certification.sh",
       "manifest_relative_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
       "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
-      "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
+      "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
+      "verification": "python3 research/strategy_generalization/verify_opponent_robustness_certificates.py"
     },
     "status": "VERIFIED"
   },
