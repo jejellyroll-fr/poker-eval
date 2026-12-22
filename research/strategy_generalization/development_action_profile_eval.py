@@ -124,6 +124,21 @@ def _board_cards(value: Any) -> list[str]:
     return cards
 
 
+def _validate_native_tree_settings(manifest: dict[str, Any], context: dict[str, Any]) -> None:
+    context_id = context["context_id"]
+    native_stacks = manifest.get("stacks")
+    _require(isinstance(native_stacks, list) and len(native_stacks) == 2 and
+             [float(value) for value in native_stacks] ==
+             [float(context.get("stack")), float(context.get("stack"))],
+             f"tree stacks differ from frozen fixture for {context_id}")
+    _require(float(manifest.get("pot")) == float(context.get("pot")) and
+             [float(value) for value in manifest.get("invested", [])] ==
+             [float(value) for value in context.get("invested", [])] and
+             int(manifest.get("first_to_act")) == int(context.get("first_to_act")) and
+             float(manifest.get("big_blind")) == float(context.get("big_blind")),
+             f"tree settings differ from frozen fixture for {context_id}")
+
+
 def _canonical_json_sha256(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
                          allow_nan=False).encode("utf-8")
@@ -589,13 +604,7 @@ def evaluate_development_contexts(
         _require(sorted(_board_cards(manifest.get("board"))) ==
                  sorted(_board_cards(context.get("board"))),
                  f"manifest board differs from frozen fixture for {context['context_id']}")
-        _require(float(manifest.get("pot")) == float(context.get("pot")) and
-                 float(manifest.get("stack")) == float(context.get("stack")) and
-                 [float(value) for value in manifest.get("invested", [])] ==
-                 [float(value) for value in context.get("invested", [])] and
-                 int(manifest.get("first_to_act")) == int(context.get("first_to_act")) and
-                 float(manifest.get("big_blind")) == float(context.get("big_blind")),
-                 f"tree settings differ from frozen fixture for {context['context_id']}")
+        _validate_native_tree_settings(manifest, context)
         _require(manifest.get("tree_hash") == profile.get("tree_hash") and
                  profile.get("strategy_hash") == canonical_profile_hash(profile),
                  f"tree/profile identity differs for {context['context_id']}")

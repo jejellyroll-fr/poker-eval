@@ -17,6 +17,7 @@ from development_action_profile_eval import (
     _safe_component,
     _validate_action_mapping,
     _validate_frozen_contexts,
+    _validate_native_tree_settings,
     evaluate_development_context,
     evaluate_development_contexts,
     force_root_action_profile,
@@ -103,6 +104,17 @@ def test_optional_bet_sizes_are_skipped_when_absent_from_native_root():
     }
     with pytest.raises(ValueError, match="required frozen root action"):
         _legal_action_mapping(mapping, ["check", "bet:1"])
+
+
+def test_native_tree_stack_setting_binds_both_seats():
+    context = {"context_id": "development-a", "stack": 150, "pot": 100,
+               "invested": [0, 0], "first_to_act": 0, "big_blind": 2}
+    manifest = {"stacks": [150, 150], "pot": 100, "invested": [0, 0],
+                "first_to_act": 0, "big_blind": 2}
+    _validate_native_tree_settings(manifest, context)
+    manifest["stacks"] = [150, 149]
+    with pytest.raises(ValueError, match="tree stacks differ"):
+        _validate_native_tree_settings(manifest, context)
 
 
 @pytest.mark.parametrize("value", ["../escape", "nested/path", "..", "", "has space"])
