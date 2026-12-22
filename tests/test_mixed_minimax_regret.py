@@ -11,7 +11,13 @@ from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_reg
 
 
 def test_historical_eight_model_mixture_matches_independent_targets():
-    artifact = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    results = ROOT / "research/strategy_generalization/results"
+    current_artifact = results / "opponent-robustness-v1.json"
+    historical_artifact = results / (
+        "opponent-robustness-v1-historical-"
+        "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json"
+    )
+    artifact = historical_artifact if historical_artifact.exists() else current_artifact
     result, source_sha = load_historical_matrix(artifact)
     assert source_sha == result["source_artifact"]["sha256"]
     assert result["matrix_revision"] == "historical-opponent-robustness-v1"
@@ -23,6 +29,7 @@ def test_historical_eight_model_mixture_matches_independent_targets():
     assert max(result["expected_regret_by_model_chips"].values()) == pytest.approx(result["worst_case_expected_regret_chips"])
     assert result["historical_ranking_diagnostics"]["strict_reversals_across_declared_model_ids"] == 12
     assert result["historical_ranking_diagnostics"]["strict_reversals_after_excluding_duplicate_model_id"] == 11
+    assert result["source_artifact"]["path"] == str(artifact)
 
 
 def test_insertion_order_and_candidate_renaming_do_not_change_objective():
