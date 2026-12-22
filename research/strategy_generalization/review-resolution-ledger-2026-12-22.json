@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-22T21:49:59Z",
+  "snapshot_at": "2026-12-22T21:54:59Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -2062,12 +2062,12 @@
       "title": "[555] Validate native certificate consumers consistently",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/716",
       "headRefName": "codex/555-certificate-contract-audit",
-      "headRefOid": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+      "headRefOid": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
       "baseRefName": "codex/555-opponent-registry",
-      "baseRefOid": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
+      "baseRefOid": "d45b14a742446f0128626adcf089b1dd84507642",
       "isDraft": false,
-      "mergeable": "CONFLICTING",
-      "mergeStateStatus": "DIRTY",
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNSTABLE",
       "changedFiles": 4,
       "file_paths": [
         "research/strategy_generalization/certificate-contract-audit.md",
@@ -4078,9 +4078,9 @@
       "parent_pr": 715,
       "child_pr": 716,
       "base_branch": "codex/555-opponent-registry",
-      "base_sha": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
-      "mergeability": "CONFLICTING",
-      "merge_state": "DIRTY"
+      "base_sha": "d45b14a742446f0128626adcf089b1dd84507642",
+      "mergeability": "MERGEABLE",
+      "merge_state": "UNSTABLE"
     },
     {
       "parent_pr": 712,
@@ -7377,7 +7377,7 @@
       "pr": 716,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716",
       "pr_title": "[555] Validate native certificate consumers consistently",
-      "head_sha": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+      "head_sha": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
       "base_branch": "codex/555-opponent-registry",
       "thread_id": "PRRT_kwDOH_b8eM7HvrQ6",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716#discussion_r5022502809",
@@ -7408,7 +7408,7 @@
       "pr": 716,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716",
       "pr_title": "[555] Validate native certificate consumers consistently",
-      "head_sha": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+      "head_sha": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
       "base_branch": "codex/555-opponent-registry",
       "thread_id": "PRRT_kwDOH_b8eM7HvvHO",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716#discussion_r5022529028",
@@ -7439,7 +7439,7 @@
       "pr": 716,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716",
       "pr_title": "[555] Validate native certificate consumers consistently",
-      "head_sha": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+      "head_sha": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
       "base_branch": "codex/555-opponent-registry",
       "thread_id": "PRRT_kwDOH_b8eM7HvvHV",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/716#discussion_r5022529039",
@@ -9987,6 +9987,26 @@
         "exact certificate requirements"
       ],
       "thread_status_note": "Positive-context, donor-binding and minimum-generalization-count threads remain unresolved on GitHub but have exact v2 commit/test mappings marked FIXED in the technical ledger."
+    },
+    {
+      "pr": 716,
+      "kind": "parent_sync_certificate_contract_reconciliation",
+      "observed_at": "2026-12-22T21:54:59Z",
+      "parent_pr": 715,
+      "parent_sha_after": "d45b14a742446f0128626adcf089b1dd84507642",
+      "head_before": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+      "head_after": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
+      "conflict_paths": [
+        "research/strategy_generalization/opponent_robustness.py"
+      ],
+      "resolution": "Kept #716 native certificate contract validation and combined #707 dynamic certifier-hash, status, count and maximum-root-delta refresh.",
+      "tests": "tests/test_native_certificate_contract_audit.py tests/test_opponent_robustness.py tests/test_opponent_model_registry.py: 55 passed",
+      "ruff": "passed",
+      "git_diff_check": "passed",
+      "push": "non-force push to existing codex/555-certificate-contract-audit branch succeeded",
+      "post_push_mergeability": "MERGEABLE",
+      "post_push_merge_state": "UNSTABLE",
+      "hosted_checks": "36 total: 34 pending, 2 skipped"
     }
   ],
   "issue_context": {
@@ -10046,7 +10066,7 @@
     "has_next_page_remaining": false
   },
   "worked_branch_check_audit": {
-    "observed_at": "2026-12-22T21:49:59Z",
+    "observed_at": "2026-12-22T21:54:59Z",
     "items": [
       {
         "pr": 698,
@@ -10115,14 +10135,14 @@
       },
       {
         "pr": 716,
-        "head_sha": "6dae357e1d83f5e4e4a8353ec75e31ce953fe503",
+        "head_sha": "b2a17dfc73c8dc6d84d860fbfe7fd9a7f1e26198",
         "base_branch": "codex/555-opponent-registry",
-        "base_sha": "0f43238f28cf890dcd2a714f35a3a95d8061a17b",
-        "mergeable": "CONFLICTING",
-        "merge_state": "DIRTY",
+        "base_sha": "d45b14a742446f0128626adcf089b1dd84507642",
+        "mergeable": "MERGEABLE",
+        "merge_state": "UNSTABLE",
         "checks_total": 36,
-        "checks_pass": 1,
-        "checks_pending": 33,
+        "checks_pass": 0,
+        "checks_pending": 34,
         "checks_skipped": 2,
         "checks_failed": 0
       },
@@ -10200,6 +10220,6 @@
     "github_outdated": 83,
     "technical_fixed": 28,
     "technical_blocked": 154,
-    "policy": "GitHub review-thread resolution is not changed by this ledger; technical FIXED/BLOCKED dispositions depend on exact evidence mapping."
+    "policy": "GitHub review-thread resolution is not changed by this ledger; technical dispositions depend on exact evidence mapping."
   }
 }
