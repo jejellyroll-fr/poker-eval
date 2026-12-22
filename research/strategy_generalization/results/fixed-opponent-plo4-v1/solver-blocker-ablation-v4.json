@@ -8655,7 +8655,11 @@
         },
         "same_aggregate_different_combo_seat0": {
           "model_kind": "constructed_stress_policy",
-          "policy_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a"
+          "policy_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v2"
+          }
         },
         "target_category_argmax_seat0": {
           "model_kind": "persisted_policy",
