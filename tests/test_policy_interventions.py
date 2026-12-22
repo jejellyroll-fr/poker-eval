@@ -102,7 +102,7 @@ def test_intervention_rejects_bad_hash_coverage_and_nonacting_seat():
 
 
 def test_intervention_rejects_rehashed_invalid_probability_distributions():
-    _, target, transfer, _ = load_fixture()
+    manifest, target, transfer, ranges = load_fixture()
 
     zero_mass = copy.deepcopy(transfer)
     zero_row = next(row for row in zero_mass["decisions"] if row["node"] == 0)
@@ -113,6 +113,10 @@ def test_intervention_rejects_rehashed_invalid_probability_distributions():
     zero_mass["strategy_hash"] = canonical_profile_hash(zero_mass)
     with pytest.raises(SolverProfileError, match="not normalized"):
         intervene_policy(target, zero_mass, seat=1, nodes={0})
+    with pytest.raises(SolverProfileError, match="not normalized"):
+        evaluate_intervention(
+            manifest, target, zero_mass, ranges, seat=1, nodes={0}
+        )
 
     out_of_bounds = copy.deepcopy(transfer)
     bad_row = next(row for row in out_of_bounds["decisions"] if row["node"] == 0)
