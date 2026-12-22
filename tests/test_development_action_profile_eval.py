@@ -12,7 +12,9 @@ sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
 from development_action_profile_eval import (
     _canonical_json_sha256,
+    _legal_action_mapping,
     _preflight_context_output_dirs,
+    _safe_component,
     _validate_action_mapping,
     _validate_frozen_contexts,
     evaluate_development_context,
@@ -90,6 +92,23 @@ def test_frozen_action_mapping_can_include_additional_legal_bet_size():
     assert _validate_action_mapping({
         "check": "check", "bet_50": "bet:0.5", "bet_100": "bet:1.0"
     }) == {"check": "check", "bet_50": "bet:0.5", "bet_100": "bet:1.0"}
+
+
+def test_optional_bet_sizes_are_skipped_when_absent_from_native_root():
+    mapping = _validate_action_mapping({
+        "check": "check", "bet_50": "bet:0.5", "bet_100": "bet:1"
+    })
+    assert _legal_action_mapping(mapping, ["check", "bet:0.5"]) == {
+        "check": "check", "bet_50": "bet:0.5"
+    }
+    with pytest.raises(ValueError, match="required frozen root action"):
+        _legal_action_mapping(mapping, ["check", "bet:1"])
+
+
+@pytest.mark.parametrize("value", ["../escape", "nested/path", "..", "", "has space"])
+def test_output_path_components_reject_traversal_and_ambiguous_names(value: str):
+    with pytest.raises(ValueError, match="safe filename component"):
+        _safe_component(value, "context identifier")
 
 
 def test_action_ledger_reports_compatible_mass_ev_and_opponent_response():
@@ -243,7 +262,7 @@ def test_frozen_inputs_bind_exact_protocol_fixture_and_development_context(tmp_p
         )
 
 
-def test_context_output_directories_are_all_preflighted_before_execution(tmp_path: Path):
+def test_context_output_directories_allow_idempotent_retries(tmp_path: Path):
     output = tmp_path / "outputs"
     destinations = _preflight_context_output_dirs(output, ["development-a", "development-b"])
     assert set(destinations) == {"development-a", "development-b"}
@@ -251,5 +270,9 @@ def test_context_output_directories_are_all_preflighted_before_execution(tmp_pat
     stale = output / "development-b"
     stale.mkdir()
     (stale / "old.json").write_text("{}\n")
-    with pytest.raises(ValueError, match="nonempty evaluation output directory"):
-        _preflight_context_output_dirs(output, ["development-a", "development-b"])
+    retry_destinations = _preflight_context_output_dirs(
+        output, ["development-a", "development-b"]
+    )
+    assert retry_destinations["development-b"] == stale
+    with pytest.raises(ValueError, match="safe filename component"):
+        _preflight_context_output_dirs(output, ["../escape"])

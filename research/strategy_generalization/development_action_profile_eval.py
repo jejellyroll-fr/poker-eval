@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +57,21 @@ def _validate_action_mapping(value: Any) -> dict[str, str]:
         _require(math.isfinite(fraction) and fraction > 0.0,
                  f"additional bet action has an invalid fraction: {label}")
     return {str(label): str(action) for label, action in value.items()}
+
+
+def _safe_component(value: Any, label: str) -> str:
+    _require(isinstance(value, str) and value not in {".", ".."} and
+             re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value) is not None,
+             f"{label} must be a safe filename component")
+    return value
+
+
+def _legal_action_mapping(action_mapping: dict[str, str], root_action_ids: list[str]) -> dict[str, str]:
+    legal = set(root_action_ids)
+    required = {action_mapping["check"], action_mapping["bet_50"]}
+    _require(required.issubset(legal), "a required frozen root action is not legal in this native tree")
+    return {label: action_id for label, action_id in action_mapping.items()
+            if action_id in legal}
 
 
 def _action_row(profile: dict[str, Any], hero_seat: int) -> dict[str, Any]:
@@ -115,11 +131,11 @@ def _canonical_json_sha256(value: Any) -> str:
 
 
 def _preflight_context_output_dirs(output_dir: Path, context_ids: list[str]) -> dict[str, Path]:
-    _require(not output_dir.exists() or not any(output_dir.iterdir()),
-             f"refusing to reuse nonempty evaluation output directory: {output_dir}")
-    destinations = {context_id: output_dir / context_id for context_id in context_ids}
-    _require(all(not path.exists() or not any(path.iterdir()) for path in destinations.values()),
-             "refusing to reuse a nonempty per-context evaluation output directory")
+    destinations = {_safe_component(context_id, "context identifier"): output_dir / context_id
+                    for context_id in context_ids}
+    _require(all(not path.is_symlink() and (not path.exists() or path.is_dir())
+                 for path in destinations.values()),
+             "per-context output destinations must be ordinary directories")
     return destinations
 
 
@@ -404,8 +420,7 @@ def evaluate_development_context(
     _require(sha256_file(native_lane_binary_path) == native_lane_binary_sha256,
              "native lane binary differs from the frozen identity")
     root = _action_row(target, hero_seat)
-    _require(set(action_mapping.values()).issubset(set(root["action_ids"])),
-             "a frozen root action is not legal in this native tree")
+    legal_action_mapping = _legal_action_mapping(action_mapping, root["action_ids"])
 
     actual_source_sha256 = {
         "certifier_binary": sha256_file(certify),
@@ -436,15 +451,14 @@ def evaluate_development_context(
     )[context["context_id"]]
     output_dir = context_output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
-    for label, action_id in action_mapping.items():
+    for label, action_id in legal_action_mapping.items():
+        _safe_component(label, "action label")
         candidate = force_root_action_profile(
             target, hero_seat=hero_seat, action_id=action_id
         )
         candidate_path = output_dir / f"{context['context_id']}-{label}-candidate.json"
         candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
-        if candidate_path.exists():
-            raise FileExistsError(f"refusing to overwrite candidate profile: {candidate_path}")
-        candidate_path.write_bytes(candidate_bytes)
+        fixed_eval._publish_immutable(candidate_path, candidate_bytes)
         ledger = root_action_combo_ledger(
             manifest, candidate, ranges, hero_seat=hero_seat, action_id=action_id
         )
@@ -586,8 +600,7 @@ def evaluate_development_contexts(
                  profile.get("strategy_hash") == canonical_profile_hash(profile),
                  f"tree/profile identity differs for {context['context_id']}")
         root = _action_row(profile, int(context["hero_seat"]))
-        _require(set(action_mapping.values()).issubset(set(root["action_ids"])),
-                 f"a frozen action is not legal for {context['context_id']}")
+        _legal_action_mapping(action_mapping, root["action_ids"])
         ranges = artifact.get("ranges")
         _require(isinstance(ranges, (list, tuple)) and len(ranges) == 2,
                  f"seat-ordered weighted ranges are missing for {context['context_id']}")
