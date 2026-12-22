@@ -30,6 +30,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import solver_profile_rows as rows_export
+from policy_artifacts import persist_policy_artifacts
 from solver_profiles import (
     LEGACY_TREE_FAMILY,
     SolverProfileError,
@@ -281,6 +282,7 @@ def evaluate_fitted_policy_certification(
     strategy_rules: Path,
     *,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
+    policy_artifact_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Build and exactly certify complete fitted policies for each profile."""
     parsed = validate_fixture(fixture)
@@ -512,6 +514,14 @@ def evaluate_fitted_policy_certification(
             fitted_summary = validate_profile_payload(
                 fitted_document, manifest_summary, spec
             )
+            artifact_index = None
+            if policy_artifact_dir is not None:
+                artifact_index = persist_policy_artifacts(
+                    Path(policy_artifact_dir),
+                    profile_id,
+                    manifest=manifest,
+                    profiles={"source": profile_document, "fitted": fitted_document},
+                )
             fitted_path = temporary / f"{prefix}-fitted-profile.json"
             rows_export._write_lf(
                 fitted_path,
@@ -602,6 +612,7 @@ def evaluate_fitted_policy_certification(
                     ],
                     "direction": direction,
                 },
+                "policy_artifact_index": artifact_index,
                 "nodes": node_reports,
             })
     return {
@@ -697,12 +708,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strategy-rules", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--policy-artifact-dir", type=Path,
+        help="opt-in directory for hash-indexed complete tree/source/fitted policy documents",
+    )
     args = parser.parse_args(argv)
     try:
         fixture = json.loads(args.fixture.resolve().read_text(encoding="utf-8"))
         report = evaluate_fitted_policy_certification(
             fixture, args.lane_a, args.certify, args.strategy_rules,
             timeout=args.timeout,
+            policy_artifact_dir=args.policy_artifact_dir,
         )
         encoded = json.dumps(
             report, indent=2, sort_keys=True, allow_nan=False

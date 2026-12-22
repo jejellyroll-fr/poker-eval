@@ -36,6 +36,7 @@ if str(_HERE) not in sys.path:
 
 import solver_profile_rows as rows_export
 from cross_context_transfer import canonical_action_mapping_hash
+from policy_artifacts import persist_policy_artifacts
 from solver_policy_certification import apply_fitted_policy
 from solver_profiles import (
     LEGACY_TREE_FAMILY,
@@ -385,6 +386,7 @@ def evaluate_complete_policy_transfer(
     certify: Path,
     *,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
+    policy_artifact_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Build and certify complete transferred target profiles (or reject)."""
     parsed = validate_complete_transfer_plan(plan)
@@ -595,6 +597,17 @@ def evaluate_complete_policy_transfer(
                 target_solved["manifest_summary"],
                 target_spec,
             )
+            artifact_index = None
+            if policy_artifact_dir is not None:
+                artifact_index = persist_policy_artifacts(
+                    Path(policy_artifact_dir),
+                    experiment_id,
+                    manifest=target_solved["manifest"],
+                    profiles={
+                        "target_solver": target_solved["profile_document"],
+                        "certified_transfer": transferred_document,
+                    },
+                )
             transferred_path = temporary / f"{prefix}-transferred-profile.json"
             rows_export._write_lf(
                 transferred_path,
@@ -646,6 +659,7 @@ def evaluate_complete_policy_transfer(
                     "total_combo_columns": total_columns,
                     "source_policy_equal": total_changed == 0,
                 },
+                "policy_artifact_index": artifact_index,
                 "paired_delta_transferred_minus_source": {
                     "nash_conv_chips": delta_nash,
                     "exploitability_chips": delta_exploitability,
@@ -787,6 +801,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--certify", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--policy-artifact-dir", type=Path,
+        help="opt-in directory for hash-indexed complete target/transfer policy documents",
+    )
     args = parser.parse_args(argv)
     try:
         plan_path = args.plan.resolve()
@@ -794,6 +812,7 @@ def main(argv: list[str] | None = None) -> int:
         report = evaluate_complete_policy_transfer(
             plan, plan_path.parent, args.lane_a, args.certify,
             timeout=args.timeout,
+            policy_artifact_dir=args.policy_artifact_dir,
         )
         encoded = json.dumps(
             report, indent=2, sort_keys=True, allow_nan=False
