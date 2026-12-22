@@ -1,0 +1,173 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
+
+from development_action_profile_eval import (
+    _validate_action_mapping,
+    evaluate_development_context,
+    evaluate_development_contexts,
+    force_root_action_profile,
+    root_action_combo_ledger,
+)
+from solver_profiles import canonical_profile_hash
+
+
+def tiny_context() -> tuple[dict, dict]:
+    tree_hash = "sha256:" + "a" * 64
+    range_hashes = ["sha256:" + "b" * 64, "sha256:" + "c" * 64]
+    manifest = {
+        "schema": "pe-plo4-river-tree/v1",
+        "tree_hash": tree_hash,
+        "board": ["2c", "3d", "4h", "5s", "9c"],
+        "ranges": [{"hash": value} for value in range_hashes],
+        "nodes": [
+            {"id": 0, "path": "r", "terminal": False, "player": 1,
+             "actions": [{"id": "check", "child": 1},
+                         {"id": "bet:0.5", "child": 2}]},
+            {"id": 1, "path": "r/check", "terminal": False, "player": 0,
+             "actions": [{"id": "check", "child": 3},
+                         {"id": "bet:0.5", "child": 4}]},
+            {"id": 2, "path": "r/bet:0.5", "terminal": False, "player": 0,
+             "actions": [{"id": "fold", "child": 5},
+                         {"id": "call", "child": 6}]},
+            {"id": 3, "terminal": True, "terminal_kind": "fold",
+             "payoff": [0, -4]},
+            {"id": 4, "terminal": True, "terminal_kind": "fold",
+             "payoff": [0, 4]},
+            {"id": 5, "terminal": True, "terminal_kind": "fold",
+             "payoff": [-5, 5]},
+            {"id": 6, "terminal": True, "terminal_kind": "fold",
+             "payoff": [-1, 1]},
+        ],
+    }
+    profile = {
+        "schema": "pe-plo4-frozen-strategy/v1",
+        "game": "plo4_river_tree",
+        "tree_hash": tree_hash,
+        "range_hashes": range_hashes,
+        "board": manifest["board"],
+        "combo_width": 1,
+        "averaging": "average_policy",
+        "quantization": "float64",
+        "decisions": [
+            {"node": 0, "path": "r", "player": 1,
+             "action_ids": ["check", "bet:0.5"],
+             "probabilities": [[0.5], [0.5]]},
+            {"node": 1, "path": "r/check", "player": 0,
+             "action_ids": ["check", "bet:0.5"],
+             "probabilities": [[0.25], [0.75]]},
+            {"node": 2, "path": "r/bet:0.5", "player": 0,
+             "action_ids": ["fold", "call"],
+             "probabilities": [[0.5], [0.5]]},
+        ],
+    }
+    profile["strategy_hash"] = canonical_profile_hash(profile)
+    return manifest, profile
+
+
+def test_force_root_action_keeps_opponent_continuation_and_rehashes():
+    _, profile = tiny_context()
+    forced = force_root_action_profile(profile, hero_seat=1, action_id="bet:0.5")
+    assert forced["decisions"][0]["probabilities"] == [[0.0], [1.0]]
+    assert forced["decisions"][1]["probabilities"] == [[0.25], [0.75]]
+    assert forced["decisions"][2]["probabilities"] == [[0.5], [0.5]]
+    assert forced["strategy_hash"] == canonical_profile_hash(forced)
+    assert forced["strategy_hash"] != profile["strategy_hash"]
+
+
+def test_frozen_action_mapping_can_include_additional_legal_bet_size():
+    assert _validate_action_mapping({
+        "check": "check", "bet_50": "bet:0.5", "bet_100": "bet:1.0"
+    }) == {"check": "check", "bet_50": "bet:0.5", "bet_100": "bet:1.0"}
+
+
+def test_action_ledger_reports_compatible_mass_ev_and_opponent_response():
+    manifest, profile = tiny_context()
+    ranges = ("6c7c8cTc:1", "6d7d8dTd:1")
+    check = root_action_combo_ledger(
+        manifest, profile, ranges, hero_seat=1, action_id="check"
+    )
+    bet = root_action_combo_ledger(
+        manifest, profile, ranges, hero_seat=1, action_id="bet:0.5"
+    )
+    assert len(check) == len(bet) == 1
+    assert check[0]["compatible_opponent_combo_count"] == 1
+    assert check[0]["joint_compatible_mass"] == 1.0
+    assert check[0]["conditional_ev_chips"] == pytest.approx(2.0)
+    assert check[0]["opponent_response_probabilities"] == {
+        "check": 0.25, "bet:0.5": 0.75
+    }
+    assert bet[0]["conditional_ev_chips"] == pytest.approx(3.0)
+    assert bet[0]["opponent_response_probabilities"] == {
+        "fold": 0.5, "call": 0.5
+    }
+
+
+def test_evaluation_requires_frozen_preregistration_before_reading_artifacts(tmp_path: Path):
+    context = {"context_id": "development-1", "split": "development"}
+    with pytest.raises(ValueError, match="frozen preregistration"):
+        evaluate_development_context(
+            context=context,
+            manifest_path=tmp_path / "not-read-tree.json",
+            target_profile_path=tmp_path / "not-read-profile.json",
+            certify=tmp_path / "not-run-certifier",
+            ranges=("", ""),
+            action_mapping={"check": "check", "bet_50": "bet:0.5"},
+            output_dir=tmp_path / "out",
+            preregistration_frozen=False,
+            preregistration_sha256="",
+            fixture_sha256="",
+            native_lane_binary_sha256="",
+            expected_source_sha256={},
+            expected_manifest_sha256="",
+            expected_target_profile_sha256="",
+        )
+
+
+def test_evaluation_rejects_non_development_context_before_reading_artifacts(tmp_path: Path):
+    context = {"context_id": "validation-1", "split": "validation"}
+    with pytest.raises(ValueError, match="only development contexts"):
+        evaluate_development_context(
+            context=context,
+            manifest_path=tmp_path / "not-read-tree.json",
+            target_profile_path=tmp_path / "not-read-profile.json",
+            certify=tmp_path / "not-run-certifier",
+            ranges=("", ""),
+            action_mapping={"check": "check", "bet_50": "bet:0.5"},
+            output_dir=tmp_path / "out",
+            preregistration_frozen=True,
+            preregistration_sha256="a" * 64,
+            fixture_sha256="b" * 64,
+            native_lane_binary_sha256="c" * 64,
+            expected_source_sha256={},
+            expected_manifest_sha256="c" * 64,
+            expected_target_profile_sha256="d" * 64,
+        )
+
+
+def test_batch_preflights_every_split_before_any_evaluation(tmp_path: Path):
+    identity = {
+        "preregistration_frozen": True,
+        "preregistration_sha256": "a" * 64,
+        "fixture_sha256": "b" * 64,
+        "native_lane_binary_sha256": "c" * 64,
+        "action_mapping": {"check": "check", "bet_50": "bet:0.5"},
+    }
+    contexts = [
+        {"context_id": "development-1", "split": "development"},
+        {"context_id": "final-1", "split": "final_test"},
+    ]
+    with pytest.raises(ValueError, match="only development contexts"):
+        evaluate_development_contexts(
+            contexts=contexts,
+            native_artifacts={},
+            certify=tmp_path / "not-run-certifier",
+            output_dir=tmp_path / "out",
+            frozen_identity=identity,
+        )
