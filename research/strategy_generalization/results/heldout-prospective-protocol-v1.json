@@ -1,0 +1,67 @@
+{
+  "acceptance": {
+    "no_candidate_selection_using_held_out_metrics": true,
+    "require_distinct_board_and_range_spec": true,
+    "require_exact_best_response_certificate": true,
+    "require_native_tree_and_ordered_range_hashes_after_solve": true
+  },
+  "candidate_generation": {
+    "candidate_families_frozen_before_run": [
+      "native target solver reference",
+      "constant check baseline",
+      "constant bet-half-pot baseline"
+    ],
+    "scope": "solver-only fresh context generation and exact profile certification; no transfer candidate selection or tuning on held-out contexts",
+    "status": "NOT RUN",
+    "tuning_budget": 0
+  },
+  "checkpoint_lineage_status": "native output and source hashes will be recorded after generation; no prior checkpoint lineage is claimed",
+  "contexts": [
+    {
+      "board_key": "2c4d6h8sAc",
+      "context_id": "plo4-prospective-heldout-a",
+      "family_key": "plo4-river-prospective-heldout-v1",
+      "range_spec_sha256": "508c73dafb17fc95c62654fa90e463154b8063a9324960e9a4cd27dc9be20eca",
+      "range_specs": [
+        "AsKsQsJs:1,AhKhQhTh:0.5,AdKdQdTd:1,KcQcJcTc:1",
+        "AsAhKhQh:1,AcAdKcQc:0.5,KsKhJdTd:1,9c9h8c7c:1"
+      ],
+      "seed": 3201,
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "held_out",
+      "tree_spec_sha256": "a18e4ba156b35b8e172548e85d3607e8e257c1c9b09a53758f5adef040a8883d"
+    },
+    {
+      "board_key": "3c5d7h9sKd",
+      "context_id": "plo4-prospective-heldout-b",
+      "family_key": "plo4-river-prospective-heldout-v1",
+      "range_spec_sha256": "d4ec67062ef9873d2e8d1282784e7315f338b7bd8b13fddd1c6fbcede05867b9",
+      "range_specs": [
+        "AsAhKsKh:1,QsQhJsJh:0.5,AcAdKcQc:1,TcTh8c8h:1",
+        "AsAcQsQc:1,KhKsJcJh:0.5,AdAhTdTh:1,7c7d6c6d:1"
+      ],
+      "seed": 3202,
+      "solver": {
+        "algorithm": "dcfr",
+        "certify_max_iterations": 64,
+        "exploitability_interval": 100,
+        "iterations": 100
+      },
+      "split": "held_out",
+      "tree_spec_sha256": "b9b93d0665a27ce7636d452c443c540528724891818ecbb9ce09c924554a298a"
+    }
+  ],
+  "fixture_path": "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json",
+  "fixture_sha256": "1ed20621398ec8c0df35420509f13b74da9e887e1a916fe743ad8a239853b55f",
+  "freeze_before_solver_run_and_candidate_selection": true,
+  "freeze_commit": "20a1a4cfa42a5dd5e884c4410b993735d38aaf80",
+  "population_claim": "unsupported; bounded synthetic solver contexts only",
+  "protocol_id": "plo4-fresh-river-heldout-2026-01",
+  "schema": "pe-555-prospective-heldout-plan/v1",
+  "training_context_lineage_status": "historical solver checkpoints lack persisted checkpoint identities; no held-out candidate training lineage is claimed"
+}
