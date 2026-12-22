@@ -212,13 +212,17 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(reach["source_positive_candidate_zero_nodes"], 0)
         ablations = {item["name"]: item for item in report["ablations"]}
         self.assertEqual(set(ablations), {
-            "reference", "first_street_only", "all_supported_streets"})
+            "reference", "first_street_only", "second_street_only",
+            "all_supported_streets"})
         self.assertAlmostEqual(ablations["reference"]["root_ev"],
                                report["source_root_ev"], places=12)
         self.assertEqual(ablations["reference"]["root_loss_vs_source"], 0.0)
         self.assertEqual(ablations["reference"]["decision_counts"]["rule"], 0)
         self.assertNotAlmostEqual(
             ablations["first_street_only"]["root_loss_vs_source"],
+            ablations["all_supported_streets"]["root_loss_vs_source"])
+        self.assertNotAlmostEqual(
+            ablations["second_street_only"]["root_loss_vs_source"],
             ablations["all_supported_streets"]["root_loss_vs_source"])
 
     def test_partial_abstention_and_fallback_policies(self) -> None:

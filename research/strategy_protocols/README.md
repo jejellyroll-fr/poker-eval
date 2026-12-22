@@ -46,7 +46,8 @@ information set. The evaluation compares:
 - the naive sum of frozen local losses versus the exact root loss, with an
   explicit `counterexample_detected` flag when they differ;
 - matched ablations: `reference` (source fallback everywhere),
-  `first_street_only`, and `all_supported_streets`;
+  `first_street_only` (simplify turn policy only), `second_street_only`
+  (simplify river policy only), and `all_supported_streets` (both streets);
 - reach diagnostics including maximum and source-reach-weighted total
   variation drift and zero-reach changes.
 
