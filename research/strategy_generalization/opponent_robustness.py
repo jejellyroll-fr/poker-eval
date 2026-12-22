@@ -119,6 +119,28 @@ def _aggregate_preserving_policy(
     return result, metadata
 
 
+def _check_call_passive_policy(profile: dict[str, Any], seat: int) -> dict[str, Any]:
+    """Deterministic opponent that checks, otherwise calls and never raises."""
+    result = copy.deepcopy(profile)
+    for row in result["decisions"]:
+        if int(row["player"]) != seat:
+            continue
+        actions = row["action_ids"]
+        preferred = ("check" if "check" in actions else
+                     "call" if "call" in actions else
+                     "call-all-in" if "call-all-in" in actions else None)
+        if preferred is None:
+            raise SolverProfileError(
+                f"check_call_passive cannot act at node {row['node']}: no check or call action"
+            )
+        chosen = actions.index(preferred)
+        for action_index, vector in enumerate(row["probabilities"]):
+            for combo in range(int(result["combo_width"])):
+                vector[combo] = 1.0 if action_index == chosen else 0.0
+    result["strategy_hash"] = canonical_profile_hash(result)
+    return result
+
+
 def build_finite_model_set(
     reference: dict[str, Any],
     mixed: dict[str, Any],
@@ -134,6 +156,7 @@ def build_finite_model_set(
     overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
     same_aggregate, metadata = _aggregate_preserving_policy(reference, 0, ranges_text)
+    passive = _check_call_passive_policy(reference, 0)
     models = {
         "target_solver_seat0": reference,
         "target_mixed_fit_seat0": mixed,
@@ -142,6 +165,7 @@ def build_finite_model_set(
         "overfold_stress_seat0": overfold,
         "underfold_stress_seat0": underfold,
         "same_aggregate_different_combo_seat0": same_aggregate,
+        "check_call_passive_seat0": passive,
     }
     return models, metadata
 
@@ -220,7 +244,7 @@ def evaluate_finite_opponent_set(
 
 
 def write_combined_profile_documents(root: Path, destination: Path) -> int:
-    """Write all 21 combined candidate/model profiles for native CLI checks."""
+    """Write every combined candidate/model profile for native CLI checks."""
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
     models, _aggregate_check = build_finite_model_set(
         target,
@@ -247,7 +271,7 @@ def write_combined_profile_documents(root: Path, destination: Path) -> int:
 
 
 def verify_native_certificate_documents(artifact_path: Path, certificates_dir: Path) -> dict[str, Any]:
-    """Verify saved native JSON outputs against the persisted 21-profile results."""
+    """Verify saved native JSON outputs against all persisted candidate/model pairs."""
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     expected = artifact["native_certification"]["profiles"]
     verified = 0
@@ -264,7 +288,9 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
             raise SolverProfileError(f"native certificate mismatch for {profile_id}")
         verified += 1
     if verified != int(artifact["native_certification"]["combined_profile_count"]):
-        raise SolverProfileError(f"expected 21 native certificates, found {verified}")
+        raise SolverProfileError(
+            f"expected {artifact['native_certification']['combined_profile_count']} native certificates, found {verified}"
+        )
     return {"status": "VERIFIED", "profile_count": verified,
             "max_abs_python_vs_native_root_delta_chips": maximum_delta}
 
@@ -277,8 +303,9 @@ def _persisted_native_ledger(
     python_values: Mapping[str, Mapping[str, float]],
 ) -> dict[str, Any]:
     ledger_path = root / "research/strategy_generalization/results/opponent-robustness-v1.json"
-    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))["native_certification"]
-    if ledger.get("status") != "VERIFIED" or int(ledger.get("combined_profile_count", 0)) != 21:
+    previous = json.loads(ledger_path.read_text(encoding="utf-8"))["native_certification"]
+    ledger = copy.deepcopy(previous)
+    if ledger.get("status") != "VERIFIED":
         raise SolverProfileError("persisted native certificate ledger is incomplete")
     if len(ledger.get("certifier_sha256", "")) != 64:
         raise SolverProfileError("persisted native certifier hash is malformed")
@@ -288,40 +315,56 @@ def _persisted_native_ledger(
         raise SolverProfileError("persisted native ledger uses a different tree manifest")
     tolerance = float(ledger["comparison_tolerance_chips"])
     expected_ids = set()
+    ledger["profiles"] = {}
+    certificate_dir = root / "research/strategy_generalization/results/opponent-robustness-v1/native-certificates"
     for candidate_id, candidate in candidates.items():
         for model_id, model in models.items():
             combined_id = f"{candidate_id}__vs__{model_id}"
             expected_ids.add(combined_id)
-            record = ledger["profiles"].get(combined_id)
             hero = compose_one_seat_policy(target, candidate, 1)
             joint = compose_one_seat_policy(hero, model, 0)
-            if (record is None
-                    or record.get("candidate_policy_hash") != candidate["strategy_hash"]
-                    or record.get("opponent_policy_hash") != model["strategy_hash"]
-                    or record.get("combined_policy_hash") != joint["strategy_hash"]
-                    or record.get("native_verdict") != "certified"):
+            certificate = json.loads((certificate_dir / f"{combined_id}.json").read_text(encoding="utf-8"))
+            if (certificate.get("strategy_hash") != joint["strategy_hash"]
+                    or certificate.get("tree_hash") != target["tree_hash"]
+                    or certificate.get("range_hashes") != target["range_hashes"]
+                    or certificate.get("verdict") != "certified"
+                    or not certificate.get("converged")):
                 raise SolverProfileError(f"persisted certificate does not match {combined_id}")
-            delta = abs(float(record["native_root_ev_chips"][1])
-                        - float(python_values[candidate_id][model_id]))
+            native_root = certificate["policy_value"]["chips"]
+            delta = abs(float(native_root[1]) - float(python_values[candidate_id][model_id]))
             if delta > tolerance:
                 raise SolverProfileError(f"persisted root EV differs for {combined_id}")
+            ledger["profiles"][combined_id] = {
+                "candidate_policy_hash": candidate["strategy_hash"],
+                "opponent_policy_hash": model["strategy_hash"],
+                "combined_policy_hash": joint["strategy_hash"],
+                "native_root_ev_chips": native_root,
+                "python_hero_root_ev_chips": python_values[candidate_id][model_id],
+                "native_verdict": certificate["verdict"],
+                "converged": certificate["converged"],
+                "certificate_path": f"research/strategy_generalization/results/opponent-robustness-v1/native-certificates/{combined_id}.json",
+            }
     if set(ledger["profiles"]) != expected_ids:
         raise SolverProfileError("persisted native certificate IDs differ from this model set")
-    ledger["evidence_scope"] = "persisted native results; certificate docs can be rerun externally"
+    ledger["combined_profile_count"] = len(expected_ids)
+    ledger["evidence_scope"] = "24 native exact certificates; certificate docs can be rerun externally"
     return ledger
 
 
 def _ranking_reversals(rankings: Mapping[str, list[str]]) -> list[dict[str, Any]]:
-    rows = list(rankings.items())
+    """Return every strict pairwise order reversal, independent of labels/order."""
+    rows = sorted(rankings.items())
     reversals = []
     for left_index, (left_model, left_rank) in enumerate(rows):
         for right_model, right_rank in rows[left_index + 1:]:
-            for first in left_rank:
-                for second in left_rank:
-                    if first >= second:
-                        continue
-                    if left_rank.index(first) < left_rank.index(second) and \
-                            right_rank.index(first) > right_rank.index(second):
+            left_pos = {candidate: index for index, candidate in enumerate(left_rank)}
+            right_pos = {candidate: index for index, candidate in enumerate(right_rank)}
+            common = sorted(left_pos.keys() & right_pos.keys())
+            for i, first in enumerate(common):
+                for second in common[i + 1:]:
+                    left_delta = left_pos[first] - left_pos[second]
+                    right_delta = right_pos[first] - right_pos[second]
+                    if left_delta * right_delta < 0:
                         reversals.append({"models": [left_model, right_model],
                                           "candidates": [first, second]})
     return reversals
@@ -384,12 +427,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="write fixed profiles for the native certification shell script")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
-    encoded = json.dumps(build_report(root), indent=2, sort_keys=True,
-                         allow_nan=False) + "\n"
     if args.write_combined_profiles is not None:
         count = write_combined_profile_documents(root, args.write_combined_profiles)
-        if count != 21:
-            raise SolverProfileError(f"expected 21 combined profiles, wrote {count}")
+        if count != 24:
+            raise SolverProfileError(f"expected 24 combined profiles, wrote {count}")
+        return 0
+    encoded = json.dumps(build_report(root), indent=2, sort_keys=True,
+                         allow_nan=False) + "\n"
     if args.output is None:
         print(encoded, end="")
     else:

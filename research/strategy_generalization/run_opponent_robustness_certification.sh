@@ -22,5 +22,5 @@ for profile in "$profile_dir"/*.json; do
     count=$((count + 1))
 done
 
-[[ "$count" -eq 21 ]] || { echo "Expected 21 profiles, certified $count" >&2; exit 1; }
+[[ "$count" -eq 24 ]] || { echo "Expected 24 profiles, certified $count" >&2; exit 1; }
 echo "Wrote $count native certificates to $certificate_dir"
