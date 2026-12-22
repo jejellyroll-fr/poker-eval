@@ -91,6 +91,8 @@ def test_all_80_conditioned_distributions_match_independent_path_reach_traversal
                            13 * "cdhs".index(card[1])) for card in board)
     checked = 0
     maximum_delta = 0.0
+    dropped_prior_reach_mismatches = 0
+    dropped_prior_reach_max_delta = 0.0
     for row in report["hero_conditioned_opponent_actions"]:
         node = decisions[row["node"]]
         opponent_seat = int(node["player"])
@@ -101,7 +103,9 @@ def test_all_80_conditioned_distributions_match_independent_path_reach_traversal
         )
         hero_mask = ranges[hero_seat][hero_combo]["mask"]
         compatible_mass = 0.0
+        initial_compatible_mass = 0.0
         action_mass = {action: 0.0 for action in node["action_ids"]}
+        initial_action_mass = {action: 0.0 for action in node["action_ids"]}
         for opponent_combo, hand in enumerate(ranges[opponent_seat]):
             if hand["mask"] & (hero_mask | board_mask):
                 continue
@@ -115,10 +119,12 @@ def test_all_80_conditioned_distributions_match_independent_path_reach_traversal
                 parent_path += "/" + action_id
             mass = float(hand["weight"]) * prior_reach
             compatible_mass += mass
+            initial_mass = float(hand["weight"])
+            initial_compatible_mass += initial_mass
             for action_index, action_id in enumerate(node["action_ids"]):
-                action_mass[action_id] += mass * float(
-                    node["probabilities"][action_index][opponent_combo]
-                )
+                action_probability = float(node["probabilities"][action_index][opponent_combo])
+                action_mass[action_id] += mass * action_probability
+                initial_action_mass[action_id] += initial_mass * action_probability
         assert row["compatible_mass"] == pytest.approx(compatible_mass, abs=1e-14)
         if compatible_mass <= 0.0:
             assert row["status"] == "UNSUPPORTED_ZERO_COMPATIBLE_MASS"
@@ -128,9 +134,16 @@ def test_all_80_conditioned_distributions_match_independent_path_reach_traversal
                 delta = abs(row["action_mass"][action_id] - expected)
                 maximum_delta = max(maximum_delta, delta)
                 assert delta <= 1e-14
+            naive_fold = initial_action_mass.get("fold", 0.0) / initial_compatible_mass
+            dropped_delta = abs(row["action_mass"].get("fold", 0.0) - naive_fold)
+            if dropped_delta > 1e-12:
+                dropped_prior_reach_mismatches += 1
+            dropped_prior_reach_max_delta = max(dropped_prior_reach_max_delta, dropped_delta)
         checked += 1
     assert checked == 80
     assert maximum_delta <= 1e-14
+    assert dropped_prior_reach_mismatches == 57
+    assert dropped_prior_reach_max_delta == pytest.approx(0.3298980369, abs=1e-10)
 
 
 def test_pairwise_values_are_reconstructed_not_copied_from_aggregate_evs():
