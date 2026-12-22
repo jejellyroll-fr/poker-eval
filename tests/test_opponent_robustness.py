@@ -35,6 +35,15 @@ def test_finite_model_set_preserves_context_and_builds_stress_policies():
     assert manifest["tree_hash"] == target["tree_hash"]
 
 
+def test_finite_model_set_uses_supplied_root_registry():
+    _manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    with pytest.raises(ValueError, match="resolve exactly once"):
+        build_finite_model_set(
+            target, mixed, argmax, transfer, ranges,
+            {"schema": "pe-555-opponent-model-registry/v1", "records": []},
+        )
+
+
 def test_check_call_passive_is_deterministic_for_opponent_seat_only():
     _manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)

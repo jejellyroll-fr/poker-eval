@@ -147,6 +147,7 @@ def build_finite_model_set(
     category_argmax: dict[str, Any],
     transfer: dict[str, Any],
     ranges_text: tuple[str, str],
+    registry: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build target-solver, fitted, transfer and explicit stress policies."""
     for label, profile in (("target_solver", reference), ("target_mixed", mixed),
@@ -155,8 +156,9 @@ def build_finite_model_set(
         _validate_profile(profile, reference, label)
     overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
-    registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
-    registry = json.loads(registry_path.read_text())
+    if registry is None:
+        registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
+        registry = json.loads(registry_path.read_text())
     ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
     entry = resolve_registry_ref(registry, ref)
     parameters = entry["parameters"]
@@ -259,12 +261,14 @@ def evaluate_finite_opponent_set(
 def write_combined_profile_documents(root: Path, destination: Path) -> int:
     """Write every combined candidate/model profile for native CLI checks."""
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
+    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
     models, _aggregate_check = build_finite_model_set(
         target,
         _mixed,
         argmax,
         transfer,
         ranges,
+        registry,
     )
     candidates = {
         "target_solver": target,
@@ -450,18 +454,21 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
 
 def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
-    models, aggregate_check = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
+    models, aggregate_check = build_finite_model_set(
+        target, mixed, argmax, transfer, ranges, registry
+    )
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
-    registry = json.loads((root / "research/strategy_generalization/results/opponent-model-registry-v1.json").read_text())
     registry_refs = {}
     for model_id, model in models.items():
         try:
             registry_refs[model_id] = reference_for_policy_hash(registry, model["strategy_hash"])
         except ValueError as exc:
-            if model_id == "same_aggregate_different_combo_seat0":
-                raise SolverProfileError("constructed aggregate model lacks an immutable registry revision") from exc
+            raise SolverProfileError(
+                f"opponent model lacks an immutable registry revision: {model_id}"
+            ) from exc
     report["opponent_model_policy_documents"] = models
     report["opponent_model_registry"] = {
         "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",

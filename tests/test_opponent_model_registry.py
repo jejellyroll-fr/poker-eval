@@ -69,6 +69,24 @@ def test_round_trip_payload_and_hash_stability():
     assert restored.record_hash == original.record_hash
 
 
+def test_parameters_are_deeply_immutable_and_payloads_are_isolated():
+    original = record(parameters={"nested": {"combo_indices": [0, 1]}})
+    payload = original.payload()
+    payload["parameters"]["nested"]["combo_indices"][0] = 9
+    assert original.parameters["nested"]["combo_indices"] == (0, 1)
+    with pytest.raises(TypeError):
+        original.parameters["nested"]["combo_indices"] = (2, 3)
+
+
+def test_registry_resolution_rejects_mutated_record_with_stale_hash():
+    registry = validate_registry([record()])
+    registry["records"][0]["parameters"]["seed"] = 8
+    with pytest.raises(ValueError, match="record hash mismatch"):
+        resolve_registry_ref(registry, {
+            "model_id": "same_aggregate_different_combo_seat0", "revision": "v1",
+        })
+
+
 def test_changed_perturbation_requires_reason():
     with pytest.raises(ValueError, match="adjustment reason"):
         record(effective_perturbation=0.04)
@@ -138,6 +156,15 @@ def test_full_declared_registry_has_eight_v1_models_and_preserves_behavior_dupli
     assert ["certified_transfer_seat0", "target_category_argmax_seat0"] in duplicate_groups(identities)
 
 
+def test_registry_builder_rejects_changed_policy_rows_with_stale_hash():
+    root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
+    report = __import__("json").loads((root / "opponent-robustness-v1.json").read_text())
+    profile = report["opponent_model_policy_documents"]["target_solver_seat0"]
+    profile["decisions"][0]["probabilities"][0][0] += 0.01
+    with pytest.raises(ValueError, match="policy hash is stale"):
+        build_registry_from_robustness_report(report)
+
+
 def test_downstream_registry_overlays_resolve_all_model_revisions():
     root = Path(__file__).resolve().parents[1] / "research" / "strategy_generalization" / "results"
     registry = __import__("json").loads((root / "opponent-model-registry-v1.json").read_text())
@@ -146,6 +173,9 @@ def test_downstream_registry_overlays_resolve_all_model_revisions():
         root / "model-registry-v2" / "economic-break-even-registry-v2.json",
     ):
         binding = __import__("json").loads(path.read_text())
+        assert binding["registry_sha256"] == __import__("hashlib").sha256(
+            (root / "opponent-model-registry-v1.json").read_bytes()
+        ).hexdigest()
         assert binding["status"] == "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
         for reference in binding["models"]:
             resolved = resolve_registry_ref(
