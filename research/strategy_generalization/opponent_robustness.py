@@ -19,7 +19,7 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
-from opponent_model_registry import reference_for_policy_hash
+from opponent_model_registry import reference_for_policy_hash, resolve_registry_ref
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
@@ -80,8 +80,7 @@ def _fold_scaled_policy(
 
 def _aggregate_preserving_policy(
     profile: dict[str, Any], seat: int, ranges_text: tuple[str, str], *,
-    node_id: int = 30, first_combo: int = 0, second_combo: int = 1,
-    delta: float = 0.05,
+    node_id: int, first_combo: int, second_combo: int, delta: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Shift fold/call mass between combos while preserving weighted totals."""
     result = copy.deepcopy(profile)
@@ -156,7 +155,19 @@ def build_finite_model_set(
         _validate_profile(profile, reference, label)
     overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
-    same_aggregate, metadata = _aggregate_preserving_policy(reference, 0, ranges_text)
+    registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
+    registry = json.loads(registry_path.read_text())
+    ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
+    entry = resolve_registry_ref(registry, ref)
+    parameters = entry["parameters"]
+    same_aggregate, metadata = _aggregate_preserving_policy(
+        reference, 0, ranges_text, node_id=int(parameters["node_id"]),
+        first_combo=int(parameters["combo_indices"][0]),
+        second_combo=int(parameters["combo_indices"][1]),
+        delta=float(entry["effective_perturbation"]),
+    )
+    if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
+        raise SolverProfileError("registry v1 policy does not match regenerated aggregate model")
     passive = _check_call_passive_policy(reference, 0)
     models = {
         "target_solver_seat0": reference,
