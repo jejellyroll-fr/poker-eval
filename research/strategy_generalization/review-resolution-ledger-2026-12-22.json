@@ -1,25 +1,25 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-22T22:02:49Z",
+  "snapshot_at": "2026-12-22T23:48:00Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
     "sha": "95ab199a31e62c42a5ac571a44644fb6e4d11f28"
   },
   "campaign_scope": {
-    "open_pull_requests": 29,
+    "open_pull_requests": 32,
     "merged_reference_pull_requests": [
       699,
       703
     ],
-    "pull_requests_in_ledger": 31
+    "pull_requests_in_ledger": 34
   },
   "counts": {
-    "threads": 182,
-    "resolved": 122,
-    "outdated": 83,
-    "unresolved_outdated": 5,
-    "unresolved": 60,
+    "threads": 192,
+    "resolved": 137,
+    "outdated": 92,
+    "unresolved_outdated": 6,
+    "unresolved": 55,
     "by_pr": {
       "698": {
         "total": 1,
@@ -53,8 +53,8 @@
       },
       "705": {
         "total": 7,
-        "unresolved": 1,
-        "resolved": 6,
+        "unresolved": 0,
+        "resolved": 7,
         "outdated": 3
       },
       "706": {
@@ -101,9 +101,9 @@
       },
       "713": {
         "total": 10,
-        "unresolved": 10,
-        "resolved": 0,
-        "outdated": 0
+        "unresolved": 7,
+        "resolved": 3,
+        "outdated": 2
       },
       "714": {
         "total": 1,
@@ -149,8 +149,8 @@
       },
       "723": {
         "total": 5,
-        "unresolved": 1,
-        "resolved": 4,
+        "unresolved": 0,
+        "resolved": 5,
         "outdated": 2
       },
       "725": {
@@ -199,6 +199,18 @@
         "total": 3,
         "unresolved": 0,
         "resolved": 3,
+        "outdated": 3
+      },
+      "734": {
+        "total": 6,
+        "unresolved": 0,
+        "resolved": 6,
+        "outdated": 4
+      },
+      "735": {
+        "total": 4,
+        "unresolved": 0,
+        "resolved": 4,
         "outdated": 3
       }
     }
@@ -252,7 +264,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "ac2988d7ab36314ac6b5a1ff39be8e1336636180",
       "checks": {
         "required": [
           {
@@ -367,7 +379,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "08fd2064b1ba2c133fa478c45fbd438f33195d09",
       "checks": {
         "required": [
           {
@@ -476,7 +488,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "1ce519c0bfb892c10c8135428fef2d40a977b2f6",
       "checks": {
         "required": [
           {
@@ -583,7 +595,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "2733b2acda14a61ccacfce6739022ae771f1f35d",
       "checks": {
         "required": [
           {
@@ -707,7 +719,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "37b5b3866b874776b02f1d438a46b3ae5b5c9b02",
       "checks": {
         "required": [
           {
@@ -779,7 +791,7 @@
       "title": "[555] Attribute fixed-opponent EV by node and combo",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "headRefName": "codex/555-economic-attribution",
-      "headRefOid": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "headRefOid": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "baseRefName": "codex/555-policy-artifacts",
       "baseRefOid": "b3915c6cbae8b5465edaa0bd015f4bea9478836c",
       "isDraft": false,
@@ -796,7 +808,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "45819192bdc481577b4d7806ee96c739799f94e1",
       "checks": {
         "required": [
           {
@@ -880,7 +892,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "743d12c097c2794b92278a95eda223f32e5577c5",
       "checks": {
         "required": [
           {
@@ -1017,7 +1029,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "36ae071f80fbd8f38e122921a49e706f90ffbb95",
       "checks": {
         "required": [
           {
@@ -1118,9 +1130,9 @@
       "title": "[555] Reconstruct blocker-conditioned actions and ablate",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "headRefName": "codex/555-blocker-ablation-pr",
-      "headRefOid": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
-      "baseRefName": "codex/555-opponent-robustness",
-      "baseRefOid": "7b7276cb2e41513058b4221e1caae3cf52e90308",
+      "headRefOid": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
+      "baseRefName": "codex/555-opponent-registry",
+      "baseRefOid": "d45b14a742446f0128626adcf089b1dd84507642",
       "isDraft": false,
       "mergeable": "MERGEABLE",
       "mergeStateStatus": "UNSTABLE",
@@ -1167,7 +1179,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "9469250c820d20fcecc7cf4eb5662377fb9b7430",
       "checks": {
         "required": [
           {
@@ -1282,7 +1294,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "9dfdace2248773c43ef1f10ca0ab90cd5ac4a15e",
       "checks": {
         "required": [
           {
@@ -1395,7 +1407,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "ee05453a482601a57cd5fc604ce0973b0d7d32b8",
       "checks": {
         "required": [
           {
@@ -1509,7 +1521,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "b037387dc062468aed8bbd0d19314d550280b97d",
       "checks": {
         "required": [
           {
@@ -1620,7 +1632,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "f6bc52549db0c3430e5294e1f2ee79cb01e6b585",
       "checks": {
         "required": [
           {
@@ -1716,7 +1728,7 @@
       "title": "[555] Add fixed-opponent economic break-even analysis",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "headRefName": "codex/555-economic-break-even",
-      "headRefOid": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "headRefOid": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "baseRefName": "codex/555-opponent-robustness",
       "baseRefOid": "19bb2906fe91e1dd7a14859bc910387820d10d6a",
       "isDraft": false,
@@ -1735,7 +1747,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "816bbd630035c5806b1ec6575c52ef8e93049e12",
       "checks": {
         "required": [
           {
@@ -1848,7 +1860,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "63a5818c39e0fd36a61fff8b757ac8757d358edc",
       "checks": {
         "required": [
           {
@@ -1965,7 +1977,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "bcd70a7a192c1f4acff0e44e7d3f04de8987ea05",
       "checks": {
         "required": [
           {
@@ -2078,7 +2090,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "caf7b2cdaadc3031f497e22983127e3409ff64c0",
       "checks": {
         "required": [
           {
@@ -2190,7 +2202,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "7bc70d931844cfce5891eaa41911e60f753f2ace",
       "checks": {
         "required": [
           {
@@ -2303,7 +2315,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "8607e7529ba42f54a3648de55e4cb3787f8f7380",
       "checks": {
         "required": [
           {
@@ -2416,7 +2428,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "82366be9efb3cc567d0c8cf7d2be35fc0d779fcc",
       "checks": {
         "required": [
           {
@@ -2539,7 +2551,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "a5d97a87372721e9ef81520e528399515853c3ae",
       "checks": {
         "required": [
           {
@@ -2633,7 +2645,7 @@
       "title": "Add bounded native PLO4 turn policy export",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "headRefName": "codex/555-native-turn-producer",
-      "headRefOid": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "headRefOid": "1dae11444497c5373917545ad50265f463563170",
       "baseRefName": "codex/555-native-turn-export",
       "baseRefOid": "ad494551083ab06f83e6480b7c63ce271189bdf7",
       "isDraft": false,
@@ -2653,7 +2665,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "2f7d5cb3905c3deb19001db3c5d1d7cceb3ded1d",
       "checks": {
         "required": [
           {
@@ -2862,7 +2874,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "46a99e0e1df6b111c4f9365be7eb6827826a0ed2",
       "checks": {
         "required": [
           {
@@ -2975,7 +2987,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "34b02880a421f8bcce455df127bb94ffc90ad20b",
       "checks": {
         "required": [
           {
@@ -3086,7 +3098,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "f6c5c96b2aef9161b49943ccfc936f8ca15392ea",
       "checks": {
         "required": [
           {
@@ -3180,7 +3192,7 @@
       "title": "[555] Freeze prospective economic hybrid validation protocol",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "headRefName": "codex/555-prospective-economic-protocol",
-      "headRefOid": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "headRefOid": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "baseRefName": "codex/555-heldout-campaign",
       "baseRefOid": "7fc67bd190732695707e1533ded23235e39addf4",
       "isDraft": false,
@@ -3211,7 +3223,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "ef6dafc2850133263d9e4147e648c022c81efa7a",
       "checks": {
         "required": [
           {
@@ -3339,7 +3351,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "afba09b0d04214d06d905f05a90b26c79ca2bc89",
       "checks": {
         "required": [
           {
@@ -3462,7 +3474,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "ec63a135badb20a3b73c5d09b749d8d503627643",
       "checks": {
         "required": [
           {
@@ -3668,7 +3680,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": null,
+      "mergeCommit": "cc359de00177b95ffb87c60c238bb30a47da1433",
       "checks": {
         "required": [
           {
@@ -3768,7 +3780,7 @@
       "baseRefName": "master",
       "baseRefOid": "aecbe2a015c5b0693ccf080404a4d28fa23a32f4",
       "isDraft": false,
-      "mergeable": "UNKNOWN",
+      "mergeable": "CONFLICTING",
       "mergeStateStatus": "UNKNOWN",
       "changedFiles": 21,
       "file_paths": [
@@ -3795,11 +3807,9 @@
         "tests/test_strategy_solver_profile_transfer.py"
       ],
       "reviewDecision": "",
-      "state": "MERGED",
+      "state": "CLOSED",
       "mergedAt": "2026-12-22T19:47:04Z",
-      "mergeCommit": {
-        "oid": "6a07786ae2403e36690e29b983c5446e6d419e34"
-      },
+      "mergeCommit": "6a07786ae2403e36690e29b983c5446e6d419e34",
       "checks": {
         "required": [
           {
@@ -3870,7 +3880,7 @@
       "baseRefName": "master",
       "baseRefOid": "6a07786ae2403e36690e29b983c5446e6d419e34",
       "isDraft": false,
-      "mergeable": "UNKNOWN",
+      "mergeable": "CONFLICTING",
       "mergeStateStatus": "UNKNOWN",
       "changedFiles": 24,
       "file_paths": [
@@ -3900,11 +3910,9 @@
         "tests/test_strategy_solver_profile_transfer.py"
       ],
       "reviewDecision": "",
-      "state": "MERGED",
+      "state": "CLOSED",
       "mergedAt": "2026-12-22T20:04:13Z",
-      "mergeCommit": {
-        "oid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28"
-      },
+      "mergeCommit": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "checks": {
         "required": [
           {
@@ -3967,6 +3975,85 @@
       "child_prs": [
         710
       ]
+    },
+    {
+      "number": 733,
+      "title": "docs(research): refresh issue 555 review ledger",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/733",
+      "headRefName": "codex/555-review-ledger-20261222",
+      "headRefOid": "23d4673255234abf9bd52abdf31bc2e6403bd92e",
+      "baseRefName": "master",
+      "baseRefOid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 1,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "140edcfb08582f72ac737212d0cf198ea6a4c9b1",
+      "checks": {
+        "required": [],
+        "codacy": [],
+        "pending": [],
+        "failures": []
+      },
+      "dependencies": [],
+      "child_prs": []
+    },
+    {
+      "number": 734,
+      "title": "[732] Preregister matched quads blocker factorial v3",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "headRefName": "codex/555-prospective-economic-factorial-v3",
+      "headRefOid": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "baseRefName": "codex/555-dev-candidate-evaluator",
+      "baseRefOid": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 63,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "dac4507c6eeb42432b462c2e85cc68f22f9ebd2a",
+      "checks": {
+        "required": [],
+        "codacy": [],
+        "pending": [],
+        "failures": []
+      },
+      "dependencies": [
+        735
+      ],
+      "child_prs": []
+    },
+    {
+      "number": 735,
+      "title": "[555] Add gated development root-action EV evaluator",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "headRefName": "codex/555-dev-candidate-evaluator",
+      "headRefOid": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "baseRefName": "codex/555-prospective-economic-protocol",
+      "baseRefOid": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 2,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "16144ed5c259a96759ec21d798c0db4655d1fe31",
+      "checks": {
+        "required": [],
+        "codacy": [],
+        "pending": [],
+        "failures": []
+      },
+      "dependencies": [
+        728
+      ],
+      "child_prs": []
     }
   ],
   "dependency_edges": [
@@ -4177,6 +4264,30 @@
       "base_sha": "3c4eba3731c7d24fbfc3120a235832ba86dfdfa5",
       "mergeability": "MERGEABLE",
       "merge_state": "UNSTABLE"
+    },
+    {
+      "parent_pr": 715,
+      "child_pr": 708,
+      "base_branch": "codex/555-opponent-registry",
+      "base_sha": "d45b14a742446f0128626adcf089b1dd84507642",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
+    },
+    {
+      "parent_pr": 728,
+      "child_pr": 735,
+      "base_branch": "codex/555-prospective-economic-protocol",
+      "base_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
+    },
+    {
+      "parent_pr": 735,
+      "child_pr": 734,
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "base_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
     }
   ],
   "review_threads": [
@@ -4897,7 +5008,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7HoyyM",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019467693",
@@ -4928,7 +5039,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7HoyyR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019467702",
@@ -4959,7 +5070,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7Ho0h_",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019479865",
@@ -4990,7 +5101,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7Ho0iG",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019479873",
@@ -5021,7 +5132,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7Ho0iK",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019479881",
@@ -5052,7 +5163,7 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7Ho0iP",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5019479890",
@@ -5083,14 +5194,14 @@
       "pr": 705,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705",
       "pr_title": "[555] Attribute fixed-opponent EV by node and combo",
-      "head_sha": "f26ff5df6db599f77a1c3f89ab44a07795afa712",
+      "head_sha": "4552d369e98e8ab6eb5599cbde14c1f654d1a6ec",
       "base_branch": "codex/555-policy-artifacts",
       "thread_id": "PRRT_kwDOH_b8eM7HvqYx",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/705#discussion_r5022496715",
       "path": "research/strategy_generalization/policy_interventions.py",
       "line": 109,
       "original_line": 70,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
@@ -5548,7 +5659,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho1Ep",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019483674",
@@ -5579,7 +5690,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho1Ew",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019483687",
@@ -5610,7 +5721,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28B",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496284",
@@ -5641,7 +5752,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28I",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496299",
@@ -5672,7 +5783,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28S",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496315",
@@ -5703,7 +5814,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28d",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496333",
@@ -5734,7 +5845,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28m",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496346",
@@ -5765,7 +5876,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Ho28u",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5019496359",
@@ -5796,7 +5907,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvvpB",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5022532771",
@@ -5827,7 +5938,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvvpH",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5022532785",
@@ -5858,7 +5969,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvvpP",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5022532801",
@@ -5889,7 +6000,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvvpZ",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5022532817",
@@ -5920,7 +6031,7 @@
       "pr": 708,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708",
       "pr_title": "[555] Reconstruct blocker-conditioned actions and ablate",
-      "head_sha": "98853a5debda627cdb0fb5c8f8fd1194425d4d22",
+      "head_sha": "6e3bb28c7b0843a93f265a52522907d8e6d659bd",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Hvvpe",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/708#discussion_r5022532824",
@@ -6819,7 +6930,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvrPA",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022502617",
@@ -6827,7 +6938,7 @@
       "line": 189,
       "original_line": 189,
       "resolved": false,
-      "outdated": false,
+      "outdated": true,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
       "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub> Compute worst-case EV over the requested probability domain** When the probability domain is narrower than `[0, 1]`, this minimum includes pure-model endpoints outside the requested analysis. For example, candidates with endpoints `(0, 10)` and `(1, 9)` over `domain=(0.8, 1.0)` receive worst-case values of `0` and `1`, although their actual minima are `8` and `7.4`. This can reverse the apparent worst-case ranking. Compute the minimum of each candidate's EV at the two domain bounds instead. Useful? React with 👍 / 👎. <!-- codex-code-review-finding:v1 -->",
@@ -6850,7 +6961,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvrPG",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022502628",
@@ -6881,7 +6992,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvrPP",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022502641",
@@ -6912,7 +7023,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Hvsew",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511224",
@@ -6943,15 +7054,15 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Hvse2",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511234",
       "path": "research/strategy_generalization/economic_break_even.py",
       "line": 189,
       "original_line": 189,
-      "resolved": false,
-      "outdated": false,
+      "resolved": true,
+      "outdated": true,
       "reviewer": "qodo-code-review",
       "reviewer_association": "NONE",
       "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\"> 6\\. Bounded runs report unreachable worst ev <code>🐞 Bug</code> <code>≡ Correctness</code> <pre> <b><i>analyze_two_model_envelope</i></b> sets <b><i>worst_case_ev_chips</i></b> to the smaller EV at p=0 or p=1, regardless of the requested probability domain. For a candidate with EVs 0 and 100 over <b><i>domain=(0.25, 0.75)</i></b>, it reports 0 even though the lowest EV in that domain is 25. </pre> <details> <summary><strong>Agent Prompt</strong></summary> ``` ## Issue description The worst-case summary ignores bounded probability domains and can report an EV that cannot occur within the requested range. ## Fix Focus Areas - research/strategy_generalization/economic_break_even.py[180-190] ## Recommended Fix Compute the minimum of the candidate's mixture EV at both domain bounds, and test a domain strictly inside [0, 1]. ``` <code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code> </details> [Dismiss ↗](https://app.qodo.ai/findings/3f06ea52-9b0d-4aec-bd47-17fce29bf57f?action=dismiss&origin=git) | [View ↗](https://app.qo",
@@ -6974,14 +7085,14 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Hvse-",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511244",
       "path": "research/strategy_generalization/economic_break_even.py",
       "line": 176,
       "original_line": 176,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "qodo-code-review",
       "reviewer_association": "NONE",
@@ -7005,7 +7116,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvsfD",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511255",
@@ -7036,14 +7147,14 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvsfL",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511266",
       "path": "research/strategy_generalization/economic_break_even.py",
       "line": 144,
       "original_line": 144,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "qodo-code-review",
       "reviewer_association": "NONE",
@@ -7067,7 +7178,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7HvsfR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511277",
@@ -7098,7 +7209,7 @@
       "pr": 713,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713",
       "pr_title": "[555] Add fixed-opponent economic break-even analysis",
-      "head_sha": "44d1baf0cc26711d921b5ff19d487784397e86ca",
+      "head_sha": "49be11177041ba4bb2a0aacdb73dc85e5ec9612d",
       "base_branch": "codex/555-opponent-robustness",
       "thread_id": "PRRT_kwDOH_b8eM7Hvsfa",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/713#discussion_r5022511289",
@@ -8121,14 +8232,14 @@
       "pr": 723,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "pr_title": "Add bounded native PLO4 turn policy export",
-      "head_sha": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "head_sha": "1dae11444497c5373917545ad50265f463563170",
       "base_branch": "codex/555-native-turn-export",
       "thread_id": "PRRT_kwDOH_b8eM7Hvs0G",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723#discussion_r5022513498",
       "path": "tools/pe_plo4_lane_a.c",
       "line": 1558,
       "original_line": 1426,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
@@ -8152,7 +8263,7 @@
       "pr": 723,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "pr_title": "Add bounded native PLO4 turn policy export",
-      "head_sha": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "head_sha": "1dae11444497c5373917545ad50265f463563170",
       "base_branch": "codex/555-native-turn-export",
       "thread_id": "PRRT_kwDOH_b8eM7Hvuj6",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723#discussion_r5022525403",
@@ -8183,7 +8294,7 @@
       "pr": 723,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "pr_title": "Add bounded native PLO4 turn policy export",
-      "head_sha": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "head_sha": "1dae11444497c5373917545ad50265f463563170",
       "base_branch": "codex/555-native-turn-export",
       "thread_id": "PRRT_kwDOH_b8eM7Hvuj-",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723#discussion_r5022525413",
@@ -8214,7 +8325,7 @@
       "pr": 723,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "pr_title": "Add bounded native PLO4 turn policy export",
-      "head_sha": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "head_sha": "1dae11444497c5373917545ad50265f463563170",
       "base_branch": "codex/555-native-turn-export",
       "thread_id": "PRRT_kwDOH_b8eM7HvukC",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723#discussion_r5022525421",
@@ -8245,7 +8356,7 @@
       "pr": 723,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723",
       "pr_title": "Add bounded native PLO4 turn policy export",
-      "head_sha": "b66f5cfa7f4786cb1279c2ad68db210a802996e1",
+      "head_sha": "1dae11444497c5373917545ad50265f463563170",
       "base_branch": "codex/555-native-turn-export",
       "thread_id": "PRRT_kwDOH_b8eM7HvukH",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/723#discussion_r5022525430",
@@ -8586,7 +8697,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxLgK",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023180752",
@@ -8617,7 +8728,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxLgR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023180759",
@@ -8648,7 +8759,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJh",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206925",
@@ -8679,7 +8790,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJo",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206938",
@@ -8710,7 +8821,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJs",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206942",
@@ -8741,7 +8852,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJw",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206947",
@@ -8772,7 +8883,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ2",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206958",
@@ -8803,7 +8914,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ5",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206962",
@@ -8834,7 +8945,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "ccd2f66e8cb9ccdf2fdd8e36f03761be7746948d",
+      "head_sha": "2a3edc652cd71e397d62f9497bf3296f194c9b55",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ_",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206974",
@@ -9825,6 +9936,296 @@
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
       "disposition_basis": "Exact finding-to-commit mapping and finding-specific passing validation verified."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k2S",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json",
+      "line": null,
+      "original_line": 32,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Protocol leaves decision rules unfrozen <code>📎 Requirement gap</code> <code>☼ Reliability</code>\n\n<pre>\nThe v3 protocol JSON declares hypotheses, estimands and a candidate procedure, but it contains no\nmetrics, thresholds, mixture weights, donor or fallback identities, opponent revision hashes,\neligible-mass decision rule, or sample-size rationale. <b><i>opponent_model_status</i></b> states that\ntree-bound response profiles are not generated, and <b><i>checkpoint_ancestry_id</i></b> is only a synthetic\nlabel (<b><i>plo4-econ-v3-{context_id}</i></b>) rather than a hashed checkpoint lineage. Because these elements\nare not frozen, later analysis could choose them after seeing outcomes, and the <b><i>final_test_gate</i></b>\nonly partly compensates for that.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe v3 protocol omits several elements the preregistration must freeze: metrics, thresholds, mixture weights, donor/fallback identities and hashes, opponent revision hashes, an eligible-mass decision rule, sample-size rationale, and a real checkpoint ancestry. `checkpoint_ancestry_id` is a synthetic label.\n\n## Fix Focus Areas\n- research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json[31-32]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[297-377]\n\n## Recommended Fix\nAdd explicit fields to `build_protocol` for each missing element, with hashes where applicable. Record the sample-size rationale and eligible-mass rule before any outcome is inspected, and regenerate the protocol. Document the coordination with #722 and #728 in the protocol.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/a929375c-47c4-4517-8821-508433425299?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/a929375c-47c4-4517-8821-508433425299)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Protocol leaves decision rules unfrozen <code>📎 Requirement gap</code> <code>☼ Reliability</code>\n\n<pre>\nThe v3 protocol JSON declares hypotheses, estimands and a candidate procedure, but it contains no\nmetrics, thresholds, mixture weights, donor or fallback identities, opponent revision hashes,\neligible-mass decision rule, or sample-size rationale. <b><i>opponent_model_status</i></b> states that\ntree-bound response profiles are not generated, and <b><i>checkpoint_ancestry_id</i></b> is only a synthetic\nlabel (<b><i>plo4-econ-v3-{context_id}</i></b>) rather than a hashed checkpoint lineage. Because these elements\nare not frozen, later analysis could choose them after seeing outcomes, and the <b><i>final_test_gate</i></b>\nonly partly compensates for that.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe v3 protocol omits several elements the preregistration must freeze: metrics, thresholds, mixture weights, donor/fallback identities and hashes, opponent revision hashes, an eligible-mass decision rule, sample-size rationale, and a real checkpoint ancestry. `checkpoint_ancestry_id` is a synthetic label.\n\n## Fix Focus Areas\n- research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json[31-32]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[297-377]\n\n## Recommended Fix\nAdd explicit fields to `build_protocol` for each missing element, with hashes where applicable. Record the sample-size rationale and eligible-mass rule before any outcome is inspected, and regenerate the protocol. Document the coordination with #722 and #728 in the protocol.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/a929375c-47c4-4517-8821-508433425299?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/a929375c-47c4-4517-8821-508433425299)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k2d",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json",
+      "line": null,
+      "original_line": 679,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. Test ranges repeat the development template <code>📎 Requirement gap</code> <code>≡ Correctness</code>\n\n<pre>\nThe opponent range in the final-test context is a near-copy of the development template: the same\ntwo-ten pairs on <b><i>2c2d</i></b>/<b><i>2c3c</i></b> supports plus the <b><i>AcAd</i></b>/<b><i>QcQd</i></b> neutral controls, differing only in\nthe K-pair support. The development-board-a ranges use the same structure. The rule prohibits\nweighted-range-family overlap across development, validation and final-test, and this shared\ntemplate means the splits are not disjoint at the range level even though the boards differ.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe final-test opponent ranges (for example `final-board-b`, line 679) repeat the same weighted-range template used in development (line 43). The only differences are the rank-pair supports. This is the weighted-range-family overlap the success criteria prohibit, and it also means the split is not disjoint at the range level.\n\n## Fix Focus Areas\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[679-679]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[43-43]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[93-122]\n\n## Recommended Fix\nDefine a split-specific opponent range family, or add a leakage check in `build_fixture` that rejects overlapping range templates and prohibited texture pairs across splits (for example the paired-K plus T texture shared by development-board-a and final-board-b). Regenerate the fixture and protocol hashes afterwards.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/025df5dd-1d82-4705-9ac0-2f8f5251678e?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/025df5dd-1d82-4705-9ac0-2f8f5251678e)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. Test ranges repeat the development template <code>📎 Requirement gap</code> <code>≡ Correctness</code>\n\n<pre>\nThe opponent range in the final-test context is a near-copy of the development template: the same\ntwo-ten pairs on <b><i>2c2d</i></b>/<b><i>2c3c</i></b> supports plus the <b><i>AcAd</i></b>/<b><i>QcQd</i></b> neutral controls, differing only in\nthe K-pair support. The development-board-a ranges use the same structure. The rule prohibits\nweighted-range-family overlap across development, validation and final-test, and this shared\ntemplate means the splits are not disjoint at the range level even though the boards differ.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe final-test opponent ranges (for example `final-board-b`, line 679) repeat the same weighted-range template used in development (line 43). The only differences are the rank-pair supports. This is the weighted-range-family overlap the success criteria prohibit, and it also means the split is not disjoint at the range level.\n\n## Fix Focus Areas\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[679-679]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[43-43]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[93-122]\n\n## Recommended Fix\nDefine a split-specific opponent range family, or add a leakage check in `build_fixture` that rejects overlapping range templates and prohibited texture pairs across splits (for example the paired-K plus T texture shared by development-board-a and final-board-b). Regenerate the fixture and protocol hashes afterwards.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/025df5dd-1d82-4705-9ac0-2f8f5251678e?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/025df5dd-1d82-4705-9ac0-2f8f5251678e)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k2l",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/generate_prospective_economic_v3_factorial.py",
+      "line": 236,
+      "original_line": 183,
+      "resolved": true,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n5\\. Opponent range hands skip best-hand validation <code>📎 Requirement gap</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_fixture</i></b> checks only that each opponent hand has four distinct cards not on the board\n(<b><i>_make_context</i></b>, lines 182-183), and it never computes an opponent&#x27;s Omaha category or best hand.\nLegality of the opponent side is therefore asserted by construction rather than validated, so the\nmatched-quality claims about opponent strength rest on an unchecked range.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\n`_make_context` validates opponent hands only for card collisions and distinctness. It does not compute each opponent's Omaha best hand or verify legality of the opponent range, so the matched-quality claims are not backed by an enumerated opponent hand.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[180-183]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[125-128]\n\n## Recommended Fix\nFor every opponent hand in `opponent` compute `omaha_best_value` against the board, record the category and best-hand identity in the context, and assert each hand is a legal two-plus-three Omaha combination before the context is emitted.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/57d2d53c-7ba8-458d-81f7-6ca6da262c86?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/57d2d53c-7ba8-458d-81f7-6ca6da262c86)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n5\\. Opponent range hands skip best-hand validation <code>📎 Requirement gap</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_fixture</i></b> checks only that each opponent hand has four distinct cards not on the board\n(<b><i>_make_context</i></b>, lines 182-183), and it never computes an opponent&#x27;s Omaha category or best hand.\nLegality of the opponent side is therefore asserted by construction rather than validated, so the\nmatched-quality claims about opponent strength rest on an unchecked range.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\n`_make_context` validates opponent hands only for card collisions and distinctness. It does not compute each opponent's Omaha best hand or verify legality of the opponent range, so the matched-quality claims are not backed by an enumerated opponent hand.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[180-183]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[125-128]\n\n## Recommended Fix\nFor every opponent hand in `opponent` compute `omaha_best_value` against the board, record the category and best-hand identity in the context, and assert each hand is a legal two-plus-three Omaha combination before the context is emitted.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/57d2d53c-7ba8-458d-81f7-6ca6da262c86?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/57d2d53c-7ba8-458d-81f7-6ca6da262c86)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k2s",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/generate_prospective_economic_v3_factorial.py",
+      "line": 14,
+      "original_line": 12,
+      "resolved": true,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Legality checks reuse the evaluator under test <code>📎 Requirement gap</code> <code>≡ Correctness</code>\n\n<pre>\nHero legality, quads selection and the negative-control category are all determined by\n<b><i>omaha_best_value</i></b> imported from <b><i>solver_profile_rows</i></b>, the same evaluator the study later relies\non. The protocol then hashes that evaluator as <b><i>exact_omaha_evaluator_sha256</i></b>. No independent Omaha\nlegality, best-hand or root-EV oracle is present, so a defect in the shared ranker would pass both\nthe fixture and any later native check, and the reproduction gate is not met.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nFixture legality and quads selection rely only on `omaha_best_value` from `solver_profile_rows`, which is the same evaluator the study depends on. No independent Omaha legality, best-hand or root-EV oracle exists, and the reproduction artifacts (two clean checkouts, deterministic CSV/Markdown/SVG outputs, native tree and policy identities) are absent.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[12-12]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[125-141]\n- research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json[42-45]\n\n## Recommended Fix\nImplement an independent enumerator for two-hole, three-board Omaha legality and best hand, cross-check it against `omaha_best_value` for every fixture hand, and record its source hash in the protocol. Add the reproduction commands and the missing artifacts to the protocol before execution is unlocked.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/4038f691-9064-47b7-91dc-1637ab2937d3?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/4038f691-9064-47b7-91dc-1637ab2937d3)",
+      "latest_comment_author": "jejellyroll-fr",
+      "latest_comment": "Addressed in #734 head 56ca699. The independent 2-hole/3-board category enumerator is source-hash bound in the protocol, cross-checks every hero and opponent hand, and the evaluator's fixed-opponent oracle agrees with exhaustive pair traversal within 1e-10 chips for all 15 development action evaluations. Deterministic CSV, Markdown, SVG, candidate profiles, and a summary manifest are committed. I regenerated the summary in two fresh detached worktrees at 56ca699; both produced summary-manifest SHA-256 7d8059486a1d9cafad748ac43aa4ddb34a0769247a787d40cbae49191b62b3d5 with clean worktrees. No validation/final-test outcome artifact was read or evaluated.",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k2x",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/generate_prospective_economic_v3_factorial.py",
+      "line": null,
+      "original_line": 103,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Some neutral controls can never be dealt <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_neutral_opponent_hands</i></b> can select the board’s paired rank for a control, even though both matched\nheroes hold the two remaining cards of that rank. On the development paired-king and paired-queen\nboards, for example, the resulting control overlaps both hero hands and contributes no compatible\nopponent mass; the same problem occurs on the validation paired-ace and final-test paired-king\nboards.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nSome generated neutral opponent controls contain the two cards used by both matched heroes to make quads, so those controls have zero compatible mass.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[93-122]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[243-264]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[43-48]\n\n## Recommended Fix\nWhen constructing controls for a positive matched family, exclude opponent holdings that overlap the heroes' shared quads cards. Regenerate the fixture and protocol, and assert that every declared neutral control is compatible with both matched heroes.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/531c5eb0-1b0a-4742-856e-eb6342049cee?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/531c5eb0-1b0a-4742-856e-eb6342049cee)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Some neutral controls can never be dealt <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_neutral_opponent_hands</i></b> can select the board’s paired rank for a control, even though both matched\nheroes hold the two remaining cards of that rank. On the development paired-king and paired-queen\nboards, for example, the resulting control overlaps both hero hands and contributes no compatible\nopponent mass; the same problem occurs on the validation paired-ace and final-test paired-king\nboards.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nSome generated neutral opponent controls contain the two cards used by both matched heroes to make quads, so those controls have zero compatible mass.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[93-122]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[243-264]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[43-48]\n\n## Recommended Fix\nWhen constructing controls for a positive matched family, exclude opponent holdings that overlap the heroes' shared quads cards. Regenerate the fixture and protocol, and assert that every declared neutral control is compatible with both matched heroes.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/531c5eb0-1b0a-4742-856e-eb6342049cee?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/531c5eb0-1b0a-4742-856e-eb6342049cee)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 734,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "pr_title": "[732] Preregister matched quads blocker factorial v3",
+      "head_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H0k21",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/734",
+      "path": "research/strategy_generalization/generate_prospective_economic_v3_factorial.py",
+      "line": null,
+      "original_line": 224,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n6\\. Matched runs use different random seeds <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_make_context</i></b> derives <b><i>seed</i></b> partly from <b><i>len(context_id)</i></b>, so the high- and low-removal members\nof every matched pair receive seeds that differ by one. The pair declares solver settings held\nconstant, but the native solver uses this seed for sampled traversal and measurements; if these\nfrozen context settings are used for economic execution, seed variation enters the within-board\ncomparison.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe matched high- and low-removal contexts receive different solver seeds although the fixture declares solver settings constant across each pair.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[174-225]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[252-278]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[49-102]\n\n## Recommended Fix\nDerive or pass one seed per board family rather than from the context ID, and use it for both matched contexts. Assert seed equality for every generated pair, then regenerate the fixture and protocol hashes.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/447746ad-a24a-40de-aa6a-16a31ad6af6d?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/447746ad-a24a-40de-aa6a-16a31ad6af6d)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n6\\. Matched runs use different random seeds <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_make_context</i></b> derives <b><i>seed</i></b> partly from <b><i>len(context_id)</i></b>, so the high- and low-removal members\nof every matched pair receive seeds that differ by one. The pair declares solver settings held\nconstant, but the native solver uses this seed for sampled traversal and measurements; if these\nfrozen context settings are used for economic execution, seed variation enters the within-board\ncomparison.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe matched high- and low-removal contexts receive different solver seeds although the fixture declares solver settings constant across each pair.\n\n## Fix Focus Areas\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[174-225]\n- research/strategy_generalization/generate_prospective_economic_v3_factorial.py[252-278]\n- research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json[49-102]\n\n## Recommended Fix\nDerive or pass one seed per board family rather than from the context ID, and use it for both matched contexts. Assert seed equality for every generated pair, then regenerate the fixture and protocol hashes.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/447746ad-a24a-40de-aa6a-16a31ad6af6d?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/447746ad-a24a-40de-aa6a-16a31ad6af6d)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "corrective_commit_sha": "56ca699800a9d86c65a5ea52ff527345e37b65d5",
+      "validation_result": "tests/test_prospective_economic_factorial_v3.py, tests/test_development_action_profile_eval.py, tests/test_prospective_economic_protocol.py: 30 passed; Ruff and git diff --check passed; clean-worktree summary reproduction matched.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 735,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "pr_title": "[555] Add gated development root-action EV evaluator",
+      "head_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "base_branch": "codex/555-prospective-economic-protocol",
+      "thread_id": "PRRT_kwDOH_b8eM7H0pd1",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "path": "research/strategy_generalization/development_action_profile_eval.py",
+      "line": 553,
+      "original_line": 386,
+      "resolved": true,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/High-634FD1?style=flat-square\" height=\"20px\" alt=\"Action required\">\n\n1\\. Held-out contexts can reach certification <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>evaluate_development_contexts</i></b> trusts each caller-supplied <b><i>split</i></b> and checks the preregistration,\nfixture, and native-lane hashes only for SHA-256 formatting, without verifying the referenced frozen\nfiles or binding the contexts and artifacts to them. A caller can relabel a held-out context as\ndevelopment, supply matching hashes for its own tree and profile, and reach the certifier while the\nresult records unverified frozen identities.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nCaller-provided split labels and syntactically valid identity hashes do not establish that a context, its artifacts, or the native-lane identity belong to the frozen development fixture.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[249-266]\n- research/strategy_generalization/development_action_profile_eval.py[374-429]\n## Recommended Fix\nVerify the preregistration and fixture bytes against trusted frozen identities, derive development contexts and their range/tree specifications from those verified inputs, and reject artifacts that do not match the derived context. Verify native-lane provenance against its recorded executable identity rather than accepting an opaque hash string. Apply the same checks to the single-context entry point before invoking the certifier.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/7081cbfa-c41e-4192-a75f-969684f5157a?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/7081cbfa-c41e-4192-a75f-969684f5157a)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/High-634FD1?style=flat-square\" height=\"20px\" alt=\"Action required\">\n\n1\\. Held-out contexts can reach certification <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>evaluate_development_contexts</i></b> trusts each caller-supplied <b><i>split</i></b> and checks the preregistration,\nfixture, and native-lane hashes only for SHA-256 formatting, without verifying the referenced frozen\nfiles or binding the contexts and artifacts to them. A caller can relabel a held-out context as\ndevelopment, supply matching hashes for its own tree and profile, and reach the certifier while the\nresult records unverified frozen identities.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nCaller-provided split labels and syntactically valid identity hashes do not establish that a context, its artifacts, or the native-lane identity belong to the frozen development fixture.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[249-266]\n- research/strategy_generalization/development_action_profile_eval.py[374-429]\n## Recommended Fix\nVerify the preregistration and fixture bytes against trusted frozen identities, derive development contexts and their range/tree specifications from those verified inputs, and reject artifacts that do not match the derived context. Verify native-lane provenance against its recorded executable identity rather than accepting an opaque hash string. Apply the same checks to the single-context entry point before invoking the certifier.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/7081cbfa-c41e-4192-a75f-969684f5157a?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/7081cbfa-c41e-4192-a75f-969684f5157a)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "corrective_commit_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "validation_result": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 735,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "pr_title": "[555] Add gated development root-action EV evaluator",
+      "head_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "base_branch": "codex/555-prospective-economic-protocol",
+      "thread_id": "PRRT_kwDOH_b8eM7H0pd6",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "path": "research/strategy_generalization/development_action_profile_eval.py",
+      "line": null,
+      "original_line": 426,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Optional bet sizes stop the whole batch <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>evaluate_development_contexts</i></b> requires every mapped action to appear at every tree root, including\nadditional bet sizes that are meant to be evaluated only when legal. If one native tree lacks a\npreregistered optional size, preflight rejects the entire batch even when its required check and\nhalf-pot bet are legal; the single-context path has the same requirement.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nAn additional preregistered bet size absent from one native root causes that context, and potentially its entire batch, to fail instead of being skipped.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[274-277]\n- research/strategy_generalization/development_action_profile_eval.py[304-306]\n- research/strategy_generalization/development_action_profile_eval.py[423-426]\n## Recommended Fix\nRequire only `check` and `bet_50` at every root. For each context, filter additional mapped actions to those present in that root's action IDs before generating candidates, and apply the same rule in batch preflight.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/6c7315bc-b42b-4157-a7ad-7658fabff951?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/6c7315bc-b42b-4157-a7ad-7658fabff951)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Optional bet sizes stop the whole batch <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>evaluate_development_contexts</i></b> requires every mapped action to appear at every tree root, including\nadditional bet sizes that are meant to be evaluated only when legal. If one native tree lacks a\npreregistered optional size, preflight rejects the entire batch even when its required check and\nhalf-pot bet are legal; the single-context path has the same requirement.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nAn additional preregistered bet size absent from one native root causes that context, and potentially its entire batch, to fail instead of being skipped.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[274-277]\n- research/strategy_generalization/development_action_profile_eval.py[304-306]\n- research/strategy_generalization/development_action_profile_eval.py[423-426]\n## Recommended Fix\nRequire only `check` and `bet_50` at every root. For each context, filter additional mapped actions to those present in that root's action IDs before generating candidates, and apply the same rule in batch preflight.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/6c7315bc-b42b-4157-a7ad-7658fabff951?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/6c7315bc-b42b-4157-a7ad-7658fabff951)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "corrective_commit_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "validation_result": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 735,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "pr_title": "[555] Add gated development root-action EV evaluator",
+      "head_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "base_branch": "codex/555-prospective-economic-protocol",
+      "thread_id": "PRRT_kwDOH_b8eM7H0peC",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "path": "research/strategy_generalization/development_action_profile_eval.py",
+      "line": null,
+      "original_line": 312,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Context names can escape the output folder <code>🐞 Bug</code> <code>⛨ Security</code>\n\n<pre>\n<b><i>evaluate_development_context</i></b> puts <b><i>context_id</i></b> and action labels directly into the candidate\nfilename without restricting them to safe path components. For example, <b><i>context_id=&quot;../escape&quot;</i></b>\nwrites a new candidate outside <b><i>output_dir</i></b>; the batch validator permits that ID, and the same label\nalso reaches the composed-artifact filename.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nCaller-supplied context IDs and action labels can contain path separators and make generated artifact paths escape the selected output directory.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[37-58]\n- research/strategy_generalization/development_action_profile_eval.py[308-312]\n- research/strategy_generalization/development_action_profile_eval.py[387-390]\n## Recommended Fix\nValidate IDs and labels as safe single filename components in both entry points, or derive safe encoded filenames and enforce output-directory containment for candidate and composed artifacts.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/f3c0548e-e72a-41cb-8f2b-b639c28a6fc5?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/f3c0548e-e72a-41cb-8f2b-b639c28a6fc5)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Context names can escape the output folder <code>🐞 Bug</code> <code>⛨ Security</code>\n\n<pre>\n<b><i>evaluate_development_context</i></b> puts <b><i>context_id</i></b> and action labels directly into the candidate\nfilename without restricting them to safe path components. For example, <b><i>context_id=&quot;../escape&quot;</i></b>\nwrites a new candidate outside <b><i>output_dir</i></b>; the batch validator permits that ID, and the same label\nalso reaches the composed-artifact filename.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nCaller-supplied context IDs and action labels can contain path separators and make generated artifact paths escape the selected output directory.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[37-58]\n- research/strategy_generalization/development_action_profile_eval.py[308-312]\n- research/strategy_generalization/development_action_profile_eval.py[387-390]\n## Recommended Fix\nValidate IDs and labels as safe single filename components in both entry points, or derive safe encoded filenames and enforce output-directory containment for candidate and composed artifacts.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/f3c0548e-e72a-41cb-8f2b-b639c28a6fc5?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/f3c0548e-e72a-41cb-8f2b-b639c28a6fc5)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "corrective_commit_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "validation_result": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
+    },
+    {
+      "pr": 735,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "pr_title": "[555] Add gated development root-action EV evaluator",
+      "head_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "base_branch": "codex/555-prospective-economic-protocol",
+      "thread_id": "PRRT_kwDOH_b8eM7H0peG",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/735",
+      "path": "research/strategy_generalization/development_action_profile_eval.py",
+      "line": null,
+      "original_line": 312,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. A failed certificate blocks a retry <code>🐞 Bug</code> <code>☼ Reliability</code>\n\n<pre>\n<b><i>evaluate_development_context</i></b> writes the candidate profile before computing its ledger or invoking\nthe certifier, then refuses any subsequent call when that candidate path exists. If the ledger or\ncertifier fails after the write, retrying the same evaluation raises <b><i>FileExistsError</i></b> before it can\nreach certification, requiring manual artifact removal.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nA ledger or certifier failure leaves a candidate file that prevents an otherwise identical evaluation from being retried.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[308-319]\n- research/strategy_generalization/fixed_opponent_profile_eval.py[111-130]\n## Recommended Fix\nPublish candidate profiles atomically and accept an existing file only when its bytes match the newly generated candidate, as the composed-artifact publisher does. Continue to reject a different existing candidate.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/20d63f5c-aa91-476d-bdf9-e52dfc4c007f?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/20d63f5c-aa91-476d-bdf9-e52dfc4c007f)",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. A failed certificate blocks a retry <code>🐞 Bug</code> <code>☼ Reliability</code>\n\n<pre>\n<b><i>evaluate_development_context</i></b> writes the candidate profile before computing its ledger or invoking\nthe certifier, then refuses any subsequent call when that candidate path exists. If the ledger or\ncertifier fails after the write, retrying the same evaluation raises <b><i>FileExistsError</i></b> before it can\nreach certification, requiring manual artifact removal.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nA ledger or certifier failure leaves a candidate file that prevents an otherwise identical evaluation from being retried.\n## Fix Focus Areas\n- research/strategy_generalization/development_action_profile_eval.py[308-319]\n- research/strategy_generalization/fixed_opponent_profile_eval.py[111-130]\n## Recommended Fix\nPublish candidate profiles atomically and accept an existing file only when its bytes match the newly generated candidate, as the composed-artifact publisher does. Continue to reject a different existing candidate.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/20d63f5c-aa91-476d-bdf9-e52dfc4c007f?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/20d63f5c-aa91-476d-bdf9-e52dfc4c007f)",
+      "severity": "review finding",
+      "technical_root_cause": "Addressed in the current head; see reviewer thread response and current regression suite.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See review thread prompt and regression coverage on the frozen fixture.",
+      "regression_test": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "corrective_commit_sha": "b80a9ea891cbc4c1f3f65ce48a5a88b2ce0cd298",
+      "validation_result": "tests/test_development_action_profile_eval.py and tests/test_fixed_opponent_profile_eval.py: 15 passed; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved."
     }
   ],
   "integration_events": [
@@ -10045,8 +10446,8 @@
     ]
   },
   "pagination_audit": {
-    "source": "GitHub GraphQL reviewThreads(first:100)",
-    "pr_count": 31,
+    "source": "GitHub GraphQL reviewThreads(first:100), live fetch",
+    "pr_count": 34,
     "pages_by_pr": {
       "698": 1,
       "700": 1,
@@ -10078,9 +10479,12 @@
       "730": 1,
       "731": 1,
       "699": 1,
-      "703": 1
+      "703": 1,
+      "733": 1,
+      "734": 1,
+      "735": 1
     },
-    "thread_count": 182,
+    "thread_count": 192,
     "has_next_page_remaining": false
   },
   "worked_branch_check_audit": {
@@ -10233,11 +10637,11 @@
     ]
   },
   "disposition_counts": {
-    "github_resolved": 122,
-    "github_unresolved": 60,
-    "github_outdated": 83,
-    "technical_fixed": 30,
+    "github_resolved": 137,
+    "github_unresolved": 55,
+    "github_outdated": 92,
+    "technical_fixed": 40,
     "technical_blocked": 152,
-    "policy": "Thread state reflects GitHub; technical status is independently evidence-based."
+    "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently."
   }
 }
