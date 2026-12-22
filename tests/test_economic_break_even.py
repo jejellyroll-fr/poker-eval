@@ -94,6 +94,62 @@ def test_single_candidate_still_validates_probability_domain():
         )
 
 
+def test_boundary_winners_include_exact_interior_and_endpoint_ties():
+    result = analyze_two_model_envelope(
+        {"left": {"a": 1.0, "b": 0.0}, "right": {"a": 0.0, "b": 1.0}},
+        "a", "b",
+    )
+    boundaries = {row["p_model_b"]: row["best_candidates"]
+                  for row in result["boundary_best_candidates"]}
+    assert boundaries[0.0] == ["left"]
+    assert boundaries[0.5] == ["left", "right"]
+    assert boundaries[1.0] == ["right"]
+
+    endpoint = analyze_two_model_envelope(
+        {"tie": {"a": 1.0, "b": 2.0}, "other": {"a": 1.0, "b": 1.0}},
+        "a", "b",
+    )
+    assert endpoint["boundary_best_candidates"][0]["best_candidates"] == ["other", "tie"]
+
+
+def test_duplicate_model_identifiers_are_rejected(tmp_path):
+    with pytest.raises(ValueError, match="two distinct"):
+        analyze_two_model_envelope({"candidate": {"a": 1.0}}, "a", "a")
+    artifact = tmp_path / "duplicate-models.json"
+    artifact.write_text(json.dumps({
+        "schema": "pe-finite-opponent-robustness/v1",
+        "candidate_ev_by_model_chips": {"candidate": {"a": 1.0}},
+    }))
+    with pytest.raises(ValueError, match="two distinct"):
+        load_robustness_artifact(artifact, "a", "a")
+
+
+def test_incomplete_candidate_rows_are_rejected(tmp_path):
+    artifact = tmp_path / "incomplete.json"
+    artifact.write_text(json.dumps({
+        "schema": "pe-finite-opponent-robustness/v1",
+        "candidate_ev_by_model_chips": {
+            "complete": {SOLVER: 1.0, PASSIVE: 2.0},
+            "incomplete": {SOLVER: 3.0},
+        },
+    }))
+    with pytest.raises(ValueError, match="incomplete.*missing"):
+        load_robustness_artifact(artifact, SOLVER, PASSIVE)
+
+
+def test_report_escapes_untrusted_names_for_svg_and_markdown(tmp_path):
+    attack = "candidate</text><script>alert(1)</script>|row"
+    matrix = {attack: {"model_a": 1.0, "model_b": 2.0}}
+    result = analyze_two_model_envelope(matrix, "model_a", "model_b")
+    write_report(result, matrix, tmp_path, Path("input.json"), "0" * 64)
+    svg = (tmp_path / "economic-break-even-v1.svg").read_text()
+    markdown = (tmp_path / "economic-break-even-v1.md").read_text()
+    assert "<script>" not in svg
+    assert "<script>" not in markdown
+    assert "&#124;row" in markdown
+    assert "&lt;script&gt;" in svg
+
+
 def test_merged_envelope_recomputes_midpoint_ev_for_final_interval():
     matrix = _fixture()
     result = analyze_two_model_envelope(matrix, SOLVER, PASSIVE)
@@ -152,4 +208,5 @@ def test_report_writer_emits_json_csv_markdown_and_plot(tmp_path):
     assert {path.suffix for path in tmp_path.iterdir()} == {".json", ".csv", ".md", ".svg"}
     document = json.loads((tmp_path / "economic-break-even-v1.json").read_text())
     assert document["source_artifact"]["sha256"] == digest
+    assert document["boundary_best_candidates"]
     assert (tmp_path / "economic-break-even-pairwise-v1.csv").exists()

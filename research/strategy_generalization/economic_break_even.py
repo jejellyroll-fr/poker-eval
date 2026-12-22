@@ -10,12 +10,14 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import itertools
 import json
 import math
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 SCHEMA = "pe-economic-break-even/v1"
 ABS_TOL = 1e-12
@@ -134,6 +136,8 @@ def analyze_two_model_envelope(
 ) -> dict[str, Any]:
     if len(candidate_evs) < 1:
         raise ValueError("at least one candidate is required")
+    if not model_a or not model_b or model_a == model_b:
+        raise ValueError("two distinct non-empty model identifiers are required")
     domain_lo, domain_hi, abs_tol, rel_tol = _validated_domain_and_tolerances(domain, abs_tol, rel_tol)
     domain = (domain_lo, domain_hi)
     candidates = sorted(candidate_evs)
@@ -191,6 +195,14 @@ def analyze_two_model_envelope(
             candidate: ev(candidate, midpoint) for candidate in region["best_candidates"]
         }
 
+    boundary_winners = []
+    for probability in ordered:
+        scores = {candidate: ev(candidate, probability) for candidate in candidates}
+        best = max(scores.values())
+        winners = sorted(name for name, value in scores.items()
+                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        boundary_winners.append({"p_model_b": probability, "best_candidates": winners})
+
     candidate_summary: dict[str, Any] = {}
     for candidate in candidates:
         regret_values = []
@@ -231,6 +243,7 @@ def analyze_two_model_envelope(
         "sampled_pairwise_differences": sampled_pairwise,
         "pairwise": pairwise,
         "optimal_candidate_envelope": merged_envelope,
+        "boundary_best_candidates": boundary_winners,
         "tolerances": {"absolute": abs_tol, "relative": rel_tol},
         "limitations": [
             "Finite fixed candidate and opponent model sets only.",
@@ -242,6 +255,8 @@ def analyze_two_model_envelope(
 
 
 def load_robustness_artifact(path: Path, model_a: str, model_b: str) -> tuple[dict[str, dict[str, float]], str]:
+    if not model_a or not model_b or model_a == model_b:
+        raise ValueError("two distinct non-empty model identifiers are required")
     raw = path.read_bytes()
     document = json.loads(raw)
     if document.get("schema") != "pe-finite-opponent-robustness/v1":
@@ -251,9 +266,10 @@ def load_robustness_artifact(path: Path, model_a: str, model_b: str) -> tuple[di
         raise ValueError("source artifact has no candidate EV matrix")
     candidates: dict[str, dict[str, float]] = {}
     for name, values in ev_matrix.items():
-        if model_a in values and model_b in values:
-            candidates[name] = {model_a: _finite(values[model_a], name),
-                                model_b: _finite(values[model_b], name)}
+        if not isinstance(values, dict) or model_a not in values or model_b not in values:
+            raise ValueError(f"candidate {name!r} is missing one of the requested model endpoints")
+        candidates[name] = {model_a: _finite(values[model_a], f"{name}/{model_a}"),
+                            model_b: _finite(values[model_b], f"{name}/{model_b}")}
     if not candidates:
         raise ValueError("source artifact has no candidate with both requested models")
     return candidates, hashlib.sha256(raw).hexdigest()
@@ -275,7 +291,7 @@ def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: s
              '<rect width="100%" height="100%" fill="white"/>',
              f'<path d="M {margin} {margin} V {height-margin} H {width-margin}" fill="none" stroke="#333"/>',
              '<text x="450" y="30" text-anchor="middle" font-family="sans-serif" font-size="18">Fixed-policy EV across opponent model weight</text>',
-             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="13">Weight of {model_b}</text>',
+             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="13">Weight of {xml_escape(str(model_b))}</text>',
              '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="13">Expected value (chips)</text>']
     for tick in range(6):
         p = domain[0] + (domain[1] - domain[0]) * tick / 5
@@ -284,7 +300,7 @@ def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: s
         color = colors[index % len(colors)]
         p1, p2 = domain
         parts.append(f'<path d="M {x(p1):.2f} {y((1-p1)*row[model_a]+p1*row[model_b]):.2f} L {x(p2):.2f} {y((1-p2)*row[model_a]+p2*row[model_b]):.2f}" fill="none" stroke="{color}" stroke-width="3"/>')
-        parts.append(f'<text x="{width-220}" y="{70+index*22}" font-family="sans-serif" font-size="12" fill="{color}">— {candidate}</text>')
+        parts.append(f'<text x="{width-220}" y="{70+index*22}" font-family="sans-serif" font-size="12" fill="{color}">— {xml_escape(str(candidate))}</text>')
     parts.append('</svg>')
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
@@ -310,31 +326,33 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
             writer.writerow([row["p_model_b"], row["candidate_a"], row["candidate_b"],
                              row["difference_chips"]])
     context = result.get("source_context", {})
+    def markdown_cell(value: Any) -> str:
+        return html.escape(str(value), quote=False).replace("|", "&#124;").replace("\r", " ").replace("\n", " ")
     lines = ["# Two-model fixed-policy break-even analysis", "",
              f"Source: `{source_path}` (SHA-256 `{source_sha256}`).", "",
              f"Fixture: `{context.get('profile_id', 'unspecified')}`, board `{''.join(context.get('board', []))}`, hero seat `{context.get('hero_seat', 'unspecified')}`.",
              f"Tree: `{context.get('tree_hash', 'unspecified')}`; compatible private-hand pairs: `{context.get('compatible_private_hand_pairs', 'unspecified')}`; joint weighted mass: `{context.get('joint_weighted_mass', 'unspecified')}`.", "",
              "Model type is sampled once before the hand and remains fixed. This is not a population frequency estimate.", "",
              "## Candidate endpoint values", "",
-             f"| Candidate | {result['model_a']} (chips) | {result['model_b']} (chips) | Worst endpoint (chips) | Maximum regret (chips) |",
+             f"| Candidate | {markdown_cell(result['model_a'])} (chips) | {markdown_cell(result['model_b'])} (chips) | Worst endpoint (chips) | Maximum regret (chips) |",
              "|---|---:|---:|---:|---:|"]
     for candidate, row in result["candidate_summary"].items():
-        lines.append(f"| {candidate} | {row['ev_model_a_chips']:.12f} | {row['ev_model_b_chips']:.12f} | {row['worst_case_ev_chips']:.12f} | {row['maximum_regret_chips']:.12f} |")
+        lines.append(f"| {markdown_cell(candidate)} | {row['ev_model_a_chips']:.12f} | {row['ev_model_b_chips']:.12f} | {row['worst_case_ev_chips']:.12f} | {row['maximum_regret_chips']:.12f} |")
     lines += ["", "## Sampled EV curve", "", "| Model B weight p | Candidate | EV (chips) |", "|---:|---|---:|"]
     for sample in result["sampled_curve"]:
         for candidate, value in sample["candidate_ev_chips"].items():
-            lines.append(f"| {sample['p_model_b']:.12%} | {candidate} | {value:.12f} |")
+            lines.append(f"| {sample['p_model_b']:.12%} | {markdown_cell(candidate)} | {value:.12f} |")
     lines += ["", "## Sampled pairwise differences", "", "| Model B weight p | Candidate A − Candidate B | Δ (chips) |", "|---:|---|---:|"]
     for row in result["sampled_pairwise_differences"]:
-        lines.append(f"| {row['p_model_b']:.12%} | {row['candidate_a']} − {row['candidate_b']} | {row['difference_chips']:.12f} |")
+        lines.append(f"| {row['p_model_b']:.12%} | {markdown_cell(row['candidate_a'])} − {markdown_cell(row['candidate_b'])} | {row['difference_chips']:.12f} |")
     lines += ["", "## Pairwise results", "", "| Candidate A | Candidate B | Status | Model B weight at crossing | Δ at model A | Δ at model B |", "|---|---|---|---:|---:|---:|"]
     for pair in result["pairwise"]:
         crossing = pair["crossing_probability_model_b"]
         crossing_text = "—" if crossing is None else f"{crossing:.12%}"
-        lines.append(f"| {pair['candidate_a']} | {pair['candidate_b']} | {pair['status']} | {crossing_text} | {pair['difference_at_model_a_chips']:.12f} | {pair['difference_at_model_b_chips']:.12f} |")
+        lines.append(f"| {markdown_cell(pair['candidate_a'])} | {markdown_cell(pair['candidate_b'])} | {markdown_cell(pair['status'])} | {crossing_text} | {pair['difference_at_model_a_chips']:.12f} | {pair['difference_at_model_b_chips']:.12f} |")
     lines += ["", "## Optimal candidate regions", ""]
     for region in result["optimal_candidate_envelope"]:
-        lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(region['best_candidates'])}")
+        lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(markdown_cell(name) for name in region['best_candidates'])}")
     lines += [
         "",
         "See `economic-break-even-v1.svg` for the EV plot.",
