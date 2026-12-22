@@ -237,8 +237,12 @@ def certify_finite_opponent_set(
     tolerance: float = 1e-10,
 ) -> dict[str, Any]:
     """Cross-check all combined finite-model profiles with native certifier."""
-    if not certifier.is_file():
-        raise FileNotFoundError(f"native certifier not found: {certifier}")
+    certifier = certifier.resolve()
+    manifest_path = manifest_path.resolve()
+    if certifier.name != "pe-plo4-certify" or not certifier.is_file():
+        raise FileNotFoundError("certifier must be the built pe-plo4-certify executable")
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"tree manifest not found: {manifest_path.name}")
     certificates: dict[str, dict[str, Any]] = {}
     max_delta = 0.0
     with tempfile.TemporaryDirectory(prefix="poker-eval-robustness-") as temp_dir:
@@ -253,13 +257,15 @@ def certify_finite_opponent_set(
                     json.dumps(joint, indent=2, sort_keys=True) + "\n", encoding="utf-8"
                 )
                 command = [
-                    str(certifier), "--tree-manifest", str(manifest_path),
+                    "pe-plo4-certify", "--tree-manifest", str(manifest_path),
                     "--frozen-strategy", str(policy_path),
                     "--range0", ranges_text[0], "--range1", ranges_text[1],
                     "--max-iterations", str(max_iterations),
                 ]
-                completed = subprocess.run(command, capture_output=True, text=True,
-                                           timeout=120, check=False)
+                completed = subprocess.run(  # nosec B603, B607
+                    command, executable=str(certifier), capture_output=True, text=True,
+                    timeout=120, check=False
+                )
                 if completed.returncode != 0:
                     raise SolverProfileError(
                         f"native certifier failed for {combined_id}: {completed.stderr.strip()}"
