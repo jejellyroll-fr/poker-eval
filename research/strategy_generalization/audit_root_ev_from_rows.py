@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reconstruct each profile's root decision EV from exported combo rows.
 
 This deliberately consumes only checked-in JSON. It independently applies
@@ -10,7 +9,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
@@ -26,7 +24,7 @@ def root_row_value(node: dict[str, object]) -> float:
         ev = row["conditional_action_ev"]
         probs = row["action_probabilities"]
         if not isinstance(ev, list) or not isinstance(probs, list):
-            raise ValueError("root rows require complete EV and probability vectors")
+            raise TypeError("root rows require complete EV and probability vectors")
         total += float(row["reach_weight"]) * sum(
             float(probability) * float(action_ev)
             for probability, action_ev in zip(probs, ev, strict=True)
