@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import decimal
 import hashlib
 import itertools
 import json
@@ -17,15 +18,19 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-mixed-minimax-regret/v1"
+SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
+MAX_VERTEX_SYSTEMS = 200_000
 
 
 def _finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be a numeric value")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} is outside the finite float range") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
     return result
@@ -34,8 +39,15 @@ def _finite(value: Any, label: str) -> float:
 def _solve_square(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
     n = len(rhs)
     augmented = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    scale = max((abs(value) for row in matrix for value in row), default=1.0)
-    threshold = max(scale, 1.0) * 1e-12
+    # Normalize each equation before pivoting. The singularity threshold then
+    # follows machine precision rather than a fixed payoff-sized cutoff.
+    for row in augmented:
+        row_scale = max((abs(value) for value in row[:-1]), default=0.0)
+        if row_scale == 0.0 or not math.isfinite(row_scale):
+            return None
+        for index in range(n + 1):
+            row[index] /= row_scale
+    threshold = math.ulp(1.0) * max(1, n) * 32
     for column in range(n):
         pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
         if abs(augmented[pivot][column]) <= threshold:
@@ -65,8 +77,9 @@ def solve_mixed_minimax_regret(
     """Solve min_w max_m regret(w,m) by enumerating bounded LP vertices.
 
     `candidate_evs[candidate][model]` is a certified or otherwise declared
-    fixed-policy EV. This exact enumerator intentionally limits matrices to
-    eight candidates and eight models; larger problems need a separate LP API.
+    fixed-policy EV. Regrets are normalized before solving, so a positive
+    rescaling of chip values cannot change the selected mixture. Enumeration
+    is bounded by the number of vertex systems, not by a fixed matrix shape.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -74,8 +87,6 @@ def solve_mixed_minimax_regret(
     model_ids = sorted(models if models is not None else next(iter(candidate_evs.values())))
     if not model_ids or len(set(model_ids)) != len(model_ids):
         raise ValueError("model IDs must be nonempty and unique")
-    if len(candidates) > 8 or len(model_ids) > 8:
-        raise ValueError("exact vertex enumeration is bounded to at most eight candidates and models")
     if abs_tol < 0 or rel_tol < 0 or not math.isfinite(abs_tol + rel_tol):
         raise ValueError("tolerances must be finite and nonnegative")
 
@@ -85,23 +96,80 @@ def solve_mixed_minimax_regret(
         if not isinstance(row, Mapping) or set(row) != set(model_ids):
             raise ValueError(f"candidate {candidate!r} must have exactly the declared model values")
         values[candidate] = {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
+    oracle = {model: max(values[candidate][model] for candidate in candidates)
+              for model in model_ids}
 
-    oracle = {model: max(values[candidate][model] for candidate in candidates) for model in model_ids}
-    regrets = {candidate: {model: oracle[model] - values[candidate][model] for model in model_ids}
-               for candidate in candidates}
+    # Decimal subtraction prevents two finite opposite-sign floats from
+    # silently producing infinite regrets. The LP itself uses normalized
+    # regret units; reported outputs are converted back to chips below.
+    decimal_values = {
+        candidate: {model: decimal.Decimal.from_float(values[candidate][model])
+                    for model in model_ids}
+        for candidate in candidates
+    }
+    oracle_decimal = {
+        model: max(decimal_values[candidate][model] for candidate in candidates)
+        for model in model_ids
+    }
+    regret_decimal = {
+        candidate: {model: oracle_decimal[model] - decimal_values[candidate][model]
+                    for model in model_ids}
+        for candidate in candidates
+    }
+    regret_scale = max((value for row in regret_decimal.values() for value in row.values()),
+                       default=decimal.Decimal(0))
+    regrets = {
+        candidate: {
+            model: (float(regret_decimal[candidate][model] / regret_scale)
+                    if regret_scale else 0.0)
+            for model in model_ids
+        }
+        for candidate in candidates
+    }
+
+    def chips(value: float, label: str) -> float:
+        try:
+            result = float(decimal.Decimal.from_float(value) * regret_scale)
+        except (OverflowError, decimal.InvalidOperation) as error:
+            raise ValueError(f"{label} is outside the finite chip range") from error
+        if not math.isfinite(result):
+            raise ValueError(f"{label} is outside the finite chip range")
+        return result
+
+    # A strictly dominated policy cannot improve any component of the
+    # minimax objective. Removing only such policies prevents tolerance-based
+    # ties from selecting a worse representative while preserving EV-equivalent
+    # candidates for explicit equivalence reporting.
+    active_candidates = [candidate for candidate in candidates if not any(
+        other != candidate
+        and all(values[other][model] >= values[candidate][model] for model in model_ids)
+        and any(values[other][model] > values[candidate][model] for model in model_ids)
+        for other in candidates
+    )]
+    max_support = min(len(active_candidates), len(model_ids))
+    vertex_systems = len(active_candidates) + sum(
+        math.comb(len(active_candidates), support_size)
+        * math.comb(len(model_ids), support_size)
+        for support_size in range(2, max_support + 1)
+    )
+    if vertex_systems > MAX_VERTEX_SYSTEMS:
+        raise ValueError(
+            f"exact vertex enumeration requires {vertex_systems} systems; "
+            f"limit is {MAX_VERTEX_SYSTEMS}"
+        )
     candidates_list = list(candidates)
     models_list = list(model_ids)
 
     # Pure policies are vertices with singleton support. For support size k>1,
     # an LP optimum has an equivalent vertex with k active model constraints.
     best: tuple[float, tuple[float, ...], tuple[str, ...], tuple[str, ...]] | None = None
-    for support_size in range(1, min(len(candidates_list), len(models_list)) + 1):
-        for support in itertools.combinations(candidates_list, support_size):
+    for support_size in range(1, min(len(active_candidates), len(models_list)) + 1):
+        for support in itertools.combinations(active_candidates, support_size):
             if support_size == 1:
                 weights = (1.0,)
                 mix_regret = max(regrets[support[0]].values())
                 active = tuple(model for model in models_list
-                               if abs(regrets[support[0]][model] - mix_regret) <= abs_tol + rel_tol * max(1.0, mix_regret))
+                               if abs(regrets[support[0]][model] - mix_regret) <= abs_tol + rel_tol * abs(mix_regret))
                 key = (mix_regret, tuple(1.0 if name == support[0] else 0.0 for name in candidates_list), support, active)
                 if best is None or key[0] < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(key[0], best[0], rel_tol=rel_tol, abs_tol=abs_tol) and key[1] < best[1]):
                     best = key
@@ -115,7 +183,7 @@ def solve_mixed_minimax_regret(
                 if solution is None:
                     continue
                 raw_weights, t = solution[:-1], solution[-1]
-                feasibility_tol = abs_tol + rel_tol * max(1.0, abs(t), *(abs(x) for x in raw_weights))
+                feasibility_tol = abs_tol + rel_tol * max(abs(t), *(abs(x) for x in raw_weights))
                 if t < -feasibility_tol or any(weight < -feasibility_tol for weight in raw_weights):
                     continue
                 clipped = [max(0.0, weight) for weight in raw_weights]
@@ -132,7 +200,7 @@ def solve_mixed_minimax_regret(
                 full_weights = tuple(normalized[support.index(candidate)] if candidate in support else 0.0
                                      for candidate in candidates_list)
                 active = tuple(model for model, value in actual_regrets.items()
-                               if abs(value - objective) <= abs_tol + rel_tol * max(1.0, objective))
+                               if abs(value - objective) <= abs_tol + rel_tol * abs(objective))
                 key = (objective, full_weights, support, active)
                 if best is None or objective < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(objective, best[0], rel_tol=rel_tol, abs_tol=abs_tol) and full_weights < best[1]):
                     best = key
@@ -146,6 +214,11 @@ def solve_mixed_minimax_regret(
     pure_regret = {candidate: max(regrets[candidate].values()) for candidate in candidates_list}
     best_pure = min(pure_regret.values())
     improvement = (best_pure - objective) / best_pure if best_pure > 0 else 0.0
+    equivalence: dict[tuple[float, ...], list[str]] = {}
+    for candidate in candidates_list:
+        key = tuple(values[candidate][model] for model in models_list)
+        equivalence.setdefault(key, []).append(candidate)
+    equivalence_classes = [members for members in equivalence.values() if len(members) > 1]
     return {
         "schema": SCHEMA,
         "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -153,16 +226,32 @@ def solve_mixed_minimax_regret(
         "opponent_model_ids": models_list,
         "candidate_ev_by_model_chips": values,
         "per_model_best_candidate_ev_chips": oracle,
-        "regret_by_pure_candidate_and_model_chips": regrets,
+        "regret_by_pure_candidate_and_model_chips": {
+            candidate: {model: chips(value, "pure-policy regret")
+                        for model, value in row.items()}
+            for candidate, row in regrets.items()
+        },
         "candidate_weights": weights,
-        "support": list(support),
+        "support": [candidate for candidate in candidates_list if weights[candidate] > 0.0],
         "active_worst_case_models": list(active_models),
-        "expected_regret_by_model_chips": per_model,
-        "worst_case_expected_regret_chips": objective,
-        "best_pure_candidate_regret_chips": best_pure,
+        "expected_regret_by_model_chips": {
+            model: chips(value, "mixture regret") for model, value in per_model.items()
+        },
+        "worst_case_expected_regret_chips": chips(objective, "worst-case regret"),
+        "best_pure_candidate_regret_chips": chips(best_pure, "best pure-candidate regret"),
         "regret_improvement_vs_best_pure_fraction": improvement,
         "exact_vertex_enumeration": True,
-        "tolerances": {"absolute": abs_tol, "relative": rel_tol},
+        "tolerances": {
+            "absolute_normalized_regret": abs_tol,
+            "relative": rel_tol,
+            "effective_absolute_chips": chips(abs_tol, "effective absolute tolerance"),
+            "regret_scale_chips": chips(1.0, "regret scale"),
+        },
+        "enumerated_vertex_systems": vertex_systems,
+        "strictly_dominated_candidates_excluded": sorted(
+            set(candidates_list) - set(active_candidates)
+        ),
+        "finite_ev_equivalence_classes": equivalence_classes,
         "limitations": ["Finite candidate and declared opponent-model family only.",
                         "Randomization selects a complete fixed policy before each hand.",
                         "No population or adaptive-opponent guarantee."],
@@ -194,7 +283,7 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
 
 def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = "mixed-minimax-regret-v1"
+    stem = "mixed-minimax-regret-v2"
     (out_dir / f"{stem}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     with (out_dir / f"{stem}.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
