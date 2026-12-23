@@ -42158,15 +42158,53 @@
   "native_parser_attestation": {
     "candidate_outcomes_read": false,
     "ev_or_policy_execution": "NOT RUN",
+    "independent_source_replay": {
+      "binary_sha256": "527ee8b589872dcf3f862bc6114a137dd4507031999d9b525d87bd593a4700da",
+      "binary_sha_relationship": "different build binary from the original recorded digest; not represented as bit-identical reproduction",
+      "build_command": "cmake --build /private/tmp/v21-preflight-audit-build2 --target validate_v21_native_action_preflight -j4",
+      "configure_command": "cmake -S . -B /private/tmp/v21-preflight-audit-build2 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_LTO=OFF -DFORCE_ENABLE_LTO=OFF",
+      "result": "PASSED",
+      "run_result": "loaded and validated all 150 generated trees; native root action labels and exact sizing profile passed",
+      "toolchain": {
+        "build_type": "Release",
+        "c_compiler": "AppleClang 21.0.0",
+        "cmake_version": "4.4.0",
+        "target": "arm64-apple-darwin27.0"
+      }
+    },
     "mpf_tree_header_sha256": "a6650c33d32af8574cf814cff3f73b19cf3e76092638abd6e24335a46de0b9cb",
     "mpf_tree_source_sha256": "9120dacf3d570e728537785c645d61e4d7d26a1904cdb4d85d200f6c3a07de86",
     "native_parser_binary_path": "tests/validate_v21_native_action_preflight",
+    "native_parser_binary_retained": false,
     "native_parser_binary_sha256": "e54678432c7efcad27b94ac6060455db83707d22a100b9d11ddccf568630dca4",
     "native_parser_harness_source_sha256": "f339ee7b754715c363cf757c69e1ec70813c34fd1e623bf1528d0057f57f195c",
+    "original_binary": {
+      "retained": false,
+      "sha256": "e54678432c7efcad27b94ac6060455db83707d22a100b9d11ddccf568630dca4",
+      "status": "digest recorded from original local parser run; exact executable is not included in the repository or PR"
+    },
+    "original_local_build": {
+      "build_command": "cmake --build /private/tmp/poker-eval-v21-native-action-build --target validate_v21_native_action_preflight -j 4",
+      "configure_command": "cmake -S . -B /private/tmp/poker-eval-v21-native-action-build -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DBUILD_TESTS=ON -DENABLE_LTO=OFF -DENABLE_NATIVE_ARCH=OFF",
+      "run_command": "validate_v21_native_action_preflight over 150 generated tree JSON files",
+      "toolchain": {
+        "build_type": "Release",
+        "c_compiler": "AppleClang 21.0.0 (clang-2100.4.1.1)",
+        "cmake_version": "4.4.0",
+        "target": "arm64-apple-darwin27.0"
+      }
+    },
     "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
     "parent_fixture_sha256": "2d6b3d640b0d22f592a1483fc119ff36d5d3488d33de4ab6ffb4483abf904f07",
     "result": "PASSED",
     "schema": "pe-555-v21-native-mpf-parser-attestation/v1",
+    "source_sha256": {
+      "include/poker_eval/engine/solvers/cfr/mpf_tree.h": "a6650c33d32af8574cf814cff3f73b19cf3e76092638abd6e24335a46de0b9cb",
+      "research/strategy_generalization/generate_v21_native_action_preflight.py": "5e9dbdd1957c66c2f1e01a41f25cdc4c8ebccf5580569245c35b96d92d707bae",
+      "research/strategy_generalization/native_action_preflight_v21.py": "0fcbed18491041521f388e280dccbc2ed9c354bc5abbe0fbf4256c75909615ff",
+      "src/engine/solvers/cfr/mpf_tree.c": "9120dacf3d570e728537785c645d61e4d7d26a1904cdb4d85d200f6c3a07de86",
+      "tests/validate_v21_native_action_preflight.c": "f339ee7b754715c363cf757c69e1ec70813c34fd1e623bf1528d0057f57f195c"
+    },
     "toolchain": {
       "build_bindings": "OFF",
       "build_examples": "OFF",
@@ -42182,9 +42220,11 @@
     "tree_manifest_sha256": "7b600d35fa03383a17d45221a1ffbdd2b639f2cdb387ecaa169ae73f72792d11",
     "validated_tree_count": 150,
     "validation_command": "CMake target validate_v21_native_action_preflight; executable run over all 150 generated tree JSON files; exit code 0",
-    "validation_scope": "MPF JSON load + mpf_tree_validate + exact root player/check/raise structure, exact five bet fractions, CALL/RAISE semantic labels for every generated context"
+    "validation_scope": "MPF JSON load + mpf_tree_validate + exact root player/check/raise structure, exact five bet fractions, CALL/RAISE semantic labels for every generated context",
+    "validation_stdout_artifact_id": "prospective-economic-factorial-v21-native-action-preflight-1-parser-validation.stdout.txt",
+    "validation_stdout_sha256": "20811481a8bce8a2907f8fbd48201c6a1a9bf77bce3b313a53ca544ac437d614"
   },
-  "native_parser_attestation_sha256": "f8e327b1fa53913389df0206188c96d4b499103b77014423dce32bc73a8964c2",
+  "native_parser_attestation_sha256": "fe8fbc43347fafcfe22683fe3fce55a5d18beae78c25bb2919504ec31139311b",
   "native_sizing_profile": [
     {
       "fraction": 0.25,
@@ -45160,6 +45200,11 @@
         }
       }
     }
+  },
+  "preflight_implementation_source_sha256": {
+    "research/strategy_generalization/generate_v21_native_action_preflight.py": "5e9dbdd1957c66c2f1e01a41f25cdc4c8ebccf5580569245c35b96d92d707bae",
+    "research/strategy_generalization/native_action_preflight_v21.py": "0fcbed18491041521f388e280dccbc2ed9c354bc5abbe0fbf4256c75909615ff",
+    "tests/validate_v21_native_action_preflight.c": "f339ee7b754715c363cf757c69e1ec70813c34fd1e623bf1528d0057f57f195c"
   },
   "schema": "pe-555-v21-native-action-preflight/v1",
   "supported_context_count": 150

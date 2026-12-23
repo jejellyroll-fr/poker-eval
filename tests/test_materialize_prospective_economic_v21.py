@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import random
@@ -220,6 +221,22 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
     assert attestation["result"] == "PASSED"
     assert attestation["validated_tree_count"] == 150
     assert len(attestation["native_parser_binary_sha256"]) == 64
+    assert attestation["original_binary"]["retained"] is False
+    assert attestation["original_binary"]["sha256"] != attestation[
+        "independent_source_replay"]["binary_sha256"]
+    stdout_path = output_path.with_name(attestation["validation_stdout_artifact_id"])
+    assert hashlib.sha256(stdout_path.read_bytes()).hexdigest() == attestation[
+        "validation_stdout_sha256"]
+    expected_source_hashes = {
+        **native_preflight.native_source_hashes(),
+        **native_preflight.implementation_source_hashes(),
+    }
+    assert attestation["source_sha256"] == expected_source_hashes
+    changed_source_attestation = copy.deepcopy(attestation)
+    changed_source_attestation["source_sha256"][
+        "research/strategy_generalization/native_action_preflight_v21.py"] = "0" * 64
+    with pytest.raises(ValueError, match="source hashes do not match current bytes"):
+        native_preflight.build_preflight(json.loads(fixture_bytes), changed_source_attestation)
     assert native_preflight.canonical_bytes(native_preflight.build_preflight(
         json.loads(fixture_bytes), attestation)) == output_bytes
     for source_path, source_hash in document["native_tree_source_sha256"].items():

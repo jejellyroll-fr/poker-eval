@@ -38,6 +38,17 @@ def native_source_hashes() -> dict[str, str]:
             for path in sources}
 
 
+def implementation_source_hashes() -> dict[str, str]:
+    root = Path(__file__).resolve().parents[2]
+    sources = (
+        "research/strategy_generalization/native_action_preflight_v21.py",
+        "research/strategy_generalization/generate_v21_native_action_preflight.py",
+        "tests/validate_v21_native_action_preflight.c",
+    )
+    return {path: hashlib.sha256((root / path).read_bytes()).hexdigest()
+            for path in sources}
+
+
 def native_card_id(card: str) -> int:
     """Use native deck ids: suit * 13 + rank, matching pe_deck_string_to_card."""
     if len(card) != 2 or card[0] not in RANK_INDEX or card[1] not in SUIT_INDEX:
@@ -208,12 +219,28 @@ def build_preflight(
             raise ValueError("native parser attestation count does not match contexts")
         if parser_attestation.get("result") != "PASSED":
             raise ValueError("native parser attestation is not a pass")
+        source_hashes = {
+            **native_source_hashes(),
+            **implementation_source_hashes(),
+        }
+        attested = parser_attestation.get("source_sha256", {})
+        if attested != source_hashes:
+            raise ValueError("native parser attestation source hashes do not match current bytes")
+        original_binary = parser_attestation.get("original_binary", {})
+        replay = parser_attestation.get("independent_source_replay", {})
+        if original_binary.get("retained") is not False:
+            raise ValueError("original parser binary retention must be explicitly false")
+        if replay.get("result") != "PASSED" or not replay.get("binary_sha256"):
+            raise ValueError("independent parser replay must include its distinct binary SHA")
+        if replay["binary_sha256"] == original_binary.get("sha256"):
+            raise ValueError("independent replay binary must be distinguished from original")
     return {
         "schema": "pe-555-v21-native-action-preflight/v1",
         "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
         "parent_fixture_sha256": hashlib.sha256(canonical_bytes(fixture)).hexdigest(),
         "native_tree_schema": "MPF tree JSON v1; river root; call plus five exact pot-sizing raises",
         "native_tree_source_sha256": native_source_hashes(),
+        "preflight_implementation_source_sha256": implementation_source_hashes(),
         "native_sizing_profile": [
             {"semantic_action_id": label, "fraction": fraction, "native_label": label,
              "fraction_of_pot_exact_rational": {
