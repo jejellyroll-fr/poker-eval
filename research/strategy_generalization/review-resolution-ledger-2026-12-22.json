@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T01:28:03Z",
+  "snapshot_at": "2026-12-23T01:49:50Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -17,7 +17,7 @@
   "counts": {
     "threads": 192,
     "resolved": 192,
-    "outdated": 127,
+    "outdated": 128,
     "unresolved_outdated": 0,
     "unresolved": 0,
     "by_pr": {
@@ -175,7 +175,7 @@
         "total": 11,
         "unresolved": 0,
         "resolved": 11,
-        "outdated": 9
+        "outdated": 10
       },
       "730": {
         "total": 7,
@@ -2140,7 +2140,7 @@
       "title": "[555] Extend minimax regret to hybrid policy families",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "headRefName": "codex/555-expanded-minimax-regret",
-      "headRefOid": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "headRefOid": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "baseRefName": "codex/555-hybrid-discovery",
       "baseRefOid": "93625b9c990419a7f114a9a71ab90c65c95a7ea3",
       "isDraft": false,
@@ -2177,18 +2177,18 @@
       "mergeCommit": "afba09b0d04214d06d905f05a90b26c79ca2bc89",
       "checks": {
         "snapshot": {
-          "total": 36,
-          "queued": 33,
-          "pending": 0,
-          "success": 1,
+          "total": 37,
+          "queued": 34,
+          "pending": 1,
+          "success": 0,
           "skipped": 2,
           "failure": 0,
           "other": 0
         },
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "success",
+            "status": "in_progress",
+            "conclusion": null,
             "annotations": 0
           }
         ]
@@ -2198,17 +2198,17 @@
       ],
       "child_prs": [],
       "check_snapshot": {
-        "total": 36,
-        "queued": 33,
-        "pending": 0,
-        "success": 1,
+        "total": 37,
+        "queued": 34,
+        "pending": 1,
+        "success": 0,
         "skipped": 2,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "success",
+            "status": "in_progress",
+            "conclusion": null,
             "annotations": 0
           }
         ]
@@ -7697,7 +7697,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxLru",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023182033",
@@ -7728,7 +7728,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxLrx",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023182039",
@@ -7759,7 +7759,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNQ7",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193580",
@@ -7790,7 +7790,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRC",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193588",
@@ -7821,7 +7821,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRH",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193597",
@@ -7852,7 +7852,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRQ",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193609",
@@ -7883,7 +7883,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRX",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193623",
@@ -7914,7 +7914,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRd",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193637",
@@ -7945,7 +7945,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRl",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193646",
@@ -7976,7 +7976,7 @@
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNRq",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193657",
@@ -7984,7 +7984,7 @@
       "line": 135,
       "original_line": 122,
       "resolved": true,
-      "outdated": false,
+      "outdated": true,
       "reviewer": "qodo-code-review",
       "reviewer_association": "NONE",
       "original_observation": "<img src=\"https://img.shields.io/badge/Low-634FD1?style=flat-square\" height=\"20px\" alt=\"Informational\"> 8\\. Oracle's dual feasibility check can never fail <code>🐞 Bug</code> <code>⚙ Maintainability</code> <pre> <b><i>dual_lower_bound</i></b> is set to <b><i>min(dual_by_candidate.values())</i></b>, and the next <b><i>_require</i></b> checks that every value is at least that minimum minus tolerance, which is always true. The check is harmless for correctness, because weak duality already makes the minimum a valid lower bound. But it reads like a real verification step and gives a false sense of extra coverage. </pre> <details> <summary><strong>Agent Prompt</strong></summary> ``` ## Issue description The dual feasibility `_require` compares values with their own minimum, so it always passes. ## Fix Focus Areas - research/strategy_generalization/verify_hybrid_minimax_oracle.py[119-122] ## Recommended Fix Delete the assertion, or add a comment noting that any distribution over models yields a valid lower bound. Keep the primal-dual gap and complementary-slackness checks as the real verification. ``` <code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI gener",
@@ -7993,21 +7993,21 @@
       "latest_comment_author": "qodo-code-review",
       "latest_comment": "<img src=\"https://img.shields.io/badge/Low-634FD1?style=flat-square\" height=\"20px\" alt=\"Informational\">\n\n8\\. Oracle's dual feasibility check can never fail <code>🐞 Bug</code> <code>⚙ Maintainability</code>\n\n<pre>\n<b><i>dual_lower_bound</i></b> is set to <b><i>min(dual_by_candidate.values())</i></b>, and the next <b><i>_require</i></b> checks that\nevery value is at least that minimum minus tolerance, which is always true. The check is harmless\nfor correctness, because weak duality already makes the minimum a valid lower bound. But it reads\nlike a real verification step and gives a false sense of extra coverage.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe dual feasibility `_require` compares values with their own minimum, so it always passes.\n\n## Fix Focus Areas\n- research/strategy_generalization/verify_hybrid_minimax_oracle.py[119-122]\n\n## Recommended Fix\nDelete the assertion, or add a comment noting that any distribution over models yields a valid lower bound. Keep the primal-dual gap and complementary-slackness checks as the real verification.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/078ea473-3c95-42e4-98aa-f89679c21902?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/078ea473-3c95-42e4-98aa-f89679c21902)",
       "severity": "low",
-      "technical_root_cause": "The oracle still computes dual_lower_bound as the minimum of dual_by_candidate and then checks each value is at least that same minimum; the assertion is tautological.",
+      "technical_root_cause": "dual_lower_bound was defined as min(dual_by_candidate.values()) and then checked that every candidate value was at least that same minimum; the assertion was tautological and did not verify feasibility.",
       "duplicate_of": null,
       "reproduction_procedure": "Use the finding text at the recorded PR head; no finding-specific command was verified in this audit.",
-      "regression_test": "Missing: no regression or code change removes or clarifies the tautological feasibility assertion.",
-      "corrective_commit_sha": "None",
-      "validation_result": "Current verifier source still contains the tautological assertion; no fixing commit or finding-specific regression was found.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "The observation remains present in the current head; resolution state alone is not evidence of correction."
+      "regression_test": "tests/test_verify_hybrid_minimax_oracle.py::test_oracle_rejects_invalid_or_nonoptimal_dual_witness",
+      "corrective_commit_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
+      "validation_result": "Removed the tautological check and clarified that min(dual_by_candidate) defines the dual objective. Invalid distribution is rejected by _distribution; a normalized but nonoptimal witness is rejected by the primal-dual gap check. Focused oracle suite: 12 passed; Ruff and diff check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "The reported assertion was present at efd3629 and is removed at f42c95a; the focused regression now requires a nonoptimal normalized dual witness to fail through the substantive objective-gap check."
     },
     {
       "pr": 729,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729",
       "pr_title": "[555] Extend minimax regret to hybrid policy families",
-      "head_sha": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head_sha": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
       "base_branch": "codex/555-hybrid-discovery",
       "thread_id": "PRRT_kwDOH_b8eM7HxNR1",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/729#discussion_r5023193669",
@@ -9217,10 +9217,11 @@
     },
     "thread_count": 192,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T01:28:03Z",
+    "verified_at": "2026-12-23T01:49:50Z",
     "github_resolved": 192,
     "github_unresolved": 0,
-    "github_outdated": 127
+    "github_outdated": 128,
+    "github_unresolved_outdated": 0
   },
   "worked_branch_check_audit": {
     "observed_at": "2026-12-22T22:02:49Z",
@@ -9374,18 +9375,18 @@
   "disposition_counts": {
     "github_resolved": 192,
     "github_unresolved": 0,
-    "github_outdated": 127,
-    "technical_fixed": 102,
-    "technical_blocked": 87,
+    "github_outdated": 128,
+    "technical_fixed": 103,
+    "technical_blocked": 86,
     "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently.",
     "technical_duplicate": 2,
     "technical_already_fixed": 1,
     "technical_obsolete": 0,
     "per_disposition": {
       "ALREADY_FIXED": 1,
-      "BLOCKED": 87,
+      "BLOCKED": 86,
       "DUPLICATE": 2,
-      "FIXED": 102
+      "FIXED": 103
     }
   },
   "codacy_audit": [
@@ -9431,10 +9432,18 @@
       "status": "SUCCESS",
       "annotations": 0,
       "assessment": "Current #733 ledger head Codacy success with 0 annotations."
+    },
+    {
+      "pr": 729,
+      "prior_head": "efd3629d55e742c2e3fc175c79857ed26e81542c",
+      "head": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
+      "status": "IN_PROGRESS",
+      "annotations": 0,
+      "assessment": "After focused dual-oracle correction, current Codacy run is in progress; the previous head had success with 0 annotations."
     }
   ],
   "artifact_identity_snapshot": {
-    "captured_at": "2026-12-23T01:28:03Z",
+    "captured_at": "2026-12-23T01:49:50Z",
     "artifacts": [
       {
         "pr": 728,
@@ -9486,21 +9495,24 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T01:28:03Z",
+    "captured_at": "2026-12-23T01:49:50Z",
     "pr_count": 34,
     "combined_check_runs": {
-      "total": 1238,
-      "queued": 994,
-      "pending": 0,
+      "total": 1239,
+      "queued": 995,
+      "pending": 1,
       "success": 164,
       "skipped": 77,
-      "failure": 3,
+      "failure": 2,
       "other": 0
     },
     "action_required_prs": [
       728,
       731,
       734
+    ],
+    "in_progress_prs": [
+      729
     ]
   }
 }
