@@ -2640,7 +2640,7 @@
       "title": "docs(research): refresh issue 555 review ledger",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/733",
       "headRefName": "codex/555-review-ledger-20261222",
-      "headRefOid": "9ccf6ffaa1e39bb6097878577be1d5445525e6df",
+      "headRefOid": "3770976f0412c98571f2cb502cee1fd0b935e11a",
       "baseRefName": "master",
       "baseRefOid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "isDraft": false,
@@ -2655,17 +2655,17 @@
         "snapshot": {
           "total": 39,
           "queued": 33,
-          "pending": 0,
-          "success": 1,
+          "pending": 1,
+          "success": 0,
           "skipped": 5,
           "failure": 0,
           "other": 0
         },
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "success",
-            "annotations": 0
+            "name": "Codacy Static Code Analysis",
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       },
@@ -2674,16 +2674,16 @@
       "check_snapshot": {
         "total": 39,
         "queued": 33,
-        "pending": 0,
-        "success": 1,
+        "pending": 1,
+        "success": 0,
         "skipped": 5,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "success",
-            "annotations": 0
+            "name": "Codacy Static Code Analysis",
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       }
@@ -10302,10 +10302,10 @@
     },
     {
       "pr": 733,
-      "head": "9ccf6ffaa1e39bb6097878577be1d5445525e6df",
-      "status": "SUCCESS",
-      "annotations": 0,
-      "assessment": "Current #733 ledger head Codacy success with 0 annotations."
+      "head": "3770976f0412c98571f2cb502cee1fd0b935e11a",
+      "status": "IN_PROGRESS",
+      "annotations": null,
+      "assessment": "Current #733 ledger head 3770976 Codacy check is IN_PROGRESS; 33 other checks are queued and 5 are skipped."
     },
     {
       "pr": 729,
@@ -10404,13 +10404,13 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T05:37:06Z",
+    "captured_at": "2026-12-23T05:38:39Z",
     "pr_count": 39,
     "combined_check_runs": {
       "total": 1421,
       "queued": 1163,
-      "pending": 2,
-      "success": 167,
+      "pending": 3,
+      "success": 166,
       "skipped": 87,
       "failure": 2,
       "other": 0
@@ -10426,7 +10426,9 @@
     "codacy_success_prs": [
       739
     ],
-    "in_progress_prs": [],
+    "in_progress_prs": [
+      733
+    ],
     "codacy_not_reported_prs": [
       740
     ]
