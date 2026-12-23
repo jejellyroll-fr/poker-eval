@@ -122,6 +122,36 @@ def test_supported_action_ids_must_be_unique_and_bound_to_one_tree() -> None:
         design.validate_abstract_design(document)
 
 
+def test_native_action_ids_and_tree_action_lists_must_be_nonempty_unique_strings() -> None:
+    document = design.build_abstract_design()
+    row = document["contexts"][0]
+    row["action_support"]["check"] = {
+        "status": "SUPPORTED", "semantic_action": "check", "action_id": "",
+        "tree_action_ids": ["check"], "tree_sha256": "a" * 64,
+    }
+    reseal(document)
+    with pytest.raises(design.DesignError, match="exact tree action ID"):
+        design.validate_abstract_design(document)
+
+    row["action_support"]["check"] = {
+        "status": "SUPPORTED", "semantic_action": "check", "action_id": "check",
+        "tree_action_ids": ["check", "check"], "tree_sha256": "a" * 64,
+    }
+    reseal(document)
+    with pytest.raises(design.DesignError, match="exact tree action ID"):
+        design.validate_abstract_design(document)
+
+
+def test_arm_mechanism_selection_and_training_are_canonical() -> None:
+    document = design.build_abstract_design()
+    for field in ("mechanism", "selection", "training_data"):
+        mutated = copy.deepcopy(document)
+        mutated["arm_specifications"]["blocker_blind"][field] = "not defined"
+        reseal(mutated)
+        with pytest.raises(design.DesignError, match="operational specification"):
+            design.validate_abstract_design(mutated)
+
+
 def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
     document = design.build_abstract_design()
     assert all(spec["scope"] == "hero_root_decision_only"

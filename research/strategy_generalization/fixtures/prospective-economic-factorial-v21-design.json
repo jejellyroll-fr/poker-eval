@@ -24,7 +24,7 @@
         "category_strength",
         "unconditioned_call_frequency"
       ],
-      "mechanism": "transfer iff grid score meets threshold",
+      "mechanism": "transfer iff eligible mask is true and grid score meets threshold",
       "scope": "hero_root_decision_only",
       "selection": "none",
       "training_data": "development_only_grid_selection"
@@ -47,7 +47,7 @@
         "weaker_call_removed_mass",
         "stronger_call_removed_mass"
       ],
-      "mechanism": "transfer iff sparse integer score reaches threshold",
+      "mechanism": "transfer iff eligible mask is true and sparse integer score reaches threshold",
       "scope": "hero_root_decision_only",
       "selection": "none",
       "training_data": "development_only_scorecard_grid_selection"
@@ -58,7 +58,7 @@
         "weaker_call_removed_mass",
         "stronger_call_removed_mass"
       ],
-      "mechanism": "transfer iff grid score meets threshold",
+      "mechanism": "transfer iff eligible mask is true and grid score meets threshold",
       "scope": "hero_root_decision_only",
       "selection": "none",
       "training_data": "development_only_grid_selection"
@@ -101,7 +101,7 @@
         "absolute_nuts",
         "weaker_call_removed_mass"
       ],
-      "mechanism": "transfer iff grid score meets threshold",
+      "mechanism": "transfer iff eligible mask is true and grid score meets threshold",
       "scope": "hero_root_decision_only",
       "selection": "none",
       "training_data": "development_only_grid_selection"
@@ -133,7 +133,7 @@
         "category_strength",
         "within_category_rank"
       ],
-      "mechanism": "transfer iff grid score meets threshold",
+      "mechanism": "transfer iff eligible mask is true and grid score meets threshold",
       "scope": "hero_root_decision_only",
       "selection": "none",
       "training_data": "development_only_grid_selection"
@@ -9462,10 +9462,10 @@
     "realized_intervention": "measured separately from structural eligibility using frozen policy-dependent reach and changed action distribution",
     "selector_mask_precedes_threshold": true
   },
-  "design_sha256": "b5c79cfcdf3cfce5af677e0832f90aa03b6b83ece5459abf3c047c6e368cc36e",
+  "design_sha256": "60364e7d8515eceda1b6195305642e53760564bc0c34fb97acf6dbff2d4e339f",
   "design_source_identities": {
     "generator_script_sha256": "19591c0d8c433cc62efc4631bd398ebdf4a939083a9910a186ac3216f3b53f01",
-    "module_sha256": "0e08a09f0d04e96470910604556d5e1a9b6595c0f3d0e82208fccf5f6862462d"
+    "module_sha256": "a1e2a135c03bf2ff6fa7fb2cc51febfe36d66b97523efc4b727a9ad92afaad86"
   },
   "execution_status": "NOT EXECUTABLE: ABSTRACT DESIGN ONLY",
   "feature_transforms": {

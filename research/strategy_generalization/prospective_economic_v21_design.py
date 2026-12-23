@@ -110,6 +110,23 @@ def _arm(mechanism: str, inputs: list[str], fallback: str,
             "selection": selection}
 
 
+def _canonical_arm_specifications() -> dict[str, dict[str, Any]]:
+    return {
+        "solver_reference": _arm("retain frozen context-specific native solver average profile", [], "none"),
+        "constant_legal_action": _arm("one pure root action policy per exact supported semantic action", ["native_action_support"], "not_applicable"),
+        "strength_only": _arm("transfer iff eligible mask is true and grid score meets threshold", ["category_strength", "within_category_rank"], "frozen_fallback", "development_only_grid_selection"),
+        "category_argmax": _arm("choose modal target-solver action by exact made category", ["target_solver_root_action_frequency", "exact_made_category"], "frozen_fallback", "development_only", "highest_frequency_then_lexical_native_action_id"),
+        "full_transfer": _arm("copy complete mapped donor action distribution per combo at hero root", ["donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
+        "a_only": _arm("copy complete mapped donor distribution iff v2 quads-or-better selector matches", ["exact_omaha_category", "donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
+        "blocker_blind": _arm("transfer iff eligible mask is true and grid score meets threshold", ["category_strength", "unconditioned_call_frequency"], "frozen_fallback", "development_only_grid_selection"),
+        "nuts_blocker_only": _arm("transfer iff eligible mask is true and grid score meets threshold", ["absolute_nuts", "weaker_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
+        "conditional_blocker_aware": _arm("transfer iff eligible mask is true and grid score meets threshold", ["weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
+        "compact_scorecard": _arm("transfer iff eligible mask is true and sparse integer score reaches threshold", ["category_strength", "weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_scorecard_grid_selection"),
+        "selective": _arm("select candidate by frozen deterministic development ranking", ["independent_context_ev", "maximum_regret", "complexity", "candidate_id"], "lexical_final_tie_break", "development_only", "mean_ev_then_max_regret_then_lower_complexity_then_lexical_id"),
+        "frozen_minimax": _arm("solve certified simplex minimax regret after development matrix", ["development_ev_matrix", "distinct_opponent_behaviors"], "not_applicable", "development_only_after_ev_matrix", "independent_primal_dual_certificate_then_frozen_mixture_hash"),
+    }
+
+
 def build_abstract_design() -> dict[str, Any]:
     """Build deterministic IDs and split/family manifest, without card outcomes."""
     contexts: list[dict[str, Any]] = []
@@ -231,20 +248,7 @@ def build_abstract_design() -> dict[str, Any]:
             "configurations": _grid(SCORECARD_COEFFICIENTS),
             "tie_break_for_identical_grid_outputs": "lexical candidate ID",
         },
-        "arm_specifications": {
-            "solver_reference": _arm("retain frozen context-specific native solver average profile", [], "none"),
-            "constant_legal_action": _arm("one pure root action policy per exact supported semantic action", ["native_action_support"], "not_applicable"),
-            "strength_only": _arm("transfer iff grid score meets threshold", ["category_strength", "within_category_rank"], "frozen_fallback", "development_only_grid_selection"),
-            "category_argmax": _arm("choose modal target-solver action by exact made category", ["target_solver_root_action_frequency", "exact_made_category"], "frozen_fallback", "development_only", "highest_frequency_then_lexical_native_action_id"),
-            "full_transfer": _arm("copy complete mapped donor action distribution per combo at hero root", ["donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
-            "a_only": _arm("copy complete mapped donor distribution iff v2 quads-or-better selector matches", ["exact_omaha_category", "donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
-            "blocker_blind": _arm("transfer iff grid score meets threshold", ["category_strength", "unconditioned_call_frequency"], "frozen_fallback", "development_only_grid_selection"),
-            "nuts_blocker_only": _arm("transfer iff grid score meets threshold", ["absolute_nuts", "weaker_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
-            "conditional_blocker_aware": _arm("transfer iff grid score meets threshold", ["weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
-            "compact_scorecard": _arm("transfer iff sparse integer score reaches threshold", ["category_strength", "weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_scorecard_grid_selection"),
-            "selective": _arm("select candidate by frozen deterministic development ranking", ["independent_context_ev", "maximum_regret", "complexity", "candidate_id"], "lexical_final_tie_break", "development_only", "mean_ev_then_max_regret_then_lower_complexity_then_lexical_id"),
-            "frozen_minimax": _arm("solve certified simplex minimax regret after development matrix", ["development_ev_matrix", "distinct_opponent_behaviors"], "not_applicable", "development_only_after_ev_matrix", "independent_primal_dual_certificate_then_frozen_mixture_hash"),
-        },
+        "arm_specifications": json.loads(json.dumps(_canonical_arm_specifications())),
         "minimax_procedure": {
             "matrix_rows": "candidate policy",
             "matrix_columns": "distinct frozen opponent behavior",
@@ -322,33 +326,8 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
              "v2 parent lineage or immutability binding differs")
     _require(document.get("arms") == list(ARMS), "v2.1 arm order or membership differs")
     arm_specs = document.get("arm_specifications")
-    expected_inputs = {
-        "solver_reference": [], "constant_legal_action": ["native_action_support"],
-        "strength_only": ["category_strength", "within_category_rank"],
-        "category_argmax": ["target_solver_root_action_frequency", "exact_made_category"],
-        "full_transfer": ["donor_root_distribution", "certified_semantic_mapping"],
-        "a_only": ["exact_omaha_category", "donor_root_distribution", "certified_semantic_mapping"],
-        "blocker_blind": ["category_strength", "unconditioned_call_frequency"],
-        "nuts_blocker_only": ["absolute_nuts", "weaker_call_removed_mass"],
-        "conditional_blocker_aware": ["weaker_call_removed_mass", "stronger_call_removed_mass"],
-        "compact_scorecard": ["category_strength", "weaker_call_removed_mass", "stronger_call_removed_mass"],
-        "selective": ["independent_context_ev", "maximum_regret", "complexity", "candidate_id"],
-        "frozen_minimax": ["development_ev_matrix", "distinct_opponent_behaviors"],
-    }
-    allowed_fallbacks = {"none", "not_applicable", "frozen_fallback",
-                         "frozen_fallback_and_count_abstention", "lexical_final_tie_break"}
-    _require(isinstance(arm_specs, dict) and set(arm_specs) == set(ARMS) and
-             all(isinstance(value, dict) and
-                 {"scope", "mechanism", "inputs", "fallback", "training_data", "selection"}
-                 .issubset(value) and
-                 value.get("scope") == "hero_root_decision_only" and
-                 isinstance(value.get("mechanism"), str) and value["mechanism"].strip() and
-                 "TBD" not in value["mechanism"] and "FIXME" not in value["mechanism"] and
-                 value.get("inputs") == expected_inputs.get(arm) and
-                 value.get("fallback") in allowed_fallbacks and
-                 isinstance(value.get("training_data"), str) and value["training_data"].strip() and
-                 isinstance(value.get("selection"), str) and value["selection"].strip()
-                 for arm, value in arm_specs.items()),
+    _require(isinstance(arm_specs, dict) and
+             arm_specs == _canonical_arm_specifications(),
              "every candidate arm requires an operational specification")
     transfer_grid = document.get("transfer_selector_grid", {})
     scorecard_grid = document.get("scorecard_grid", {})
@@ -478,7 +457,11 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
                 tree_ids = item.get("tree_action_ids")
                 _require(item.get("semantic_action") == expected_actions[label] and
                          isinstance(item.get("action_id"), str) and
-                         isinstance(tree_ids, list) and item["action_id"] in tree_ids and
+                         bool(item["action_id"]) and isinstance(tree_ids, list) and
+                         bool(tree_ids) and
+                         all(isinstance(value, str) and value for value in tree_ids) and
+                         len(tree_ids) == len(set(tree_ids)) and
+                         item["action_id"] in tree_ids and
                          _is_sha256(item.get("tree_sha256")),
                          f"supported action {label} must bind exact tree action ID and SHA-256")
             if item.get("status") == "UNSUPPORTED":
