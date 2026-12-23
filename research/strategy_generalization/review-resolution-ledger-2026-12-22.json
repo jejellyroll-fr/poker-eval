@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T05:01:42Z",
+  "snapshot_at": "2026-12-23T05:08:22Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -15,11 +15,11 @@
     "pull_requests_in_ledger": 34
   },
   "counts": {
-    "threads": 204,
+    "threads": 209,
     "resolved": 204,
     "outdated": 135,
     "unresolved_outdated": 0,
-    "unresolved": 0,
+    "unresolved": 5,
     "by_pr": {
       "698": {
         "total": 1,
@@ -230,9 +230,15 @@
         "unresolved": 0,
         "resolved": 3,
         "outdated": 0
+      },
+      "739": {
+        "total": 5,
+        "unresolved": 5,
+        "resolved": 0,
+        "outdated": 0
       }
     },
-    "review_threads": 204,
+    "review_threads": 209,
     "github_resolved": 192,
     "github_unresolved": 0,
     "github_outdated": 127,
@@ -2954,6 +2960,49 @@
           }
         ]
       }
+    },
+    {
+      "number": 739,
+      "title": "[732] Compose v2.1 development root policies",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "headRefName": "codex/555-v21-native-combo-policy-composer",
+      "headRefOid": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "baseRefName": "codex/555-v21-native-action-preflight",
+      "baseRefOid": "4aa902dd477b56088360c41e42b375d9a93f6811",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 5,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "64f283d348177751fd5eac2d6324978d1aed5ec3",
+      "checks": {
+        "snapshot": {
+          "total": 35,
+          "queued": 33,
+          "pending": 0,
+          "success": 0,
+          "skipped": 2,
+          "failure": 0,
+          "other": 0
+        },
+        "codacy": []
+      },
+      "dependencies": [
+        738
+      ],
+      "child_prs": [],
+      "check_snapshot": {
+        "total": 35,
+        "queued": 33,
+        "pending": 0,
+        "success": 0,
+        "skipped": 2,
+        "failure": 0,
+        "other": 0,
+        "codacy": []
+      }
     }
   ],
   "dependency_edges": [
@@ -3218,6 +3267,14 @@
       "child_pr": 738,
       "base_branch": "codex/555-v21-physical-fixtures",
       "base_sha": "b44d7e2ee6c411da70ad186d4e0e6577dde25d64",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
+    },
+    {
+      "parent_pr": 738,
+      "child_pr": 739,
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "base_sha": "4aa902dd477b56088360c41e42b375d9a93f6811",
       "mergeability": "MERGEABLE",
       "merge_state": "PENDING_CHECKS"
     }
@@ -9540,6 +9597,161 @@
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
       "disposition_basis": "Current head reply, mutation tests, and regenerated Gen6 manifest provide finding-specific evidence."
+    },
+    {
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "pr_title": "[732] Compose v2.1 development root policies",
+      "head_sha": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "thread_id": "PRRT_kwDOH_b8eM7H8BDS",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991012",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "line": 353,
+      "original_line": 353,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Bind candidate payloads to their frozen identities**\n\nThe validator checks the candidate ID list but does not bind each record's semantics or configuration to that ID. For example, replacing the `check` candidate's `semantic_action` and `contexts` with the `bet_100` candidate's values passes validation, as does changing a scorecard configuration's threshold numerator to `999`. `serialize_manifest()` then accepts and hashes these documents, allowing policies or configurations that contradict the frozen design to retain valid candidate identities. Derive the expected arm, action, and configuration from each candidate ID and compare the record against them.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027991012",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991012",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Bind candidate payloads to their frozen identities**\n\nThe validator checks the candidate ID list but does not bind each record's semantics or configuration to that ID. For example, replacing the `check` candidate's `semantic_action` and `contexts` with the `bet_100` candidate's values passes validation, as does changing a scorecard configuration's threshold numerator to `999`. `serialize_manifest()` then accepts and hashes these documents, allowing policies or configurations that contradict the frozen design to retain valid candidate identities. Derive the expected arm, action, and configuration from each candidate ID and compare the record against them.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P2",
+      "technical_root_cause": "Current review observation has no corrective owner reply or finding-specific validation on the inspected PR head.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See exact mutation described in the linked review thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected head; GitHub thread state is tracked independently.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced."
+    },
+    {
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "pr_title": "[732] Compose v2.1 development root policies",
+      "head_sha": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "thread_id": "PRRT_kwDOH_b8eM7H8BDW",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991017",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "line": 431,
+      "original_line": 431,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Require complete negative-control candidate coverage**\n\nIf `negative_control_selector_gates` is removed or replaced with an empty list, `validate_manifest()` succeeds because it only checks gates that are present. Duplicating one candidate's gate while omitting another also passes. Consequently, serialization can certify a manifest without the required selector-false evidence for all 322 selective configurations. Compare the gate candidate IDs and arms against the complete expected selective candidate set, rejecting missing, duplicate, and unexpected entries before checking their masks.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027991017",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991017",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Require complete negative-control candidate coverage**\n\nIf `negative_control_selector_gates` is removed or replaced with an empty list, `validate_manifest()` succeeds because it only checks gates that are present. Duplicating one candidate's gate while omitting another also passes. Consequently, serialization can certify a manifest without the required selector-false evidence for all 322 selective configurations. Compare the gate candidate IDs and arms against the complete expected selective candidate set, rejecting missing, duplicate, and unexpected entries before checking their masks.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P2",
+      "technical_root_cause": "Current review observation has no corrective owner reply or finding-specific validation on the inspected PR head.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See exact mutation described in the linked review thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected head; GitHub thread state is tracked independently.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced."
+    },
+    {
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "pr_title": "[732] Compose v2.1 development root policies",
+      "head_sha": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "thread_id": "PRRT_kwDOH_b8eM7H8BaK",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993450",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "line": 353,
+      "original_line": 353,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Candidates can carry the wrong policies <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_manifest()</i></b> checks candidate IDs but does not check that each record&#x27;s arm, configuration,\nstatus, or semantic action belongs to that ID. A constant candidate can therefore be relabeled with\nanother supported action and matching distributions, or a pending candidate can carry a different\ngrid configuration, while serialization still accepts it.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe manifest validator checks candidate IDs but allows a record's arm, configuration, status, or semantic action to disagree with its frozen identity.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[346-365]\n- research/strategy_generalization/compose_v21_development_policies.py[387-410]\n\n## Recommended Fix\nDerive the expected arm and configuration for every candidate from the design identity contract. Require constants to have their matching semantic action and materialized status, and pending arms to retain their expected configurations and pending statuses. Add mutation tests for mismatched actions and grid configurations.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa)",
+      "latest_comment_id": "5027993450",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993450",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Candidates can carry the wrong policies <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_manifest()</i></b> checks candidate IDs but does not check that each record&#x27;s arm, configuration,\nstatus, or semantic action belongs to that ID. A constant candidate can therefore be relabeled with\nanother supported action and matching distributions, or a pending candidate can carry a different\ngrid configuration, while serialization still accepts it.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe manifest validator checks candidate IDs but allows a record's arm, configuration, status, or semantic action to disagree with its frozen identity.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[346-365]\n- research/strategy_generalization/compose_v21_development_policies.py[387-410]\n\n## Recommended Fix\nDerive the expected arm and configuration for every candidate from the design identity contract. Require constants to have their matching semantic action and materialized status, and pending arms to retain their expected configurations and pending statuses. Add mutation tests for mismatched actions and grid configurations.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa)",
+      "severity": "P2",
+      "technical_root_cause": "Current review observation has no corrective owner reply or finding-specific validation on the inspected PR head.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See exact mutation described in the linked review thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected head; GitHub thread state is tracked independently.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced."
+    },
+    {
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "pr_title": "[732] Compose v2.1 development root policies",
+      "head_sha": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "thread_id": "PRRT_kwDOH_b8eM7H8BaO",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993457",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "line": 431,
+      "original_line": 431,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Missing control gates pass validation <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_manifest()</i></b> checks the contents of each supplied negative-control gate but never checks\nthat a gate exists for every selective candidate. Removing the entire gate list, or leaving only a\nsubset of candidates, passes validation despite the builder&#x27;s one-gate-per-candidate contract.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe validator accepts missing or duplicate negative-control gates because it checks only gates that are present.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[263-275]\n- research/strategy_generalization/compose_v21_development_policies.py[427-438]\n\n## Recommended Fix\nConstruct the expected selective candidate ID and arm pairs from the design. Require exactly one matching gate for each pair before validating its control-context mask and delta fields. Add tests that remove, duplicate, and relabel gates.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/a1601703-ac71-4d96-8fdd-1a5489929ebf?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/a1601703-ac71-4d96-8fdd-1a5489929ebf)",
+      "latest_comment_id": "5027993457",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993457",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Missing control gates pass validation <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_manifest()</i></b> checks the contents of each supplied negative-control gate but never checks\nthat a gate exists for every selective candidate. Removing the entire gate list, or leaving only a\nsubset of candidates, passes validation despite the builder&#x27;s one-gate-per-candidate contract.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe validator accepts missing or duplicate negative-control gates because it checks only gates that are present.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[263-275]\n- research/strategy_generalization/compose_v21_development_policies.py[427-438]\n\n## Recommended Fix\nConstruct the expected selective candidate ID and arm pairs from the design. Require exactly one matching gate for each pair before validating its control-context mask and delta fields. Add tests that remove, duplicate, and relabel gates.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/a1601703-ac71-4d96-8fdd-1a5489929ebf?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/a1601703-ac71-4d96-8fdd-1a5489929ebf)",
+      "severity": "P2",
+      "technical_root_cause": "Current review observation has no corrective owner reply or finding-specific validation on the inspected PR head.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See exact mutation described in the linked review thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected head; GitHub thread state is tracked independently.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced."
+    },
+    {
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "pr_title": "[732] Compose v2.1 development root policies",
+      "head_sha": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "base_branch": "codex/555-v21-native-action-preflight",
+      "thread_id": "PRRT_kwDOH_b8eM7H8BaR",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993463",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "line": 111,
+      "original_line": 111,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. A stale action map mislabels policies <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_development_inputs()</i></b> accepts a preflight action map based on its semantic keys and <b><i>exact</i></b> flags,\nwithout checking its recorded hash or whether its native IDs match the tree. If a preflight row maps\n<b><i>RAISE_25</i></b> to another action while retaining those flags, <b><i>_constant_candidate()</i></b> writes that action\nfor every combo in the purported 25% policy.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe composer trusts preflight action IDs and embedded hashes without verifying that they describe the tree used by the constant policies.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[106-129]\n- research/strategy_generalization/compose_v21_development_policies.py[139-162]\n\n## Recommended Fix\nReject duplicate semantic entries, recompute each tree and action-map hash, and verify that the semantic-to-native IDs and sizing indices match supported root actions in the bound tree. Test a preflight row whose semantic keys and exact flags remain valid but whose native ID is changed.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/3ed097f5-bdc5-4a39-8040-9ca0dda9a237?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/3ed097f5-bdc5-4a39-8040-9ca0dda9a237)",
+      "latest_comment_id": "5027993463",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993463",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. A stale action map mislabels policies <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_development_inputs()</i></b> accepts a preflight action map based on its semantic keys and <b><i>exact</i></b> flags,\nwithout checking its recorded hash or whether its native IDs match the tree. If a preflight row maps\n<b><i>RAISE_25</i></b> to another action while retaining those flags, <b><i>_constant_candidate()</i></b> writes that action\nfor every combo in the purported 25% policy.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe composer trusts preflight action IDs and embedded hashes without verifying that they describe the tree used by the constant policies.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[106-129]\n- research/strategy_generalization/compose_v21_development_policies.py[139-162]\n\n## Recommended Fix\nReject duplicate semantic entries, recompute each tree and action-map hash, and verify that the semantic-to-native IDs and sizing indices match supported root actions in the bound tree. Test a preflight row whose semantic keys and exact flags remain valid but whose native ID is changed.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/3ed097f5-bdc5-4a39-8040-9ca0dda9a237?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/3ed097f5-bdc5-4a39-8040-9ca0dda9a237)",
+      "severity": "P2",
+      "technical_root_cause": "Current review observation has no corrective owner reply or finding-specific validation on the inspected PR head.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See exact mutation described in the linked review thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected head; GitHub thread state is tracked independently.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced."
     }
   ],
   "integration_events": [
@@ -9761,7 +9973,7 @@
   },
   "pagination_audit": {
     "source": "GitHub GraphQL reviewThreads(first:100), live fetch",
-    "pr_count": 37,
+    "pr_count": 38,
     "pages_by_pr": {
       "698": 1,
       "700": 1,
@@ -9799,15 +10011,16 @@
       "735": 1,
       "736": 1,
       "737": 1,
-      "738": 1
+      "738": 1,
+      "739": 1
     },
-    "thread_count": 204,
+    "thread_count": 209,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T05:01:42Z",
-    "github_resolved": 197,
-    "github_unresolved": 7,
-    "github_outdated": 132,
-    "github_unresolved_outdated": 1
+    "verified_at": "2026-12-23T05:08:22Z",
+    "github_resolved": 204,
+    "github_unresolved": 5,
+    "github_outdated": 135,
+    "github_unresolved_outdated": 0
   },
   "worked_branch_check_audit": {
     "observed_at": "2026-12-22T22:02:49Z",
@@ -9960,17 +10173,17 @@
   },
   "disposition_counts": {
     "github_resolved": 204,
-    "github_unresolved": 0,
+    "github_unresolved": 5,
     "github_outdated": 135,
     "technical_fixed": 110,
-    "technical_blocked": 89,
+    "technical_blocked": 94,
     "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently.",
     "technical_duplicate": 4,
     "technical_already_fixed": 1,
     "technical_obsolete": 0,
     "per_disposition": {
       "ALREADY_FIXED": 1,
-      "BLOCKED": 89,
+      "BLOCKED": 94,
       "DUPLICATE": 4,
       "FIXED": 110
     }
@@ -10049,10 +10262,17 @@
       "status": "SUCCESS",
       "annotations": 0,
       "assessment": "Current head Codacy completed successfully with 0 annotations."
+    },
+    {
+      "pr": 739,
+      "head": "16c9fca80cebc42aa1ee5d055630742b7b748d15",
+      "status": "NOT_REPORTED",
+      "annotations": null,
+      "assessment": "The current head exposes 35 check runs (33 queued, 2 skipped) and no Codacy check-run entry."
     }
   ],
   "artifact_identity_snapshot": {
-    "captured_at": "2026-12-23T05:01:42Z",
+    "captured_at": "2026-12-23T05:08:22Z",
     "artifacts": [
       {
         "pr": 728,
@@ -10104,14 +10324,14 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T05:01:42Z",
-    "pr_count": 37,
+    "captured_at": "2026-12-23T05:08:22Z",
+    "pr_count": 38,
     "combined_check_runs": {
-      "total": 1349,
-      "queued": 1096,
+      "total": 1384,
+      "queued": 1129,
       "pending": 2,
       "success": 166,
-      "skipped": 83,
+      "skipped": 85,
       "failure": 2,
       "other": 0
     },
