@@ -127,6 +127,11 @@ def test_manifest_bytes_are_deterministic_and_self_hashed() -> None:
     first = composer.serialize_manifest(composer.build_manifest())
     second = composer.serialize_manifest(composer.build_manifest())
     assert first == second
+    assert first == composer.OUTPUT_PATH.read_bytes()
+    sidecar_hash = composer.OUTPUT_PATH.with_suffix(
+        composer.OUTPUT_PATH.suffix + ".sha256"
+    ).read_text(encoding="ascii").split()[0]
+    assert sidecar_hash == composer.sha256_bytes(first)
     document = json.loads(first)
     stored_hash = document.pop("manifest_sha256")
     assert stored_hash == composer.sha256_value(document)
