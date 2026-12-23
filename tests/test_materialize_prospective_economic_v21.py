@@ -242,6 +242,7 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
     for source_path, source_hash in document["native_tree_source_sha256"].items():
         assert hashlib.sha256((ROOT / source_path).read_bytes()).hexdigest() == source_hash
     assert document["context_count"] == document["supported_context_count"] == 150
+    assert document["emitted_tree_count"] == attestation["validated_tree_count"] == 150
     assert document["candidate_outcomes_read"] is False
     assert document["parser_validation_status"].startswith("PASSED")
     assert attestation["mpf_tree_source_sha256"] == document[
@@ -276,6 +277,63 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
             gate = document["per_split_stratum_sizing_support_gate"][stratum][split]
             assert set(gate) == set(native_preflight.SEMANTIC_ACTIONS)
             assert all(value["supported_context_count"] == 4 for value in gate.values())
+            assert all(value["expected_context_count"] == 4 and
+                       value["unsupported_context_ids"] == [] and
+                       value["status"] == "SUPPORTED_STRUCTURAL_PREFLIGHT"
+                       for value in gate.values())
+
+
+def _read_native_preflight_fixture() -> dict:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-5.json")
+    return json.loads(fixture_path.read_bytes())
+
+
+def test_native_support_gate_retains_mixed_and_wholly_unsupported_contexts() -> None:
+    fixture = _read_native_preflight_fixture()
+    split = "development"
+    stratum = design.STRATA[0]
+    rows = [row for row in fixture["contexts"]
+            if row["split"] == split and row["stratum"] == stratum]
+    assert len(rows) == 4
+    unsupported_id = rows[0]["context_id"]
+    rows[0]["materialization_status"] = "UNSUPPORTED"
+    rows[0]["unsupported_reason"] = "mutation: missing exact context identity"
+    mixed = native_preflight.build_preflight(fixture)
+    gate = mixed["per_split_stratum_sizing_support_gate"][stratum][split]["CHECK"]
+    assert gate["status"] == "UNSUPPORTED"
+    assert gate["expected_context_count"] == 4
+    assert gate["supported_context_count"] == 3
+    assert gate["unsupported_context_ids"] == [unsupported_id]
+    assert gate["exact_native_tree_action_hashes_present"] is False
+    assert mixed["context_count"] == 150
+    assert mixed["emitted_tree_count"] == mixed["supported_context_count"] == 149
+
+    fixture = _read_native_preflight_fixture()
+    rows = [row for row in fixture["contexts"]
+            if row["split"] == split and row["stratum"] == stratum]
+    unsupported_ids = sorted(row["context_id"] for row in rows)
+    for row in rows:
+        row["materialization_status"] = "UNSUPPORTED"
+        row["unsupported_reason"] = "mutation: wholly unsupported stratum split"
+    unsupported = native_preflight.build_preflight(fixture)
+    for action in native_preflight.SEMANTIC_ACTIONS:
+        gate = unsupported["per_split_stratum_sizing_support_gate"][stratum][split][action]
+        assert gate["status"] == "UNSUPPORTED"
+        assert gate["expected_context_count"] == 4
+        assert gate["supported_context_count"] == 0
+        assert gate["unsupported_context_ids"] == unsupported_ids
+        assert gate["exact_native_tree_action_hashes_present"] is False
+
+
+def test_native_parser_attestation_count_binds_emitted_trees() -> None:
+    fixture = _read_native_preflight_fixture()
+    attestation_path = (ROOT / "research/strategy_generalization/fixtures/"
+                        "prospective-economic-factorial-v21-native-action-preflight-1-parser-attestation.json")
+    attestation = json.loads(attestation_path.read_bytes())
+    attestation["validated_tree_count"] -= 1
+    with pytest.raises(ValueError, match="count does not match emitted trees"):
+        native_preflight.build_preflight(fixture, attestation)
 
 
 def test_native_action_preflight_rejects_nearest_size_substitution() -> None:

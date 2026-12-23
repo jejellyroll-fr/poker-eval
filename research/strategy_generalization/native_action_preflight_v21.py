@@ -166,41 +166,71 @@ def build_preflight(
         raise ValueError("native preflight is pinned to physical generation 5")
     contexts: list[dict[str, Any]] = []
     strata: dict[str, dict[str, Any]] = {}
+
+    def gate_for(stratum: str, split: str) -> dict[str, Any]:
+        counts = strata.setdefault(stratum, {
+            "by_split": {},
+            "actions": {action: {"supported_context_count": 0,
+                                 "unsupported_context_ids": [], "expected_context_count": 0}
+                        for action in SEMANTIC_ACTIONS},
+        })
+        return counts["by_split"].setdefault(split, {
+            action: {"supported_context_count": 0, "unsupported_context_ids": [],
+                     "expected_context_count": 0}
+            for action in SEMANTIC_ACTIONS
+        })
+
+    def record_unsupported(source: dict[str, Any], reason: str) -> None:
+        context_id = source["context_id"]
+        stratum = source.get("stratum", "negative_control")
+        split = source.get("split", "unknown")
+        split_counts = gate_for(stratum, split)
+        for action in SEMANTIC_ACTIONS:
+            gate = split_counts[action]
+            gate["expected_context_count"] += 1
+            gate["unsupported_context_ids"].append(context_id)
+            aggregate = strata[stratum]["actions"][action]
+            aggregate["expected_context_count"] += 1
+            aggregate["unsupported_context_ids"].append(context_id)
+        contexts.append({"context_id": context_id, "split": split, "stratum": stratum,
+                         "board_family_id": source.get("board_family_id"),
+                         "status": "UNSUPPORTED", "reason": reason})
+
     for source in fixture["contexts"]:
         if source.get("materialization_status") != "MATERIALIZED_OUTCOME_BLIND":
-            contexts.append({"context_id": source["context_id"], "status": "UNSUPPORTED",
-                             "reason": source.get("unsupported_reason", "fixture unresolved")})
+            record_unsupported(source, source.get("unsupported_reason", "fixture unresolved"))
             continue
-        tree = build_native_tree(source)
-        mapped = build_action_map(source, tree)
+        try:
+            tree = build_native_tree(source)
+            mapped = build_action_map(source, tree)
+        except ValueError as error:
+            record_unsupported(source, str(error))
+            continue
         row = {"context_id": source["context_id"], "split": source["split"],
                "stratum": source.get("stratum"), "board_family_id": source.get("board_family_id"),
                "pot": source["pot"], "effective_stack": source["stack"],
                "status": "SUPPORTED_STRUCTURAL_PREFLIGHT", **mapped}
         contexts.append(row)
         key = source.get("stratum", "negative_control")
-        counts = strata.setdefault(key, {
-            "by_split": {},
-            "actions": {action: {"supported_context_count": 0,
-                                 "unsupported_context_ids": []}
-                        for action in SEMANTIC_ACTIONS},
-        })
-        split_counts = counts["by_split"].setdefault(source["split"], {
-            action: {"supported_context_count": 0, "unsupported_context_ids": []}
-            for action in SEMANTIC_ACTIONS
-        })
+        split_counts = gate_for(key, source["split"])
         for action in SEMANTIC_ACTIONS:
-            counts["actions"][action]["supported_context_count"] += 1
+            split_counts[action]["expected_context_count"] += 1
             split_counts[action]["supported_context_count"] += 1
+            aggregate = strata[key]["actions"][action]
+            aggregate["expected_context_count"] += 1
+            aggregate["supported_context_count"] += 1
     support_gate = {
         stratum: {
             split: {
                 action: {
                     "status": ("SUPPORTED_STRUCTURAL_PREFLIGHT"
-                               if result["supported_context_count"] > 0 else "UNSUPPORTED"),
+                               if result["supported_context_count"] ==
+                               result["expected_context_count"] and
+                               not result["unsupported_context_ids"] else "UNSUPPORTED"),
                     **result,
                     "exact_native_tree_action_hashes_present": result[
-                        "supported_context_count"] > 0,
+                        "supported_context_count"] > 0 and not result[
+                            "unsupported_context_ids"],
                 }
                 for action, result in actions.items()
             }
@@ -215,8 +245,9 @@ def build_preflight(
         ])
         if parser_attestation.get("tree_manifest_sha256") != tree_manifest_hash:
             raise ValueError("native parser attestation does not bind this tree manifest")
-        if parser_attestation.get("validated_tree_count") != len(contexts):
-            raise ValueError("native parser attestation count does not match contexts")
+        emitted_tree_count = sum(row.get("tree_sha256") is not None for row in contexts)
+        if parser_attestation.get("validated_tree_count") != emitted_tree_count:
+            raise ValueError("native parser attestation count does not match emitted trees")
         if parser_attestation.get("result") != "PASSED":
             raise ValueError("native parser attestation is not a pass")
         source_hashes = {
@@ -252,6 +283,7 @@ def build_preflight(
         ],
         "native_check_mapping": "CHECK -> CALL at unopened root where snapshot.to_call=0",
         "context_count": len(contexts),
+        "emitted_tree_count": sum(row.get("tree_sha256") is not None for row in contexts),
         "supported_context_count": sum(row.get("status") == "SUPPORTED_STRUCTURAL_PREFLIGHT"
                                         for row in contexts),
         "per_stratum_action_support_context_counts": strata,
