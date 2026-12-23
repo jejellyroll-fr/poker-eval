@@ -81,7 +81,7 @@ def canonical_sha256(value: Any) -> str:
 
 def _grid(coefficients: tuple[tuple[int, ...], ...]) -> list[dict[str, Any]]:
     return [
-        {"candidate_id": f"grid-c{coefficient_index:02d}-t{threshold_index:02d}",
+        {"config_id": f"c{coefficient_index:02d}-t{threshold_index:02d}",
          "coefficients": list(vector), "threshold_numerator": threshold_index,
          "threshold_denominator": 8}
         for coefficient_index, vector in enumerate(coefficients)
@@ -125,6 +125,40 @@ def _canonical_arm_specifications() -> dict[str, dict[str, Any]]:
         "selective": _arm("select candidate by frozen deterministic development ranking", ["independent_context_ev", "maximum_regret", "complexity", "candidate_id"], "lexical_final_tie_break", "development_only", "mean_ev_then_max_regret_then_lower_complexity_then_lexical_id"),
         "frozen_minimax": _arm("solve certified simplex minimax regret after development matrix", ["development_ev_matrix", "distinct_opponent_behaviors"], "not_applicable", "development_only_after_ev_matrix", "independent_primal_dual_certificate_then_frozen_mixture_hash"),
     }
+
+
+def _candidate_id(arm_namespace: str, grid_namespace: str, config: str) -> str:
+    return f"arm={arm_namespace};grid={grid_namespace};config={config}"
+
+
+def candidate_identity_index() -> dict[str, list[str]]:
+    """Return every frozen candidate policy ID grouped by arm namespace."""
+    grid_arms = {
+        "strength_only": "transfer64",
+        "blocker_blind": "transfer64",
+        "nuts_blocker_only": "transfer64",
+        "conditional_blocker_aware": "transfer64",
+        "compact_scorecard": "scorecard64",
+    }
+    result: dict[str, list[str]] = {}
+    for arm, grid in grid_arms.items():
+        result[arm] = [
+            _candidate_id(arm, grid, row["config_id"])
+            for row in _grid(SCORECARD_COEFFICIENTS if arm == "compact_scorecard"
+                             else HEURISTIC_COEFFICIENTS)
+        ]
+    fixed_configs = {
+        "solver_reference": ("fixed", ("root-average-profile",)),
+        "constant_legal_action": ("semantic-action", ACTION_LABELS),
+        "category_argmax": ("fixed", ("category-modal-action",)),
+        "full_transfer": ("fixed", ("complete-mapped-donor",)),
+        "a_only": ("fixed", ("v2-quads-or-better",)),
+        "selective": ("selection", ("development-ranking",)),
+        "frozen_minimax": ("minimax", ("pending-development-matrix",)),
+    }
+    for arm, (grid, configs) in fixed_configs.items():
+        result[arm] = [_candidate_id(arm, grid, config) for config in configs]
+    return result
 
 
 def build_abstract_design() -> dict[str, Any]:
@@ -248,9 +282,17 @@ def build_abstract_design() -> dict[str, Any]:
             "configurations": _grid(SCORECARD_COEFFICIENTS),
             "tie_break_for_identical_grid_outputs": "lexical candidate ID",
         },
+        "candidate_identity_contract": {
+            "format": "arm=<arm namespace>;grid=<grid namespace>;config=<canonical config id>",
+            "candidate_ids_by_arm": candidate_identity_index(),
+            "uniqueness_scope": "all fixed arms and all arm-specific grid candidates across every grid",
+            "dedupe_key": "candidate_id plus canonical per-combo action distribution",
+            "matrix_row_identity": "candidate_id",
+            "lexical_tie_break_identity": "candidate_id",
+        },
         "arm_specifications": json.loads(json.dumps(_canonical_arm_specifications())),
         "minimax_procedure": {
-            "matrix_rows": "candidate policy",
+            "matrix_rows": "candidate policy candidate_id from candidate_identity_contract",
             "matrix_columns": "distinct frozen opponent behavior",
             "context_aggregation": "average the matched high/low blocker variants within each board family, then weight board families equally; blocker variants are not independent units",
             "opponent_behavior_prior": "uniform over distinct behavioral policy families",
@@ -340,6 +382,23 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
                                                   for i in range(8)] and
              scorecard_grid.get("configurations") == _grid(SCORECARD_COEFFICIENTS),
              "frozen tuning grids differ from the canonical 64-config definitions")
+    identity_contract = document.get("candidate_identity_contract", {})
+    candidate_ids_by_arm = identity_contract.get("candidate_ids_by_arm", {})
+    expected_candidate_ids = candidate_identity_index()
+    all_candidate_ids = [candidate_id for ids in candidate_ids_by_arm.values()
+                         for candidate_id in ids]
+    _require(candidate_ids_by_arm == expected_candidate_ids and
+             len(all_candidate_ids) == len(set(all_candidate_ids)) and
+             identity_contract.get("format") ==
+             "arm=<arm namespace>;grid=<grid namespace>;config=<canonical config id>" and
+             identity_contract.get("dedupe_key") ==
+             "candidate_id plus canonical per-combo action distribution" and
+             identity_contract.get("matrix_row_identity") == "candidate_id" and
+             identity_contract.get("lexical_tie_break_identity") == "candidate_id",
+             "candidate_id must be fully namespaced and unique across arms and grids")
+    _require(document.get("feature_transforms", {}).get("unconditioned_call_frequency") ==
+             "pre-removal range-weighted call frequency scalar in [0,1]",
+             "blocker-blind response feature must be one scalar pre-removal call frequency")
     _require(document.get("semantic_action_labels") == list(ACTION_LABELS) and
              document.get("bet_sizes_pot_fraction") == list(BET_SIZES),
              "semantic action set differs from frozen v2.1 sizes")

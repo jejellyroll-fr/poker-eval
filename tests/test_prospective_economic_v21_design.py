@@ -33,6 +33,16 @@ def test_design_has_72_board_families_144_context_slots_and_six_controls() -> No
     assert len(document["scorecard_grid"]["configurations"]) == 64
     blind_inputs = document["arm_specifications"]["blocker_blind"]["inputs"]
     assert blind_inputs == ["category_strength", "unconditioned_call_frequency"]
+    assert document["feature_transforms"]["unconditioned_call_frequency"] == (
+        "pre-removal range-weighted call frequency scalar in [0,1]"
+    )
+    candidate_ids = [candidate_id
+                     for ids in document["candidate_identity_contract"][
+                         "candidate_ids_by_arm"].values()
+                     for candidate_id in ids]
+    assert len(candidate_ids) == len(set(candidate_ids))
+    assert all(candidate_id.startswith("arm=") and ";grid=" in candidate_id and
+               ";config=" in candidate_id for candidate_id in candidate_ids)
 
 
 def test_a_only_is_scoped_to_quads_but_measured_eligibility_stays_pending() -> None:
@@ -160,6 +170,9 @@ def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
         document["arm_specifications"]["full_transfer"]["mechanism"]
     )
     assert "unconditioned_call_frequency" in document["arm_specifications"]["blocker_blind"]["inputs"]
+    assert document["feature_transforms"]["unconditioned_call_frequency"] == (
+        "pre-removal range-weighted call frequency scalar in [0,1]"
+    )
     assert document["arm_specifications"]["nuts_blocker_only"]["inputs"] == [
         "absolute_nuts", "weaker_call_removed_mass"
     ]
@@ -169,6 +182,29 @@ def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
     assert "strictly stronger than hero" in document["feature_transforms"][
         "stronger_call_removed_mass"
     ]
+
+
+def test_candidate_ids_are_namespaced_and_collisions_are_rejected() -> None:
+    document = design.build_abstract_design()
+    ids_by_arm = document["candidate_identity_contract"]["candidate_ids_by_arm"]
+    assert ids_by_arm["strength_only"][0] != ids_by_arm["blocker_blind"][0]
+    mutated = copy.deepcopy(document)
+    mutated_ids = mutated["candidate_identity_contract"]["candidate_ids_by_arm"]
+    mutated_ids["blocker_blind"][0] = mutated_ids["strength_only"][0]
+    reseal(mutated)
+    with pytest.raises(design.DesignError, match="candidate_id must be fully namespaced"):
+        design.validate_abstract_design(mutated)
+
+
+def test_blocker_blind_response_vector_is_rejected() -> None:
+    document = design.build_abstract_design()
+    mutated = copy.deepcopy(document)
+    mutated["feature_transforms"]["unconditioned_call_frequency"] = (
+        "pre-removal fold/call/raise frequency vector"
+    )
+    reseal(mutated)
+    with pytest.raises(design.DesignError, match="one scalar pre-removal call frequency"):
+        design.validate_abstract_design(mutated)
 
 
 def test_parent_and_generator_hashes_are_valid() -> None:
