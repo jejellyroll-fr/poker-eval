@@ -51,7 +51,20 @@ def test_a_only_is_scoped_to_quads_but_measured_eligibility_stays_pending() -> N
     for pair_id in {row["matched_pair_id"] for row in lower + quads}:
         pair = [row for row in lower + quads if row["matched_pair_id"] == pair_id]
         assert len({row["board_seed"] for row in pair}) == 1
-        assert len({row["range_seed"] for row in pair}) == 2
+        assert len({row["range_seed"] for row in pair}) == 1
+        assert len({row["blocker_variant_seed"] for row in pair}) == 2
+
+
+def test_pair_validator_rejects_mismatched_family_seed() -> None:
+    document = design.build_abstract_design()
+    pair = [row for row in document["contexts"]
+            if row["split"] == "development" and
+            row["stratum"] == design.STRATA[0] and
+            row["matched_pair_id"].endswith("family-1")]
+    pair[0]["range_seed"] += 1
+    reseal(document)
+    with pytest.raises(design.DesignError, match="matched high/low board families"):
+        design.validate_abstract_design(document)
 
 
 def test_negative_controls_require_selective_arm_abstention() -> None:
@@ -65,6 +78,15 @@ def test_negative_controls_require_selective_arm_abstention() -> None:
         assert requirements["all_selective_selectors_false_per_combo"] is True
         assert requirements["realized_policy_delta_zero"] is True
         assert requirements["realized_reach_zero"] is True
+        for config in design.build_abstract_design()["transfer_selector_grid"]["configurations"]:
+            assert not design.selector_uses_donor(
+                False, [1.0, 1.0], config["coefficients"], config["threshold_numerator"]
+            )
+        for config in design.build_abstract_design()["scorecard_grid"]["configurations"]:
+            assert not design.selector_uses_donor(
+                False, [1.0, 1.0, 1.0], config["coefficients"],
+                config["threshold_numerator"]
+            )
 
 
 def test_unsupported_exact_action_is_explicit_and_never_substituted() -> None:
@@ -85,6 +107,21 @@ def test_unsupported_exact_action_is_explicit_and_never_substituted() -> None:
         design.validate_abstract_design(document)
 
 
+def test_supported_action_ids_must_be_unique_and_bound_to_one_tree() -> None:
+    document = design.build_abstract_design()
+    row = document["contexts"][0]
+    supported = {
+        "check": {"status": "SUPPORTED", "semantic_action": "check", "action_id": "same",
+                  "tree_action_ids": ["same", "bet-25"], "tree_sha256": "a" * 64},
+        "bet_25": {"status": "SUPPORTED", "semantic_action": "bet:0.25", "action_id": "same",
+                   "tree_action_ids": ["same", "bet-25"], "tree_sha256": "a" * 64},
+    }
+    row["action_support"].update(supported)
+    reseal(document)
+    with pytest.raises(design.DesignError, match="unique native action IDs"):
+        design.validate_abstract_design(document)
+
+
 def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
     document = design.build_abstract_design()
     assert all(spec["scope"] == "hero_root_decision_only"
@@ -94,7 +131,7 @@ def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
     )
     assert "unconditioned_call_frequency" in document["arm_specifications"]["blocker_blind"]["inputs"]
     assert document["arm_specifications"]["nuts_blocker_only"]["inputs"] == [
-        "absolute_nuts", "stronger_call_removed_mass"
+        "absolute_nuts", "weaker_call_removed_mass"
     ]
     assert "strictly weaker than hero" in document["feature_transforms"][
         "weaker_call_removed_mass"
@@ -119,6 +156,11 @@ def test_lineage_and_sample_size_are_bound() -> None:
     with pytest.raises(design.DesignError, match="lineage"):
         design.validate_abstract_design(mutated)
     mutated = copy.deepcopy(document)
+    mutated["parent_lineage"]["v2_r1_generation_plan_sha256"] = "0" * 64
+    reseal(mutated)
+    with pytest.raises(design.DesignError, match="lineage"):
+        design.validate_abstract_design(mutated)
+    mutated = copy.deepcopy(document)
     mutated["contexts"].pop()
     reseal(mutated)
     with pytest.raises(design.DesignError, match="144 positive contexts"):
@@ -130,6 +172,28 @@ def test_underspecified_candidate_arm_is_rejected() -> None:
     del document["arm_specifications"]["blocker_blind"]
     reseal(document)
     with pytest.raises(design.DesignError, match="operational specification"):
+        design.validate_abstract_design(document)
+
+
+def test_invalid_or_unknown_arm_features_are_rejected() -> None:
+    document = design.build_abstract_design()
+    document["arm_specifications"]["blocker_blind"]["inputs"] = ["removed_call_mass"]
+    reseal(document)
+    with pytest.raises(design.DesignError, match="operational specification"):
+        design.validate_abstract_design(document)
+
+    document = design.build_abstract_design()
+    document["arm_specifications"]["blocker_blind"]["fallback"] = "nearest-size"
+    reseal(document)
+    with pytest.raises(design.DesignError, match="operational specification"):
+        design.validate_abstract_design(document)
+
+
+def test_grid_is_canonical_not_just_64_entries() -> None:
+    document = design.build_abstract_design()
+    document["transfer_selector_grid"]["configurations"][0]["threshold_numerator"] = 1
+    reseal(document)
+    with pytest.raises(design.DesignError, match="canonical 64-config"):
         design.validate_abstract_design(document)
 
 

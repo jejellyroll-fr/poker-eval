@@ -99,7 +99,7 @@
       "fallback": "frozen_fallback",
       "inputs": [
         "absolute_nuts",
-        "stronger_call_removed_mass"
+        "weaker_call_removed_mass"
       ],
       "mechanism": "transfer iff grid score meets threshold",
       "scope": "hero_root_decision_only",
@@ -203,6 +203,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720000,
       "board_family_id": "development-quads_high_call_removal-board-1",
       "board_seed": 720000,
       "context_id": "development-quads_high_call_removal-family-1-high_blocker",
@@ -221,6 +222,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720000,
@@ -263,6 +265,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720001,
       "board_family_id": "development-quads_high_call_removal-board-1",
       "board_seed": 720000,
       "context_id": "development-quads_high_call_removal-family-1-low_blocker",
@@ -281,9 +284,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720001,
+      "range_seed": 720000,
       "split": "development",
       "stratum": "quads_high_call_removal"
     },
@@ -323,6 +327,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720010,
       "board_family_id": "development-quads_high_call_removal-board-2",
       "board_seed": 720010,
       "context_id": "development-quads_high_call_removal-family-2-high_blocker",
@@ -341,6 +346,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720010,
@@ -383,6 +389,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720011,
       "board_family_id": "development-quads_high_call_removal-board-2",
       "board_seed": 720010,
       "context_id": "development-quads_high_call_removal-family-2-low_blocker",
@@ -401,9 +408,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720011,
+      "range_seed": 720010,
       "split": "development",
       "stratum": "quads_high_call_removal"
     },
@@ -443,6 +451,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720100,
       "board_family_id": "development-quads_low_call_removal-board-1",
       "board_seed": 720100,
       "context_id": "development-quads_low_call_removal-family-1-high_blocker",
@@ -461,6 +470,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720100,
@@ -503,6 +513,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720101,
       "board_family_id": "development-quads_low_call_removal-board-1",
       "board_seed": 720100,
       "context_id": "development-quads_low_call_removal-family-1-low_blocker",
@@ -521,9 +532,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720101,
+      "range_seed": 720100,
       "split": "development",
       "stratum": "quads_low_call_removal"
     },
@@ -563,6 +575,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720110,
       "board_family_id": "development-quads_low_call_removal-board-2",
       "board_seed": 720110,
       "context_id": "development-quads_low_call_removal-family-2-high_blocker",
@@ -581,6 +594,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720110,
@@ -623,6 +637,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720111,
       "board_family_id": "development-quads_low_call_removal-board-2",
       "board_seed": 720110,
       "context_id": "development-quads_low_call_removal-family-2-low_blocker",
@@ -641,9 +656,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720111,
+      "range_seed": 720110,
       "split": "development",
       "stratum": "quads_low_call_removal"
     },
@@ -683,6 +699,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720200,
       "board_family_id": "development-nut_full_house-board-1",
       "board_seed": 720200,
       "context_id": "development-nut_full_house-family-1-high_blocker",
@@ -701,6 +718,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720200,
@@ -743,6 +761,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720201,
       "board_family_id": "development-nut_full_house-board-1",
       "board_seed": 720200,
       "context_id": "development-nut_full_house-family-1-low_blocker",
@@ -761,9 +780,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720201,
+      "range_seed": 720200,
       "split": "development",
       "stratum": "nut_full_house"
     },
@@ -803,6 +823,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720210,
       "board_family_id": "development-nut_full_house-board-2",
       "board_seed": 720210,
       "context_id": "development-nut_full_house-family-2-high_blocker",
@@ -821,6 +842,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720210,
@@ -863,6 +885,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720211,
       "board_family_id": "development-nut_full_house-board-2",
       "board_seed": 720210,
       "context_id": "development-nut_full_house-family-2-low_blocker",
@@ -881,9 +904,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720211,
+      "range_seed": 720210,
       "split": "development",
       "stratum": "nut_full_house"
     },
@@ -923,6 +947,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720300,
       "board_family_id": "development-non_nut_full_house-board-1",
       "board_seed": 720300,
       "context_id": "development-non_nut_full_house-family-1-high_blocker",
@@ -941,6 +966,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720300,
@@ -983,6 +1009,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720301,
       "board_family_id": "development-non_nut_full_house-board-1",
       "board_seed": 720300,
       "context_id": "development-non_nut_full_house-family-1-low_blocker",
@@ -1001,9 +1028,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720301,
+      "range_seed": 720300,
       "split": "development",
       "stratum": "non_nut_full_house"
     },
@@ -1043,6 +1071,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720310,
       "board_family_id": "development-non_nut_full_house-board-2",
       "board_seed": 720310,
       "context_id": "development-non_nut_full_house-family-2-high_blocker",
@@ -1061,6 +1090,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720310,
@@ -1103,6 +1133,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720311,
       "board_family_id": "development-non_nut_full_house-board-2",
       "board_seed": 720310,
       "context_id": "development-non_nut_full_house-family-2-low_blocker",
@@ -1121,9 +1152,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720311,
+      "range_seed": 720310,
       "split": "development",
       "stratum": "non_nut_full_house"
     },
@@ -1163,6 +1195,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720400,
       "board_family_id": "development-nut_flush-board-1",
       "board_seed": 720400,
       "context_id": "development-nut_flush-family-1-high_blocker",
@@ -1181,6 +1214,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720400,
@@ -1223,6 +1257,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720401,
       "board_family_id": "development-nut_flush-board-1",
       "board_seed": 720400,
       "context_id": "development-nut_flush-family-1-low_blocker",
@@ -1241,9 +1276,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720401,
+      "range_seed": 720400,
       "split": "development",
       "stratum": "nut_flush"
     },
@@ -1283,6 +1319,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720410,
       "board_family_id": "development-nut_flush-board-2",
       "board_seed": 720410,
       "context_id": "development-nut_flush-family-2-high_blocker",
@@ -1301,6 +1338,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720410,
@@ -1343,6 +1381,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720411,
       "board_family_id": "development-nut_flush-board-2",
       "board_seed": 720410,
       "context_id": "development-nut_flush-family-2-low_blocker",
@@ -1361,9 +1400,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720411,
+      "range_seed": 720410,
       "split": "development",
       "stratum": "nut_flush"
     },
@@ -1403,6 +1443,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720500,
       "board_family_id": "development-non_nut_flush-board-1",
       "board_seed": 720500,
       "context_id": "development-non_nut_flush-family-1-high_blocker",
@@ -1421,6 +1462,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720500,
@@ -1463,6 +1505,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720501,
       "board_family_id": "development-non_nut_flush-board-1",
       "board_seed": 720500,
       "context_id": "development-non_nut_flush-family-1-low_blocker",
@@ -1481,9 +1524,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720501,
+      "range_seed": 720500,
       "split": "development",
       "stratum": "non_nut_flush"
     },
@@ -1523,6 +1567,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720510,
       "board_family_id": "development-non_nut_flush-board-2",
       "board_seed": 720510,
       "context_id": "development-non_nut_flush-family-2-high_blocker",
@@ -1541,6 +1586,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720510,
@@ -1583,6 +1629,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720511,
       "board_family_id": "development-non_nut_flush-board-2",
       "board_seed": 720510,
       "context_id": "development-non_nut_flush-family-2-low_blocker",
@@ -1601,9 +1648,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720511,
+      "range_seed": 720510,
       "split": "development",
       "stratum": "non_nut_flush"
     },
@@ -1643,6 +1691,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720600,
       "board_family_id": "development-nut_straight-board-1",
       "board_seed": 720600,
       "context_id": "development-nut_straight-family-1-high_blocker",
@@ -1661,6 +1710,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720600,
@@ -1703,6 +1753,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720601,
       "board_family_id": "development-nut_straight-board-1",
       "board_seed": 720600,
       "context_id": "development-nut_straight-family-1-low_blocker",
@@ -1721,9 +1772,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720601,
+      "range_seed": 720600,
       "split": "development",
       "stratum": "nut_straight"
     },
@@ -1763,6 +1815,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720610,
       "board_family_id": "development-nut_straight-board-2",
       "board_seed": 720610,
       "context_id": "development-nut_straight-family-2-high_blocker",
@@ -1781,6 +1834,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720610,
@@ -1823,6 +1877,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720611,
       "board_family_id": "development-nut_straight-board-2",
       "board_seed": 720610,
       "context_id": "development-nut_straight-family-2-low_blocker",
@@ -1841,9 +1896,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720611,
+      "range_seed": 720610,
       "split": "development",
       "stratum": "nut_straight"
     },
@@ -1883,6 +1939,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720700,
       "board_family_id": "development-non_nut_straight-board-1",
       "board_seed": 720700,
       "context_id": "development-non_nut_straight-family-1-high_blocker",
@@ -1901,6 +1958,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720700,
@@ -1943,6 +2001,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720701,
       "board_family_id": "development-non_nut_straight-board-1",
       "board_seed": 720700,
       "context_id": "development-non_nut_straight-family-1-low_blocker",
@@ -1961,9 +2020,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720701,
+      "range_seed": 720700,
       "split": "development",
       "stratum": "non_nut_straight"
     },
@@ -2003,6 +2063,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720710,
       "board_family_id": "development-non_nut_straight-board-2",
       "board_seed": 720710,
       "context_id": "development-non_nut_straight-family-2-high_blocker",
@@ -2021,6 +2082,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720710,
@@ -2063,6 +2125,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720711,
       "board_family_id": "development-non_nut_straight-board-2",
       "board_seed": 720710,
       "context_id": "development-non_nut_straight-family-2-low_blocker",
@@ -2081,9 +2144,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720711,
+      "range_seed": 720710,
       "split": "development",
       "stratum": "non_nut_straight"
     },
@@ -2123,6 +2187,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720800,
       "board_family_id": "development-straight_flush-board-1",
       "board_seed": 720800,
       "context_id": "development-straight_flush-family-1-high_blocker",
@@ -2141,6 +2206,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720800,
@@ -2183,6 +2249,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720801,
       "board_family_id": "development-straight_flush-board-1",
       "board_seed": 720800,
       "context_id": "development-straight_flush-family-1-low_blocker",
@@ -2201,9 +2268,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720801,
+      "range_seed": 720800,
       "split": "development",
       "stratum": "straight_flush"
     },
@@ -2243,6 +2311,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720810,
       "board_family_id": "development-straight_flush-board-2",
       "board_seed": 720810,
       "context_id": "development-straight_flush-family-2-high_blocker",
@@ -2261,6 +2330,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720810,
@@ -2303,6 +2373,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720811,
       "board_family_id": "development-straight_flush-board-2",
       "board_seed": 720810,
       "context_id": "development-straight_flush-family-2-low_blocker",
@@ -2321,9 +2392,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720811,
+      "range_seed": 720810,
       "split": "development",
       "stratum": "straight_flush"
     },
@@ -2363,6 +2435,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720900,
       "board_family_id": "development-strong_non_nut-board-1",
       "board_seed": 720900,
       "context_id": "development-strong_non_nut-family-1-high_blocker",
@@ -2381,6 +2454,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720900,
@@ -2423,6 +2497,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720901,
       "board_family_id": "development-strong_non_nut-board-1",
       "board_seed": 720900,
       "context_id": "development-strong_non_nut-family-1-low_blocker",
@@ -2441,9 +2516,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720901,
+      "range_seed": 720900,
       "split": "development",
       "stratum": "strong_non_nut"
     },
@@ -2483,6 +2559,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 720910,
       "board_family_id": "development-strong_non_nut-board-2",
       "board_seed": 720910,
       "context_id": "development-strong_non_nut-family-2-high_blocker",
@@ -2501,6 +2578,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 720910,
@@ -2543,6 +2621,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 720911,
       "board_family_id": "development-strong_non_nut-board-2",
       "board_seed": 720910,
       "context_id": "development-strong_non_nut-family-2-low_blocker",
@@ -2561,9 +2640,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 720911,
+      "range_seed": 720910,
       "split": "development",
       "stratum": "strong_non_nut"
     },
@@ -2603,6 +2683,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 721000,
       "board_family_id": "development-medium_showdown-board-1",
       "board_seed": 721000,
       "context_id": "development-medium_showdown-family-1-high_blocker",
@@ -2621,6 +2702,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 721000,
@@ -2663,6 +2745,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 721001,
       "board_family_id": "development-medium_showdown-board-1",
       "board_seed": 721000,
       "context_id": "development-medium_showdown-family-1-low_blocker",
@@ -2681,9 +2764,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 721001,
+      "range_seed": 721000,
       "split": "development",
       "stratum": "medium_showdown"
     },
@@ -2723,6 +2807,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 721010,
       "board_family_id": "development-medium_showdown-board-2",
       "board_seed": 721010,
       "context_id": "development-medium_showdown-family-2-high_blocker",
@@ -2741,6 +2826,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 721010,
@@ -2783,6 +2869,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 721011,
       "board_family_id": "development-medium_showdown-board-2",
       "board_seed": 721010,
       "context_id": "development-medium_showdown-family-2-low_blocker",
@@ -2801,9 +2888,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 721011,
+      "range_seed": 721010,
       "split": "development",
       "stratum": "medium_showdown"
     },
@@ -2843,6 +2931,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 721100,
       "board_family_id": "development-bluff_and_bluff_catcher-board-1",
       "board_seed": 721100,
       "context_id": "development-bluff_and_bluff_catcher-family-1-high_blocker",
@@ -2861,6 +2950,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 721100,
@@ -2903,6 +2993,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 721101,
       "board_family_id": "development-bluff_and_bluff_catcher-board-1",
       "board_seed": 721100,
       "context_id": "development-bluff_and_bluff_catcher-family-1-low_blocker",
@@ -2921,9 +3012,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 721101,
+      "range_seed": 721100,
       "split": "development",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -2963,6 +3055,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 721110,
       "board_family_id": "development-bluff_and_bluff_catcher-board-2",
       "board_seed": 721110,
       "context_id": "development-bluff_and_bluff_catcher-family-2-high_blocker",
@@ -2981,6 +3074,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 721110,
@@ -3023,6 +3117,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 721111,
       "board_family_id": "development-bluff_and_bluff_catcher-board-2",
       "board_seed": 721110,
       "context_id": "development-bluff_and_bluff_catcher-family-2-low_blocker",
@@ -3041,9 +3136,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "development-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 721111,
+      "range_seed": 721110,
       "split": "development",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -3101,6 +3197,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729000,
       "split": "development",
@@ -3160,6 +3257,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729001,
       "split": "development",
@@ -3201,6 +3299,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730000,
       "board_family_id": "validation-quads_high_call_removal-board-1",
       "board_seed": 730000,
       "context_id": "validation-quads_high_call_removal-family-1-high_blocker",
@@ -3219,6 +3318,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730000,
@@ -3261,6 +3361,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730001,
       "board_family_id": "validation-quads_high_call_removal-board-1",
       "board_seed": 730000,
       "context_id": "validation-quads_high_call_removal-family-1-low_blocker",
@@ -3279,9 +3380,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730001,
+      "range_seed": 730000,
       "split": "validation",
       "stratum": "quads_high_call_removal"
     },
@@ -3321,6 +3423,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730010,
       "board_family_id": "validation-quads_high_call_removal-board-2",
       "board_seed": 730010,
       "context_id": "validation-quads_high_call_removal-family-2-high_blocker",
@@ -3339,6 +3442,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730010,
@@ -3381,6 +3485,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730011,
       "board_family_id": "validation-quads_high_call_removal-board-2",
       "board_seed": 730010,
       "context_id": "validation-quads_high_call_removal-family-2-low_blocker",
@@ -3399,9 +3504,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730011,
+      "range_seed": 730010,
       "split": "validation",
       "stratum": "quads_high_call_removal"
     },
@@ -3441,6 +3547,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730100,
       "board_family_id": "validation-quads_low_call_removal-board-1",
       "board_seed": 730100,
       "context_id": "validation-quads_low_call_removal-family-1-high_blocker",
@@ -3459,6 +3566,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730100,
@@ -3501,6 +3609,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730101,
       "board_family_id": "validation-quads_low_call_removal-board-1",
       "board_seed": 730100,
       "context_id": "validation-quads_low_call_removal-family-1-low_blocker",
@@ -3519,9 +3628,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730101,
+      "range_seed": 730100,
       "split": "validation",
       "stratum": "quads_low_call_removal"
     },
@@ -3561,6 +3671,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730110,
       "board_family_id": "validation-quads_low_call_removal-board-2",
       "board_seed": 730110,
       "context_id": "validation-quads_low_call_removal-family-2-high_blocker",
@@ -3579,6 +3690,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730110,
@@ -3621,6 +3733,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730111,
       "board_family_id": "validation-quads_low_call_removal-board-2",
       "board_seed": 730110,
       "context_id": "validation-quads_low_call_removal-family-2-low_blocker",
@@ -3639,9 +3752,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730111,
+      "range_seed": 730110,
       "split": "validation",
       "stratum": "quads_low_call_removal"
     },
@@ -3681,6 +3795,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730200,
       "board_family_id": "validation-nut_full_house-board-1",
       "board_seed": 730200,
       "context_id": "validation-nut_full_house-family-1-high_blocker",
@@ -3699,6 +3814,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730200,
@@ -3741,6 +3857,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730201,
       "board_family_id": "validation-nut_full_house-board-1",
       "board_seed": 730200,
       "context_id": "validation-nut_full_house-family-1-low_blocker",
@@ -3759,9 +3876,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730201,
+      "range_seed": 730200,
       "split": "validation",
       "stratum": "nut_full_house"
     },
@@ -3801,6 +3919,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730210,
       "board_family_id": "validation-nut_full_house-board-2",
       "board_seed": 730210,
       "context_id": "validation-nut_full_house-family-2-high_blocker",
@@ -3819,6 +3938,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730210,
@@ -3861,6 +3981,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730211,
       "board_family_id": "validation-nut_full_house-board-2",
       "board_seed": 730210,
       "context_id": "validation-nut_full_house-family-2-low_blocker",
@@ -3879,9 +4000,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730211,
+      "range_seed": 730210,
       "split": "validation",
       "stratum": "nut_full_house"
     },
@@ -3921,6 +4043,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730300,
       "board_family_id": "validation-non_nut_full_house-board-1",
       "board_seed": 730300,
       "context_id": "validation-non_nut_full_house-family-1-high_blocker",
@@ -3939,6 +4062,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730300,
@@ -3981,6 +4105,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730301,
       "board_family_id": "validation-non_nut_full_house-board-1",
       "board_seed": 730300,
       "context_id": "validation-non_nut_full_house-family-1-low_blocker",
@@ -3999,9 +4124,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730301,
+      "range_seed": 730300,
       "split": "validation",
       "stratum": "non_nut_full_house"
     },
@@ -4041,6 +4167,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730310,
       "board_family_id": "validation-non_nut_full_house-board-2",
       "board_seed": 730310,
       "context_id": "validation-non_nut_full_house-family-2-high_blocker",
@@ -4059,6 +4186,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730310,
@@ -4101,6 +4229,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730311,
       "board_family_id": "validation-non_nut_full_house-board-2",
       "board_seed": 730310,
       "context_id": "validation-non_nut_full_house-family-2-low_blocker",
@@ -4119,9 +4248,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730311,
+      "range_seed": 730310,
       "split": "validation",
       "stratum": "non_nut_full_house"
     },
@@ -4161,6 +4291,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730400,
       "board_family_id": "validation-nut_flush-board-1",
       "board_seed": 730400,
       "context_id": "validation-nut_flush-family-1-high_blocker",
@@ -4179,6 +4310,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730400,
@@ -4221,6 +4353,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730401,
       "board_family_id": "validation-nut_flush-board-1",
       "board_seed": 730400,
       "context_id": "validation-nut_flush-family-1-low_blocker",
@@ -4239,9 +4372,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730401,
+      "range_seed": 730400,
       "split": "validation",
       "stratum": "nut_flush"
     },
@@ -4281,6 +4415,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730410,
       "board_family_id": "validation-nut_flush-board-2",
       "board_seed": 730410,
       "context_id": "validation-nut_flush-family-2-high_blocker",
@@ -4299,6 +4434,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730410,
@@ -4341,6 +4477,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730411,
       "board_family_id": "validation-nut_flush-board-2",
       "board_seed": 730410,
       "context_id": "validation-nut_flush-family-2-low_blocker",
@@ -4359,9 +4496,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730411,
+      "range_seed": 730410,
       "split": "validation",
       "stratum": "nut_flush"
     },
@@ -4401,6 +4539,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730500,
       "board_family_id": "validation-non_nut_flush-board-1",
       "board_seed": 730500,
       "context_id": "validation-non_nut_flush-family-1-high_blocker",
@@ -4419,6 +4558,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730500,
@@ -4461,6 +4601,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730501,
       "board_family_id": "validation-non_nut_flush-board-1",
       "board_seed": 730500,
       "context_id": "validation-non_nut_flush-family-1-low_blocker",
@@ -4479,9 +4620,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730501,
+      "range_seed": 730500,
       "split": "validation",
       "stratum": "non_nut_flush"
     },
@@ -4521,6 +4663,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730510,
       "board_family_id": "validation-non_nut_flush-board-2",
       "board_seed": 730510,
       "context_id": "validation-non_nut_flush-family-2-high_blocker",
@@ -4539,6 +4682,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730510,
@@ -4581,6 +4725,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730511,
       "board_family_id": "validation-non_nut_flush-board-2",
       "board_seed": 730510,
       "context_id": "validation-non_nut_flush-family-2-low_blocker",
@@ -4599,9 +4744,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730511,
+      "range_seed": 730510,
       "split": "validation",
       "stratum": "non_nut_flush"
     },
@@ -4641,6 +4787,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730600,
       "board_family_id": "validation-nut_straight-board-1",
       "board_seed": 730600,
       "context_id": "validation-nut_straight-family-1-high_blocker",
@@ -4659,6 +4806,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730600,
@@ -4701,6 +4849,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730601,
       "board_family_id": "validation-nut_straight-board-1",
       "board_seed": 730600,
       "context_id": "validation-nut_straight-family-1-low_blocker",
@@ -4719,9 +4868,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730601,
+      "range_seed": 730600,
       "split": "validation",
       "stratum": "nut_straight"
     },
@@ -4761,6 +4911,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730610,
       "board_family_id": "validation-nut_straight-board-2",
       "board_seed": 730610,
       "context_id": "validation-nut_straight-family-2-high_blocker",
@@ -4779,6 +4930,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730610,
@@ -4821,6 +4973,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730611,
       "board_family_id": "validation-nut_straight-board-2",
       "board_seed": 730610,
       "context_id": "validation-nut_straight-family-2-low_blocker",
@@ -4839,9 +4992,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730611,
+      "range_seed": 730610,
       "split": "validation",
       "stratum": "nut_straight"
     },
@@ -4881,6 +5035,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730700,
       "board_family_id": "validation-non_nut_straight-board-1",
       "board_seed": 730700,
       "context_id": "validation-non_nut_straight-family-1-high_blocker",
@@ -4899,6 +5054,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730700,
@@ -4941,6 +5097,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730701,
       "board_family_id": "validation-non_nut_straight-board-1",
       "board_seed": 730700,
       "context_id": "validation-non_nut_straight-family-1-low_blocker",
@@ -4959,9 +5116,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730701,
+      "range_seed": 730700,
       "split": "validation",
       "stratum": "non_nut_straight"
     },
@@ -5001,6 +5159,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730710,
       "board_family_id": "validation-non_nut_straight-board-2",
       "board_seed": 730710,
       "context_id": "validation-non_nut_straight-family-2-high_blocker",
@@ -5019,6 +5178,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730710,
@@ -5061,6 +5221,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730711,
       "board_family_id": "validation-non_nut_straight-board-2",
       "board_seed": 730710,
       "context_id": "validation-non_nut_straight-family-2-low_blocker",
@@ -5079,9 +5240,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730711,
+      "range_seed": 730710,
       "split": "validation",
       "stratum": "non_nut_straight"
     },
@@ -5121,6 +5283,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730800,
       "board_family_id": "validation-straight_flush-board-1",
       "board_seed": 730800,
       "context_id": "validation-straight_flush-family-1-high_blocker",
@@ -5139,6 +5302,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730800,
@@ -5181,6 +5345,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730801,
       "board_family_id": "validation-straight_flush-board-1",
       "board_seed": 730800,
       "context_id": "validation-straight_flush-family-1-low_blocker",
@@ -5199,9 +5364,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730801,
+      "range_seed": 730800,
       "split": "validation",
       "stratum": "straight_flush"
     },
@@ -5241,6 +5407,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730810,
       "board_family_id": "validation-straight_flush-board-2",
       "board_seed": 730810,
       "context_id": "validation-straight_flush-family-2-high_blocker",
@@ -5259,6 +5426,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730810,
@@ -5301,6 +5469,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730811,
       "board_family_id": "validation-straight_flush-board-2",
       "board_seed": 730810,
       "context_id": "validation-straight_flush-family-2-low_blocker",
@@ -5319,9 +5488,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730811,
+      "range_seed": 730810,
       "split": "validation",
       "stratum": "straight_flush"
     },
@@ -5361,6 +5531,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730900,
       "board_family_id": "validation-strong_non_nut-board-1",
       "board_seed": 730900,
       "context_id": "validation-strong_non_nut-family-1-high_blocker",
@@ -5379,6 +5550,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730900,
@@ -5421,6 +5593,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730901,
       "board_family_id": "validation-strong_non_nut-board-1",
       "board_seed": 730900,
       "context_id": "validation-strong_non_nut-family-1-low_blocker",
@@ -5439,9 +5612,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730901,
+      "range_seed": 730900,
       "split": "validation",
       "stratum": "strong_non_nut"
     },
@@ -5481,6 +5655,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 730910,
       "board_family_id": "validation-strong_non_nut-board-2",
       "board_seed": 730910,
       "context_id": "validation-strong_non_nut-family-2-high_blocker",
@@ -5499,6 +5674,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 730910,
@@ -5541,6 +5717,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 730911,
       "board_family_id": "validation-strong_non_nut-board-2",
       "board_seed": 730910,
       "context_id": "validation-strong_non_nut-family-2-low_blocker",
@@ -5559,9 +5736,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 730911,
+      "range_seed": 730910,
       "split": "validation",
       "stratum": "strong_non_nut"
     },
@@ -5601,6 +5779,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 731000,
       "board_family_id": "validation-medium_showdown-board-1",
       "board_seed": 731000,
       "context_id": "validation-medium_showdown-family-1-high_blocker",
@@ -5619,6 +5798,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 731000,
@@ -5661,6 +5841,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 731001,
       "board_family_id": "validation-medium_showdown-board-1",
       "board_seed": 731000,
       "context_id": "validation-medium_showdown-family-1-low_blocker",
@@ -5679,9 +5860,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 731001,
+      "range_seed": 731000,
       "split": "validation",
       "stratum": "medium_showdown"
     },
@@ -5721,6 +5903,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 731010,
       "board_family_id": "validation-medium_showdown-board-2",
       "board_seed": 731010,
       "context_id": "validation-medium_showdown-family-2-high_blocker",
@@ -5739,6 +5922,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 731010,
@@ -5781,6 +5965,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 731011,
       "board_family_id": "validation-medium_showdown-board-2",
       "board_seed": 731010,
       "context_id": "validation-medium_showdown-family-2-low_blocker",
@@ -5799,9 +5984,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 731011,
+      "range_seed": 731010,
       "split": "validation",
       "stratum": "medium_showdown"
     },
@@ -5841,6 +6027,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 731100,
       "board_family_id": "validation-bluff_and_bluff_catcher-board-1",
       "board_seed": 731100,
       "context_id": "validation-bluff_and_bluff_catcher-family-1-high_blocker",
@@ -5859,6 +6046,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 731100,
@@ -5901,6 +6089,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 731101,
       "board_family_id": "validation-bluff_and_bluff_catcher-board-1",
       "board_seed": 731100,
       "context_id": "validation-bluff_and_bluff_catcher-family-1-low_blocker",
@@ -5919,9 +6108,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 731101,
+      "range_seed": 731100,
       "split": "validation",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -5961,6 +6151,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 731110,
       "board_family_id": "validation-bluff_and_bluff_catcher-board-2",
       "board_seed": 731110,
       "context_id": "validation-bluff_and_bluff_catcher-family-2-high_blocker",
@@ -5979,6 +6170,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 731110,
@@ -6021,6 +6213,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 731111,
       "board_family_id": "validation-bluff_and_bluff_catcher-board-2",
       "board_seed": 731110,
       "context_id": "validation-bluff_and_bluff_catcher-family-2-low_blocker",
@@ -6039,9 +6232,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "validation-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 731111,
+      "range_seed": 731110,
       "split": "validation",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -6099,6 +6293,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729100,
       "split": "validation",
@@ -6158,6 +6353,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729101,
       "split": "validation",
@@ -6199,6 +6395,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740000,
       "board_family_id": "final_test-quads_high_call_removal-board-1",
       "board_seed": 740000,
       "context_id": "final_test-quads_high_call_removal-family-1-high_blocker",
@@ -6217,6 +6414,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740000,
@@ -6259,6 +6457,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740001,
       "board_family_id": "final_test-quads_high_call_removal-board-1",
       "board_seed": 740000,
       "context_id": "final_test-quads_high_call_removal-family-1-low_blocker",
@@ -6277,9 +6476,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_high_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740001,
+      "range_seed": 740000,
       "split": "final_test",
       "stratum": "quads_high_call_removal"
     },
@@ -6319,6 +6519,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740010,
       "board_family_id": "final_test-quads_high_call_removal-board-2",
       "board_seed": 740010,
       "context_id": "final_test-quads_high_call_removal-family-2-high_blocker",
@@ -6337,6 +6538,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740010,
@@ -6379,6 +6581,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740011,
       "board_family_id": "final_test-quads_high_call_removal-board-2",
       "board_seed": 740010,
       "context_id": "final_test-quads_high_call_removal-family-2-low_blocker",
@@ -6397,9 +6600,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_high_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740011,
+      "range_seed": 740010,
       "split": "final_test",
       "stratum": "quads_high_call_removal"
     },
@@ -6439,6 +6643,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740100,
       "board_family_id": "final_test-quads_low_call_removal-board-1",
       "board_seed": 740100,
       "context_id": "final_test-quads_low_call_removal-family-1-high_blocker",
@@ -6457,6 +6662,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740100,
@@ -6499,6 +6705,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740101,
       "board_family_id": "final_test-quads_low_call_removal-board-1",
       "board_seed": 740100,
       "context_id": "final_test-quads_low_call_removal-family-1-low_blocker",
@@ -6517,9 +6724,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_low_call_removal-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740101,
+      "range_seed": 740100,
       "split": "final_test",
       "stratum": "quads_low_call_removal"
     },
@@ -6559,6 +6767,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740110,
       "board_family_id": "final_test-quads_low_call_removal-board-2",
       "board_seed": 740110,
       "context_id": "final_test-quads_low_call_removal-family-2-high_blocker",
@@ -6577,6 +6786,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740110,
@@ -6619,6 +6829,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740111,
       "board_family_id": "final_test-quads_low_call_removal-board-2",
       "board_seed": 740110,
       "context_id": "final_test-quads_low_call_removal-family-2-low_blocker",
@@ -6637,9 +6848,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-quads_low_call_removal-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740111,
+      "range_seed": 740110,
       "split": "final_test",
       "stratum": "quads_low_call_removal"
     },
@@ -6679,6 +6891,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740200,
       "board_family_id": "final_test-nut_full_house-board-1",
       "board_seed": 740200,
       "context_id": "final_test-nut_full_house-family-1-high_blocker",
@@ -6697,6 +6910,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740200,
@@ -6739,6 +6953,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740201,
       "board_family_id": "final_test-nut_full_house-board-1",
       "board_seed": 740200,
       "context_id": "final_test-nut_full_house-family-1-low_blocker",
@@ -6757,9 +6972,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740201,
+      "range_seed": 740200,
       "split": "final_test",
       "stratum": "nut_full_house"
     },
@@ -6799,6 +7015,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740210,
       "board_family_id": "final_test-nut_full_house-board-2",
       "board_seed": 740210,
       "context_id": "final_test-nut_full_house-family-2-high_blocker",
@@ -6817,6 +7034,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740210,
@@ -6859,6 +7077,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740211,
       "board_family_id": "final_test-nut_full_house-board-2",
       "board_seed": 740210,
       "context_id": "final_test-nut_full_house-family-2-low_blocker",
@@ -6877,9 +7096,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740211,
+      "range_seed": 740210,
       "split": "final_test",
       "stratum": "nut_full_house"
     },
@@ -6919,6 +7139,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740300,
       "board_family_id": "final_test-non_nut_full_house-board-1",
       "board_seed": 740300,
       "context_id": "final_test-non_nut_full_house-family-1-high_blocker",
@@ -6937,6 +7158,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740300,
@@ -6979,6 +7201,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740301,
       "board_family_id": "final_test-non_nut_full_house-board-1",
       "board_seed": 740300,
       "context_id": "final_test-non_nut_full_house-family-1-low_blocker",
@@ -6997,9 +7220,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_full_house-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740301,
+      "range_seed": 740300,
       "split": "final_test",
       "stratum": "non_nut_full_house"
     },
@@ -7039,6 +7263,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740310,
       "board_family_id": "final_test-non_nut_full_house-board-2",
       "board_seed": 740310,
       "context_id": "final_test-non_nut_full_house-family-2-high_blocker",
@@ -7057,6 +7282,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740310,
@@ -7099,6 +7325,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740311,
       "board_family_id": "final_test-non_nut_full_house-board-2",
       "board_seed": 740310,
       "context_id": "final_test-non_nut_full_house-family-2-low_blocker",
@@ -7117,9 +7344,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_full_house-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740311,
+      "range_seed": 740310,
       "split": "final_test",
       "stratum": "non_nut_full_house"
     },
@@ -7159,6 +7387,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740400,
       "board_family_id": "final_test-nut_flush-board-1",
       "board_seed": 740400,
       "context_id": "final_test-nut_flush-family-1-high_blocker",
@@ -7177,6 +7406,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740400,
@@ -7219,6 +7449,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740401,
       "board_family_id": "final_test-nut_flush-board-1",
       "board_seed": 740400,
       "context_id": "final_test-nut_flush-family-1-low_blocker",
@@ -7237,9 +7468,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740401,
+      "range_seed": 740400,
       "split": "final_test",
       "stratum": "nut_flush"
     },
@@ -7279,6 +7511,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740410,
       "board_family_id": "final_test-nut_flush-board-2",
       "board_seed": 740410,
       "context_id": "final_test-nut_flush-family-2-high_blocker",
@@ -7297,6 +7530,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740410,
@@ -7339,6 +7573,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740411,
       "board_family_id": "final_test-nut_flush-board-2",
       "board_seed": 740410,
       "context_id": "final_test-nut_flush-family-2-low_blocker",
@@ -7357,9 +7592,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740411,
+      "range_seed": 740410,
       "split": "final_test",
       "stratum": "nut_flush"
     },
@@ -7399,6 +7635,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740500,
       "board_family_id": "final_test-non_nut_flush-board-1",
       "board_seed": 740500,
       "context_id": "final_test-non_nut_flush-family-1-high_blocker",
@@ -7417,6 +7654,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740500,
@@ -7459,6 +7697,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740501,
       "board_family_id": "final_test-non_nut_flush-board-1",
       "board_seed": 740500,
       "context_id": "final_test-non_nut_flush-family-1-low_blocker",
@@ -7477,9 +7716,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740501,
+      "range_seed": 740500,
       "split": "final_test",
       "stratum": "non_nut_flush"
     },
@@ -7519,6 +7759,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740510,
       "board_family_id": "final_test-non_nut_flush-board-2",
       "board_seed": 740510,
       "context_id": "final_test-non_nut_flush-family-2-high_blocker",
@@ -7537,6 +7778,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740510,
@@ -7579,6 +7821,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740511,
       "board_family_id": "final_test-non_nut_flush-board-2",
       "board_seed": 740510,
       "context_id": "final_test-non_nut_flush-family-2-low_blocker",
@@ -7597,9 +7840,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740511,
+      "range_seed": 740510,
       "split": "final_test",
       "stratum": "non_nut_flush"
     },
@@ -7639,6 +7883,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740600,
       "board_family_id": "final_test-nut_straight-board-1",
       "board_seed": 740600,
       "context_id": "final_test-nut_straight-family-1-high_blocker",
@@ -7657,6 +7902,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740600,
@@ -7699,6 +7945,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740601,
       "board_family_id": "final_test-nut_straight-board-1",
       "board_seed": 740600,
       "context_id": "final_test-nut_straight-family-1-low_blocker",
@@ -7717,9 +7964,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740601,
+      "range_seed": 740600,
       "split": "final_test",
       "stratum": "nut_straight"
     },
@@ -7759,6 +8007,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740610,
       "board_family_id": "final_test-nut_straight-board-2",
       "board_seed": 740610,
       "context_id": "final_test-nut_straight-family-2-high_blocker",
@@ -7777,6 +8026,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740610,
@@ -7819,6 +8069,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740611,
       "board_family_id": "final_test-nut_straight-board-2",
       "board_seed": 740610,
       "context_id": "final_test-nut_straight-family-2-low_blocker",
@@ -7837,9 +8088,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740611,
+      "range_seed": 740610,
       "split": "final_test",
       "stratum": "nut_straight"
     },
@@ -7879,6 +8131,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740700,
       "board_family_id": "final_test-non_nut_straight-board-1",
       "board_seed": 740700,
       "context_id": "final_test-non_nut_straight-family-1-high_blocker",
@@ -7897,6 +8150,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740700,
@@ -7939,6 +8193,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740701,
       "board_family_id": "final_test-non_nut_straight-board-1",
       "board_seed": 740700,
       "context_id": "final_test-non_nut_straight-family-1-low_blocker",
@@ -7957,9 +8212,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_straight-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740701,
+      "range_seed": 740700,
       "split": "final_test",
       "stratum": "non_nut_straight"
     },
@@ -7999,6 +8255,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740710,
       "board_family_id": "final_test-non_nut_straight-board-2",
       "board_seed": 740710,
       "context_id": "final_test-non_nut_straight-family-2-high_blocker",
@@ -8017,6 +8274,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740710,
@@ -8059,6 +8317,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740711,
       "board_family_id": "final_test-non_nut_straight-board-2",
       "board_seed": 740710,
       "context_id": "final_test-non_nut_straight-family-2-low_blocker",
@@ -8077,9 +8336,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-non_nut_straight-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740711,
+      "range_seed": 740710,
       "split": "final_test",
       "stratum": "non_nut_straight"
     },
@@ -8119,6 +8379,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740800,
       "board_family_id": "final_test-straight_flush-board-1",
       "board_seed": 740800,
       "context_id": "final_test-straight_flush-family-1-high_blocker",
@@ -8137,6 +8398,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740800,
@@ -8179,6 +8441,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740801,
       "board_family_id": "final_test-straight_flush-board-1",
       "board_seed": 740800,
       "context_id": "final_test-straight_flush-family-1-low_blocker",
@@ -8197,9 +8460,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-straight_flush-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740801,
+      "range_seed": 740800,
       "split": "final_test",
       "stratum": "straight_flush"
     },
@@ -8239,6 +8503,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740810,
       "board_family_id": "final_test-straight_flush-board-2",
       "board_seed": 740810,
       "context_id": "final_test-straight_flush-family-2-high_blocker",
@@ -8257,6 +8522,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740810,
@@ -8299,6 +8565,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740811,
       "board_family_id": "final_test-straight_flush-board-2",
       "board_seed": 740810,
       "context_id": "final_test-straight_flush-family-2-low_blocker",
@@ -8317,9 +8584,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-straight_flush-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740811,
+      "range_seed": 740810,
       "split": "final_test",
       "stratum": "straight_flush"
     },
@@ -8359,6 +8627,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740900,
       "board_family_id": "final_test-strong_non_nut-board-1",
       "board_seed": 740900,
       "context_id": "final_test-strong_non_nut-family-1-high_blocker",
@@ -8377,6 +8646,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740900,
@@ -8419,6 +8689,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740901,
       "board_family_id": "final_test-strong_non_nut-board-1",
       "board_seed": 740900,
       "context_id": "final_test-strong_non_nut-family-1-low_blocker",
@@ -8437,9 +8708,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-strong_non_nut-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740901,
+      "range_seed": 740900,
       "split": "final_test",
       "stratum": "strong_non_nut"
     },
@@ -8479,6 +8751,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 740910,
       "board_family_id": "final_test-strong_non_nut-board-2",
       "board_seed": 740910,
       "context_id": "final_test-strong_non_nut-family-2-high_blocker",
@@ -8497,6 +8770,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 740910,
@@ -8539,6 +8813,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 740911,
       "board_family_id": "final_test-strong_non_nut-board-2",
       "board_seed": 740910,
       "context_id": "final_test-strong_non_nut-family-2-low_blocker",
@@ -8557,9 +8832,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-strong_non_nut-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 740911,
+      "range_seed": 740910,
       "split": "final_test",
       "stratum": "strong_non_nut"
     },
@@ -8599,6 +8875,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 741000,
       "board_family_id": "final_test-medium_showdown-board-1",
       "board_seed": 741000,
       "context_id": "final_test-medium_showdown-family-1-high_blocker",
@@ -8617,6 +8894,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 741000,
@@ -8659,6 +8937,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 741001,
       "board_family_id": "final_test-medium_showdown-board-1",
       "board_seed": 741000,
       "context_id": "final_test-medium_showdown-family-1-low_blocker",
@@ -8677,9 +8956,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-medium_showdown-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 741001,
+      "range_seed": 741000,
       "split": "final_test",
       "stratum": "medium_showdown"
     },
@@ -8719,6 +8999,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 741010,
       "board_family_id": "final_test-medium_showdown-board-2",
       "board_seed": 741010,
       "context_id": "final_test-medium_showdown-family-2-high_blocker",
@@ -8737,6 +9018,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 741010,
@@ -8779,6 +9061,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 741011,
       "board_family_id": "final_test-medium_showdown-board-2",
       "board_seed": 741010,
       "context_id": "final_test-medium_showdown-family-2-low_blocker",
@@ -8797,9 +9080,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-medium_showdown-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 741011,
+      "range_seed": 741010,
       "split": "final_test",
       "stratum": "medium_showdown"
     },
@@ -8839,6 +9123,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 741100,
       "board_family_id": "final_test-bluff_and_bluff_catcher-board-1",
       "board_seed": 741100,
       "context_id": "final_test-bluff_and_bluff_catcher-family-1-high_blocker",
@@ -8857,6 +9142,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 741100,
@@ -8899,6 +9185,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 741101,
       "board_family_id": "final_test-bluff_and_bluff_catcher-board-1",
       "board_seed": 741100,
       "context_id": "final_test-bluff_and_bluff_catcher-family-1-low_blocker",
@@ -8917,9 +9204,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-1",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 741101,
+      "range_seed": 741100,
       "split": "final_test",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -8959,6 +9247,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "high_blocker",
+      "blocker_variant_seed": 741110,
       "board_family_id": "final_test-bluff_and_bluff_catcher-board-2",
       "board_seed": 741110,
       "context_id": "final_test-bluff_and_bluff_catcher-family-2-high_blocker",
@@ -8977,6 +9266,7 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
       "range_seed": 741110,
@@ -9019,6 +9309,7 @@
         "strength_only": "PENDING_COVERAGE"
       },
       "blocker_variant": "low_blocker",
+      "blocker_variant_seed": 741111,
       "board_family_id": "final_test-bluff_and_bluff_catcher-board-2",
       "board_seed": 741110,
       "context_id": "final_test-bluff_and_bluff_catcher-family-2-low_blocker",
@@ -9037,9 +9328,10 @@
         "solver_reference": true,
         "strength_only": true
       },
+      "eligibility_mask_status": "PENDING_STRUCTURAL_JOINT_MASS_ACTION_PREFLIGHT",
       "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-2",
       "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-      "range_seed": 741111,
+      "range_seed": 741110,
       "split": "final_test",
       "stratum": "bluff_and_bluff_catcher"
     },
@@ -9097,6 +9389,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729200,
       "split": "final_test",
@@ -9156,6 +9449,7 @@
         "selective": false,
         "strength_only": false
       },
+      "eligibility_mask_status": "FROZEN_FALSE_BY_ZERO_MASS_CONTROL; PHYSICAL CHECK PENDING",
       "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
       "range_seed": 729201,
       "split": "final_test",
@@ -9165,12 +9459,13 @@
   "coverage_gate": {
     "before_candidate_ev": "per stratum, sizing, action and arm; both positive-weight eligible hero mass and positive-weight compatible opponent mass are required",
     "negative_controls": "all selective-arm selectors must be false for every combo; realized policy delta and reach must be zero",
-    "realized_intervention": "measured separately from structural eligibility using frozen policy-dependent reach and changed action distribution"
+    "realized_intervention": "measured separately from structural eligibility using frozen policy-dependent reach and changed action distribution",
+    "selector_mask_precedes_threshold": true
   },
-  "design_sha256": "362167498ebbfbb9a1d7c396a15235bf68d21fd7c0957570a29e887dd5f482bf",
+  "design_sha256": "b5c79cfcdf3cfce5af677e0832f90aa03b6b83ece5459abf3c047c6e368cc36e",
   "design_source_identities": {
     "generator_script_sha256": "19591c0d8c433cc62efc4631bd398ebdf4a939083a9910a186ac3216f3b53f01",
-    "module_sha256": "34bc6a1d1f5d23c19609e8823300bdd5d69122504b286fc7294f455ffcb44287"
+    "module_sha256": "0e08a09f0d04e96470910604556d5e1a9b6595c0f3d0e82208fccf5f6862462d"
   },
   "execution_status": "NOT EXECUTABLE: ABSTRACT DESIGN ONLY",
   "feature_transforms": {
@@ -9179,10 +9474,10 @@
     "normalization": "all thresholded feature values are finite and in [0,1]",
     "removed_class_mass": "removed class mass divided by pre-removal joint mass",
     "response_classification": "frozen opponent policy action per combo; stronger/weaker/tie from independent legal showdown oracle",
-    "stronger_call_removed_mass": "pre-removal joint weight of opponent holdings called by the frozen opponent policy and ranked strictly stronger than hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass",
-    "tie_call_removed_mass": "pre-removal joint weight of called holdings tied with hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass; reported separately",
+    "stronger_call_removed_mass": "sum hero_weight*opponent_weight for opponent holdings whose private cards intersect hero's cards, whose frozen combo-conditioned policy calls, and which rank strictly stronger than hero by the independent legal showdown oracle; divide by pre-removal joint mass over all range pairs before card-collision removal",
+    "tie_call_removed_mass": "sum hero_weight*opponent_weight for opponent holdings whose private cards intersect hero's cards, whose frozen combo-conditioned policy calls, and which tie hero by the independent legal showdown oracle; divide by pre-removal joint mass over all range pairs before card-collision removal; report separately",
     "unconditioned_call_frequency": "pre-removal range-weighted call frequency scalar in [0,1]",
-    "weaker_call_removed_mass": "pre-removal joint weight of opponent holdings called by the frozen opponent policy and ranked strictly weaker than hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass",
+    "weaker_call_removed_mass": "sum hero_weight*opponent_weight for opponent holdings whose private cards intersect hero's cards, whose frozen combo-conditioned policy calls, and which rank strictly weaker than hero by the independent legal showdown oracle; divide by pre-removal joint mass over all range pairs before card-collision removal",
     "within_category_rank": "exact rank over unblocked legal opponent holdings normalized within category; never condition ranking on hero blockers"
   },
   "minimax_procedure": {
@@ -9943,7 +10238,8 @@
         "threshold_numerator": 7
       }
     ],
-    "rule": "transfer donor iff a*x1 + b*x2 + c*x3 >= tau; otherwise retain fallback",
+    "eligible_mask": "semantic stratum match AND positive-weight compatible joint mass AND exact supported action mapping",
+    "rule": "transfer donor iff eligible_mask is true and a*x1 + b*x2 + c*x3 >= tau; otherwise retain fallback",
     "thresholds": [
       {
         "denominator": 8,
@@ -10601,7 +10897,8 @@
         "threshold_numerator": 7
       }
     ],
-    "rule": "transfer donor iff w1*x1 + w2*x2 >= tau; otherwise retain fallback",
+    "eligible_mask": "semantic stratum match AND positive-weight compatible joint mass AND exact supported action mapping",
+    "rule": "transfer donor iff eligible_mask is true and w1*x1 + w2*x2 >= tau; otherwise retain fallback",
     "thresholds": [
       {
         "denominator": 8,
