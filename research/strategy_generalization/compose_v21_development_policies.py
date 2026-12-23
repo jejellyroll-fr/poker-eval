@@ -85,9 +85,11 @@ def _profile_evidence(path: Path) -> dict[str, Any]:
 
 def _profile_pending_reason(role: str, evidence: dict[str, Any]) -> str:
     return (
-        f"Frozen {role} profile has no explicit combo-key mapping, its recorded board is not "
-        "the target development context board, and its root action IDs do not cover the six "
-        "frozen v2.1 semantic actions; no per-combo action distribution is inferred."
+        f"Frozen {role} profile omits combo keys, but its source columns can be crosswalked "
+        "to the canonical combos of its hash-bound historical source ranges. That mapping "
+        "does not map source combos to the different Gen6 target ranges or boards, and its "
+        "root action IDs cover only check, 50% pot, and 100% pot rather than all six frozen "
+        "v2.1 semantic actions; no target per-combo distribution is inferred."
     )
 
 
