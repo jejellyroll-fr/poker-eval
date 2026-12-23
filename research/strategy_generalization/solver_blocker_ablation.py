@@ -186,6 +186,7 @@ def evaluate_four_arms(
     *,
     profile_id: str,
     seat: int = 1,
+    registry: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     arms, metadata = build_four_arms(
         target, target_rows, manifest, ranges_text, profile_id=profile_id, seat=seat
@@ -262,7 +263,7 @@ def evaluate_four_arms(
         json.loads((Path(__file__).resolve().parents[2] /
                     "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                     "v4-profile0-to-v3-profile1-certified_transfer-profile.json").read_text()),
-        ranges_text, seat=1 - seat,
+        ranges_text, seat=1 - seat, registry=registry, aggregate_revision="v2",
     )
     finite_set_evaluation = evaluate_finite_opponent_set(
         manifest, target, candidate_profiles, finite_models, ranges_text, hero_seat=seat,
@@ -272,7 +273,7 @@ def evaluate_four_arms(
     finite_set_summary = {
         "status": "CONSTRUCTED_FINITE_MODEL_SET_PROXY",
         "population_inference": False,
-        "prior": "uniform over the seven explicitly declared persisted/stress policies",
+        "prior": "uniform over the eight explicitly declared persisted/stress policies",
         "model_weights": model_weights,
         "model_policy_hashes": {
             model_id: profile["strategy_hash"] for model_id, profile in finite_models.items()
@@ -293,6 +294,10 @@ def evaluate_four_arms(
         "aggregate_preserving_model_check": aggregate_check,
         "limitations": finite_set_evaluation["limitations"],
     }
+    if aggregate_check.get("registry_ref") is not None:
+        finite_set_summary["model_provenance"][
+            "same_aggregate_different_combo_seat0"
+        ]["registry_ref"] = aggregate_check["registry_ref"]
     blocker_policy = arms["blocker_blind_category_heuristic"]
     for arm_id, candidate in arms.items():
         differences = []
@@ -406,8 +411,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
     target, rows, manifest, ranges = load_declared_fixture(root)
+    registry = json.loads((root / "research/strategy_generalization/results/"
+                           "opponent-model-registry-v1.json").read_text())
     report = evaluate_four_arms(
-        target, rows, manifest, ranges, profile_id="plo4-solver-two-raise-1", seat=1
+        target, rows, manifest, ranges, profile_id="plo4-solver-two-raise-1", seat=1,
+        registry=registry,
     )
     payload = (json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
     write_immutable(args.output, payload)

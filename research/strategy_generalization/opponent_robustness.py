@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import math
 from collections.abc import Mapping
@@ -22,6 +23,24 @@ from fixed_opponent_profile_eval import (
 from opponent_model_registry import reference_for_policy_hash, resolve_registry_ref
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
+
+_MODEL_KINDS = {
+    "target_solver_seat0": "persisted_policy",
+    "target_mixed_fit_seat0": "persisted_policy",
+    "target_category_argmax_seat0": "persisted_policy",
+    "certified_transfer_seat0": "persisted_policy",
+    "overfold_stress_seat0": "constructed_stress_policy",
+    "underfold_stress_seat0": "constructed_stress_policy",
+    "same_aggregate_different_combo_seat0": "constructed_policy",
+    "check_call_passive_seat0": "constructed_policy",
+    "target_solver_seat1": "persisted_policy",
+    "target_mixed_fit_seat1": "persisted_policy",
+    "target_category_argmax_seat1": "persisted_policy",
+    "certified_transfer_seat1": "persisted_policy",
+    "overfold_stress_seat1": "constructed_stress_policy",
+    "underfold_stress_seat1": "constructed_stress_policy",
+    "check_call_passive_seat1": "constructed_policy",
+}
 
 
 def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label: str) -> None:
@@ -147,7 +166,8 @@ def build_finite_model_set(
     category_argmax: dict[str, Any],
     transfer: dict[str, Any],
     ranges_text: tuple[str, str],
-    *, seat: int = 0,
+    *, seat: int = 0, registry: Mapping[str, Any] | None = None,
+    aggregate_revision: str = "v1",
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build target-solver, fitted, transfer and explicit stress policies."""
     for label, profile in (("target_solver", reference), ("target_mixed", mixed),
@@ -158,20 +178,25 @@ def build_finite_model_set(
         raise ValueError("seat must be 0 or 1")
     overfold = _fold_scaled_policy(reference, seat, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, seat, multiplier=0.5, model_id="underfold_stress")
-    registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
-    registry = json.loads(registry_path.read_text())
+    if registry is None:
+        registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
+        registry = json.loads(registry_path.read_text())
     registry_ref = None
     same_aggregate = None
     metadata = {"registry_status": "UNSUPPORTED_PENDING_REGISTRY_REVISION"}
     if seat == 0:
-        registry_ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
+        registry_ref = {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": aggregate_revision,
+        }
         entry = resolve_registry_ref(registry, registry_ref)
         parameters = entry["parameters"]
         same_aggregate, metadata = _aggregate_preserving_policy(
             reference, seat, ranges_text, node_id=int(parameters["node_id"]),
             first_combo=int(parameters["combo_indices"][0]),
             second_combo=int(parameters["combo_indices"][1]),
-            delta=float(entry["effective_perturbation"] or entry["requested_perturbation"]),
+            delta=float(entry["effective_perturbation"] if entry["effective_perturbation"] is not None
+                        else entry["requested_perturbation"]),
         )
         if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
             raise SolverProfileError("registry policy does not match regenerated aggregate model")
@@ -205,6 +230,11 @@ def evaluate_finite_opponent_set(
     """Evaluate candidate hero policies against every declared finite model."""
     if hero_seat not in (0, 1) or nominal_model not in opponent_models:
         raise SolverProfileError("invalid hero seat or missing nominal model")
+    unknown_models = set(opponent_models) - set(_MODEL_KINDS)
+    if unknown_models:
+        raise SolverProfileError(
+            f"opponent model provenance is undeclared: {sorted(unknown_models)}"
+        )
     for label, model in opponent_models.items():
         _validate_profile(model, reference, label)
     result_rows: dict[str, dict[str, float]] = {}
@@ -254,8 +284,7 @@ def evaluate_finite_opponent_set(
         "ranking_tie_transitions": _ranking_tie_transitions(result_rows),
         "model_provenance": {
             model_id: {"policy_hash": policy["strategy_hash"],
-                       "model_kind": "persisted_policy" if "stress" not in model_id and
-                       "same_aggregate" not in model_id else "constructed_stress_policy"}
+                       "model_kind": _MODEL_KINDS[model_id]}
             for model_id, policy in opponent_models.items()
         },
         "limitations": [
@@ -269,12 +298,14 @@ def evaluate_finite_opponent_set(
 def write_combined_profile_documents(root: Path, destination: Path) -> int:
     """Write every combined candidate/model profile for native CLI checks."""
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
+    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
     models, _aggregate_check = build_finite_model_set(
         target,
         _mixed,
         argmax,
         transfer,
         ranges,
+        registry=registry,
     )
     candidates = {
         "target_solver": target,
@@ -328,16 +359,21 @@ def _persisted_native_ledger(
     ledger_path = root / "research/strategy_generalization/results/opponent-robustness-v1.json"
     previous = json.loads(ledger_path.read_text(encoding="utf-8"))["native_certification"]
     ledger = copy.deepcopy(previous)
-    if ledger.get("status") != "VERIFIED":
-        raise SolverProfileError("persisted native certificate ledger is incomplete")
-    if len(ledger.get("certifier_sha256", "")) != 64:
-        raise SolverProfileError("persisted native certifier hash is malformed")
     if ledger.get("manifest_path") != (
             "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
             "plo4-solver-two-raise-1-tree-manifest.json"):
         raise SolverProfileError("persisted native ledger uses a different tree manifest")
     tolerance = float(ledger["comparison_tolerance_chips"])
+    if not math.isfinite(tolerance) or tolerance <= 0.0:
+        raise SolverProfileError("persisted native ledger has an invalid comparison tolerance")
+    certifier_path = root / "build-economic/tools/pe-plo4-certify"
+    if not certifier_path.is_file():
+        raise SolverProfileError(
+            f"native certifier binary is unavailable for provenance refresh: {certifier_path}"
+        )
+    certifier_sha256 = hashlib.sha256(certifier_path.read_bytes()).hexdigest()
     expected_ids = set()
+    maximum_delta = 0.0
     ledger["profiles"] = {}
     certificate_dir = root / "research/strategy_generalization/results/opponent-robustness-v1/native-certificates"
     for candidate_id, candidate in candidates.items():
@@ -357,6 +393,7 @@ def _persisted_native_ledger(
             delta = abs(float(native_root[1]) - float(python_values[candidate_id][model_id]))
             if delta > tolerance:
                 raise SolverProfileError(f"persisted root EV differs for {combined_id}")
+            maximum_delta = max(maximum_delta, delta)
             ledger["profiles"][combined_id] = {
                 "candidate_policy_hash": candidate["strategy_hash"],
                 "opponent_policy_hash": model["strategy_hash"],
@@ -370,7 +407,12 @@ def _persisted_native_ledger(
     if set(ledger["profiles"]) != expected_ids:
         raise SolverProfileError("persisted native certificate IDs differ from this model set")
     ledger["combined_profile_count"] = len(expected_ids)
-    ledger["evidence_scope"] = "24 native exact certificates; certificate docs can be rerun externally"
+    ledger["max_abs_python_vs_native_root_delta_chips"] = maximum_delta
+    ledger["certifier_sha256"] = certifier_sha256
+    ledger["status"] = "VERIFIED"
+    ledger["evidence_scope"] = (
+        f"{len(expected_ids)} native exact certificates; certificate docs can be rerun externally"
+    )
     return ledger
 
 
@@ -460,18 +502,21 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
 
 def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
-    models, aggregate_check = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
+    models, aggregate_check = build_finite_model_set(
+        target, mixed, argmax, transfer, ranges, registry=registry
+    )
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
-    registry = json.loads((root / "research/strategy_generalization/results/opponent-model-registry-v1.json").read_text())
     registry_refs = {}
     for model_id, model in models.items():
         try:
             registry_refs[model_id] = reference_for_policy_hash(registry, model["strategy_hash"])
         except ValueError as exc:
-            if model_id == "same_aggregate_different_combo_seat0":
-                raise SolverProfileError("constructed aggregate model lacks an immutable registry revision") from exc
+            raise SolverProfileError(
+                f"opponent model lacks an immutable registry revision: {model_id}"
+            ) from exc
     report["opponent_model_policy_documents"] = models
     report["opponent_model_registry"] = {
         "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
@@ -521,7 +566,8 @@ def main(argv: list[str] | None = None) -> int:
         count = write_combined_profile_documents(root, args.write_combined_profiles)
         if count != 24:
             raise SolverProfileError(f"expected 24 combined profiles, wrote {count}")
-        return 0
+        if args.output is None:
+            return 0
     encoded = json.dumps(build_report(root), indent=2, sort_keys=True,
                          allow_nan=False) + "\n"
     if args.output is None:

@@ -104,4 +104,16 @@ def test_candidate_reach_is_separate_from_baseline_rows():
     assert row["baseline_reach_policy"] == "target solver"
     assert row["candidate_history_reach_probability"]["transferred"] == 0.0
     assert row["candidate_conditional_action_ev_chips"]["transferred"] is None
+    assert row["conditional_action_ev_policy"].startswith("target solver baseline rows only")
+    assert row["candidate_conditional_action_ev_status"] == "UNAVAILABLE_BASELINE_ROWS_ONLY"
     assert row["candidate_history_reach_probability"]["target_argmax"] > 0.0
+
+
+def test_explanation_does_not_label_baseline_action_evs_as_candidate_values():
+    bundle = build_bundle(ROOT / "research" / "strategy_generalization")
+    assert all(row["conditional_action_ev_policy"].startswith(
+        "target solver baseline rows only"
+    ) for row in bundle["examples"])
+    assert all(row["candidate_conditional_action_ev_chips"] == {
+        "target_argmax": None, "transferred": None,
+    } for row in bundle["examples"])

@@ -30,11 +30,7 @@
   "evidence": {
     "blocker_ablation": {
       "path": "solver-blocker-ablation-v4.json",
-      "registry_ref": {
-        "model_id": "same_aggregate_different_combo_seat0",
-        "revision": "v2"
-      },
-      "sha256": "sha256:c85f97252d8469b12ba7fb3d0ca1720daacc35ce4faebd9fbc275b8c95536f17"
+      "sha256": "sha256:2f98221951ed329e0c8ffb059190c814816cd235d7e6e48dcdb6fa3773f322d0"
     },
     "blocker_certificates": {
       "path": "native-blocker-ablation-certification-v1.json",
@@ -58,7 +54,7 @@
     },
     "opponent_robustness": {
       "path": "../opponent-robustness-v1.json",
-      "sha256": "sha256:2f15101131eb6db6268271179191df6d1ac8f0aee386c0ea84bb31a9def7dc80"
+      "sha256": "sha256:91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db"
     },
     "reference": {
       "path": "plo4-solver-two-raise-1-source-profile.json",
@@ -87,17 +83,10 @@
       "baseline_combo_reach_weight": 0.13432835820895522,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          -1.426542462862633,
-          -12.520681200245305,
-          -19.93752745586639
-        ],
-        "transferred": [
-          -1.426542462862633,
-          -12.520681200245305,
-          -19.93752745586639
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -113,7 +102,7 @@
         -12.520681200245305,
         -19.93752745586639
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.0,
       "evidence_id": "node-0-combo-5c5d4h2c",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -154,17 +143,10 @@
       "baseline_combo_reach_weight": 0.5373134328358209,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          14.416284562747665,
-          -3.082892560809038,
-          -15.342127777955605
-        ],
-        "transferred": [
-          14.416284562747665,
-          -3.082892560809038,
-          -15.342127777955605
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -180,7 +162,7 @@
         -3.082892560809038,
         -15.342127777955605
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.0,
       "evidence_id": "node-0-combo-QcQdJdJh",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -221,17 +203,10 @@
       "baseline_combo_reach_weight": 0.05970149253731343,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          70.72864445586107,
-          64.1687843916759,
-          59.806591878574174
-        ],
-        "transferred": [
-          70.72864445586107,
-          64.1687843916759,
-          59.806591878574174
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -247,7 +222,7 @@
         64.1687843916759,
         59.806591878574174
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.43319760690796016,
       "evidence_id": "node-0-combo-AcAhKcKh",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -288,17 +263,10 @@
       "baseline_combo_reach_weight": 0.26865671641791045,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          5.254342127297315,
-          -13.979054853661053,
-          -20.226993436993936
-        ],
-        "transferred": [
-          5.254342127297315,
-          -13.979054853661053,
-          -20.226993436993936
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -314,7 +282,7 @@
         -13.979054853661053,
         -20.226993436993936
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.0,
       "evidence_id": "node-0-combo-9h9d7s7h",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -355,19 +323,10 @@
       "baseline_combo_reach_weight": 0.031583238230229876,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          0.0,
-          -26.0,
-          -54.4923570925681,
-          -94.87826052776755
-        ],
-        "transferred": [
-          0.0,
-          -26.0,
-          -54.4923570925681,
-          -94.87826052776755
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -384,7 +343,7 @@
         -54.4923570925681,
         -94.87826052776755
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.928346277334736,
       "evidence_id": "node-3-combo-5c5d4h2c",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -428,19 +387,10 @@
       "baseline_combo_reach_weight": 0.09897201573609833,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          0.0,
-          0.7234178571650312,
-          -91.36958238209063,
-          -93.300245959793
-        ],
-        "transferred": [
-          0.0,
-          0.7234178571650312,
-          -91.36958238209063,
-          -93.300245959793
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -457,7 +407,7 @@
         -91.36958238209063,
         -93.300245959793
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.0,
       "evidence_id": "node-3-combo-QcQdJdJh",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -501,14 +451,10 @@
       "baseline_combo_reach_weight": 0.007776411000292451,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          0.0,
-          78.0,
-          98.6509160081344,
-          88.71218844359822
-        ],
+        "target_argmax": null,
         "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 0.0
@@ -525,7 +471,7 @@
         98.6509160081344,
         88.71218844359822
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.0,
       "evidence_id": "node-3-combo-AcAhKcKh",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -569,19 +515,10 @@
       "baseline_combo_reach_weight": 0.06715701295682694,
       "baseline_reach_policy": "target solver",
       "candidate_conditional_action_ev_chips": {
-        "target_argmax": [
-          0.0,
-          -10.546535458331338,
-          -66.74695713202199,
-          -117.6028646299898
-        ],
-        "transferred": [
-          0.0,
-          -10.546535458331338,
-          -66.74695713202199,
-          -117.6028646299898
-        ]
+        "target_argmax": null,
+        "transferred": null
       },
+      "candidate_conditional_action_ev_status": "UNAVAILABLE_BASELINE_ROWS_ONLY",
       "candidate_history_reach_probability": {
         "target_argmax": 1.0,
         "transferred": 1.0
@@ -598,7 +535,7 @@
         -66.74695713202199,
         -117.6028646299898
       ],
-      "conditional_action_ev_policy": "target solver baseline rows",
+      "conditional_action_ev_policy": "target solver baseline rows only; not candidate-specific action values",
       "controlled_root_ev_loss_chips": 0.7531413024246731,
       "evidence_id": "node-3-combo-9h9d7s7h",
       "history_reach_note": "own-policy root-check probability for node 3; opponent reach is not folded into this conditional factor",
@@ -726,36 +663,7 @@
             "certified_transfer",
             "target_category_argmax"
           ],
-          "models": [
-            "certified_transfer_seat0",
-            "check_call_passive_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
-          "models": [
-            "certified_transfer_seat0",
-            "check_call_passive_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "certified_transfer",
-            "target_category_argmax"
-          ],
-          "models": [
-            "check_call_passive_seat0",
-            "overfold_stress_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "overfold_stress_seat0"
@@ -766,16 +674,7 @@
             "certified_transfer",
             "target_category_argmax"
           ],
-          "models": [
-            "check_call_passive_seat0",
-            "same_aggregate_different_combo_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "same_aggregate_different_combo_seat0"
@@ -786,36 +685,7 @@
             "certified_transfer",
             "target_category_argmax"
           ],
-          "models": [
-            "check_call_passive_seat0",
-            "target_category_argmax_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
-          "models": [
-            "check_call_passive_seat0",
-            "target_category_argmax_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "certified_transfer",
-            "target_category_argmax"
-          ],
-          "models": [
-            "check_call_passive_seat0",
-            "target_mixed_fit_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "target_mixed_fit_seat0"
@@ -826,16 +696,7 @@
             "certified_transfer",
             "target_category_argmax"
           ],
-          "models": [
-            "check_call_passive_seat0",
-            "target_solver_seat0"
-          ]
-        },
-        {
-          "candidates": [
-            "target_category_argmax",
-            "target_solver"
-          ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "target_solver_seat0"
@@ -846,6 +707,7 @@
             "certified_transfer",
             "target_category_argmax"
           ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "underfold_stress_seat0"
@@ -856,6 +718,73 @@
             "target_category_argmax",
             "target_solver"
           ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "check_call_passive_seat0",
+            "overfold_stress_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "check_call_passive_seat0",
+            "same_aggregate_different_combo_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "check_call_passive_seat0",
+            "target_mixed_fit_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
+          "models": [
+            "check_call_passive_seat0",
+            "target_solver_seat0"
+          ]
+        },
+        {
+          "candidates": [
+            "target_category_argmax",
+            "target_solver"
+          ],
+          "comparison": "STRICT_REVERSAL",
           "models": [
             "check_call_passive_seat0",
             "underfold_stress_seat0"
@@ -864,7 +793,7 @@
       ],
       "passive_transfer_minus_category_argmax_ev_chips": 1.5522388059701484,
       "population_inference": false,
-      "prior": "uniform over the seven explicitly declared persisted/stress policies",
+      "prior": "uniform over the eight explicitly declared persisted/stress policies",
       "uniform_mean_root_ev_chips": {
         "blocker_blind_category_heuristic": 19.501014202643937,
         "full_conditional_combo_heuristic": 19.501014202643937,

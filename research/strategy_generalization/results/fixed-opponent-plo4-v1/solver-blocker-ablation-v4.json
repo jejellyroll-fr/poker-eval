@@ -8536,6 +8536,10 @@
         ],
         "delta": 0.037814505662098916,
         "node": 30,
+        "registry_ref": {
+          "model_id": "same_aggregate_different_combo_seat0",
+          "revision": "v2"
+        },
         "weighted_action_mass_after": [
           1.0978459130043174,
           0.9317480684372966,
@@ -8690,7 +8694,7 @@
       },
       "opponent_seat": 0,
       "population_inference": false,
-      "prior": "uniform over the seven explicitly declared persisted/stress policies",
+      "prior": "uniform over the eight explicitly declared persisted/stress policies",
       "root_target_seat_ev_by_model_chips": {
         "blocker_blind_category_heuristic": {
           "certified_transfer_seat0": 21.731343283582092,

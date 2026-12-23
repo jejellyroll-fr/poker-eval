@@ -59,6 +59,21 @@ def test_duplicate_groups_and_declared_vs_distinct_weighting():
     assert result["distinct_behavior_mean"] == 5.0
 
 
+def test_distinct_behavior_mean_is_input_order_independent_for_unequal_values():
+    values = {"a": 1.0, "b": 3.0, "c": 9.0}
+    identities = {"a": "x", "b": "x", "c": "y"}
+    expected = weighting_summary(values, identities)["distinct_behavior_mean"]
+    reversed_values = dict(reversed(list(values.items())))
+    reversed_identities = dict(reversed(list(identities.items())))
+    assert expected == pytest.approx(5.5)
+    assert weighting_summary(reversed_values, reversed_identities)[
+        "distinct_behavior_mean"
+    ] == pytest.approx(expected)
+    prior = {"a": 0.1, "b": 0.3, "c": 0.6}
+    weighted = weighting_summary(values, identities, prior)["distinct_behavior_mean"]
+    assert weighted == pytest.approx(6.4)
+
+
 def test_rejects_nonfinite_values_and_bad_reach():
     ids = {"a": "x"}
     with pytest.raises(ValueError):
