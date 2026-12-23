@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -15,6 +16,8 @@ from hybrid_policy_discovery import (
     build_report,
     evaluate_hybrid_matrix,
     verify_registry_v2_control_rows,
+    write_artifacts,
+    write_registry_v2_hybrid_artifacts,
 )
 from opponent_robustness import load_fixture
 from solver_profile_rows import parse_weighted_range
@@ -201,3 +204,25 @@ def test_registry_v2_controls_match_certified_source_matrix():
     result["candidate_ev_by_model_chips"]["none"]["model0"] += 0.01
     with pytest.raises(SolverProfileError, match="registry control EV mismatch"):
         verify_registry_v2_control_rows(result, registry_report)
+
+
+def test_v4_writers_bind_current_source_matrix_and_keep_versioned_names(tmp_path):
+    registry_dir = ROOT / "research/strategy_generalization/results/registry-ev-matrix-v2"
+    historical = write_artifacts(
+        ROOT, tmp_path / "hybrid-policy-discovery-v4", generation="v4"
+    )
+    registry = write_registry_v2_hybrid_artifacts(
+        ROOT, registry_dir, tmp_path / "hybrid-policy-discovery-v4-registry-v2",
+        generation="v4",
+    )
+    source_matrix_sha = hashlib.sha256(
+        (registry_dir / "matrix-report.json").read_bytes()
+    ).hexdigest()
+
+    assert historical["artifact_generation"] == "hybrid-policy-discovery-v4"
+    assert registry["artifact_generation"] == "hybrid-policy-discovery-v4-registry-v2"
+    assert registry["registry_source_matrix_sha256"] == source_matrix_sha
+    assert (tmp_path / "hybrid-policy-discovery-v4" /
+            "hybrid-policy-ev-matrix-v4.json").is_file()
+    assert (tmp_path / "hybrid-policy-discovery-v4-registry-v2" /
+            "hybrid-policy-ev-matrix-v4.json").is_file()

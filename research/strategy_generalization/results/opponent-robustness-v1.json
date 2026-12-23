@@ -124,7 +124,7 @@
       "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
     },
     "check_call_passive_seat0": {
-      "model_kind": "persisted_policy",
+      "model_kind": "constructed_policy",
       "policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11"
     },
     "overfold_stress_seat0": {
@@ -132,8 +132,12 @@
       "policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b"
     },
     "same_aggregate_different_combo_seat0": {
-      "model_kind": "constructed_stress_policy",
-      "policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549"
+      "model_kind": "constructed_policy",
+      "policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      }
     },
     "target_category_argmax_seat0": {
       "model_kind": "persisted_policy",
@@ -5245,6 +5249,44 @@
       "strategy_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
       "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
     }
+  },
+  "opponent_model_registry": {
+    "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+    "model_revisions": {
+      "certified_transfer_seat0": {
+        "model_id": "certified_transfer_seat0",
+        "revision": "v1"
+      },
+      "check_call_passive_seat0": {
+        "model_id": "check_call_passive_seat0",
+        "revision": "v1"
+      },
+      "overfold_stress_seat0": {
+        "model_id": "overfold_stress_seat0",
+        "revision": "v1"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      },
+      "target_category_argmax_seat0": {
+        "model_id": "target_category_argmax_seat0",
+        "revision": "v1"
+      },
+      "target_mixed_fit_seat0": {
+        "model_id": "target_mixed_fit_seat0",
+        "revision": "v1"
+      },
+      "target_solver_seat0": {
+        "model_id": "target_solver_seat0",
+        "revision": "v1"
+      },
+      "underfold_stress_seat0": {
+        "model_id": "underfold_stress_seat0",
+        "revision": "v1"
+      }
+    },
+    "schema": "pe-555-opponent-model-registry/v1"
   },
   "policy_hashes": {
     "certified_transfer": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",

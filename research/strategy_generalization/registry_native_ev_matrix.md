@@ -1,0 +1,66 @@
+# Registry-bound native root EV matrices
+
+This experiment reconstructs immutable opponent policies from registry
+parameters, composes each candidate/opponent pair into a complete profile, and
+compares independent Python enumeration with the native exact certifier.
+Outputs are separate from the historical #707 report and from mixed-minimax
+artifacts.
+
+## Supported matrix families
+
+- **v1:** 3 historical hero-seat candidates × 8 registered seat-0 policies =
+  24 exact pairs. All hero EVs match the preserved #707 source matrix
+  (`c29a958c…`) exactly.
+- **v2:** 4 hero-seat candidates × 9 seat-0 policies = 36 exact pairs. The
+  candidate set adds registered
+  `same_aggregate_different_combo_seat1@v2`; the opponent set adds registered
+  `same_aggregate_different_combo_seat0@v2`.
+
+Each pair records both seats’ root EV in chips per hand under the declared
+weighted legal private-hand pair distribution. The report binds the full
+candidate and opponent policy hashes, seat behavior hashes, registry references
+where registered for that seat, tree hash, ordered range hashes, combined
+policy hash, native certificate hash, and independent Python values.
+
+## Verification scope
+
+All 60 native certificates passed exact fixed-policy best-response checks.
+The maximum absolute difference between native and independent Python root EV
+for either seat was `1.4210854715202004e-14` chips. The 24 v1 hero EVs matched
+the preserved historical source matrix with maximum delta `0` chips.
+
+The certificate convergence flag describes its exact best-response measurement
+only. This experiment makes no claim that the historical solver runs that
+produced the candidate profiles converged. These are deterministic fixed-policy
+values for the declared tree, board and ordered ranges. Missing or unsupported
+cross-generation pairs are not encoded as zero; the v2 matrix contains only
+the 36 role-compatible registered combinations described above.
+
+## Reproduction
+
+```sh
+rtk cmake --preset release -B build-economic
+rtk cmake --build build-economic --target pe-plo4-certify -j 8
+rtk python3 research/strategy_generalization/run_registry_ev_matrix.py \
+  --certifier build-economic/tools/pe-plo4-certify
+rtk pytest -q tests/test_registry_ev_matrix.py  # 7 passed
+```
+
+Machine-readable reports and dependency manifests are in
+`results/registry-ev-matrix-v1/` and `results/registry-ev-matrix-v2/`.
+The earlier generated evidence, produced with matrix generator SHA-256
+`ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d`, is
+preserved under `results/registry-ev-matrix-v1-prior-generator-20261222/` and
+`results/registry-ev-matrix-v2-prior-generator-20261222/`.
+The exact historical source copy used for v1 comparisons is stored as
+`results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json`.
+
+`--output-root` may point outside the checkout. Reports then record the
+resolved absolute output-root and artifact paths; in-checkout outputs remain
+checkout-relative. The source inputs and certifier must still be under the
+checkout's permitted build roots. Native certifier arguments use paths
+relative to the certifier working directory so the native certificate does not
+embed the checkout root. For byte-for-byte regeneration comparisons across
+isolated checkouts, use the same external output-root path and the same build
+directory layout; otherwise the manifest accurately records the different
+output path.
