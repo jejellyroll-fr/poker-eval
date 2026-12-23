@@ -33,13 +33,15 @@ candidate EV evaluation. Support is recorded per action and size; supported
 actions bind the exact native action ID, complete tree action-ID list, and
 valid tree SHA-256. Unsupported actions require a reason. Measured arm
 eligibility remains pending until coverage is calculated after materialization.
-Matched variants share a board seed; their range seeds differ while all
-non-blocker context fields are frozen equal. Blocker masses use pre-removal joint mass as the
+Matched variants share board and range seeds while all non-blocker context
+fields are frozen equal. Blocker masses use pre-removal joint mass as the
 denominator. Opponent action classes come from the frozen per-combo opponent
 policy; stronger/weaker/tie classes come from an independent legal Omaha
 showdown oracle. Matched blocker variants are paired descriptively and do not
-increase the count of independent board families. Minimax uses equal context
-aggregation, a uniform prior over distinct opponent behaviors, a simplex
+increase the count of independent board families. Minimax averages the matched
+high/low blocker variants within each board family, then weights board families
+equally; blocker variants are not independent units. It uses a uniform prior
+over distinct opponent behaviors, a simplex
 minimax-regret certificate with primal/dual checks, and the frozen tie-break
 rules in the manifest.
 

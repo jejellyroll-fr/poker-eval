@@ -232,3 +232,11 @@ def test_serialized_design_is_deterministic() -> None:
     second = design.serialize_design(design.build_abstract_design())
     assert first == second
     assert json.loads(first)["execution_status"].startswith("NOT EXECUTABLE")
+
+
+def test_minimax_aggregates_matched_variants_then_weights_families_equally() -> None:
+    document = design.build_abstract_design()
+    assert document["minimax_procedure"]["context_aggregation"] == (
+        "average the matched high/low blocker variants within each board family, "
+        "then weight board families equally; blocker variants are not independent units"
+    )

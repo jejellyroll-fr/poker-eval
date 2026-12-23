@@ -252,7 +252,7 @@ def build_abstract_design() -> dict[str, Any]:
         "minimax_procedure": {
             "matrix_rows": "candidate policy",
             "matrix_columns": "distinct frozen opponent behavior",
-            "context_aggregation": "equal weight per independent context; matched blocker variants are paired descriptively and are not extra independent families",
+            "context_aggregation": "average the matched high/low blocker variants within each board family, then weight board families equally; blocker variants are not independent units",
             "opponent_behavior_prior": "uniform over distinct behavioral policy families",
             "objective": "minimize worst-case regret over declared opponent behaviors with simplex weights and scalar r",
             "independent_certificate": "verify primal and dual witnesses against exact matrix and candidate hashes",
